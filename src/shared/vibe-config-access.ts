@@ -256,6 +256,61 @@ function fieldLineRe(key: 'name' | 'command' | 'args'): RegExp {
   return new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`);
 }
 
+/** Scans a value starting at `lines[startIndex]` column `startCol` (just past
+ *  the key's own `=`) and returns the index of the LAST line that value
+ *  spans. A plain scalar (string, number, boolean) always ends on its own
+ *  start line, but a TOML array can continue across many lines (e.g.
+ *  `args = [\n  "a",\n  "b",\n]`), and a triple-quoted string can too --
+ *  either must be recognized as ONE value so merging never leaves orphaned
+ *  continuation lines of a value it only partly replaced (which is invalid
+ *  TOML the moment it no longer balances). Tracks bracket/brace depth and
+ *  string-quoting state across lines; a `#` comment (TOML comments are legal
+ *  on their own line inside a multi-line array) is skipped to end-of-line
+ *  wherever it is not inside a string. */
+function valueEndLineIndex(lines: readonly string[], startIndex: number, startCol: number): number {
+  let depth = 0;
+  let quote: '"""' | '\'\'\'' | '"' | '\'' | undefined;
+  for (let i = startIndex; i < lines.length; i++) {
+    const line = lines[i]!;
+    let col = i === startIndex ? startCol : 0;
+    while (col < line.length) {
+      const rest = line.slice(col);
+      if (quote === '"""') {
+        if (rest.startsWith('"""')) { quote = undefined; col += 3; continue; }
+        col += rest.startsWith('\\') ? 2 : 1;
+        continue;
+      }
+      if (quote === '\'\'\'') {
+        if (rest.startsWith('\'\'\'')) { quote = undefined; col += 3; continue; }
+        col += 1;
+        continue;
+      }
+      if (quote === '"') {
+        if (rest.startsWith('\\')) { col += 2; continue; }
+        if (rest.startsWith('"')) quote = undefined;
+        col += 1;
+        continue;
+      }
+      if (quote === '\'') {
+        if (rest.startsWith('\'')) quote = undefined;
+        col += 1;
+        continue;
+      }
+      if (rest.startsWith('#')) { col = line.length; continue; }
+      if (rest.startsWith('"""')) { quote = '"""'; col += 3; continue; }
+      if (rest.startsWith('\'\'\'')) { quote = '\'\'\''; col += 3; continue; }
+      if (rest.startsWith('"')) { quote = '"'; col += 1; continue; }
+      if (rest.startsWith('\'')) { quote = '\''; col += 1; continue; }
+      const ch = rest[0]!;
+      if (ch === '[' || ch === '{') depth += 1;
+      else if (ch === ']' || ch === '}') depth -= 1;
+      col += 1;
+    }
+    if (depth <= 0 && quote === undefined) return i;
+  }
+  return lines.length - 1;
+}
+
 /** Merge `merged`'s managed fields (name/command/args) into an EXISTING
  *  section's own body lines, touching only those fields' own lines: a field
  *  present in `merged` replaces its existing line in place (or is inserted,
@@ -275,13 +330,21 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
   const found = new Set<typeof managedKeys[number]>();
   const next: string[] = [];
   let lastManagedIndex = -1;
-  for (const line of existingBody) {
+  let i = 0;
+  while (i < existingBody.length) {
+    const line = existingBody[i]!;
     const key = managedKeys.find((k) => fieldLineRe(k).test(line));
-    if (key === undefined) { next.push(line); continue; }
+    if (key === undefined) { next.push(line); i += 1; continue; }
     found.add(key);
+    // Consume the field's ENTIRE value span (a multi-line array or
+    // triple-quoted string spans more than this one line) so a replace never
+    // leaves orphaned continuation lines behind, and a clear never leaves
+    // part of the old value's own lines in the file.
+    const endIndex = valueEndLineIndex(existingBody, i, line.indexOf('=') + 1);
     const value = values[key];
     if (value !== undefined) { next.push(`${key} = ${value}`); lastManagedIndex = next.length - 1; }
-    // else: this field is cleared in `merged` -- drop the line entirely.
+    // else: this field is cleared in `merged` -- drop every line of it.
+    i = endIndex + 1;
   }
   const missing = managedKeys.filter((k) => !found.has(k) && values[k] !== undefined);
   if (missing.length > 0) {

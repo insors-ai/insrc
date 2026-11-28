@@ -500,6 +500,48 @@ test('upsertServer touches only the managed fields\' own lines within an EXISTIN
   assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other-command');
 });
 
+test('upsertServer setting a field that was previously a MULTI-LINE array replaces every one of that value\'s own lines, never leaving an orphaned continuation line behind', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'args = [',
+    '  "old-one", # first',
+    '  "old-two",',
+    ']',
+    '# kept comment',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', args: ['new'] });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /old-one|old-two/, 'no continuation line of the replaced multi-line array survives');
+  assert.match(finalText, /args = \["new"]/, 'the new value is written as a single line');
+  assert.match(finalText, /# kept comment/, 'unrelated content after the multi-line value survives');
+  assert.deepEqual(access.entries, [{ name: 'insrc', args: ['new'] }], 'a real parse of the written file recovers exactly the new value, proving the file is valid TOML');
+});
+
+test('upsertServer clearing a field that was previously a MULTI-LINE array drops every one of that value\'s own lines', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    'args = [',
+    '  "old-one",',
+    '  "old-two",',
+    ']',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'node', args: undefined });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /args|old-one|old-two/, 'every line of the cleared multi-line array is gone');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

@@ -1252,10 +1252,10 @@ const SHELL_BASELINE = {
   // TASK-e4af63128c7cbec2-s1-t12: add a status line and correlated progress updates
   // outside the artifact body, preserving comment anchors and drafts (+681 chars/+683 bytes).
   // STORY-e48813af5ed4f9e0/s1: the presented strip becomes a details/summary disclosure
-  // collapsed by default (markup + CSS + rvPresented summary/list split) (+408 chars/+408 bytes).
-  chars:  137876,
-  bytes:  137942,
-  sha256: '9bae4ac71411e4ffc80d429fff937810fc0e548a0934ac6c5a052dce85042c52',
+  // collapsed by default (markup + CSS + rvPresented summary/list split + open reset) (+444/+444 bytes).
+  chars:  137912,
+  bytes:  137978,
+  sha256: '965c2327f01b4e95c9f71704d69d5d8bcc0aefb1da11efbfc4c40b04c5d627c9',
 } as const;
 
 function renderShellFor(nonce: string): string {
@@ -5673,6 +5673,7 @@ test('E48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, 
   assert.ok(html.includes('<div id="insrc-rv-presented-list"'), 'the button row lives in the disclosure body');
   assert.ok(!/<details id="insrc-rv-presented"[^>]*\sopen[\s>]/.test(html), 'no open attribute is emitted — the panel renders collapsed by default');
   assert.ok(!/presentedEl\.open\s*=/.test(html), 'the renderer never sets .open');
+  assert.ok(html.includes("presentedEl.removeAttribute('open')"), 'every rebuild resets the disclosure to closed (collapsed by default on reload or after hiding)');
   assert.ok(html.includes("presentedSumEl.textContent='Presented for review ('+list.length+'):'"), 'the count label moved into the summary');
   assert.ok(html.includes('function rvPresented(list)') && html.includes("list.length<2"), 'the >1 guard is unchanged');
   assert.ok(html.includes("type:'open-doc',artifactId:id"), 'strip buttons still re-open through the list-row open path');

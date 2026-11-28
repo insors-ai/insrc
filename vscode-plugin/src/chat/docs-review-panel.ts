@@ -2195,6 +2195,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // re-opens that document through the same open-doc path a list row uses. One (or no)
       // presented document behaves as today: no strip.
       `function rvPresented(list){if(!presentedEl||!presentedSumEl||!presentedListEl)return;while(presentedSumEl.firstChild)presentedSumEl.removeChild(presentedSumEl.firstChild);while(presentedListEl.firstChild)presentedListEl.removeChild(presentedListEl.firstChild);` +
+      `presentedEl.removeAttribute('open');` +
       `if(!list||list.length<2){presentedEl.style.display='none';return;}` +
       `presentedEl.style.display='flex';` +
       // E48813af5ed4f9e0/s1 — the label moves into the disclosure summary; the details is

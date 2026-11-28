@@ -327,37 +327,44 @@ function moveVibeInlineListToTables(text: string, key: string): string {
 /**
  * VibeConfigAccess.removeServer only absorbs a CONSECUTIVE run of
  * `[mcp_servers.<sub>]` sub-tables immediately after the entry it removes; a
- * sub-table sitting past an UNRELATED intervening table is left behind,
- * attached to nothing in the real file's own structure. Real TOML still
- * attaches such a sub-table to the most recently defined `[[mcp_servers]]`
- * element regardless of what sits in between -- only a NEW `[[mcp_servers]]`
- * element would shift that attachment forward -- so once the owning entry
- * is gone, any dotted `mcp_servers.<sub>` header with no `[[mcp_servers]]`
- * element remaining before it in the RESULT text is now orphaned and must
- * go too. Scoped to this one call site; reuses moveVibeInlineListToTables's
- * own (unmasked) header-scan convention.
+ * sub-table sitting past an UNRELATED intervening table is left behind in
+ * the result text. Finds every such sub-table that chronologically belongs
+ * to the NAMED entry: starting right after that entry's own
+ * `[[mcp_servers]]` header (which may itself be indented -- headers may
+ * carry leading whitespace), scans every SUBSEQUENT header in file order,
+ * stopping at the first `[[...]]` (array) header of ANY name -- everything
+ * from there on belongs to that new element, never to ours, the same
+ * boundary the superseded hand-written removal used. A single-bracket
+ * dotted `mcp_servers.<sub>` header found before that boundary is collected
+ * as its own exact text span (header line through the next header or end of
+ * text); an unrelated single-bracket table is skipped over, not a boundary.
+ * The caller strips whichever of these VibeConfigAccess's own
+ * consecutive-only absorption did NOT already remove.
  */
-function dropOrphanedMcpServersSubtables(text: string): string {
+function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
+	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
 	const headerRe = /^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
-	const matches = [...text.matchAll(headerRe)];
-	let sawArrayEntry = false;
-	const drops: Array<[number, number]> = [];
-	for (let i = 0; i < matches.length; i++) {
-		const m = matches[i]!;
+	const headers = [...text.matchAll(headerRe)];
+	const spans: string[] = [];
+	for (let i = 0; i < headers.length; i++) {
+		const m = headers[i]!;
+		if (m[1] !== '[[') continue;
 		const first = vplFirstComponent(m[2]!);
-		if (first === undefined || first.name !== 'mcp_servers') continue;
-		if (m[1] === '[[' && !first.dotted) { sawArrayEntry = true; continue; }
-		if (first.dotted && !sawArrayEntry) {
-			const start = m.index!;
-			const end = i + 1 < matches.length ? matches[i + 1]!.index! : text.length;
-			drops.push([start, end]);
+		if (first === undefined || first.name !== 'mcp_servers' || first.dotted) continue;
+		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : text.length;
+		if (!nameLineRe.test(text.slice(m.index!, bodyEnd))) continue;
+		// This IS the target entry's own header. Scan forward from here.
+		for (let j = i + 1; j < headers.length; j++) {
+			const next = headers[j]!;
+			if (next[1] === '[[') break; // a new array element -- everything after it is someone else's
+			const nextFirst = vplFirstComponent(next[2]!);
+			if (nextFirst === undefined || nextFirst.name !== 'mcp_servers' || !nextFirst.dotted) continue;
+			const start = next.index!;
+			const end = j + 1 < headers.length ? headers[j + 1]!.index! : text.length;
+			spans.push(text.slice(start, end));
 		}
 	}
-	if (drops.length === 0) return text;
-	let out = '';
-	let cursor = 0;
-	for (const [start, end] of drops) { out += text.slice(cursor, start); cursor = end; }
-	return out + text.slice(cursor);
+	return spans;
 }
 
 /**
@@ -399,6 +406,12 @@ export function removeVibeProjectServer(
 		const found = readText(repoPath);
 		return found === undefined ? undefined : moveVibeInlineListToTables(found, 'mcp_servers');
 	};
+	// Computed from the text BEFORE VibeConfigAccess edits anything, since a
+	// sub-table's own ownership (which entry's `[[`-chunk it chronologically
+	// sits in) can only be read off the ORIGINAL structure -- not off
+	// whatever VibeConfigAccess's edit leaves behind.
+	const initialText = normalized();
+	const extraSubtableSpans = initialText === undefined ? [] : vplEntryOwnSubtableSpans(initialText, 'insrc');
 	const fs: VibeConfigFs = {
 		read: p => (p === mainPath ? normalized() : scratch.get(p)),
 		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },
@@ -412,10 +425,12 @@ export function removeVibeProjectServer(
 			// content before it ever reaches writeVibeProjectConfig, so a
 			// cleanup that empties the file calls removeVibeProjectConfig
 			// instead — mutually exclusive, matching the old behavior exactly
-			// (never both). dropOrphanedMcpServersSubtables first drops any
-			// sub-table VibeConfigAccess's own consecutive-only absorption
-			// left stranded past an unrelated intervening table.
-			const content = dropOrphanedMcpServersSubtables(raw);
+			// (never both). Strips whichever of the removed entry's own
+			// sub-tables VibeConfigAccess's own consecutive-only absorption
+			// did NOT already remove (one past an unrelated intervening
+			// table), identified before the edit by vplEntryOwnSubtableSpans.
+			let content = raw;
+			for (const span of extraSubtableSpans) { if (content.includes(span)) content = content.replace(span, ''); }
 			if (content.trim() === '') removeFile(repoPath);
 			else writeText(repoPath, content);
 		},

@@ -1,7 +1,7 @@
 /** Browser-safe state: exactly one apply authorization in flight; every local
  * draft is still reported immediately for recovery. Older acks never replace
  * newer typing. DOM rendering/selection belongs to the webview adapter (t6). */
-import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, type ScratchDraftProposal } from './scratch-editor-protocol.js';
+import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, sameScratchDraft, type ScratchDraftProposal } from './scratch-editor-protocol.js';
 
 export interface ScratchSnapshot { readonly version: number; readonly digest: string; readonly markdown: string }
 export type ScratchAdmissionPhase = 'applied' | 'waiting-idle' | 'validating' | 'authorized' | 'conflict';
@@ -14,6 +14,7 @@ export class ScratchRendererState {
   private inFlightDigest: string | undefined;
   private provisional: { readonly version: number; readonly digest: string } | undefined;
   private latest: ScratchDraftProposal | undefined;
+  private checkedDraft: ScratchDraftProposal | undefined;
   private frozen = false;
   private value: string;
   private canonical: ScratchSnapshot;
@@ -31,13 +32,23 @@ export class ScratchRendererState {
   get phase(): ScratchAdmissionPhase { return this.admission; }
 
   /** Immediate recovery staging is never a claim of fidelity or application. */
+  private draft(markdown: string): ScratchDraftProposal {
+    const sequence = this.sequence + 1;
+    return { type: 'draft', paneSessionId: this.paneSessionId, draftSeq: sequence,
+      editId: scratchEditId(sequence), baseVersion: this.canonical.version, baseDigest: this.canonical.digest,
+      markdown, apply: false, ...(this.inFlight ? { parentEditId: this.inFlight.editId } : {}) };
+  }
+  canStage(markdown: string): boolean {
+    const draft = this.draft(markdown);
+    this.checkedDraft = !this.frozen && parseScratchEditorMessage(draft) ? draft : undefined;
+    return this.checkedDraft !== undefined;
+  }
   stage(markdown: string): number {
     if (this.frozen) throw new Error('Resolve the conflicting draft before editing.');
-    this.value = markdown; this.sequence++;
-    const draft: ScratchDraftProposal = { type: 'draft', paneSessionId: this.paneSessionId, draftSeq: this.sequence,
-      editId: scratchEditId(this.sequence), baseVersion: this.canonical.version, baseDigest: this.canonical.digest,
-      markdown, apply: false, ...(this.inFlight ? { parentEditId: this.inFlight.editId } : {}) };
-    if (!parseScratchEditorMessage(draft)) { this.frozen = true; this.admission = 'conflict'; throw new Error('Draft exceeds editor transport limits; local text is retained.'); }
+    const draft = this.draft(markdown);
+    const checked = this.checkedDraft; this.checkedDraft = undefined;
+    if (!(checked && sameScratchDraft(checked, draft)) && !parseScratchEditorMessage(draft)) throw new Error('Draft exceeds editor transport limits; the previous draft is retained.');
+    this.value = markdown; this.sequence = draft.draftSeq;
     this.latest = draft;
     this.admission = 'waiting-idle';
     this.post(draft);

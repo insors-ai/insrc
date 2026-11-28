@@ -334,6 +334,8 @@ export class ScratchEditorPane {
           if (!this.actionFailure) this.status.textContent = 'Waiting for a typing gap…';
           return sequence;
         },
+        canStage: draft => this.state!.canStage(draft),
+        rejected: message => this.assetError(new Error(message)),
         eligible: (sequence, base) => !this.disposed && !this.failed && !this.locked && this.deleting === undefined &&
           this.state!.hasPending && this.state!.validating(sequence, base.version, base.digest),
         failed: message => this.fail(message),
@@ -441,6 +443,8 @@ export class ScratchEditorPane {
   };
   private readonly pasteUrl = (event: ClipboardEvent): void => {
     if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || event.clipboardData?.files.length) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target?.closest('.ProseMirror') || target.closest('input,textarea,select,[contenteditable="false"]')) return;
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (!/^https?:\/\/[^\s]+$/i.test(text)) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx));
@@ -542,5 +546,5 @@ if (bootstrapRoot && bootstrapSession && typeof acquireVsCodeApi === 'function')
   const api = acquireVsCodeApi(), pane = new ScratchEditorPane(bootstrapRoot, { paneSessionId: bootstrapSession, post: m => api.postMessage(m) });
   window.addEventListener('message', event => { void pane.receive(event.data).catch(() => { /* receive exposes initialization failures inside the pane */ }); });
   window.addEventListener('pagehide', () => { void pane.dispose(); }, { once: true });
-  api.postMessage({ type: 'editor-ready', paneSessionId: bootstrapSession });
+  api.postMessage({ type: 'editor-ready', paneSessionId: bootstrapSession, rendererSessionId: crypto.randomUUID() });
 }

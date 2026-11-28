@@ -33,7 +33,7 @@ test('scratch pending drafts require exact current-generation authorization and 
   assert.equal(state.authorize(second, state.snapshot.version, state.snapshot.digest), false); assert.equal(sent.length, beforeAck);
   assert.equal(state.markdown, 'Newest\n');
   const bounded = new ScratchRendererState('bounded', base, () => assert.fail('Oversized draft must not post'));
-  assert.throws(() => bounded.stage('x'.repeat(SCRATCH_NOTE_BYTES + 1)), /limits/); assert.equal(bounded.conflicted, true);
+  assert.throws(() => bounded.stage('x'.repeat(SCRATCH_NOTE_BYTES + 1)), /limits/); assert.equal(bounded.conflicted, false); assert.equal(bounded.markdown, original); assert.equal(bounded.draftSeq, 0); assert.equal(bounded.hasPending, false);
 });
 
 test('scratch durable staged drafts do not apply until exact explicit admission and clear only after delivered ack', async () => {

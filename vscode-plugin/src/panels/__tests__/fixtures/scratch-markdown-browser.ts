@@ -1,3 +1,4 @@
+import { ScratchRendererState } from '../../scratch-editor-state.js';
 import { createScratchBrowserValidator } from '../../scratch-validation-client.js';
 import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { checkScratchMarkdown, checkScratchMarkdownEdit, prepareScratchMarkdownTransaction } from '../../scratch-markdown.js';
@@ -14,7 +15,7 @@ async function examine(source: string): Promise<unknown> {
   const validator = createScratchBrowserValidator(JSON.parse(document.head.querySelector('#scratch-validator-source')!.textContent!));
   await validator.ready;
   let sequence = 0;
-  const observer = await observeScratchMarkdown(editor.editor, { prepare: () => {}, source: () => ({ version: 1, digest: 'a'.repeat(64), markdown: source }), stage: () => ++sequence, eligible: seq => seq === sequence, validator, failed: message => { throw new Error(message); } }, draft => observed.push(draft));
+  const observer = await observeScratchMarkdown(editor.editor, { canStage: draft => new ScratchRendererState('corpus', { version: 1, digest: 'a'.repeat(64), markdown: source }, () => {}).canStage(draft), rejected: message => { throw new Error(message); }, prepare: () => {}, source: () => ({ version: 1, digest: 'a'.repeat(64), markdown: source }), stage: () => ++sequence, eligible: seq => seq === sequence, validator, failed: message => { throw new Error(message); } }, draft => observed.push(draft));
   await editor.create();
   try {
     const openingEvents = [...observed];

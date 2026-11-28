@@ -14,7 +14,10 @@ test('scratch real VS Code lifecycle multipane second-window conflicts and delay
     const peer = h.launch('peer'); const main = await h.launch('main'); results.push(main);
     await writeFile(`${h.root}/peer-done`, 'done'); results.push(await peer);
     if (main.passed) {
-      results.push(await h.launch('reload'));
+      const reloaded=await h.launch('reload');results.push(reloaded);
+      assert.equal(reloaded.checks?.samePanelRendererRestart?.samePhysicalPanel,true);
+      assert.equal(reloaded.checks?.samePanelRendererRestart?.acceptedEditDrained,true);
+      assert.equal(reloaded.checks?.samePanelRendererRestart?.oldRecoveryRetained,true);
       for (const phase of ['idle','validation','result','receipt', 'apply', 'apply-ack']) {
         const interrupted = await h.launch(`pending_${phase}`); results.push(interrupted);
         assert.equal(interrupted.intentionalRestartCrash, true, JSON.stringify(interrupted));

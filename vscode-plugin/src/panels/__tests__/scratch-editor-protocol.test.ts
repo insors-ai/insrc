@@ -14,7 +14,7 @@ test('scratch editor protocol accepts every declared variant and rejects extra k
     { ...session, type: 'editor-initialized', success: true, message: '' },
     { ...session, type: 'delete-ready', requestId: 'd1', docVersion: 1, draftSeq: 0, clean: true },
     { ...session, type: 'asset-request', requestId: 'r2', action: 'resolve-image', href: 'assets/local.png' },
-    { ...session, type: 'editor-ready' }, draft, { ...draft, parentEditId: 'edit_0' },
+    { ...session, type: 'editor-ready' }, { ...session, type: 'editor-ready', rendererSessionId: 'renderer_1' }, draft, { ...draft, parentEditId: 'edit_0' },
     { ...session, type: 'send-selection', requestId: 'send_1', draftSeq: 0, docVersion: 1, selectedText: 'one\n\ntwo' },
     { ...session, type: 'lock', requestId:'lock_1', locked: true, draftSeq:0,docVersion:1 },
     {...session,type:'lock-cancel',requestId:'lock_1'},
@@ -51,7 +51,7 @@ test('scratch editor protocol accepts every declared variant and rejects extra k
 
 test('scratch editor protocol rejects invalid sessions, ancestry, versions and malformed payloads', () => {
   for (const value of [null, [], 7, 'draft', {}, { ...draft, type: 'scratch-save' },
-    { ...draft, paneSessionId: '../other' }, { ...draft, paneSessionId: '' },
+    { ...session, type: 'editor-ready', rendererSessionId: '../other' }, { ...session, type: 'editor-ready', rendererSessionId: null }, { ...draft, paneSessionId: '../other' }, { ...draft, paneSessionId: '' },
     { ...draft, draftSeq: 0 }, { ...draft, draftSeq: NaN }, { ...draft, draftSeq: 1.5 },
     { ...draft, baseVersion: 0 }, { ...draft, baseVersion: Infinity },
     { ...draft, baseDigest: 'not-a-digest' }, { ...draft, editId: '' }, { ...draft, editId: 'edit_99' },

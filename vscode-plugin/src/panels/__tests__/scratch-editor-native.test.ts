@@ -81,7 +81,7 @@ async function harness() {
   await writeFile(join(dir, 'out', 'scratch-validation-host-worker.js'), await scratchHostWorkerBytes());
   const preference = new ScratchLockPreference({get:<T>()=>persistedPreference as T,update:async(_key,value)=>{preferenceWrites.push(value as boolean);persistedPreference=value as boolean;const pending=preferenceGate;preferenceGate=undefined;if(pending)await pending.promise;}});
   const host = registerScratchEditor({ richEditor: () => richEditor, refresh: async () => { refreshed++; if (failRefresh) throw new Error('refresh unavailable'); }, api, store, extensionPath: dir, recovery, sendSelection: (text, assertCurrent) => sendSelection(text, assertCurrent), preference, warn: m => warnings.push(m) });
-  const open = async () => { await provider.resolveCustomTextEditor(doc as unknown as VSCode.TextDocument, panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }); paneAttached = true; const id = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!; incoming.fire({ type: 'editor-ready', paneSessionId: id }); await until(() => messages.some(m => m.type === 'document-state')); return id; };
+  const open = async (rendererSessionId?: string) => { await provider.resolveCustomTextEditor(doc as unknown as VSCode.TextDocument, panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }); paneAttached = true; const id = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!; incoming.fire({ type: 'editor-ready', paneSessionId: id, ...(rendererSessionId ? {rendererSessionId} : {}) }); await until(() => messages.some(m => m.type === 'document-state')); return id; };
   return { dir, host, doc, panel, provider: () => provider, api, changed, willSave, closed, incoming, disposed, messages, warnings, commands, recovery, uri, entry, resolved, open,
     send: (id: string, m: object) => { const draft = m as {type?:string;draftSeq?:number}; if (draft.type === 'draft') rendererSequence = Math.max(rendererSequence,draft.draftSeq ?? 0); incoming.fire({ ...m, paneSessionId: id }); },
     preference, get persistedPreference(){return persistedPreference;}, blockPreference:()=>{preferenceGate=deferred();return preferenceGate;}, preferenceWrites, flushRequests, setFlushMode: (mode: typeof flushMode) => { flushMode = mode; }, answerFlush,
@@ -507,3 +507,49 @@ test('scratch reopening waits for active exact-document identity and preserves p
     await until(()=>h.messages.some(m=>m.type==='document-state'));await new Promise(r=>setTimeout(r,30));h.panel.dispose();await rejected;assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');
   });
 });
+
+const panelSession = (h: Awaited<ReturnType<typeof harness>>): string => h.panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!;
+
+test('scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless',async()=>fixture(async h=>{
+  const old=await h.open('renderer_first');
+  h.send(old,{type:'editor-ready',rendererSessionId:'renderer_first'});
+  await new Promise(resolve=>setTimeout(resolve,20));assert.equal(panelSession(h),old);
+  h.send(old,{type:'editor-ready',rendererSessionId:'renderer_restarted'});
+  await until(()=>panelSession(h)!==old);
+  const fresh=panelSession(h);h.send(fresh,{type:'editor-ready',rendererSessionId:'renderer_fresh'});
+  await until(()=>h.messages.some(m=>m.type==='document-state'&&m.paneSessionId===fresh));
+  h.send(old,draft);await new Promise(resolve=>setTimeout(resolve,20));assert.equal(h.applies,0);
+  h.send(fresh,{...draft,markdown:'# Restarted\n'});await until(()=>h.messages.some(m=>m.type==='apply-ack'&&m.paneSessionId===fresh));
+  assert.equal(h.doc.text,'# Restarted\n');assert.equal(h.applies,1);
+}));
+
+test('scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence',async()=>fixture(async h=>{
+  const old=await h.open('pending_first');h.send(old,{...draft,apply:false});
+  await until(()=>h.messages.some(m=>m.type==='receipt'&&m.paneSessionId===old));
+  h.send(old,{type:'editor-ready',rendererSessionId:'pending_restart'});await until(()=>panelSession(h)!==old);
+  const fresh=panelSession(h);h.send(fresh,{type:'editor-ready',rendererSessionId:'pending_fresh'});
+  await until(()=>h.messages.some(m=>m.type==='document-state'&&m.paneSessionId===fresh));
+  assert.equal(h.doc.text,'# Before\n');assert.equal((await h.recovery.list(h.uri.toString()))[0]?.draft.paneSessionId,old);
+  h.send(old,draft);await new Promise(resolve=>setTimeout(resolve,20));assert.equal(h.applies,0);
+  h.send(fresh,{...draft,markdown:'# Fresh\n'});await until(()=>h.messages.some(m=>m.type==='apply-ack'&&m.paneSessionId===fresh));
+  await until(()=>h.messages.some(m=>m.type==='recovery'&&m.paneSessionId===fresh));
+  assert.ok((await h.recovery.list(h.uri.toString())).some(r=>r.draft.paneSessionId===old&&r.draft.markdown==='# Draft\n'));
+}));
+
+test('scratch same-panel renderer restart drains accepted native work before its new canonical snapshot',async()=>fixture(async h=>{
+  const old=await h.open('accepted_first'),gate=h.block();h.send(old,draft);await until(()=>h.applies===1);
+  h.send(old,{type:'editor-ready',rendererSessionId:'accepted_restart'});
+  await new Promise(resolve=>setTimeout(resolve,30));assert.equal(panelSession(h),old);gate.resolve();
+  await until(()=>panelSession(h)!==old);const fresh=panelSession(h);h.send(fresh,{type:'editor-ready',rendererSessionId:'accepted_fresh'});
+  await until(()=>h.messages.some(m=>m.type==='document-state'&&m.paneSessionId===fresh&&m.markdown==='# Draft\n'&&m.version===2));
+  assert.equal(h.messages.some(m=>m.type==='apply-ack'&&m.paneSessionId===old),false);
+  assert.ok((await h.recovery.list(h.uri.toString())).some(r=>r.draft.paneSessionId===old&&r.draft.markdown==='# Draft\n'));
+}));
+
+test('scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains',async()=>fixture(async h=>{
+  const old=await h.open('closed_first'),gate=h.block();h.send(old,draft);await until(()=>h.applies===1);
+  h.send(old,{type:'editor-ready',rendererSessionId:'closed_restart'});
+  await new Promise(resolve=>setTimeout(resolve,25));h.panel.dispose();gate.resolve();
+  await h.host.dispose();assert.equal(panelSession(h),old);assert.equal(h.incoming.size,0);assert.equal(h.doc.text,'# Draft\n');
+  assert.ok((await h.recovery.list(h.uri.toString())).some(r=>r.draft.markdown==='# Draft\n'));
+}));

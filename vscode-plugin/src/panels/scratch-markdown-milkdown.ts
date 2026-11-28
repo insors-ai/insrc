@@ -5,7 +5,8 @@ import type { Node as ProseNode, Schema } from '@milkdown/kit/prose/model';
 import type { ScratchMarkdownCodec } from './scratch-markdown.js';
 import { preserveScratchEol } from './scratch-markdown.js';
 import { $prose } from '@milkdown/kit/utils';
-import { Plugin, type Transaction } from '@milkdown/kit/prose/state';
+import { Plugin, PluginKey, type Transaction } from '@milkdown/kit/prose/state';
+import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
 import { syncHeadingIdPlugin } from '@milkdown/kit/preset/commonmark';
 import { trailing } from '@milkdown/kit/plugin/trailing';
 import { scratchConfiguredCodec, scratchIntentDigest } from './scratch-markdown-codec.js';
@@ -32,6 +33,8 @@ export interface ScratchObservationOptions {
   readonly prepare: (sequence: number, base: ScratchSnapshot) => void;
   readonly paneSessionId?: string | undefined;
   readonly stage: (draft: string) => number;
+  readonly canStage: (draft: string) => boolean;
+  readonly rejected: (message: string) => void;
   readonly eligible: (sequence: number, base: ScratchSnapshot) => boolean;
   readonly validator: ScratchValidationClient;
   readonly failed: (message: string) => void;
@@ -70,12 +73,61 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
     // public composable is shared; looking its key up on each transaction could
     // accidentally refer to a later-created sibling editor.
     const headingIdKey = syncHeadingIdPlugin.key();
-    return new Plugin({
+    const captured = new WeakMap<ProseNode, string>();
+    const rejectionKey = new PluginKey<DecorationSet>('scratchCaptureRejection');
+    let view: EditorView | undefined, rejection = 0;
+    const reject = (message: string): void => {
+      queueMicrotask(() => {
+        if (!active || !view) return;
+        // A CodeMirror node view has already changed its internal document
+        // when it forwards a transaction. Refresh its outer decoration after
+        // that update finishes so it resynchronizes to the retained PM node.
+        view.dispatch(view.state.tr.setMeta(rejectionKey, true));
+        options.rejected(message);
+      });
+    };
+    return new Plugin<DecorationSet>({
+      key: rejectionKey,
+      state: {
+        init: () => DecorationSet.empty,
+        apply: (transaction, previous) => {
+          if (transaction.getMeta(rejectionKey)) {
+            const decorations: Decoration[] = [], generation = String(++rejection);
+            transaction.doc.descendants((node, position) => {
+              if (node.isBlock && node.type.spec.code) decorations.push(Decoration.node(position, position + node.nodeSize, { 'data-scratch-capture-rejected': generation }));
+            });
+            return DecorationSet.create(transaction.doc, decorations);
+          }
+          return transaction.docChanged ? DecorationSet.empty : previous;
+        },
+      },
+      props: { decorations: state => rejectionKey.getState(state) },
+      view: current => { view = current; return { destroy: () => { view = undefined; } }; },
+      filterTransaction: transaction => {
+        if (!active || !transaction.docChanged || hostTransaction(transaction)) return true;
+        if (headingIdKey && transaction.getMeta(headingIdKey)) {
+          const draft = captured.get(transaction.before);
+          if (draft !== undefined) captured.set(transaction.doc, draft);
+          return true;
+        }
+        const start = performance.now();
+        try {
+          const draft = preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(transaction.doc));
+          if (!options.canStage(draft)) {
+            reject('Edit exceeds the note or transport limits and was not inserted. The previous text is retained.');
+            return false;
+          }
+          captured.set(transaction.doc, draft); return true;
+        } catch {
+          reject('Edit could not be captured and was not inserted. The previous text is retained.');
+          return false;
+        } finally { options.timing?.('capture', performance.now() - start); }
+      },
       appendTransaction: (transactions, _old, next) => {
         if (!active || !transactions.some(tr => tr.docChanged) || transactions.some(hostTransaction) || (headingIdKey && transactions.every(tr => !!tr.getMeta(headingIdKey)))) return null;
         const start = performance.now();
         try {
-          const draft = preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(next.doc));
+          const draft = captured.get(next.doc) ?? preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(next.doc));
           const draftSeq = options.stage(draft);
           scheduler.stage({ draft, draftSeq, document: next.doc, schema: next.schema });
         } catch { queueMicrotask(() => { if (active) options.failed('Draft capture failed. Local editor text is retained; keep this pane open.'); }); }

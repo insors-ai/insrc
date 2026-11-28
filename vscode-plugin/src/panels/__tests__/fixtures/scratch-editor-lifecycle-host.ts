@@ -27,18 +27,27 @@ export async function run() {
   const recovery = new ScratchRecoveryStore(join(root, 'recovery'));
   const panes = new Map<string, { panel: vscode.WebviewPanel; session: string }>();
   const frames: ScratchHostToEditor[] = [], deliveredFrames: ScratchHostToEditor[] = [];
+  const incoming: {type?:string;paneSessionId?:string;rendererSessionId?:string}[] = [];
   let delay: { type: 'receipt' | 'apply' | 'apply-ack'; gate: ReturnType<typeof deferred>; hit: boolean } | undefined;
   const windowApi = new Proxy(vscode.window, { get(target, key) {
     if (key !== 'registerCustomEditorProvider') return Reflect.get(target, key, target);
     return (viewType: string, provider: vscode.CustomTextEditorProvider, options: unknown) => target.registerCustomEditorProvider(viewType, { resolveCustomTextEditor: async (doc, panel, token) => {
       const webview = new Proxy(panel.webview, { get(target, key) {
+        if (key === 'onDidReceiveMessage') return (fn: (message: unknown) => unknown) => target.onDidReceiveMessage(message => { incoming.push(message); return fn(message); });
         if (key === 'postMessage') return async (message: ScratchHostToEditor) => { frames.push(message); const waiting = delay; if (message.type === waiting?.type) { waiting.hit = true; await waiting.gate.promise; } const delivered=await target.postMessage(message);if(delivered)deliveredFrames.push(message);return delivered; };
         const value = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
-      }, set(target, key, value) { return Reflect.set(target, key, value, target); } });
+      }, set(target, key, value) {
+        const changed = Reflect.set(target, key, value, target);
+        if (key === 'html' && typeof value === 'string') {
+          const session = value.match(/data-pane-session="([^"]+)"/)?.[1];
+          if (session) { for (const [id, current] of panes) if (current.panel === panel) panes.delete(id); panes.set(session, { panel, session }); }
+        }
+        return changed;
+      } });
       const wrapped = new Proxy(panel, { get(target, key) { if (key === 'webview') return webview; const value = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value; } });
       await provider.resolveCustomTextEditor(doc, wrapped, token);
       const session = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!;
-      panes.set(session, { panel, session }); panel.onDidDispose(() => panes.delete(session));
+      panes.set(session, { panel, session }); panel.onDidDispose(() => { for (const [id, current] of panes) if (current.panel === panel) panes.delete(id); });
     } }, options as Parameters<typeof target.registerCustomEditorProvider>[2]);
   } });
   const workspaceApi = new Proxy(vscode.workspace, { get(target, key) {
@@ -151,6 +160,34 @@ export async function run() {
         checks[item.type] = { retained: true, notReplayed: true, source: before, records: pending.length };
         for (const { panel } of [...panes.values()]) panel.dispose();
       }
+      const restartNote = await store.createScratch('Same-panel restart', '# Restart retained\n');
+      const restartPath = await store.resolveScratch(restartNote.id), restartUri = vscode.Uri.file(restartPath.filePath);
+      await host.openDocument(restartNote.id);
+      let current = [...panes.values()].find(item => item.panel.active)!;
+      const physical = current.panel, first = current.session;
+      physical.webview.html += '<!-- trigger a fresh browser context on the same physical panel -->';
+      await until(() => [...panes.values()].some(item => item.panel === physical && item.session !== first), 'Same physical panel receives fresh host session');
+      current = [...panes.values()].find(item => item.panel === physical)!;
+      await until(() => incoming.some(message => message.type === 'editor-initialized' && message.paneSessionId === current.session), 'Restarted clean renderer initializes');
+      const cleanSession = current.session;
+      const selector = `main[data-pane-session="${cleanSession}"] .ProseMirror`;
+      const cleanView = await nativeBrowserAction(port, selector, {expression: 'return {text:el.textContent,editable:el.getAttribute("contenteditable")};'});
+      assert.match(cleanView.text, /Restart retained/); assert.equal(cleanView.editable, 'true');
+      const held = {type: 'apply' as const, gate: deferred(), hit: false}; delay = held;
+      await nativeBrowserAction(port, selector, {click:true,text:'Accepted across restart '});
+      await until(() => held.hit, 'Real accepted native edit parked before same-panel reload');
+      const restartDoc = await vscode.workspace.openTextDocument(restartUri);
+      assert.equal(restartDoc.getText(), '# Restart retained\n');
+      physical.webview.html += '<!-- restart while accepted native work is pending -->';
+      await until(() => incoming.filter(message => message.type === 'editor-ready' && message.paneSessionId === cleanSession).length >= 2, 'New browser context sends distinct ready handshake');
+      held.gate.resolve(); delay = undefined;
+      await until(() => [...panes.values()].some(item => item.panel === physical && item.session !== cleanSession), 'Accepted-work restart rotates host session');
+      current = [...panes.values()].find(item => item.panel === physical)!;
+      await until(() => frames.some(frame => frame.type === 'document-state' && frame.paneSessionId === current.session && frame.markdown.includes('Accepted across restart')), 'Fresh renderer receives completed canonical edit');
+      await until(() => incoming.some(message => message.type === 'editor-initialized' && message.paneSessionId === current.session), 'Accepted-work replacement initializes');
+      assert.equal(deliveredFrames.some(frame => frame.type === 'apply-ack' && frame.paneSessionId === cleanSession), false);
+      assert.ok((await recovery.list(restartUri.toString())).some(record => record.draft.paneSessionId === cleanSession && record.draft.markdown.includes('Accepted across restart')));
+      checks['samePanelRendererRestart'] = {samePhysicalPanel:true,cleanInitialized:true,acceptedEditDrained:true,oldAcknowledgementNotDelivered:true,oldRecoveryRetained:true,hostSessions:[first,cleanSession,current.session]};
       await evidence(true); return;
     }
     const note = await store.createScratch('Lifecycle matrix', '# Native lifecycle\n'), resolved = await store.resolveScratch(note.id), uri = vscode.Uri.file(resolved.filePath);

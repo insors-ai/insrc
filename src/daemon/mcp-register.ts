@@ -30,6 +30,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parse as parseToml } from 'smol-toml';
 import { getLogger } from '../shared/logger.js';
 import type { McpClient, McpClientOutcome, SteeringSelection } from '../shared/types.js';
 import { acquireVibeConfigLock, createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
@@ -439,6 +440,70 @@ function vplEntryOwnSubtableSpans(text: string, name: string): { readonly entryH
 	return undefined;
 }
 
+/** How many real `mcp_servers` array entries are named `name` -- a REAL
+ *  parse (smol-toml), the same ambiguity criterion VibeConfigAccess itself
+ *  uses, rather than a text heuristic. */
+function vplCountNamedEntries(text: string, name: string): number {
+	let doc: unknown;
+	try { doc = parseToml(text); } catch { return 0; }
+	if (typeof doc !== 'object' || doc === null) return 0;
+	const servers = (doc as Record<string, unknown>)['mcp_servers'];
+	if (!Array.isArray(servers)) return 0;
+	return servers.filter(s => typeof s === 'object' && s !== null && (s as Record<string, unknown>)['name'] === name).length;
+}
+
+/**
+ * Removes EVERY `[[mcp_servers]]` entry named `name`, used only when more
+ * than one such entry exists -- a genuinely ambiguous config
+ * VibeConfigAccess's own removeServer refuses to touch at all (it never
+ * guesses which of several same-named entries was meant). The superseded
+ * hand-written removal had no such ambiguity check and simply dropped every
+ * matching chunk, so this mirrors that one specific case locally rather
+ * than letting the whole cleanup refuse on it. For each matching entry,
+ * drops its own header+fields and every `mcp_servers.<sub>` sub-table still
+ * attached to it (consecutive or not, by the same forward-scan rule
+ * vplEntryOwnSubtableSpans uses); a genuinely unrelated table in between is
+ * never added to the removal set, so it survives untouched regardless of
+ * how many matching entries this removes.
+ */
+function removeAllNamedEntries(text: string, name: string): string {
+	const masked = vplMaskMultilineStringNewlines(text);
+	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
+	const keySegment = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
+	const dottedKey = `${keySegment}(?:\\s*\\.\\s*${keySegment})*`;
+	const headerRe = new RegExp(`^[ \\t]*(\\[\\[|\\[)[ \\t]*(${dottedKey})[ \\t]*(\\]\\]|\\])[ \\t]*(?:#.*)?\\r?$`, 'gm');
+	const headers = [...masked.matchAll(headerRe)];
+	const removeSpans: Array<[number, number]> = [];
+	for (let i = 0; i < headers.length; i++) {
+		const m = headers[i]!;
+		if (m[1] !== '[[') continue;
+		const first = vplFirstComponent(m[2]!);
+		if (first === undefined || first.name !== 'mcp_servers' || first.dotted) continue;
+		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : masked.length;
+		if (!nameLineRe.test(masked.slice(m.index!, bodyEnd))) continue;
+		removeSpans.push([m.index!, bodyEnd]);
+		for (let j = i + 1; j < headers.length; j++) {
+			const next = headers[j]!;
+			if (next[1] === '[[') break; // a new array element -- everything after it is someone else's
+			const nextFirst = vplFirstComponent(next[2]!);
+			if (nextFirst === undefined || nextFirst.name !== 'mcp_servers' || !nextFirst.dotted) continue;
+			const start = next.index!;
+			const end = j + 1 < headers.length ? headers[j + 1]!.index! : text.length;
+			removeSpans.push([start, end]);
+		}
+	}
+	if (removeSpans.length === 0) return text;
+	removeSpans.sort((a, b) => a[0] - b[0]);
+	let out = '';
+	let cursor = 0;
+	for (const [start, end] of removeSpans) {
+		if (start < cursor) continue; // an overlapping span already covered by a prior removal
+		out += text.slice(cursor, start);
+		cursor = end;
+	}
+	return out + text.slice(cursor);
+}
+
 /**
  * Remove a legacy insrc [[mcp_servers]] entry from the repo's own
  * .vibe/config.toml, via the shared real-TOML VibeConfigAccess (sc4) instead
@@ -483,7 +548,21 @@ export function removeVibeProjectServer(
 	// sits in) can only be read off the ORIGINAL structure -- not off
 	// whatever VibeConfigAccess's edit leaves behind.
 	const initialText = normalized();
-	const entryOwnSubtables = initialText === undefined ? undefined : vplEntryOwnSubtableSpans(initialText, 'insrc');
+	if (initialText === undefined) return 'absent';
+	// A genuinely ambiguous config (more than one entry named 'insrc') is
+	// exactly what VibeConfigAccess's own removeServer refuses to touch at
+	// all -- it never guesses which same-named entry was meant. The
+	// superseded hand-written removal had no such ambiguity check and
+	// simply dropped every matching chunk, so that ONE specific case is
+	// still handled directly here, bypassing VibeConfigAccess for just this
+	// call, rather than letting the whole cleanup refuse on it.
+	if (vplCountNamedEntries(initialText, 'insrc') > 1) {
+		const result = removeAllNamedEntries(initialText, 'insrc');
+		if (result.trim() === '') removeFile(repoPath);
+		else writeText(repoPath, result);
+		return 'removed';
+	}
+	const entryOwnSubtables = vplEntryOwnSubtableSpans(initialText, 'insrc');
 	const fs: VibeConfigFs = {
 		read: p => (p === mainPath ? normalized() : scratch.get(p)),
 		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },

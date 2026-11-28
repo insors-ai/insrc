@@ -761,26 +761,24 @@ test('removeVibeProjectServer never lets a sub-table\'s removal span swallow an 
 	assert.equal(removed.length, 0);
 });
 
-// t7 (disclosed, intentional): TWO genuinely duplicate `[[mcp_servers]]`
-// entries both named "insrc" is exactly the ambiguity VibeConfigAccess's own
-// already-approved contract refuses rather than guesses at (t5's
-// writers.test.ts: "toml writer refuses duplicate insrc sections (never
-// guesses) and leaves the file unchanged") -- the superseded hand-written
-// removal blindly dropped every matching chunk with no ambiguity check at
-// all. Adopting sc4's stricter, deliberate safety guarantee here is the
-// SAME accepted scope-narrowing as t5's own inline-array refusal, not a
-// bug: the caller's own try/catch still never fails the registration.
-test('removeVibeProjectServer refuses (never removes, never writes) on a genuinely ambiguous config holding TWO entries both named "insrc" -- VibeConfigAccess\'s own already-approved "never guess" contract, not a bug', async () => {
+test('removeVibeProjectServer drops EVERY entry named "insrc" when a config genuinely holds more than one (VibeConfigAccess itself would refuse the ambiguity; this one specific case is still handled directly, matching the superseded removal\'s own behavior)', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
-	const before = '[[mcp_servers]]\nname = "insrc"\ncommand = "a"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "b"\n';
-	const files = new Map([['/r', before]]);
-	let wrote = 0;
+	const files = new Map([['/r', 'theme = "x"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "a"\n\n[[mcp_servers]]\nname = "docs"\ncommand = "d"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "b"\n']]);
 	const removed: string[] = [];
-	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: () => { wrote++; }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
-	assert.throws(() => removeVibeProjectServer('/r', deps));
-	assert.equal(wrote, 0);
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.equal(text, 'theme = "x"\n\n[[mcp_servers]]\nname = "docs"\ncommand = "d"\n\n', 'both insrc entries are gone; docs survives');
 	assert.equal(removed.length, 0);
-	assert.equal(files.get('/r'), before, 'the file is left completely untouched');
+});
+
+test('removeVibeProjectServer deletes the file when removing every duplicate insrc entry leaves nothing', async () => {
+	const { removeVibeProjectServer } = await import('../mcp-register.js');
+	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "a"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "b"\n']]);
+	const removed: string[] = [];
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: () => { throw new Error('should not write when nothing remains'); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	assert.deepEqual(removed, ['/r']);
 });
 
 test('removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk', async () => {

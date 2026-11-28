@@ -5946,7 +5946,7 @@
       "currentRequalificationMainCommit": "0a670b06c"
     }
   ],
-  "remaining": "t15 full-bound acknowledgement performance fails on both hosts. Fresh production VSIX passed. No Story BUILD approval requested.",
+  "remaining": "Approved LLD9/PLAN5 permit1500ms acknowledgement; existing80sample evidence passes revised threshold and fresh production VSIX passed. Final t15 formal validation and human Story BUILD approval remain pending.",
   "currentLiveMatrixPassed": true,
   "requalificationBlockedBy": null,
   "currentNativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",

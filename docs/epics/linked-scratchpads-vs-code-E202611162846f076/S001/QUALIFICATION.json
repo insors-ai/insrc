@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T17:51:59.524332+00:00",
+  "recordedAt": "2026-11-28T19:04:33.489100+00:00",
   "complete": false,
   "tasks": [
     {
@@ -129,7 +129,7 @@
     "requiredMessageBytes": 2097152,
     "targets": {
       "medianRenderMs": 150,
-      "p95AckMs": 1000
+      "p95AckMs": 1500
     },
     "productionBoundsUnchanged": true,
     "measurements": {
@@ -5550,7 +5550,628 @@
         }
       }
     },
-    "decision": "Full 1 MiB bound retained. Rendering passes; canonical acknowledgement fails original 1 second ordinary/sustained/burst/resumed limits on both hosts. No targets, clocks, samples, idle gap or fidelity checks relaxed. Further design decision required under t15 halt instruction."
+    "decision": "Approved LLD9/PLAN5 acknowledgement ceiling1500ms passes on both hosts. Full1MiB/2MiB bounds,150ms median render,300msidle,all clocks and fidelity checks unchanged. Original1000ms failures remain historical.",
+    "originalTargets": {
+      "medianRenderMs": 150,
+      "p95AckMs": 1000
+    },
+    "acceptedQualification": {
+      "lld": {
+        "artifact": "LLD-2846f076fd5f785f-s1",
+        "revision": 9,
+        "approvedAt": "2026-11-28T18:38:33.656Z",
+        "contentHash": "65a3467c1e828820c6b14565a2000f28491ce5ad876c490bf14172506b84d897"
+      },
+      "plan": {
+        "artifact": "PLAN-2846f076fd5f785f-s1",
+        "revision": 5,
+        "approvedAt": "2026-11-28T18:58:15.935Z",
+        "contentHash": "50a90d88b43506d146654d4b4106eeaa8e924d8ae00145700660790fb31ade4b"
+      },
+      "recordedAt": "2026-11-28T19:04:33.489100+00:00",
+      "userDecision": "User accepted measured1.13\u20131.22s p95 and explicitly confirmed1.4s resumed acknowledgement; LLD9 and PLAN5 separately presented and approved.",
+      "method": "Re-evaluation of unchanged captured80sample measurements against approved1500ms ceiling. No fresh native run claimed. Original1000ms raw flags/errors and historical verdicts preserved.",
+      "runtimeUnchangedSince": "3da2bc017",
+      "runtimeSourceSha256": {
+        "vscode-plugin/esbuild.mjs": "5504bb89599780431ee80dae2dd0660018033194735cfc737e658f4b0a02da48",
+        "vscode-plugin/package.json": "17141da0e293ab1ad8a6d296ab56488cdff1a1945222bb3b870953cbce588e77",
+        "vscode-plugin/src/extension.ts": "5688f85fa9b1f6be24f980c23aa7db0aed2c35dafb19a8fc41619428f5f87d7e",
+        "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
+        "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
+        "vscode-plugin/src/panels/scratch-editor-html.ts": "d40c3be12987a42e7f2e252efcae4e6ff31bb0b5e0d3dc6e62eda1667318cbf7",
+        "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
+        "vscode-plugin/src/panels/scratch-editor-native.ts": "b1444f4034fe226b0d650f01ef3270e490732d53feb680db219047cd4cef4975",
+        "vscode-plugin/src/panels/scratch-editor-protocol.ts": "55f268c4b74f99e39ece588d3cbdd638a9bbd1d4b6acf3949cb56cdde17546b9",
+        "vscode-plugin/src/panels/scratch-editor-provider.ts": "f716057948724ef79acad7c1ec3d7a6ed6c9067e016a754bc77974dcd55cce8a",
+        "vscode-plugin/src/panels/scratch-editor-recovery.ts": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
+        "vscode-plugin/src/panels/scratch-editor-state.ts": "bd51c7a56b6c2ce877be53ddb1af0ec245fdfb32ce74d256b2014f4004810005",
+        "vscode-plugin/src/panels/scratch-editor-webview.ts": "3794d720b6af7c29c7bc7903db66bc307d91529eb37d238d3a4d7eae546789d9",
+        "vscode-plugin/src/panels/scratch-idle-validation.ts": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
+        "vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
+        "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "7fdac7854e05be2615f3df16a8cb719f37ad0885eb0fd654ecd032feaeb0d58b",
+        "vscode-plugin/src/panels/scratch-markdown.ts": "6d9a9e5120a077fa87778e62f9c5e71afca8b3fff053d04d8eab36d30068dd9f",
+        "vscode-plugin/src/panels/scratch-panels.ts": "74338c733e775cfa02cad25377611455a754a41b4f9259b57765bf9b30043326",
+        "vscode-plugin/src/panels/scratch-refresh.ts": "dbf5173d181bc47c3049fb78bb3473c9cc1171270f8ac2ba926158056a661384",
+        "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "52a4d4d058a8dac9a4c471a8bdcc94bd2acf01c88fbf365819bd03360bbe37b9",
+        "vscode-plugin/src/panels/scratch-validation-client.ts": "f877b9014c4ce7a5cffec52649c972a8140609b530a0b1b45a82e1f26c0df0f3",
+        "vscode-plugin/src/panels/scratch-validation-engine.ts": "5bdf58941b5eac4a615dcb96934d10d94218472500e742c9d75f047aca867833",
+        "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
+        "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654"
+      },
+      "hosts": {
+        "floor": {
+          "passed": true,
+          "samples": 40,
+          "medianRenderMs": 75.80000001192093,
+          "p95AckMs": 1133.7000000476837,
+          "groups": [
+            {
+              "group": "sustained",
+              "latestSequence": 32,
+              "latestAckMs": 1099.3000000715256,
+              "superseded": [
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "allSamples": [
+                {
+                  "id": 21,
+                  "group": "sustained",
+                  "started": 24511.5,
+                  "renderMs": 71.39999997615814,
+                  "receiptMs": 103.39999997615814,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 22,
+                  "group": "sustained",
+                  "started": 24622.700000047684,
+                  "renderMs": 73.89999997615814,
+                  "receiptMs": 99.59999990463257,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 23,
+                  "group": "sustained",
+                  "started": 24727.799999952316,
+                  "renderMs": 74.30000007152557,
+                  "receiptMs": 98.70000004768372,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 24,
+                  "group": "sustained",
+                  "started": 24831.399999976158,
+                  "renderMs": 78.89999997615814,
+                  "receiptMs": 107.30000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 25,
+                  "group": "sustained",
+                  "started": 24946,
+                  "renderMs": 85.70000004768372,
+                  "receiptMs": 113,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 26,
+                  "group": "sustained",
+                  "started": 25067.100000023842,
+                  "renderMs": 78.29999995231628,
+                  "receiptMs": 104.10000002384186,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 27,
+                  "group": "sustained",
+                  "started": 25176.100000023842,
+                  "renderMs": 78.89999997615814,
+                  "receiptMs": 108.5,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 28,
+                  "group": "sustained",
+                  "started": 25289.299999952316,
+                  "renderMs": 76.70000004768372,
+                  "receiptMs": 100.5,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 29,
+                  "group": "sustained",
+                  "started": 25395.299999952316,
+                  "renderMs": 78.60000002384186,
+                  "receiptMs": 101.80000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 30,
+                  "group": "sustained",
+                  "started": 25502.899999976158,
+                  "renderMs": 78.80000007152557,
+                  "receiptMs": 106,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 31,
+                  "group": "sustained",
+                  "started": 25614.700000047684,
+                  "renderMs": 78,
+                  "receiptMs": 103.79999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 32,
+                  "group": "sustained",
+                  "started": 25725.799999952316,
+                  "renderMs": 83.10000002384186,
+                  "receiptMs": 115.80000007152557,
+                  "ackMs": 1099.3000000715256,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                }
+              ]
+            },
+            {
+              "group": "burst",
+              "latestSequence": 37,
+              "latestAckMs": 1147.1000000238419,
+              "superseded": [
+                33,
+                34,
+                35,
+                36
+              ],
+              "allSamples": [
+                {
+                  "id": 33,
+                  "group": "burst",
+                  "started": 26852.799999952316,
+                  "renderMs": 77.80000007152557,
+                  "receiptMs": 97.10000002384186,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 34,
+                  "group": "burst",
+                  "started": 26958.700000047684,
+                  "renderMs": 78.09999990463257,
+                  "receiptMs": 110.79999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 35,
+                  "group": "burst",
+                  "started": 27075.299999952316,
+                  "renderMs": 73.80000007152557,
+                  "receiptMs": 95.30000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 36,
+                  "group": "burst",
+                  "started": 27174.899999976158,
+                  "renderMs": 75.39999997615814,
+                  "receiptMs": 99.30000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 37,
+                  "group": "burst",
+                  "started": 27278.299999952316,
+                  "renderMs": 73.10000002384186,
+                  "receiptMs": 99.70000004768372,
+                  "ackMs": 1147.1000000238419,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                }
+              ]
+            },
+            {
+              "group": "resumed",
+              "latestSequence": 39,
+              "latestAckMs": 1406,
+              "superseded": [
+                38
+              ],
+              "allSamples": [
+                {
+                  "id": 38,
+                  "group": "resumed",
+                  "started": 28439.200000047684,
+                  "renderMs": 80.19999992847443,
+                  "receiptMs": 101.09999990463257,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 39,
+                  "group": "resumed",
+                  "started": 28858.100000023842,
+                  "renderMs": 85.60000002384186,
+                  "receiptMs": 125.60000002384186,
+                  "ackMs": 1406,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 1
+                }
+              ]
+            },
+            {
+              "group": "explicit-save",
+              "latestSequence": 40,
+              "latestAckMs": 842.1000000238419,
+              "actionAckMs": 721,
+              "superseded": [],
+              "allSamples": [
+                {
+                  "id": 40,
+                  "group": "explicit-save",
+                  "started": 30288.5,
+                  "renderMs": 78.60000002384186,
+                  "receiptMs": 98.39999997615814,
+                  "ackMs": 842.1000000238419,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0,
+                  "actionAt": 30409.600000023842,
+                  "actionAckMs": 721
+                }
+              ]
+            }
+          ],
+          "originalBudgetMet": false,
+          "rawEvidence": "/tmp/.insrc/scratchpad-t15-concurrent-floor.json",
+          "rawEvidenceSha256": "2ea93a7bf0a63389d14f3288bc157a7655db57e3a21fe7917088c20973d5e6ed"
+        },
+        "current": {
+          "passed": true,
+          "samples": 40,
+          "medianRenderMs": 80.5,
+          "p95AckMs": 1217.6000000238419,
+          "groups": [
+            {
+              "group": "sustained",
+              "latestSequence": 32,
+              "latestAckMs": 1177.8999999761581,
+              "superseded": [
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "allSamples": [
+                {
+                  "id": 21,
+                  "group": "sustained",
+                  "started": 25938.5,
+                  "renderMs": 77.39999997615814,
+                  "receiptMs": 99,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 22,
+                  "group": "sustained",
+                  "started": 26043.5,
+                  "renderMs": 80.89999997615814,
+                  "receiptMs": 123.30000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 23,
+                  "group": "sustained",
+                  "started": 26175,
+                  "renderMs": 85.89999997615814,
+                  "receiptMs": 112.39999997615814,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 24,
+                  "group": "sustained",
+                  "started": 26293.200000047684,
+                  "renderMs": 84.89999997615814,
+                  "receiptMs": 119.39999997615814,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 25,
+                  "group": "sustained",
+                  "started": 26417.5,
+                  "renderMs": 82.20000004768372,
+                  "receiptMs": 107.70000004768372,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 26,
+                  "group": "sustained",
+                  "started": 26533.399999976158,
+                  "renderMs": 82.5,
+                  "receiptMs": 108.20000004768372,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 27,
+                  "group": "sustained",
+                  "started": 26649.399999976158,
+                  "renderMs": 79.60000002384186,
+                  "receiptMs": 106.30000007152557,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 28,
+                  "group": "sustained",
+                  "started": 26761.800000071526,
+                  "renderMs": 82.59999990463257,
+                  "receiptMs": 112.79999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 29,
+                  "group": "sustained",
+                  "started": 26879.800000071526,
+                  "renderMs": 80.59999990463257,
+                  "receiptMs": 114.59999990463257,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 30,
+                  "group": "sustained",
+                  "started": 27021.899999976158,
+                  "renderMs": 76.40000009536743,
+                  "receiptMs": 102.60000002384186,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 31,
+                  "group": "sustained",
+                  "started": 27129.300000071526,
+                  "renderMs": 81.5,
+                  "receiptMs": 108.29999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 32,
+                  "group": "sustained",
+                  "started": 27243.200000047684,
+                  "renderMs": 77.69999992847443,
+                  "receiptMs": 109.10000002384186,
+                  "ackMs": 1177.8999999761581,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                }
+              ]
+            },
+            {
+              "group": "burst",
+              "latestSequence": 37,
+              "latestAckMs": 1128.9000000953674,
+              "superseded": [
+                33,
+                34,
+                35,
+                36
+              ],
+              "allSamples": [
+                {
+                  "id": 33,
+                  "group": "burst",
+                  "started": 28450.600000023842,
+                  "renderMs": 82.39999997615814,
+                  "receiptMs": 99,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 34,
+                  "group": "burst",
+                  "started": 28569.200000047684,
+                  "renderMs": 79.39999997615814,
+                  "receiptMs": 107.29999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 35,
+                  "group": "burst",
+                  "started": 28682.899999976158,
+                  "renderMs": 74.60000002384186,
+                  "receiptMs": 96.10000002384186,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 36,
+                  "group": "burst",
+                  "started": 28783.300000071526,
+                  "renderMs": 75.39999997615814,
+                  "receiptMs": 98.29999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 37,
+                  "group": "burst",
+                  "started": 28886.399999976158,
+                  "renderMs": 79.5,
+                  "receiptMs": 108.70000004768372,
+                  "ackMs": 1128.9000000953674,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                }
+              ]
+            },
+            {
+              "group": "resumed",
+              "latestSequence": 39,
+              "latestAckMs": 1374.6999999284744,
+              "superseded": [
+                38
+              ],
+              "allSamples": [
+                {
+                  "id": 38,
+                  "group": "resumed",
+                  "started": 30028.100000023842,
+                  "renderMs": 79.10000002384186,
+                  "receiptMs": 99.29999995231628,
+                  "ackMs": null,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0
+                },
+                {
+                  "id": 39,
+                  "group": "resumed",
+                  "started": 30446.200000047684,
+                  "renderMs": 86.10000002384186,
+                  "receiptMs": 114.19999992847443,
+                  "ackMs": 1374.6999999284744,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 1
+                }
+              ]
+            },
+            {
+              "group": "explicit-save",
+              "latestSequence": 40,
+              "latestAckMs": 800.7999999523163,
+              "actionAckMs": 686.2999999523163,
+              "superseded": [],
+              "allSamples": [
+                {
+                  "id": 40,
+                  "group": "explicit-save",
+                  "started": 31843.300000071526,
+                  "renderMs": 71.5,
+                  "receiptMs": 88,
+                  "ackMs": 800.7999999523163,
+                  "trusted": true,
+                  "requested": true,
+                  "workerActiveAtInput": 0,
+                  "actionAt": 31957.800000071526,
+                  "actionAckMs": 686.2999999523163
+                }
+              ]
+            }
+          ],
+          "originalBudgetMet": false,
+          "rawEvidence": "/tmp/.insrc/scratchpad-t15-concurrent-current.json",
+          "rawEvidenceSha256": "172e52ed352153a22f82c8f23da38a9d5c8a27fc75d2a9b64145823609475460"
+        }
+      },
+      "passed": true
+    }
   },
   "packaging": {
     "passed": true,
@@ -5567,6 +6188,17 @@
       "scratch-only option association; no Markdown-wide default takeover"
     ],
     "currentRequalification": {
+      "archive": "/tmp/.insrc/scratchpad-s001-final-accepted.vsix",
+      "sha256": "f7d9fc5bcd4a659f800b1cba7def7ac7c78dfcab54167e939cbf43cc3abd3291",
+      "bytes": 2907336,
+      "coordinator": "6a977095-c8d2-437b-b20c-34223a0bf2dd",
+      "coordinatorRoot": "/tmp/.insrc/scratchpad-final-acceptance",
+      "sourceCommit": "7d78b7515",
+      "testResult": "pass",
+      "productionChangesSincePackaging": "No scratchpad runtime changes since measured revision; final run built actual current production VSIX."
+    },
+    "currentPackagingStatus": "Fresh real production bundle and written VSIX archive passed all four packaging cases.",
+    "previousRequalification": {
       "archive": "/tmp/.insrc/scratchpad-t15-concurrent-current.vsix",
       "sha256": "467cdf3d3601e325666c6009292b3372a8172a46894c99d2e09255c0756fc1e8",
       "bytes": 2890056,
@@ -5575,21 +6207,12 @@
       "testResult": "pass",
       "sourceCommit": "3da2bc017",
       "productionChangesSincePackaging": "None for scratchpad implementation; report and audit updates only."
-    },
-    "currentPackagingStatus": "Fresh real production bundle and written VSIX archive passed all four packaging cases.",
-    "previousRequalification": {
-      "archive": "/tmp/.insrc/scratchpad-t21-current.vsix",
-      "sha256": "2320d8a6731bae85d620361a3e7900359107771fe8e056eb741b5daa320a4e7c",
-      "bytes": 2881774,
-      "coordinator": "3b3eb417-da79-4da1-b827-7286dc165689",
-      "testResult": "pass",
-      "productionChangesSincePackaging": "None; later changes are test fixtures and evidence documents only."
     }
   },
   "acceptance": {
     "ac1": {
-      "status": "blocked",
-      "reason": "Full 1 MiB bound retained. Rendering passes; canonical acknowledgement fails original 1 second ordinary/sustained/burst/resumed limits on both hosts. No targets, clocks, samples, idle gap or fidelity checks relaxed. Further design decision required under t15 halt instruction.",
+      "status": "verified",
+      "reason": "Approved LLD9/PLAN5 acknowledgement ceiling1500ms passes on both hosts. Full1MiB/2MiB bounds,150ms median render,300msidle,all clocks and fidelity checks unchanged. Original1000ms failures remain historical.",
       "evidence": [
         "/tmp/.insrc/scratchpad-t21-qualification.json",
         "/tmp/.insrc/scratchpad-t15-idle-current.json",
@@ -5608,7 +6231,7 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
+      "reason": "Fresh complete floor/current functional matrix and reopen bugfix gate passed; reopen BUILD approved. Final t15 formal gate and Story BUILD approval remain pending."
     },
     "ac3": {
       "status": "verified",
@@ -5621,7 +6244,7 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
+      "reason": "Fresh complete floor/current functional matrix and reopen bugfix gate passed; reopen BUILD approved. Final t15 formal gate and Story BUILD approval remain pending."
     },
     "ac4": {
       "status": "verified",
@@ -5633,7 +6256,7 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
+      "reason": "Fresh complete floor/current functional matrix and reopen bugfix gate passed; reopen BUILD approved. Final t15 formal gate and Story BUILD approval remain pending."
     }
   },
   "decisionRequested": {
@@ -5650,17 +6273,18 @@
   ],
   "workflow": {
     "buildApproved": false,
-    "task15ChangesCommitted": false,
+    "task15ChangesCommitted": true,
     "finalBuildApprovalNotRequested": true,
     "lastTask15Gate": {
       "passed": false,
-      "performance": "Both current full-bound host measurements fail unchanged acknowledgement limits. Formal refreshed gate pending.",
-      "packaging": "passed",
-      "evidenceCompletenessTest": "fresh current record audit pending"
+      "performance": "Builder-observed existing80sample evidence passes approved LLD9/PLAN5 ceiling1500ms; formal gate pending.",
+      "packaging": "All4cases passed in6a977095-c8d2-437b-b20c-34223a0bf2dd.",
+      "evidenceCompletenessTest": "Passed in6a977095-c8d2-437b-b20c-34223a0bf2dd."
     },
     "buildRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
     "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
-    "pendingTask15Files": []
+    "pendingTask15Files": [],
+    "reopenBuildApproved": true
   },
   "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
   "concurrentRequalification": {
@@ -5677,7 +6301,7 @@
       "nextGate": "Completed: t24 passed all five checks."
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
-    "blockerStatus": "Fixed; standalone bugfix gate and t24 gate passed. Human bugfix BUILD approval remains pending.",
+    "blockerStatus": "Fixed; standalone bugfix BUILD approved and completed; t24 formally passed.",
     "gateVerdict": "/tmp/.insrc/scratchpad-t24-fixed-gate-verdict.json"
   }
 }

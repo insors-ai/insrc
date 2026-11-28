@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 // An audit check of the captured Story evidence, not another performance run.
 // Budget failure is an expected valid record; missing samples or a false
@@ -39,13 +40,24 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.deepEqual(Object.keys(report.acceptance).sort(), ['ac1','ac2','ac3','ac4']);
   for(const ac of Object.values(report.acceptance) as any[]){assert.ok(['blocked','verified'].includes(ac.status));assert.ok(ac.evidence.length);}
   assert.equal(report.performance.requiredNoteBytes,1048576);assert.equal(report.performance.requiredMessageBytes,2097152);
-  assert.deepEqual(report.performance.targets,{medianRenderMs:150,p95AckMs:1000});
+  assert.deepEqual(report.performance.targets,{medianRenderMs:150,p95AckMs:1500});
+  assert.deepEqual(report.performance.originalTargets,{medianRenderMs:150,p95AckMs:1000});
+  const revision=report.performance.acceptedQualification;
+  assert.equal(revision.lld.revision,9);assert.ok(revision.lld.approvedAt);
+  assert.equal(revision.plan.revision,5);assert.ok(revision.plan.approvedAt);
+  assert.equal(revision.runtimeUnchangedSince,'3da2bc017');
+  assert.equal(Object.keys(revision.runtimeSourceSha256).length,24);
+  for(const [path,hash] of Object.entries(revision.runtimeSourceSha256)) {
+    const bytes=await readFile(new URL('../../../../'+path,import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,`Runtime changed since native qualification: ${path}`);
+  }
   const results=[];
   for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']]) {
     const raw=report.performance.rawConcurrentQualification[target],summary=report.performance.concurrentCorrection[target];
     assert.equal(raw.hardware.vscode,version);assert.equal(raw.hardware.privateDisplay,true);assert.equal(raw.bytes,1048576);assert.equal(raw.noteBound,1048576);assert.equal(raw.messageBound,2097152);
     assert.equal(raw.samples.length,40);assert.ok(raw.samples.every((s:any)=>s.trusted&&Number.isFinite(s.renderMs)&&Number.isFinite(s.receiptMs)));
     assert.deepEqual(raw.samples.map((s:any)=>s.id),Array.from({length:40},(_,i)=>i+1));
+    assert.deepEqual(['ordinary','sustained','burst','resumed','explicit-save'].map(group=>raw.samples.filter((s:any)=>s.group===group).length),[20,12,5,2,1]);
     const ordinary=raw.samples.filter((s:any)=>s.group==='ordinary');assert.equal(ordinary.length,20);assert.ok(ordinary.every((s:any)=>Number.isFinite(s.ackMs)&&s.ackMs>=300));
     const renders=ordinary.map((s:any)=>s.renderMs).sort((a:number,b:number)=>a-b),acks=ordinary.map((s:any)=>s.ackMs).sort((a:number,b:number)=>a-b);
     assert.equal(raw.medianRenderMs,(renders[9]+renders[10])/2);assert.equal(raw.p95AckMs,acks[18]);assert.equal(summary.medianRenderMs,raw.medianRenderMs);assert.equal(summary.p95AckMs,raw.p95AckMs);
@@ -53,8 +65,13 @@ test('scratch final qualification accounts for every task acceptance check and f
     for(const g of raw.groups){const rows=raw.samples.filter((s:any)=>s.group===g.group),last=rows.at(-1);assert.equal(g.latestSequence,last.id);assert.equal(g.latestAckMs,last.ackMs);assert.ok(Number.isFinite(last.ackMs));assert.deepEqual(g.superseded,rows.filter((s:any)=>s!==last&&s.ackMs===null).map((s:any)=>s.id));}
     assert.ok(raw.samples.findLast((s:any)=>s.group==='resumed').workerActiveAtInput>0);
     assert.ok(Number.isFinite(raw.groups.find((g:any)=>g.group==='explicit-save').actionAckMs));
-    const meets=raw.medianRenderMs<=150&&raw.p95AckMs<=1000&&raw.groups.filter((g:any)=>g.group!=='explicit-save').every((g:any)=>g.latestAckMs<=1000);
-    assert.equal(raw.budgetMet,meets);assert.equal(summary.passedBudget,meets);results.push(meets);
+    const meetsOriginal=raw.medianRenderMs<=150&&raw.p95AckMs<=1000&&raw.groups.filter((g:any)=>g.group!=='explicit-save').every((g:any)=>g.latestAckMs<=1000);
+    assert.equal(raw.budgetMet,meetsOriginal);assert.equal(summary.passedBudget,meetsOriginal);
+    assert.equal(meetsOriginal,false,'Preserve the original failed acknowledgement result');
+    const meets=raw.medianRenderMs<=150&&raw.p95AckMs<=1500&&raw.groups.filter((g:any)=>g.group!=='explicit-save').every((g:any)=>g.latestAckMs<=1500);
+    assert.equal(revision.hosts[target].passed,meets);assert.equal(revision.hosts[target].p95AckMs,raw.p95AckMs);
+    assert.deepEqual(revision.hosts[target].groups,raw.groups);
+    assert.equal(revision.hosts[target].samples,40);results.push(meets);
   }
   const performancePassed=results.every(Boolean);
   assert.equal(report.acceptance.ac1.status,performancePassed?'verified':'blocked');

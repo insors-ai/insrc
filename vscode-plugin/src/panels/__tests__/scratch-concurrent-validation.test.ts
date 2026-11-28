@@ -86,3 +86,23 @@ test('current independent executor failure rejects the join and retains staged t
     s.stage('# Retained\n');await Promise.all(f.stages);await f.prepare('a');await until(()=>f.calls.length===1);f.authorize('a');await Promise.all(f.stages);f.calls[0]!.gate.reject(new Error('Background validation timed out'));await f.controller.flush();assert.equal(f.edits.length,0);assert.equal(s.markdown,'# Retained\n');assert.equal(s.conflicted,true);assert.ok(f.persisted()>0);
   }finally{await f.controller.dispose();}
 });
+
+test('closed unapplied pane sessions release snapshots while durable recovery and accepted work own their lifetime',async()=>{
+  const f=fixture();f.add('kept');try{
+    for(let i=0;i<50;i++){const id=`closed${i}`,s=f.add(id);s.stage('# Retained draft\n');await Promise.all(f.stages);await f.prepare(id);f.controller.removePane(id);}
+    const internal=f.controller as unknown as {panes:Map<string,unknown>;queuedPreparation?:unknown};assert.deepEqual([...internal.panes.keys()],['kept']);assert.equal(internal.queuedPreparation,undefined);assert.equal(f.edits.length,0);assert.equal(f.persisted(),50);
+    for(const c of f.calls)c.gate.resolve({allowed:true});await tick();assert.deepEqual([...internal.panes.keys()],['kept']);
+  }finally{for(const c of f.calls)c.gate.resolve({allowed:true});await f.controller.dispose();}
+});
+
+test('newer typing during failed validation recovery persistence survives and can be freshly authorized',async()=>{
+  const recovery=deferred<void>(),entered=deferred<void>(),checks:ReturnType<typeof deferred<{allowed:boolean}>>[]=[],pending:Promise<void>[]=[],frames:ScratchHostToEditor[]=[];
+  let recovering=false,document={version:1,markdown:'# Source\n'},edits=0;
+  const controller=new ScratchDocumentController({read:()=>document,retainDraft:async d=>{if(recovering&&d.draftSeq===1){entered.resolve();await recovery.promise;}},draftApplied:async()=>{},warn:()=>{},admit:async()=>{const gate=deferred<{allowed:boolean}>();checks.push(gate);return gate.promise;},applyEdit:async edit=>{edits++;document={version:document.version+1,markdown:document.markdown.slice(0,edit.start)+edit.text+document.markdown.slice(edit.end)};controller.documentChanged();return true;}});
+  const state=new ScratchRendererState('a',controller.snapshot,d=>{const p=controller.receive('a',d);pending.push(p);void p.catch(()=>{});});controller.addPane('a',m=>{frames.push(m);state.receive(m);},false);
+  try{
+    state.stage('# First\n');state.authorize(1,1,state.snapshot.digest);await Promise.all(pending);await until(()=>checks.length===1);recovering=true;checks[0]!.reject(new Error('Old peer failure'));await entered.promise;
+    state.stage('# Latest\n');await Promise.all(pending);recovery.resolve();await controller.flush();assert.equal(edits,0);assert.equal(state.conflicted,false);assert.equal(state.markdown,'# Latest\n');assert.ok(frames.some(m=>m.type==='admission-superseded'&&m.draftSeq===1));
+    state.authorize(2,state.snapshot.version,state.snapshot.digest);await until(()=>checks.length===2);checks[1]!.resolve({allowed:true});await controller.flush();assert.equal(edits,1);assert.equal(document.markdown,'# Latest\n');assert.equal(state.hasPending,false);
+  }finally{recovery.resolve();for(const c of checks)c.resolve({allowed:true});await controller.dispose();}
+});

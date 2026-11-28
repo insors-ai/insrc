@@ -100,7 +100,9 @@ export class ScratchDocumentController {
     this.cancelPreparations(pane);
     pane.attached = false; // accepted jobs continue; never cancel them on tab disposal
     this.notify();
-    if ((pane.latest?.draftSeq ?? 0) <= pane.appliedSeq && !this.jobs.some(job => job.pane === pane) && this.inFlight?.pane !== pane) this.panes.delete(id);
+    // Durable recovery owns unapplied bytes. Accepted work retains its own pane
+    // reference; the live-session map must not retain every closed editor.
+    this.panes.delete(id);
   }
   validationUnavailable(): void {
     if (this.disposed) return;
@@ -339,11 +341,18 @@ export class ScratchDocumentController {
         }
         for (const other of this.panes.values()) if (other !== pane) this.post(other, { type: 'document-state', paneSessionId: other.id, ...applied, locked: other.locked });
       } catch {
+        const accepted = this.inFlight?.draft === draft;
         // A clear can fail after unlink (for example directory fsync). Restore
         // the latest snapshot before reporting an unconfirmed operation.
         try { await this.deps.retainDraft(pane.latest ?? draft); }
         catch { this.deps.warn('Scratchpad recovery could not be persisted; keep this pane open and copy the draft before closing.'); }
-        this.conflict(pane, draft.draftSeq, 'Edit could not be confirmed; source and recovery draft retained where storage is available.');
+        // Recovery persistence yields. A peer failure from an older generation
+        // cannot acquire authority to freeze text staged during that await.
+        const current = this.read();
+        if (!accepted && !this.frozen && pane.latest?.draftSeq !== draft.draftSeq && current.version === draft.baseVersion && current.digest === draft.baseDigest) {
+          pane.cancelledParent = { editId: draft.editId, baseVersion: current.version, baseDigest: current.digest };
+          if (!await this.post(pane, { type: 'admission-superseded', paneSessionId: pane.id, draftSeq: draft.draftSeq, editId: draft.editId, baseVersion: current.version, baseDigest: current.digest }) && pane.attached) this.conflict(pane, pane.latest?.draftSeq ?? draft.draftSeq, 'Validation cancellation could not be confirmed; draft retained.');
+        } else this.conflict(pane, draft.draftSeq, 'Edit could not be confirmed; source and recovery draft retained where storage is available.');
       }
       finally { this.inFlight = undefined; if (!pane.attached && (pane.latest?.draftSeq ?? 0) <= pane.appliedSeq && !this.jobs.some(job => job.pane === pane)) this.panes.delete(pane.id); }
     }

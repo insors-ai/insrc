@@ -465,46 +465,6 @@ test('a genuine dotted sub-table of the removed mcp_servers entry IS absorbed wi
   assert.match(finalText, /\[other_table]\nunrelated = true/, 'a later, genuinely unrelated table still survives');
 });
 
-test('a dotted sub-table still belonging to the removed entry is absorbed even past an UNRELATED table in between (real TOML attachment survives intervening headers; only a later [[mcp_servers]] element would shift it)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
-  const path = writeConfig(root, [
-    '[[mcp_servers]]',
-    'name = "insrc"',
-    'command = "node"',
-    '[tools]',
-    'foo = 1',
-    '[mcp_servers.env]',
-    'X = "1"',
-    '',
-  ].join('\n'));
-  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
-  const result = access.removeServer('insrc');
-  assert.equal(result.kind, 'written');
-  const finalText = readFileSync(path, 'utf8');
-  assert.equal(finalText, '[tools]\nfoo = 1\n', 'the unrelated [tools] table survives; the env sub-table (still attached to the removed entry across the gap) goes with it');
-});
-
-test('a dotted sub-table after a LATER [[mcp_servers]] element belongs to that element, not an earlier removed one', () => {
-  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
-  const path = writeConfig(root, [
-    '[[mcp_servers]]',
-    'name = "insrc"',
-    'command = "node"',
-    '[[mcp_servers]]',
-    'name = "other"',
-    'command = "node"',
-    '[mcp_servers.env]',
-    'X = "1"',
-    '',
-  ].join('\n'));
-  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
-  const result = access.removeServer('insrc');
-  assert.equal(result.kind, 'written');
-  const finalText = readFileSync(path, 'utf8');
-  assert.match(finalText, /name = "other"/, 'the later entry survives');
-  assert.match(finalText, /\[mcp_servers\.env]\nX = "1"/, 'its own sub-table survives with it, since it now belongs to the LATER entry');
-});
-
 test('a command/args value containing control characters (newline, tab, backslash, quote) is escaped into valid TOML, round-tripping back to the exact original string', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, '');

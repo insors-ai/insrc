@@ -325,6 +325,42 @@ function moveVibeInlineListToTables(text: string, key: string): string {
 }
 
 /**
+ * VibeConfigAccess.removeServer only absorbs a CONSECUTIVE run of
+ * `[mcp_servers.<sub>]` sub-tables immediately after the entry it removes; a
+ * sub-table sitting past an UNRELATED intervening table is left behind,
+ * attached to nothing in the real file's own structure. Real TOML still
+ * attaches such a sub-table to the most recently defined `[[mcp_servers]]`
+ * element regardless of what sits in between -- only a NEW `[[mcp_servers]]`
+ * element would shift that attachment forward -- so once the owning entry
+ * is gone, any dotted `mcp_servers.<sub>` header with no `[[mcp_servers]]`
+ * element remaining before it in the RESULT text is now orphaned and must
+ * go too. Scoped to this one call site; reuses moveVibeInlineListToTables's
+ * own (unmasked) header-scan convention.
+ */
+function dropOrphanedMcpServersSubtables(text: string): string {
+	const headerRe = /^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
+	const matches = [...text.matchAll(headerRe)];
+	let sawArrayEntry = false;
+	const drops: Array<[number, number]> = [];
+	for (let i = 0; i < matches.length; i++) {
+		const m = matches[i]!;
+		const first = vplFirstComponent(m[2]!);
+		if (first === undefined || first.name !== 'mcp_servers') continue;
+		if (m[1] === '[[' && !first.dotted) { sawArrayEntry = true; continue; }
+		if (first.dotted && !sawArrayEntry) {
+			const start = m.index!;
+			const end = i + 1 < matches.length ? matches[i + 1]!.index! : text.length;
+			drops.push([start, end]);
+		}
+	}
+	if (drops.length === 0) return text;
+	let out = '';
+	let cursor = 0;
+	for (const [start, end] of drops) { out += text.slice(cursor, start); cursor = end; }
+	return out + text.slice(cursor);
+}
+
+/**
  * Remove a legacy insrc [[mcp_servers]] entry from the repo's own
  * .vibe/config.toml, via the shared real-TOML VibeConfigAccess (sc4) instead
  * of a hand-written line-based removal. Returns 'absent' when the file has
@@ -369,14 +405,17 @@ export function removeVibeProjectServer(
 		remove: p => { scratch.delete(p); },
 		write: (p, content) => { scratch.set(p, content); },
 		rename: (from, to) => {
-			const content = scratch.get(from) ?? '';
+			const raw = scratch.get(from) ?? '';
 			scratch.delete(from);
-			if (to !== mainPath) { scratch.set(to, content); return; }
+			if (to !== mainPath) { scratch.set(to, raw); return; }
 			// The real commit point: decide write-vs-delete from the FINAL
 			// content before it ever reaches writeVibeProjectConfig, so a
 			// cleanup that empties the file calls removeVibeProjectConfig
 			// instead — mutually exclusive, matching the old behavior exactly
-			// (never both).
+			// (never both). dropOrphanedMcpServersSubtables first drops any
+			// sub-table VibeConfigAccess's own consecutive-only absorption
+			// left stranded past an unrelated intervening table.
+			const content = dropOrphanedMcpServersSubtables(raw);
 			if (content.trim() === '') removeFile(repoPath);
 			else writeText(repoPath, content);
 		},

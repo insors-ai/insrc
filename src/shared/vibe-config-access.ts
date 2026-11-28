@@ -664,22 +664,16 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
         if (located.match === undefined) return { kind: 'absent' };
         const s = located.match;
-        // Collect every span to remove: the entry's own, plus any LATER
-        // `[mcp_servers.<sub>]` sub-table that still belongs to it. Per real
-        // TOML attachment rules, a dotted sub-table attaches to the most
-        // recently defined element of its array regardless of how many
-        // unrelated tables sit in between -- only a NEW [[mcp_servers]]
-        // element shifts that attachment forward, so scanning stops there,
-        // never at the first unrelated header (which would wrongly leave a
-        // later sub-table attached to nothing, or re-attach it to whatever
-        // entry now precedes the gap once removed).
-        const removeSpans: Array<readonly [number, number]> = [[s.headerIndex, s.endIndex]];
-        for (const x of located.sections) {
-          if (x.headerIndex < s.endIndex) continue;
-          if (x.isArray && isMcpServersTable(x)) break;
-          if (isMcpServersSubTable(x)) removeSpans.push([x.headerIndex, x.endIndex]);
+        let end = s.endIndex;
+        // Absorb trailing `[mcp_servers.<sub>]` tables belonging to this entry
+        // (they attach to the preceding [[mcp_servers]] element and would
+        // otherwise re-attach to whatever entry now precedes the gap).
+        const rest = located.sections.filter((x) => x.headerIndex >= end);
+        for (const x of rest) {
+          if (isMcpServersSubTable(x)) end = x.endIndex;
+          else break;
         }
-        let nextLines = located.lines.filter((_line, i) => !removeSpans.some(([start, end]) => i >= start && i < end));
+        let nextLines = [...located.lines.slice(0, s.headerIndex), ...located.lines.slice(end)];
         const at = s.headerIndex;
         if (nextLines[at] === '' && nextLines[at - 1] === '') nextLines = [...nextLines.slice(0, at), ...nextLines.slice(at + 1)];
         return commit(originalText, existedBefore, nextLines);

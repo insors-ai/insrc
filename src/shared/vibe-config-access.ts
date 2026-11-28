@@ -163,9 +163,20 @@ export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfi
     if (fs.read(path) === content) fs.remove(path);
   };
   if (fs.createExclusive(path, content) === 'created') return { release };
-  const existing = parseLockContent(fs.read(path));
+  const existingRaw = fs.read(path);
+  const existing = parseLockContent(existingRaw);
   if (existing === undefined) return { refused: true, reason: 'the lock file exists but is unreadable or malformed' };
   if (isProcessAlive(existing.pid)) return { refused: true, reason: `the lock is held by pid ${existing.pid}` };
+  // Re-read immediately before reclaiming: another reclaimer may have already
+  // unlinked this exact dead holder and created its OWN live lock in the time
+  // it took to run the liveness check above -- an unconditional remove() here
+  // would delete THAT lock, not the dead holder's, letting two callers both
+  // believe they hold it. If the content has changed at all since the dead-
+  // check, refuse rather than touch whatever is there now; this narrows but
+  // (like the surgical write engine's own rename-window, elsewhere in this
+  // Story) cannot fully eliminate the race without a locking dependency this
+  // Story does not have.
+  if (fs.read(path) !== existingRaw) return { refused: true, reason: 'the lock contents changed during the reclaim check' };
   fs.remove(path);
   if (fs.createExclusive(path, content) === 'created') return { release };
   return { refused: true, reason: 'lost the reclaim race to another writer' };

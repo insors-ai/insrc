@@ -145,6 +145,41 @@ test('Two simulated reclaimers racing the post-unlink exclusive-create: the lose
   assert.equal(createCalls, 2, 'exactly one retry -- no further steal attempt within the same call');
 });
 
+test('a reclaimer never deletes a successor\'s freshly-created lock when the dead holder\'s content changed between the liveness check and the reclaim', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  const deadHolderContent = JSON.stringify({ pid: deadPid(), token: 'dead-holder-token', acquiredAt: Date.now() });
+  nodeVibeConfigFs.createExclusive(path, deadHolderContent);
+  // Simulates another reclaimer (not this call) having ALREADY unlinked the
+  // dead holder and created its own live lock in the window between this
+  // call's own dead-check read and its reclaim attempt -- the exact TOCTOU
+  // gap a prior round of this gate found: an unconditional remove() here
+  // would delete that successor's live lock, letting two callers both
+  // believe they hold it.
+  let reads = 0;
+  let createCalls = 0;
+  let removeCalls = 0;
+  const successorContent = JSON.stringify({ pid: process.pid, token: 'successor-token', acquiredAt: Date.now() });
+  const toctouFs: VibeConfigFs = {
+    read: (p) => {
+      reads++;
+      // First read: the dead-check. Second read: THIS call's own re-check
+      // immediately before reclaiming -- by now, a successor has already
+      // replaced the content.
+      if (reads === 1) return nodeVibeConfigFs.read(p);
+      return successorContent;
+    },
+    createExclusive: (p, content) => { createCalls++; return nodeVibeConfigFs.createExclusive(p, content); },
+    remove: (p) => { removeCalls++; return nodeVibeConfigFs.remove(p); },
+  };
+  const result = acquireVibeConfigLock(path, toctouFs);
+  assert.ok('refused' in result && result.refused === true);
+  assert.equal((result as { reason: string }).reason, 'the lock contents changed during the reclaim check');
+  assert.equal(removeCalls, 0, 'never unlinks once the content is seen to have changed');
+  assert.equal(createCalls, 1, 'only the initial optimistic attempt -- no reclaim create follows the detected change');
+  assert.equal(nodeVibeConfigFs.read(path), deadHolderContent, 'the real file on disk (the dead holder\'s own lock, standing in for a successor\'s) is untouched');
+});
+
 test('release() refusing to unlink when the lock\'s token no longer matches what was written at acquisition', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
   const path = join(root, 'config.toml.lock');

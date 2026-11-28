@@ -36,6 +36,7 @@ const fsOver = (text: string | undefined): VibeConfigFs => ({
   write: () => { throw new Error('fsOver is read-only'); },
   rename: () => { throw new Error('fsOver is read-only'); },
   isRegularFile: () => text !== undefined,
+  exists: () => text !== undefined,
 });
 
 test('ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments', () => {
@@ -725,6 +726,22 @@ test('a multi-line string ending with literal quote characters right before its 
   assert.equal((finalText.match(/command = /g) ?? []).length, 1, 'exactly one command line remains, never a stale one plus a freshly inserted duplicate');
   assert.match(finalText, /description = """text""""/, 'the unrelated multi-line string value, quote-run and all, survives untouched');
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }]);
+});
+
+test('upsertServer creating a brand-new file refuses rather than renaming over something that concurrently appeared there (e.g. a dangling symlink, which reads as undefined too but is not "still absent")', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = join(root, 'config.toml');
+  const danglingSymlinkFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    // A dangling symlink's target is unreadable, so `read` reports
+    // `undefined` for it too -- exactly like a genuinely missing path.
+    // Only `exists` (lstat-based, not following the link) can tell them
+    // apart, which is the whole point of this test.
+    exists: (p) => (p === path ? true : nodeVibeConfigFs.exists(p)),
+  };
+  const result = createVibeConfigAccess(path, danglingSymlinkFs).upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than renaming its own tmp file over whatever concurrently appeared at the destination');
+  assert.equal(nodeVibeConfigFs.read(path), undefined, 'the real filesystem path was never actually written to');
 });
 
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {

@@ -64,6 +64,15 @@ export interface VibeConfigFs {
    *  re-read. `false` for a missing path, a directory, a symlink or anything
    *  else that is not a plain file. */
   isRegularFile(path: string): boolean;
+  /** Whether ANYTHING exists at `path` (via lstat, not following symlinks) --
+   *  a dangling symlink, a directory, or anything else still counts as
+   *  "exists", unlike `read`, which reports `undefined` for a dangling
+   *  symlink too (its target is unreadable) and so cannot by itself tell
+   *  "truly absent" apart from "something is there, just not a readable
+   *  file". Used only to confirm a path that did NOT exist before an edit
+   *  is STILL genuinely absent immediately before the rename -- never to
+   *  decide content equality, which `read` alone still owns. */
+  exists(path: string): boolean;
 }
 
 /** The production VibeConfigFs over real node:fs — the one implementation
@@ -91,6 +100,9 @@ export const nodeVibeConfigFs: VibeConfigFs = {
   },
   isRegularFile(path: string): boolean {
     try { return lstatSync(path).isFile(); } catch { return false; }
+  },
+  exists(path: string): boolean {
+    try { lstatSync(path); return true; } catch { return false; }
   },
 };
 
@@ -520,15 +532,16 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
     fs.write(tmp, nextText);
     // When the file existed before, it must still be a plain regular file
-    // with exactly the content last seen. When it did NOT exist before,
-    // `originalText` is only this function's own '' stand-in for "absent" --
-    // comparing fs.read(path) (which is genuinely `undefined` for a missing
-    // file) against that '' would always mismatch and refuse every brand-new
-    // file's own first write, so the real check there is simply that the
-    // path is STILL absent (no concurrent creation raced this one).
+    // with exactly the content last seen. When it did NOT exist before, the
+    // real check is that the path is STILL genuinely absent -- `exists`,
+    // not `read`: a dangling symlink (or any other non-file dirent) reads
+    // as `undefined` too (its target, if any, is what `read` would fail to
+    // open), so checking `read(path) === undefined` alone would wrongly
+    // treat "something non-file is now there" as "still nothing is there"
+    // and rename straight over it.
     const stillMatches = existedBefore
       ? fs.isRegularFile(path) && fs.read(path) === originalText
-      : fs.read(path) === undefined;
+      : !fs.exists(path);
     if (!stillMatches) {
       fs.remove(tmp);
       return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };

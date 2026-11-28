@@ -770,6 +770,16 @@ test('upsertServer refuses rather than appending a duplicate [[mcp_servers]] hea
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
 });
 
+test('upsertServer refuses against an EMPTY plain inline array (mcp_servers = []) too, not just a nonempty one, since appending a header would still redefine the same top-level key', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, 'mcp_servers = []\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses even though the inline array has zero entries, since the key is still already defined');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

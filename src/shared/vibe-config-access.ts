@@ -175,6 +175,30 @@ interface TomlSection {
   readonly body: string[];
 }
 
+/** Whether the file defines a top-level `mcp_servers` key OUTSIDE any
+ *  `[[mcp_servers]]` header -- i.e. as a plain inline array, even an EMPTY
+ *  one (`mcp_servers = []`). Such a key can only appear in the lines
+ *  BEFORE the first table header in the whole file (TOML has no other
+ *  concept of "unowned top-level" once any header has begun; every
+ *  subsequent bare `key = value` line belongs to whichever table most
+ *  recently opened). An empty inline array has ZERO real entries and so
+ *  can slip past locateSection's own total-entry-count cross-check (0
+ *  parsed entries, 0 [[mcp_servers]] header sections -- no mismatch) while
+ *  still making it invalid TOML to then append a brand-new
+ *  `[[mcp_servers]]` header, which would redefine the same key a second
+ *  time in a different syntax. */
+function preambleDefinesMcpServers(lines: readonly string[], sections: readonly TomlSection[]): boolean {
+  const boundary = sections.length > 0 ? Math.min(...sections.map((s) => s.headerIndex)) : lines.length;
+  let i = 0;
+  while (i < boundary) {
+    const key = lineKeySegments(lines[i]!);
+    if (key === undefined) { i += 1; continue; }
+    if (key.segments.length === 1 && key.segments[0] === 'mcp_servers') return true;
+    i = valueEndLineIndex(lines, i, key.valueStart) + 1;
+  }
+  return false;
+}
+
 /** Split the file into lines and parse the top-level sections with their
  *  spans. A header is only ever recognized on a line that is NOT already
  *  part of some preceding key's own multi-line value: a `[fake]`-looking
@@ -545,8 +569,8 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     if (matches.length > 1 || matches.length !== semanticCount) {
       return { refused: true, reason: `cannot verify the '${name}' entry's own text location unambiguously (found ${matches.length} textual section(s), ${semanticCount} parsed entr${semanticCount === 1 ? 'y' : 'ies'}); refusing rather than guessing` };
     }
-    if (allEntries.length !== headerSections.length) {
-      return { refused: true, reason: `mcp_servers has ${allEntries.length} real entr${allEntries.length === 1 ? 'y' : 'ies'} but only ${headerSections.length} are written as [[mcp_servers]] sections (it may be a plain inline array this module cannot safely extend); refusing rather than guessing` };
+    if (allEntries.length !== headerSections.length || preambleDefinesMcpServers(lines, sections)) {
+      return { refused: true, reason: `mcp_servers appears to be written at least partly as a plain inline array (found ${allEntries.length} real entr${allEntries.length === 1 ? 'y' : 'ies'} but only ${headerSections.length} [[mcp_servers]] section(s)), a representation this module cannot safely extend; refusing rather than guessing` };
     }
     return { lines, sections, match: matches[0] };
   }

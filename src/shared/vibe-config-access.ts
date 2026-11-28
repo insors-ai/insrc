@@ -16,7 +16,7 @@
  */
 import { parse as parseToml } from 'smol-toml';
 import { randomUUID } from 'node:crypto';
-import { lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { publishCreateOnly } from '../workflow/team/create-only.js';
 
@@ -96,6 +96,20 @@ export const nodeVibeConfigFs: VibeConfigFs = {
     writeFileSync(path, content, 'utf8');
   },
   rename(from: string, to: string): void {
+    // `from` is always a freshly-written temp file (writeFileSync's own
+    // default mode, world/group-readable), about to replace `to` outright --
+    // a plain rename does NOT inherit the destination's own permissions, it
+    // keeps the SOURCE's. A config.toml can hold secrets (an MCP server's
+    // own auth fields, for instance), so every surgical edit would otherwise
+    // silently widen a deliberately-restrictive mode (e.g. 0600) on each
+    // write. Preserve the real destination's existing mode when there is
+    // one; a brand-new file gets a private 0600 default instead of
+    // whatever writeFileSync's own umask-derived default happened to be.
+    try {
+      chmodSync(from, lstatSync(to).mode & 0o777);
+    } catch {
+      chmodSync(from, 0o600);
+    }
     renameSync(from, to);
   },
   isRegularFile(path: string): boolean {
@@ -136,6 +150,22 @@ function parseEntries(text: string): readonly VibeConfigEntry[] {
     entries.push({ name: r['name'], ...(command !== undefined ? { command } : {}), ...(args !== undefined ? { args } : {}) });
   }
   return entries;
+}
+
+/** Whether `text` (a Vibe config.toml's content, already read) declares an
+ *  `[[mcp_servers]]` entry named `name`, via the SAME real smol-toml parse
+ *  `VibeConfigAccess` itself uses for the question -- never the line-regex
+ *  heuristic prior callers (e.g. the daemon's own registration pre-check)
+ *  used before this export existed, which recognizes only a literal,
+ *  unquoted `[[mcp_servers]]` header and silently misses a quoted
+ *  equivalent (`[["mcp_servers"]]`) a real parser accepts just as validly.
+ *  `'unreadable'` (text is not valid TOML at all) is reported distinctly
+ *  from `'absent'` (valid TOML, genuinely no such entry) so a caller can
+ *  choose not to conflate "nothing is there" with "something is there but
+ *  this parse could not read it". */
+export function vibeConfigDeclaresServer(text: string, name: string): 'declared' | 'absent' | 'unreadable' {
+  try { parseToml(text); } catch { return 'unreadable'; }
+  return parseEntries(text).some((e) => e.name === name) ? 'declared' : 'absent';
 }
 
 /** A single TOML header key segment: bare, or a quoted basic/literal string. */
@@ -560,6 +590,16 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
   function locateSection(originalText: string, name: string):
     | { readonly lines: string[]; readonly sections: readonly TomlSection[]; readonly match: TomlSection | undefined }
     | { readonly refused: true; readonly reason: string } {
+    // `parseEntries` turns a genuine parse failure into the SAME empty list
+    // it returns for "valid TOML, no mcp_servers key at all" -- without this
+    // separate check, an upsert against unparseable existing text would see
+    // 0 entries / 0 header sections (no mismatch) and append a brand-new
+    // `[[mcp_servers]]` header onto text that was already broken, reporting
+    // `written` for a file that is STILL not valid TOML afterward.
+    if (originalText !== '') {
+      try { parseToml(originalText); }
+      catch { return { refused: true, reason: 'the existing config is not valid TOML; refusing rather than editing unparseable content' }; }
+    }
     const allEntries = parseEntries(originalText);
     const semanticCount = allEntries.filter((e) => e.name === name).length;
     const lines = toLines(originalText);
@@ -664,16 +704,32 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
         if (located.match === undefined) return { kind: 'absent' };
         const s = located.match;
-        let end = s.endIndex;
-        // Absorb trailing `[mcp_servers.<sub>]` tables belonging to this entry
-        // (they attach to the preceding [[mcp_servers]] element and would
-        // otherwise re-attach to whatever entry now precedes the gap).
-        const rest = located.sections.filter((x) => x.headerIndex >= end);
-        for (const x of rest) {
-          if (isMcpServersSubTable(x)) end = x.endIndex;
-          else break;
+        // Collect every span this entry's own removal must drop: its own
+        // header+body, plus every `[mcp_servers.<sub>]` table that TOML's
+        // own array-of-tables scoping attaches to THIS element -- every
+        // sub-table section up to the NEXT `[[mcp_servers]]` header (or
+        // EOF), not merely the ones immediately consecutive with it. TOML
+        // attaches a sub-table to whichever `[[mcp_servers]]` element was
+        // last opened, regardless of unrelated tables in between; stopping
+        // at the first unrelated header (as this used to) left such a
+        // sub-table in the file, where it would then silently re-attach to
+        // whatever entry now precedes the gap -- transferring settings
+        // across servers rather than removing them. An unrelated header in
+        // between is skipped over, never absorbed into a removed span, so
+        // it survives untouched in place.
+        const removeSpans: Array<[number, number]> = [[s.headerIndex, s.endIndex]];
+        for (const x of located.sections) {
+          if (x.headerIndex < s.endIndex) continue;
+          if (isMcpServersTable(x)) break; // a new entry begins; this entry's ownership ends here
+          if (isMcpServersSubTable(x)) removeSpans.push([x.headerIndex, x.endIndex]);
         }
-        let nextLines = [...located.lines.slice(0, s.headerIndex), ...located.lines.slice(end)];
+        let nextLines: string[] = [];
+        let cursor = 0;
+        for (const [start, spanEnd] of removeSpans) {
+          nextLines.push(...located.lines.slice(cursor, start));
+          cursor = spanEnd;
+        }
+        nextLines.push(...located.lines.slice(cursor));
         const at = s.headerIndex;
         if (nextLines[at] === '' && nextLines[at - 1] === '') nextLines = [...nextLines.slice(0, at), ...nextLines.slice(at + 1)];
         return commit(originalText, existedBefore, nextLines);
@@ -744,8 +800,26 @@ export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfi
   if (existing === undefined) return { refused: true, reason: 'the lock file exists but is unreadable or malformed' };
   if (isProcessAlive(existing.pid)) return { refused: true, reason: `the lock is held by pid ${existing.pid}` };
   const guardPath = `${path}.takeover`;
-  if (fs.createExclusive(guardPath, randomUUID()) !== 'created') {
-    return { refused: true, reason: 'lost the reclaim race to another writer' };
+  // The guard itself now carries the SAME {pid, token, acquiredAt} shape the
+  // main lock does (not a bare token), so a crash between creating it and
+  // its own `finally`-removal below never deadlocks every later reclaim
+  // attempt forever: a reclaimer that loses the guard's exclusive-create
+  // checks whether the GUARD's own recorded holder is confirmed dead
+  // (ESRCH), and if so treats it as a stale, abandoned guard and reclaims
+  // the guard itself via the identical re-check-then-recreate discipline the
+  // main lock already uses -- never a bare "someone else has it, forever".
+  const guardContent = JSON.stringify({ pid: process.pid, token: randomUUID(), acquiredAt: Date.now() });
+  if (fs.createExclusive(guardPath, guardContent) !== 'created') {
+    const existingGuardRaw = fs.read(guardPath);
+    const existingGuard = parseLockContent(existingGuardRaw);
+    if (existingGuard === undefined || isProcessAlive(existingGuard.pid)) {
+      return { refused: true, reason: 'lost the reclaim race to another writer' };
+    }
+    if (fs.read(guardPath) !== existingGuardRaw) return { refused: true, reason: 'the takeover guard changed during the reclaim check' };
+    fs.remove(guardPath);
+    if (fs.createExclusive(guardPath, guardContent) !== 'created') {
+      return { refused: true, reason: 'lost the reclaim race to another writer' };
+    }
   }
   try {
     // Re-check under the guard's own exclusion: no OTHER reclaimer could have

@@ -167,6 +167,22 @@ test('vibe already present in config.toml [[mcp_servers]] → unchanged, no add 
 	assert.equal(calls.filter(c => isAdd(c.args)).length, 0);
 });
 
+test('vibe already present via a validly-quoted `[["mcp_servers"]]` header → unchanged, no redundant add spawned (review finding 3: the real parser, not the old unquoted-only line heuristic, drives the precheck)', async () => {
+	const config = '[["mcp_servers"]]\nname = "insrc"\ncommand = "node"\n';
+	const { deps, calls } = stub(() => ok(), () => config);
+	const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+	assert.equal(byClient(r, 'vibe').action, 'unchanged');
+	assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'the real parser recognizes the quoted header; no redundant `vibe mcp add` is attempted');
+});
+
+test('an existing vibe config that is not valid TOML at all is treated as not-yet-registered (logged distinctly), and the add still proceeds rather than silently skipping registration', async () => {
+	const config = 'theme = "x"\nbad_array = [1, 2,\n'; // unterminated array: genuinely invalid TOML
+	const { deps, calls } = stub(() => ok(), () => config);
+	const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+	assert.equal(byClient(r, 'vibe').action, 'registered');
+	assert.equal(calls.filter(c => isAdd(c.args)).length, 1, 'malformed existing content never silently blocks registration');
+});
+
 test('vibe add failure → failed carrying the CLI stderr; other clients unaffected', async () => {
 	const { deps } = stub((bin, args) => bin === 'vibe' && isAdd(args)
 		? { code: 1, stdout: '', stderr: 'vibe mcp add blew up' }

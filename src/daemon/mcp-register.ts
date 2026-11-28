@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
 import { getLogger } from '../shared/logger.js';
 import type { McpClient, McpClientOutcome, SteeringSelection } from '../shared/types.js';
-import { acquireVibeConfigLock, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
+import { acquireVibeConfigLock, nodeVibeConfigFs, vibeConfigDeclaresServer, type VibeConfigFs } from '../shared/vibe-config-access.js';
 import { readSteeringBlock, upsertMarkedSection } from './steering-inject.js';
 
 const log = getLogger('daemon:mcp-register');
@@ -632,7 +632,7 @@ export async function probeMcpClients(deps: McpRegisterDeps = {}, _repoPath?: st
 					continue;
 				}
 				const text = vibeConfigText();
-				out.push({ client: p.client, available: true, registered: text !== undefined && vibeConfigHasServer(text, 'insrc') });
+				out.push({ client: p.client, available: true, registered: text !== undefined && vibeConfigDeclaresServer(text, 'insrc') === 'declared' });
 			}
 		} catch {
 			out.push({ client: p.client, available: false, registered: false });
@@ -709,8 +709,24 @@ async function registerOne(
 		}
 		try {
 			const text = vibeConfigText();
-			if (text !== undefined && vibeConfigHasServer(text, 'insrc')) {
-				return { client: p.client, action: 'unchanged' };
+			if (text !== undefined) {
+				// The real shared parser (sc4), not the old line-regex heuristic
+				// vibeConfigHasServer still is: that heuristic only recognizes a
+				// literal, unquoted `[[mcp_servers]]` header and silently misses
+				// a validly-quoted equivalent a real parse accepts, which would
+				// attempt a redundant external add against an already-registered
+				// config. 'unreadable' (not valid TOML at all) is logged
+				// distinctly from a confirmed 'absent' -- both still fall through
+				// to the add attempt, since this precheck has no safer action to
+				// take on malformed existing content than the add it already runs
+				// unconditionally for a missing config.
+				const declared = vibeConfigDeclaresServer(text, 'insrc');
+				if (declared === 'unreadable') {
+					log.warn('vibe config.toml pre-check: existing content is not valid TOML; proceeding as not-yet-registered');
+				}
+				if (declared === 'declared') {
+					return { client: p.client, action: 'unchanged' };
+				}
 			}
 			return await runAdd(p, mcpJs, run);
 		} finally {

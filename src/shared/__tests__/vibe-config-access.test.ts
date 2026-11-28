@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
@@ -157,6 +157,35 @@ test('Two simulated reclaimers racing the post-unlink exclusive-create: the lose
   assert.equal((result as { reason: string }).reason, 'lost the reclaim race to another writer');
   assert.equal(mainLockCreates.length, 1, 'only the initial optimistic attempt -- the guard loss pre-empts any reclaim attempt on the main lock');
   assert.equal(removedPaths.length, 0, 'the main lock (the dead holder\'s own) is never unlinked once the guard itself is busy');
+});
+
+test('a takeover guard left behind by a reclaimer that crashed before releasing it is itself reclaimed once THAT recorded pid is confirmed dead, rather than refusing forever (review finding 5)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  const guardPath = `${path}.takeover`;
+  // The main lock's own recorded holder is dead (reclaimable), AND a prior
+  // reclaimer's own takeover guard was left behind -- itself recorded under
+  // a second, now-also-dead pid, simulating that reclaimer crashing between
+  // creating the guard and its own `finally`-removal of it. Before the fix,
+  // the guard's bare-token content carried no liveness info at all, so
+  // EVERY later reclaim attempt would see it as busy and refuse forever.
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: deadPid(), token: 'dead-holder', acquiredAt: Date.now() }));
+  nodeVibeConfigFs.createExclusive(guardPath, JSON.stringify({ pid: deadPid(), token: 'crashed-reclaimer', acquiredAt: Date.now() }));
+  const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok(!('refused' in result), 'a stale, dead-holder takeover guard is itself reclaimed rather than blocking forever');
+  assert.equal(existsSync(guardPath), false, 'the stale guard is gone once reclaimed (removed in the finally, same as a fresh one)');
+  (result as { release(): void }).release();
+});
+
+test('a takeover guard held by a genuinely LIVE reclaimer still refuses -- only a dead guard-holder is treated as stale', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  const guardPath = `${path}.takeover`;
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: deadPid(), token: 'dead-holder', acquiredAt: Date.now() }));
+  nodeVibeConfigFs.createExclusive(guardPath, JSON.stringify({ pid: process.pid, token: 'live-reclaimer', acquiredAt: Date.now() }));
+  const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok('refused' in result && result.refused === true);
+  assert.equal(existsSync(guardPath), true, 'a live guard-holder\'s own guard is left exactly as it was');
 });
 
 test('the post-unlink exclusive-create on the main lock itself losing (e.g. a fresh acquirer winning the brief remove-to-create gap) refuses busy, never retries a steal in the same attempt', () => {
@@ -425,6 +454,32 @@ test('a destination that is no longer a plain regular file immediately before th
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the real file is untouched when the destination no longer looks like a plain file');
 });
 
+test('a surgical edit preserves an existing config\'s own restrictive file permissions, and gives a brand-new config a private default (review finding 2)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "docs"\ncommand = "d"\n');
+  chmodSync(path, 0o600);
+  assert.equal(statSync(path).mode & 0o777, 0o600, 'the fixture really is 0600 before the edit');
+  const result = createVibeConfigAccess(path, nodeVibeConfigFs).upsertServer({ name: 'insrc', command: 'node' });
+  assert.equal(result.kind, 'written');
+  assert.equal(statSync(path).mode & 0o777, 0o600, 'an existing restrictive mode survives a surgical edit, never widened to a temp file\'s own default mode');
+
+  const freshPath = join(root, 'fresh-config.toml');
+  const freshResult = createVibeConfigAccess(freshPath, nodeVibeConfigFs).upsertServer({ name: 'insrc', command: 'node' });
+  assert.equal(freshResult.kind, 'written');
+  assert.equal(statSync(freshPath).mode & 0o777, 0o600, 'a brand-new config gets a private 0600 default, not writeFileSync\'s own umask-derived default');
+});
+
+test('upsertServer refuses rather than reporting success against an existing config that is not valid TOML at all (review finding 4)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  // An unterminated array: genuinely invalid TOML, not merely an unusual shape.
+  const broken = 'theme = "x"\nbad_array = [1, 2,\n';
+  const path = writeConfig(root, broken);
+  const result = createVibeConfigAccess(path, nodeVibeConfigFs).upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than appending onto unparseable text');
+  assert.equal(readFileSync(path, 'utf8'), broken, 'the broken file is left untouched, never partially patched');
+  assert.throws(() => parseToml(readFileSync(path, 'utf8')), 'the file was already invalid TOML and remains so -- unchanged, not further corrupted');
+});
+
 test('an unrelated top-level table literally named with a dot inside quotes is never mistaken for a dotted sub-table of mcp_servers', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [
@@ -463,6 +518,37 @@ test('a genuine dotted sub-table of the removed mcp_servers entry IS absorbed wi
   const finalText = readFileSync(path, 'utf8');
   assert.doesNotMatch(finalText, /mcp_servers\.env|SOME = "value"/, 'the genuine dotted sub-table (owned by the removed entry) is removed with it');
   assert.match(finalText, /\[other_table]\nunrelated = true/, 'a later, genuinely unrelated table still survives');
+});
+
+test('a genuine dotted sub-table of the removed entry is removed with it even when an UNRELATED table sits between the entry and its own sub-table -- the sub-table never silently re-attaches to a preceding server (review finding 1)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "docs"',
+    'command = "d"',
+    '',
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    '',
+    '[tools.bash]',
+    'mode = 1',
+    '',
+    '[mcp_servers.env]',
+    'API_KEY = "secret"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const parsed = parseToml(readFileSync(path, 'utf8')) as { mcp_servers: { name: string; command: string; env?: unknown }[] };
+  assert.equal(parsed.mcp_servers.length, 1);
+  assert.equal(parsed.mcp_servers[0]!.name, 'docs');
+  assert.equal(parsed.mcp_servers[0]!.command, 'd');
+  assert.equal(parsed.mcp_servers[0]!.env, undefined, 'docs never gains the removed entry\'s own env sub-table');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /API_KEY/, 'the removed entry\'s own sub-table is dropped entirely, not transferred');
+  assert.match(finalText, /\[tools\.bash]\nmode = 1/, 'the unrelated intervening table survives untouched, in place');
 });
 
 test('a command/args value containing control characters (newline, tab, backslash, quote) is escaped into valid TOML, round-tripping back to the exact original string', () => {

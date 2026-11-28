@@ -34,6 +34,7 @@ const fsOver = (text: string | undefined): VibeConfigFs => ({
   remove: () => { throw new Error('fsOver is read-only'); },
   write: () => { throw new Error('fsOver is read-only'); },
   rename: () => { throw new Error('fsOver is read-only'); },
+  isRegularFile: () => text !== undefined,
 });
 
 test('ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments', () => {
@@ -290,16 +291,34 @@ test('ac2: command/args retain (key absent) vs set (key present, defined) vs cle
   const r3 = access.upsertServer({ name: 'insrc', args: undefined });
   assert.equal(r3.kind, 'written');
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }], 'args explicitly cleared; command retained from the prior case, never reverted by this one\'s omission');
+
+  // Case 4: args key PRESENT with a defined value -- SETS it (the args-set case, not yet covered above); command still omitted, still retained.
+  const r4 = access.upsertServer({ name: 'insrc', args: ['new.js'] });
+  assert.equal(r4.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other', args: ['new.js'] }], 'args set to the new value; command retained from case 2');
+
+  // Case 5: command key PRESENT but explicitly undefined -- CLEARS it (the command-clear case, not yet covered above); args still omitted, still retained.
+  const r5 = access.upsertServer({ name: 'insrc', command: undefined });
+  assert.equal(r5.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'insrc', args: ['new.js'] }], 'command explicitly cleared; args retained from case 4');
 });
 
 test('an incoming property outside name/command/args is read by nothing and never errors', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, '');
   const access = createVibeConfigAccess(path, nodeVibeConfigFs);
-  const incoming = { name: 'insrc', command: 'node', unexpected: { deeply: ['nested', 'junk'] } } as unknown as { name: string; command: string };
+  // A THROWING getter directly proves the property is never READ at all --
+  // not merely that it fails to appear in the output, which a test relying
+  // only on the written result could pass even if the property were read
+  // (just not serialized).
+  const incoming = {
+    name: 'insrc',
+    command: 'node',
+    get unexpected(): never { throw new Error('unexpected was read'); },
+  } as unknown as { name: string; command: string };
   const result = access.upsertServer(incoming);
-  assert.equal(result.kind, 'written');
-  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }], 'the unexpected property never appears in the written entry');
+  assert.equal(result.kind, 'written', 'no throw escaped -- the getter was never invoked');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
   assert.ok(!readFileSync(path, 'utf8').includes('unexpected'), 'the unexpected property never reaches the file at all');
 });
 
@@ -315,14 +334,18 @@ test('upsertServer/removeServer hold acquireVibeConfigLock for their own edit wi
   access.removeServer('insrc');
   assert.equal(existsSync(lockPath), false, 'the lock is released after a successful removeServer');
 
-  // Failure path: a write-time error must still release the lock (finally).
+  // Failure path: a write-time error must still release the lock (finally),
+  // for BOTH upsertServer and removeServer.
   const throwingFs: VibeConfigFs = {
     ...nodeVibeConfigFs,
     write: () => { throw new Error('simulated write failure'); },
   };
+  nodeVibeConfigFs.write(path, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n');
   const throwingAccess = createVibeConfigAccess(path, throwingFs);
   assert.throws(() => throwingAccess.upsertServer({ name: 'another', command: 'node' }));
-  assert.equal(existsSync(lockPath), false, 'the lock is released even when the edit itself throws');
+  assert.equal(existsSync(lockPath), false, 'the lock is released even when upsertServer itself throws');
+  assert.throws(() => throwingAccess.removeServer('insrc'));
+  assert.equal(existsSync(lockPath), false, 'the lock is released even when removeServer itself throws');
 
   // Observe the lock actually being held DURING the edit window.
   let lockHeldDuringEdit = false;
@@ -362,4 +385,40 @@ test('removeServer: absent (no matching entry), written (removes an existing ent
   assert.match(finalText, /# a leading comment/);
   assert.match(finalText, /\[other_table]\nfoo = "bar"/);
   assert.doesNotMatch(finalText, /insrc/);
+});
+
+test('a quoted table header immediately after the edited entry is recognized as its own section, not swallowed into the replaced span', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    '',
+    '["a_quoted_table"]',
+    'kept = "value"',
+    '',
+    '[["other"."quoted.dotted"]]',
+    'also_kept = "yes"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /\["a_quoted_table"]\nkept = "value"/, 'the quoted single-table header and its body survive verbatim');
+  assert.match(finalText, /\[\["other"\."quoted\.dotted"]]\nalso_kept = "yes"/, 'the quoted dotted array-table header and its body survive verbatim');
+  assert.equal(access.entries.length, 1, 'only the one real mcp_servers entry is ever reported -- the quoted tables are not mcp_servers at all');
+});
+
+test('a destination that is no longer a plain regular file immediately before the rename is refused, never overwritten', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n');
+  const originalText = readFileSync(path, 'utf8');
+  const notAFileFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    isRegularFile: (p) => (p === path ? false : nodeVibeConfigFs.isRegularFile(p)),
+  };
+  const result = createVibeConfigAccess(path, notAFileFs).upsertServer({ name: 'insrc', command: 'other' });
+  assert.ok('kind' in result && result.kind === 'refused');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the real file is untouched when the destination no longer looks like a plain file');
 });

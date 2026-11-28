@@ -16,7 +16,7 @@
  */
 import { parse as parseToml } from 'smol-toml';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { publishCreateOnly } from '../workflow/team/create-only.js';
 
@@ -58,6 +58,12 @@ export interface VibeConfigFs {
   write(path: string, content: string): void;
   /** Atomically replaces `to` with `from`'s content (same filesystem). */
   rename(from: string, to: string): void;
+  /** Whether `path` currently exists as a plain regular file (via lstat, not
+   *  following symlinks) -- the destination-identity half of the surgical
+   *  write engine's immediately-before-rename check, alongside the content
+   *  re-read. `false` for a missing path, a directory, a symlink or anything
+   *  else that is not a plain file. */
+  isRegularFile(path: string): boolean;
 }
 
 /** The production VibeConfigFs over real node:fs — the one implementation
@@ -82,6 +88,9 @@ export const nodeVibeConfigFs: VibeConfigFs = {
   },
   rename(from: string, to: string): void {
     renameSync(from, to);
+  },
+  isRegularFile(path: string): boolean {
+    try { return lstatSync(path).isFile(); } catch { return false; }
   },
 };
 
@@ -122,8 +131,30 @@ function nameLineRe(name: string): RegExp {
   return new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']\\s*(?:#.*)?$`);
 }
 
-/** A TOML table header line: `[a.b]` or `[[a.b]]`, optional trailing comment. */
-const HEADER_RE = /^\s*(\[\[|\[)\s*([A-Za-z0-9_.-]+)\s*(\]\]|\])\s*(?:#.*)?$/;
+/** A single TOML header key segment: bare, or a quoted basic/literal string. */
+const KEY_SEGMENT = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
+const DOTTED_KEY = `${KEY_SEGMENT}(?:\\s*\\.\\s*${KEY_SEGMENT})*`;
+
+/** A TOML table header line: `[a.b]`, `[[a.b]]`, or with any segment quoted
+ *  (`["a"."b.c"]`, `[['x']]`) -- a quoted header must still be recognized as
+ *  its OWN section, or its lines would be absorbed into whatever unrelated
+ *  section happens to precede it, corrupting that section's own replace span. */
+const HEADER_RE = new RegExp(`^\\s*(\\[\\[|\\[)\\s*(${DOTTED_KEY})\\s*(\\]\\]|\\])\\s*(?:#.*)?$`);
+
+/** Split a TOML dotted-key header's inner text (e.g. `a.b`, `"a"."b.c"`) into
+ *  its bare key segments with quoting removed, then rejoin with plain dots --
+ *  so a quoted `"mcp_servers"` header normalizes to the same `mcp_servers`
+ *  this module already compares against for a bare one. */
+function normalizeDottedKey(raw: string): string {
+  const segmentRe = /[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*'/g;
+  const parts: string[] = [];
+  for (const seg of raw.match(segmentRe) ?? []) {
+    if (seg.startsWith('"')) { try { parts.push(JSON.parse(seg) as string); } catch { parts.push(seg); } }
+    else if (seg.startsWith('\'')) parts.push(seg.slice(1, -1));
+    else parts.push(seg);
+  }
+  return parts.join('.');
+}
 
 /** One parsed section: its header line index and its span in the line array. */
 interface TomlSection {
@@ -143,7 +174,7 @@ function parseSections(lines: readonly string[]): TomlSection[] {
   for (let i = 0; i < lines.length; i++) {
     const m = HEADER_RE.exec(lines[i]!);
     if (m !== null) {
-      current = { dotted: m[2]!, isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
+      current = { dotted: normalizeDottedKey(m[2]!), isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
       sections.push(current);
     } else if (current !== undefined) {
       current.body.push(lines[i]!);
@@ -215,19 +246,24 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     return { lines, sections, match: matches[0] };
   }
 
-  /** Writes `nextLines` in place of the file's current content, re-reading
-   *  the real path immediately before the atomic rename and refusing (not
-   *  overwriting an unseen edit) if it no longer matches `originalText` --
-   *  the residual check-to-rename window is accepted and bounded, not
-   *  eliminated (closing it fully needs a locking dependency this Story does
-   *  not have; see acquireVibeConfigLock's own takeover guard for the same
-   *  tradeoff elsewhere in this module). */
-  function commit(originalText: string, nextLines: readonly string[]): VibeConfigEditOutcome {
+  /** Writes `nextLines` in place of the file's current content. Immediately
+   *  before the atomic rename, lstats AND re-reads the real path: if it
+   *  previously existed, it must still be a plain regular file (not become a
+   *  directory, symlink or anything else), and its content must still match
+   *  `originalText` (a byte-identical external replacement under a different
+   *  inode is accepted, per this check's own content-only guarantee -- mode/
+   *  identity across such a replacement is out of scope). Any mismatch
+   *  refuses rather than overwriting an unseen edit. The residual window
+   *  between this check and the rename syscall itself is accepted and
+   *  bounded, not eliminated (closing it fully needs a locking dependency
+   *  this Story does not have; see acquireVibeConfigLock's own takeover
+   *  guard for the same tradeoff elsewhere in this module). */
+  function commit(originalText: string, existedBefore: boolean, nextLines: readonly string[]): VibeConfigEditOutcome {
     const nextText = `${nextLines.join('\n')}\n`;
     if (nextText === originalText) return { kind: 'unchanged' };
     const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
     fs.write(tmp, nextText);
-    if (fs.read(path) !== originalText) {
+    if ((existedBefore && !fs.isRegularFile(path)) || fs.read(path) !== originalText) {
       fs.remove(tmp);
       return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };
     }
@@ -247,7 +283,9 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
 
     upsertServer(incoming: VibeConfigEntry): VibeConfigEditOutcome {
       return withLock(() => {
-        const originalText = fs.read(path) ?? '';
+        const originalRaw = fs.read(path);
+        const existedBefore = originalRaw !== undefined;
+        const originalText = originalRaw ?? '';
         const existing = parseEntries(originalText).find((e) => e.name === incoming.name);
         // The three-case field-merge rule: a key OMITTED from `incoming` retains
         // the existing value; a key PRESENT with a defined value SETS it; a key
@@ -267,13 +305,15 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
               const needsBlank = located.lines.length > 0 && last !== '' && last !== undefined;
               return [...located.lines, ...(needsBlank ? [''] : []), '[[mcp_servers]]', ...body];
             })();
-        return commit(originalText, nextLines);
+        return commit(originalText, existedBefore, nextLines);
       });
     },
 
     removeServer(name: string): VibeConfigEditOutcome {
       return withLock(() => {
-        const originalText = fs.read(path) ?? '';
+        const originalRaw = fs.read(path);
+        const existedBefore = originalRaw !== undefined;
+        const originalText = originalRaw ?? '';
         if (!parseEntries(originalText).some((e) => e.name === name)) return { kind: 'absent' };
         const located = locateSection(originalText, name);
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
@@ -291,7 +331,7 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         let nextLines = [...located.lines.slice(0, s.headerIndex), ...located.lines.slice(end)];
         const at = s.headerIndex;
         if (nextLines[at] === '' && nextLines[at - 1] === '') nextLines = [...nextLines.slice(0, at), ...nextLines.slice(at + 1)];
-        return commit(originalText, nextLines);
+        return commit(originalText, existedBefore, nextLines);
       });
     },
   };

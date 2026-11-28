@@ -160,16 +160,12 @@ function defaultVibeProjectConfigText(repoPath: string): string | undefined {
 
 /**
  * TOML cannot extend a key assigned an inline list with `[[key]]` tables, so
- * removeVibeProjectServer must move any inline `mcp_servers` list into tables
- * BEFORE handing the text to VibeConfigAccess, which refuses that
- * representation rather than guessing how to rewrite it (t4). This is a
- * private copy of the same conversion src/shared/toml-inline-list.ts already
- * proved (not an import of it — that module is scheduled for deletion once
- * both its consumers are rewired off it entirely; t8), scoped down to the one
- * key this call site ever normalizes. Text outside the moved assignment is
- * kept byte for byte; anything this cannot move without loss throws, exactly
- * like the shared original (propagates — the caller guards and never fails
- * the MCP registration on a cleanup write).
+ * removeVibeProjectServer must move any inline `mcp_servers` list into
+ * tables BEFORE its own removal logic (removeAllNamedEntries below) ever
+ * sees the text, which only understands the table form. Text outside the
+ * moved assignment is kept byte for byte; anything this cannot move
+ * without loss throws (propagates — the caller guards and never fails the
+ * MCP registration on a cleanup write).
  */
 class VibeInlineListError extends Error {}
 

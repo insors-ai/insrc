@@ -952,3 +952,27 @@ test('removeVibeProjectServer leaves a config it cannot normalize untouched and 
 	assert.throws(() => removeVibeProjectServer('/r', deps), /is not a list/);
 	assert.equal(wrote, false);
 });
+
+// t8 — src/shared/toml-inline-list.ts (and its own test) are deleted now that
+// both former consumers (createTomlMcpConfigWriter, t5; removeVibeProjectServer,
+// t7) are rewired off it. No production or test file anywhere in the repo may
+// still reference it.
+test('no production or test file under src/ or vscode-plugin/src/ references moveInlineListToTables, TomlInlineListError, or toml-inline-list.ts', async () => {
+	const { readFileSync, readdirSync } = await import('node:fs');
+	const { join, dirname } = await import('node:path');
+	const { fileURLToPath } = await import('node:url');
+	const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+	const banned = /moveInlineListToTables|TomlInlineListError|toml-inline-list/;
+	const self = 'mcp-register.test.ts'; // this file's own banned-string literals, which it must name to check for
+	const offenders: string[] = [];
+	for (const dir of ['src', 'vscode-plugin/src']) {
+		const base = join(repoRoot, dir);
+		for (const entry of readdirSync(base, { recursive: true })) {
+			const rel = String(entry);
+			if (!rel.endsWith('.ts') || rel.endsWith(self)) continue;
+			const text = readFileSync(join(base, rel), 'utf8');
+			if (banned.test(text)) offenders.push(join(dir, rel));
+		}
+	}
+	assert.deepEqual(offenders, []);
+});

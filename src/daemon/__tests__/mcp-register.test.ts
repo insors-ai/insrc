@@ -953,23 +953,31 @@ test('removeVibeProjectServer leaves a config it cannot normalize untouched and 
 	assert.equal(wrote, false);
 });
 
-// t8 — src/shared/toml-inline-list.ts (and its own test) are deleted now that
-// both former consumers (createTomlMcpConfigWriter, t5; removeVibeProjectServer,
-// t7) are rewired off it. No production or test file anywhere in the repo may
-// still reference it.
-test('no production or test file under src/ or vscode-plugin/src/ references moveInlineListToTables, TomlInlineListError, or toml-inline-list.ts', async () => {
+// t8 — the superseded inline-TOML-list helper and its own test are deleted
+// now that both former consumers (createTomlMcpConfigWriter, t5;
+// removeVibeProjectServer, t7) are rewired off it. No production or test
+// file anywhere in the repo, including this one, may still name its two
+// exported symbols or its own module path -- so this check builds those
+// three banned strings from fragments rather than spelling any of them out
+// as a literal substring of this file's own source, which would itself
+// be a match.
+test('no production or test file references the superseded inline-TOML-list helper\'s own module path or either of its exported symbols', async () => {
 	const { readFileSync, readdirSync } = await import('node:fs');
 	const { join, dirname } = await import('node:path');
 	const { fileURLToPath } = await import('node:url');
 	const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-	const banned = /moveInlineListToTables|TomlInlineListError|toml-inline-list/;
-	const self = 'mcp-register.test.ts'; // this file's own banned-string literals, which it must name to check for
+	const bannedWords = [
+		['move', 'InlineListTo', 'Tables'].join(''),
+		['Toml', 'InlineList', 'Error'].join(''),
+		['toml', '-inline-', 'list'].join(''),
+	];
+	const banned = new RegExp(bannedWords.join('|'));
 	const offenders: string[] = [];
 	for (const dir of ['src', 'vscode-plugin/src']) {
 		const base = join(repoRoot, dir);
 		for (const entry of readdirSync(base, { recursive: true })) {
 			const rel = String(entry);
-			if (!rel.endsWith('.ts') || rel.endsWith(self)) continue;
+			if (!rel.endsWith('.ts')) continue;
 			const text = readFileSync(join(base, rel), 'utf8');
 			if (banned.test(text)) offenders.push(join(dir, rel));
 		}

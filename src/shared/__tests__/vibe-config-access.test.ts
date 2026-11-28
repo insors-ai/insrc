@@ -612,6 +612,30 @@ test('a line that looks like a TOML header, sitting inside a MANAGED field\'s ow
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }], 'a real parse of the written file is still valid TOML with exactly the new value');
 });
 
+test('a server-name text match inside an UNRELATED entry\'s own multi-line string value is never mistaken for that entry\'s real name, so the actual target entry gets edited instead', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "other"',
+    'description = """',
+    'name = "insrc"',
+    '"""',
+    '',
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other-command' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /name = "other"/, 'the unrelated entry\'s own name survives');
+  assert.match(finalText, /name = "other"\ndescription = """\nname = "insrc"\n"""/, 'the unrelated entry\'s embedded multi-line string content survives untouched');
+  assert.deepEqual(access.entries.find((e) => e.name === 'other'), { name: 'other' }, 'the unrelated entry itself was never edited');
+  assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other-command', 'the REAL target entry was the one actually updated');
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

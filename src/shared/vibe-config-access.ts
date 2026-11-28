@@ -126,11 +126,6 @@ function parseEntries(text: string): readonly VibeConfigEntry[] {
   return entries;
 }
 
-/** A `name = "x"` (or `'x'`) line naming THIS server, optional trailing comment. */
-function nameLineRe(name: string): RegExp {
-  return new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']\\s*(?:#.*)?$`);
-}
-
 /** A single TOML header key segment: bare, or a quoted basic/literal string. */
 const KEY_SEGMENT = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
 const DOTTED_KEY = `${KEY_SEGMENT}(?:\\s*\\.\\s*${KEY_SEGMENT})*`;
@@ -224,10 +219,26 @@ function isMcpServersSubTable(s: TomlSection): boolean {
   return s.segments.length > 1 && s.segments[0] === 'mcp_servers';
 }
 
+/** A section's own `name` value, via a REAL parse of just its body (wrapped
+ *  in a throwaway table so smol-toml can parse it on its own) -- never a
+ *  text search over its raw lines. A text search over raw lines cannot tell
+ *  TOML syntax apart from arbitrary string CONTENT: an unrelated field's own
+ *  multi-line string value could contain a line that merely reads like
+ *  `name = "<target>"`, which a line-by-line regex would wrongly treat as
+ *  this section's real name. */
+function sectionName(s: TomlSection): string | undefined {
+  try {
+    const doc = parseToml(['[t]', ...s.body].join('\n')) as Record<string, unknown>;
+    const t = doc['t'];
+    if (typeof t !== 'object' || t === null) return undefined;
+    const name = (t as Record<string, unknown>)['name'];
+    return typeof name === 'string' ? name : undefined;
+  } catch { return undefined; }
+}
+
 /** The `[[mcp_servers]]` sections whose body names `name`. */
 function mcpServerSections(sections: readonly TomlSection[], name: string): TomlSection[] {
-  const re = nameLineRe(name);
-  return sections.filter((s) => s.isArray && isMcpServersTable(s) && s.body.some((l) => re.test(l)));
+  return sections.filter((s) => s.isArray && isMcpServersTable(s) && sectionName(s) === name);
 }
 
 /** Split file text into real lines (dropping only the artifact of a final newline). */

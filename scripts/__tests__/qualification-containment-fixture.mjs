@@ -10,7 +10,7 @@ import { QUALIFICATION_CONTAINMENT as limits, qualificationAdmission, requireQua
 import { createRun } from '../test-harness/context.mjs';
 import { withRun } from '../test-harness/process.mjs';
 
-const [root, mode] = process.argv.slice(2);
+const [root, mode, workerHome] = process.argv.slice(2);
 if (mode === 'headroom') {
   assert.equal(limits.jobMs, (policy.profile === 'slow-vm' ? 360 : 240) * 60000);
   assert.equal(limits.nativeMs, policy.qualification.runMs + policy.manager.cleanupMs + policy.qualification.cleanupMs);
@@ -62,6 +62,9 @@ if (mode === 'headroom') {
         assert.equal(evidence.profile, policy.profile); assert.deepEqual(evidence.timeBudgets, policy);
         assert.equal(evidence.status, 'fail'); assert.equal(evidence.releaseEnablement, false);
         assert.equal(evidence.confirmedClosed, undefined); assert.equal(evidence.runId, undefined);
+        assert.equal(evidence.homeCleanup.status, 'disposed');
+        assert.equal(evidence.homeCleanup.actorDisposition, 'not-admitted');
+        assert.equal(fs.existsSync(evidence.home), false, 'original captured qualifier home is disposed after setup failure');
         assert.equal(fs.existsSync(join(root, roots[0], '.insrc/tmp/test-harness/active')), false);
       } finally { fs.copyFileSync = copy; syncBuiltinESMExports(); }
     } else if (mode === 'finish') {
@@ -80,7 +83,8 @@ if (mode === 'headroom') {
       const { executeDevWorker, devWorkerPaths, readClosedDevFailure } = await import('../../src/installer/dev-worker.ts');
       const { createDevSourceOffer, devPreparationPaths } = await import('../../src/installer/dev.ts');
       const { runtimeArchive } = await import('../../src/installer/runtime-policy.ts');
-      const home = join(root, 'home'); fs.mkdirSync(home);
+      assert.equal(typeof workerHome, 'string');
+      const home = workerHome; assert.equal(fs.lstatSync(home).isDirectory(), true);
       const target = { os: process.platform, arch: process.arch, baseline: 'fixture' }, attemptId = randomUUID();
       const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery: { mode: 'dev', repository: '/source', branch: 'installer' },
         sourceCommit: 'a'.repeat(40), target, runtime: { version: '22.22.1', target, sha256: runtimeArchive(target).sha256,

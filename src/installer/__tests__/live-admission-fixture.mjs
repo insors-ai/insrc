@@ -6,7 +6,7 @@ import { managerFixture } from './_manager-fixture.ts';
 import { openLiveAdmission, authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
 const [role, home] = process.argv.slice(2);
-const f = managerFixture(home), lines = createInterface({ input: process.stdin });
+const f = await managerFixture(home), lines = createInterface({ input: process.stdin });
 async function blocked(message) {
   await new Promise(resolve => process.stdout.write(message + '\n', resolve)); process.exit(0);
 }

@@ -26,7 +26,7 @@ async function forward(home: string, children: ChildProcess[], request = immedia
 }
 
 test('cross window immediate forwards while owner lock remains held', { timeout: 45_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [], draining = deferred<ShutdownRequest>(), completion = deferred<import('../peer-contracts.js').ShutdownCompletion>();
+  const f = await managerFixture(), children: ChildProcess[] = [], draining = deferred<ShutdownRequest>(), completion = deferred<import('../peer-contracts.js').ShutdownCompletion>();
   let partial: Socket | undefined;
   f.peers.lifecycle!.waitShutdownCompletion = async (_location, request) => { draining.resolve(request); return completion.promise; };
   const manager = f.manager(), stopped = manager.execute({ ...immediate(), shutdownMode: 'graceful' });
@@ -57,7 +57,7 @@ test('cross window immediate forwards while owner lock remains held', { timeout:
 });
 
 test('duplicate stale wrong phase and dead owner escalation preserve exact completion nonce', { timeout: 45_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     await assert.rejects(forwardImmediate(f.location, immediate()), { code: 'escalation-unavailable' });
     const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);

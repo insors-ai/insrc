@@ -1,0 +1,40 @@
+# Runtime fixture ownership route audit — checkpoint
+
+This is a bounded source audit, still awaiting the final per-file reconciliation
+and current full scoped regression. AST call names and `captureReferences` are
+discovery heuristics: neither proves ownership, resource closure or coverage.
+The inventory misses helpers with only imports/dynamic source strings, so these
+routes are also inspected explicitly.
+
+| Route | Original authority and teardown | Current evidence / limit |
+| --- | --- | --- |
+| `_owned-runtime-home.ts` | Creates a new child with `mkdtemp`, captures dev/ino/uid, retains original children and resource promises; nofollow whole-tree preflight precedes directory-only write restoration and non-recursive disposal. Unknown entries, changed roots and closure failures retain the home. | Targeted 11-case ownership runs passed; final source-pinned sweep pending. An explicit parent is a container for a fresh child, never an adopted home. |
+| `_runtime-fixture.ts`, `_private-runtime-test.ts` | Exact running Node is borrowed without cleanup ownership; alternate Node and complete SDK extraction use new captured homes. Original extractors close; source-program consumers must complete successfully after draining nested owned work. Independent `finally` clauses await SDK cleanup. | Allocation and selected real consumer cases passed. Source-controlled success is only a wrapper contract, not arbitrary process-exit proof. |
+| `_official-runtime-input.ts`, `_runtime-profile-fixture.ts` | Shared official input cache is verified read-only when present; original HTTP operations and exclusive new file descriptors close before publication. Invalid existing files/directories remain untouched. | Three cache tests passed, including original HTTP-close barrier and exclusive-create race. Cache is outside disposable runtime ownership. |
+| `_manager-fixture.ts` and awaited callers | Fresh own root or explicit borrowed existing home; native controller initialization always closes its original store, allocation failure awaits owned-root cleanup. Borrowing confers no delete authority. | Native initialization ENOSPC fault passed. Synchronous wrappers and MJS callers were converted to await the constructor. |
+| `_ollama-fixture.ts`, dependency detection fixture | Fresh captured home, original private HTTP server close event plus callback, tracked runtime response closure, constructor failure cleanup. This is isolated test input, not host Ollama. | Constructor ENOSPC cases passed. Nested caller failure must still preserve the outer original owner. |
+| `_dev-runtime-fixture.ts`, `_installed-control-fixture.ts`, `_dev-fixture-links.ts` | Caller supplies original outer capture; product controller owns acquisition. Unknown transport URLs refuse. Child programs borrow parent-owned test homes; known fixture links are declared only after closed work, without following/chmodding targets. | Parent-program source/actual closure and the common final preflight both matter; an import alone is not proof. |
+| `installed-dev`, `dev-manager`, `dev-recovery` and their MJS drivers | Common complete SDK outside the primary captured home; both original owners observe the source program and independently clean up. Drivers preserve manager/worker protocol behavior. | Selected reopen/recovery consumers passed; complete files remain for final regression. |
+| bootstrap, publisher, bundle, dev source/payload/worker and qualification test drivers | Fresh captured roots own copies/publications. Original child handles and controlled program completion are retained; direct negative/cancelled bootstrap commands use original-group closure, not an inappropriate success-only wrapper. Captured original server/stream/file close barriers cover injected uncertainty. | Real staged helper, native publication, Mac foreground signals and containment selections passed. Full scoped coverage still pending. |
+| `dev-toolchain.test.ts` | Deliberate corruption restores bytes only after validated original completion and group closure. Unexpected completion retains the home and prevents later reuse/mutation. | Current guard parsed and built; complete execution pending. |
+| `dev-worker` deliberately unregistered actor | Worker fixture keeps the original child handle outside its framework scope, observes that close remains unconfirmed at framework completion, then explicitly releases/waits for actual original close and group disposal. Parent no longer treats a file marker as deletion authority. | Selected boundary case passed before diagnostic-field rename; final sweep must cover that rename. |
+| `ollama-close-uncertain` recovery driver | Parent creates/captures outer root before spawn; child creates a fresh nested fixture. Original child exit closes the intentionally unclosed native descriptor before recovery and parent captured disposal. IPC-reported paths never authorize cleanup. | Both actual fault phases passed in `e8b05dfc-b858-4764-b6c9-c945c95534c5`. |
+| `_proc.ts`, `scripts/test-harness/process.mjs` | Reserve admission marker before detached spawn; original command log closes on admission failure. Confirmed group disposal is terminal for that retained handle, avoiding repeated addressing after release. Partial admission/evidence errors retain the run. | Pre-spawn ENOSPC/log-FD tests passed; 18 controller cases observed passing. Final direct controller TAP still required. |
+| `scripts/qualify-runtime-foundation.mjs` | New captured inner home under retained evidence root; original scope/resource handles govern final disposal. Orchestrator and loaded control stay outside. Actual native publication fault/fresh-controller finalization, strict canonical reverify and original worker closure precede cleanup. | Setup-failure containment passed. Current full live macOS/Linux results are T10, not supplied by these source checks. |
+| Product runtime acquisition/publication and publisher runtime context | Existing native controller/stage proof governs product roots. Publisher cache deliberately remains outside candidate cleanup; an isolated fixture's outer capture may own that test cache. Do not introduce test cleanup into product/global stores. | T1–T8 registered evidence retains exact prior source pins. Final current regression pending. |
+| Parser/archive/controller/location/harness scratch | Ordinary unsealed archive/payload/metadata roots without a copied Node profile are distinct from protected runtime homes. Their local recursive scratch cleanup is not evidence of a sealed-runtime cleanup bypass. A `privateRuntimeTest` SDK is owned separately. | Explicit scope exclusion; does not claim a universal rewrite of ordinary scratch cleanup. |
+
+Intentional unknown-resource, foreign/replaced-root, symlink and failed-program
+negative cases retain their roots. Retention is part of their assertion; old
+roots cannot be adopted later using PID absence, age or a serialized result.
+
+The unchanged approved LLD8 companions were checked by extracting Mermaid source
+from their document `<pre>` elements: ER cardinality/ownership, publication and
+helper-exit ordering, and resolver/SDK/fixture boundaries agree with this scope.
+Browser rendering was **not verified**: no Playwright runtime is installed, and
+screen recording/computer-use was avoided because it disrupts the user's UTM
+keyboard. This is a rendering evidence limit, not a rendering-pass claim.
+
+Pending: reconcile every inventory/import/wrapper row with these routes, refresh
+source hashes after the last correction, and attach actual current full-scope
+and native evidence before closing the review finding or approving the BUILD.

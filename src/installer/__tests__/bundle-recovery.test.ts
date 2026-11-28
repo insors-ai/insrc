@@ -24,13 +24,13 @@ function runtimeTransport(archive: string, expectedUrl: string, capture: Awaited
     capture.trackResource(closed); return { status: 200, body, closed };
   };
 }
-async function seedRuntime(f: ReturnType<typeof managerFixture>, capture: Awaited<ReturnType<typeof ownedRuntimeHome>>): Promise<void> {
+async function seedRuntime(f: Awaited<ReturnType<typeof managerFixture>>, capture: Awaited<ReturnType<typeof ownedRuntimeHome>>): Promise<void> {
   const archive = await archiveFixture(), official = runtimeArchive(f.target), store = ControllerStore.acquire(f.location);
   try { await store.ensureRuntime({ ...f.next.manifest.runtime, sha256: official.sha256 }, { transport: runtimeTransport(archive, official.url, capture) }); }
   catch (cause) { if ((cause as NodeJS.ErrnoException).code === 'resource-close-uncertain') capture.retain(cause); throw cause; }
   finally { store.close(); }
 }
-async function payload(f: ReturnType<typeof managerFixture>): Promise<{ zip: Buffer; descriptor: ReleaseDescriptor }> {
+async function payload(f: Awaited<ReturnType<typeof managerFixture>>): Promise<{ zip: Buffer; descriptor: ReleaseDescriptor }> {
   const native = readFileSync('out/installer/native/control.node'), bootstrap = Buffer.from('// controlled bootstrap fixture');
   const files = [
     { path: 'out/daemon/index.js', bytes: Buffer.from('// controlled daemon fixture'), mode: 0o644 },
@@ -53,7 +53,7 @@ async function payload(f: ReturnType<typeof managerFixture>): Promise<{ zip: Buf
 privateRuntimeTest(import.meta.url, 'fresh-bundle-peer-validates-durable-descriptor-without-resolve-map', async () => {
   const capture = await ownedRuntimeHome('ibr-');
   try {
-    const f = managerFixture(capture.root, true);
+    const f = await managerFixture(capture.root, true);
     await seedRuntime(f, capture);
     const { zip, descriptor } = await payload(f); let discovery = 0, downloads = 0;
     const transport: DownloadTransport = async input => {
@@ -102,7 +102,7 @@ privateRuntimeTest(import.meta.url, 'fresh-bundle-peer-validates-durable-descrip
 privateRuntimeTest(import.meta.url, 'private-release-offer-bound-supports-full-descriptors-without-widening-other-records', async () => {
   const capture = await ownedRuntimeHome('ibr-');
   try {
-    const f = managerFixture(capture.root, true);
+    const f = await managerFixture(capture.root, true);
     const official = runtimeArchive(f.target);
     const manifest = { ...f.next.manifest, runtime: { ...f.next.manifest.runtime, sha256: official.sha256 }, migrations: Array.from({ length: 512 }, (_, i) => ({ id: `hook-${i}`, version: '1', module: `out/migrations/${i}-${'m'.repeat(180)}.js` })) };
     const descriptor = parseReleaseDescriptor({ schemaVersion: 2, publication: 'qualified', manifest, inventorySha256: digest('inventory'),
@@ -123,7 +123,7 @@ privateRuntimeTest(import.meta.url, 'private-release-offer-bound-supports-full-d
 privateRuntimeTest(import.meta.url, 'bundle-recovery-runtime-transport-refuses-unknown-URLs-before-opening-any-resource', async () => {
   const capture = await ownedRuntimeHome('ibr-');
   try {
-    const f = managerFixture(capture.root, true), official = runtimeArchive(f.target);
+    const f = await managerFixture(capture.root, true), official = runtimeArchive(f.target);
     const transport = runtimeTransport(join(capture.root, 'never-opened'), official.url, capture);
     await assert.rejects(transport(new URL('https://unexpected.invalid/runtime'), AbortSignal.timeout(1000)), {
       code: 'download-invalid', message: 'Unexpected bundle recovery runtime URL: https://unexpected.invalid/runtime',

@@ -1,0 +1,85 @@
+TAP version 13
+# Subtest: outer-deadline-cancels-independent-in-process-preparation
+not ok 1 - outer-deadline-cancels-independent-in-process-preparation
+  ---
+  duration_ms: 19558.41975
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:1:1465'
+  failureType: 'testCodeFailure'
+  error: |-
+    node:internal/modules/run_main:123
+        triggerUncaughtException(
+        ^
+    
+    AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    InstallerError: Shared Node runtime verification failed at "/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2": ENOENT: no such file or directory, lstat '/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2'. This runtime is shared by all releases; no repair was attempted. Manual recovery only: stop all Insrc consumers of "/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home". Do not delete anything. If the runtime-entry root is not owner-writable, first restore owner write on that root only: chmod u+w '/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2'. Preserve and move the entire entry outside the runtime store, then rerun the authenticated installer. This procedure is not protected by operation.lock; Insrc cannot confirm that every consumer has stopped. If unsure, leave the entry unchanged and request operator assistance.
+        at async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:94:7 {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: InstallerError: Shared Node runtime verification failed at "/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2": ENOENT: no such file or directory, lstat '/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2'. This runtime is shared by all releases; no repair was attempted. Manual recovery only: stop all Insrc consumers of "/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home". Do not delete anything. If the runtime-entry root is not owner-writable, first restore owner write on that root only: chmod u+w '/Volumes/insrc-plan4-t9/tmp/qc-7Aiczb/home/runtimes/22.22.1/darwin-arm64-fixture/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2'. Preserve and move the entire entry outside the runtime store, then rerun the authenticated installer. This procedure is not protected by operation.lock; Insrc cannot confirm that every consumer has stopped. If unsure, leave the entry unchanged and request operator assistance.
+          at invalid (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-store.ts:17:54)
+          at Module.resolveRuntimeStore (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-store.ts:201:11)
+          at async resolveOperationRuntime (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-binding.ts:26:21)
+          at async resolveControlRuntime (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-binding.ts:47:25)
+          at async executeDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:210:5)
+          at async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:97:21
+          at async withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:17)
+          at async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:95:9
+          at async withQualificationDeadline (file:///Users/subhagho/work/projects/insors/insrc/scripts/qualification-containment.mjs:58:20)
+          at async waitForActual (node:assert:644:5) {
+        code: 'runtime-invalid'
+      },
+      expected: [Function (anonymous)],
+      operator: 'rejects',
+      diff: 'simple'
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:94:7 {
+    probe (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:19:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async scenario (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:24:9)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:28:112)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+ok 2 - ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+  ---
+  duration_ms: 151.469875
+  type: 'test'
+  ...
+# Subtest: qualification-invalid-profile-refuses-before-root-or-lease-allocation
+ok 3 - qualification-invalid-profile-refuses-before-root-or-lease-allocation
+  ---
+  duration_ms: 73.670125
+  type: 'test'
+  ...
+# Subtest: qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+ok 4 - qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+  ---
+  duration_ms: 947.85525
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21398.93775

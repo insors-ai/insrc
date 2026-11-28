@@ -1,0 +1,64 @@
+{
+  "image": "/Volumes/VM DISK/insrc-plan4-t9-2c4ccc7f.sparseimage",
+  "volumeName": "insrc-plan4-t9",
+  "ownerUid": 501,
+  "status": "mounted",
+  "purpose": "fresh disposable T9 regression scratch; not an existing VM or retained isolate",
+  "createExitCode": 0,
+  "imageIdentity": {
+    "dev": 16777244,
+    "ino": 1016,
+    "uid": 501
+  },
+  "mountPoint": "/Volumes/insrc-plan4-t9",
+  "tmpdir": "/Volumes/insrc-plan4-t9/tmp",
+  "tempRootIdentity": {
+    "dev": 16777245,
+    "ino": 16,
+    "uid": 501
+  },
+  "attach": {
+    "system-entities": [
+      {
+        "content-hint": "EFI",
+        "dev-entry": "/dev/disk4s1",
+        "potentially-mountable": true,
+        "unmapped-content-hint": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+        "volume-kind": "msdos"
+      },
+      {
+        "content-hint": "41504653-0000-11AA-AA11-00306543ECAC",
+        "dev-entry": "/dev/disk5s1",
+        "mount-point": "/Volumes/insrc-plan4-t9",
+        "potentially-mountable": true,
+        "unmapped-content-hint": "41504653-0000-11AA-AA11-00306543ECAC",
+        "volume-kind": "apfs"
+      },
+      {
+        "content-hint": "Apple_APFS",
+        "dev-entry": "/dev/disk4s2",
+        "potentially-mountable": false,
+        "unmapped-content-hint": "7C3457EF-0000-11AA-AA11-00306543ECAC"
+      },
+      {
+        "content-hint": "EF57347C-0000-11AA-AA11-00306543ECAC",
+        "dev-entry": "/dev/disk5",
+        "potentially-mountable": false,
+        "unmapped-content-hint": "EF57347C-0000-11AA-AA11-00306543ECAC"
+      },
+      {
+        "content-hint": "GUID_partition_scheme",
+        "dev-entry": "/dev/disk4",
+        "potentially-mountable": false,
+        "unmapped-content-hint": "GUID_partition_scheme"
+      }
+    ]
+  },
+  "verifiedFilesystem": {
+    "FilesystemType": "apfs",
+    "GlobalPermissionsEnabled": true,
+    "VolumeUUID": "05C748FE-F164-4C5C-97C9-F911D97D1FAC",
+    "APFSContainerSize": 68509720576,
+    "APFSContainerFree": 68284256256
+  }
+}

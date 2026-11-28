@@ -4,6 +4,10 @@ import { devRuntimeFixture } from './_dev-runtime-fixture.js';
 import { privateRuntimeTest } from './_private-runtime-test.js';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import http from 'node:http';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { ControllerStore } from '../controller-store.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { once } from 'node:events';
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -25,41 +29,76 @@ const errno = (code: string) => Object.assign(new Error(code), { code });
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 async function fixture(handler?: Handler) {
   const capture = await ownedRuntimeHome('idp-'), root = capture.root, home = join(root, 'h'), bin = join(root, 'bin');
-  mkdirSync(home); mkdirSync(bin);
-  const location = resolveInstallationLocation('dependencies', { home });
-  const requests: string[] = [], server = createServer((req, res) => { requests.push(`${req.method} ${req.url}`); (handler ?? ((_req, response) => response.end('{"version":"0.5.1"}')))(req, res); });
-  server.listen(0, '127.0.0.1'); await once(server, 'listening');
-  const address = server.address(); assert.ok(address && typeof address === 'object');
-  const endpoint = `http://127.0.0.1:${address.port}`;
-  writeFileSync(join(home, 'config.json'), JSON.stringify({ models: { local: { host: endpoint } } }));
-  // Detection fixtures cannot discover host Applications/PATH binaries.
-  const io: DependencyReadIo = { ...dependencyReadIo, async stat(file) {
-    if (!file.startsWith(root + '/')) throw errno('ENOENT'); return dependencyReadIo.stat(file);
-  } };
-  const { runtime } = await devRuntimeFixture(home, target, location.installationId, capture);
-  const options: DependencyOptions = { runtime, environment: { PATH: bin }, userHome: root, io };
-  let closed = false;
-  const closeServer = async () => { if (!closed) { closed = true; const end = once(server, 'close'); server.closeAllConnections(); server.close(); await end; } };
-  const executable = (name: string, mode = 0o755) => {
-    const file = join(bin, name); writeFileSync(file, `#!/bin/sh\nprintf spawned > '${join(root, 'spawned')}'\n`, { mode }); return file;
-  };
-  const policy = (): OllamaPolicy => {
-    const value: OllamaPolicy = { schemaVersion: 1, target, version: '0.0.1-fixture',
-      asset: { url: `https://github.com/ollama/ollama/releases/download/v0.0.1-fixture/ollama.${target.os === 'linux' ? 'tar.zst' : 'zip'}`,
-        sha256: 'a'.repeat(64), bytes: 100, format: target.os === 'linux' ? 'tar.zst' : 'zip' },
-      limits: { expandedBytes: 1000, fileBytes: 500, files: 10, windowBytes: 1024 }, layout: { executable: 'bin/ollama', requiredFiles: ['bin/ollama'], aliases: [] },
-      endpoint, modelsRelativePath: 'deps/ollama/data/models', logsRelativePath: 'deps/ollama/logs/server', start: true };
-    // Only deterministic fixture metadata; never added to shipped target policy.
-    value.qualification = { policySha256: ollamaPolicySha256(value), native: true, evidence: 'fixtures/not-native-evidence.json',
-      checks: { version: true, readiness: true, reuse: true, decline: true, userOnly: true } }; return value;
-  };
-  return { root, home, bin, location, endpoint, requests, server, options, executable, policy, closeServer, capture,
-    async cleanup() { try { await closeServer(); } catch (cause) { capture.retain(cause); throw cause; } finally { await capture.cleanup(); } } };
+  let server: ReturnType<typeof createServer> | undefined, closure: Promise<void> | undefined;
+  function closeServer(): Promise<void> {
+    if (!server) return Promise.resolve();
+    if (closure) return closure;
+    const original = server, ended = new Promise<void>(resolve => original.once('close', resolve));
+    const completed = new Promise<void>((resolve, reject) => {
+      original.closeAllConnections();
+      original.close(error => { if (error && (error as NodeJS.ErrnoException).code !== 'ERR_SERVER_NOT_RUNNING') reject(error); else resolve(); });
+    });
+    closure = Promise.all([ended, completed]).then(() => {}); capture.trackResource(closure); return closure;
+  }
+  try {
+    mkdirSync(home); mkdirSync(bin);
+    const location = resolveInstallationLocation('dependencies', { home });
+    const requests: string[] = []; server = createServer((req, res) => { requests.push(`${req.method} ${req.url}`); (handler ?? ((_req, response) => response.end('{"version":"0.5.1"}')))(req, res); });
+    server.listen(0, '127.0.0.1'); await once(server, 'listening');
+    const address = server.address(); assert.ok(address && typeof address === 'object');
+    const endpoint = `http://127.0.0.1:${address.port}`;
+    writeFileSync(join(home, 'config.json'), JSON.stringify({ models: { local: { host: endpoint } } }));
+    // Detection fixtures cannot discover host Applications/PATH binaries.
+    const io: DependencyReadIo = { ...dependencyReadIo, async stat(file) {
+      if (!file.startsWith(root + '/')) throw errno('ENOENT'); return dependencyReadIo.stat(file);
+    } };
+    const { runtime } = await devRuntimeFixture(home, target, location.installationId, capture);
+    const options: DependencyOptions = { runtime, environment: { PATH: bin }, userHome: root, io };
+    const executable = (name: string, mode = 0o755) => {
+      const file = join(bin, name); writeFileSync(file, `#!/bin/sh\nprintf spawned > '${join(root, 'spawned')}'\n`, { mode }); return file;
+    };
+    const policy = (): OllamaPolicy => {
+      const value: OllamaPolicy = { schemaVersion: 1, target, version: '0.0.1-fixture',
+        asset: { url: `https://github.com/ollama/ollama/releases/download/v0.0.1-fixture/ollama.${target.os === 'linux' ? 'tar.zst' : 'zip'}`,
+          sha256: 'a'.repeat(64), bytes: 100, format: target.os === 'linux' ? 'tar.zst' : 'zip' },
+        limits: { expandedBytes: 1000, fileBytes: 500, files: 10, windowBytes: 1024 }, layout: { executable: 'bin/ollama', requiredFiles: ['bin/ollama'], aliases: [] },
+        endpoint, modelsRelativePath: 'deps/ollama/data/models', logsRelativePath: 'deps/ollama/logs/server', start: true };
+      // Only deterministic fixture metadata; never added to shipped target policy.
+      value.qualification = { policySha256: ollamaPolicySha256(value), native: true, evidence: 'fixtures/not-native-evidence.json',
+        checks: { version: true, readiness: true, reuse: true, decline: true, userOnly: true } }; return value;
+    };
+    return { root, home, bin, location, endpoint, requests, server, options, executable, policy, closeServer, capture,
+      async cleanup() { try { closeServer(); } catch (cause) { capture.retain(cause); throw cause; } finally { await capture.cleanup(); } } };
+  } catch (cause) {
+    if ((cause as { code?: string }).code === 'resource-close-uncertain') capture.retain(cause);
+    try { closeServer(); } catch (failure) { capture.retain(failure); }
+    try { await capture.cleanup(); } catch (cleanup) { throw new AggregateError([cause, cleanup], 'Dependency fixture construction failed; original home retained if closure is uncertain'); }
+    throw cause;
+  }
 }
 function tree(root: string): unknown[] {
   return readdirSync(root).sort().map(name => { const file = join(root, name), stat = lstatSync(file);
     return stat.isDirectory() ? [name, tree(file)] : [name, stat.isSymbolicLink() ? 'link' : createHash('sha256').update(readFileSync(file)).digest('hex'), stat.mode]; });
 }
+
+privateRuntimeTest(import.meta.url, 'dependency fixture construction failure closes its original listener before owned-root cleanup', async () => {
+  const create = http.createServer, mkdtemp = fs.mkdtempSync, ensure = ControllerStore.prototype.ensureRuntime;
+  let root: string | undefined, server: ReturnType<typeof createServer> | undefined;
+  try {
+    http.createServer = ((...args: Parameters<typeof createServer>) => {
+      server = Reflect.apply(create, http, args) as ReturnType<typeof createServer>; return server;
+    }) as typeof createServer;
+    fs.mkdtempSync = ((...args: Parameters<typeof fs.mkdtempSync>) => {
+      const value = Reflect.apply(mkdtemp, fs, args) as string;
+      if (String(args[0]).includes('idp-')) root = value;
+      return value;
+    }) as typeof fs.mkdtempSync;
+    ControllerStore.prototype.ensureRuntime = async () => { throw Object.assign(Error('runtime fixture disk full'), { code: 'ENOSPC' }); };
+    syncBuiltinESMExports();
+    await assert.rejects(fixture(), { code: 'ENOSPC', message: 'runtime fixture disk full' });
+    assert.ok(server); assert.equal(server.listening, false); assert.equal(typeof root, 'string'); assert.equal(fs.existsSync(root!), false);
+  } finally { http.createServer = create; fs.mkdtempSync = mkdtemp; ControllerStore.prototype.ensureRuntime = ensure; syncBuiltinESMExports(); }
+});
 
 privateRuntimeTest(import.meta.url, 'dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable', async () => {
   for (const kind of ['missing', 'stopped', 'ready', 'malformed', 'redirect', 'oversized', 'slow', 'permission', 'configuration'] as const) {

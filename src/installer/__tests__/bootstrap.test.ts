@@ -10,15 +10,17 @@ import type { Target } from '../contracts.js';
 import { runtimePolicy, privateRuntimeEnvironment, runtimeArchive, runtimeStorePaths } from '../runtime-policy.js';
 import { ControllerStore } from '../controller-store.js';
 import { resolveInstallationLocation } from '../location.js';
-import { archiveFixture, node22Fixture } from './_runtime-fixture.js';
+import { archiveFixture, node22Fixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { spawnFixture, stopOwnedChildren, waitFor } from '../../daemon/tools/__tests__/_proc.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
+import { operationTimeBudgets } from '../operation-time-budgets.mjs';
 
 const sha = (bytes: string | Buffer): string => createHash('sha256').update(bytes).digest('hex');
 const q = (text: string): string => "'" + text.replaceAll("'", "'\\''") + "'";
 const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'native-v1' };
-interface BootstrapEvent { name: string; pid: number; node: string; time: number; sameExecution?: boolean; distinctPublication?: boolean; work?: string; code?: number }
+const fixtureTimeout = (normal: number) => operationTimeBudgets().profile === 'slow-vm' ? operationTimeBudgets().coordinator.fileMs : normal;
+interface BootstrapEvent { stagedExecutable?: string | null; name: string; pid: number; node: string; time: number; sameExecution?: boolean; distinctPublication?: boolean; work?: string; code?: number }
 let built: Promise<{ directory: string; bootstrap: string; native: string; clean: () => Promise<void> }> | undefined;
 async function controlSource() {
   return built ??= (async () => {
@@ -28,13 +30,13 @@ async function controlSource() {
     const main = fileURLToPath(new URL('../../../out/installer/terminal-main.js', import.meta.url));
     const store = fileURLToPath(new URL('../../../out/installer/controller-store.js', import.meta.url));
     const location = fileURLToPath(new URL('../../../out/installer/location.js', import.meta.url));
-    fs.writeFileSync(entry, `import fs from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';import {syncBuiltinESMExports} from 'node:module';
+    fs.writeFileSync(entry, `import ${JSON.stringify(fileURLToPath(new URL('../qualification-time-budgets.mjs', import.meta.url)))};import fs from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';import {syncBuiltinESMExports} from 'node:module';
 import {terminalMain as productionTerminalMain} from ${JSON.stringify(main)};import {ControllerStore} from ${JSON.stringify(store)};import {resolveInstallationLocation} from ${JSON.stringify(location)};
 const target=${JSON.stringify(target)};const event=(name,extra={})=>fs.appendFileSync(process.env.INSRC_BOOTSTRAP_TEST_EVENTS,JSON.stringify({name,pid:process.pid,node:process.execPath,time:Date.now(),...extra})+'\\n');
 export async function terminalMain(args=process.argv.slice(2)){
  if(args[0]==='--bootstrap-publication'){
   if(process.env.INSRC_BOOTSTRAP_TEST_WORK_ALIAS==='1'){args=[...args];args[3]=args[3].replace('/install/','//install//')+'/';}
-  const native=join(dirname(fileURLToPath(import.meta.url)),'native/control.node');const before=[fs.lstatSync(process.execPath).ino,fs.lstatSync(native).ino];event('helper-start',{work:args[3],control:dirname(native)});
+  const native=join(dirname(fileURLToPath(import.meta.url)),'native/control.node');const before=[fs.lstatSync(process.execPath).ino,fs.lstatSync(native).ino];const staged=join(args[3],'execution',${JSON.stringify(runtimeArchive(target).root)},'bin/node');event('helper-start',{work:args[3],control:dirname(native),stagedExecutable:fs.existsSync(staged)?fs.realpathSync(staged):null});
   if(process.env.INSRC_BOOTSTRAP_TEST_SIGNAL==='1'){
    const open=fs.promises.open;let held=false;fs.promises.open=async(...values)=>{const handle=await open(...values);if(!held&&String(values[0]).includes('runtime-stage-')){held=true;event('helper-publication-ready');await new Promise(resolve=>{let timer;const release=()=>{clearTimeout(timer);process.removeListener('SIGINT',release);process.removeListener('SIGTERM',release);process.removeListener('SIGHUP',release);resolve();};process.once('SIGINT',release);process.once('SIGTERM',release);process.once('SIGHUP',release);timer=setTimeout(release,10000);});}return handle;};syncBuiltinESMExports();
   }
@@ -47,12 +49,12 @@ export async function terminalMain(args=process.argv.slice(2)){
 }
 if(process.argv[1]&&fs.realpathSync(process.argv[1])===fs.realpathSync(fileURLToPath(import.meta.url)))terminalMain().catch(error=>{process.stderr.write(error.message+'\\n');process.exitCode=1;});`, { mode: 0o600 });
       runtime = await node22Fixture();
-      const child = capture.trackChild(spawnFixture(runtime.executable, [fileURLToPath(new URL('./bootstrap-bundle-fixture.mjs', import.meta.url)), directory, entry, bootstrap, JSON.stringify(target)], { stdio: ['ignore', 'pipe', 'pipe'] })); children.push(child);
+      const child = trackRuntimeFixtureConsumer(capture, runtime.trackChild(spawnFixture(runtime.executable, [fileURLToPath(new URL('./bootstrap-bundle-fixture.mjs', import.meta.url)), directory, entry, bootstrap, JSON.stringify(target)], { stdio: ['ignore', 'pipe', 'pipe'] }))); children.push(child);
       let output = ''; child.stderr!.on('data', (b: Buffer) => { output += b; });
       assert.equal((await once(child, 'close'))[0], 0, output); fs.chmodSync(bootstrap, 0o600);
       return { directory, bootstrap, native: fileURLToPath(new URL('../../../out/installer/native/control.node', import.meta.url)), clean: () => capture.cleanup() };
     } catch (cause) { await capture.cleanup(); throw cause; }
-    finally { await stopOwnedChildren(children); runtime?.cleanup(); }
+    finally { await stopOwnedChildren(children); await runtime?.cleanup(); }
   })();
 }
 after(async () => { await built?.then(source => source.clean(), () => {}); });
@@ -101,9 +103,9 @@ async function fixture(options: { corruptArchive?: boolean; corruptNode?: boolea
 
 // Independent captured homes; bounded concurrency preserves all cases under the
 // registered gate's shared deadline without sharing mutable fixture state.
-describe('terminal bootstrap with protected runtimes', { concurrency: 2 }, () => {
+describe('terminal bootstrap with protected runtimes', { concurrency: operationTimeBudgets().profile === 'slow-vm' ? 1 : 2 }, () => {
 
-test('bootstrap authenticates archive executable and control bytes before running code and diagnoses prerequisites', { timeout: 120_000 }, async () => {
+test('bootstrap authenticates archive executable and control bytes before running code and diagnoses prerequisites', { timeout: fixtureTimeout(120_000) }, async () => {
   for (const [options, diagnostic] of [[{ corruptArchive: true }, /asset size mismatch/], [{ foreignArchivePinnedSize: true }, /asset size mismatch/], [{ missingTar: true }, /prerequisite missing: tar/], [{ corruptNode: true }, /asset digest mismatch/], [{ corruptNative: true }, /asset digest mismatch/]] as const) {
     const f = await fixture(options);
     try { const result = await f.invoke(); assert.notEqual(result.code, 0, result.output); assert.equal(result.result, undefined); assert.deepEqual(f.events(), []); assert.match(result.output, diagnostic); }
@@ -111,7 +113,7 @@ test('bootstrap authenticates archive executable and control bytes before runnin
   }
 });
 
-test('bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node', { timeout: 180_000 }, async () => {
+test('bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node', { timeout: fixtureTimeout(180_000) }, async () => {
   for (const trapNode of [false, true]) {
     const f = await fixture({ trapNode });
     try {
@@ -119,6 +121,7 @@ test('bootstrap uses real native publication exact helper exit and a fresh manag
       assert.equal(result.result.version, 'v22.22.1'); assert.equal(result.result.options, null); assert.equal(result.result.nodePath, null); assert.equal(result.result.cuda, '');
       assert.equal(fs.existsSync(join(f.root, 'host-node-called')), false);
       const events = f.events(); assert.deepEqual(events.map(e => e.name), ['helper-start', 'helper-after-close', 'helper-exit', 'manager-fresh-lock']);
+      assert.equal(events[0]!.node, events[0]!.stagedExecutable, 'Compare the actual helper executable with its verified execution stage');
       assert.equal(events[1]!.sameExecution, true); assert.equal(events[1]!.distinctPublication, true); assert.notEqual(events[0]!.pid, events[3]!.pid);
       assert.ok(events[3]!.time >= events[2]!.time); assert.match(events[0]!.node, /bootstrap-stage\..*\/execution\//);
       assert.equal(result.result.node, join(f.paths.directory, 'bin/node'));
@@ -128,7 +131,7 @@ test('bootstrap uses real native publication exact helper exit and a fresh manag
   }
 });
 
-test('bootstrap reuses verified cached runtime and control offline with quoted Unicode paths', { timeout: 120_000 }, async () => {
+test('bootstrap reuses verified cached runtime and control offline with quoted Unicode paths', { timeout: fixtureTimeout(120_000) }, async () => {
   const f = await fixture({ trapNode: true });
   try {
     const first = await f.invoke(); assert.equal(first.code, 0, first.output);
@@ -146,7 +149,7 @@ test('bootstrap reuses verified cached runtime and control offline with quoted U
   } finally { await f.clean(); }
 });
 
-test('bootstrap preserves incomplete immutable entries and lock conflicts without installation', { timeout: 120_000 }, async () => {
+test('bootstrap preserves incomplete immutable entries and lock conflicts without installation', { timeout: fixtureTimeout(120_000) }, async () => {
   const f = await fixture();
   try {
     const owner = ControllerStore.acquire(resolveInstallationLocation('fixture', { home: f.home }));
@@ -158,7 +161,7 @@ test('bootstrap preserves incomplete immutable entries and lock conflicts withou
   } finally { await f.clean(); }
 });
 
-test('bootstrap cancellation closes its publication child before cleanup and never launches the manager', { timeout: 120_000 }, async () => {
+test('bootstrap cancellation closes its publication child before cleanup and never launches the manager', { timeout: fixtureTimeout(120_000) }, async () => {
   for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]] as const) {
     const f = await fixture({ signal });
     try {
@@ -173,7 +176,7 @@ test('bootstrap cancellation closes its publication child before cleanup and nev
   }
 });
 
-test('bootstrap canonicalizes trailing and repeated separators before publication and cached reuse', { timeout: 120_000 }, async () => {
+test('bootstrap canonicalizes trailing and repeated separators before publication and cached reuse', { timeout: fixtureTimeout(120_000) }, async () => {
   const f = await fixture();
   try {
     const first = await f.invoke(f.home + '/'); assert.equal(first.code, 0, first.output); assert.ok(first.result.argv.includes(f.home));
@@ -184,7 +187,7 @@ test('bootstrap canonicalizes trailing and repeated separators before publicatio
   } finally { await f.clean(); }
 });
 
-test('bootstrap publication normalizes aliased work before containment and asset transport', { timeout: 180_000 }, async () => {
+test('bootstrap publication normalizes aliased work before containment and asset transport', { timeout: fixtureTimeout(180_000) }, async () => {
   const f = await fixture({ workAlias: true, trapNode: true });
   try {
     const result = await f.invoke(); assert.equal(result.code, 0, result.output);
@@ -197,7 +200,7 @@ test('bootstrap publication normalizes aliased work before containment and asset
   } finally { await f.clean(); }
 });
 
-test('bootstrap authenticates all canonical executable and control assets after publication', { timeout: 300_000 }, async () => {
+test('bootstrap authenticates all canonical executable and control assets after publication', { timeout: fixtureTimeout(300_000) }, async () => {
   for (const postPublicationTamper of ['node', 'bootstrap', 'native'] as const) {
     const f = await fixture({ postPublicationTamper });
     try {
@@ -209,7 +212,7 @@ test('bootstrap authenticates all canonical executable and control assets after 
   }
 });
 
-test('bootstrap refuses tampered cached bootstrap and native control offline before helper execution', { timeout: 180_000 }, async () => {
+test('bootstrap refuses tampered cached bootstrap and native control offline before helper execution', { timeout: fixtureTimeout(180_000) }, async () => {
   for (const name of ['bootstrap.mjs', 'native/control.node']) {
     const f = await fixture();
     try {
@@ -221,7 +224,7 @@ test('bootstrap refuses tampered cached bootstrap and native control offline bef
   }
 });
 
-test('concurrent terminal bootstraps keep one native owner and publish one immutable foundation', { timeout: 180_000 }, async () => {
+test('concurrent terminal bootstraps keep one native owner and publish one immutable foundation', { timeout: fixtureTimeout(180_000) }, async () => {
   const f = await fixture();
   const first = f.invoke().catch(error => ({ code: -1, output: String(error), result: undefined }));
   try {
@@ -238,7 +241,7 @@ test('concurrent terminal bootstraps keep one native owner and publish one immut
   } finally { await first; await f.clean(); }
 });
 
-test('POSIX terminal I O and fixture TUI use the canonical runtime after helper exit', { timeout: 120_000 }, async () => {
+test('POSIX terminal I O and fixture TUI use the canonical runtime after helper exit', { timeout: fixtureTimeout(120_000) }, async () => {
   const f = await fixture({ tty: true, trapNode: true });
   try { const result = await f.invoke(); assert.equal(result.code, 0, result.output); assert.deepEqual(result.result.tty, [true, true, true]); assert.deepEqual(JSON.parse(fs.readFileSync(f.tuiFile, 'utf8')), [true, true, true]); }
   finally { await f.clean(); }

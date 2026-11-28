@@ -11,7 +11,7 @@ import { privateRuntimePaths, runtimeArchive } from '../runtime-policy.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { requireNativeQualification, requireEnabledNativeTarget } from '../native-qualification.js';
 import type { Target } from '../contracts.js';
-import { node22Fixture, archiveFixture } from './_runtime-fixture.js';
+import { node22Fixture, archiveFixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { copyInstallerAssets, stageClientInstallerAssets } from '../../../scripts/sync-client-runtime-assets.mjs';
 const manifest = { schemaVersion: 1, releaseId: 'fixture-release', sourceCommit: 'a'.repeat(40), target: { os: 'darwin', arch: 'arm64', baseline: 'macos-13' }, runtime: { version: '22.22.1', target: { os: 'darwin', arch: 'arm64', baseline: 'macos-13' }, sha256: runtimeArchive({ os: 'darwin', arch: 'arm64' }).sha256, relativeExecutable: 'bin/node' }, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors: ['fixture-old'], migrations: [] };
@@ -91,7 +91,7 @@ test('publisher source provenance excludes renamed runtime inputs and preserves 
 });
 
 test('production payload closure rejects missing entrypoints and escaping workspace links', async () => {
-  const capture = await ownedRuntimeHome('insrc-closure-'), external = await ownedRuntimeHome('insrc-outside-'), root = capture.root, outside = external.root;
+  const capture = await ownedRuntimeHome('insrc-closure-'), external = await ownedRuntimeHome('insrc-outside-').catch(async cause => { await capture.cleanup(); throw cause; }), root = capture.root, outside = external.root;
   const put = (path: string, text: string) => { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); };
   try {
     assert.throws(() => collectProductionPayload(root), /ENOENT|entrypoint/);
@@ -113,7 +113,7 @@ test('production payload closure rejects missing entrypoints and escaping worksp
     assert.equal(isContainedPath('C:\\source', 'C:\\source\\packages\\valid', win32), true);
     assert.equal(isContainedPath('/source', '/source-other', posix), false);
 
-  } finally { await capture.cleanup(); await external.cleanup(); }
+  } finally { try { await capture.cleanup(); } finally { await external.cleanup(); } }
 });
 
 test('bundled manager excludes DB indexer model imports and consumer npm build', () => {
@@ -154,10 +154,10 @@ async function ownedPublisherFixture(mode = 'bundle') {
     const zip = fileURLToPath(new URL('../../../node_modules/yauzl/index.js', import.meta.url));
     const entry = join(root, 'fixture.mjs'), output = join(root, 'control.mjs');
     writeFileSync(entry, `import {PRIVATE_NODE_VERSION} from ${JSON.stringify(contracts)};import yauzl from ${JSON.stringify(zip)};process.stdout.write(JSON.stringify({version:PRIVATE_NODE_VERSION,zip:typeof yauzl.open}));`);
-    const child = capture.trackChild(spawnFixture(runtime.executable, [fileURLToPath(new URL('./publisher-bundle-fixture.mjs', import.meta.url)), root, entry, output, mode], { stdio: ['ignore', 'pipe', 'pipe'] }));
+    const child = trackRuntimeFixtureConsumer(capture, runtime.trackChild(spawnFixture(runtime.executable, [fileURLToPath(new URL('./publisher-bundle-fixture.mjs', import.meta.url)), root, entry, output, mode], { stdio: ['ignore', 'pipe', 'pipe'] })));
     let diagnostics = ''; child.stderr!.on('data', (bytes: Buffer) => { diagnostics += bytes; });
     assert.deepEqual(await once(child, 'close'), [0, null], diagnostics);
-  } finally { await capture.cleanup(); runtime?.cleanup(); }
+  } finally { try { await capture.cleanup(); } finally { await runtime?.cleanup(); } }
  }
 
 test('real bundler produces one dependency-minimal control fixture under owned build scope', () => ownedPublisherFixture());

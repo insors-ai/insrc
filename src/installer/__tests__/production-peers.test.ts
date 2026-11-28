@@ -19,7 +19,7 @@ function tree(directory: string): unknown {
     item.isDirectory() ? tree(join(directory, item.name)) : createHash('sha256').update(readFileSync(join(directory, item.name))).digest('hex')]);
 }
 privateRuntimeTest(import.meta.url, 'production-dependencies-compose-with-real-delivery-and-no-fake-s4-s5', async () => {
-  const base = await ollamaFixture('fixture'), f = managerFixture(base.home, true);
+  const base = await ollamaFixture('fixture'), f = await managerFixture(base.home, true).catch(async cause => { if (cause?.code === 'resource-close-uncertain') base.capture.retain(cause); await base.cleanup(); throw cause; });
   try {
     const before = tree(base.home), peers = productionPeers(base.target, base.location, base.options.runtime);
     assert.deepEqual(tree(base.home), before, 'factory construction performs no installation/probe writes');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { completeNode22Fixture } from './_runtime-fixture.js';
+import { completeNode22Fixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
@@ -15,8 +15,8 @@ test('dev-complete-payload-native-probe-and-fresh-installed-manager-inspect', { 
   let complete = false;
   let cancel: (() => void) | undefined;
   try {
-    const child = capture.trackChild(spawnFixture(runtime.executable, [realpathSync('src/installer/__tests__/dev-complete-payload-fixture.mjs'), realpathSync('.'), root, runtime.directory],
-      { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['pipe', 'pipe', 'pipe'] })); let diagnostic = '';
+    const child = trackRuntimeFixtureConsumer(capture, runtime.trackChild(spawnFixture(runtime.executable, [realpathSync('src/installer/__tests__/dev-complete-payload-fixture.mjs'), realpathSync('.'), root, runtime.directory],
+      { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['pipe', 'pipe', 'pipe'] }))); let diagnostic = '';
     child.stdin!.on('error', () => {});
     cancel = () => { child.stdin!.end(); };
     t.signal.addEventListener('abort', cancel, { once: true });
@@ -32,6 +32,6 @@ test('dev-complete-payload-native-probe-and-fresh-installed-manager-inspect', { 
     if (cancel) t.signal.removeEventListener('abort', cancel);
     if (!complete) { capture.retain(new Error('Full dev fixture did not complete')); t.diagnostic(`Failed/uncertain smoke data retained at ${root}; private tooling at ${runtime.directory}`); }
     try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
-    await capture.cleanup(); runtime.cleanup();
+    try { await capture.cleanup(); } finally { await runtime.cleanup(); }
   }
 });

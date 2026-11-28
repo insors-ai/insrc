@@ -10,8 +10,9 @@ import { dependencyAttemptIdentity } from '../ollama-policy.js';
 import { controlBinding } from '../native.js';
 const phase = process.argv[2];
 assert.ok(phase === 'cleanup' || phase === 'disposed');
-const f = await ollamaFixture();
-process.send({ root: f.root });
+// The parent captures a fresh outer root before spawning us. Keep this new
+// child-owned home beneath it; no pathname received over IPC authorizes cleanup.
+const f = await ollamaFixture('ollama-preparation', { parent: process.argv[3] });
 const { policy, offer } = await f.input(), context = f.context();
 const identity = dependencyAttemptIdentity(f.location, policy, offer, context), record = join(f.home, identity.recordRelativePath);
 const originalOpen = fs.openSync, originalClose = fs.closeSync, descriptors = new Map();
@@ -31,7 +32,7 @@ try {
 } finally { fs.openSync = originalOpen; fs.closeSync = originalClose; syncBuiltinESMExports(); }
 assert.equal(injected, true, 'disposal descriptor fault must actually be reached');
 assert.throws(() => controlBinding().acquire(`${record}.lock`), { code: 'busy' }, 'unconfirmed disposal must retain the actor lock');
-process.send({ root: f.root, location: f.location, target: f.target, policy, identity, record, verified: true });
+process.send({ location: f.location, target: f.target, policy, identity, record, verified: true });
 await once(process, 'message');
 process.disconnect();
 // Do not remove the evidence or close the injected descriptor. The parent's

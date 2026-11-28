@@ -14,14 +14,17 @@ const uncertain = (reason: string, cause?: unknown) => new InstallerError('fixtu
 const same = (a: Stats, b: Stats) => a.dev === b.dev && a.ino === b.ino && a.uid === b.uid
   && a.isDirectory() === b.isDirectory() && a.isSymbolicLink() === b.isSymbolicLink() && a.isSocket() === b.isSocket();
 
-export async function ownedRuntimeHome(prefix = 'insrc-owned-runtime-') {
-  return captureRuntimeHome(prefix);
+export async function ownedRuntimeHome(prefix = 'insrc-owned-runtime-', options: { parent?: string | undefined } = {}) {
+  return captureRuntimeHome(prefix, options);
 }
 /** Synchronous creation for existing synchronous fixture factories. Disposal is
  * still asynchronous and requires the same retained handles and root proof. */
-export function captureRuntimeHome(prefix = 'insrc-owned-runtime-') {
+export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { parent?: string | undefined } = {}) {
   if (!prefix || /[/\\\0]/.test(prefix)) throw uncertain('Fixture prefix must be a single filename');
-  const root = mkdtempSync(join(realpathSync(tmpdir()), prefix)), original = lstatSync(root);
+  const root = mkdtempSync(join(realpathSync(options.parent ?? tmpdir()), prefix));
+  let original: Stats;
+  try { original = lstatSync(root); }
+  catch (cause) { throw uncertain(`Original fixture root capture failed; retained ${root}`, cause); }
   const children: ChildProcess[] = [], links = new Set<string>(), sockets = new Map<string, Stats>();
   const resources: { closed: boolean; failure?: unknown; settled: Promise<void> }[] = [];
   let retained: unknown, closing: Promise<void> | undefined;

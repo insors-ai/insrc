@@ -36,7 +36,9 @@ function readData(home: string, operation: string, name: string): unknown {
   return JSON.parse(readFileSync(join(home, 'install/operations', operation, `${name}.json`), 'utf8'));
 }
 async function interrupted(home?: string) {
-  const f = managerFixture(home, true), store = ControllerStore.acquire(f.location);
+  const f = await managerFixture(home, true);
+  try {
+  const store = ControllerStore.acquire(f.location);
   try {
     const current = store.inspect(); assert.equal(current.kind, 'present'); if (current.kind !== 'present') throw new Error('missing fixture');
     store.commit({ ...current.snapshot, revision: current.snapshot.revision + 1,
@@ -65,6 +67,7 @@ async function interrupted(home?: string) {
         select: async () => ({ node: 'fixture', entry: 'fixture', managerEntry: 'fixture', releaseId: f.next.releaseId, location: f.location }),
         publish: () => '', launch: async () => { events.push('tui'); return { code: 0, signal: null }; } });
     } };
+  } catch (cause) { await f.cleanup(); throw cause; }
 }
 
 privateRuntimeTest(import.meta.url, 'explicit-install-retry-completes-cleanup-before-fresh-install', async () => {
@@ -101,7 +104,7 @@ privateRuntimeTest(import.meta.url, 'install-retry-requires-explicit-terminal-ad
 });
 
 privateRuntimeTest(import.meta.url, 'upgrade-retry-never-enters-install-cleanup-or-changes-selected-release', async () => {
-  const f = managerFixture(); let cleanups = 0;
+  const f = await managerFixture(); let cleanups = 0;
   try {
     f.peers.dependencies!.inspect = async () => ({ ...ready, ollama: 'missing', ollamaInstallOffer: { id: 'offer', version: 'fixture', destination: f.home }, blockers: ['missing'] });
     f.peers.dependencies!.decide = async () => { throw new InstallerError('dependency-uncertain', 'Interrupted upgrade dependency'); };
@@ -191,7 +194,7 @@ privateRuntimeTest(import.meta.url, 'decline-creates-no-dependency-context-recor
 });
 
 privateRuntimeTest(import.meta.url, 'actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery', async () => {
-  const base = await ollamaFixture('fixture'), f = await interrupted(base.home), children: ChildProcess[] = [];
+  const base = await ollamaFixture('fixture'), f = await interrupted(base.home).catch(async cause => { if (cause?.code === 'resource-close-uncertain') base.capture.retain(cause); await base.cleanup(); throw cause; }), children: ChildProcess[] = [];
   try {
     const { policy, offer } = await base.input(), dependency = readData(f.home, originalId, 'dependency') as { attemptNonce: string };
     const context = createDependencyOperationContext(f.location, f.target.os, { operationId: originalId, attemptNonce: dependency.attemptNonce, assertCurrent() {}, progress() {} });
@@ -219,7 +222,7 @@ privateRuntimeTest(import.meta.url, 'actual-cleanup-process-death-retries-missin
     // Only this captured fixture process is terminated, never a daemon/service.
     const closed = once(child, 'close'); assert.equal(child.kill('SIGKILL'), true); assert.deepEqual(await closed, [null, 'SIGKILL']);
     assert.deepEqual(readdirSync(join(f.home, 'install/operations')), [originalId]);
-    const fresh = managerFixture(f.home, false), real = dependencyPort(base.target, base.location, base.options), events: string[] = [];
+    const fresh = await managerFixture(f.home, false), real = dependencyPort(base.target, base.location, base.options), events: string[] = [];
     fresh.state.observation = { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };
     // These are new typed delivery/lifecycle fixtures, never the original peer
     // closures. The cleanup itself uses the real dependency adapter/journals.

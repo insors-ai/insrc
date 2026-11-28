@@ -5,7 +5,7 @@ export async function createDevManagerPeers(home, runtimeDirectory, target, work
   await devRuntimeFixture(home, target);
   const {managerFixture}=await import('./_manager-fixture.ts');
   const {devDelivery}=await import('../dev-delivery.ts');
-  const f = managerFixture(home); assert.deepEqual(f.target, target);
+  const f = await managerFixture(home); assert.deepEqual(f.target, target);
   const port = devDelivery(target, { workerEntrypoint, environment }); f.peers.dev = port;
   f.state.observation = { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };
   const snapshot=f.manager().inspect();

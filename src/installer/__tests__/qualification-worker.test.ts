@@ -4,7 +4,7 @@ import { mkdtempSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { once } from 'node:events';
-import { node22Fixture } from './_runtime-fixture.js';
+import { node22Fixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
 import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
 
@@ -14,13 +14,13 @@ before(async () => {
   executable = await node22Fixture();
   await devRuntimeFixture(join(root, 'home'), { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'fixture' }, 'worker-budget', capture);
 });
-after(async () => { try { await capture?.cleanup(); } finally { executable?.cleanup(); } });
+after(async () => { try { await capture?.cleanup(); } finally { await executable?.cleanup(); } });
 async function scenario(mode: string): Promise<void> {
   for (const profile of ['normal', 'slow-vm']) {
     const directory = mkdtempSync(join(root, mode));
-    const child = capture.trackChild(spawnFixture(executable.executable,
+    const child = trackRuntimeFixtureConsumer(capture, executable.trackChild(spawnFixture(executable.executable,
       [realpathSync('src/installer/__tests__/qualification-worker-fixture.mjs'), directory, join(root, 'home'), mode],
-      { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', INSRC_QUALIFICATION_PROFILE: profile }, stdio: ['ignore', 'pipe', 'pipe'] }));
+      { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', INSRC_QUALIFICATION_PROFILE: profile }, stdio: ['ignore', 'pipe', 'pipe'] })));
     const children = [child], closed = once(child, 'close');
     let output = '';
     child.stdout!.on('data', data => { output += String(data); }); child.stderr!.on('data', data => { output += String(data); });

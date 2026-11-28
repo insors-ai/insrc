@@ -7,7 +7,6 @@ import fsp from 'node:fs/promises';
 import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
 import { join, dirname, sep } from 'node:path';
-import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import type { Target, RuntimeIdentity } from '../contracts.js';
@@ -28,10 +27,10 @@ const profile = runtimeProfile(target);
 const completion = () => runtimeCompletionJson({ schemaVersion: 1, identity, profileVersion: RUNTIME_PROFILE_VERSION,
   inventorySha256: profile.inventorySha256, npmVersion: runtimePolicy.npmVersion, headersVersion: runtimePolicy.headersVersion });
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
-let base: Promise<{ root: string; directory: string; inventory: string }> | undefined;
+let base: Promise<{ root: string; directory: string; inventory: string; clean(): Promise<void> }> | undefined;
 async function source() {
   return base ??= (async () => {
-    const root = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'irp-')), directory = join(root, 'distribution');
+    const capture = await ownedRuntimeHome('irp-'), root = capture.root, directory = join(root, 'distribution');
     try {
       const { files } = await readRuntimeProfileFiles(`${target.os}-${target.arch}`, await officialInputs());
       const inventory = runtimeInventoryJson(inventoryFor(files)); assert.equal(sha(inventory), profile.inventorySha256);
@@ -39,11 +38,11 @@ async function source() {
       for (const [name, file] of files as Map<string, { bytes: Buffer; mode: number }>) {
         const path = join(directory, name); fs.mkdirSync(dirname(path), { recursive: true, mode: 0o700 }); fs.writeFileSync(path, file.bytes, { mode: file.mode }); fs.chmodSync(path, file.mode);
       }
-      return { root, directory, inventory };
-    } catch (error) { fs.rmSync(root, { recursive: true, force: true }); throw error; }
+      return { root, directory, inventory, clean: () => capture.cleanup() };
+    } catch (error) { await capture.cleanup(); throw error; }
   })();
 }
-after(async () => { if (base) { const value = await base; fs.rmSync(value.root, { recursive: true, force: true }); } });
+after(async () => { await base?.then(value => value.clean(), () => {}); });
 async function fixture() {
   const owner = await ownedRuntimeHome("ir Ω's-"), home = owner.root;
   try {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import type { ChildProcess } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -18,6 +18,7 @@ import { canonicalJson, digest } from '../release-descriptor.js';
 import type { InstallationLocation, Target } from '../contracts.js';
 import type { DependencyAttemptIdentity, OllamaPolicy } from '../ollama-policy.js';
 import { ollamaFixture, qualifyFixturePolicy } from './_ollama-fixture.js';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
 
 type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
@@ -133,7 +134,7 @@ privateRuntimeTest(import.meta.url, 'legacy-preparation-closure-does-not-authori
 });
 
 privateRuntimeTest(import.meta.url, 'legacy-closed-attempt-copied-to-another-home-cannot-authorize-deletion', async () => {
-  const f = await ollamaFixture('same-installation'), foreign = await ollamaFixture('same-installation');
+  const f = await ollamaFixture('same-installation'), foreign = await ollamaFixture('same-installation').catch(async cause => { await f.cleanup(); throw cause; });
   try {
     const s = await seed(f), { policy: _policy, lockProtocol: _protocol, lockIdentity: _lock, ...old } = s.attempt as Extract<OllamaAttempt, { schemaVersion: 2 }>;
     const legacy = { ...old, schemaVersion: 1 }, closure = { schemaVersion: 1, identitySha256: digest(canonicalJson(s.attempt.identity)), closed: true, outcome: 'cancelled' };
@@ -150,22 +151,21 @@ privateRuntimeTest(import.meta.url, 'legacy-closed-attempt-copied-to-another-hom
     assert.equal(existsSync(join(foreign.home, s.attempt.identity.recordRelativePath.replace(/\.json$/, '.retry.json'))), false);
     await cleanupOllamaInstallAttempt(f.location, retry(f), s.policy);
     assert.equal(existsSync(s.stage), false, 'legitimate closed legacy attempt remains recoverable in its original home');
-  } finally { await foreign.cleanup(); await f.cleanup(); }
+  } finally { try { await foreign.cleanup(); } finally { await f.cleanup(); } }
 });
 
 privateRuntimeTest(import.meta.url, 'disposal-descriptor-close-uncertainty-retains-lock-until-observed-process-exit', async () => {
   for (const phase of ['cleanup', 'disposed']) {
-    const children: ChildProcess[] = []; let root: string | undefined;
+    const capture = await ownedRuntimeHome('ioc-'), children: ChildProcess[] = [];
     let packet: { location: InstallationLocation; target: Target; policy: OllamaPolicy; identity: DependencyAttemptIdentity; record: string } | undefined;
     try {
-      const child = spawnFixture(process.execPath, ['--import', 'tsx', fileURLToPath(new URL('./ollama-close-uncertain-fixture.mjs', import.meta.url)), phase],
-        { env: { ...process.env, NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+      const child = capture.trackChild(spawnFixture(process.execPath, ['--import', 'tsx', fileURLToPath(new URL('./ollama-close-uncertain-fixture.mjs', import.meta.url)), phase, capture.root],
+        { env: { ...process.env, NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] }));
       children.push(child); let errors = ''; child.stderr!.on('data', bytes => { errors = (errors + String(bytes)).slice(-16384); });
       const closed = once(child, 'close');
       const verified = new Promise<void>((resolve, reject) => {
         child.on('message', input => {
-          const value = input as typeof packet & { root?: string; verified?: boolean };
-          if (value?.root) root = value.root;
+          const value = input as typeof packet & { verified?: boolean };
           if (value?.verified) { packet = value; resolve(); }
         });
         void closed.then(() => { if (!packet) reject(new Error(errors || 'close-uncertainty fixture did not verify ownership')); });
@@ -177,7 +177,7 @@ privateRuntimeTest(import.meta.url, 'disposal-descriptor-close-uncertainty-retai
         { operationId: packet.identity.operationId, attemptNonce: packet.identity.attemptNonce, assertCurrent() {}, progress() {} });
       await cleanupOllamaInstallAttempt(packet.location, context, packet.policy);
       assert.equal((await closedOllamaAttempts(packet.location)).length, 1);
-    } finally { await stopOwnedChildren(children); if (root) rmSync(root, { recursive: true, force: true }); }
+    } finally { try { await stopOwnedChildren(children); } finally { await capture.cleanup(); } }
   }
 });
 

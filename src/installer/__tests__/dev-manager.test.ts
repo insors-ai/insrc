@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { archiveFixture } from './_runtime-fixture.js';
 import { runtimeArchive } from '../runtime-policy.js';
+import { completeNode22Fixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { managerFixture } from './_manager-fixture.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
@@ -14,22 +14,16 @@ import { ControllerStore } from '../controller-store.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { allowDevFixtureLinks } from './_dev-fixture-links.js';
 const capture = await ownedRuntimeHome('idm-'), root = capture.root;
-let runtimeDirectory: string;
-before(async () => {
-  const archive = await archiveFixture(), identity = runtimeArchive({ os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64' });
-  const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
-  const child = process.platform === 'win32' ? spawnFixture('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath ${quote(archive)} -DestinationPath ${quote(root)}`], { stdio: 'ignore' })
-    : spawnFixture('tar', ['-xzf', archive, '-C', root, `${identity.root}/bin/node`, `${identity.root}/lib/node_modules/npm`, `${identity.root}/include/node`, `${identity.root}/LICENSE`], { stdio: 'ignore' });
-  capture.trackChild(child); assert.equal((await once(child, 'close'))[0], 0); runtimeDirectory = join(root, identity.root);
-});
+let runtimeDirectory: string, sdk: Awaited<ReturnType<typeof completeNode22Fixture>>;
+before(async () => { sdk = await completeNode22Fixture(); runtimeDirectory = sdk.directory; });
 after(async () => {
   try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
-  await capture.cleanup();
+  try { await capture.cleanup(); } finally { await sdk?.cleanup(); }
 });
 async function scenario(name: string): Promise<void> {
   const child = spawnFixture(join(runtimeDirectory, process.platform === 'win32' ? 'node.exe' : 'bin/node'), [realpathSync('src/installer/__tests__/dev-manager-fixture.mjs'), root, runtimeDirectory, name],
     { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
-  capture.trackChild(child); let output = '';
+  sdk.trackChild(child); trackRuntimeFixtureConsumer(capture, child); let output = '';
   child.stdout!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   child.stderr!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   assert.equal((await once(child, 'close'))[0], 0, output);
@@ -38,7 +32,7 @@ test('dev-manager-separates-accepted-source-offer-from-final-artifact-and-publis
 test('offer-moves-before-acceptance-is-stale-after-acceptance-remains-pinned', async () => { await scenario('pinned'); });
 test('dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build', async () => { await scenario('open'); });
 test('bundle-offer-receipt-and-required-sibling-admission-regressions-preserved', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const offer = await f.peers.bundle!.resolve({ mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' });
     assert.equal(offer.kind, 'bundle');
@@ -52,7 +46,7 @@ test('bundle-offer-receipt-and-required-sibling-admission-regressions-preserved'
   } finally { await f.cleanup(); }
 });
 test('manager checkpoint rejects source mutation after durable acceptance', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const delivery = { mode: 'dev' as const, repository: '/source', branch: 'installer' };
     const offer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: 'a'.repeat(40), target: f.target,
@@ -77,7 +71,7 @@ test('manager checkpoint rejects source mutation after durable acceptance', asyn
 });
 test('durable legacy dev offer recovery preserves compatibility diagnostics without preparation or shutdown', async () => {
   for (const legacy of [true, false]) {
-    const f = managerFixture();
+    const f = await managerFixture();
     try {
       const operationId = 'legacy-recovery', delivery = { mode: 'dev' as const, repository: '/source', branch: 'installer' };
       const offer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: 'a'.repeat(40), target: f.target,
@@ -115,6 +109,6 @@ test('bundled manager metadata does not start source preparation', async () => {
   writeFileSync(entry, `import {InstallerManager} from ${JSON.stringify(realpathSync('src/installer/manager.ts'))};process.stdout.write(JSON.stringify({manager:typeof InstallerManager}));`);
   const child = spawnFixture(join(runtimeDirectory, process.platform === 'win32' ? 'node.exe' : 'bin/node'),
     [realpathSync('src/installer/__tests__/publisher-bundle-fixture.mjs'), directory, entry, output, 'manager'], { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
-  capture.trackChild(child); let diagnostic = ''; child.stdout!.resume(); child.stderr!.on('data', data => { diagnostic += String(data); });
+  sdk.trackChild(child); trackRuntimeFixtureConsumer(capture, child); let diagnostic = ''; child.stdout!.resume(); child.stderr!.on('data', data => { diagnostic += String(data); });
   assert.equal((await once(child, 'close'))[0], 0, diagnostic);
 });

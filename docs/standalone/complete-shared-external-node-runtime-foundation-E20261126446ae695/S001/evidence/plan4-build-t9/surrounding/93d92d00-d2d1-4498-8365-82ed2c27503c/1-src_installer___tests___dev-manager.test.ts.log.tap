@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build
+ok 1 - dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build
+  ---
+  duration_ms: 66834.119625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69394.506167

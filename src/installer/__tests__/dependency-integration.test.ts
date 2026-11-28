@@ -31,7 +31,7 @@ function ui(answers: string[]): TerminalUI & { output: string[] } {
     write(message) { output.push(message); }, close() {} };
 }
 async function integrated() {
-  const base = await ollamaFixture('fixture'), f = managerFixture(base.home, true), children: ChildProcess[] = [];
+  const base = await ollamaFixture('fixture'), f = await managerFixture(base.home, true).catch(async cause => { if (cause?.code === 'resource-close-uncertain') base.capture.retain(cause); await base.cleanup(); throw cause; }), children: ChildProcess[] = [];
   const driver = fileURLToPath(new URL('./ollama-service-worker-fixture.mjs', import.meta.url));
   let launches = 0, downloads = 0, workerDiagnostic = '';
   const preparation = { transport: async () => { downloads++; return base.transport(); } };
@@ -95,7 +95,7 @@ privateRuntimeTest(import.meta.url, 'cancellation-and-eof-block-later-publicatio
 });
 
 privateRuntimeTest(import.meta.url, 'terminal-manager-dependency-context-preserves-stop-and-cancellation-regressions', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const manager = f.manager(), before = readFileSync(join(f.home, 'install/controller.json'));
     await manager.execute(request('inspect')); const offer = await manager.checkUpgrade(); assert.deepEqual(readFileSync(join(f.home, 'install/controller.json')), before);
@@ -121,7 +121,7 @@ privateRuntimeTest(import.meta.url, 'terminal-manager-dependency-context-preserv
 });
 
 privateRuntimeTest(import.meta.url, 'dependency-uncertain-recovery-preserves-operation-and-prevents-duplicate-side-effects', async () => {
-  const f = managerFixture(); let decisions = 0, preparations = 0;
+  const f = await managerFixture(); let decisions = 0, preparations = 0;
   try {
     const manager = f.manager(), offer = await manager.checkUpgrade(), prepare = f.peers.bundle!.prepare;
     f.peers.bundle!.prepare = async (...args) => { preparations++; return prepare(...args); };

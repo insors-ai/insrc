@@ -13,12 +13,12 @@ import { requireTerminal } from '../terminal-admission.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
 import type { ManagerRequest } from '../contracts.js';
 const request = (action: ManagerRequest['action'], operationId = 'operation'): ManagerRequest => ({ protocolVersion: 1, installationId: 'fixture', operationId, action });
-async function upgrade(f: ReturnType<typeof managerFixture>, operationId = 'operation') {
+async function upgrade(f: Awaited<ReturnType<typeof managerFixture>>, operationId = 'operation') {
   const manager = f.manager(), offer = await manager.checkUpgrade(); return manager.execute({ ...request('upgrade', operationId), acceptedOfferId: offer!.offerId });
 }
 test('cancellation at pre-shutdown observation and control admission sends no shutdown', async () => {
   for (const boundary of ['candidate', 'observation', 'quiescing'] as const) {
-    const f = managerFixture(), abort = new AbortController();
+    const f = await managerFixture(), abort = new AbortController();
     try {
       const manager = f.manager(event => {
         if (boundary === 'candidate' && event.state.phase === 'preparing' && event.state.candidateId
@@ -42,7 +42,7 @@ test('cancellation at pre-shutdown observation and control admission sends no sh
   }
 });
 test('install is rejected even with a forged source/bootstrap marker', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const manager = f.manager();
     for (const forged of [{}, { source: 'bootstrap' }, { bootstrap: true }, { terminal: true }]) await assert.rejects(manager.execute({ ...request('install'), ...forged }), { code: 'install-terminal-required' });
@@ -52,7 +52,7 @@ test('install is rejected even with a forged source/bootstrap marker', async () 
   } finally { await f.cleanup(); }
 });
 test('required peer admission and exact offer state transitions fail closed', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const before = inspectController(f.location);
     await assert.rejects(new InstallerManager(f.location, f.target, {}).execute(request('restart')), { code: 'capability-unavailable' });
@@ -70,7 +70,7 @@ test('required peer admission and exact offer state transitions fail closed', as
   } finally { await f.cleanup(); }
 });
 test('manager death and candidate journal receipt projections cannot start duplicate runner', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     f.state.missingReceipt = true;
     const interrupted = await upgrade(f); assert.equal(interrupted.state.phase, 'blocked'); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 0);
@@ -88,7 +88,7 @@ test('manager death and candidate journal receipt projections cannot start dupli
   } finally { await f.cleanup(); }
 });
 test('corrupt controller revisions and immutable candidate mismatches fail closed', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     writeFileSync(join(f.next.directory, 'marker'), 'changed'); const failed = await upgrade(f); assert.equal(failed.state.errorCode, 'operation-failed'); assert.equal(f.state.shutdowns.length, 0);
     let current = inspectController(f.location); if (current.kind !== 'present') throw Error('Lost incumbent');
@@ -103,7 +103,7 @@ test('corrupt controller revisions and immutable candidate mismatches fail close
 
 
 test('owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const program = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
     const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'manager', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
@@ -138,7 +138,7 @@ test('ordinary manager executable rejects forged install and terminal entry reje
 });
 
 test('preparation receives no controller writer and post-drain tampering blocks migration', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const prepare = f.peers.bundle!.prepare;
     f.peers.bundle!.prepare = async (lease, offer) => { assert.equal('commit' in lease, false); assert.equal('writeOperationData' in lease, false); return prepare(lease, offer); };
@@ -149,7 +149,7 @@ test('preparation receives no controller writer and post-drain tampering blocks 
 });
 
 test('free lease or unreachable endpoint alone cannot authorize ordinary startup', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     f.state.observation = { state: 'absent', resourceOwnershipReleased: true } as never;
     const blocked = await f.manager().execute(request('start'));
@@ -158,7 +158,7 @@ test('free lease or unreachable endpoint alone cannot authorize ordinary startup
 });
 
 test('explicit failed-hook recovery requires real prior exit and owning hook retry policy', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const launch = f.peers.lifecycle!.launchMigration;
     f.peers.lifecycle!.launchMigration = async (candidate, admission, validate) => { await launch(candidate, admission, validate); f.state.receipt = { ...f.state.receipt!, exitCode: 1 }; f.state.journalValidated = false; };
@@ -172,7 +172,7 @@ test('explicit failed-hook recovery requires real prior exit and owning hook ret
 });
 
 test('late foreign revision cannot be overwritten by readiness or error persistence', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     const activate = f.peers.lifecycle!.activate;
     let foreignRevision = 0;
@@ -189,7 +189,7 @@ test('late foreign revision cannot be overwritten by readiness or error persiste
 
 
 test('stop and interrupted stop recovery bypass dependency health and payload checks', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     // Both dependency failure and damaged selected files must be irrelevant.
     writeFileSync(join(f.old.directory, 'marker'), 'damaged');
@@ -223,7 +223,7 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
 
 test('pre-admission manager self exit recovers install and upgrade without duplicate hooks', { timeout: 90_000 }, async () => {
   for (const fresh of [true, false]) {
-    const f = managerFixture(), children: ChildProcess[] = [];
+    const f = await managerFixture(), children: ChildProcess[] = [];
     try {
       if (fresh) {
         const store = ControllerStore.acquire(f.location), inspected = store.inspect();
@@ -255,7 +255,7 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
 });
 
 test('missing launch metadata in a later phase cannot masquerade as preparation recovery', async () => {
-  const f = managerFixture();
+  const f = await managerFixture();
   try {
     f.state.missingReceipt = true;
     assert.equal((await upgrade(f)).state.phase, 'blocked');

@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "selectedCasesOnly": true,
+  "counts": [
+    {
+      "file": "1-src_installer___tests___dev-manager.test.ts.log",
+      "pass": [
+        "1"
+      ],
+      "fail": [
+        "0"
+      ]
+    },
+    {
+      "file": "0-src_installer___tests___dependencies.test.ts.log",
+      "pass": [
+        "1"
+      ],
+      "fail": [
+        "0"
+      ]
+    },
+    {
+      "file": "2-src_installer___tests___dev-recovery.test.ts.log",
+      "pass": [
+        "1"
+      ],
+      "fail": [
+        "0"
+      ]
+    },
+    {
+      "file": "5-src_installer___tests___installed-dev.test.ts.log",
+      "pass": [
+        "1"
+      ],
+      "fail": [
+        "0"
+      ]
+    },
+    {
+      "file": "3-src_installer___tests___dev-worker.test.ts.log",
+      "pass": [
+        "2"
+      ],
+      "fail": [
+        "0"
+      ]
+    },
+    {
+      "file": "4-src_installer___tests___fixture-allocation.test.ts.log",
+      "pass": [
+        "6"
+      ],
+      "fail": [
+        "0"
+      ]
+    }
+  ],
+  "laterSourceEdit": "Private diagnostic field renamed to originalCloseUnconfirmedAtFrameworkCompletion; dev-toolchain fixture completion guard added afterward. Full source-pinned regression still required."
+}

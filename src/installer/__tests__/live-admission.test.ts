@@ -15,7 +15,7 @@ import { childLine, spawnFixture, stopOwnedChildren } from '../../daemon/tools/_
 
 const fixture = fileURLToPath(new URL('./live-admission-fixture.mjs', import.meta.url));
 const probeFixture = fileURLToPath(new URL('./daemon-data-lease-fixture.mjs', import.meta.url));
-type Fixture = ReturnType<typeof managerFixture>;
+type Fixture = Awaited<ReturnType<typeof managerFixture>>;
 interface Session { admission: LaunchAdmission; reference: LiveAdmissionReference }
 async function owner(f: Fixture, children: ChildProcess[]): Promise<{ child: ChildProcess; session: Session }> {
   const child = spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(child);
@@ -52,7 +52,7 @@ async function deniedFrame(address: string, frame: string): Promise<void> {
 }
 
 test('live launch admission requires ordered one-use barriers and an exact current session', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const o = await owner(f, children), { admission, reference } = o.session;
     if (process.platform !== 'win32') assert.equal(lstatSync(reference.endpoint).mode & 0o777, 0o600);
@@ -72,7 +72,7 @@ test('live launch admission requires ordered one-use barriers and an exact curre
 
 test('delayed spawn and pre-lease actors cannot launch from durable admission after manager exit', { timeout: 90_000 }, async () => {
   for (const barrier of ['spawn', 'lease'] as const) {
-    const f = managerFixture(), children: ChildProcess[] = [];
+    const f = await managerFixture(), children: ChildProcess[] = [];
     try {
       const o = await owner(f, children);
       if (barrier === 'spawn') {
@@ -90,7 +90,7 @@ test('delayed spawn and pre-lease actors cannot launch from durable admission af
 });
 
 test('manager loss after lease but before final grant denies stores and releases only at child exit', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const o = await owner(f, children); await authorizeLiveAdmission(f.location, o.session.admission, o.session.reference, 'spawn');
     const actor = await candidate(f, o.session, children); assert.equal(await command(actor, 'lease'), 'lease-held');
@@ -102,7 +102,7 @@ test('manager loss after lease but before final grant denies stores and releases
 });
 
 test('final admitted child survives manager loss without inheriting its controller lock', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const o = await owner(f, children); await authorizeLiveAdmission(f.location, o.session.admission, o.session.reference, 'spawn');
     const actor = await candidate(f, o.session, children); assert.equal(await command(actor, 'lease'), 'lease-held');
@@ -116,7 +116,7 @@ test('final admitted child survives manager loss without inheriting its controll
 
 test('replaced durable admission revision and cancellation revoke later live barriers', { timeout: 90_000 }, async () => {
   for (const revoke of ['replace-admission', 'replace-revision', 'cancel']) {
-    const f = managerFixture(), children: ChildProcess[] = [];
+    const f = await managerFixture(), children: ChildProcess[] = [];
     try {
       const o = await owner(f, children); await authorizeLiveAdmission(f.location, o.session.admission, o.session.reference, 'spawn');
       assert.match(await command(o.child, revoke), /replaced|cancelled/);
@@ -128,7 +128,7 @@ test('replaced durable admission revision and cancellation revoke later live bar
 });
 
 test('invalid capability oversized frames and client cancellation cannot consume live admission', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const o = await owner(f, children), { admission, reference } = o.session;
     const abort = new AbortController(); abort.abort();
@@ -141,7 +141,7 @@ test('invalid capability oversized frames and client cancellation cannot consume
 });
 
 test('final store grant requires the actual retained lease for the selected installation', { timeout: 90_000 }, async () => {
-  const f = managerFixture(), children: ChildProcess[] = [];
+  const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const o = await owner(f, children); await authorizeLiveAdmission(f.location, o.session.admission, o.session.reference, 'spawn');
     const actor = await candidate(f, o.session, children);

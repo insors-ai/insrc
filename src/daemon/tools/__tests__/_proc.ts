@@ -17,24 +17,37 @@ import type { ProcessDisposal } from '../../../shared/process-group.js';
 import { participantContext } from '../../../../scripts/test-harness/context.mjs';
 
 const owned = new WeakMap<ChildProcess, { disposal: () => ProcessDisposal; marker: string | undefined; groupOwned: boolean }>();
+function fixtureMarker(pid: number | undefined): string | undefined {
+  if (!process.env['INSRC_TEST_RUN_ID']) return undefined;
+  const context = participantContext();
+  const actors = join(context.workspace, 'actors'); mkdirSync(actors, { recursive: true });
+  const marker = join(actors, `${randomUUID()}.fixture.json`);
+  writeFileSync(marker, JSON.stringify({ runId: context.runId, kind: 'fixture', pid: pid ?? null }), { flag: 'wx', mode: 0o600 });
+  return marker;
+}
 export function spawnFixture(command: string, args: readonly string[], options: SpawnOptions): ChildProcess {
-	return ownChild(nodeSpawn(command, [...args], { ...options, detached: process.platform !== 'win32' }), true);
+  // Registration can fail under disk pressure. Do it before creating any
+  // detached actor; a post-spawn registration error would lose its owner.
+  const marker = fixtureMarker(undefined);
+  // If construction itself throws, retain the admission marker: no qualified
+  // not-started/close event exists to authorize release of the enclosing run.
+  return recordChild(nodeSpawn(command, [...args], { ...options, detached: process.platform !== 'win32' }), true, marker);
 }
 /** Register retained fixture handles; an unconfirmed disposal retains its run marker. */
 export function ownChild<T extends ChildProcess>(child: T, groupOwned = false): T {
 	if (owned.has(child)) return child;
+	return recordChild(child, groupOwned, fixtureMarker(child.pid));
+}
+function recordChild<T extends ChildProcess>(child: T, groupOwned: boolean, marker: string | undefined): T {
 	const observed = observeOwnedProcessDisposal(child);
+  let confirmed: ProcessDisposal | undefined;
 	const disposal = (): ProcessDisposal => {
+    if (confirmed) return confirmed; // Never address a released numeric group again.
 		const result = observed();
-		return groupOwned || (result.state === 'confirmed' && result.reason === 'not_started') ? result : { state: 'unknown', reason: 'group_state_unknown' };
+    const qualified = groupOwned || (result.state === 'confirmed' && result.reason === 'not_started') ? result : { state: 'unknown' as const, reason: 'group_state_unknown' as const };
+    if (qualified.state === 'confirmed') confirmed = qualified;
+    return qualified;
 	};
-	let marker: string | undefined;
-	if (process.env['INSRC_TEST_RUN_ID']) {
-		const context = participantContext();
-		const actors = join(context.workspace, 'actors'); mkdirSync(actors, { recursive: true });
-		marker = join(actors, `${randomUUID()}.fixture.json`);
-		writeFileSync(marker, JSON.stringify({ runId: context.runId, kind: 'fixture', pid: child.pid ?? null }));
-	}
 	const state = { disposal, marker, groupOwned }; owned.set(child, state);
 	child.once('close', () => { if (state.marker && disposal().state === 'confirmed') { try { unlinkSync(state.marker); state.marker = undefined; } catch { /* Preserve unconfirmed marker state for teardown. */ } } });
 	return child;

@@ -1,0 +1,14 @@
+{
+  "tool": "insrc_build_step",
+  "phase": "implement",
+  "target": "s1/t9",
+  "epicHash": "446ae69566d352dd",
+  "next": "implement",
+  "taskId": "t9",
+  "workflowId": "TASK-446ae69566d352dd-s1-t9",
+  "checkpointCommit": "31998f41d3cd2b9bfd240d2b4cdbe12029ce285c",
+  "at": "2026-11-28T18:59:17.856882+00:00",
+  "scope": "Universal fixture and qualifier source audit/corrections, current full scoped regression, all32 subject and review reconciliation. No native evidence required here; source corrections completed before evidence-only T10.",
+  "actualDesignBase": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001",
+  "genericPromptPathNote": "Admission prompt uses docs/epics paths; actual approved standalone LLD8/PLAN4 above remain authoritative."
+}

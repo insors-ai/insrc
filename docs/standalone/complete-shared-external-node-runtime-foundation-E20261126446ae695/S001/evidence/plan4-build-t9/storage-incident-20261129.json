@@ -1,0 +1,93 @@
+{
+  "observedAt": "2026-11-28T19:46:56.192861+00:00",
+  "reason": "User reported machine reboot after filesystem exhausted space",
+  "internalDataVolumeFreeGiB": 29,
+  "freshExternalScratch": {
+    "mount": "/Volumes/insrc-plan4-t9",
+    "freeGiB": 63,
+    "purpose": "Only new T9 scratch; pre-existing isolates/images untouched"
+  },
+  "currentAllocatedFootprints": {
+    "npmCacheGiB": 14,
+    "userLibraryCachesGiB": 29,
+    "JetBrainsCacheKiB": 19189372,
+    "insrcHomeGiB": 8.6,
+    "currentUserTempGiB": 2.4,
+    "checkoutGiB": 3.9,
+    "checkoutTestRunRecordsMiB": 38,
+    "tmpInsrcLogsMiB": 3.2
+  },
+  "memory": {
+    "mostRecentSwapUsedMiB": 12014.12,
+    "caution": "Logical swap usage and du allocated /private/var/vm bytes differ; not proof of all disk consumption"
+  },
+  "logSearch": {
+    "selectors": [
+      "ENOSPC",
+      "No space left on device"
+    ],
+    "paths": [
+      ".insrc/tmp/test-harness/runs",
+      "/tmp/.insrc/*.log",
+      "current T7/T8 evidence"
+    ],
+    "matches": 0,
+    "limit": "Post-reboot/current retained records only; missing pre-reboot data cannot establish a sole cause"
+  },
+  "conclusion": "Cause of pre-reboot exhaustion unconfirmed. Current caches, memory/swap pressure and historically retained fixtures are contributors to capacity usage; their sizes are not attribution of the pre-reboot incident.",
+  "actions": [
+    "Read-only footprint inspection",
+    "Fresh original external APFS T9 scratch used",
+    "No deletion of caches, global runtime, blocked/uncertain roots, or daemon data",
+    "No host daemon/Ollama stop/restart/update"
+  ],
+  "laterObservation": {
+    "internalFreeGiB": 26,
+    "actualSwapVolume": "/System/Volumes/VM",
+    "swapVolumeAllocatedGiB": 17,
+    "correction": "/private/var/vm is not the active APFS swap volume on this Mac. Direct df/du show17GiB on /System/Volumes/VM; this is current consumption, not pre-reboot attribution."
+  },
+  "latestObservation": {
+    "at": "2026-11-28T21:07:54.472218+00:00",
+    "internalDataFreeGiB": 33,
+    "swapVolumeAllocatedGiB": 15,
+    "swapUsedMiB": 13329.38,
+    "npmCacheKiB": 14872932,
+    "userLibraryCachesKiB": 30603100,
+    "insrcHomeKiB": 9040644,
+    "currentUserTempKiB": 2615648,
+    "dataVolumeSnapshots": [],
+    "testCoordinatorsBeforeFocusedCheck": 0,
+    "focusedClosureEvidence": "surrounding/e8b05dfc-b858-4764-b6c9-c945c95534c5/cleanup.json",
+    "cleanupAuditCorrection": "The close-uncertainty test now captures its outer directory before spawning; the child creates a fresh nested fixture there. Parent cleanup uses retained capability and original child closure, never an IPC-reported deletion path.",
+    "incidentAttribution": "Unconfirmed; current sizes and a test cleanup defect do not establish the preboot cause."
+  },
+  "preBootSystemLogSamples": {
+    "query": "/usr/bin/log show --start 2026-11-28 18:00:00 --end 2026-11-28 20:05:00 --style compact --predicate eventMessage contains No space left on device / ENOSPC / disk full",
+    "timezone": "host local Asia/Kolkata",
+    "completeQueryResult": false,
+    "observedSamples": [
+      {
+        "at": "2026-11-28 18:11:26.052",
+        "process": "jetbrains-toolbox",
+        "message": "writing to output file got error: No space left on device"
+      },
+      {
+        "at": "2026-11-28 18:33:02.983",
+        "process": "cloudd",
+        "message": "ftruncate CloudKit db-shm: No space left on device; cloudd exit due to disk full"
+      },
+      {
+        "at": "2026-11-28 18:33:21.510",
+        "process": "ANECompilerService",
+        "message": "temp file F_PREALLOCATE failure: No space left on device"
+      },
+      {
+        "at": "2026-11-28 18:38:00.206",
+        "process": "analyticsd",
+        "message": "SQLite WAL write: No space left on device"
+      }
+    ],
+    "interpretation": "Confirms system-wide preboot capacity exhaustion. These are failed writers; no sample identifies the process that consumed the capacity. Earliest observed sample in this query window is not necessarily incident onset."
+  }
+}

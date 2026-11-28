@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FileHandle } from 'node:fs/promises';
 import { chmod, lstat, mkdir, open, readFile, rename, symlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { once } from 'node:events';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
@@ -27,7 +27,7 @@ test('owned runtime cleanup restores directory write only after positive resourc
 });
 
 test('owned runtime cleanup unlinks only declared fixture links without touching external targets', async () => {
-  const home = await ownedRuntimeHome(), external = await ownedRuntimeHome();
+  const home = await ownedRuntimeHome(), external = await ownedRuntimeHome().catch(async cause => { await home.cleanup(); throw cause; });
   const target = join(external.root, 'untouched'), link = join(home.root, 'known-link');
   try {
     await writeFile(target, 'external', { mode: 0o400 }); await chmod(external.root, 0o500);
@@ -37,6 +37,19 @@ test('owned runtime cleanup unlinks only declared fixture links without touching
     assert.equal((await lstat(target)).mode, before.mode); assert.equal((await lstat(external.root)).mode, rootBefore.mode);
     assert.equal(await readFile(target, 'utf8'), 'external');
   } finally { try { await home.cleanup(); } finally { await external.cleanup(); } }
+});
+
+test('owned runtime capture creates a fresh child under an explicit parent without adopting siblings', async () => {
+  const parent = await ownedRuntimeHome('insrc-parent-');
+  let child: Awaited<ReturnType<typeof ownedRuntimeHome>> | undefined;
+  try {
+    const sibling = join(parent.root, 'retain'); await writeFile(sibling, 'unrelated sibling', { mode: 0o400 });
+    child = await ownedRuntimeHome('fresh-', { parent: parent.root });
+    assert.equal(dirname(child.root), parent.root);
+    await chmod(child.root, 0o500); await child.cleanup();
+    assert.equal(await readFile(sibling, 'utf8'), 'unrelated sibling');
+    await assert.rejects(ownedRuntimeHome('fresh-', { parent: sibling }), { code: 'ENOTDIR' });
+  } finally { try { await child?.cleanup(); } finally { await parent.cleanup(); } }
 });
 
 test('owned runtime cleanup unlinks captured fixture sockets only after original child closure', { skip: process.platform === 'win32' }, async () => {

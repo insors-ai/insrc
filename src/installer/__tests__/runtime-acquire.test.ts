@@ -54,7 +54,7 @@ async function officialTransport(): Promise<DownloadTransport> {
   };
 }
 test('runtime staging authenticates official assets and leaves only an owned unselected candidate', async t => {
-  const f = await fixture(), transport = await officialTransport(), timeout = AbortSignal.timeout, open = io.open, clocks: number[] = [];
+  const f = await fixture(), transport = await officialTransport().catch(async cause => { await f.clean(); throw cause; }), timeout = AbortSignal.timeout, open = io.open, clocks: number[] = [];
   let release!: () => void, reached!: () => void, physicallyClosed: (() => void) | undefined;
   const closeGate = new Promise<void>(resolve => { release = resolve; }), atClose = new Promise<void>(resolve => { reached = resolve; });
   let metadataClosed = false, operation: ReturnType<typeof f.stage> | undefined;
@@ -296,7 +296,7 @@ test('runtime discard restores protected directories only under its original clo
 });
 
 test('runtime discard retains a linked stage without chmodding an external runtime', async () => {
-  const f = await fixture(), external = await ownedRuntimeHome();
+  const f = await fixture(), external = await ownedRuntimeHome().catch(async cause => { await f.clean(); throw cause; });
   try {
     const marker = join(external.root, 'marker'); fs.writeFileSync(marker, 'not a staging root', { mode: 0o400 }); fs.chmodSync(external.root, 0o500);
     const before = fs.lstatSync(marker), rootBefore = fs.lstatSync(external.root);

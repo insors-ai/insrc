@@ -4,17 +4,25 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { harnessError, participantContext, qualificationEnvironment } from './context.mjs';
-const markers = new WeakMap();
 
-/** A fixture retains its handle; a marker survives abrupt fixture death. */
-export function registerChild(child, context = participantContext()) {
+function childMarker(context, pid, ownedMarkers) {
 	const actors = join(context.workspace, 'actors');
 	mkdirSync(actors, { recursive: true, mode: 0o700 });
 	const marker = join(actors, `${randomUUID()}.json`);
-	writeFileSync(marker, JSON.stringify({ runId: context.runId, kind: 'child', pid: child.pid ?? null }), { flag: 'wx', mode: 0o600 });
-	markers.set(child, marker);
+	// Retain partial admissions too when writing fails; no actor is launched.
+	ownedMarkers?.add(marker);
+	writeFileSync(marker, JSON.stringify({ runId: context.runId, kind: 'child', pid: pid ?? null }), { flag: 'wx', mode: 0o600 });
+	return marker;
+}
+function bindChild(child, marker) {
 	child.once('close', () => { try { unlinkSync(marker); } catch { /* A surviving marker prevents confirmed release. */ } });
 	return child;
+}
+
+/** Adapter for callers that already retain a handle. Owned launches reserve
+ * their marker before spawning through processScope.start instead. */
+export function registerChild(child, context = participantContext()) {
+	return bindChild(child, childMarker(context, child.pid));
 }
 
 export function actorsClosed(run) {
@@ -82,9 +90,15 @@ export function processScope(run, { includeForeignActors = true } = {}) {
 		const childId = randomUUID();
 		const log = logPath ?? join(run.workspace, `child-${childId}.log`);
 		const fd = stdout === undefined && stderr === undefined ? openSync(log, 'wx', 0o600) : undefined;
-		const child = spawn(command, command === run.runtime.executable ? qualificationNodeArguments(args) : args, { cwd, env, detached: process.platform !== 'win32', stdio: [ownerChannel ? 'pipe' : 'ignore', outputLimitBytes ? 'pipe' : stdout ?? fd, outputLimitBytes ? 'pipe' : stderr ?? fd] });
-		registerChild(child, run);
-		ownedMarkers.add(markers.get(child));
+		let child;
+		try {
+			const marker = childMarker(run, undefined, ownedMarkers);
+			child = spawn(command, command === run.runtime.executable ? qualificationNodeArguments(args) : args, { cwd, env, detached: process.platform !== 'win32', stdio: [ownerChannel ? 'pipe' : 'ignore', outputLimitBytes ? 'pipe' : stdout ?? fd, outputLimitBytes ? 'pipe' : stderr ?? fd] });
+			bindChild(child, marker); // No fallible registration I/O after spawn.
+		} catch (error) {
+			if (fd !== undefined) try { closeSync(fd); } catch (closeError) { evidenceErrors.push(closeError.code ?? 'command-log-close'); }
+			throw error; // A partial marker or uncertain launch stays retained.
+		}
 		const entry = { child, childId, ended: undefined, closed: false, disposed: false };
 		children.add(entry);
 		if (requireClosure) {
@@ -116,7 +130,7 @@ export function processScope(run, { includeForeignActors = true } = {}) {
 				entry.closed = true;
 				try { disconnect?.(); } catch (error) { evidenceErrors.push(error.code ?? 'owner-channel-close'); }
 				clearTimeout(timer);
-				if (fd !== undefined) closeSync(fd);
+				if (fd !== undefined) try { closeSync(fd); } catch (error) { evidenceErrors.push(error.code ?? 'command-log-close'); }
 				try { appendFileSync(join(run.workspace, 'child-results.jsonl'), JSON.stringify({ runId: run.runId, childId, log, code, signal, timedOut, launchError: launchError ?? null, closedAt: new Date().toISOString() }) + '\n'); }
 				catch (error) { evidenceErrors.push(error.code); }
 				children.delete(entry);

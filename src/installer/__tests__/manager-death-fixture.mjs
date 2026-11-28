@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { once } from 'node:events';
 const [role, home, encoded] = process.argv.slice(2);
 if (role === 'preparing') {
-  const fixture = managerFixture(home), manager = fixture.manager();
+  const fixture = await managerFixture(home), manager = fixture.manager();
   // Pause only after candidate identity and preparing snapshot are durable.
   fixture.peers.lifecycle.observe = async () => { process.stdout.write('prepared\n'); return new Promise(() => {}); };
   const installed = manager.inspect().snapshot.installation.activeReleaseId;
@@ -17,7 +17,7 @@ if (role === 'preparing') {
     : manager.install(requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }), 'operation', { mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' });
   process.stdin.once('data', () => { manager.inspect(); void pending; process.exit(0); });
 } else if (role === 'manager') {
-  const fixture = managerFixture(home), manager = fixture.manager();
+  const fixture = await managerFixture(home), manager = fixture.manager();
   fixture.peers.lifecycle.launchMigration = async (_candidate, admission, validate) => { validate(); process.stdout.write(JSON.stringify(admission) + '\n'); };
   fixture.peers.migrations.waitForJournal = async () => new Promise(() => {});
   const offer = await manager.checkUpgrade();

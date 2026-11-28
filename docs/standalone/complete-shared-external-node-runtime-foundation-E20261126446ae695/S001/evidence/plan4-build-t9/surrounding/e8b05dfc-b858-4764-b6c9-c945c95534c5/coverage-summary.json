@@ -1,0 +1,19 @@
+{
+  "runId": "e8b05dfc-b858-4764-b6c9-c945c95534c5",
+  "scope": "one selected test, internally exercises cleanup and disposed fault phases",
+  "result": "pass",
+  "source": "uncommitted T9 tree including parent-owned outer close-uncertainty home",
+  "originalClosure": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "notClaimed": [
+    "whole recovery file",
+    "full scoped regression",
+    "native VM qualification"
+  ]
+}

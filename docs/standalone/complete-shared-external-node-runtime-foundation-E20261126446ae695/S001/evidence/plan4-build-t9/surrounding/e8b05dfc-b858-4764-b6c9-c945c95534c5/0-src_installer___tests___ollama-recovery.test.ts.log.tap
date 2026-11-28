@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: disposal-descriptor-close-uncertainty-retains-lock-until-observed-process-exit
+ok 1 - disposal-descriptor-close-uncertainty-retains-lock-until-observed-process-exit
+  ---
+  duration_ms: 103857.007791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104201.706916

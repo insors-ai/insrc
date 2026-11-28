@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import { node22Fixture } from './_runtime-fixture.js';
+import { node22Fixture, trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { DevWorkerInput, devWorkerPaths, executeDevWorker } from '../dev-worker.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
@@ -31,17 +31,18 @@ test('source worker rejects same-version foreign executing Node before control a
   assert.equal(existsSync(devWorkerPaths(home, checkpoint).checkout), false);
 });
 async function scenario(name: string): Promise<void> {
-  const root = join(capture.root, name), node = await node22Fixture(); mkdirSync(root);
+  const root = join(capture.root, name), node = await node22Fixture();
   try {
+    mkdirSync(root);
     const file = realpathSync('src/installer/__tests__/dev-worker-fixture.mjs');
     const args = name === 'coordinator'
       ? ['--import', 'tsx', '--test', '--test-concurrency=1', '--test-name-pattern=Retained owned group|Whole preparation budget', 'scripts/__tests__/test-harness-coordinator.test.ts']
       : [file, root, name, home];
-    const child = capture.trackChild(spawnFixture(node.executable, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] })); let output = '';
+    const child = trackRuntimeFixtureConsumer(capture, node.trackChild(spawnFixture(node.executable, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] }))); let output = '';
     child.stdout!.on('data', value => { output += String(value); }); child.stderr!.on('data', value => { output += String(value); });
     const code = (await once(child, 'close'))[0]; assert.equal(code, 0, output);
     if (name === 'coordinator') { assert.match(output, /^# pass 2$/m); assert.match(output, /^# skipped 0$/m); }
-  } finally { node.cleanup(); }
+  } finally { await node.cleanup(); }
 }
 test('cancel-or-terminal-eof-drains-owned-preparation-actors-before-return', async () => { await scenario('abort'); await scenario('eof'); await scenario('coordinator'); });
 test('held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup', async () => { await scenario('tamper'); await scenario('held'); });

@@ -12,12 +12,12 @@ export function privateRuntimeTest(file: string, title: string, run: () => Promi
     if (process.version === 'v22.22.1') return run();
     const runtime = await completeNode22Fixture(), children: ChildProcess[] = [];
     try {
-      const child = spawnFixture(runtime.executable, ['--import', 'tsx', '--test', '--test-name-pattern', `^${title}$`, fileURLToPath(file)],
-        { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = runtime.trackChild(spawnFixture(runtime.executable, ['--import', 'tsx', '--test', '--test-name-pattern', `^${title}$`, fileURLToPath(file)],
+        { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] }));
       children.push(child); let output = '';
       for (const stream of [child.stdout!, child.stderr!]) stream.on('data', bytes => { output = (output + String(bytes)).slice(-32768); });
       assert.deepEqual(await once(child, 'close'), [0, null], output);
       assert.match(output, /^# pass 1$/m);
-    } finally { await stopOwnedChildren(children); runtime.cleanup(); }
+    } finally { try { await stopOwnedChildren(children); } finally { await runtime.cleanup(); } }
   });
 }

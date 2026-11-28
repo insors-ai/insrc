@@ -1,28 +1,34 @@
+import { trackRuntimeFixtureConsumer } from '../../src/installer/__tests__/_runtime-fixture.js';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { ownedRuntimeHome } from '../../src/installer/__tests__/_owned-runtime-home.js';
 import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
 import yaml from 'js-yaml';
-import { completeNode22Fixture } from '../../src/installer/__tests__/_runtime-fixture.js';
+import { devRuntimeFixture } from '../../src/installer/__tests__/_dev-runtime-fixture.js';
 import { spawnFixture, stopOwnedChildren } from '../../src/daemon/tools/__tests__/_proc.js';
 
-let runtime: Awaited<ReturnType<typeof completeNode22Fixture>>;
-before(async () => { runtime = await completeNode22Fixture(); });
-after(() => runtime?.cleanup());
+let capture: Awaited<ReturnType<typeof ownedRuntimeHome>>, runtime: Awaited<ReturnType<typeof devRuntimeFixture>>['runtime'];
+before(async () => {
+  capture = await ownedRuntimeHome('q');
+  try {
+    ({ runtime } = await devRuntimeFixture(join(capture.root, 'home'), { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'fixture' }, 'outer-clock', capture));
+  } catch (cause) { await capture.cleanup(); throw cause; }
+});
+after(async () => { await capture?.cleanup(); });
 async function probe(args: string[], profile: string): Promise<void> {
-  const child = spawnFixture(runtime.executable, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', INSRC_QUALIFICATION_PROFILE: profile }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = trackRuntimeFixtureConsumer(capture, spawnFixture(runtime.node, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', INSRC_QUALIFICATION_PROFILE: profile }, stdio: ['ignore', 'pipe', 'pipe'] }));
   const children = [child], closed = once(child, 'close'); let output = '';
   child.stdout!.on('data', bytes => { output += String(bytes); }); child.stderr!.on('data', bytes => { output += String(bytes); });
   try { assert.equal((await closed)[0], 0, output); }
   finally { await stopOwnedChildren(children); }
 }
 async function scenario(mode: string, profile: string): Promise<void> {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'qc-'));
-  try { await probe([realpathSync('scripts/__tests__/qualification-containment-fixture.mjs'), root, mode], profile); }
-  finally { rmSync(root, { recursive: true, force: true }); }
+  // Keep nested qualifier homes within the real macOS Unix-socket bound.
+  const root = mkdtempSync(join(capture.root, 'c'));
+  await probe([realpathSync('scripts/__tests__/qualification-containment-fixture.mjs'), root, mode, join(capture.root, 'home')], profile);
 }
 test('outer-deadline-cancels-independent-in-process-preparation', async () => {
   for (const profile of ['normal', 'slow-vm']) for (const mode of ['deadline', 'SIGINT', 'SIGTERM', 'finish']) await scenario(mode, profile);

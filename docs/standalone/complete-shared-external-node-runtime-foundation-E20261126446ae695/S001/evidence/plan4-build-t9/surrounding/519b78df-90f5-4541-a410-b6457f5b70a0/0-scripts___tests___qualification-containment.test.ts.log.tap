@@ -1,0 +1,80 @@
+TAP version 13
+# Subtest: outer-deadline-cancels-independent-in-process-preparation
+ok 1 - outer-deadline-cancels-independent-in-process-preparation
+  ---
+  duration_ms: 62023.03575
+  type: 'test'
+  ...
+# Subtest: ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+ok 2 - ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+  ---
+  duration_ms: 151.240708
+  type: 'test'
+  ...
+# Subtest: qualification-invalid-profile-refuses-before-root-or-lease-allocation
+ok 3 - qualification-invalid-profile-refuses-before-root-or-lease-allocation
+  ---
+  duration_ms: 75.9865
+  type: 'test'
+  ...
+# Subtest: qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+not ok 4 - qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+  ---
+  duration_ms: 244.931584
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:3:237'
+  failureType: 'testCodeFailure'
+  error: |-
+    node:internal/modules/run_main:123
+        triggerUncaughtException(
+        ^
+    
+    AssertionError [ERR_ASSERTION]: The input did not match the regular expression /controlled resource-copy failure/. Input:
+    
+    'InstallerError: Unix socket path exceeds the platform limit'
+    
+        at async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:59:9 {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: InstallerError: Unix socket path exceeds the platform limit
+          at resolveInstallationLocation (/Users/subhagho/work/projects/insors/insrc/src/installer/location.ts:55:75)
+          at qualify (/Users/subhagho/work/projects/insors/insrc/scripts/qualify-runtime-foundation.mjs:44:20)
+          at async withQualificationDeadline (file:///Users/subhagho/work/projects/insors/insrc/scripts/qualification-containment.mjs:58:20)
+          at async waitForActual (node:assert:644:5)
+          at async Function.rejects (node:assert:767:25)
+          at async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:59:9 {
+        code: 'endpoint-too-long'
+      },
+      expected: /controlled resource-copy failure/,
+      operator: 'rejects',
+      diff: 'simple'
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    async file:///Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment-fixture.mjs:59:9 {
+    probe (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:25:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async scenario (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:30:3)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:58:48)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64197.564583

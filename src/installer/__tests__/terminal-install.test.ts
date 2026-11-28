@@ -16,16 +16,20 @@ import { publishInstalledLauncher, retryCommand } from '../installed-launcher.js
 import { managerFixture } from './_manager-fixture.js';
 import type { DependencyReport, ManagerEvent } from '../contracts.js';
 
-function setup(fresh = true) {
-  const f = managerFixture();
+async function setup(fresh = true) {
+  const f = await managerFixture();
+  try {
   if (fresh) {
-    const store = ControllerStore.acquire(f.location), current = store.inspect(); assert.equal(current.kind, 'present');
+    const store = ControllerStore.acquire(f.location);
+    try { const current = store.inspect(); assert.equal(current.kind, 'present');
     if (current.kind === 'present') store.commit({ ...current.snapshot, revision: current.snapshot.revision + 1, installation: { ...current.snapshot.installation, activeReleaseId: undefined }, lastResult: undefined }, current.snapshot.revision);
-    store.close(); f.state.observation = { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };
+    } finally { try { store.close(); } catch (cause) { f.capture?.retain(cause); throw cause; } }
+    f.state.observation = { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };
   }
   const activate = f.peers.lifecycle!.activate;
   f.peers.lifecycle!.activate = async (...args) => { const ready = await activate(...args); f.state.observation = { state: 'present', identity: ready.identity, endpoint: ready.endpoint }; return ready; };
   return f;
+  } catch (cause) { await f.cleanup(); throw cause; }
 }
 function ui(answers: string[]): TerminalUI & { output: string[]; closed: boolean } {
   const output: string[] = [];
@@ -33,18 +37,18 @@ function ui(answers: string[]): TerminalUI & { output: string[]; closed: boolean
     async ask(question) { output.push(question); const answer = answers.shift(); if (answer === undefined) { const error = new Error('terminal closed'); error.name = 'TerminalClosedError'; throw error; } return answer; },
     write(message) { output.push(message); }, close() { this.closed = true; } };
 }
-function options(f: ReturnType<typeof setup>, terminal: ReturnType<typeof ui>): TerminalInstallOptions {
+function options(f: Awaited<ReturnType<typeof setup>>, terminal: ReturnType<typeof ui>): TerminalInstallOptions {
   return { location: f.location, target: f.target, peers: f.peers, ui: terminal, operationId: 'terminal-operation' };
 }
 
-function priorReady(f: ReturnType<typeof setup>): ManagerEvent {
+function priorReady(f: Awaited<ReturnType<typeof setup>>): ManagerEvent {
   const current = f.manager().inspect(); assert.equal(current.kind, 'present');
   if (current.kind !== 'present' || !current.snapshot.lastResult) throw new Error('Missing ready fixture');
   return { protocolVersion: 1, operationId: current.snapshot.lastResult.operationId, kind: 'result', state: current.snapshot.lastResult, retryable: false };
 }
 
 test('terminal installer requires all TTY streams and absent dev adapter fails explicitly', async () => {
-  const f = setup();
+  const f = await setup();
   try {
     for (const stream of ['stdin', 'stdout', 'stderr'] as const) {
       const terminal = ui([]); terminal.streams = { stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true }, [stream]: { isTTY: false } };
@@ -61,7 +65,7 @@ test('terminal installer requires all TTY streams and absent dev adapter fails e
 });
 
 test('ready commit and lock release precede same terminal installed TUI', { timeout: 120_000 }, async () => {
-  const f = setup(), children: ChildProcess[] = [], terminal = ui(['', '', '', 'yes']);
+  const f = await setup(), children: ChildProcess[] = [], terminal = ui(['', '', '', 'yes']);
   let daemon: ChildProcess | undefined;
   try {
     const entry = join(f.next.directory, f.next.manifest.tuiEntry); mkdirSync(dirname(entry), { recursive: true });
@@ -90,7 +94,7 @@ test('ready commit and lock release precede same terminal installed TUI', { time
 
 test('cancel install failure and post install TUI error preserve correct outcome', async () => {
   for (const mode of ['decline', 'closed', 'closed-progress', 'migration-failure', 'peer-error', 'tui-error', 'stale-readiness', 'busy'] as const) {
-    const f = setup(); let launches = 0;
+    const f = await setup(); let launches = 0;
     try {
       if (mode === 'tui-error' || mode === 'stale-readiness') await installedControlFixture(f.location, f.target, f.next, f.capture);
       const terminal = ui(mode === 'closed' ? [] : ['', '', '', mode === 'decline' ? 'no' : 'yes']);
@@ -123,7 +127,7 @@ test('cancel install failure and post install TUI error preserve correct outcome
 });
 
 test('terminal consent binds exact dependency offer and never installs coding CLIs', async () => {
-  const f = setup(), processes = forbidProcesses();
+  const f = await setup(), processes = forbidProcesses();
   try {
     const report: DependencyReport = { runtimeReady: true, ollama: 'missing', ollamaInstallOffer: { id: 'offer', destination: f.home, version: 'fixture-version' }, agents: { claude: false, codex: false, vibe: false }, recommendations: [], blockers: ['Ollama missing'] };
     f.peers.dependencies!.inspect = async () => report;
@@ -140,7 +144,7 @@ test('terminal consent binds exact dependency offer and never installs coding CL
 });
 
 test('installed launcher preserves existing files and quotes exact private-runtime retry', async () => {
-  const f = setup(false), event = priorReady(f);
+  const f = await setup(false), event = priorReady(f);
   try {
     const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     const releaseId = 'old', command = await publishInstalledLauncher(f.location, f.target, releaseId, event);
@@ -154,7 +158,7 @@ test('installed launcher preserves existing files and quotes exact private-runti
 
 test('terminal cancellation settles owned work and suppresses later TUI handoff', async () => {
   for (const boundary of ['preparation', 'migration', 'activation', 'selection', 'launcher'] as const) {
-    const f = setup(), abort = new AbortController(), terminal = ui(['', '', '', 'yes']); let launches = 0;
+    const f = await setup(), abort = new AbortController(), terminal = ui(['', '', '', 'yes']); let launches = 0;
     try {
       if (boundary === 'preparation') {
         const prepare = f.peers.bundle.prepare;
@@ -185,7 +189,7 @@ test('terminal cancellation settles owned work and suppresses later TUI handoff'
 
 test('terminal upgrade retains delivery and rejects stale dependency consent before disruption', async () => {
   for (const stale of [false, true]) {
-    const f = setup(false), terminal = ui(['yes', 'yes', 'yes']); const decisions: unknown[] = []; let inspections = 0;
+    const f = await setup(false), terminal = ui(['yes', 'yes', 'yes']); const decisions: unknown[] = []; let inspections = 0;
     try {
       f.peers.dependencies!.inspect = async () => ({ runtimeReady: true, ollama: 'missing', ollamaInstallOffer: { id: stale && inspections++ ? 'changed-offer' : 'exact-offer', destination: f.home, version: 'fixture' }, agents: { claude: false, codex: false, vibe: false }, recommendations: [], blockers: ['Ollama missing'] });
       f.peers.dependencies!.decide = async (_location, decision) => { decisions.push(decision); return { runtimeReady: true, ollama: 'ready', agents: { claude: false, codex: false, vibe: false }, recommendations: [], blockers: [] }; };
@@ -203,7 +207,7 @@ test('terminal upgrade retains delivery and rejects stale dependency consent bef
 
 
 test('successor upgrade replaces its owned launcher and preserves ready selection', async () => {
-  const f = setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
+  const f = await setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
   try {
     await installedControlFixture(f.location, f.target, f.old, f.capture);
     await installedControlFixture(f.location, f.target, f.next, f.capture);
@@ -235,7 +239,7 @@ test('successor upgrade replaces its owned launcher and preserves ready selectio
 });
 
 test('owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics', async () => {
-  const f = setup(false), event = priorReady(f);
+  const f = await setup(false), event = priorReady(f);
   try {
     const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     await publishInstalledLauncher(f.location, f.target, 'old', event);
@@ -262,7 +266,7 @@ test('owned missing corrupt and legacy launcher predecessors have exact actionab
 
 for (const mode of ['success', 'tui-error', 'missing-control'] as const) {
   test(`saved installer selects candidate control runtime and exact post-install retry (${mode})`, async () => {
-    const f = setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
+    const f = await setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
     try {
       await installedControlFixture(f.location, f.target, f.old, f.capture);
       await publishInstalledLauncher(f.location, f.target, 'old', priorReady(f));
@@ -303,7 +307,7 @@ for (const mode of ['success', 'tui-error', 'missing-control'] as const) {
 
 test('coding-cli-advice-emitted-once-and-install-spawn-sentinels-remain-zero', async () => {
   for (const count of [0, 1, 3]) for (const recommendations of [[], [CODING_CLI_RECOMMENDATION, CODING_CLI_RECOMMENDATION]]) {
-    const f = setup(), processes = forbidProcesses();
+    const f = await setup(), processes = forbidProcesses();
     try {
       f.peers.dependencies!.inspect = async () => ({ runtimeReady: true, ollama: 'ready',
         agents: { claude: count > 0, codex: count > 1, vibe: count > 1 },

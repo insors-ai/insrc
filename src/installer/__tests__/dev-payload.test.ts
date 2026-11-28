@@ -1,3 +1,4 @@
+import { trackRuntimeFixtureConsumer } from './_runtime-fixture.js';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { realpathSync } from 'node:fs';
@@ -22,7 +23,7 @@ async function scenario(name: string): Promise<void> {
   const node = selected.node, runtime = selected.directory;
   const child = spawnFixture(node, [realpathSync('src/installer/__tests__/dev-payload-fixture.mjs'), root, runtime, name],
     { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
-  capture.trackChild(child); let output = '';
+  trackRuntimeFixtureConsumer(capture, child); let output = '';
   child.stdout!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   child.stderr!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   assert.equal((await once(child, 'close'))[0], 0, output);

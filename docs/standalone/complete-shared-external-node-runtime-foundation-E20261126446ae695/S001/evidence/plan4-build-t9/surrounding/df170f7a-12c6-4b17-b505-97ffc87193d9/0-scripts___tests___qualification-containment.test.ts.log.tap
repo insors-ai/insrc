@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: outer-deadline-cancels-independent-in-process-preparation
+not ok 1 - outer-deadline-cancels-independent-in-process-preparation
+  ---
+  duration_ms: 413759.321416
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:1:1749'
+  failureType: 'hookFailed'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    new DOMException (node:internal/per_context/domexception:76:18)
+    Timeout.<anonymous> (node:internal/abort_controller:155:9)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+# Subtest: ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+not ok 2 - ci-and-operator-containment-admit-only-sufficient-native-work-and-cleanup-headroom
+  ---
+  duration_ms: 0.915
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:1:1954'
+  failureType: 'hookFailed'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    new DOMException (node:internal/per_context/domexception:76:18)
+    Timeout.<anonymous> (node:internal/abort_controller:155:9)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+# Subtest: qualification-invalid-profile-refuses-before-root-or-lease-allocation
+not ok 3 - qualification-invalid-profile-refuses-before-root-or-lease-allocation
+  ---
+  duration_ms: 0.032583
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:1:3173'
+  failureType: 'hookFailed'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    new DOMException (node:internal/per_context/domexception:76:18)
+    Timeout.<anonymous> (node:internal/abort_controller:155:9)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+# Subtest: qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+not ok 4 - qualification-evidence-records-selected-caps-before-resource-copy-without-success-claim
+  ---
+  duration_ms: 0.017834
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/scripts/__tests__/qualification-containment.test.ts:3:237'
+  failureType: 'hookFailed'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    new DOMException (node:internal/per_context/domexception:76:18)
+    Timeout.<anonymous> (node:internal/abort_controller:155:9)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 414150.291958

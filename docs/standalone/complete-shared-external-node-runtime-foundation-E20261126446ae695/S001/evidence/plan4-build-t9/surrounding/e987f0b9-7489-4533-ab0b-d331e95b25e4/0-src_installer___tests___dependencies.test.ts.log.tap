@@ -1,0 +1,19 @@
+TAP version 13
+# Subtest: dependency fixture construction failure closes its original listener before owned-root cleanup
+ok 1 - dependency fixture construction failure closes its original listener before owned-root cleanup
+  ---
+  duration_ms: 172.180666
+  type: 'test'
+  ...
+# Subtest: dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable
+ok 2 - dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable
+  ---
+  duration_ms: 432512.394584
+  type: 'test'
+  ...
+# Subtest: healthy-service-without-path-binary-is-reused
+ok 3 - healthy-service-without-path-binary-is-reused
+  ---
+  duration_ms: 48861.7595
+  type: 'test'
+  ...

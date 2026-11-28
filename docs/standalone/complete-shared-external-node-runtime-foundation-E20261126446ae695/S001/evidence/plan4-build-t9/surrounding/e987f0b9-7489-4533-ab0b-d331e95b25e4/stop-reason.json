@@ -1,0 +1,13 @@
+{
+  "reason": "Nine-case matrix passed after432512ms; remaining seven cases could not fit the600000ms file allowance. Stopped through original PTY coordinator, no PID signaling.",
+  "closure": {
+    "confirmedClosed": true,
+    "interrupted": true,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "status": "incomplete surrounding run / not accepted full coverage",
+  "followup": "Full source-pinned scoped regression with approved2400000ms file allowance; do not count this as whole-file pass."
+}

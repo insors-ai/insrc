@@ -2,7 +2,7 @@ import { managerFixture } from './_manager-fixture.ts';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [role, home, encoded] = process.argv.slice(2);
-const fixture = managerFixture(home);
+const fixture = await managerFixture(home);
 if (role === 'forward') {
   try { process.stdout.write(JSON.stringify(await fixture.manager().execute(JSON.parse(encoded))) + '\n'); }
   catch (error) { process.stdout.write(JSON.stringify({ error: error.code ?? 'failed' }) + '\n'); process.exitCode = 1; }

@@ -1,0 +1,70 @@
+{
+  "next": "done",
+  "meta": {
+    "mode": "run",
+    "shaper": "code",
+    "toolCalls": 2,
+    "modelId": "client",
+    "emptyLayers": [
+      "artefacts",
+      "upstream"
+    ],
+    "schemaVersion": 2,
+    "repoLastIndexedAt": 1795876776245
+  },
+  "report": {
+    "completeness": {
+      "complete": true,
+      "incomplete": [],
+      "failed": [],
+      "basisNotes": [
+        "this result holds what the stored code graph has; the graph's own coverage of the code is not established",
+        "this result holds what the stored code graph has; the graph's own coverage of the code is not established. Directories more than 8 levels below the repository root are not candidates."
+      ]
+    },
+    "measure": {
+      "source": "lookup-results",
+      "items": 1420,
+      "files": 519,
+      "characters": 557780,
+      "size": "L",
+      "determined": true,
+      "sizeHint": "M"
+    },
+    "scope": {
+      "kind": "repo",
+      "value": "/Users/subhagho/work/projects/insors/insrc",
+      "named": "request",
+      "anchor": "ranked"
+    },
+    "handling": {
+      "method": "partitioned",
+      "parts": 49,
+      "partitionedBy": "section",
+      "notCovered": [],
+      "budgets": [
+        {
+          "unit": "chars",
+          "limit": 60000,
+          "source": "default",
+          "basis": "default",
+          "inputSize": 441001
+        }
+      ],
+      "trigger": "both",
+      "combineStages": 6
+    }
+  },
+  "summaryProjection": true,
+  "narrative": {
+    "system": "code-shaper: capability-discovery anchored on original-root runtime fixture cleanup and current-source native qualification.",
+    "focus": "Intent focus: T9 original-root captured fixture cleanup, runtime acquisition/copy/publication wrappers, source-pinned helper execution and Linux dash cancellation. Answer type: capability-discovery. Scope bucket: L. Candidates evaluated:543; Clear-match0 | Partial-match69 | Unrelated474. LLM verdict pass skipped=false. Ranked graph recall is discovery, not established call-graph or fixture coverage.",
+    "summary": "Existing partial APIs should be reused: captureRuntimeHome/ownedRuntimeHome retain original fixture roots and resource/child handles; stageRuntime/discardRuntimeStage, protectRuntimeDescendants/sealRuntimeRoot and verifyRuntimeEntry provide the strict runtime boundaries. qualifyRuntimeFoundation and qualification-containment supply existing qualifier and deadline/headroom entrypoints. No candidate establishes the entire universal caller/cleanup audit or all required native execution/signal assertions.\n\nThe broad repository lookup also returned unrelated analyzer runtimes and historical evidence. Preserve the supplied partial/unrelated classifications and verify actual creation/copy/publication wrappers and allocation/after/finally awaits in source, including cases the graph missed. The emitted parts repeat concept fragments against different reuse-reference sections; those repetitions are not independent evidence. Full scoped regression, current-source qualifier corrections, all32 LLD/review reconciliation and later actual macOS/Linux VM execution remain work to perform; no historical native report or blocked root is promoted to current proof.",
+    "structure": "",
+    "surface": "",
+    "artefacts": "",
+    "upstream": ""
+  },
+  "markdownBytes": 971231,
+  "limit": "The full broad result repeats49 concept fragments across five reuse reference sections; it is discovery only. Complete543 profile/verdict input is in analysis.json. No complete reuse or graph coverage is asserted."
+}

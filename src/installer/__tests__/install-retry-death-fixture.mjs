@@ -5,7 +5,7 @@ import { managerFixture } from './_manager-fixture.js';
 import { cleanupOllamaInstallAttempt } from '../ollama-recovery.js';
 import { requireTerminal } from '../terminal-admission.js';
 const input = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const f = managerFixture(input.home, false);
+const f = await managerFixture(input.home, false);
 f.peers.bundle = { ...f.peers.bundle, async resolve() { throw new Error('cleanup reached delivery'); }, async prepare() { throw new Error('cleanup reached preparation'); } };
 f.peers.dependencies = {
   async inspect() { throw new Error('cleanup should be interrupted before reconciliation'); },

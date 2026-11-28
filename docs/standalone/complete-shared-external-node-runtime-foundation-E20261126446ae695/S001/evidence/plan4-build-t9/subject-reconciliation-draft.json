@@ -1,0 +1,1115 @@
+{
+  "status": "draft-incomplete",
+  "createdAt": "2026-11-28T20:21:44.592260+00:00",
+  "lldMeta": {
+    "workflow": "design.story",
+    "runId": "wf-1795857414341-or9fli",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-28T09:24:50.335Z",
+    "epicCreatedAt": "2026-11-26T06:29:10.586Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 475622,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "446ae69566d352dd",
+    "epicSlug": "complete-shared-external-node-runtime-foundation",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1795857414341-or9fli",
+    "hldEffectiveHash": "e3d0af7b8c396a21eb5a1a143227d7c55c6983455bb60a314991fbbd3840be9f",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Complete the shared external Node runtime foundation",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 8,
+        "contentHash": "24f7ac9bd4c1db60cf695f895dd50661c3384229830a1bc173535830f9b02a95",
+        "at": "2026-11-28T09:24:50.534Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 8,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:30:23.139Z"
+      }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "revision": 8,
+    "questionResolutions": {
+      "q14408171": {
+        "question": "R2-1 owner choice: accept manual-only recovery guidance with no operation.lock or all-consumer shutdown proof/enforcement during an operator move, or request a separately designed control-owned recovery command? Proposed default is manual-only with the exact diagnostic in \u00a74.3.",
+        "status": "resolved",
+        "choice": "Manual-only recovery guidance, without enforced locking or all-consumer shutdown proof; accept the disclosed concurrency risk, use the exact root-write/no-deletion diagnostic and retain the recovery-command follow-up for consideration before general release.",
+        "rationale": "User explicitly approved LLD8 with manual-only recovery guidance and corrected read-only runtime plus writable SDK isolation in this turn.",
+        "resolvedAt": "2026-11-28T09:29:45.905Z"
+      },
+      "qccba6370": {
+        "question": "R2-2 owner choice: use corrected POSIX read-only protection plus writable SDK isolation, or keep SDK isolation only and accept accidental canonical-write risk? Proposed default is read-only plus SDK, with candidate root0700through native rename and root0500/fsync/strict verification afterward. Observed official releases have no shared-store reader; old known unpublished development/qualification homes are rebuilt, not converted. Unknown custom installs are outside that audit guarantee; no hostv2 or field migration is authorized.",
+        "status": "resolved",
+        "choice": "Read-only protection plus SDK isolation",
+        "rationale": "User explicitly approved LLD8 with corrected read-only runtime protection and writable SDK isolation. Candidate root stays0700through native no-replace rename, then root0500/fsync/strict verification before success; only exact root-only crash finalization, rebuild known unpublished homes, no field/hostv2 migration.",
+        "resolvedAt": "2026-11-28T09:30:10.270Z"
+      }
+    },
+    "rangeBase": "f2142ffe9ef7525ec6c6c6f55afb836baa792b1e"
+  },
+  "subjects": [
+    {
+      "subject": "runtime-policy-exact-identity-target-baseline-profile-and-pinned-inventory",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t1",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "0fa2f8c20",
+          "ranAt": "2026-11-28T10:11:13.449Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime policy pins all six official distribution identities without enabling targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime layout binds complete identity and rejects unsafe aliases without filesystem allocation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime metadata has fixed finite bounds and locale independent inventory serialization",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "legacy-embedded-runtime-formats-rejected-without-adoption",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "resolver-import-boundary-excludes-application-paths-storage-provider-and-source-build",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver import graph stays within installer-only read primitives",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "resolver-returns-canonical-node-npm-headers-and-win-library-from-exact-identity",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver returns frozen canonical Node npm headers and platform library for the exact identity",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "resolver-rejects-missing-corrupt-extra-files-wrong-mode-target-digest-npm-headers-inventory-receipt",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "rewritten-self-consistent-local-runtime-metadata-cannot-replace-policy-inventory-digest",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "resolver-does-no-mkdir-download-lock-selection-db-or-provider-work",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver performs only runtime reads without downloads allocation locks or application traversal",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "runtime-caps-and-cancellation-are-finite-and-do-not-trigger-app-or-Ollama-hashing",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver bounds metadata and stops at cancellation without scanning application or Ollama data",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "runtime-rejection-matrix-proves-positive-baseline-and-exact-diagnostic-for-each-mutation",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "ordinary-runtime-deadlines-ignore-qualification-env-and-trusted-qualifier-remains-bounded",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t1",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "0fa2f8c20",
+          "ranAt": "2026-11-28T10:11:13.449Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/production-deadlines.test.ts",
+              "title": "ordinary installer imports and action deadlines ignore every ambient qualification selector",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/production-deadlines.test.ts",
+              "title": "explicit trusted qualification admission preserves bounded runtime and manager deadlines",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "invalid-profile-fails-before-any-filesystem-or-worker-admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "profile-snapshot-cannot-change-after-module-import",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "copied-policy-asset-has-source-bytes-and-loads-from-installed-control",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "explicit-short-scope-overrides-remain-exact-under-slow-vm",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "normal-coordinator-and-git-role-caps-remain-exact",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "posix-runtime-protection-preserves-pinned-inventory-and-rejects-write-bits-or-execute-drift",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "verifier lanes reject mixed layouts and never grant canonical paths from a weaker flag",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "bootstrap-no-host-node-verifies-archive-and-executable-before-execution",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap authenticates archive executable and control bytes before running code and diagnoses prerequisites",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap authenticates all canonical executable and control assets after publication",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap refuses tampered cached bootstrap and native control offline before helper execution",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control verification rejects extra members and unsafe private ancestors",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "verified-runtime-and-control-reuse-offline-across-bundle-and-dev",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "bootstrap-native-operation-lock-exclusive-publication-exact-helper-exit-then-fresh-manager-lock",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control publication copies exact bytes and reuses only a verified immutable directory",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "bootstrap-publication-stage-distinct-from-running-node-and-loaded-native-library",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "runtime-stage-cancellation-conflict-and-uncertain-closure-retain-safe-state",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap preserves incomplete immutable entries and lock conflicts without installation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap cancellation closes its publication child before cleanup and never launches the manager",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control close uncertainty is bounded and retains the only owned publication stage",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control late cancellation during positive close cannot report successful reuse",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "bundle-dev-manager-terminal-TUI-Retry-and-publisher-probes-use-shared-resolver",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle-recovery.test.ts",
+              "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/installed-dev.test.ts",
+              "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/production-peers.test.ts",
+              "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "native Python imports leave the private Node npm distribution unchanged",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "source worker rejects same-version foreign executing Node before control admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "cancel-or-terminal-eof-drains-owned-preparation-actors-before-return",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "owned-process evidence excludes unregistered detached descendants",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker completion durably flushes proof and refuses a failed result flush",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker input rejects oversized launch and foreign cancellation frames",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker framing preserves fragmented UTF-8 and rejects malformed byte frames",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "publisher-app-and-IDE-inventory-exclude-Node-Ollama-distributions-and-archives-including-renamed-contributions",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t6",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "4e2026b1a",
+          "ranAt": "2026-11-28T15:29:17.761Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "app-only inventory rejects ordinary and renamed pinned Node Ollama archives executables and build inputs",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "app-only inventory permits native application dependencies and runtime policy metadata",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "enabled Ollama policy assets share the application exclusion metadata without changing qualification",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "publisher rejects a real pinned Node archive even when renamed as an application resource",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "publisher source provenance excludes renamed runtime inputs and preserves native dependency contributions",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "published manual and both IDE installer script assets have exact byte parity",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "application-integrity-once-per-operation-and-full-recovery-before-activation",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t6",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "4e2026b1a",
+          "ranAt": "2026-11-28T15:29:17.761Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bundle.test.ts",
+              "title": "application full integrity is bound to its operation candidate and closed producer inventory",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle.test.ts",
+              "title": "new recovery rejects truncated non-control modules and native addons and cancellation cannot reuse proof",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        },
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-runtime.test.ts",
+              "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        },
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle-recovery.test.ts",
+              "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "writable-dev-SDK-isolation-and-manual-runtime-recovery-guidance",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "native Python imports leave the private Node npm distribution unchanged",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "posix-runtime-root-only-interrupted-publication-recovery-and-closed-stage-discard",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t4",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "50245f18a",
+          "ranAt": "2026-11-28T11:55:19.408Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime install rejects old unsealed and mixed canonical layouts without repair or network",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication never overwrites an incomplete destination and retains its stage",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication retains verifier close uncertainty and refuses later discard",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "native-runtime-publication-keeps-root-writable-until-rename-and-finishes-root-seal",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t4",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "50245f18a",
+          "ranAt": "2026-11-28T11:55:19.408Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication retains a root sealed before failing final durability and never reports success",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup restores directory write only after positive resource and child closure",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup unlinks only declared fixture links without touching external targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains a root with an undeclared symlink before chmod",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup refuses replacement roots and never adopts a caller path",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains failed resource closure and explicit uncertainty",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup is awaited for a partially allocated protected fixture",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains unconfirmed resources after its bounded wait",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup bounds traversal before changing protected directory modes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "status-readiness-and-control-checks-do-not-scan-full-app-Ollama-payload",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/installed-status.test.ts",
+              "title": "prepared Ollama inspection reads completion records without walking or opening payload contents",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-full-scoped-regression",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    },
+    {
+      "subject": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime policy pins all six official distribution identities without enabling targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/controller-store.test.ts",
+              "title": "native publication remains gated without exact target runtime and live qualification",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/controller-store.test.ts",
+              "title": "native publisher denies unqualified output before publishing target artifacts",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance."
+    }
+  ],
+  "uniqueSubjects": 32,
+  "windowsNative": "deferred / never enabled or passed",
+  "currentT9FullScope": null,
+  "currentT10NativeEvidence": null
+}

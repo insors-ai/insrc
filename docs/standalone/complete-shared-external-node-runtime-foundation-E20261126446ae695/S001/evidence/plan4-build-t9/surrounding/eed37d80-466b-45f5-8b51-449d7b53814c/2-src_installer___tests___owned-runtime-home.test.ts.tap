@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: owned runtime cleanup restores directory write only after positive resource and child closure
+ok 1 - owned runtime cleanup restores directory write only after positive resource and child closure
+  ---
+  duration_ms: 55.946125
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup unlinks only declared fixture links without touching external targets
+ok 2 - owned runtime cleanup unlinks only declared fixture links without touching external targets
+  ---
+  duration_ms: 2.108625
+  type: 'test'
+  ...
+# Subtest: owned runtime capture creates a fresh child under an explicit parent without adopting siblings
+ok 3 - owned runtime capture creates a fresh child under an explicit parent without adopting siblings
+  ---
+  duration_ms: 1.457417
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup unlinks captured fixture sockets only after original child closure
+ok 4 - owned runtime cleanup unlinks captured fixture sockets only after original child closure
+  ---
+  duration_ms: 45.671166
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption
+ok 5 - owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption
+  ---
+  duration_ms: 44.15425
+  type: 'test'
+  ...
+# Retained unknown socket fixture: /Volumes/insrc-plan4-t9/tmp/insrc-socket-iMRGBb
+# Subtest: owned runtime cleanup retains a root with an undeclared symlink before chmod
+ok 6 - owned runtime cleanup retains a root with an undeclared symlink before chmod
+  ---
+  duration_ms: 0.652834
+  type: 'test'
+  ...
+# Retained uncertainty fixture: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-GgSUSO
+# Subtest: owned runtime cleanup refuses replacement roots and never adopts a caller path
+ok 7 - owned runtime cleanup refuses replacement roots and never adopts a caller path
+  ---
+  duration_ms: 0.823375
+  type: 'test'
+  ...
+# Retained replaced roots: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-twWXKF; /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-twWXKF-retained-original
+# Subtest: owned runtime cleanup retains failed resource closure and explicit uncertainty
+ok 8 - owned runtime cleanup retains failed resource closure and explicit uncertainty
+  ---
+  duration_ms: 2.647417
+  type: 'test'
+  ...
+# Retained failed-resource fixture: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-YBdSxm
+# Retained explicit-retain fixture: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-o2KQhf
+# Subtest: owned runtime cleanup is awaited for a partially allocated protected fixture
+ok 9 - owned runtime cleanup is awaited for a partially allocated protected fixture
+  ---
+  duration_ms: 1.044
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup retains unconfirmed resources after its bounded wait
+ok 10 - owned runtime cleanup retains unconfirmed resources after its bounded wait
+  ---
+  duration_ms: 5002.267917
+  type: 'test'
+  ...
+# Retained unconfirmed fixture: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-R3ixQV
+# Subtest: owned runtime cleanup bounds traversal before changing protected directory modes
+ok 11 - owned runtime cleanup bounds traversal before changing protected directory modes
+  ---
+  duration_ms: 29.824167
+  type: 'test'
+  ...
+# Retained bounded-tree fixture: /Volumes/insrc-plan4-t9/tmp/insrc-owned-runtime-BF0MIQ
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5290.776875

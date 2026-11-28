@@ -1,6 +1,7 @@
 import { register } from 'tsx/esm/api';
 register();
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -8,6 +9,7 @@ import { PassThrough } from 'node:stream';
 import { createRun, participantContext } from '../../../scripts/test-harness/context.mjs';
 import { processScope, withRun } from '../../../scripts/test-harness/process.mjs';
 import { traceFlushes } from './_flush-fixture.mjs';
+const { spawnFixture, stopOwnedChildren } = await import('../../daemon/tools/__tests__/_proc.ts');
 const { DevWorkerInput, devWorkerPaths, executeDevWorker, launchDevWorker, readVerifiedDevResult, requireClosedDevAttempt } = await import('../dev-worker.ts');
 const { createDevSourceOffer, devPreparationPaths } = await import('../dev.ts');
 const { canonicalJson, digest } = await import('../release-descriptor.ts');
@@ -46,7 +48,8 @@ if (process.argv[2] === '--nested') {
   const child = await scope.start(process.execPath, ['-e', 'setTimeout(()=>{},30)']);
   assert.equal(child.code, 0); assert.equal(await scope.drain(), true);
 } else if (process.argv[2] === '--dev-preparation-worker') {
-  const channel = new DevWorkerInput(process.stdin), home = process.argv[3];
+  const channel = new DevWorkerInput(process.stdin), home = process.argv[3], fixtureChildren = [];
+  let detached, detachedClosed, detachedRelease;
   try {
     const launch = await channel.launch, scenario = process.env.INSRC_DEV_WORKER_FIXTURE_MODE;
     const work = scenario === 'missing' ? undefined : async (run, scope, signal, stage) => {
@@ -64,11 +67,17 @@ if (process.argv[2] === '--nested') {
       } else if (scenario === 'unregistered-detached') {
         const folder = devWorkerPaths(home, launch.checkpoint).privateRoot;
         const ready = join(folder, 'fixture-detached-ready'), release = join(folder, 'fixture-detached-release'), ended = join(folder, 'fixture-detached-ended');
-        // This process intentionally never registers. Its own release protocol
-        // and deadline belong to this boundary fixture, not installer cleanup.
+        // Keep this actor outside the worker scope. The fixture retains its
+        // original handle and closes it after observing framework completion.
         const descendant = `const fs=require('node:fs');fs.writeFileSync(${JSON.stringify(ready)},'ready');const deadline=Date.now()+15000;const t=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)})||Date.now()>deadline){clearInterval(t);fs.writeFileSync(${JSON.stringify(ended)},'ended');}},10);`;
-        const command = `const cp=require('node:child_process'),fs=require('node:fs');const child=cp.spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{detached:true,stdio:'ignore'});child.unref();const deadline=Date.now()+5000;const t=setInterval(()=>{if(fs.existsSync(${JSON.stringify(ready)})){clearInterval(t);}else if(Date.now()>deadline){clearInterval(t);process.exitCode=1;}},10);`;
-        assert.equal((await scope.start(process.execPath, ['-e', command])).code, 0);
+        assert.equal((await scope.start(process.execPath, ['-e', '0'])).code, 0);
+        const previous = process.env.INSRC_TEST_RUN_ID;
+        try {
+          delete process.env.INSRC_TEST_RUN_ID; // Deliberately excluded from worker/coordinator registration in this boundary test.
+          detached = spawnFixture(process.execPath, ['-e', descendant], { env: { ...process.env }, stdio: 'ignore' });
+          fixtureChildren.push(detached); detachedClosed = once(detached, 'close'); detachedRelease = release;
+        } finally { if (previous === undefined) delete process.env.INSRC_TEST_RUN_ID; else process.env.INSRC_TEST_RUN_ID = previous; }
+        await until(() => existsSync(ready));
       } else {
         assert.equal((await scope.start(process.execPath, ['-e', '0'])).code, 0);
       }
@@ -86,11 +95,21 @@ if (process.argv[2] === '--nested') {
       || scenario==='directory-failure' && event.directory && event.path===paths.privateRoot && existsSync(paths.result)) : undefined;
     try {
       await executeDevWorker(home, launch, { work, signal: channel.controller.signal, environment: process.env });
+      if (detached) {
+        assert.equal(detached.exitCode, null); assert.equal(detached.signalCode, null);
+        const cleanup = JSON.parse(readFileSync(join(paths.workspace, 'cleanup.json'), 'utf8'));
+        assert.equal(cleanup.confirmedClosed, true); assert.equal(cleanup.closureMode, 'owned-groups');
+        writeFileSync(join(paths.privateRoot, 'fixture-detached-observed.json'), JSON.stringify({ originalCloseUnconfirmedAtFrameworkCompletion: true }));
+      }
     } finally {
       trace?.restore(); if(trace)writeFileSync(join(paths.privateRoot,'flush-events.json'),JSON.stringify(trace.events));
     }
   } catch (error) { process.stderr.write(`${error.code ?? 'fixture-worker-error'}: preparation refused\n`); process.exitCode = 2; }
-  finally { channel.dispose(); }
+  finally {
+    channel.dispose();
+    try { if (detached) { writeFileSync(detachedRelease, 'release'); assert.deepEqual(await detachedClosed, [0, null]); } }
+    finally { await stopOwnedChildren(fixtureChildren); }
+  }
 } else {
   const [root, scenario, sharedHome] = process.argv.slice(2), home = sharedHome ?? join(root, 'home'); mkdirSync(home, { recursive: true });
   const target = { os: process.platform, arch: process.arch, baseline: 'protocol-fixture' };
@@ -105,7 +124,7 @@ if (process.argv[2] === '--nested') {
   const parent = createRun(parentRoot, { mode: 'build' }), controller = new AbortController(), input = new PassThrough();
   const env = { ...parent.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1', INSRC_DEV_WORKER_FIXTURE_MODE: ['abort', 'eof'].includes(scenario) ? 'wait' : scenario };
   const owned = { ...parent, environment: () => env };
-  try { await withRun(owned, async scope => {
+  await withRun(owned, async scope => {
     const launchOptions = { entrypoint: process.argv[1], signal: controller.signal, ownerInput: input, environment: env };
     if (scenario === 'foreign') {
       await assert.rejects(launchDevWorker(scope, location, { ...record, installationId: 'foreign' }, launchOptions), { code: 'preparation-uncertain' });
@@ -169,7 +188,8 @@ if (process.argv[2] === '--nested') {
     if (scenario === 'unregistered-detached') {
       assert.equal(admissions.length, 1);
       assert.equal(existsSync(join(paths.privateRoot, 'fixture-detached-ready')), true);
-      assert.equal(existsSync(join(paths.privateRoot, 'fixture-detached-ended')), false);
+      assert.equal(JSON.parse(readFileSync(join(paths.privateRoot, 'fixture-detached-observed.json'), 'utf8')).originalCloseUnconfirmedAtFrameworkCompletion, true);
+      assert.equal(existsSync(join(paths.privateRoot, 'fixture-detached-ended')), true);
       assert.equal(JSON.parse(readFileSync(join(paths.workspace, 'cleanup.json'), 'utf8')).closureMode, 'owned-groups');
     }
     if (scenario === 'tamper') {
@@ -199,10 +219,5 @@ if (process.argv[2] === '--nested') {
     }
     assert.ok(readdirSync(home).every(name => ['dev', 'install', 'runtimes'].includes(name)));
     assert.equal(existsSync(join(home, 'install/controller.json')), false);
-  }); } finally {
-    if (scenario === 'unregistered-detached' && existsSync(join(paths.privateRoot, 'fixture-detached-ready'))) {
-      writeFileSync(join(paths.privateRoot, 'fixture-detached-release'), 'release');
-      await until(() => existsSync(join(paths.privateRoot, 'fixture-detached-ended')));
-    }
-  }
+  });
 }

@@ -6,8 +6,9 @@ import { once } from 'node:events';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { privateRuntimePaths, runtimeStorePaths } from '../runtime-policy.js';
-import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
+import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
 
+let fixtureAvailable = true;
 let capture: Awaited<ReturnType<typeof ownedRuntimeHome>>, selected: Awaited<ReturnType<typeof devRuntimeFixture>>;
 const target = { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'local-fixture' };
 before(async () => {
@@ -22,6 +23,8 @@ function diagnostic(reason: string): string {
   return `Shared Node runtime verification failed at "${root}": ${reason}. This runtime is shared by all releases; no repair was attempted. Manual recovery only: stop all Insrc consumers of "${selected.location.home}". Do not delete anything. If the runtime-entry root is not owner-writable, first restore owner write on that root only: chmod u+w ${quoted}. Preserve and move the entire entry outside the runtime store, then rerun the authenticated installer. This procedure is not protected by operation.lock; Insrc cannot confirm that every consumer has stopped. If unsure, leave the entry unchanged and request operator assistance.`;
 }
 async function fixture(scenarios: string[], corrupt?: 'headers' | 'npm' | 'missing'): Promise<void> {
+  if (!fixtureAvailable) throw new Error('Prior fixture consumer completion is unconfirmed; retain the original runtime home');
+  let executionAttempted = false;
   const root = capture.root, runtime = selected.runtime.directory, node = selected.runtime.node;
   const npmRoot = join(runtime, target.os === 'win32' ? 'node_modules/npm' : 'lib/node_modules/npm');
   // Prove a valid protected baseline before every deliberate mutation.
@@ -58,18 +61,27 @@ async function fixture(scenarios: string[], corrupt?: 'headers' | 'npm' | 'missi
       copyFileSync('src/installer/native/control.c', join(checkout, 'src/installer/native/control.c'));
       writeFileSync(join(checkout, 'scripts/test-harness/build.mjs'), "export {withWriter,prepareBuild} from './owner.mjs'; export const buildStages=(run,{npmCli})=>[['accepted-checkout-helper',npmCli]];");
       const tsx = realpathSync('node_modules/tsx/dist/loader.mjs'), file = realpathSync('src/installer/__tests__/dev-toolchain-fixture.mjs');
+      executionAttempted = true;
       const child = capture.trackChild(spawnFixture(node, ['--import', realpathSync('src/installer/qualification-time-budgets.mjs'), '--import', tsx, file, checkout, runtime, scenario], { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', ...(scenario === 'slow-profile' ? { INSRC_QUALIFICATION_PROFILE: 'slow-vm' } : {}) }, stdio: ['ignore', 'pipe', 'pipe'] }));
       let output = ''; child.stdout!.on('data', data => { output += String(data); }); child.stderr!.on('data', data => { output += String(data); });
-      const code = (await once(child, 'close'))[0];
-      if (corrupt) {
-        assert.equal(code, 1, output);
-        assert.deepEqual(JSON.parse(output.trim()), { code: 'runtime-invalid', message: diagnostic(corrupt === 'missing' ? 'Runtime file set is incomplete' : 'Runtime file changed or digest differs') });
-      }
-      else assert.equal(code, 0, output);
-      assert.equal(existsSync(join(checkout, '.insrc/tmp/test-harness/active')), false);
-      if (corrupt) assert.equal(existsSync(join(checkout, 'node_modules')), false);
+      const completion = (async () => {
+        try {
+          const code = (await once(child, 'close'))[0];
+          if (corrupt) {
+            assert.equal(code, 1, output);
+            assert.deepEqual(JSON.parse(output.trim()), { code: 'runtime-invalid', message: diagnostic(corrupt === 'missing' ? 'Runtime file set is incomplete' : 'Runtime file changed or digest differs') });
+          }
+          else assert.equal(code, 0, output);
+          assert.equal(existsSync(join(checkout, '.insrc/tmp/test-harness/active')), false);
+          if (corrupt) assert.equal(existsSync(join(checkout, 'node_modules')), false);
+        } finally { await stopOwnedChildren([child]); }
+      })();
+      capture.trackResource(completion); await completion; executionAttempted = false;
     }
-  } finally { restore(); await privateRuntimePaths(selected.location, selected.identity); }
+  } catch (cause) {
+    if (executionAttempted) { fixtureAvailable = false; capture.retain(cause); }
+    throw cause;
+  } finally { if (fixtureAvailable) { restore(); await privateRuntimePaths(selected.location, selected.identity); } }
 }
 test('dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper', async () => { await fixture(['normal']); });
 test('qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers', async () => { await fixture(['slow-profile']); });

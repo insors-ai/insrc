@@ -5,7 +5,7 @@
   "purpose": "Current exact-case and required native requalification for every affected prior task after concurrent validation and candidate-proof adoption. Historical ledger records are preserved.",
   "sourceTestRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
   "previousQualification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json",
-  "currentGateTestsPassed": false,
+  "currentGateTestsPassed": true,
   "currentCoordinatorPassed": true,
   "currentCoordinatorRun": "07a1fe7b-b3a2-4bd1-9d85-07cdec90c81c",
   "tasks": [
@@ -6052,7 +6052,7 @@
       "reason": "Add missing two-request out-of-order newer-list assertions"
     }
   ],
-  "currentGateEvidence": null,
+  "currentGateEvidence": "/tmp/.insrc/scratchpad-open-fixes-t24-gate-recovered.json",
   "previousOpenStoryQualification": {
     "story": "2846f076fd5f785f/s1",
     "ownerTask": "t24",

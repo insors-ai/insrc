@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T20:50:33.759939+00:00",
+  "recordedAt": "2026-11-28T20:58:23.693740+00:00",
   "complete": false,
   "tasks": [
     {
@@ -126,8 +126,9 @@
     },
     {
       "id": "t24",
-      "validated": false,
-      "testEvidence": "Current self-review correction validation pending; historical pass retained in previousOpenStoryQualification."
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-open-fixes-t24-gate-recovered.json",
+      "validatedAt": "2026-11-28T20:58:23.693740+00:00"
     }
   ],
   "performance": {
@@ -9604,20 +9605,19 @@
   "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
   "concurrentRequalification": {
     "task": "t24",
-    "formalGatePassed": false,
+    "formalGatePassed": true,
     "functionalEvidence": "/tmp/.insrc/scratchpad-open-fixes-functional-qualification.json",
     "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
     "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/SELF-REVIEW-FIX-QUALIFICATION.json",
     "blocker": null,
     "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "postGateCorrections": {
-      "source": "Open Story corrections to R1/R2/R3 plus missing protocol fixture variants",
-      "currentEvidence": "SELF-REVIEW-FIX-QUALIFICATION.json",
-      "nextGate": "Current t24 gate pending"
+      "source": "R1/R2/R3 and complete closed-protocol coverage",
+      "nextGate": "Current t24 validation passed; final t15/human BUILD approval remain separate."
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
-    "blockerStatus": "Self-review corrections qualified in real native hosts; current task gates pending.",
-    "gateVerdict": null
+    "blockerStatus": "Current self-review corrections passed t24 integration validation.",
+    "gateVerdict": "/tmp/.insrc/scratchpad-open-fixes-t24-gate-recovered.json"
   },
   "previousOpenStoryQualification": {
     "tasks": [

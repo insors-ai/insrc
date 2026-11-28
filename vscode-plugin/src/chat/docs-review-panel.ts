@@ -1885,7 +1885,11 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // One tab per document of the artifact: the markdown, then each HTML document.
       `.rv-tabs{display:flex;gap:2px;flex-wrap:wrap;}` +
       // ISSUE-7fa297efd4bd1c59 — the strip of documents a chat turn presented for review.
-      `.rv-presented{display:none;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--vscode-descriptionForeground);}` +
+      // E48813af5ed4f9e0/s1 — the strip is a native disclosure: hidden by default, collapsed
+      // by default (no open attribute), the summary carries the count label.
+      `.rv-presented{display:none;font-size:11px;color:var(--vscode-descriptionForeground);}` +
+      `.rv-presented summary{cursor:pointer;}` +
+      `.rv-presented-list{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}` +
       `.rv-presented .rv-pbtn{background:none;border:1px solid var(--vscode-panel-border);border-radius:3px;padding:1px 7px;font:inherit;font-size:11px;color:var(--vscode-textLink-foreground);cursor:pointer;}` +
       `.rv-presented .rv-pbtn:hover{text-decoration:underline;}` +
       `.rv-presented .rv-pbtn:focus-visible{outline:1px solid var(--vscode-focusBorder);outline-offset:1px;}` +
@@ -2115,6 +2119,8 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // HTML document's path, note and frame.
       `const tabsEl=document.getElementById('insrc-rv-tabs');` +
       `const presentedEl=document.getElementById('insrc-rv-presented');` +
+      `const presentedSumEl=document.getElementById('insrc-rv-presented-sum');` +
+      `const presentedListEl=document.getElementById('insrc-rv-presented-list');` +
       `const mdEl=document.getElementById('insrc-rv-md');` +
       `const htmlEl=document.getElementById('insrc-rv-html');` +
       `const htmlPathEl=document.getElementById('insrc-rv-html-path');` +
@@ -2188,14 +2194,16 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // for review, show them all so none is silently replaced by a later one; each button
       // re-opens that document through the same open-doc path a list row uses. One (or no)
       // presented document behaves as today: no strip.
-      `function rvPresented(list){if(!presentedEl)return;while(presentedEl.firstChild)presentedEl.removeChild(presentedEl.firstChild);` +
+      `function rvPresented(list){if(!presentedEl||!presentedSumEl||!presentedListEl)return;while(presentedSumEl.firstChild)presentedSumEl.removeChild(presentedSumEl.firstChild);while(presentedListEl.firstChild)presentedListEl.removeChild(presentedListEl.firstChild);` +
       `if(!list||list.length<2){presentedEl.style.display='none';return;}` +
       `presentedEl.style.display='flex';` +
-      `var label=document.createElement('span');label.textContent='Presented for review ('+list.length+'):';presentedEl.appendChild(label);` +
+      // E48813af5ed4f9e0/s1 — the label moves into the disclosure summary; the details is
+      // never given an open attribute, so the panel renders collapsed by default.
+      `presentedSumEl.textContent='Presented for review ('+list.length+'):';` +
       `list.forEach(function(id){var known=null;for(var i=0;i<items.length;i++)if(items[i].id===id){known=items[i];break;}` +
       `var b=document.createElement('button');b.type='button';b.className='rv-pbtn'+(shown&&shown.artifactId===id?' rv-on':'');` +
       `b.setAttribute('role','listitem');b.textContent=String((known&&known.title)||id);` +
-      `b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'open-doc',artifactId:id}});});presentedEl.appendChild(b);});}` +
+      `b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'open-doc',artifactId:id}});});presentedListEl.appendChild(b);});}` +
       // The tabs: one per document, the markdown first. With one document there is
       // nothing to choose and no tab is shown. Titles are set as text.
       `function rvTabs(){while(tabsEl.firstChild)tabsEl.removeChild(tabsEl.firstChild);` +
@@ -2426,7 +2434,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `<span id="insrc-rv-state" class="rv-dim"></span>` +
       `<span class="rv-sp"></span>` +
       `<span id="insrc-rv-tabs" class="rv-tabs" role="tablist" aria-label="documents of this artifact"></span>` +
-      `<span id="insrc-rv-presented" class="rv-presented" role="list" aria-label="documents presented for review by the chat"></span>` +
+      `<details id="insrc-rv-presented" class="rv-presented"><summary id="insrc-rv-presented-sum"></summary><div id="insrc-rv-presented-list" class="rv-presented-list" role="list" aria-label="documents presented for review by the chat"></div></details>` +
       `</div>` +
       `<div id="review-progress" role="status" hidden></div>` +
       // The one scrolling region: everything of the document, and nothing else.

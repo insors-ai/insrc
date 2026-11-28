@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T17:29:40.799825+00:00",
+  "recordedAt": "2026-11-28T17:51:59.524332+00:00",
   "complete": false,
   "tasks": [
     {
@@ -120,8 +120,8 @@
     },
     {
       "id": "t24",
-      "validated": false,
-      "testEvidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json"
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-t24-fixed-gate-verdict.json"
     }
   ],
   "performance": {
@@ -2506,7 +2506,3051 @@
         "timedOut": false,
         "output": "' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:279597) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nAssertionError [ERR_ASSERTION]: Performance budget failed: median render 75.3ms; p95 ack 2429.8ms\n\tat Object.run (/tmp/insrc-scratch-host-8nQZoS/extension/out/fixture.cjs:2406:27)\n\u001b[91m[main 2026-11-28T12:11:56.847Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
       }
-    }
+    },
+    "rawConcurrentQualification": {
+      "floor": {
+        "passed": false,
+        "hardware": {
+          "date": "2026-11-28T17:43:49.421Z",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "availableParallelism": 32,
+          "totalmem": 65501937664,
+          "freemem": 20085293056,
+          "loadavg": [
+            2.32,
+            2.75,
+            3.06
+          ],
+          "os": "linux",
+          "release": "7.0.0-43-generic",
+          "vscode": "1.141.0",
+          "electron": "43.7.7",
+          "node": "v24.21.0",
+          "display": ":2",
+          "privateDisplay": true
+        },
+        "bytes": 1048576,
+        "noteBound": 1048576,
+        "messageBound": 2097152,
+        "warnings": [],
+        "probe": {
+          "phase": "idle",
+          "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+          "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+          "instrumentedEditor": "78b3bbd13088c3c869c091a2e740c80bc2ea0976999f1e2508459eb26e3b76ed",
+          "instrumentedWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged.",
+          "observedEditor": "ca5c299c96f4df41bb2150753d53e70e9119f6b4e32cd04b55a8d5d688b42162",
+          "observationOnly": true
+        },
+        "openMs": 1672.151695,
+        "sourcePath": "/tmp/insrc-scratch-host-g9RqLj/scratches/20261128-231349-performance-reference.md",
+        "samples": [
+          {
+            "id": 1,
+            "group": "ordinary",
+            "started": 1557.5,
+            "renderMs": 85.10000002384186,
+            "receiptMs": 113.29999995231628,
+            "ackMs": 1737.8999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 2,
+            "group": "ordinary",
+            "started": 3317,
+            "renderMs": 80.60000002384186,
+            "receiptMs": 99.20000004768372,
+            "ackMs": 1088.3999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 3,
+            "group": "ordinary",
+            "started": 4439.299999952316,
+            "renderMs": 79,
+            "receiptMs": 96.80000007152557,
+            "ackMs": 1079.2000000476837,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 4,
+            "group": "ordinary",
+            "started": 5541.100000023842,
+            "renderMs": 77.19999992847443,
+            "receiptMs": 96.5,
+            "ackMs": 1055.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 5,
+            "group": "ordinary",
+            "started": 6624.700000047684,
+            "renderMs": 71.29999995231628,
+            "receiptMs": 93.69999992847443,
+            "ackMs": 1043.7999999523163,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 6,
+            "group": "ordinary",
+            "started": 7689.700000047684,
+            "renderMs": 79.29999995231628,
+            "receiptMs": 98.79999995231628,
+            "ackMs": 1101.7999999523163,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 7,
+            "group": "ordinary",
+            "started": 8821.100000023842,
+            "renderMs": 76.10000002384186,
+            "receiptMs": 94.10000002384186,
+            "ackMs": 1069,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 8,
+            "group": "ordinary",
+            "started": 9906.299999952316,
+            "renderMs": 82.90000009536743,
+            "receiptMs": 102.5,
+            "ackMs": 1091.8000000715256,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 9,
+            "group": "ordinary",
+            "started": 11029,
+            "renderMs": 74.39999997615814,
+            "receiptMs": 104.60000002384186,
+            "ackMs": 1081.5,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 10,
+            "group": "ordinary",
+            "started": 12130.299999952316,
+            "renderMs": 74.40000009536743,
+            "receiptMs": 91.60000002384186,
+            "ackMs": 1133.7000000476837,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 11,
+            "group": "ordinary",
+            "started": 13299.600000023842,
+            "renderMs": 79.60000002384186,
+            "receiptMs": 101,
+            "ackMs": 1103.6000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 12,
+            "group": "ordinary",
+            "started": 14418.200000047684,
+            "renderMs": 77.5,
+            "receiptMs": 99.5,
+            "ackMs": 1084.1999999284744,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 13,
+            "group": "ordinary",
+            "started": 15533.200000047684,
+            "renderMs": 74.59999990463257,
+            "receiptMs": 104.5,
+            "ackMs": 1109.1999999284744,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 14,
+            "group": "ordinary",
+            "started": 16667.5,
+            "renderMs": 74.60000002384186,
+            "receiptMs": 92.89999997615814,
+            "ackMs": 1103.5,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 15,
+            "group": "ordinary",
+            "started": 17800.399999976158,
+            "renderMs": 72.89999997615814,
+            "receiptMs": 89.39999997615814,
+            "ackMs": 1074.8000000715256,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 16,
+            "group": "ordinary",
+            "started": 18888.600000023842,
+            "renderMs": 75.5,
+            "receiptMs": 91.79999995231628,
+            "ackMs": 1096.5,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 17,
+            "group": "ordinary",
+            "started": 20013.299999952316,
+            "renderMs": 73.40000009536743,
+            "receiptMs": 99.80000007152557,
+            "ackMs": 1081,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 18,
+            "group": "ordinary",
+            "started": 21121.299999952316,
+            "renderMs": 85.40000009536743,
+            "receiptMs": 108,
+            "ackMs": 1119.7000000476837,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 19,
+            "group": "ordinary",
+            "started": 22276,
+            "renderMs": 74.60000002384186,
+            "receiptMs": 92.20000004768372,
+            "ackMs": 1100.3999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 20,
+            "group": "ordinary",
+            "started": 23389.299999952316,
+            "renderMs": 73.70000004768372,
+            "receiptMs": 90,
+            "ackMs": 1087.9000000953674,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 21,
+            "group": "sustained",
+            "started": 24511.5,
+            "renderMs": 71.39999997615814,
+            "receiptMs": 103.39999997615814,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 22,
+            "group": "sustained",
+            "started": 24622.700000047684,
+            "renderMs": 73.89999997615814,
+            "receiptMs": 99.59999990463257,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 23,
+            "group": "sustained",
+            "started": 24727.799999952316,
+            "renderMs": 74.30000007152557,
+            "receiptMs": 98.70000004768372,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 24,
+            "group": "sustained",
+            "started": 24831.399999976158,
+            "renderMs": 78.89999997615814,
+            "receiptMs": 107.30000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 25,
+            "group": "sustained",
+            "started": 24946,
+            "renderMs": 85.70000004768372,
+            "receiptMs": 113,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 26,
+            "group": "sustained",
+            "started": 25067.100000023842,
+            "renderMs": 78.29999995231628,
+            "receiptMs": 104.10000002384186,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 27,
+            "group": "sustained",
+            "started": 25176.100000023842,
+            "renderMs": 78.89999997615814,
+            "receiptMs": 108.5,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 28,
+            "group": "sustained",
+            "started": 25289.299999952316,
+            "renderMs": 76.70000004768372,
+            "receiptMs": 100.5,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 29,
+            "group": "sustained",
+            "started": 25395.299999952316,
+            "renderMs": 78.60000002384186,
+            "receiptMs": 101.80000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 30,
+            "group": "sustained",
+            "started": 25502.899999976158,
+            "renderMs": 78.80000007152557,
+            "receiptMs": 106,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 31,
+            "group": "sustained",
+            "started": 25614.700000047684,
+            "renderMs": 78,
+            "receiptMs": 103.79999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 32,
+            "group": "sustained",
+            "started": 25725.799999952316,
+            "renderMs": 83.10000002384186,
+            "receiptMs": 115.80000007152557,
+            "ackMs": 1099.3000000715256,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 33,
+            "group": "burst",
+            "started": 26852.799999952316,
+            "renderMs": 77.80000007152557,
+            "receiptMs": 97.10000002384186,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 34,
+            "group": "burst",
+            "started": 26958.700000047684,
+            "renderMs": 78.09999990463257,
+            "receiptMs": 110.79999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 35,
+            "group": "burst",
+            "started": 27075.299999952316,
+            "renderMs": 73.80000007152557,
+            "receiptMs": 95.30000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 36,
+            "group": "burst",
+            "started": 27174.899999976158,
+            "renderMs": 75.39999997615814,
+            "receiptMs": 99.30000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 37,
+            "group": "burst",
+            "started": 27278.299999952316,
+            "renderMs": 73.10000002384186,
+            "receiptMs": 99.70000004768372,
+            "ackMs": 1147.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 38,
+            "group": "resumed",
+            "started": 28439.200000047684,
+            "renderMs": 80.19999992847443,
+            "receiptMs": 101.09999990463257,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 39,
+            "group": "resumed",
+            "started": 28858.100000023842,
+            "renderMs": 85.60000002384186,
+            "receiptMs": 125.60000002384186,
+            "ackMs": 1406,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 1
+          },
+          {
+            "id": 40,
+            "group": "explicit-save",
+            "started": 30288.5,
+            "renderMs": 78.60000002384186,
+            "receiptMs": 98.39999997615814,
+            "ackMs": 842.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0,
+            "actionAt": 30409.600000023842,
+            "actionAckMs": 721
+          }
+        ],
+        "worker": {
+          "active": 0,
+          "events": [
+            {
+              "kind": "start",
+              "at": 1958.7999999523163,
+              "requestId": 1
+            },
+            {
+              "kind": "result",
+              "at": 3208.399999976158,
+              "requestId": 1,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 3712.7000000476837,
+              "requestId": 2
+            },
+            {
+              "kind": "result",
+              "at": 4326,
+              "requestId": 2,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 4833.200000047684,
+              "requestId": 3
+            },
+            {
+              "kind": "result",
+              "at": 5428.700000047684,
+              "requestId": 3,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 5936,
+              "requestId": 4
+            },
+            {
+              "kind": "result",
+              "at": 6521.100000023842,
+              "requestId": 4,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 7010,
+              "requestId": 5
+            },
+            {
+              "kind": "result",
+              "at": 7590.100000023842,
+              "requestId": 5,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 8086.299999952316,
+              "requestId": 6
+            },
+            {
+              "kind": "result",
+              "at": 8708.5,
+              "requestId": 6,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 9213.700000047684,
+              "requestId": 7
+            },
+            {
+              "kind": "result",
+              "at": 9814.5,
+              "requestId": 7,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 10307.200000047684,
+              "requestId": 8
+            },
+            {
+              "kind": "result",
+              "at": 10912.799999952316,
+              "requestId": 8,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 11419.299999952316,
+              "requestId": 9
+            },
+            {
+              "kind": "result",
+              "at": 12034.399999976158,
+              "requestId": 9,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 12520.600000023842,
+              "requestId": 10
+            },
+            {
+              "kind": "result",
+              "at": 13181.399999976158,
+              "requestId": 10,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 13694.600000023842,
+              "requestId": 11
+            },
+            {
+              "kind": "result",
+              "at": 14314.299999952316,
+              "requestId": 11,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 14815.700000047684,
+              "requestId": 12
+            },
+            {
+              "kind": "result",
+              "at": 15420.899999976158,
+              "requestId": 12,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 15924.399999976158,
+              "requestId": 13
+            },
+            {
+              "kind": "result",
+              "at": 16567.399999976158,
+              "requestId": 13,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 17059.5,
+              "requestId": 14
+            },
+            {
+              "kind": "result",
+              "at": 17692.200000047684,
+              "requestId": 14,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 18188,
+              "requestId": 15
+            },
+            {
+              "kind": "result",
+              "at": 18793.5,
+              "requestId": 15,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 19281.299999952316,
+              "requestId": 16
+            },
+            {
+              "kind": "result",
+              "at": 19896.100000023842,
+              "requestId": 16,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 20402.700000047684,
+              "requestId": 17
+            },
+            {
+              "kind": "result",
+              "at": 21013.700000047684,
+              "requestId": 17,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 21522.799999952316,
+              "requestId": 18
+            },
+            {
+              "kind": "result",
+              "at": 22155.600000023842,
+              "requestId": 18,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 22666.5,
+              "requestId": 19
+            },
+            {
+              "kind": "result",
+              "at": 23294.799999952316,
+              "requestId": 19,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 23781.600000023842,
+              "requestId": 20
+            },
+            {
+              "kind": "result",
+              "at": 24396.700000047684,
+              "requestId": 20,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 26126.799999952316,
+              "requestId": 21
+            },
+            {
+              "kind": "result",
+              "at": 26752,
+              "requestId": 21,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 27666.700000047684,
+              "requestId": 22
+            },
+            {
+              "kind": "result",
+              "at": 28333.200000047684,
+              "requestId": 22,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 28835,
+              "requestId": 23
+            },
+            {
+              "kind": "result",
+              "at": 29525.100000023842,
+              "requestId": 23,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 29542.899999976158,
+              "requestId": 24
+            },
+            {
+              "kind": "result",
+              "at": 30182.200000047684,
+              "requestId": 24,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 30445.200000047684,
+              "requestId": 25
+            },
+            {
+              "kind": "result",
+              "at": 31050.5,
+              "requestId": 25,
+              "allowed": true
+            }
+          ]
+        },
+        "budgetMet": false,
+        "groups": [
+          {
+            "group": "sustained",
+            "latestSequence": 32,
+            "latestAckMs": 1099.3000000715256,
+            "superseded": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31
+            ],
+            "allSamples": [
+              {
+                "id": 21,
+                "group": "sustained",
+                "started": 24511.5,
+                "renderMs": 71.39999997615814,
+                "receiptMs": 103.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 22,
+                "group": "sustained",
+                "started": 24622.700000047684,
+                "renderMs": 73.89999997615814,
+                "receiptMs": 99.59999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 23,
+                "group": "sustained",
+                "started": 24727.799999952316,
+                "renderMs": 74.30000007152557,
+                "receiptMs": 98.70000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 24,
+                "group": "sustained",
+                "started": 24831.399999976158,
+                "renderMs": 78.89999997615814,
+                "receiptMs": 107.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 25,
+                "group": "sustained",
+                "started": 24946,
+                "renderMs": 85.70000004768372,
+                "receiptMs": 113,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 26,
+                "group": "sustained",
+                "started": 25067.100000023842,
+                "renderMs": 78.29999995231628,
+                "receiptMs": 104.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 27,
+                "group": "sustained",
+                "started": 25176.100000023842,
+                "renderMs": 78.89999997615814,
+                "receiptMs": 108.5,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 28,
+                "group": "sustained",
+                "started": 25289.299999952316,
+                "renderMs": 76.70000004768372,
+                "receiptMs": 100.5,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 29,
+                "group": "sustained",
+                "started": 25395.299999952316,
+                "renderMs": 78.60000002384186,
+                "receiptMs": 101.80000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 30,
+                "group": "sustained",
+                "started": 25502.899999976158,
+                "renderMs": 78.80000007152557,
+                "receiptMs": 106,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 31,
+                "group": "sustained",
+                "started": 25614.700000047684,
+                "renderMs": 78,
+                "receiptMs": 103.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 32,
+                "group": "sustained",
+                "started": 25725.799999952316,
+                "renderMs": 83.10000002384186,
+                "receiptMs": 115.80000007152557,
+                "ackMs": 1099.3000000715256,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "burst",
+            "latestSequence": 37,
+            "latestAckMs": 1147.1000000238419,
+            "superseded": [
+              33,
+              34,
+              35,
+              36
+            ],
+            "allSamples": [
+              {
+                "id": 33,
+                "group": "burst",
+                "started": 26852.799999952316,
+                "renderMs": 77.80000007152557,
+                "receiptMs": 97.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 34,
+                "group": "burst",
+                "started": 26958.700000047684,
+                "renderMs": 78.09999990463257,
+                "receiptMs": 110.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 35,
+                "group": "burst",
+                "started": 27075.299999952316,
+                "renderMs": 73.80000007152557,
+                "receiptMs": 95.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 36,
+                "group": "burst",
+                "started": 27174.899999976158,
+                "renderMs": 75.39999997615814,
+                "receiptMs": 99.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 37,
+                "group": "burst",
+                "started": 27278.299999952316,
+                "renderMs": 73.10000002384186,
+                "receiptMs": 99.70000004768372,
+                "ackMs": 1147.1000000238419,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "resumed",
+            "latestSequence": 39,
+            "latestAckMs": 1406,
+            "superseded": [
+              38
+            ],
+            "allSamples": [
+              {
+                "id": 38,
+                "group": "resumed",
+                "started": 28439.200000047684,
+                "renderMs": 80.19999992847443,
+                "receiptMs": 101.09999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 39,
+                "group": "resumed",
+                "started": 28858.100000023842,
+                "renderMs": 85.60000002384186,
+                "receiptMs": 125.60000002384186,
+                "ackMs": 1406,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 1
+              }
+            ]
+          },
+          {
+            "group": "explicit-save",
+            "latestSequence": 40,
+            "latestAckMs": 842.1000000238419,
+            "actionAckMs": 721,
+            "superseded": [],
+            "allSamples": [
+              {
+                "id": 40,
+                "group": "explicit-save",
+                "started": 30288.5,
+                "renderMs": 78.60000002384186,
+                "receiptMs": 98.39999997615814,
+                "ackMs": 842.1000000238419,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0,
+                "actionAt": 30409.600000023842,
+                "actionAckMs": 721
+              }
+            ]
+          }
+        ],
+        "medianRenderMs": 75.80000001192093,
+        "p95AckMs": 1133.7000000476837,
+        "targets": {
+          "medianRenderMs": 150,
+          "p95AckMs": 1000
+        },
+        "noteSizeRetained": true,
+        "noInitializationWrite": true,
+        "method": "Trusted native beforeinput to first ProseMirror DOM mutation requestAnimationFrame; same renderer clock to exact host apply-ack. Ordinary and latest-burst clocks include 300ms gap. All superseded edits retained with null acknowledgements; explicit action clock starts at trusted Save keydown.",
+        "error": "AssertionError [ERR_ASSERTION]: Performance budget failed: median render 75.8ms; p95 ack 1133.7ms",
+        "stack": "AssertionError [ERR_ASSERTION]: Performance budget failed: median render 75.8ms; p95 ack 1133.7ms\n\tat Object.run (/tmp/insrc-scratch-host-g9RqLj/extension/out/fixture.cjs:2620:27)",
+        "retainedRoot": "/tmp/insrc-scratch-host-g9RqLj",
+        "intentionalRestartCrash": false,
+        "commandTrace": [],
+        "exitCode": 1,
+        "timedOut": false,
+        "output": " security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T17:43:49.731Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:1069452) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nAssertionError [ERR_ASSERTION]: Performance budget failed: median render 75.8ms; p95 ack 1133.7ms\n\tat Object.run (/tmp/insrc-scratch-host-g9RqLj/extension/out/fixture.cjs:2620:27)\n"
+      },
+      "current": {
+        "passed": false,
+        "hardware": {
+          "date": "2026-11-28T17:44:49.110Z",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "availableParallelism": 32,
+          "totalmem": 65501937664,
+          "freemem": 20405018624,
+          "loadavg": [
+            3.35,
+            2.99,
+            3.12
+          ],
+          "os": "linux",
+          "release": "7.0.0-43-generic",
+          "vscode": "1.146.0",
+          "electron": "43.8.6",
+          "node": "v24.22.1",
+          "display": ":2",
+          "privateDisplay": true
+        },
+        "bytes": 1048576,
+        "noteBound": 1048576,
+        "messageBound": 2097152,
+        "warnings": [],
+        "probe": {
+          "phase": "idle",
+          "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+          "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+          "instrumentedEditor": "78b3bbd13088c3c869c091a2e740c80bc2ea0976999f1e2508459eb26e3b76ed",
+          "instrumentedWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged.",
+          "observedEditor": "ca5c299c96f4df41bb2150753d53e70e9119f6b4e32cd04b55a8d5d688b42162",
+          "observationOnly": true
+        },
+        "openMs": 1897.1799850000002,
+        "sourcePath": "/tmp/insrc-scratch-host-Dfh7oP/scratches/20261128-231449-performance-reference.md",
+        "samples": [
+          {
+            "id": 1,
+            "group": "ordinary",
+            "started": 1855.2000000476837,
+            "renderMs": 88.69999992847443,
+            "receiptMs": 106.5,
+            "ackMs": 1866.6999999284744,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 2,
+            "group": "ordinary",
+            "started": 3747.7000000476837,
+            "renderMs": 82.19999992847443,
+            "receiptMs": 99.79999995231628,
+            "ackMs": 1122.8999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 3,
+            "group": "ordinary",
+            "started": 4891.300000071526,
+            "renderMs": 82.5,
+            "receiptMs": 100.59999990463257,
+            "ackMs": 1083.2999999523163,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 4,
+            "group": "ordinary",
+            "started": 5998,
+            "renderMs": 81.39999997615814,
+            "receiptMs": 104.60000002384186,
+            "ackMs": 1101.8999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 5,
+            "group": "ordinary",
+            "started": 7113.700000047684,
+            "renderMs": 78,
+            "receiptMs": 99.89999997615814,
+            "ackMs": 1062.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 6,
+            "group": "ordinary",
+            "started": 8202.399999976158,
+            "renderMs": 73.30000007152557,
+            "receiptMs": 89.80000007152557,
+            "ackMs": 1126.4000000953674,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 7,
+            "group": "ordinary",
+            "started": 9342.800000071526,
+            "renderMs": 75.69999992847443,
+            "receiptMs": 94.79999995231628,
+            "ackMs": 1122.0999999046326,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 8,
+            "group": "ordinary",
+            "started": 10478.600000023842,
+            "renderMs": 81.39999997615814,
+            "receiptMs": 100.5,
+            "ackMs": 1137,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 9,
+            "group": "ordinary",
+            "started": 11628.100000023842,
+            "renderMs": 71.79999995231628,
+            "receiptMs": 89.29999995231628,
+            "ackMs": 1168.5,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 10,
+            "group": "ordinary",
+            "started": 12813.5,
+            "renderMs": 81,
+            "receiptMs": 104,
+            "ackMs": 1192.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 11,
+            "group": "ordinary",
+            "started": 14028.300000071526,
+            "renderMs": 75.09999990463257,
+            "receiptMs": 92.79999995231628,
+            "ackMs": 1144.3999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 12,
+            "group": "ordinary",
+            "started": 15196.899999976158,
+            "renderMs": 77.90000009536743,
+            "receiptMs": 98.5,
+            "ackMs": 1146.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 13,
+            "group": "ordinary",
+            "started": 16367,
+            "renderMs": 75.39999997615814,
+            "receiptMs": 96,
+            "ackMs": 1143.8999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 14,
+            "group": "ordinary",
+            "started": 17523.5,
+            "renderMs": 76.80000007152557,
+            "receiptMs": 94.20000004768372,
+            "ackMs": 1150,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 15,
+            "group": "ordinary",
+            "started": 18698.399999976158,
+            "renderMs": 72.80000007152557,
+            "receiptMs": 91.20000004768372,
+            "ackMs": 1177.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 16,
+            "group": "ordinary",
+            "started": 19899.899999976158,
+            "renderMs": 83.80000007152557,
+            "receiptMs": 105.90000009536743,
+            "ackMs": 1156.3000000715256,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 17,
+            "group": "ordinary",
+            "started": 21079.800000071526,
+            "renderMs": 80,
+            "receiptMs": 98.59999990463257,
+            "ackMs": 1159.1999999284744,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 18,
+            "group": "ordinary",
+            "started": 22262.5,
+            "renderMs": 85.20000004768372,
+            "receiptMs": 102.39999997615814,
+            "ackMs": 1207.5,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 19,
+            "group": "ordinary",
+            "started": 23496,
+            "renderMs": 85.20000004768372,
+            "receiptMs": 105.80000007152557,
+            "ackMs": 1217.6000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 20,
+            "group": "ordinary",
+            "started": 24728,
+            "renderMs": 84,
+            "receiptMs": 101.20000004768372,
+            "ackMs": 1181.1000000238419,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 21,
+            "group": "sustained",
+            "started": 25938.5,
+            "renderMs": 77.39999997615814,
+            "receiptMs": 99,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 22,
+            "group": "sustained",
+            "started": 26043.5,
+            "renderMs": 80.89999997615814,
+            "receiptMs": 123.30000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 23,
+            "group": "sustained",
+            "started": 26175,
+            "renderMs": 85.89999997615814,
+            "receiptMs": 112.39999997615814,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 24,
+            "group": "sustained",
+            "started": 26293.200000047684,
+            "renderMs": 84.89999997615814,
+            "receiptMs": 119.39999997615814,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 25,
+            "group": "sustained",
+            "started": 26417.5,
+            "renderMs": 82.20000004768372,
+            "receiptMs": 107.70000004768372,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 26,
+            "group": "sustained",
+            "started": 26533.399999976158,
+            "renderMs": 82.5,
+            "receiptMs": 108.20000004768372,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 27,
+            "group": "sustained",
+            "started": 26649.399999976158,
+            "renderMs": 79.60000002384186,
+            "receiptMs": 106.30000007152557,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 28,
+            "group": "sustained",
+            "started": 26761.800000071526,
+            "renderMs": 82.59999990463257,
+            "receiptMs": 112.79999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 29,
+            "group": "sustained",
+            "started": 26879.800000071526,
+            "renderMs": 80.59999990463257,
+            "receiptMs": 114.59999990463257,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 30,
+            "group": "sustained",
+            "started": 27021.899999976158,
+            "renderMs": 76.40000009536743,
+            "receiptMs": 102.60000002384186,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 31,
+            "group": "sustained",
+            "started": 27129.300000071526,
+            "renderMs": 81.5,
+            "receiptMs": 108.29999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 32,
+            "group": "sustained",
+            "started": 27243.200000047684,
+            "renderMs": 77.69999992847443,
+            "receiptMs": 109.10000002384186,
+            "ackMs": 1177.8999999761581,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 33,
+            "group": "burst",
+            "started": 28450.600000023842,
+            "renderMs": 82.39999997615814,
+            "receiptMs": 99,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 34,
+            "group": "burst",
+            "started": 28569.200000047684,
+            "renderMs": 79.39999997615814,
+            "receiptMs": 107.29999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 35,
+            "group": "burst",
+            "started": 28682.899999976158,
+            "renderMs": 74.60000002384186,
+            "receiptMs": 96.10000002384186,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 36,
+            "group": "burst",
+            "started": 28783.300000071526,
+            "renderMs": 75.39999997615814,
+            "receiptMs": 98.29999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 37,
+            "group": "burst",
+            "started": 28886.399999976158,
+            "renderMs": 79.5,
+            "receiptMs": 108.70000004768372,
+            "ackMs": 1128.9000000953674,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 38,
+            "group": "resumed",
+            "started": 30028.100000023842,
+            "renderMs": 79.10000002384186,
+            "receiptMs": 99.29999995231628,
+            "ackMs": null,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0
+          },
+          {
+            "id": 39,
+            "group": "resumed",
+            "started": 30446.200000047684,
+            "renderMs": 86.10000002384186,
+            "receiptMs": 114.19999992847443,
+            "ackMs": 1374.6999999284744,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 1
+          },
+          {
+            "id": 40,
+            "group": "explicit-save",
+            "started": 31843.300000071526,
+            "renderMs": 71.5,
+            "receiptMs": 88,
+            "ackMs": 800.7999999523163,
+            "trusted": true,
+            "requested": true,
+            "workerActiveAtInput": 0,
+            "actionAt": 31957.800000071526,
+            "actionAckMs": 686.2999999523163
+          }
+        ],
+        "worker": {
+          "active": 0,
+          "events": [
+            {
+              "kind": "start",
+              "at": 2260.3000000715256,
+              "requestId": 1
+            },
+            {
+              "kind": "result",
+              "at": 3637.5,
+              "requestId": 1,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 4146.200000047684,
+              "requestId": 2
+            },
+            {
+              "kind": "result",
+              "at": 4797.100000023842,
+              "requestId": 2,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 5290,
+              "requestId": 3
+            },
+            {
+              "kind": "result",
+              "at": 5893.600000023842,
+              "requestId": 3,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 6396.800000071526,
+              "requestId": 4
+            },
+            {
+              "kind": "result",
+              "at": 7015.800000071526,
+              "requestId": 4,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 7510,
+              "requestId": 5
+            },
+            {
+              "kind": "result",
+              "at": 8083.399999976158,
+              "requestId": 5,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 8591,
+              "requestId": 6
+            },
+            {
+              "kind": "result",
+              "at": 9252.399999976158,
+              "requestId": 6,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 9735.700000047684,
+              "requestId": 7
+            },
+            {
+              "kind": "result",
+              "at": 10388.200000047684,
+              "requestId": 7,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 10879.800000071526,
+              "requestId": 8
+            },
+            {
+              "kind": "result",
+              "at": 11531.5,
+              "requestId": 8,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 12017.200000047684,
+              "requestId": 9
+            },
+            {
+              "kind": "result",
+              "at": 12710.700000047684,
+              "requestId": 9,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 13212.899999976158,
+              "requestId": 10
+            },
+            {
+              "kind": "result",
+              "at": 13928.100000023842,
+              "requestId": 10,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 14423.700000047684,
+              "requestId": 11
+            },
+            {
+              "kind": "result",
+              "at": 15086.899999976158,
+              "requestId": 11,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 15592.899999976158,
+              "requestId": 12
+            },
+            {
+              "kind": "result",
+              "at": 16262.200000047684,
+              "requestId": 12,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 16760.200000047684,
+              "requestId": 13
+            },
+            {
+              "kind": "result",
+              "at": 17424.5,
+              "requestId": 13,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 17917.5,
+              "requestId": 14
+            },
+            {
+              "kind": "result",
+              "at": 18588.800000071526,
+              "requestId": 14,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 19088.399999976158,
+              "requestId": 15
+            },
+            {
+              "kind": "result",
+              "at": 19796.100000023842,
+              "requestId": 15,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 20301.300000071526,
+              "requestId": 16
+            },
+            {
+              "kind": "result",
+              "at": 20974.600000023842,
+              "requestId": 16,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 21480.899999976158,
+              "requestId": 17
+            },
+            {
+              "kind": "result",
+              "at": 22147.899999976158,
+              "requestId": 17,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 22661.899999976158,
+              "requestId": 18
+            },
+            {
+              "kind": "result",
+              "at": 23375.300000071526,
+              "requestId": 18,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 23898.800000071526,
+              "requestId": 19
+            },
+            {
+              "kind": "result",
+              "at": 24631.100000023842,
+              "requestId": 19,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 25129.399999976158,
+              "requestId": 20
+            },
+            {
+              "kind": "result",
+              "at": 25825.300000071526,
+              "requestId": 20,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 27639.899999976158,
+              "requestId": 21
+            },
+            {
+              "kind": "result",
+              "at": 28342.399999976158,
+              "requestId": 21,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 29281.700000047684,
+              "requestId": 22
+            },
+            {
+              "kind": "result",
+              "at": 29937.5,
+              "requestId": 22,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 30427.800000071526,
+              "requestId": 23
+            },
+            {
+              "kind": "result",
+              "at": 31072,
+              "requestId": 23,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 31092.200000047684,
+              "requestId": 24
+            },
+            {
+              "kind": "result",
+              "at": 31733.800000071526,
+              "requestId": 24,
+              "allowed": true
+            },
+            {
+              "kind": "start",
+              "at": 31981.899999976158,
+              "requestId": 25
+            },
+            {
+              "kind": "result",
+              "at": 32567.899999976158,
+              "requestId": 25,
+              "allowed": true
+            }
+          ]
+        },
+        "budgetMet": false,
+        "groups": [
+          {
+            "group": "sustained",
+            "latestSequence": 32,
+            "latestAckMs": 1177.8999999761581,
+            "superseded": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31
+            ],
+            "allSamples": [
+              {
+                "id": 21,
+                "group": "sustained",
+                "started": 25938.5,
+                "renderMs": 77.39999997615814,
+                "receiptMs": 99,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 22,
+                "group": "sustained",
+                "started": 26043.5,
+                "renderMs": 80.89999997615814,
+                "receiptMs": 123.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 23,
+                "group": "sustained",
+                "started": 26175,
+                "renderMs": 85.89999997615814,
+                "receiptMs": 112.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 24,
+                "group": "sustained",
+                "started": 26293.200000047684,
+                "renderMs": 84.89999997615814,
+                "receiptMs": 119.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 25,
+                "group": "sustained",
+                "started": 26417.5,
+                "renderMs": 82.20000004768372,
+                "receiptMs": 107.70000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 26,
+                "group": "sustained",
+                "started": 26533.399999976158,
+                "renderMs": 82.5,
+                "receiptMs": 108.20000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 27,
+                "group": "sustained",
+                "started": 26649.399999976158,
+                "renderMs": 79.60000002384186,
+                "receiptMs": 106.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 28,
+                "group": "sustained",
+                "started": 26761.800000071526,
+                "renderMs": 82.59999990463257,
+                "receiptMs": 112.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 29,
+                "group": "sustained",
+                "started": 26879.800000071526,
+                "renderMs": 80.59999990463257,
+                "receiptMs": 114.59999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 30,
+                "group": "sustained",
+                "started": 27021.899999976158,
+                "renderMs": 76.40000009536743,
+                "receiptMs": 102.60000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 31,
+                "group": "sustained",
+                "started": 27129.300000071526,
+                "renderMs": 81.5,
+                "receiptMs": 108.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 32,
+                "group": "sustained",
+                "started": 27243.200000047684,
+                "renderMs": 77.69999992847443,
+                "receiptMs": 109.10000002384186,
+                "ackMs": 1177.8999999761581,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "burst",
+            "latestSequence": 37,
+            "latestAckMs": 1128.9000000953674,
+            "superseded": [
+              33,
+              34,
+              35,
+              36
+            ],
+            "allSamples": [
+              {
+                "id": 33,
+                "group": "burst",
+                "started": 28450.600000023842,
+                "renderMs": 82.39999997615814,
+                "receiptMs": 99,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 34,
+                "group": "burst",
+                "started": 28569.200000047684,
+                "renderMs": 79.39999997615814,
+                "receiptMs": 107.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 35,
+                "group": "burst",
+                "started": 28682.899999976158,
+                "renderMs": 74.60000002384186,
+                "receiptMs": 96.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 36,
+                "group": "burst",
+                "started": 28783.300000071526,
+                "renderMs": 75.39999997615814,
+                "receiptMs": 98.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 37,
+                "group": "burst",
+                "started": 28886.399999976158,
+                "renderMs": 79.5,
+                "receiptMs": 108.70000004768372,
+                "ackMs": 1128.9000000953674,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "resumed",
+            "latestSequence": 39,
+            "latestAckMs": 1374.6999999284744,
+            "superseded": [
+              38
+            ],
+            "allSamples": [
+              {
+                "id": 38,
+                "group": "resumed",
+                "started": 30028.100000023842,
+                "renderMs": 79.10000002384186,
+                "receiptMs": 99.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 39,
+                "group": "resumed",
+                "started": 30446.200000047684,
+                "renderMs": 86.10000002384186,
+                "receiptMs": 114.19999992847443,
+                "ackMs": 1374.6999999284744,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 1
+              }
+            ]
+          },
+          {
+            "group": "explicit-save",
+            "latestSequence": 40,
+            "latestAckMs": 800.7999999523163,
+            "actionAckMs": 686.2999999523163,
+            "superseded": [],
+            "allSamples": [
+              {
+                "id": 40,
+                "group": "explicit-save",
+                "started": 31843.300000071526,
+                "renderMs": 71.5,
+                "receiptMs": 88,
+                "ackMs": 800.7999999523163,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0,
+                "actionAt": 31957.800000071526,
+                "actionAckMs": 686.2999999523163
+              }
+            ]
+          }
+        ],
+        "medianRenderMs": 80.5,
+        "p95AckMs": 1217.6000000238419,
+        "targets": {
+          "medianRenderMs": 150,
+          "p95AckMs": 1000
+        },
+        "noteSizeRetained": true,
+        "noInitializationWrite": true,
+        "method": "Trusted native beforeinput to first ProseMirror DOM mutation requestAnimationFrame; same renderer clock to exact host apply-ack. Ordinary and latest-burst clocks include 300ms gap. All superseded edits retained with null acknowledgements; explicit action clock starts at trusted Save keydown.",
+        "error": "AssertionError [ERR_ASSERTION]: Performance budget failed: median render 80.5ms; p95 ack 1217.6ms",
+        "stack": "AssertionError [ERR_ASSERTION]: Performance budget failed: median render 80.5ms; p95 ack 1217.6ms\n\tat Object.run (/tmp/insrc-scratch-host-Dfh7oP/extension/out/fixture.cjs:2620:27)",
+        "retainedRoot": "/tmp/insrc-scratch-host-Dfh7oP",
+        "intentionalRestartCrash": false,
+        "commandTrace": [],
+        "exitCode": 1,
+        "timedOut": false,
+        "output": " }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:1071270) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nAssertionError [ERR_ASSERTION]: Performance budget failed: median render 80.5ms; p95 ack 1217.6ms\n\tat Object.run (/tmp/insrc-scratch-host-Dfh7oP/extension/out/fixture.cjs:2620:27)\n\u001b[91m[main 2026-11-28T17:45:22.191Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
+      }
+    },
+    "concurrentCorrection": {
+      "floor": {
+        "path": "/tmp/.insrc/scratchpad-t15-concurrent-floor.json",
+        "sha256": "2ea93a7bf0a63389d14f3288bc157a7655db57e3a21fe7917088c20973d5e6ed",
+        "coordinatorRun": "e62b4f70-d19c-4e81-93d0-b261d3c1229f",
+        "coordinatorRoot": "/tmp/.insrc/scratchpad-reopen-fix",
+        "retainedRoot": "/tmp/insrc-scratch-host-g9RqLj",
+        "bytes": 1048576,
+        "samples": 40,
+        "ordinarySamples": 20,
+        "medianRenderMs": 75.80000001192093,
+        "p95AckMs": 1133.7000000476837,
+        "groups": [
+          {
+            "group": "sustained",
+            "latestSequence": 32,
+            "latestAckMs": 1099.3000000715256,
+            "superseded": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31
+            ],
+            "allSamples": [
+              {
+                "id": 21,
+                "group": "sustained",
+                "started": 24511.5,
+                "renderMs": 71.39999997615814,
+                "receiptMs": 103.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 22,
+                "group": "sustained",
+                "started": 24622.700000047684,
+                "renderMs": 73.89999997615814,
+                "receiptMs": 99.59999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 23,
+                "group": "sustained",
+                "started": 24727.799999952316,
+                "renderMs": 74.30000007152557,
+                "receiptMs": 98.70000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 24,
+                "group": "sustained",
+                "started": 24831.399999976158,
+                "renderMs": 78.89999997615814,
+                "receiptMs": 107.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 25,
+                "group": "sustained",
+                "started": 24946,
+                "renderMs": 85.70000004768372,
+                "receiptMs": 113,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 26,
+                "group": "sustained",
+                "started": 25067.100000023842,
+                "renderMs": 78.29999995231628,
+                "receiptMs": 104.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 27,
+                "group": "sustained",
+                "started": 25176.100000023842,
+                "renderMs": 78.89999997615814,
+                "receiptMs": 108.5,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 28,
+                "group": "sustained",
+                "started": 25289.299999952316,
+                "renderMs": 76.70000004768372,
+                "receiptMs": 100.5,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 29,
+                "group": "sustained",
+                "started": 25395.299999952316,
+                "renderMs": 78.60000002384186,
+                "receiptMs": 101.80000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 30,
+                "group": "sustained",
+                "started": 25502.899999976158,
+                "renderMs": 78.80000007152557,
+                "receiptMs": 106,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 31,
+                "group": "sustained",
+                "started": 25614.700000047684,
+                "renderMs": 78,
+                "receiptMs": 103.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 32,
+                "group": "sustained",
+                "started": 25725.799999952316,
+                "renderMs": 83.10000002384186,
+                "receiptMs": 115.80000007152557,
+                "ackMs": 1099.3000000715256,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "burst",
+            "latestSequence": 37,
+            "latestAckMs": 1147.1000000238419,
+            "superseded": [
+              33,
+              34,
+              35,
+              36
+            ],
+            "allSamples": [
+              {
+                "id": 33,
+                "group": "burst",
+                "started": 26852.799999952316,
+                "renderMs": 77.80000007152557,
+                "receiptMs": 97.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 34,
+                "group": "burst",
+                "started": 26958.700000047684,
+                "renderMs": 78.09999990463257,
+                "receiptMs": 110.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 35,
+                "group": "burst",
+                "started": 27075.299999952316,
+                "renderMs": 73.80000007152557,
+                "receiptMs": 95.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 36,
+                "group": "burst",
+                "started": 27174.899999976158,
+                "renderMs": 75.39999997615814,
+                "receiptMs": 99.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 37,
+                "group": "burst",
+                "started": 27278.299999952316,
+                "renderMs": 73.10000002384186,
+                "receiptMs": 99.70000004768372,
+                "ackMs": 1147.1000000238419,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "resumed",
+            "latestSequence": 39,
+            "latestAckMs": 1406,
+            "superseded": [
+              38
+            ],
+            "allSamples": [
+              {
+                "id": 38,
+                "group": "resumed",
+                "started": 28439.200000047684,
+                "renderMs": 80.19999992847443,
+                "receiptMs": 101.09999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 39,
+                "group": "resumed",
+                "started": 28858.100000023842,
+                "renderMs": 85.60000002384186,
+                "receiptMs": 125.60000002384186,
+                "ackMs": 1406,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 1
+              }
+            ]
+          },
+          {
+            "group": "explicit-save",
+            "latestSequence": 40,
+            "latestAckMs": 842.1000000238419,
+            "actionAckMs": 721,
+            "superseded": [],
+            "allSamples": [
+              {
+                "id": 40,
+                "group": "explicit-save",
+                "started": 30288.5,
+                "renderMs": 78.60000002384186,
+                "receiptMs": 98.39999997615814,
+                "ackMs": 842.1000000238419,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0,
+                "actionAt": 30409.600000023842,
+                "actionAckMs": 721
+              }
+            ]
+          }
+        ],
+        "renderPassed": true,
+        "ackPassed": false,
+        "passedBudget": false,
+        "hardware": {
+          "date": "2026-11-28T17:43:49.421Z",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "availableParallelism": 32,
+          "totalmem": 65501937664,
+          "freemem": 20085293056,
+          "loadavg": [
+            2.32,
+            2.75,
+            3.06
+          ],
+          "os": "linux",
+          "release": "7.0.0-43-generic",
+          "vscode": "1.141.0",
+          "electron": "43.7.7",
+          "node": "v24.21.0",
+          "display": ":2",
+          "privateDisplay": true
+        }
+      },
+      "current": {
+        "path": "/tmp/.insrc/scratchpad-t15-concurrent-current.json",
+        "sha256": "172e52ed352153a22f82c8f23da38a9d5c8a27fc75d2a9b64145823609475460",
+        "coordinatorRun": "7dcf809e-c9d7-41dd-83fa-6198f723f353",
+        "coordinatorRoot": "/tmp/.insrc/scratchpad-reopen-fix",
+        "retainedRoot": "/tmp/insrc-scratch-host-Dfh7oP",
+        "bytes": 1048576,
+        "samples": 40,
+        "ordinarySamples": 20,
+        "medianRenderMs": 80.5,
+        "p95AckMs": 1217.6000000238419,
+        "groups": [
+          {
+            "group": "sustained",
+            "latestSequence": 32,
+            "latestAckMs": 1177.8999999761581,
+            "superseded": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31
+            ],
+            "allSamples": [
+              {
+                "id": 21,
+                "group": "sustained",
+                "started": 25938.5,
+                "renderMs": 77.39999997615814,
+                "receiptMs": 99,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 22,
+                "group": "sustained",
+                "started": 26043.5,
+                "renderMs": 80.89999997615814,
+                "receiptMs": 123.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 23,
+                "group": "sustained",
+                "started": 26175,
+                "renderMs": 85.89999997615814,
+                "receiptMs": 112.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 24,
+                "group": "sustained",
+                "started": 26293.200000047684,
+                "renderMs": 84.89999997615814,
+                "receiptMs": 119.39999997615814,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 25,
+                "group": "sustained",
+                "started": 26417.5,
+                "renderMs": 82.20000004768372,
+                "receiptMs": 107.70000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 26,
+                "group": "sustained",
+                "started": 26533.399999976158,
+                "renderMs": 82.5,
+                "receiptMs": 108.20000004768372,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 27,
+                "group": "sustained",
+                "started": 26649.399999976158,
+                "renderMs": 79.60000002384186,
+                "receiptMs": 106.30000007152557,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 28,
+                "group": "sustained",
+                "started": 26761.800000071526,
+                "renderMs": 82.59999990463257,
+                "receiptMs": 112.79999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 29,
+                "group": "sustained",
+                "started": 26879.800000071526,
+                "renderMs": 80.59999990463257,
+                "receiptMs": 114.59999990463257,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 30,
+                "group": "sustained",
+                "started": 27021.899999976158,
+                "renderMs": 76.40000009536743,
+                "receiptMs": 102.60000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 31,
+                "group": "sustained",
+                "started": 27129.300000071526,
+                "renderMs": 81.5,
+                "receiptMs": 108.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 32,
+                "group": "sustained",
+                "started": 27243.200000047684,
+                "renderMs": 77.69999992847443,
+                "receiptMs": 109.10000002384186,
+                "ackMs": 1177.8999999761581,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "burst",
+            "latestSequence": 37,
+            "latestAckMs": 1128.9000000953674,
+            "superseded": [
+              33,
+              34,
+              35,
+              36
+            ],
+            "allSamples": [
+              {
+                "id": 33,
+                "group": "burst",
+                "started": 28450.600000023842,
+                "renderMs": 82.39999997615814,
+                "receiptMs": 99,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 34,
+                "group": "burst",
+                "started": 28569.200000047684,
+                "renderMs": 79.39999997615814,
+                "receiptMs": 107.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 35,
+                "group": "burst",
+                "started": 28682.899999976158,
+                "renderMs": 74.60000002384186,
+                "receiptMs": 96.10000002384186,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 36,
+                "group": "burst",
+                "started": 28783.300000071526,
+                "renderMs": 75.39999997615814,
+                "receiptMs": 98.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 37,
+                "group": "burst",
+                "started": 28886.399999976158,
+                "renderMs": 79.5,
+                "receiptMs": 108.70000004768372,
+                "ackMs": 1128.9000000953674,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              }
+            ]
+          },
+          {
+            "group": "resumed",
+            "latestSequence": 39,
+            "latestAckMs": 1374.6999999284744,
+            "superseded": [
+              38
+            ],
+            "allSamples": [
+              {
+                "id": 38,
+                "group": "resumed",
+                "started": 30028.100000023842,
+                "renderMs": 79.10000002384186,
+                "receiptMs": 99.29999995231628,
+                "ackMs": null,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0
+              },
+              {
+                "id": 39,
+                "group": "resumed",
+                "started": 30446.200000047684,
+                "renderMs": 86.10000002384186,
+                "receiptMs": 114.19999992847443,
+                "ackMs": 1374.6999999284744,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 1
+              }
+            ]
+          },
+          {
+            "group": "explicit-save",
+            "latestSequence": 40,
+            "latestAckMs": 800.7999999523163,
+            "actionAckMs": 686.2999999523163,
+            "superseded": [],
+            "allSamples": [
+              {
+                "id": 40,
+                "group": "explicit-save",
+                "started": 31843.300000071526,
+                "renderMs": 71.5,
+                "receiptMs": 88,
+                "ackMs": 800.7999999523163,
+                "trusted": true,
+                "requested": true,
+                "workerActiveAtInput": 0,
+                "actionAt": 31957.800000071526,
+                "actionAckMs": 686.2999999523163
+              }
+            ]
+          }
+        ],
+        "renderPassed": true,
+        "ackPassed": false,
+        "passedBudget": false,
+        "hardware": {
+          "date": "2026-11-28T17:44:49.110Z",
+          "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+          "logicalCpus": 32,
+          "availableParallelism": 32,
+          "totalmem": 65501937664,
+          "freemem": 20405018624,
+          "loadavg": [
+            3.35,
+            2.99,
+            3.12
+          ],
+          "os": "linux",
+          "release": "7.0.0-43-generic",
+          "vscode": "1.146.0",
+          "electron": "43.8.6",
+          "node": "v24.22.1",
+          "display": ":2",
+          "privateDisplay": true
+        }
+      }
+    },
+    "currentQualification": "rawConcurrentQualification",
+    "timingProfile": {
+      "floor": {
+        "rows": [
+          {
+            "id": 1,
+            "toConfiguredStartMs": 401.2999999523163,
+            "configuredWorkerMs": 1249.6000000238419,
+            "afterConfiguredResultMs": 87.0,
+            "ackMs": 1737.8999999761581
+          },
+          {
+            "id": 2,
+            "toConfiguredStartMs": 395.7000000476837,
+            "configuredWorkerMs": 613.2999999523163,
+            "afterConfiguredResultMs": 79.39999997615814,
+            "ackMs": 1088.3999999761581
+          },
+          {
+            "id": 3,
+            "toConfiguredStartMs": 393.90000009536743,
+            "configuredWorkerMs": 595.5,
+            "afterConfiguredResultMs": 89.79999995231628,
+            "ackMs": 1079.2000000476837
+          },
+          {
+            "id": 4,
+            "toConfiguredStartMs": 394.89999997615814,
+            "configuredWorkerMs": 585.1000000238419,
+            "afterConfiguredResultMs": 75.10000002384186,
+            "ackMs": 1055.1000000238419
+          },
+          {
+            "id": 5,
+            "toConfiguredStartMs": 385.2999999523163,
+            "configuredWorkerMs": 580.1000000238419,
+            "afterConfiguredResultMs": 78.39999997615814,
+            "ackMs": 1043.7999999523163
+          },
+          {
+            "id": 6,
+            "toConfiguredStartMs": 396.59999990463257,
+            "configuredWorkerMs": 622.2000000476837,
+            "afterConfiguredResultMs": 83.0,
+            "ackMs": 1101.7999999523163
+          },
+          {
+            "id": 7,
+            "toConfiguredStartMs": 392.60000002384186,
+            "configuredWorkerMs": 600.7999999523163,
+            "afterConfiguredResultMs": 75.60000002384186,
+            "ackMs": 1069
+          },
+          {
+            "id": 8,
+            "toConfiguredStartMs": 400.90000009536743,
+            "configuredWorkerMs": 605.5999999046326,
+            "afterConfiguredResultMs": 85.30000007152557,
+            "ackMs": 1091.8000000715256
+          },
+          {
+            "id": 9,
+            "toConfiguredStartMs": 390.2999999523163,
+            "configuredWorkerMs": 615.1000000238419,
+            "afterConfiguredResultMs": 76.10000002384186,
+            "ackMs": 1081.5
+          },
+          {
+            "id": 10,
+            "toConfiguredStartMs": 390.3000000715256,
+            "configuredWorkerMs": 660.7999999523163,
+            "afterConfiguredResultMs": 82.60000002384186,
+            "ackMs": 1133.7000000476837
+          },
+          {
+            "id": 11,
+            "toConfiguredStartMs": 395.0,
+            "configuredWorkerMs": 619.6999999284744,
+            "afterConfiguredResultMs": 88.90000009536743,
+            "ackMs": 1103.6000000238419
+          },
+          {
+            "id": 12,
+            "toConfiguredStartMs": 397.5,
+            "configuredWorkerMs": 605.1999999284744,
+            "afterConfiguredResultMs": 81.5,
+            "ackMs": 1084.1999999284744
+          },
+          {
+            "id": 13,
+            "toConfiguredStartMs": 391.1999999284744,
+            "configuredWorkerMs": 643.0,
+            "afterConfiguredResultMs": 75.0,
+            "ackMs": 1109.1999999284744
+          },
+          {
+            "id": 14,
+            "toConfiguredStartMs": 392.0,
+            "configuredWorkerMs": 632.7000000476837,
+            "afterConfiguredResultMs": 78.79999995231628,
+            "ackMs": 1103.5
+          },
+          {
+            "id": 15,
+            "toConfiguredStartMs": 387.60000002384186,
+            "configuredWorkerMs": 605.5,
+            "afterConfiguredResultMs": 81.70000004768372,
+            "ackMs": 1074.8000000715256
+          },
+          {
+            "id": 16,
+            "toConfiguredStartMs": 392.6999999284744,
+            "configuredWorkerMs": 614.8000000715256,
+            "afterConfiguredResultMs": 89.0,
+            "ackMs": 1096.5
+          },
+          {
+            "id": 17,
+            "toConfiguredStartMs": 389.40000009536743,
+            "configuredWorkerMs": 611.0,
+            "afterConfiguredResultMs": 80.59999990463257,
+            "ackMs": 1081
+          },
+          {
+            "id": 18,
+            "toConfiguredStartMs": 401.5,
+            "configuredWorkerMs": 632.8000000715256,
+            "afterConfiguredResultMs": 85.39999997615814,
+            "ackMs": 1119.7000000476837
+          },
+          {
+            "id": 19,
+            "toConfiguredStartMs": 390.5,
+            "configuredWorkerMs": 628.2999999523163,
+            "afterConfiguredResultMs": 81.60000002384186,
+            "ackMs": 1100.3999999761581
+          },
+          {
+            "id": 20,
+            "toConfiguredStartMs": 392.3000000715256,
+            "configuredWorkerMs": 615.1000000238419,
+            "afterConfiguredResultMs": 80.5,
+            "ackMs": 1087.9000000953674
+          }
+        ],
+        "medians": {
+          "toConfiguredStartMs": 392.64999997615814,
+          "configuredWorkerMs": 614.9500000476837,
+          "afterConfiguredResultMs": 81.55000001192093,
+          "ackMs": 1090.1000000238419
+        }
+      },
+      "current": {
+        "rows": [
+          {
+            "id": 1,
+            "toConfiguredStartMs": 405.10000002384186,
+            "configuredWorkerMs": 1377.1999999284744,
+            "afterConfiguredResultMs": 84.39999997615814,
+            "ackMs": 1866.6999999284744
+          },
+          {
+            "id": 2,
+            "toConfiguredStartMs": 398.5,
+            "configuredWorkerMs": 650.8999999761581,
+            "afterConfiguredResultMs": 73.5,
+            "ackMs": 1122.8999999761581
+          },
+          {
+            "id": 3,
+            "toConfiguredStartMs": 398.6999999284744,
+            "configuredWorkerMs": 603.6000000238419,
+            "afterConfiguredResultMs": 81.0,
+            "ackMs": 1083.2999999523163
+          },
+          {
+            "id": 4,
+            "toConfiguredStartMs": 398.8000000715256,
+            "configuredWorkerMs": 619.0,
+            "afterConfiguredResultMs": 84.09999990463257,
+            "ackMs": 1101.8999999761581
+          },
+          {
+            "id": 5,
+            "toConfiguredStartMs": 396.2999999523163,
+            "configuredWorkerMs": 573.3999999761581,
+            "afterConfiguredResultMs": 92.40000009536743,
+            "ackMs": 1062.1000000238419
+          },
+          {
+            "id": 6,
+            "toConfiguredStartMs": 388.60000002384186,
+            "configuredWorkerMs": 661.3999999761581,
+            "afterConfiguredResultMs": 76.40000009536743,
+            "ackMs": 1126.4000000953674
+          },
+          {
+            "id": 7,
+            "toConfiguredStartMs": 392.89999997615814,
+            "configuredWorkerMs": 652.5,
+            "afterConfiguredResultMs": 76.69999992847443,
+            "ackMs": 1122.0999999046326
+          },
+          {
+            "id": 8,
+            "toConfiguredStartMs": 401.2000000476837,
+            "configuredWorkerMs": 651.6999999284744,
+            "afterConfiguredResultMs": 84.10000002384186,
+            "ackMs": 1137
+          },
+          {
+            "id": 9,
+            "toConfiguredStartMs": 389.10000002384186,
+            "configuredWorkerMs": 693.5,
+            "afterConfiguredResultMs": 85.89999997615814,
+            "ackMs": 1168.5
+          },
+          {
+            "id": 10,
+            "toConfiguredStartMs": 399.39999997615814,
+            "configuredWorkerMs": 715.2000000476837,
+            "afterConfiguredResultMs": 77.5,
+            "ackMs": 1192.1000000238419
+          },
+          {
+            "id": 11,
+            "toConfiguredStartMs": 395.39999997615814,
+            "configuredWorkerMs": 663.1999999284744,
+            "afterConfiguredResultMs": 85.80000007152557,
+            "ackMs": 1144.3999999761581
+          },
+          {
+            "id": 12,
+            "toConfiguredStartMs": 396.0,
+            "configuredWorkerMs": 669.3000000715256,
+            "afterConfiguredResultMs": 80.79999995231628,
+            "ackMs": 1146.1000000238419
+          },
+          {
+            "id": 13,
+            "toConfiguredStartMs": 393.2000000476837,
+            "configuredWorkerMs": 664.2999999523163,
+            "afterConfiguredResultMs": 86.39999997615814,
+            "ackMs": 1143.8999999761581
+          },
+          {
+            "id": 14,
+            "toConfiguredStartMs": 394.0,
+            "configuredWorkerMs": 671.3000000715256,
+            "afterConfiguredResultMs": 84.69999992847443,
+            "ackMs": 1150
+          },
+          {
+            "id": 15,
+            "toConfiguredStartMs": 390.0,
+            "configuredWorkerMs": 707.7000000476837,
+            "afterConfiguredResultMs": 79.39999997615814,
+            "ackMs": 1177.1000000238419
+          },
+          {
+            "id": 16,
+            "toConfiguredStartMs": 401.40000009536743,
+            "configuredWorkerMs": 673.2999999523163,
+            "afterConfiguredResultMs": 81.60000002384186,
+            "ackMs": 1156.3000000715256
+          },
+          {
+            "id": 17,
+            "toConfiguredStartMs": 401.09999990463257,
+            "configuredWorkerMs": 667.0,
+            "afterConfiguredResultMs": 91.10000002384186,
+            "ackMs": 1159.1999999284744
+          },
+          {
+            "id": 18,
+            "toConfiguredStartMs": 399.39999997615814,
+            "configuredWorkerMs": 713.4000000953674,
+            "afterConfiguredResultMs": 94.69999992847443,
+            "ackMs": 1207.5
+          },
+          {
+            "id": 19,
+            "toConfiguredStartMs": 402.8000000715256,
+            "configuredWorkerMs": 732.2999999523163,
+            "afterConfiguredResultMs": 82.5,
+            "ackMs": 1217.6000000238419
+          },
+          {
+            "id": 20,
+            "toConfiguredStartMs": 401.39999997615814,
+            "configuredWorkerMs": 695.9000000953674,
+            "afterConfiguredResultMs": 83.79999995231628,
+            "ackMs": 1181.1000000238419
+          }
+        ],
+        "medians": {
+          "toConfiguredStartMs": 398.5999999642372,
+          "configuredWorkerMs": 668.1500000357628,
+          "afterConfiguredResultMs": 83.94999992847443,
+          "ackMs": 1148.050000011921
+        }
+      }
+    },
+    "decision": "Full 1 MiB bound retained. Rendering passes; canonical acknowledgement fails original 1 second ordinary/sustained/burst/resumed limits on both hosts. No targets, clocks, samples, idle gap or fidelity checks relaxed. Further design decision required under t15 halt instruction."
   },
   "packaging": {
     "passed": true,
@@ -2523,23 +5567,35 @@
       "scratch-only option association; no Markdown-wide default takeover"
     ],
     "currentRequalification": {
+      "archive": "/tmp/.insrc/scratchpad-t15-concurrent-current.vsix",
+      "sha256": "467cdf3d3601e325666c6009292b3372a8172a46894c99d2e09255c0756fc1e8",
+      "bytes": 2890056,
+      "coordinator": "26017f09-0b56-4d13-9fba-df79567d09eb",
+      "coordinatorRoot": "/tmp/.insrc/scratchpad-reopen-fix",
+      "testResult": "pass",
+      "sourceCommit": "3da2bc017",
+      "productionChangesSincePackaging": "None for scratchpad implementation; report and audit updates only."
+    },
+    "currentPackagingStatus": "Fresh real production bundle and written VSIX archive passed all four packaging cases.",
+    "previousRequalification": {
       "archive": "/tmp/.insrc/scratchpad-t21-current.vsix",
       "sha256": "2320d8a6731bae85d620361a3e7900359107771fe8e056eb741b5daa320a4e7c",
       "bytes": 2881774,
       "coordinator": "3b3eb417-da79-4da1-b827-7286dc165689",
       "testResult": "pass",
       "productionChangesSincePackaging": "None; later changes are test fixtures and evidence documents only."
-    },
-    "currentPackagingStatus": "T21 archive below is historical. Fresh production archive qualification is required in t15 following T22/T23 production changes."
+    }
   },
   "acceptance": {
     "ac1": {
       "status": "blocked",
-      "reason": "Concurrent validation and candidate proof adoption have passed functional requalification. Original full-bound canonical acknowledgement performance requires a fresh t15 run; historical failures remain recorded.",
+      "reason": "Full 1 MiB bound retained. Rendering passes; canonical acknowledgement fails original 1 second ordinary/sustained/burst/resumed limits on both hosts. No targets, clocks, samples, idle gap or fidelity checks relaxed. Further design decision required under t15 halt instruction.",
       "evidence": [
         "/tmp/.insrc/scratchpad-t21-qualification.json",
         "/tmp/.insrc/scratchpad-t15-idle-current.json",
-        "/tmp/.insrc/scratchpad-t15-idle-floor.json"
+        "/tmp/.insrc/scratchpad-t15-idle-floor.json",
+        "/tmp/.insrc/scratchpad-t15-concurrent-floor.json",
+        "/tmp/.insrc/scratchpad-t15-concurrent-current.json"
       ]
     },
     "ac2": {
@@ -2598,32 +5654,30 @@
     "finalBuildApprovalNotRequested": true,
     "lastTask15Gate": {
       "passed": false,
-      "performance": "failed original 1s canonical acknowledgement budget",
+      "performance": "Both current full-bound host measurements fail unchanged acknowledgement limits. Formal refreshed gate pending.",
       "packaging": "passed",
-      "evidenceCompletenessTest": "missing in first idle-correction gate; adding direct tracked-report completeness test"
+      "evidenceCompletenessTest": "fresh current record audit pending"
     },
     "buildRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
     "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
-    "pendingTask15Files": [
-      "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts",
-      "vscode-plugin/src/panels/__tests__/scratch-editor-performance-live.test.ts"
-    ]
+    "pendingTask15Files": []
   },
   "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
   "concurrentRequalification": {
     "task": "t24",
-    "formalGatePassed": false,
-    "functionalEvidence": "/tmp/.insrc/scratchpad-t24-qualification.json",
+    "formalGatePassed": true,
+    "functionalEvidence": "/tmp/.insrc/scratchpad-t24-final-qualification.json",
     "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
     "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-    "blocker": "ISSUE-b7c115d891582ab8",
+    "blocker": null,
     "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "postGateCorrections": {
       "newerListRace": "builder check passed in e67929ac-8939-46fb-8aa9-fc5702d192cc",
       "nativeAssociations": "refreshed to exact current coordinator/root/input fingerprint/evidence/hash/result",
-      "nextGate": "required after approved defect repair; t24 remains failed"
+      "nextGate": "Completed: t24 passed all five checks."
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
-    "blockerStatus": "fixed; bugfix gate and human BUILD approval pending"
+    "blockerStatus": "Fixed; standalone bugfix gate and t24 gate passed. Human bugfix BUILD approval remains pending.",
+    "gateVerdict": "/tmp/.insrc/scratchpad-t24-fixed-gate-verdict.json"
   }
 }

@@ -12,7 +12,7 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.ok(report.tasks.every((t: any) => typeof t.validated==='boolean' && typeof t.testEvidence==='string'));
   const crosswalk = JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json', import.meta.url), 'utf8'));
   assert.equal(crosswalk.tasks.length, 22);
-  assert.equal(crosswalk.ownerTask,'t24');assert.equal(crosswalk.currentCoordinatorPassed,true);
+  assert.equal(crosswalk.ownerTask,'t24');assert.equal(crosswalk.currentCoordinatorPassed,true);assert.equal(crosswalk.currentGateTestsPassed,true);assert.equal(report.concurrentRequalification.formalGatePassed,true);assert.equal(report.tasks.find((t:any)=>t.id==='t24').validated,true);
   const historical=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json',import.meta.url),'utf8'));assert.equal(historical.ownerTask,'t21');assert.equal(historical.tasks.length,14);
   for(const task of crosswalk.tasks) {
     assert.equal(task.historicalRecordPreserved,true);assert.ok(task.historicalCommit);assert.ok(task.currentRequalificationCommit);
@@ -42,7 +42,7 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.deepEqual(report.performance.targets,{medianRenderMs:150,p95AckMs:1000});
   const results=[];
   for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']]) {
-    const raw=report.performance.rawIdleQualification[target],summary=report.performance.idleCorrection[target];
+    const raw=report.performance.rawConcurrentQualification[target],summary=report.performance.concurrentCorrection[target];
     assert.equal(raw.hardware.vscode,version);assert.equal(raw.hardware.privateDisplay,true);assert.equal(raw.bytes,1048576);assert.equal(raw.noteBound,1048576);assert.equal(raw.messageBound,2097152);
     assert.equal(raw.samples.length,40);assert.ok(raw.samples.every((s:any)=>s.trusted&&Number.isFinite(s.renderMs)&&Number.isFinite(s.receiptMs)));
     assert.deepEqual(raw.samples.map((s:any)=>s.id),Array.from({length:40},(_,i)=>i+1));

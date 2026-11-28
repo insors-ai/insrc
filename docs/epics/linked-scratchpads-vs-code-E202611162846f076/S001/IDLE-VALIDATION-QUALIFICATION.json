@@ -5,7 +5,7 @@
   "purpose": "Current exact-case and required native requalification for every affected prior task after concurrent validation and candidate-proof adoption. Historical ledger records are preserved.",
   "sourceTestRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
   "previousQualification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json",
-  "currentGateTestsPassed": false,
+  "currentGateTestsPassed": true,
   "currentCoordinatorPassed": true,
   "currentCoordinatorRun": "795fde03-e5fa-49fc-86a5-d30c664bf19d",
   "tasks": [
@@ -5946,7 +5946,7 @@
       "currentRequalificationMainCommit": "0a670b06c"
     }
   ],
-  "remaining": "Original t15 full-bound 40-sample performance on both hosts and final production VSIX/ac1-ac4 acceptance remain required; no BUILD approval claimed.",
+  "remaining": "t15 full-bound acknowledgement performance fails on both hosts. Fresh production VSIX passed. No Story BUILD approval requested.",
   "currentLiveMatrixPassed": true,
   "requalificationBlockedBy": null,
   "currentNativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
@@ -5961,5 +5961,6 @@
       "result": "pass",
       "reason": "Add missing two-request out-of-order newer-list assertions"
     }
-  ]
+  ],
+  "currentGateEvidence": "/tmp/.insrc/scratchpad-t24-fixed-gate-verdict.json"
 }

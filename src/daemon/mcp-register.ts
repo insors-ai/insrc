@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { getLogger } from '../shared/logger.js';
 import { moveInlineListToTables } from '../shared/toml-inline-list.js';
 import type { McpClient, McpClientOutcome, SteeringSelection } from '../shared/types.js';
+import { acquireVibeConfigLock, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
 import { readSteeringBlock, upsertMarkedSection } from './steering-inject.js';
 
 const log = getLogger('daemon:mcp-register');
@@ -92,6 +93,9 @@ export interface McpRegisterDeps {
 	readonly vibeAgentsMdText?: () => string | undefined;
 	readonly writeVibeAgentsMd?: (text: string) => void;
 	readonly steeringBlockText?: () => string;
+	/** The IO acquireVibeConfigLock needs for the vibe branch's own lock
+	 *  (defaults to the production node:fs-backed implementation). */
+	readonly vibeFs?: VibeConfigFs;
 }
 
 /** One client's registration plan. `selected` comes from the SteeringSelection
@@ -376,6 +380,25 @@ function alreadyRegistered(stdout: string): boolean {
 	return /^\s*insrc\b/m.test(stdout);
 }
 
+/** Run `<cli> mcp add` and translate its outcome -- shared by every client's
+ *  tail (claude/codex after their own `mcp list` pre-check; vibe after its
+ *  own config.toml pre-check, inside the lock). */
+async function runAdd(
+	p: ClientPlan,
+	mcpJs: string,
+	run: (bin: string, args: readonly string[]) => Promise<CliRun>,
+): Promise<McpClientOutcome> {
+	const add = await run(p.bin, p.addArgs(mcpJs));
+	if (add.spawnError !== undefined) {
+		return { client: p.client, action: 'failed', note: `${p.bin} CLI not found on PATH` };
+	}
+	if (add.code !== 0) {
+		const detail = (add.stderr || add.stdout).trim().slice(0, 400);
+		return { client: p.client, action: 'failed', note: detail !== '' ? detail : `${p.bin} mcp add exited ${add.code}` };
+	}
+	return { client: p.client, action: 'registered' };
+}
+
 /** The registration plans of every known client (selection applied by the caller). */
 function clientPlans(): ClientPlan[] {
 	return [
@@ -521,23 +544,30 @@ async function registerOne(
 			if (alreadyRegistered(list.stdout)) {
 				return { client: p.client, action: 'unchanged' };
 			}
-		} else {
+			// The vibe binary's presence is checked by the add itself (spawnError).
+			return await runAdd(p, mcpJs, run);
+		}
+		// vibe: no `mcp list` exists, so the pre-check reads config.toml instead
+		// (vibeConfigText). Both that pre-check AND the external `vibe mcp add`
+		// call are now performed while holding the SAME lock
+		// VibeConfigAccess's own upsertServer/removeServer use (keyed on
+		// defaultVibeConfigPath()), closing the one write path the lock never
+		// reached — the daemon's own primary registration. A busy lock fails
+		// cleanly without ever running the pre-check or the add.
+		const vibeFs = deps.vibeFs ?? nodeVibeConfigFs;
+		const lock = acquireVibeConfigLock(`${defaultVibeConfigPath()}.lock`, vibeFs);
+		if ('refused' in lock) {
+			return { client: p.client, action: 'failed', note: `busy: ${lock.reason}` };
+		}
+		try {
 			const text = vibeConfigText();
 			if (text !== undefined && vibeConfigHasServer(text, 'insrc')) {
 				return { client: p.client, action: 'unchanged' };
 			}
+			return await runAdd(p, mcpJs, run);
+		} finally {
+			lock.release();
 		}
-		// The vibe binary's presence is checked by the add itself (spawnError).
-		// Register.
-		const add = await run(p.bin, p.addArgs(mcpJs));
-		if (add.spawnError !== undefined) {
-			return { client: p.client, action: 'failed', note: `${p.bin} CLI not found on PATH` };
-		}
-		if (add.code !== 0) {
-			const detail = (add.stderr || add.stdout).trim().slice(0, 400);
-			return { client: p.client, action: 'failed', note: detail !== '' ? detail : `${p.bin} mcp add exited ${add.code}` };
-		}
-		return { client: p.client, action: 'registered' };
 	} catch (err) {
 		const msg = err instanceof Error ? err.message : String(err);
 		log.warn({ client: p.client, err: msg }, 'mcp registration failed for a client (repo add unaffected)');

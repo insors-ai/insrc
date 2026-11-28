@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 
 import { defaultVibeConfigPath, registerMcpClients, upsertVibeAgentsSteering, vibeConfigHasServer, type McpRegisterDeps } from '../mcp-register.js';
 import type { McpClient, McpClientOutcome } from '../../shared/types.js';
+import type { VibeConfigFs } from '../../shared/vibe-config-access.js';
 
 const ROOT = '/opt/insrc/daemon';
 
@@ -36,6 +37,25 @@ test('defaultVibeConfigPath() returns the same string from every call site', () 
 });
 
 interface RunResult { code: number; stdout: string; stderr: string; spawnError?: string }
+
+/** An in-memory VibeConfigFs — the IO acquireVibeConfigLock needs for the
+ *  vibe branch's own lock — so tests never touch the real filesystem for it. */
+function fakeVibeFs(): VibeConfigFs {
+	const files = new Map<string, string>();
+	return {
+		read: (p) => files.get(p),
+		createExclusive: (p, content) => {
+			if (files.has(p)) return 'exists';
+			files.set(p, content);
+			return 'created';
+		},
+		remove: (p) => { files.delete(p); },
+		write: (p, content) => { files.set(p, content); },
+		rename: (from, to) => { files.set(to, files.get(from)!); files.delete(from); },
+		isRegularFile: (p) => files.has(p),
+		exists: (p) => files.has(p),
+	};
+}
 
 /** A scriptable subprocess stub. `script(bin, args)` returns the canned result;
  *  every call is recorded for spawn-count assertions. vibe's config pre-check
@@ -61,6 +81,7 @@ function stub(script: (bin: string, args: readonly string[]) => RunResult, vibeC
 		vibeAgentsMdText: () => agentsMd.text,
 		writeVibeAgentsMd: (t: string) => { agentsMd.writes.push(t); agentsMd.text = t; },
 		steeringBlockText: () => 'STEERING BLOCK v1',
+		vibeFs: fakeVibeFs(),
 	}, calls, agentsMd };
 }
 
@@ -150,6 +171,66 @@ test('vibe add failure → failed carrying the CLI stderr; other clients unaffec
 	assert.equal(byClient(r, 'vibe').action, 'failed');
 	assert.match(byClient(r, 'vibe').note ?? '', /blew up/);
 	assert.equal(byClient(r, 'claude').action, 'registered');
+});
+
+// t6 — registerOne's vibe branch locks its precheck + external add around the
+// SAME lock VibeConfigAccess's own upsertServer/removeServer use.
+
+test("registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome", async () => {
+	const lockPath = `${defaultVibeConfigPath()}.lock`;
+	let precheckCalls = 0;
+	// success path: the lock is held WHILE the precheck + add run, and released after.
+	{
+		const vibeFs = fakeVibeFs();
+		let heldDuringPrecheck = false;
+		let heldDuringAdd = false;
+		const vibeConfigText = (): string | undefined => { precheckCalls += 1; heldDuringPrecheck = vibeFs.exists(lockPath); return undefined; };
+		const run = async (bin: string, args: readonly string[]): Promise<RunResult> => {
+			if (bin === 'vibe' && isAdd(args)) heldDuringAdd = vibeFs.exists(lockPath);
+			return ok();
+		};
+		const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText, vibeFs, steeringBlockText: () => 'x' };
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'registered');
+		assert.equal(heldDuringPrecheck, true, 'the lock is already held by the time the precheck runs');
+		assert.equal(heldDuringAdd, true, 'the lock is still held by the time the external add runs');
+		assert.equal(vibeFs.exists(lockPath), false, 'released after a successful add');
+	}
+	assert.equal(precheckCalls, 1);
+	// failure path: a non-zero add still releases the lock (finally).
+	{
+		const vibeFs = fakeVibeFs();
+		const run = async (): Promise<RunResult> => ({ code: 1, stdout: '', stderr: 'boom' });
+		const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText: () => undefined, vibeFs, steeringBlockText: () => 'x' };
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'failed');
+		assert.equal(vibeFs.exists(lockPath), false, 'released even though the external add itself failed');
+	}
+	// a spawnError (binary not found) still releases the lock.
+	{
+		const vibeFs = fakeVibeFs();
+		const run = async (): Promise<RunResult> => { throw new Error('spawn fail'); };
+		const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText: () => undefined, vibeFs, steeringBlockText: () => 'x' };
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'failed');
+		assert.equal(vibeFs.exists(lockPath), false, 'released even when the run itself throws');
+	}
+});
+
+test('registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add', async () => {
+	const lockPath = `${defaultVibeConfigPath()}.lock`;
+	const vibeFs = fakeVibeFs();
+	vibeFs.createExclusive(lockPath, JSON.stringify({ pid: process.pid, token: 'held-by-someone-else', acquiredAt: Date.now() }));
+	let precheckCalled = false;
+	const vibeConfigText = (): string | undefined => { precheckCalled = true; return undefined; };
+	let runCalled = false;
+	const run = async (): Promise<RunResult> => { runCalled = true; return ok(); };
+	const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText, vibeFs, steeringBlockText: () => 'x' };
+	const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+	assert.equal(byClient(r, 'vibe').action, 'failed');
+	assert.match(byClient(r, 'vibe').note ?? '', /busy/i);
+	assert.equal(precheckCalled, false, 'the precheck never ran');
+	assert.equal(runCalled, false, 'the external vibe mcp add never ran');
 });
 
 // LLD-866873cab2dedcc7 — the user-level ~/.vibe/AGENTS.md steering upsert on vibe registration.

@@ -158,22 +158,191 @@ function defaultVibeProjectConfigText(repoPath: string): string | undefined {
 }
 
 /**
+ * TOML cannot extend a key assigned an inline list with `[[key]]` tables, so
+ * removeVibeProjectServer must move any inline `mcp_servers` list into tables
+ * BEFORE handing the text to VibeConfigAccess, which refuses that
+ * representation rather than guessing how to rewrite it (t4). This is a
+ * private copy of the same conversion src/shared/toml-inline-list.ts already
+ * proved (not an import of it — that module is scheduled for deletion once
+ * both its consumers are rewired off it entirely; t8), scoped down to the one
+ * key this call site ever normalizes. Text outside the moved assignment is
+ * kept byte for byte; anything this cannot move without loss throws, exactly
+ * like the shared original (propagates — the caller guards and never fails
+ * the MCP registration on a cleanup write).
+ */
+class VibeInlineListError extends Error {}
+
+function vplIsBlank(c: string | undefined): boolean { return c === ' ' || c === '\t' || c === '\r'; }
+
+function vplLineEnd(text: string, from: number): number {
+	const at = text.indexOf('\n', from);
+	return at === -1 ? text.length : at;
+}
+
+function vplEndOfString(text: string, start: number): number {
+	const quote = text[start]!;
+	const fence = quote.repeat(3);
+	const multiLine = text.startsWith(fence, start);
+	let i = start + (multiLine ? 3 : 1);
+	while (i < text.length) {
+		const c = text[i]!;
+		if (quote === '"' && c === '\\') { i += 2; continue; }
+		if (multiLine && text.startsWith(fence, i)) {
+			i += 3;
+			for (let extra = 0; extra < 2 && text[i] === quote; extra++) i++;
+			return i;
+		}
+		if (!multiLine && c === '\n') break;
+		if (!multiLine && c === quote) return i + 1;
+		i++;
+	}
+	throw new VibeInlineListError('a string is not closed');
+}
+
+function vplEndOfValue(text: string, start: number): number {
+	let depth = 0;
+	let i = start;
+	while (i < text.length) {
+		const c = text[i]!;
+		if (c === '"' || c === "'") { i = vplEndOfString(text, i); continue; }
+		if (c === '#') { i = vplLineEnd(text, i); continue; }
+		if (c === '\n' && depth === 0) return i;
+		if (c === '[' || c === '{') depth++;
+		else if (c === ']' || c === '}') depth--;
+		i++;
+	}
+	return text.length;
+}
+
+function vplSplitBracketed(text: string, open: number): { readonly end: number; readonly parts: string[] } {
+	const parts: string[] = [];
+	let depth = 0;
+	let from = open + 1;
+	let i = open;
+	while (i < text.length) {
+		const c = text[i]!;
+		if (c === '"' || c === "'") { i = vplEndOfString(text, i); continue; }
+		if (c === '#') throw new VibeInlineListError('the list holds a comment that moving it would lose');
+		if (c === '[' || c === '{') depth++;
+		else if (c === ']' || c === '}') {
+			depth--;
+			if (depth === 0) {
+				parts.push(text.slice(from, i).trim());
+				if (parts.at(-1) === '') parts.pop();
+				if (parts.includes('')) throw new VibeInlineListError('the list has an empty element');
+				return { end: i + 1, parts };
+			}
+		} else if (c === ',' && depth === 1) {
+			parts.push(text.slice(from, i).trim());
+			from = i + 1;
+		}
+		i++;
+	}
+	throw new VibeInlineListError('the list is not closed');
+}
+
+function vplKeyText(raw: string): string {
+	if (raw.startsWith("'")) return raw.slice(1, -1);
+	if (!raw.startsWith('"')) return raw;
+	try { return JSON.parse(raw) as string; }
+	catch { throw new VibeInlineListError('a quoted key cannot be read'); }
+}
+
+function vplFirstComponent(raw: string): { readonly name: string; readonly dotted: boolean } | undefined {
+	const m = /^("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[A-Za-z0-9_-]+)\s*(\.)?/.exec(raw);
+	return m === null ? undefined : { name: vplKeyText(m[1]!), dotted: m[2] !== undefined };
+}
+
+function vplFindRootAssignment(text: string, key: string): { readonly keyStart: number; readonly value: number } | undefined {
+	let i = 0;
+	for (;;) {
+		while (i < text.length && (vplIsBlank(text[i]) || text[i] === '\n')) i++;
+		if (i >= text.length || text[i] === '[') return undefined;
+		if (text[i] === '#') { i = vplLineEnd(text, i); continue; }
+		const keyStart = i;
+		while (i < text.length && text[i] !== '=' && text[i] !== '\n') {
+			if (text[i] === '"' || text[i] === "'") i = vplEndOfString(text, i);
+			else i++;
+		}
+		if (text[i] !== '=') throw new VibeInlineListError('a line before the first table is not a key and a value');
+		const head = vplFirstComponent(text.slice(keyStart, i).trim());
+		i++;
+		if (head !== undefined && head.name === key) {
+			if (head.dotted) throw new VibeInlineListError(`'${key}' is a table of dotted keys, not a list`);
+			while (vplIsBlank(text[i])) i++;
+			return { keyStart, value: i };
+		}
+		i = vplEndOfValue(text, i);
+	}
+}
+
+function vplAssertReadableField(field: string): void {
+	let i = 0;
+	while (i < field.length && field[i] !== '=') {
+		if (field[i] === '"' || field[i] === "'") i = vplEndOfString(field, i);
+		else i++;
+	}
+	const rawKey = field.slice(0, i).trim();
+	if (rawKey.includes('\\')) throw new VibeInlineListError('a key in a list element uses an escape');
+	if (vplKeyText(rawKey) === 'name' && !/^(?:"[^"\\\n]*"|'[^'\n]*')$/.test(field.slice(i + 1).trim())) {
+		throw new VibeInlineListError('a server name is not a plain quoted string');
+	}
+}
+
+function vplTableFor(key: string, element: string): string {
+	if (!element.startsWith('{')) throw new VibeInlineListError('a list element is not an inline table');
+	if (element.includes('\n')) throw new VibeInlineListError('a list element spans more than one line');
+	const { end, parts } = vplSplitBracketed(element, 0);
+	if (end !== element.length) throw new VibeInlineListError('a list element is not an inline table');
+	parts.forEach(vplAssertReadableField);
+	return [`[[${key}]]`, ...parts].join('\n');
+}
+
+/** Move a root-level inline list at the bare key `key` to `[[key]]` tables at
+ *  the end of the file, or `text` itself when there is none. */
+function moveVibeInlineListToTables(text: string, key: string): string {
+	let hasArray = false;
+	for (const header of text.matchAll(/^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm)) {
+		const first = vplFirstComponent(header[2]!);
+		if (first === undefined || first.name !== key) continue;
+		if (header[1] === '[[' && !first.dotted) hasArray = true;
+		else if (!first.dotted || !hasArray) throw new VibeInlineListError(`'${key}' is a single table, not a list`);
+	}
+	const found = vplFindRootAssignment(text, key);
+	if (found === undefined) return text;
+	if (text[found.value] !== '[') throw new VibeInlineListError(`'${key}' is not a list`);
+	const { end, parts } = vplSplitBracketed(text, found.value);
+	const eol = vplLineEnd(text, end);
+	const trailing = text.slice(end, eol).trim();
+	if (trailing !== '' && !trailing.startsWith('#')) throw new VibeInlineListError(`unexpected text after the '${key}' list`);
+	const tables = parts.map(element => vplTableFor(key, element));
+
+	const lineStart = text.lastIndexOf('\n', found.keyStart) + 1;
+	const rest = text.slice(0, lineStart) + (trailing === '' ? '' : `${trailing}\n`) + text.slice(eol + 1);
+	if (tables.length === 0) return rest;
+	const base = rest === '' || rest.endsWith('\n') ? rest : `${rest}\n`;
+	return `${base}${base === '' ? '' : '\n'}${tables.join('\n\n')}\n`;
+}
+
+/**
  * Remove a legacy insrc [[mcp_servers]] entry from the repo's own
  * .vibe/config.toml, via the shared real-TOML VibeConfigAccess (sc4) instead
  * of a hand-written line-based removal. Returns 'absent' when the file has
- * no such entry (or cannot be read, or holds mcp_servers in a representation
- * VibeConfigAccess cannot safely edit in place — a plain inline array),
- * 'removed' after rewriting the file without it — deleting the file entirely
- * when nothing but the entry remains. This path is per-repo (distinct from
- * defaultVibeConfigPath()) and, unlike registerOne's own user-global write
- * (t6), is not lock-protected: only the daemon itself ever touches a given
- * repo's project config, so no second writer can race it. The lock/tmp
- * mechanics VibeConfigAccess's generic write engine still needs run on the
- * real filesystem; only the FINAL commit is redirected through the existing
- * writeVibeProjectConfig/removeVibeProjectConfig seams, so every existing
- * injection point keeps working. A genuinely malformed config (VibeConfigAccess
- * refuses rather than guesses) still propagates — the caller guards and never
- * fails the MCP registration on a cleanup write.
+ * no such entry (or cannot be read), 'removed' after rewriting the file
+ * without it — deleting the file entirely when nothing but the entry
+ * remains. An inline `mcp_servers` list is first moved to tables (see
+ * moveVibeInlineListToTables above), because TOML cannot hold both forms and
+ * VibeConfigAccess itself refuses rather than guesses at that conversion.
+ * This path is per-repo (distinct from defaultVibeConfigPath()) and, unlike
+ * registerOne's own user-global write (t6), is not lock-protected: only the
+ * daemon itself ever touches a given repo's project config, so no second
+ * writer can race it. The lock/tmp mechanics VibeConfigAccess's generic
+ * write engine still needs run on the real filesystem; only the FINAL commit
+ * is redirected through the existing writeVibeProjectConfig/
+ * removeVibeProjectConfig seams, so every existing injection point keeps
+ * working. IO errors, and a config that cannot be brought to a valid form,
+ * propagate — the caller guards and never fails the MCP registration on a
+ * cleanup write.
  */
 export function removeVibeProjectServer(
 	repoPath: string,
@@ -190,8 +359,12 @@ export function removeVibeProjectServer(
 	// and nothing worth persisting on real disk (which would also fail for a
 	// fake/test repoPath with no real .vibe directory). Keep it all in memory.
 	const scratch = new Map<string, string>();
+	const normalized = (): string | undefined => {
+		const found = readText(repoPath);
+		return found === undefined ? undefined : moveVibeInlineListToTables(found, 'mcp_servers');
+	};
 	const fs: VibeConfigFs = {
-		read: p => (p === mainPath ? readText(repoPath) : scratch.get(p)),
+		read: p => (p === mainPath ? normalized() : scratch.get(p)),
 		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },
 		remove: p => { scratch.delete(p); },
 		write: (p, content) => { scratch.set(p, content); },

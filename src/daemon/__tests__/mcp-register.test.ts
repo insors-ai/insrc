@@ -597,46 +597,35 @@ test('removeVibeProjectServer on a real temp dir: deletes a config that held onl
 	assert.equal(removeVibeProjectServer(none), 'absent', 'no .vibe/config.toml → absent, no throw');
 });
 
-// t7: moveInlineListToTables is gone — a plain inline mcp_servers array is no
-// longer repaired/converted. VibeConfigAccess's own "refuse rather than
-// guess" principle (t4) applies: a representation it cannot safely edit in
-// place propagates as a thrown error, never a silent rewrite.
-
-test('removeVibeProjectServer throws (never writes or deletes) rather than converting a plain inline mcp_servers array', async () => {
-	const { removeVibeProjectServer } = await import('../mcp-register.js');
+test('removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry', async () => {
+	const { removeVibeProjectServer, vibeConfigHasServer: has } = await import('../mcp-register.js');
 	const files = new Map([['/r', 'theme = "x"\nmcp_servers = [\n    { name = "docs", command = "d" },\n    { name = "insrc", command = "node" },\n]\n']]);
 	const removed: string[] = [];
-	let wrote = 0;
-	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: () => { wrote++; }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
-	assert.throws(() => removeVibeProjectServer('/r', deps));
-	assert.equal(wrote, 0);
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.equal(text, 'theme = "x"\n\n[[mcp_servers]]\nname = "docs"\ncommand = "d"\n\n');
+	assert.ok(!has(text, 'insrc'), 'the inline insrc entry is removed');
+	assert.ok(has(text, 'docs'), 'the inline docs entry survives as a table');
 	assert.equal(removed.length, 0);
 });
 
-test('removeVibeProjectServer throws on an inline insrc entry with a quoted name key too, rather than converting it', async () => {
+test('removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', 'mcp_servers = [{ "name" = "insrc", command = "node" }]\n']]);
 	const removed: string[] = [];
 	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
-	assert.throws(() => removeVibeProjectServer('/r', deps));
-	assert.equal(removed.length, 0);
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	assert.deepEqual(removed, ['/r'], 'quoted-key inline entry removed → nothing remains → file deleted');
 });
 
-test('removeVibeProjectServer treats a config redefining mcp_servers in both forms as unparseable (invalid TOML) — absent, untouched', async () => {
+test('removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
-	// Redefining the same top-level key via both an inline array AND
-	// [[mcp_servers]] headers is itself invalid TOML (a duplicate key) --
-	// the old code's own moveInlineListToTables merged the two forms before
-	// this point ever mattered; the real parser this module now uses fails
-	// the whole document, which reads as "no entries" rather than a
-	// mergeable config.
 	const files = new Map([['/r', 'mcp_servers = []\n\n[[mcp_servers]]\nname = "insrc"\n']]);
 	const removed: string[] = [];
-	let wrote = 0;
-	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: () => { wrote++; }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
-	assert.equal(removeVibeProjectServer('/r', deps), 'absent');
-	assert.equal(wrote, 0);
-	assert.equal(removed.length, 0);
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	assert.deepEqual(removed, ['/r'], 'only the insrc entry remained after normalizing → file deleted');
 });
 
 test('removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry', async () => {
@@ -706,13 +695,13 @@ test('removeVibeProjectServer drops the entry\'s own [mcp_servers.env] sub-table
 	assert.equal(removed.length, 0);
 });
 
-test('removeVibeProjectServer keeps an unrelated table AND a later mcp_servers.env sub-table once an unrelated table interrupts the run (t7: VibeConfigAccess only absorbs a CONSECUTIVE run of sub-tables immediately after the removed entry, a disclosed narrowing from the old hand-written scan)', async () => {
+test('removeVibeProjectServer keeps an unrelated table between the entry and its sub-table', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n[tools]\nfoo = 1\n[mcp_servers.env]\nX = "1"\n']]);
 	const removed: string[] = [];
 	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
 	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
-	assert.equal(files.get('/r'), '[tools]\nfoo = 1\n[mcp_servers.env]\nX = "1"\n', 'the insrc entry\'s own fields are gone; both the unrelated [tools] table and the (no longer consecutive) env sub-table survive');
+	assert.equal(files.get('/r'), '[tools]\nfoo = 1\n', 'the unrelated [tools] table survives; the env sub-table (which still belonged to the removed entry) goes with it');
 	assert.equal(removed.length, 0);
 });
 
@@ -864,10 +853,10 @@ test('removeVibeProjectServer keeps an indented [[mcp_servers]] element inside t
 	assert.equal(removed.length, 0);
 });
 
-test('removeVibeProjectServer treats mcp_servers holding a non-array value as having no entries at all (absent), never writes', async () => {
+test('removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	let wrote = false;
 	const deps = { vibeProjectConfigText: () => 'mcp_servers = "x"\n', writeVibeProjectConfig: () => { wrote = true; } };
-	assert.equal(removeVibeProjectServer('/r', deps), 'absent');
+	assert.throws(() => removeVibeProjectServer('/r', deps), /is not a list/);
 	assert.equal(wrote, false);
 });

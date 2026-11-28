@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 5,
+        "contentHash": "615a81f74dfc4e5cf70e02ee082f23ce679fde58b330414ab93284f9ecfa01fc",
+        "at": "2026-11-28T17:50:32.593Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e48813af5ed4f9e0",
+    "storyId": "s1",
+    "createdAt": "2026-11-28T16:13:04.777Z",
+    "updatedAt": "2026-11-28T17:50:32.025Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-28T15:10:59.985Z",
+    "epicSlug": "make-docs-review-presented-strip-collapsible",
+    "revision": 5
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "57d6c43a6",
+        "ranAt": "2026-11-28T17:50:32.025Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "renderShellFor(SHELL_BASELINE.nonce)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+                "title": "e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+                "title": "e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, collapsed by default",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "rvPresented source",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+                "title": "e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, collapsed by default",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "SHELL_BASELINE pin",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+                "title": "e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "createDocsReviewHost posted docs-content payloads",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+                "title": "e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row opens are not presentations, and dispose drops it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 569,
+            "titles": [
+              {
+                "title": "e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, collapsed by default",
+                "result": "pass"
+              },
+              {
+                "title": "e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row opens are not presentations, and dispose drops it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

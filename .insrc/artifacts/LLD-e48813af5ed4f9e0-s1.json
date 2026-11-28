@@ -30,7 +30,7 @@
     "triageRationale": "One module, two files, one obvious approach: the presented strip is a single webview element (#insrc-rv-presented) rendered by one function (rvPresented) in the docs-review panel shell, with tests in docs-review-panel.test.ts that pin the shell via SHELL_BASELINE (a legitimate shell change updates the pin in the same commit). Wrap the strip in a details/summary disclosure collapsed by default, keep the count label as the summary, keep the >1 guard.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "24daf1946d4bdcc341de029070e350f1b2e8d190d6a6cb647c9428bba3aa65bd",

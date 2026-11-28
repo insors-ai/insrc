@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795888911807-awfe6c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T18:02:22.486Z",
+    "epicCreatedAt": "2026-11-28T18:02:22.486Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 30679,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "4e3945fea220a452",
+    "epicSlug": "make-docs-review-presented-review-n",
+    "standalone": true,
+    "kind": "change",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "aff40428f5f9df7bde9b92243e180f205995eeff890f30db0f064789b697509d",
+        "at": "2026-11-28T18:02:22.492Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T18:38:51.667Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "e48813af5ed4f9e0",
+      "storyId": "s1",
+      "slug": "STORY-e48813af5ed4f9e0-s1"
+    },
+    "tracker": {
+      "adapter": "github",
+      "labelsCreated": [
+        "epic:make-docs-review-presented-review-n"
+      ],
+      "issueRef": "insors-ai/insrc#382",
+      "epicStatus": "closed",
+      "storyStatus": {
+        "s1": "closed"
+      },
+      "lastSyncedAt": "2026-11-28T18:41:43Z"
+    }
+  },
+  "body": {
+    "title": "Make the docs-review \"Presented for review (N):\" strip a collapsible panel, collapsed by default",
+    "reproduction": "User request: in the VS Code docs-review panel (the custom editor panel for presented documents), the \"Presented for review (N):\" strip at the top of the document view always stays expanded, showing one button per chat-presented document even when the user just wants to read. Make it a collapsible panel that is collapsed by default.",
+    "rootCause": "The strip was rendered as a plain always-visible span (#insrc-rv-presented) filled by rvPresented() with the count label plus one open-doc button per presented document, with no disclosure mechanism — unlike the saved-comments #insrc-rv-hist strip which already uses a native details/summary disclosure.",
+    "fixIntent": "Render #insrc-rv-presented as a native <details>/<summary> disclosure: the <summary> carries the existing \"Presented for review (N):\" count label, the disclosure body holds the unchanged per-document open-doc buttons, no open attribute is ever emitted, and rvPresented() removes the open attribute on every rebuild so a reload/hide always resets to collapsed. The list.length<2 visibility guard and the docs-content presented payload contract are unchanged. If keyboard focus was inside the disclosure when it closes on rebuild, focus moves to the summary. Implemented and build-approved (BUILD-e48813af5ed4f9e0-s1 rev 5, commit 57d6c43a6): gate tests 5 pass / 0 fail, root and plugin tsc clean."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2441",
+      "quotedText": "<details id=\"insrc-rv-presented\" class=\"rv-presented\"><summary id=\"insrc-rv-presented-sum\"></summary><div id=\"insrc-rv-presented-list\" class=\"rv-presented-list\" role=\"list\" aria-label=\"documents presented for review by the chat\"></div></details>"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2197-2210",
+      "quotedText": "function rvPresented(list){...if(!list||list.length<2){presentedEl.style.display='none';...}...presentedSumEl.textContent='Presented for review ('+list.length+'):';...}"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts",
+      "quotedText": "e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, collapsed by default"
+    }
+  ]
+}

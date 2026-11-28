@@ -8,18 +8,22 @@ import { readFile } from 'node:fs/promises';
 test('scratch final qualification accounts for every task acceptance check and full-bound native sample', async () => {
   const report = JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/QUALIFICATION.json', import.meta.url), 'utf8'));
   assert.equal(report.story, '2846f076fd5f785f/s1');
-  assert.deepEqual(report.tasks.map((t: any) => t.id).sort(), Array.from({length:21},(_,i)=>`t${i+1}`).sort());
+  assert.deepEqual(report.tasks.map((t: any) => t.id).sort(), Array.from({length:24},(_,i)=>`t${i+1}`).sort());
   assert.ok(report.tasks.every((t: any) => typeof t.validated==='boolean' && typeof t.testEvidence==='string'));
   const crosswalk = JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json', import.meta.url), 'utf8'));
-  assert.equal(crosswalk.tasks.length, 14);
+  assert.equal(crosswalk.tasks.length, 22);
+  assert.equal(crosswalk.ownerTask,'t24');assert.equal(crosswalk.currentCoordinatorPassed,true);
+  const historical=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json',import.meta.url),'utf8'));assert.equal(historical.ownerTask,'t21');assert.equal(historical.tasks.length,14);
   for(const task of crosswalk.tasks) {
     assert.equal(task.historicalRecordPreserved,true);assert.ok(task.historicalCommit);assert.ok(task.currentRequalificationCommit);
     for(const named of task.currentTests) {
       assert.ok(named.cases.length || named.currentLiveQualification.length);
-      for(const c of named.cases){assert.equal(c.currentResult,'pass');assert.equal(c.gateRequalificationTask,'t21');assert.ok(c.title&&c.file&&c.currentRun&&c.gateRanAt);}
-      if(named.currentLiveQualification){assert.equal(named.liveRequiredNoSkip,true);assert.deepEqual(named.currentLiveQualification.map((r:any)=>r.target).sort(),['current','floor']);}
+      for(const c of named.cases){assert.equal(c.currentResult,'pass');assert.equal(c.requalificationTask,'t24');assert.ok(c.title&&c.file&&c.currentRun&&c.qualifiedAt);assert.match(c.provenance,/builder-observed canonical coordinator/);}
+      if(named.currentLiveQualification){assert.equal(named.liveRequiredNoSkip,true);assert.deepEqual([...new Set(named.currentLiveQualification.map((r:any)=>r.target))].sort(),['current','floor']);}
     }
   }
+  const native=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json',import.meta.url),'utf8'));assert.equal(native.native.length,6);
+  for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']])for(const suite of ['native','lifecycle','authoring']){const raw=native.raw[target+':'+suite],rows=suite==='lifecycle'?raw.results:suite==='authoring'?[raw.result]:[raw];assert.equal(rows.length,suite==='lifecycle'?15:1);assert.ok(rows.every((r:any)=>r.passed&&r.vscode===version&&!r.timedOut));}
   assert.deepEqual(Object.keys(report.acceptance).sort(), ['ac1','ac2','ac3','ac4']);
   for(const ac of Object.values(report.acceptance) as any[]){assert.ok(['blocked','verified'].includes(ac.status));assert.ok(ac.evidence.length);}
   assert.equal(report.performance.requiredNoteBytes,1048576);assert.equal(report.performance.requiredMessageBytes,2097152);

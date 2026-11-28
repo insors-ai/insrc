@@ -1,0 +1,1500 @@
+{
+  "task": "s1/t24",
+  "recordedAt": "2026-11-28T15:49:50.136098+00:00",
+  "productionCommits": [
+    "42b551a07",
+    "d8bf3400a",
+    "b2db99b2b"
+  ],
+  "native": [
+    {
+      "target": "floor",
+      "vscode": "1.141.0",
+      "suite": "native",
+      "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+      "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
+      "requiredScenarios": 1,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    },
+    {
+      "target": "current",
+      "vscode": "1.146.0",
+      "suite": "native",
+      "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
+      "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+      "requiredScenarios": 1,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    },
+    {
+      "target": "floor",
+      "vscode": "1.141.0",
+      "suite": "lifecycle",
+      "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+      "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
+      "requiredScenarios": 15,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    },
+    {
+      "target": "current",
+      "vscode": "1.146.0",
+      "suite": "lifecycle",
+      "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
+      "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+      "requiredScenarios": 15,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    },
+    {
+      "target": "floor",
+      "vscode": "1.141.0",
+      "suite": "authoring",
+      "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
+      "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+      "requiredScenarios": 1,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    },
+    {
+      "target": "current",
+      "vscode": "1.146.0",
+      "suite": "authoring",
+      "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
+      "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+      "requiredScenarios": 1,
+      "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+    }
+  ],
+  "raw": {
+    "floor:native": {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "uri": "file:///tmp/insrc-native-vscode-z9xn75/evidence/scratches/20261128-211450-native-lifecycle-719640.md",
+      "manualKeyboard": false,
+      "incomingTypes": [
+        "editor-ready",
+        "editor-initialized",
+        "save",
+        "undo",
+        "focus-ready",
+        "redo",
+        "focus-ready",
+        "flush-ready"
+      ],
+      "nativeSave": true,
+      "nativeUndo": true,
+      "nativeRedo": true,
+      "nativeAutosave": true,
+      "wrongTargetRefused": true,
+      "profile": {
+        "builtinAI": true,
+        "displayBackend": "x11",
+        "privateDisplay": true,
+        "display": ":2"
+      },
+      "frames": [
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "document-state",
+          "version": 2
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 3
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "document-state",
+          "version": 5
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "action-error"
+        }
+      ],
+      "warnings": [
+        "Scratchpad: The intended scratchpad is no longer active; retry the action there."
+      ],
+      "commandTrace": [
+        "2026-11-28 21:14:51.842 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-11-28 21:14:51.844 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-11-28 21:14:52.354 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-11-28 21:14:52.355 [trace] Command 'redo' was handled by 'custom-editor'."
+      ]
+    },
+    "current:native": {
+      "passed": true,
+      "vscode": "1.146.0",
+      "platform": "linux",
+      "uri": "file:///tmp/insrc-native-vscode-5CCb30/evidence/scratches/20261128-211716-native-lifecycle-734510.md",
+      "manualKeyboard": false,
+      "incomingTypes": [
+        "editor-ready",
+        "editor-initialized",
+        "save",
+        "undo",
+        "focus-ready",
+        "redo",
+        "focus-ready",
+        "flush-ready"
+      ],
+      "nativeSave": true,
+      "nativeUndo": true,
+      "nativeRedo": true,
+      "nativeAutosave": true,
+      "wrongTargetRefused": true,
+      "profile": {
+        "builtinAI": true,
+        "displayBackend": "x11",
+        "privateDisplay": true,
+        "display": ":2"
+      },
+      "frames": [
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "document-state",
+          "version": 2
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 3
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "document-state",
+          "version": 5
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "action-error"
+        }
+      ],
+      "warnings": [
+        "Scratchpad: The intended scratchpad is no longer active; retry the action there."
+      ],
+      "commandTrace": [
+        "2026-11-28 21:17:17.583 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-11-28 21:17:17.585 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-11-28 21:17:18.148 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-11-28 21:17:18.150 [trace] Command 'redo' was handled by 'custom-editor'."
+      ]
+    },
+    "floor:lifecycle": {
+      "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+      "requiredCoverage": true,
+      "results": [
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "main",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "nativeTypingSave": true,
+            "nativeRevert": true,
+            "multipaneOneDocument": true,
+            "nativeCRLFEdit": true,
+            "cleanExternalEdit": true,
+            "crossWindowConflict": {
+              "disk": "peer",
+              "dirty": "primary",
+              "saveRefused": true
+            },
+            "close-receipt": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 0,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            },
+            "close-apply": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 0,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            },
+            "close-apply-ack": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 1,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            }
+          },
+          "warnings": [
+            "Scratchpad message was not delivered; recovery data is retained.",
+            "Scratchpad message was not delivered; recovery data is retained."
+          ],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n\u001b[91m[main 2026-11-28T15:45:22.155Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n(node:721646) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/tmp/insrc-scratch-host-y19MNl/scratches/20261128-211521-lifecycle-matrix.md' (Error: File Modified Since) file:///tmp/insrc-scratch-host-y19MNl/scratches/20261128-211521-lifecycle-matrix.md\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "peer",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "secondWindowSave": true
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:28.250Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:45161/devtools/browser/da1e48b7-5863-448f-85e6-af2489de4ea0\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:20.887Z]\u001b[0m [AgentHost:stderr] (node:721201) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:21.601Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "reload",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "receipt": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            },
+            "apply": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            },
+            "apply-ack": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:32.683Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:38533/devtools/browser/68e2cda6-ebae-47eb-b780-24091a39c03e\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:30.389Z]\u001b[0m [AgentHost:stderr] (node:722503) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:31.163Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_idle",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "idle",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+            },
+            "interruptedWhileBlocked": {
+              "type": "idle",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 456,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880735214,
+                "trustedInputs": 1,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null
+              },
+              "resumedWhileBusy": false
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "beforeIdleKill": {
+            "lastInputAt": 1795880735214,
+            "killAt": 1795880735225,
+            "elapsedMs": 11,
+            "beforeDeadline": true
+          },
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:45:34.065Z]\u001b[0m [AgentHost:stderr] (node:723306) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:34.502Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:723371) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_idle",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "idle",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 456,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:37.936Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43439/devtools/browser/c8a9dc47-12e3-4ad5-abf4-507fa33c2f09\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:36.536Z]\u001b[0m [AgentHost:stderr] (node:724067) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:37.334Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_validation",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "validation",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "c5573c9c2a8c763b687ea7b9972f4482114914da541d8abbfe1ba549858aa3d5",
+              "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+            },
+            "interruptedWhileBlocked": {
+              "type": "validation",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880740805,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "validation",
+                  "requestId": 1
+                }
+              },
+              "resumedWhileBusy": true
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:45:39.265Z]\u001b[0m [AgentHost:stderr] (node:724827) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:40.036Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:724892) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_validation",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "validation",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:43.751Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:41755/devtools/browser/3bbd0d26-85fb-4bc8-bcbc-5f329c9c225d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:42.233Z]\u001b[0m [AgentHost:stderr] (node:725585) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:43.020Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_result",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "result",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "b126952ed80602e822b741df4e2d100c473faf70a36fcc368048154a09059c62",
+              "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+            },
+            "interruptedWhileBlocked": {
+              "type": "result",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 467,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880746607,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "result",
+                  "requestId": 1,
+                  "allowed": true
+                }
+              },
+              "resumedWhileBusy": true
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:45:45.122Z]\u001b[0m [AgentHost:stderr] (node:726344) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:45.918Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:726409) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_result",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "result",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 467,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:49.553Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44289/devtools/browser/c084b4cc-3108-4a18-8cb3-0ff3c5206a3a\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:48.031Z]\u001b[0m [AgentHost:stderr] (node:727146) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:48.815Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_receipt",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "receipt",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 463,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:45:50.886Z]\u001b[0m [AgentHost:stderr] (node:727915) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:51.663Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:728005) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_receipt",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "receipt",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 463,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:45:55.182Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:38737/devtools/browser/e4123acf-b7ac-415d-8960-028b61e84677\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:53.636Z]\u001b[0m [AgentHost:stderr] (node:728677) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:54.429Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_apply",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "apply",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 458,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:45:56.512Z]\u001b[0m [AgentHost:stderr] (node:729441) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:45:56.951Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:729506) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_apply",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "apply",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 458,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:46:01.272Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44363/devtools/browser/450cda60-640a-46c7-8806-c3e5178465a2\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:45:59.685Z]\u001b[0m [AgentHost:stderr] (node:730173) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:46:00.383Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "pending_apply-ack",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "apply-ack",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 466,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": true,
+              "attemptedAcks": 1,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ium.\n\u001b[91m[main 2026-11-28T15:46:02.603Z]\u001b[0m [AgentHost:stderr] (node:730948) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:46:03.392Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:731014) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "node": "v24.21.0",
+          "role": "verify_apply-ack",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "apply-ack",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 466,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-y19MNl",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-11-28T15:46:07.332Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:37891/devtools/browser/e1b63d36-f879-4f27-ba5b-5847653079af\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-28T15:46:05.660Z]\u001b[0m [AgentHost:stderr] (node:731679) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:46:06.465Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+        }
+      ]
+    },
+    "current:lifecycle": {
+      "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+      "requiredCoverage": true,
+      "results": [
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "main",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "nativeTypingSave": true,
+            "nativeRevert": true,
+            "multipaneOneDocument": true,
+            "nativeCRLFEdit": true,
+            "cleanExternalEdit": true,
+            "crossWindowConflict": {
+              "disk": "peer",
+              "dirty": "primary",
+              "saveRefused": true
+            },
+            "close-receipt": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 0,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            },
+            "close-apply": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 0,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            },
+            "close-apply-ack": {
+              "persisted": true,
+              "diskUnchanged": true,
+              "attemptedAcksBeforeClose": 1,
+              "deliveredAcksBeforeClose": 0,
+              "deliveredAcksAfterClose": 0
+            }
+          },
+          "warnings": [
+            "Scratchpad message was not delivered; recovery data is retained.",
+            "Scratchpad message was not delivered; recovery data is retained.",
+            "Scratchpad message was not delivered; recovery data is retained."
+          ],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "rketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/tmp/insrc-scratch-host-SXEkya/scratches/20261128-211746-lifecycle-matrix.md' (Error: File Modified Since) file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211746-lifecycle-matrix.md\n\u001b[91m[main 2026-11-28T15:47:53.899Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=9ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "peer",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "secondWindowSave": true
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:47:51.198Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=9ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "reload",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "receipt": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            },
+            "apply": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            },
+            "apply-ack": {
+              "retained": true,
+              "notReplayed": true,
+              "source": "# Original durable file\n",
+              "records": 1
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:47:57.835Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/reload/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:47:57.835Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/reload/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:47:57.849Z]\u001b[0m [UtilityProcess type: agentHost, pid: 737553]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:47:57.849Z]\u001b[0m [UtilityProcess type: agentHost, pid: 737553]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:47:57.849Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:47:57.851Z]\u001b[0m IPC Object URL: Removed channel vscode:61271e37-f25e-4737-bf7d-6e42c46e48b0.\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 737577]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 737577]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:47:57.852Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:47:57.853Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:47:57.853Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:47:57.853Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:47:57.855Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 737577]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:47:57.855Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:36147/devtools/browser/e7810e9c-0101-453d-97da-369967a2fada\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:47:55.527Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:47:57.847Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_idle",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "idle",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+            },
+            "interruptedWhileBlocked": {
+              "type": "idle",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 456,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880880612,
+                "trustedInputs": 1,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null
+              },
+              "resumedWhileBusy": false
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "beforeIdleKill": {
+            "lastInputAt": 1795880880612,
+            "killAt": 1795880880622,
+            "elapsedMs": 10,
+            "beforeDeadline": true
+          },
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "stomization Migration] Planned: candidates=0, exclusions=0\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n\u001b[90m[main 2026-11-28T15:48:00.608Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-SXEkya/pending_idle/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:00.608Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/pending_idle/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:35781/devtools/browser/afcc942c-9e68-4034-84a7-78816d1df51d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:738474) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_idle",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "idle",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 456,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "insrc-scratch-host-SXEkya/verify_idle/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:03.660Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-28T15:48:03.660Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-28T15:48:03.674Z]\u001b[0m [UtilityProcess type: agentHost, pid: 739186]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:03.674Z]\u001b[0m [UtilityProcess type: agentHost, pid: 739186]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:03.675Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:03.676Z]\u001b[0m IPC Object URL: Removed channel vscode:ea0f1cd3-5455-4a2a-b4fb-a47dc127e11c.\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 739210]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 739210]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:03.678Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:03.680Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 739210]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:03.680Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46459/devtools/browser/5671b41d-997f-4f71-b948-bdb58aeddcc6\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:03.673Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_validation",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "validation",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "c5573c9c2a8c763b687ea7b9972f4482114914da541d8abbfe1ba549858aa3d5",
+              "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+            },
+            "interruptedWhileBlocked": {
+              "type": "validation",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880886689,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "validation",
+                  "requestId": 1
+                }
+              },
+              "resumedWhileBusy": true
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ts/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n\u001b[90m[main 2026-11-28T15:48:06.373Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-SXEkya/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:06.373Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\u001b[90m[main 2026-11-28T15:48:06.528Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\nDevTools listening on ws://127.0.0.1:46043/devtools/browser/85e814d7-31df-45ed-af44-b9fd11a71c80\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:05.233Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:740055) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_validation",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "validation",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "-28T15:48:09.701Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_validation/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:09.701Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-28T15:48:09.702Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-28T15:48:09.716Z]\u001b[0m [UtilityProcess type: agentHost, pid: 740797]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:09.717Z]\u001b[0m [UtilityProcess type: agentHost, pid: 740797]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:09.717Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:09.719Z]\u001b[0m IPC Object URL: Removed channel vscode:dea4535c-07e6-442f-a8ee-2ebf750baeff.\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 740822]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 740822]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:09.720Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:09.723Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 740822]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:09.723Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:36317/devtools/browser/d2c7ef6d-4b74-4553-a307-8b4f74e6281c\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:08.314Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:09.715Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_result",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "probeAssets": {
+              "phase": "result",
+              "baseEditor": "974c117443f6d9e30ec768c9ee3b762c8810efeb5a50b1c9034133775d1a948f",
+              "baseWorker": "67e940876a5bd36907a744cbceabf45d3d7961c09862e13da8df51e71a9ae2b5",
+              "instrumentedEditor": "f8e92fd756084758b71a5c8e0879caff909e23d5c18b24589791ab602c080291",
+              "instrumentedWorker": "b126952ed80602e822b741df4e2d100c473faf70a36fcc368048154a09059c62",
+              "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+            },
+            "interruptedWhileBlocked": {
+              "type": "result",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 467,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1795880892805,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "result",
+                  "requestId": 1,
+                  "allowed": true
+                }
+              },
+              "resumedWhileBusy": true
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "ho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n\u001b[90m[main 2026-11-28T15:48:12.440Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-SXEkya/pending_result/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:12.440Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/pending_result/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:12.540Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:35065/devtools/browser/cf6b80ec-0afd-4605-b874-37210df5ce74\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:11.315Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:741662) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_result",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "result",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 467,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:15.820Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_result/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:15.820Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_result/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:15.820Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-28T15:48:15.820Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-28T15:48:15.836Z]\u001b[0m [UtilityProcess type: agentHost, pid: 742398]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:15.836Z]\u001b[0m [UtilityProcess type: agentHost, pid: 742398]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:15.836Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:15.838Z]\u001b[0m IPC Object URL: Removed channel vscode:7a63eba6-dda2-4269-80d2-b88791438d7b.\n\u001b[90m[main 2026-11-28T15:48:15.839Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:15.839Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 742423]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:15.839Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 742423]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:15.840Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:15.842Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 742423]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:15.842Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:33035/devtools/browser/1aa29e2e-06e7-4e2b-b5fc-79b0f025d8da\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:14.436Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:15.834Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_receipt",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "receipt",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 463,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.agents/skills: Error: Unable to resolve nonexistent file '/home/subho/.agents/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n\u001b[90m[main 2026-11-28T15:48:18.593Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-SXEkya/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:18.593Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:18.660Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:38183/devtools/browser/4b6de2c2-8874-4781-9a85-048ff0070f5f\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:17.456Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:743249) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_receipt",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "receipt",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 463,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "/tmp/insrc-scratch-host-SXEkya/verify_receipt/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-SXEkya/verify_receipt/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:21.973Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_receipt/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:21.973Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_receipt/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:21.987Z]\u001b[0m [UtilityProcess type: agentHost, pid: 743963]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:21.987Z]\u001b[0m [UtilityProcess type: agentHost, pid: 743963]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:21.987Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:21.989Z]\u001b[0m IPC Object URL: Removed channel vscode:013daa89-1b3b-402a-a40c-cd50b2187b1b.\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 743987]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 743987]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:21.990Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:21.993Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 743987]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:21.993Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:39543/devtools/browser/cd2a0eca-e833-4eff-a9e8-090d1c888930\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:20.435Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:21.985Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_apply",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "apply",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 458,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "hing for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.copilot/skills'\n\u001b[90m[main 2026-11-28T15:48:24.656Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-SXEkya/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-28T15:48:24.656Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\u001b[90m[main 2026-11-28T15:48:24.842Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\nDevTools listening on ws://127.0.0.1:46737/devtools/browser/9187c042-bb4b-4a9c-a13b-2b8025448533\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:23.551Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:744866) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_apply",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "apply",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 458,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "e>))\n\u001b[90m[main 2026-11-28T15:48:28.350Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-28T15:48:28.350Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-28T15:48:28.362Z]\u001b[0m [UtilityProcess type: agentHost, pid: 745625]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:28.362Z]\u001b[0m [UtilityProcess type: agentHost, pid: 745625]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:28.362Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:28.364Z]\u001b[0m IPC Object URL: Removed channel vscode:3fef98d3-5ab3-4815-96e9-20530bc67de5.\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 745649]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 745649]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:28.365Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:28.366Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:28.366Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:28.366Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:28.368Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 745649]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:28.368Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:38299/devtools/browser/079ae948-c956-4e0b-a298-f7099dd97629\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:26.818Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:28.360Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "pending_apply-ack",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "interruptedWhileBlocked": {
+              "type": "apply-ack",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 466,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": true,
+              "attemptedAcks": 1,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "paused": true,
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": true,
+          "commandTrace": [],
+          "exitCode": -1,
+          "timedOut": false,
+          "output": "l>, filter: <none>, correlationId: <none>))\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\u001b[90m[main 2026-11-28T15:48:31.217Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n_performTextEdits [{\"resource\":{\"$mid\":1,\"fsPath\":\"/tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\",\"external\":\"file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\",\"path\":\"/tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\",\"scheme\":\"file\"},\"textEdit\":{\"text\":\"Interrupted_apply_ack\",\"range\":{\"startLineNumber\":1,\"startColumn\":4,\"endLineNumber\":1,\"endColumn\":4}},\"versionId\":1}]\n[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - new versionId 1 file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md\n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md \n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md \n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-SXEkya/scratches/20261128-211830-crash-during-apply-ack.md \n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\nDevTools listening on ws://127.0.0.1:38893/devtools/browser/b2cac56e-9a59-4e04-97aa-252e4deccfa2\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:29.926Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:746522) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
+        },
+        {
+          "passed": true,
+          "vscode": "1.146.0",
+          "platform": "linux",
+          "node": "v24.22.1",
+          "role": "verify_apply-ack",
+          "privateDisplay": true,
+          "display": ":2",
+          "checks": {
+            "pendingCrashRecovery": {
+              "type": "apply-ack",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 466,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          },
+          "warnings": [],
+          "retainedRoot": "/tmp/insrc-scratch-host-SXEkya",
+          "intentionalRestartCrash": false,
+          "commandTrace": [],
+          "exitCode": 0,
+          "timedOut": false,
+          "output": "ck/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:35.045Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-SXEkya/verify_apply-ack/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-28T15:48:35.045Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-28T15:48:35.045Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-28T15:48:35.059Z]\u001b[0m [UtilityProcess type: agentHost, pid: 747289]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:35.059Z]\u001b[0m [UtilityProcess type: agentHost, pid: 747289]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:35.059Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-28T15:48:35.061Z]\u001b[0m IPC Object URL: Removed channel vscode:9c1bde04-fd50-4f49-8b66-c83d606a4945.\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 747314]: attempting to kill the process...\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 747314]: successfully killed the process\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-28T15:48:35.063Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-28T15:48:35.064Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-28T15:48:35.064Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-28T15:48:35.064Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-28T15:48:35.066Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 747314]: received exit event with code 0\n\u001b[90m[main 2026-11-28T15:48:35.066Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:45217/devtools/browser/1b07e9dc-f5d3-43d3-a4fa-f26745e0ea3b\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-28T15:48:33.335Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\nUnknown channel: agentHostClientByokLm\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:48:35.057Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
+        }
+      ]
+    },
+    "floor:authoring": {
+      "retainedRoot": "/tmp/insrc-scratch-host-QE9wIJ",
+      "result": {
+        "passed": true,
+        "vscode": "1.141.0",
+        "platform": "linux",
+        "privateDisplay": true,
+        "checks": {
+          "lockedClosedChatSend": {
+            "exactText": "Selected bold text \ud83d\ude00.",
+            "noSubmit": true,
+            "noSelectionWrite": true
+          },
+          "rememberedMode": {
+            "editableNewPane": true,
+            "lockedNewPane": true
+          },
+          "editableKeyboardSend": {
+            "exactText": "Selected bold text \ud83d\ude00.",
+            "noSubmit": true
+          },
+          "disposedChatSendRetainsCapture": true,
+          "realImagePaste": true,
+          "realFileDrop": true,
+          "trustedNativeEvents": [
+            {
+              "type": "paste",
+              "trusted": true,
+              "files": 1
+            },
+            {
+              "type": "drop",
+              "trusted": true,
+              "files": 1
+            },
+            {
+              "type": "paste",
+              "trusted": true,
+              "files": 0
+            }
+          ],
+          "realPasteDropAndPickers": {
+            "assetCount": 3,
+            "portable": true,
+            "workspaceLink": true,
+            "urlPaste": true
+          },
+          "realPickerCancelAndInvalidImageNoMutation": true,
+          "productionCspLocalImages": {
+            "csp": "default-src 'none'; connect-src 'none'; worker-src blob:; img-src 'self' https://*.vscode-cdn.net data:; font-src 'self' https://*.vscode-cdn.net data:; style-src 'unsafe-inline' 'self' https://*.vscode-cdn.net; script-src 'nonce-vie86LVEQJNM/XLNBZqCmQ==';",
+            "rawInputs": 0,
+            "resizeControls": 0,
+            "images": [
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-QE9wIJ/scratches/assets/ecb5b9f9-646f-4bbe-b40a-45c9bb926938.png",
+                "width": 1
+              },
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-QE9wIJ/scratches/assets/e06f1c13-7334-4ef4-a556-7cff1a6e1059.png",
+                "width": 1
+              },
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-QE9wIJ/scratches/assets/494783b8-ed65-406d-bbd6-44a46acd3d98.png",
+                "width": 1
+              }
+            ]
+          },
+          "composerCap": {
+            "bytes": 65535,
+            "endsWithEllipsis": true,
+            "noSubmit": true
+          },
+          "cleanBrowseDelete": {
+            "allMatchingGroupsClosed": true,
+            "unrelatedTabRetained": true,
+            "browseAndMenuRefreshed": true
+          },
+          "dirtyDeleteCancelled": true,
+          "pendingDeleteCancelled": true,
+          "recoveryDeleteCancelled": true,
+          "unlinkFailureReopenedSameFile": true,
+          "saveRefreshWithDisposedUiNoReopen": true
+        },
+        "warnings": [
+          "[scratches] dropped malformed message: non-string or unknown type",
+          "Scratchpad: Chat closed before the selection could be inserted.",
+          "Scratchpad: Unsupported image content.",
+          "[scratches] dropped malformed message: non-string or unknown type",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying."
+        ],
+        "submitted": 0,
+        "chatCreates": 3,
+        "browseCreates": 1,
+        "retainedRoot": "/tmp/insrc-scratch-host-QE9wIJ",
+        "intentionalRestartCrash": false,
+        "commandTrace": [],
+        "exitCode": 0,
+        "timedOut": false,
+        "output": "ium.\n\u001b[91m[main 2026-11-28T15:46:33.077Z]\u001b[0m [AgentHost:stderr] (node:732945) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-28T15:46:33.980Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:733021) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+      }
+    },
+    "current:authoring": {
+      "retainedRoot": "/tmp/insrc-scratch-host-McivjM",
+      "result": {
+        "passed": true,
+        "vscode": "1.146.0",
+        "platform": "linux",
+        "privateDisplay": true,
+        "checks": {
+          "lockedClosedChatSend": {
+            "exactText": "Selected bold text \ud83d\ude00.",
+            "noSubmit": true,
+            "noSelectionWrite": true
+          },
+          "rememberedMode": {
+            "editableNewPane": true,
+            "lockedNewPane": true
+          },
+          "editableKeyboardSend": {
+            "exactText": "Selected bold text \ud83d\ude00.",
+            "noSubmit": true
+          },
+          "disposedChatSendRetainsCapture": true,
+          "realImagePaste": true,
+          "realFileDrop": true,
+          "trustedNativeEvents": [
+            {
+              "type": "paste",
+              "trusted": true,
+              "files": 1
+            },
+            {
+              "type": "drop",
+              "trusted": true,
+              "files": 1
+            },
+            {
+              "type": "paste",
+              "trusted": true,
+              "files": 0
+            }
+          ],
+          "realPasteDropAndPickers": {
+            "assetCount": 3,
+            "portable": true,
+            "workspaceLink": true,
+            "urlPaste": true
+          },
+          "realPickerCancelAndInvalidImageNoMutation": true,
+          "productionCspLocalImages": {
+            "csp": "default-src 'none'; connect-src 'none'; worker-src blob:; img-src 'self' https://*.vscode-cdn.net data:; font-src 'self' https://*.vscode-cdn.net data:; style-src 'unsafe-inline' 'self' https://*.vscode-cdn.net; script-src 'nonce-hdemkuoZSIFuHDN+Cmw0Qg==';",
+            "rawInputs": 0,
+            "resizeControls": 0,
+            "images": [
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-McivjM/scratches/assets/8900dca3-942c-4ea4-b322-c8261c813201.png",
+                "width": 1
+              },
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-McivjM/scratches/assets/eb10d015-882f-4927-b096-019da4a0bff0.png",
+                "width": 1
+              },
+              {
+                "src": "https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-McivjM/scratches/assets/71bfaa0f-0818-4931-a120-6a703a1c33fd.png",
+                "width": 1
+              }
+            ]
+          },
+          "composerCap": {
+            "bytes": 65535,
+            "endsWithEllipsis": true,
+            "noSubmit": true
+          },
+          "cleanBrowseDelete": {
+            "allMatchingGroupsClosed": true,
+            "unrelatedTabRetained": true,
+            "browseAndMenuRefreshed": true
+          },
+          "dirtyDeleteCancelled": true,
+          "pendingDeleteCancelled": true,
+          "recoveryDeleteCancelled": true,
+          "unlinkFailureReopenedSameFile": true,
+          "saveRefreshWithDisposedUiNoReopen": true
+        },
+        "warnings": [
+          "[scratches] dropped malformed message: non-string or unknown type",
+          "Scratchpad: Chat closed before the selection could be inserted.",
+          "Scratchpad: Unsupported image content.",
+          "[scratches] dropped malformed message: non-string or unknown type",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+          "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying."
+        ],
+        "submitted": 0,
+        "chatCreates": 3,
+        "browseCreates": 1,
+        "retainedRoot": "/tmp/insrc-scratch-host-McivjM",
+        "intentionalRestartCrash": false,
+        "commandTrace": [],
+        "exitCode": 0,
+        "timedOut": false,
+        "output": "d session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-28T15:49:07.567Z]\u001b[0m CodeWindow: failed to load (reason: <unknown>, code: -3)\n\u001b[91m[main 2026-11-28T15:49:10.435Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T12:19:35.387578+00:00",
+  "recordedAt": "2026-11-28T15:50:16.432059+00:00",
   "complete": false,
   "tasks": [
     {
@@ -107,6 +107,21 @@
       "id": "t21",
       "validated": true,
       "testEvidence": "2026-11-28T12:01:21.640Z"
+    },
+    {
+      "id": "t22",
+      "validated": true,
+      "testEvidence": "2026-11-28T15:10:47.801Z"
+    },
+    {
+      "id": "t23",
+      "validated": true,
+      "testEvidence": "2026-11-28T15:38:58.900Z"
+    },
+    {
+      "id": "t24",
+      "validated": false,
+      "testEvidence": "/tmp/.insrc/scratchpad-t24-qualification.json; formal gate pending"
     }
   ],
   "performance": {
@@ -2514,12 +2529,13 @@
       "coordinator": "3b3eb417-da79-4da1-b827-7286dc165689",
       "testResult": "pass",
       "productionChangesSincePackaging": "None; later changes are test fixtures and evidence documents only."
-    }
+    },
+    "currentPackagingStatus": "T21 archive below is historical. Fresh production archive qualification is required in t15 following T22/T23 production changes."
   },
   "acceptance": {
     "ac1": {
       "status": "blocked",
-      "reason": "Idle/background correction passes rendering at full bound and native functionality/recovery requalification; original canonical acknowledgement performance still fails on both required hosts.",
+      "reason": "Concurrent validation and candidate proof adoption have passed functional requalification. Original full-bound canonical acknowledgement performance requires a fresh t15 run; historical failures remain recorded.",
       "evidence": [
         "/tmp/.insrc/scratchpad-t21-qualification.json",
         "/tmp/.insrc/scratchpad-t15-idle-current.json",
@@ -2534,7 +2550,7 @@
         "t14",
         "/tmp/.insrc/scratchpad-t14-qualification.json"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t21-qualification.json"
+      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
     },
     "ac3": {
       "status": "verified",
@@ -2545,7 +2561,7 @@
         "t12",
         "43f300aa-7a56-442e-a314-2eaff2cbf182"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t21-qualification.json"
+      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
     },
     "ac4": {
       "status": "verified",
@@ -2555,13 +2571,20 @@
         "t14",
         "/tmp/.insrc/scratchpad-t14-qualification.json"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t21-qualification.json"
+      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
     }
   },
   "decisionRequested": {
-    "recommended": "Retain full 1MiB support and original render/ack budgets; revise the validation critical path while retaining independent fidelity checks and exact-current application gates. Requires tracked design/plan approval before further implementation.",
-    "measuredBlocker": "Sequential configured validation plus independent host admission exceeds 1s even though input rendering and durable staging are responsive.",
-    "approvedDesignChanged": false
+    "approvedDesignRevision": 8,
+    "approvedPlanRevision": 4,
+    "implementation": [
+      "t22: passed",
+      "t23: passed"
+    ],
+    "remaining": [
+      "t24 formal gate",
+      "t15 original full-bound performance and final acceptance"
+    ]
   },
   "limits": [
     "Native qualification covers Linux X11, VS Code 1.141.0/1.146.0; other platforms are not claimed",
@@ -2584,5 +2607,11 @@
       "vscode-plugin/src/panels/__tests__/scratch-editor-performance-live.test.ts"
     ]
   },
-  "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json"
+  "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
+  "concurrentRequalification": {
+    "task": "t24",
+    "formalGatePassed": false,
+    "functionalEvidence": "/tmp/.insrc/scratchpad-t24-qualification.json",
+    "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T20:58:23.693740+00:00",
+  "recordedAt": "2026-11-28T21:03:37.279984+00:00",
   "complete": false,
   "tasks": [
     {
@@ -79,8 +79,9 @@
     },
     {
       "id": "t15",
-      "validated": false,
-      "testEvidence": "Current self-review correction validation pending; historical pass retained in previousOpenStoryQualification."
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-open-fixes-t15-gate.json",
+      "validatedAt": "2026-11-28T21:03:37.279984+00:00"
     },
     {
       "id": "t16",
@@ -9579,10 +9580,7 @@
   },
   "decisionRequested": {
     "remaining": [
-      "Current affected task validations",
-      "T24 integration validation",
-      "T15 final qualification validation",
-      "Human S001 BUILD approval; known disabled-review presentation issue remains outside this correction"
+      "Human S001 BUILD approval; known disabled-review presentation issue remains outside these corrections."
     ]
   },
   "limits": [
@@ -9594,8 +9592,33 @@
     "task15ChangesCommitted": true,
     "finalBuildApprovalNotRequested": true,
     "lastTask15Gate": {
-      "passed": false,
-      "reason": "Current self-review fixes require renewed gate; prior validation remains historical."
+      "passed": true,
+      "evidence": "/tmp/.insrc/scratchpad-open-fixes-t15-gate.json",
+      "performance": "Fresh80full-bound trusted native samples meet approved LLD9/PLAN5 budget on both hosts.",
+      "packaging": "Current production archive and all4packaging cases pass; final evidence audit passes.",
+      "checks": [
+        {
+          "check": "At full1MiB UTF-8 note and2MiB bridge bounds, qualify <=150ms median keystroke-to-render and <=1500ms ordinary p95 canonical host acknowledgement on both supported-floor/current reference hosts, per approved LLD9 and explicit user acceptance. Preserve original1000ms failure history; any revised-budget failure still blocks validation. No reduced bounds, weakened checks or changed clocks.",
+          "satisfied": true,
+          "evidence": "QUALIFICATION.json and matching external captures record VS Code 1.141.0/1.146.0 at 1048576-byte notes and 2097152-byte bridge bounds. Independently recomputed floor/current medians are 75.55/73.40ms and ordinary p95 acknowledgements 1159.60/1142.70ms. LLD9/PLAN5 approval records match; LLD cites explicit user acceptance. All 24 runtime hashes match. Capture code retains beforeinput-to-render/apply-ack clocks; historical raw measurements are identical to commit 0c7da77c3."
+        },
+        {
+          "check": "Verify production VSIX includes browser JS/CSS and retains Node/CJS activation/uninstall packaging; no remote assets/AI calls or accidental Markdown-wide takeover.",
+          "satisfied": true,
+          "evidence": "Daemon passed all four packaging cases. Tests build production bundles, create and inspect an actual VSIX, check local assets/CSP and exclude external browser dependencies and library AI providers. Independently inspected retained VSIX matches SHA256 944a7c566cf059500dcd87f7b9576333291691581e4ff2279d7120bc542a47e8 and contains editor.js/editor.css, extension.js, uninstall.js and the commonjs marker. Manifest association is optional and restricted to **/.insrc/scratches/*.md."
+        },
+        {
+          "check": "Map actual evidence to ac1-ac4 and every task; preserve failures/unavailable tests honestly, do not mark BUILD valid until mandatory checks pass; update relevant design visuals if implementation changes interactions.",
+          "satisfied": true,
+          "evidence": "QUALIFICATION.json maps ac1-ac4 and all 24 tasks; IDLE-VALIDATION-QUALIFICATION.json supplies detailed case/native associations, with t15/t24 covered separately. Historical failures and blocked snapshots remain retained, and TESTS.md distinguishes builder-reported live evidence from daemon execution. BUILD remains draft and unapproved. The daemon-passed qualification audit checks evidence completeness and blocking conditions. Task-specific changes concern evidence and probes, introducing no interaction changes requiring revised visuals."
+        },
+        {
+          "check": "Retain20ordinary+12sustained+5burst+2resumed+1explicitSave trusted inputs per supported-floor/current host (80total), including cold first jobs and every slow/missing/superseded sample. Latest sustained/burst/resumed canonical acknowledgement must be <=1500ms from its final content edit including300msidle. Separately report superseded edits and explicit action flush timing. Recompute revised-budget verdict from existing unchanged measurements and retain raw original1000ms budgetMet:false flags.",
+          "satisfied": true,
+          "evidence": "Both external captures match embedded records and recorded hashes, retaining 40 trusted samples each with the required 20/12/5/2/1 distribution. Cold acknowledgements of 1766.70/1708.80ms remain included. Latest sustained/burst/resumed acknowledgements are 1064/1094/1281.90ms on floor and 1121.30/1093.10/1345.80ms on current. Superseded null acknowledgements and explicit Save action timings of 695/708.80ms are retained separately. Capture clocks include idle time. The audit recomputes revised verdicts and preserves unchanged historical budgetMet:false records."
+        }
+      ],
+      "reason": "All acceptance checks are supported by inspected repository evidence and daemon results; task-specific changes remain within qualification, packaging validation and evidence recording."
     },
     "buildRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
     "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
@@ -9617,7 +9640,28 @@
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
     "blockerStatus": "Current self-review corrections passed t24 integration validation.",
-    "gateVerdict": "/tmp/.insrc/scratchpad-open-fixes-t24-gate-recovered.json"
+    "gateVerdict": "/tmp/.insrc/scratchpad-open-fixes-t24-gate-recovered.json",
+    "recordedLedgerProof": {
+      "source": "Official BUILD and TESTS ledger after client transport timeout; not a returned MCP verdict.",
+      "observedAt": "2026-11-28T20:58:23.677759+00:00",
+      "buildRevision": {
+        "number": 60,
+        "contentHash": "3f11f73bed83c19b2352dc7181034bbad8446f73c817545b86b99249e2546e87",
+        "at": "2026-11-28T20:56:52.680Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "buildSha256": "56ae18b99b395043fa3d8377baa558c2ac22f609959759d30d02d16baf141ba9",
+      "freshBuildMatchesRequest": true,
+      "passed": true,
+      "daemonTestsPassed": true,
+      "mappedCases": 200,
+      "latestBuildLogLine": "413\t{\"artifactId\":\"BUILD-2846f076fd5f785f-s1\",\"entry\":{\"id\":\"46f29a0e321c487988b3e1ade371f7d3\",\"actor\":{\"id\":\"insrc:build\",\"kind\":\"system\",\"properties\":{}},\"timestamp\":\"2026-11-28T20:56:52.680Z\",\"operation\":\"update\",\"revision\":{\"number\":60,\"contentHash\":\"3f11f73bed83c19b2352dc7181034bbad8446f73c817545b86b99249e2546e87\"},\"outcome\":{\"result\":\"passed\",\"summary\":\"BUILD round: 24 of 24 Task(s) passed\"},\"addresses\":[]}}",
+      "transportFailure": "/tmp/.insrc/scratchpad-open-fixes-t24-gate.json"
+    }
   },
   "previousOpenStoryQualification": {
     "tasks": [

@@ -1,7 +1,7 @@
 {
   "task": "s1/t24",
   "at": "2026-11-28T20:32:07.377204+00:00",
-  "status": "functional-qualified-awaiting-current-gate",
+  "status": "functional-qualified",
   "matrixPassed": true,
   "sourceQualification": "Self-review corrections in open Story S001; approved existing LLD9/PLAN5 and task scope.",
   "runtimeSourceSha256": {
@@ -5422,5 +5422,24 @@
       "finding": "Protocol coverage during validation",
       "resolution": "Add all four previously omitted declared bridge variants to closed-shape/channel tests."
     }
-  ]
+  ],
+  "finalValidation": {
+    "affectedTasksPassed": [
+      "t1",
+      "t6",
+      "t7",
+      "t9",
+      "t17",
+      "t18"
+    ],
+    "integrationTaskPassed": "t24",
+    "finalQualificationTaskPassed": "t15",
+    "finalResults": "QUALIFICATION.json",
+    "humanBuildApproval": false
+  },
+  "selfReviewBaseline": {
+    "report": "/tmp/.insrc/scratchpad-s001-critical-self-review.json",
+    "reproductions": "/tmp/.insrc/scratchpad-s001-critical-self-review.txt",
+    "sourceCommit": "3da2bc017"
+  }
 }

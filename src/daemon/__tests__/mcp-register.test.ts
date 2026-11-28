@@ -14,10 +14,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { registerMcpClients, upsertVibeAgentsSteering, vibeConfigHasServer, type McpRegisterDeps } from '../mcp-register.js';
+import { defaultVibeConfigPath, registerMcpClients, upsertVibeAgentsSteering, vibeConfigHasServer, type McpRegisterDeps } from '../mcp-register.js';
 import type { McpClient, McpClientOutcome } from '../../shared/types.js';
 
 const ROOT = '/opt/insrc/daemon';
+
+test('defaultVibeConfigPath() returns the same string from every call site', () => {
+  const original = process.env['VIBE_HOME'];
+  try {
+    process.env['VIBE_HOME'] = '/tmp/insrc-vibe-home-s4t1';
+    const first = defaultVibeConfigPath();
+    const second = defaultVibeConfigPath();
+    assert.equal(first, second, 'the same call returns the byte-identical string every time');
+    assert.equal(first, '/tmp/insrc-vibe-home-s4t1/config.toml', 'resolves $VIBE_HOME/config.toml, matching defaultVibeHome\'s own computation');
+    delete process.env['VIBE_HOME'];
+    assert.ok(defaultVibeConfigPath().endsWith('/.vibe/config.toml'), 'falls back to ~/.vibe/config.toml when VIBE_HOME is unset, same as defaultVibeHome');
+  } finally {
+    if (original === undefined) delete process.env['VIBE_HOME'];
+    else process.env['VIBE_HOME'] = original;
+  }
+});
 
 interface RunResult { code: number; stdout: string; stderr: string; spawnError?: string }
 

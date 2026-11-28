@@ -106,10 +106,17 @@ interface ClientPlan {
 	readonly addArgs:   (mcpJs: string) => string[];
 }
 
+/** vibe's user config.toml path: $VIBE_HOME|~/.vibe/config.toml -- the one
+ *  place this path is computed; every writer (registerOne, the PID-liveness
+ *  lock primitive) resolves it through this function so they can never agree
+ *  on anything other than the byte-identical string. */
+export function defaultVibeConfigPath(): string {
+	return join(defaultVibeHome(), 'config.toml');
+}
+
 /** vibe's user config.toml text, or undefined when unreadable. */
 function defaultVibeConfigText(): string | undefined {
-	const home = process.env['VIBE_HOME'] ?? join(homedir(), '.vibe');
-	try { return readFileSync(join(home, 'config.toml'), 'utf8'); }
+	try { return readFileSync(defaultVibeConfigPath(), 'utf8'); }
 	catch { return undefined; }
 }
 

@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
 import { getLogger } from '../shared/logger.js';
 import type { McpClient, McpClientOutcome, SteeringSelection } from '../shared/types.js';
-import { acquireVibeConfigLock, createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
+import { acquireVibeConfigLock, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
 import { readSteeringBlock, upsertMarkedSection } from './steering-inject.js';
 
 const log = getLogger('daemon:mcp-register');
@@ -326,30 +326,13 @@ function moveVibeInlineListToTables(text: string, key: string): string {
 }
 
 /**
- * VibeConfigAccess.removeServer only absorbs a CONSECUTIVE run of
- * `[mcp_servers.<sub>]` sub-tables immediately after the entry it removes; a
- * sub-table sitting past an UNRELATED intervening table is left behind in
- * the result text. Finds every such sub-table that chronologically belongs
- * to the NAMED entry: starting right after that entry's own
- * `[[mcp_servers]]` header (which may itself be indented -- headers may
- * carry leading whitespace), scans every SUBSEQUENT header in file order,
- * stopping at the first `[[...]]` (array) header of ANY name -- everything
- * from there on belongs to that new element, never to ours, the same
- * boundary the superseded hand-written removal used. A single-bracket
- * dotted `mcp_servers.<sub>` header found before that boundary is collected
- * as its own exact text span (header line through the next header or end of
- * text); an unrelated single-bracket table is skipped over, not a boundary.
- * The caller strips whichever of these VibeConfigAccess's own
- * consecutive-only absorption did NOT already remove.
- */
-/**
  * Index-preserving: every newline inside a TOML multi-line string (basic
  * `"""` or literal `'''`), replaced by a space, so a `name = "..."` or
  * header-looking LINE that only exists inside some OTHER field's string
  * value (e.g. a docs entry's own multi-line argument) can never be mistaken
- * for real structure by vplEntryOwnSubtableSpans's own line-anchored scans.
- * A `#` runs to end of line first, so a comment's own quotes can never open
- * a fake string and mask real structure after it.
+ * for real structure by removeAllNamedEntries's own line-anchored scans. A
+ * `#` runs to end of line first, so a comment's own quotes can never open a
+ * fake string and mask real structure after it.
  */
 function vplMaskMultilineStringNewlines(text: string): string {
 	const chars = text.split('');
@@ -388,58 +371,6 @@ function vplMaskMultilineStringNewlines(text: string): string {
 	return chars.join('');
 }
 
-/** `entryHeaderStart` is the target entry's own header's offset in the
- *  ORIGINAL text -- everything in the surgically-edited result BEFORE that
- *  same offset is guaranteed byte-identical to the original (VibeConfigAccess
- *  only ever touches the entry's own span onward), so the caller can search
- *  for each span starting there and never match an EARLIER, unrelated
- *  entry's own sub-table merely because its text happens to contain the
- *  same substring (e.g. as a prefix of a longer sub-table body). */
-function vplEntryOwnSubtableSpans(text: string, name: string): { readonly entryHeaderStart: number; readonly spans: readonly string[] } | undefined {
-	const masked = vplMaskMultilineStringNewlines(text);
-	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
-	// A quoted header component may contain '#', '.' or ']', so a header
-	// regex that stops at the first '#' (as moveVibeInlineListToTables's own
-	// simpler scan does) would miss a header like ["user#prefs"] entirely --
-	// and since this function bounds each removed span by "up to the NEXT
-	// recognized header", a header it fails to recognize would wrongly let
-	// that span swallow everything up to the one AFTER it (or EOF) instead,
-	// deleting unrelated content. Mirrors vibe-config-access.ts's own
-	// KEY_SEGMENT/DOTTED_KEY/HEADER_RE convention for exactly this reason.
-	const keySegment = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
-	const dottedKey = `${keySegment}(?:\\s*\\.\\s*${keySegment})*`;
-	const headerRe = new RegExp(`^[ \\t]*(\\[\\[|\\[)[ \\t]*(${dottedKey})[ \\t]*(\\]\\]|\\])[ \\t]*(?:#.*)?\\r?$`, 'gm');
-	const headers = [...masked.matchAll(headerRe)];
-	for (let i = 0; i < headers.length; i++) {
-		const m = headers[i]!;
-		if (m[1] !== '[[') continue;
-		const first = vplFirstComponent(m[2]!);
-		if (first === undefined || first.name !== 'mcp_servers' || first.dotted) continue;
-		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : masked.length;
-		if (!nameLineRe.test(masked.slice(m.index!, bodyEnd))) continue;
-		// This IS the target entry's own header. Scan forward from here. Only
-		// a sub-table that is NOT part of the initial consecutive run is
-		// collected: VibeConfigAccess's own absorption already removes a
-		// consecutive one itself, so re-collecting it here would be
-		// redundant with (and risk colliding with) something it already did.
-		const spans: string[] = [];
-		let sawNonSubtable = false;
-		for (let j = i + 1; j < headers.length; j++) {
-			const next = headers[j]!;
-			if (next[1] === '[[') break; // a new array element -- everything after it is someone else's
-			const nextFirst = vplFirstComponent(next[2]!);
-			const isSubtable = nextFirst !== undefined && nextFirst.name === 'mcp_servers' && nextFirst.dotted;
-			if (!isSubtable) { sawNonSubtable = true; continue; }
-			if (!sawNonSubtable) continue; // still consecutive -- VibeConfigAccess already handles this one
-			const start = next.index!;
-			const end = j + 1 < headers.length ? headers[j + 1]!.index! : text.length;
-			spans.push(text.slice(start, end));
-		}
-		return { entryHeaderStart: m.index!, spans };
-	}
-	return undefined;
-}
-
 /** How many real `mcp_servers` array entries are named `name` -- a REAL
  *  parse (smol-toml), the same ambiguity criterion VibeConfigAccess itself
  *  uses, rather than a text heuristic. */
@@ -453,18 +384,20 @@ function vplCountNamedEntries(text: string, name: string): number {
 }
 
 /**
- * Removes EVERY `[[mcp_servers]]` entry named `name`, used only when more
- * than one such entry exists -- a genuinely ambiguous config
- * VibeConfigAccess's own removeServer refuses to touch at all (it never
- * guesses which of several same-named entries was meant). The superseded
- * hand-written removal had no such ambiguity check and simply dropped every
- * matching chunk, so this mirrors that one specific case locally rather
- * than letting the whole cleanup refuse on it. For each matching entry,
- * drops its own header+fields and every `mcp_servers.<sub>` sub-table still
- * attached to it (consecutive or not, by the same forward-scan rule
- * vplEntryOwnSubtableSpans uses); a genuinely unrelated table in between is
- * never added to the removal set, so it survives untouched regardless of
- * how many matching entries this removes.
+ * Removes EVERY `[[mcp_servers]]` entry named `name` (the common case holds
+ * exactly one; a genuinely ambiguous config can hold more -- the superseded
+ * hand-written removal had no ambiguity check at all and simply dropped
+ * every matching chunk, so this matches that for any count). Builds its
+ * result purely from each matching header's own OFFSET in the original
+ * text -- never a post-hoc search against an already-edited result -- so a
+ * collected span's text can never be confused with an unrelated entry's
+ * identical-looking sub-table, a prefix of a longer one, or a line that
+ * merely looks like structure sitting inside some OTHER field's own
+ * multi-line string value. For each matching entry, drops its own
+ * header+fields and every `mcp_servers.<sub>` sub-table still attached to
+ * it (scanning forward until the next `[[...]]` array header of any name,
+ * matching real TOML's own attachment rule); a genuinely unrelated table in
+ * between is never added to the removal set, so it survives untouched.
  */
 function removeAllNamedEntries(text: string, name: string): string {
 	const masked = vplMaskMultilineStringNewlines(text);
@@ -506,106 +439,51 @@ function removeAllNamedEntries(text: string, name: string): string {
 
 /**
  * Remove a legacy insrc [[mcp_servers]] entry from the repo's own
- * .vibe/config.toml, via the shared real-TOML VibeConfigAccess (sc4) instead
- * of a hand-written line-based removal. Returns 'absent' when the file has
- * no such entry (or cannot be read), 'removed' after rewriting the file
- * without it — deleting the file entirely when nothing but the entry
- * remains. An inline `mcp_servers` list is first moved to tables (see
- * moveVibeInlineListToTables above), because TOML cannot hold both forms and
- * VibeConfigAccess itself refuses rather than guesses at that conversion.
- * This path is per-repo (distinct from defaultVibeConfigPath()) and, unlike
- * registerOne's own user-global write (t6), is not lock-protected: only the
- * daemon itself ever touches a given repo's project config, so no second
- * writer can race it. The lock/tmp mechanics VibeConfigAccess's generic
- * write engine still needs run on the real filesystem; only the FINAL commit
- * is redirected through the existing writeVibeProjectConfig/
- * removeVibeProjectConfig seams, so every existing injection point keeps
- * working. IO errors, and a config that cannot be brought to a valid form,
- * propagate — the caller guards and never fails the MCP registration on a
- * cleanup write.
+ * .vibe/config.toml. Returns 'absent' when the file has no such entry (or
+ * cannot be read), 'removed' after rewriting the file without it — deleting
+ * the file entirely when nothing but the entry remains. An inline
+ * `mcp_servers` list is first moved to tables (moveVibeInlineListToTables
+ * above), because TOML cannot hold both forms. This path is per-repo
+ * (distinct from defaultVibeConfigPath()) with exactly one writer (the
+ * daemon itself), so it is not lock-protected the way registerOne's own
+ * user-global write is (t6) -- there is nothing to serialize against. The
+ * actual removal (removeAllNamedEntries above) is a direct, offset-based
+ * text edit rather than a call through the shared VibeConfigAccess module
+ * (sc4): VibeConfigAccess's own removeServer refuses a genuinely ambiguous
+ * config (more than one entry sharing the target name) rather than
+ * guessing which was meant, which the superseded hand-written removal never
+ * did -- preserving that exact, disclosed behavior (every matching entry
+ * dropped, not a refusal) for this specific call site is why the edit is
+ * done locally instead. IO errors, and a config that cannot be brought to a
+ * valid form (moveVibeInlineListToTables throws), still propagate — the
+ * caller guards and never fails the MCP registration on a cleanup write.
  */
 export function removeVibeProjectServer(
 	repoPath: string,
 	deps: McpRegisterDeps = {},
 ): 'absent' | 'removed' {
-	const mainPath = vibeProjectConfigPath(repoPath);
 	const readText = deps.vibeProjectConfigText ?? defaultVibeProjectConfigText;
 	const writeText = deps.writeVibeProjectConfig ?? ((p: string, t: string) => writeFileSync(vibeProjectConfigPath(p), t, 'utf8'));
 	const removeFile = deps.removeVibeProjectConfig ?? ((p: string) => rmSync(vibeProjectConfigPath(p)));
-	// Everything except the main config path itself (the lock file, the
-	// surgical write engine's own tmp file) is purely incidental to this one
-	// call: this path has exactly one writer (the daemon itself — see this
-	// function's own doc comment), so there is nothing to serialize against
-	// and nothing worth persisting on real disk (which would also fail for a
-	// fake/test repoPath with no real .vibe directory). Keep it all in memory.
-	const scratch = new Map<string, string>();
-	const normalized = (): string | undefined => {
-		const found = readText(repoPath);
-		return found === undefined ? undefined : moveVibeInlineListToTables(found, 'mcp_servers');
-	};
-	// Computed from the text BEFORE VibeConfigAccess edits anything, since a
-	// sub-table's own ownership (which entry's `[[`-chunk it chronologically
-	// sits in) can only be read off the ORIGINAL structure -- not off
-	// whatever VibeConfigAccess's edit leaves behind.
-	const initialText = normalized();
-	if (initialText === undefined) return 'absent';
-	// A genuinely ambiguous config (more than one entry named 'insrc') is
-	// exactly what VibeConfigAccess's own removeServer refuses to touch at
-	// all -- it never guesses which same-named entry was meant. The
-	// superseded hand-written removal had no such ambiguity check and
-	// simply dropped every matching chunk, so that ONE specific case is
-	// still handled directly here, bypassing VibeConfigAccess for just this
-	// call, rather than letting the whole cleanup refuse on it.
-	if (vplCountNamedEntries(initialText, 'insrc') > 1) {
-		const result = removeAllNamedEntries(initialText, 'insrc');
-		if (result.trim() === '') removeFile(repoPath);
-		else writeText(repoPath, result);
-		return 'removed';
-	}
-	const entryOwnSubtables = vplEntryOwnSubtableSpans(initialText, 'insrc');
-	const fs: VibeConfigFs = {
-		read: p => (p === mainPath ? normalized() : scratch.get(p)),
-		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },
-		remove: p => { scratch.delete(p); },
-		write: (p, content) => { scratch.set(p, content); },
-		rename: (from, to) => {
-			const raw = scratch.get(from) ?? '';
-			scratch.delete(from);
-			if (to !== mainPath) { scratch.set(to, raw); return; }
-			// The real commit point: decide write-vs-delete from the FINAL
-			// content before it ever reaches writeVibeProjectConfig, so a
-			// cleanup that empties the file calls removeVibeProjectConfig
-			// instead — mutually exclusive, matching the old behavior exactly
-			// (never both). Strips whichever of the removed entry's own
-			// sub-tables VibeConfigAccess's own consecutive-only absorption
-			// did NOT already remove (one past an unrelated intervening
-			// table), identified before the edit by vplEntryOwnSubtableSpans.
-			// Every match search starts at entryHeaderStart: the result's own
-			// bytes before that offset are guaranteed identical to the
-			// original (VibeConfigAccess never touches anything earlier),
-			// so a span can never be matched against an EARLIER, unrelated
-			// entry's own sub-table just because its text happens to
-			// contain the same substring (e.g. as a shorter prefix of a
-			// longer one).
-			let content = raw;
-			if (entryOwnSubtables !== undefined) {
-				let cursor = entryOwnSubtables.entryHeaderStart;
-				for (const span of entryOwnSubtables.spans) {
-					const idx = content.indexOf(span, cursor);
-					if (idx === -1) continue;
-					content = content.slice(0, idx) + content.slice(idx + span.length);
-					cursor = idx;
-				}
-			}
-			if (content.trim() === '') removeFile(repoPath);
-			else writeText(repoPath, content);
-		},
-		isRegularFile: p => (p === mainPath ? readText(repoPath) !== undefined : scratch.has(p)),
-		exists: p => (p === mainPath ? readText(repoPath) !== undefined : scratch.has(p)),
-	};
-	const outcome = createVibeConfigAccess(mainPath, fs).removeServer('insrc');
-	if (outcome.kind === 'refused') throw new Error(outcome.reason);
-	return outcome.kind === 'absent' ? 'absent' : 'removed';
+	const found = readText(repoPath);
+	if (found === undefined) return 'absent';
+	const text = moveVibeInlineListToTables(found, 'mcp_servers');
+	if (vplCountNamedEntries(text, 'insrc') === 0) return 'absent';
+	// removeAllNamedEntries builds its result purely from HEADER POSITIONS
+	// in the original text (never a post-hoc text search against the
+	// already-edited result), so it is immune to the entire class of bug
+	// that plagued every earlier round here: a collected span's own text
+	// accidentally matching something else in the file -- an unrelated
+	// entry's identical-looking sub-table, a shorter prefix of a longer
+	// one, or (worst of all) a line that merely LOOKS like real structure
+	// sitting inside some OTHER field's own multi-line string value. One
+	// pass over real header offsets, one slice, no string-content
+	// ambiguity possible at any step.
+	const result = removeAllNamedEntries(text, 'insrc');
+	if (result === text) return 'absent'; // the name matched only inside a string value -- nothing removed
+	if (result.trim() === '') removeFile(repoPath);
+	else writeText(repoPath, result);
+	return 'removed';
 }
 
 /** Does vibe's config.toml text already declare an [[mcp_servers]] table named

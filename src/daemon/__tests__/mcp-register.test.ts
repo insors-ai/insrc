@@ -781,6 +781,22 @@ test('removeVibeProjectServer deletes the file when removing every duplicate ins
 	assert.deepEqual(removed, ['/r']);
 });
 
+test('removeVibeProjectServer never matches a sub-table-removal span against TEXT THAT MERELY LOOKS IDENTICAL sitting inside an earlier entry\'s own multi-line string value, even when a real, later sub-table with that exact same text genuinely exists', async () => {
+	const { removeVibeProjectServer } = await import('../mcp-register.js');
+	// docs' own multi-line argument happens to CONTAIN, as plain string
+	// content, text identical to a real [mcp_servers.env] sub-table.
+	// insrc's own non-consecutive sub-table (past [tools]) is genuinely
+	// real and must be the one removed -- never the fake text inside docs'
+	// string, which must survive byte for byte.
+	const files = new Map([['/r', '[[mcp_servers]]\nname = "docs"\nargs = [\'\'\'\n[mcp_servers.env]\nX = "1"\n\'\'\']\n\n[[mcp_servers]]\nname = "insrc"\n[tools]\nfoo = 1\n[mcp_servers.env]\nX = "1"\n']]);
+	const removed: string[] = [];
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.equal(text, '[[mcp_servers]]\nname = "docs"\nargs = [\'\'\'\n[mcp_servers.env]\nX = "1"\n\'\'\']\n\n[tools]\nfoo = 1\n', 'docs\' own multi-line string survives byte for byte, including its embedded fake-looking text; insrc\'s own fields and its REAL non-consecutive sub-table are gone; [tools] survives');
+	assert.equal(removed.length, 0);
+});
+
 test('removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n[mcp_servers.env]\nX = "1"\n[tools]\nfoo = 1\n']]);

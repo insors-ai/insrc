@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1795869400579-5mi1tb",
+    "runId": "wf-1795888799792-sc45yy",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-28T12:38:36.649Z",
+    "createdAt": "2026-11-28T18:02:51.743Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 107947,
+    "elapsedMs": 163072,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
@@ -29,9 +29,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 8,
-        "contentHash": "efc251e8b01d20ab59e3464dd63e69fda1f7de4d6d8a164de11a61b1bafca61e",
-        "at": "2026-11-28T12:38:40.200Z",
+        "number": 9,
+        "contentHash": "65a3467c1e828820c6b14565a2000f28491ce5ad876c490bf14172506b84d897",
+        "at": "2026-11-28T18:02:55.283Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -40,13 +40,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 8,
+        "revision": 9,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-11-28T14:23:18.285Z"
+        "at": "2026-11-28T18:38:33.656Z"
       }
     },
     "envelope": {
@@ -54,11 +54,11 @@
       "references": [],
       "attachments": []
     },
-    "revision": 8
+    "revision": 9
   },
   "body": {
     "summary": {
-      "prose": "S001 now renders a full 1MiB note in75-79ms on both native reference hosts, but its serial fidelity path still misses the1s acknowledgement target. This revision overlaps independent read-only checks after the unchanged300ms gap and adopts only fully checked immutable candidate proofs on exact canonical confirmation. Native application still requires current configured-codec authorization, independent host success and a final native version/digest match; all prior one-pane, recovery and action behavior remains. Performance is unqualified until the original native gate passes.",
+      "prose": "The implemented single-pane scratchpad editor and its complete safety/lifecycle contract are retained. This acceptance-only revision records the user's acceptance of measured 1.13–1.22 second ordinary p95 and approximately1.4 second resumed acknowledgement at full1MiB, setting a1500ms ceiling for ordinary p95 and latest sustained/burst/resumed acknowledgement. The150ms median render target,2MiB bridge bound,300ms idle gap and all original measurement clocks and fidelity checks remain unchanged. Prior1000ms failures remain historical; no production or UX changes are authorized by this revision.",
       "audience": "technical"
     },
     "hldContextSlice": {
@@ -492,9 +492,9 @@
           "recoverable": true
         },
         {
-          "scenario": "Revised architecture still exceeds original full-bound latency target",
-          "detection": "All ordinary native samples and latest burst/resumed acknowledgements are timed on the original clocks; original150msmedian/1000msp95 gates fail on either required host.",
-          "response": "Keep t15 and BUILD failed, preserve every sample/failure and seek another tracked design decision. Do not reduce bounds, omit slow edits, reinterpret receipt as ack or weaken checks.",
+          "scenario": "Full-bound acknowledgement exceeds revised accepted ceiling",
+          "detection": "Original beforeinput-to-render/apply-ack clocks exceed150ms median render or1500ms ordinary p95/latest sustained, burst or resumed acknowledgement on either required host.",
+          "response": "Keep t15/BUILD failed if revised ceiling is unmet. Retain all original1000ms failure records, current measurements and superseded samples. No reduced bounds, omitted slow edits, receipt-as-ack or weakened fidelity checks.",
           "userImpact": "No false completed-build claim.",
           "recoverable": true
         }
@@ -551,13 +551,13 @@
           "source": "c3"
         },
         {
-          "text": "s1 measured-evidence and source bundle ground explicit bounded selected-text insertion with no submit, one pane, local CSP assets, fidelity and recovery. Performance remains unaccepted until original full-bound budgets pass.",
+          "text": "s1 measured-evidence and source bundle ground explicit bounded selected-text insertion with no submit, one pane, local CSP assets, fidelity and recovery. Performance is accepted only against the revised1500ms acknowledgement and unchanged150ms render budgets, with original1000ms failures retained.",
           "source": "c17"
         }
       ]
     },
     "testStrategy": {
-      "testFramework": "Existing node:test/assert, actual packaged Milkdown/Blob workers, independent Node host worker, and private-display real VSCode native coordinator suites. t16-t21 are passed history; QUALIFICATION.json records current render pass and canonical-ack failure. This proposed concurrent/proof-adoption revision has no implementation or performance qualification yet.",
+      "testFramework": "Existing node:test/assert, actual packaged Milkdown/Blob workers, independent Node host worker, private-display real VSCode native suites. All functional tasks including t24 passed; both complete40-input full-bound native reports and fresh production VSIX are retained in QUALIFICATION.json. Re-evaluate existing measured evidence under revised1500ms acknowledgement acceptance; preserve original1000ms failures.",
       "testLevels": [
         {
           "level": "unit",
@@ -602,12 +602,13 @@
             "Close/reload while draft receipt/apply/ack is delayed; prove recovery without false saved state or draft loss.",
             "Multiple groups/panes, remembered lock, locked selection, select->click Send with chat closed/ready/disposed, and no automatic submission.",
             "Real image paste/drop, URL paste, workspace link/image insertion, CSP/offline operation and error paths.",
-            "Budget: 1 MiB UTF-8 note and boundaries; responsiveness target <=150 ms median keystroke-to-render and <=1 s p95 host acknowledgement on a recorded reference host, with a smaller supported bound or explicit design revision if unmet.",
-            "Repeat full 1MiB 20-trusted-edit qualification on recorded floor/current VS Code private display. Preserve <=150ms median keystroke-to-render and <=1s p95 host ack targets; ordinary latest-burst clock starts at final content edit and includes the 300ms idle delay. Explicit flush starts at action. Report superseded edits separately, no missing slow acknowledgements hidden.",
+            "Budget: 1 MiB UTF-8 note and boundaries; responsiveness target <=150 ms median keystroke-to-render and <=1.5 s p95 host acknowledgement on a recorded reference host, with a smaller supported bound or explicit design revision if unmet.",
+            "Repeat full 1MiB 20-trusted-edit qualification on recorded floor/current VS Code private display. Preserve <=150ms median keystroke-to-render and <=1.5s p95 host ack targets; ordinary latest-burst clock starts at final content edit and includes the 300ms idle delay. Explicit flush starts at action. Report superseded edits separately, no missing slow acknowledgements hidden.",
             "Add sustained typing, bursts, resumed typing during long validation, Save/Send/Undo/Redo/lock/native autosave while pending and process interruption before idle/result/ack. Measure rendering, staging and job/application separately; immediate serialization or intent capture that still misses render budget blocks acceptance.",
             "Re-run affected existing authoring/lifecycle/recovery/corpus/packaging mapping; no skip, reduced note bound or revised latency clock counts as success.",
-            "Re-run original 1MiB 20 ordinary trusted edits plus12sustained/5burst/2resumed/1explicitSave on each supported-floor/current native host. Preserve <=150msmedian render and <=1sp95canonical ack including300msgap; latest burst/resumed results also meet1s. Include cold first job and all slow/missing results, report superseded edits without claiming their missing ack is success.",
-            "Repeat all t21 native save/undo/revert/autosave, rich authoring/explicitSend, lock/preference failure, multipane/cross-window and six process-interruption phases after scheduling/proof changes. Missing/skipped required evidence blocks BUILD."
+            "Re-run original 1MiB 20 ordinary trusted edits plus12sustained/5burst/2resumed/1explicitSave on each supported-floor/current native host. Preserve <=150msmedian render and <=1.5sp95canonical ack including300msgap; latest burst/resumed results also meet1.5s. Include cold first job and all slow/missing results, report superseded edits without claiming their missing ack is success.",
+            "Repeat all t21 native save/undo/revert/autosave, rich authoring/explicitSend, lock/preference failure, multipane/cross-window and six process-interruption phases after scheduling/proof changes. Missing/skipped required evidence blocks BUILD.",
+            "Retain all80 trusted samples, including cold first jobs,20ordinary+12sustained+5burst+2resumed+1explicitSave on each host. Recompute acceptance against150ms median render and1500ms ordinary p95/latest sustained/burst/resumed ack; keep raw budgetMet:false and1000ms historical verdicts intact. Preserve explicit Save timing,300ms idle,all clocks and full1MiB/2MiB bounds."
           ],
           "fixturesNeeded": [
             "Real VS Code host at the supported engine floor and current 1.146.0 where available; capture versions and unavailable coverage honestly.",
@@ -644,85 +645,65 @@
       ]
     },
     "migration": {
-      "stateBefore": "s1 context bundles Native qualification reuse and Current validation/native canonical boundaries, plus committed QUALIFICATION.json, show implemented and passed t16-t21, retained single pane/current-only durable staging, and full-bound render75-79ms versus failed canonical p95ack2.43-2.52s. Existing serial checks and own-revision cache invalidation remain in production; this revision is proposed only.",
-      "stateAfter": "Same one-pane .md/native lifecycle and all original bounds/checks; bounded configured and host checks overlap after the same gap, with exact canonical adoption of executor-local fully checked candidate source proofs. Native mutation still joins both current successes and exact native guards. Completion remains conditional on unchanged native latency and regression gates.",
+      "stateBefore": "Direct-read S001 evidence following analyzer ENOTDIR: all23other tasks passed, unchanged production implementation and full1MiB measurements, t15 failed original1000ms acknowledgement criterion. User has now accepted ordinary p951.13–1.22s and resumed ~1.4s.",
+      "stateAfter": "Same implementation,contracts,UI,files,bounds and safety requirements. Acceptance ceiling1500ms for ordinary p95 and latest sustained/burst/resumed acknowledgement; unchanged150ms median render. Re-evaluated recorded evidence may qualify only after revised LLD/PLAN approval and formal task validation.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "After fresh human LLD approval, revise PLAN with tracked proof-adoption and concurrent-join tasks plus requalification dependencies; preserve t1-t21 history and failed t15. No implementation starts under the old plan.",
+          "action": "Present acceptance-only LLD revision for human approval; retain LLD8 and original failure history.",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Implement and qualify executor-local immutable candidate handoff/adoption with exact canonical confirmation and invalidation. Keep complete source verification as fallback and prove every original fidelity assertion remains.",
+          "action": "Revise PLAN acceptance wording while preserving all24task IDs,dependencies,completed work and named tests; present for human approval.",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Implement closed exact-stage validation-intent and concurrent independent host preparation/join without putting staging behind validation or granting apply authority. Update both bridge consumers atomically in the same extension package; qualify races and captured actions.",
+          "action": "Re-admit t15, add explicit revised-budget evidence/audit against all existing80samples, retain raw1000ms failure flags, and run formal t15 validation. No production changes.",
           "rollbackable": true
         },
         {
           "order": 4,
-          "action": "Requalify packaged CSP/corpus, affected task mappings and floor/current native lifecycle/authoring/interruption; then rerun original full-bound latency. BUILD stays failed on any required skip/missing/failure. Preserve prior measurements.",
+          "action": "Present final BUILD only after mandatory revised checks pass and obtain explicit human approval; separate reopen BUILD approval remains distinct.",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "sc1 and all daemon/public IPC contracts are unchanged; canonical .md files and apply:false recovery records remain readable. Private bridge/worker protocol changes ship atomically with host and renderer; reject unknown or mismatched protocol/epoch rather than allowing an old pane to bypass checks. Reloading falls back to full verification; no recovery record implicitly resumes or authorizes validation/application.",
-      "zeroDowntime": false,
+      "backwardCompat": "No API,bridge,worker protocol,stored data or runtime behavior changes; sc1 and all prior native lifecycle and safety guarantees unchanged.",
+      "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Preserve serial validation and adopt exact verified candidates",
-        "oneLineSummary": "Reuse successful candidate source proofs after canonical confirmation, keeping serial verification.",
-        "approach": "Extend existing immutable verifier cache lifetime across an exact own canonical acknowledgement. Reuse only fully checked candidate inventory at matching canonical bytes/version/digest in the same codec epoch; retain independent host checks and the existing serialized configured-then-host contract.",
+        "name": "Accept measured full-bound acknowledgement with 1500ms ceiling",
+        "oneLineSummary": "Preserve implemented design and update latency acceptance only.",
+        "approach": "Retain LLD8 contracts and all safety checks; record user acceptance and replace original1000ms acknowledgement ceiling with1500ms on ordinary p95 and latest sustained/burst/resumed metrics. Preserve all historical failures against original threshold.",
         "pros": [
-          "Smallest cache-only correction; no new validation-intent bridge message.",
-          "Retains original independent checks."
+          "Matches user decision and observed evidence",
+          "No production changes or reduced bounds"
         ],
         "cons": [
-          "Warm burst evidence already exceeds1s; cache alone is not evidence the original target can hold.",
-          "Host admission remains serial on the critical path."
+          "Weaker acknowledgement responsiveness target than original1second"
         ],
-        "costEstimate": "M",
-        "reasonRejected": "Small cache-only change does not remove serial warm checks."
+        "costEstimate": "XS"
       },
       {
         "id": "a2",
-        "name": "Concurrent independent validation with exact canonical proof adoption",
-        "oneLineSummary": "Start both bounded read-only checks after the gap and join their exact-current results before native application.",
-        "approach": "Reuse the existing pane scheduler, two independent executors, durable staging and canonical controller. Add a closed bounded validation-intent operation for an already staged exact generation; it can compute host proof but never authorizes apply. Only current apply:true authorization plus successful exact-base host proof permits canonical mutation. Each executor may adopt its own fully checked immutable candidate inventory as next-base proof only upon exact canonical bytes/version/digest confirmation; no cross-executor proof, mutable AST, renderer assertion or receipt becomes native authority.",
+        "name": "Retain original 1000ms ceiling",
+        "oneLineSummary": "Leave t15 failed and require further performance design.",
+        "approach": "Keep the original acknowledgement ceiling and continue tracked design and implementation work to meet1000ms while preserving fidelity and full-size bounds.",
         "pros": [
-          "Removes sequential full checks and repeated already-verified base work while retaining all fidelity requirements.",
-          "Preserves immediate staging and the existing current-only native apply boundary.",
-          "Full native performance remains an objective required gate."
+          "Retains original target"
         ],
         "cons": [
-          "Adds a private validation-intent identity/join and candidate-adoption lifecycle requiring race qualification.",
-          "Measured budget is not guaranteed; further profiling may be necessary if the original gate still fails."
+          "Contradicts user's explicit acceptance of measured latency and adds unrequested work"
         ],
-        "costEstimate": "L"
-      },
-      {
-        "id": "a3",
-        "name": "Concurrent checks without next-base reuse",
-        "oneLineSummary": "Overlap independent passes while invalidating every proof on each canonical revision.",
-        "approach": "Add the same bounded read-only validation-intent/join while retaining unconditional cache invalidation after own canonical changes. Keep all source checks cold for each edit and require both exact successful checks before application.",
-        "pros": [
-          "Simpler proof lifetime than candidate adoption.",
-          "Independent full validation remains intact."
-        ],
-        "cons": [
-          "Measured configured check alone takes~1.23s before gap/transport; overlap alone cannot plausibly meet1s for ordinary cold checks.",
-          "Avoids one bottleneck but retains repeated complete source validation."
-        ],
-        "costEstimate": "M",
-        "reasonRejected": "Cold configured check alone exceeds the target before host latency."
+        "costEstimate": "L",
+        "reasonRejected": "Preserves functional contracts but requires further unrequested performance work."
       }
     ],
-    "chosenAlternative": "a2",
+    "chosenAlternative": "a1",
     "openQuestions": [],
     "uxDefinition": {
       "type": "AdaptiveCard",
@@ -990,10 +971,12 @@
     },
     "epicImpact": {
       "applies": false,
-      "reason": "First Story; no other approved BUILD to analyse.",
+      "reason": "First Story; acceptance-only revision.",
       "storiesCovered": [],
-      "findings": "No sibling contract change.",
-      "sources": []
+      "findings": "No new behavior or sibling impact; preserve prior completed implementation and all boundaries.",
+      "sources": [
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/QUALIFICATION.json"
+      ]
     },
     "companions": [
       {
@@ -1133,6 +1116,18 @@
       "kind": "code",
       "ref": "vscode-plugin/src/panels/scratch-markdown.ts",
       "quotedText": "Current job checks source and candidate; verified(source) returns frozen source/inventory only. Proposed adoption must reuse only that complete executor-local proof, never AST or native authority."
+    },
+    {
+      "id": "c80",
+      "kind": "stakeholder",
+      "ref": "Current user chat: latency acceptance",
+      "quotedText": "this is fine, 1.1-1.2 secs is acceptable. / yes, 1.4 sec is ok"
+    },
+    {
+      "id": "c81",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/QUALIFICATION.json",
+      "quotedText": "Full1MiB floor/current40samples each:median75.8/80.5ms,p95ack1133.7/1217.6ms;resumed1406.0/1374.7ms. Original1000ms failure remains historical."
     }
   ]
 }

@@ -676,6 +676,31 @@ test('a quoted key containing a literal \'=\' never misplaces where that line\'s
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }]);
 });
 
+test('a managed field written with TOML\'s 8-digit \\U unicode escape (decoding to the same name) is recognized in place, not left as a stale duplicate', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    '"com\\U0000006Dand" = "node"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.equal((finalText.match(/command/g) ?? []).length, 1, 'exactly one command-meaning key remains, not a stale \\U-escaped one plus a freshly inserted duplicate');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }]);
+});
+
+test('upsertServer on a GENUINELY MISSING file (never created at all, not merely empty) creates it rather than always refusing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = join(root, 'does-not-exist', 'config.toml');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.equal(result.kind, 'written', 'creating a brand-new file is a real write, never refused as if something concurrently changed');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

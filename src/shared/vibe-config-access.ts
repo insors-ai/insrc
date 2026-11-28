@@ -270,12 +270,41 @@ function entryBodyLines(entry: VibeConfigEntry): string[] {
   return lines;
 }
 
+/** Decode a basic (double-quoted) TOML string's own escapes: the named ones
+ *  TOML defines (\b \t \n \f \r \" \\) plus BOTH its Unicode forms --
+ *  \uXXXX (4 hex digits) AND \UXXXXXXXX (8 hex digits). JSON.parse only
+ *  understands \uXXXX, so a key or value written with TOML's own 8-digit
+ *  form (e.g. "com\U0000006Dand") would fail to decode through JSON and
+ *  silently fall back to its raw, undecoded spelling -- comparing it on
+ *  surface text rather than on what it actually MEANS. */
+function decodeTomlBasicString(inner: string): string {
+  let out = '';
+  for (let i = 0; i < inner.length; i++) {
+    const c = inner[i]!;
+    if (c !== '\\') { out += c; continue; }
+    const next = inner[i + 1];
+    switch (next) {
+      case 'b': out += '\b'; i += 1; break;
+      case 't': out += '\t'; i += 1; break;
+      case 'n': out += '\n'; i += 1; break;
+      case 'f': out += '\f'; i += 1; break;
+      case 'r': out += '\r'; i += 1; break;
+      case '"': out += '"'; i += 1; break;
+      case '\\': out += '\\'; i += 1; break;
+      case 'u': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 6), 16)); i += 5; break;
+      case 'U': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 10), 16)); i += 9; break;
+      default: out += next ?? ''; i += 1; break;
+    }
+  }
+  return out;
+}
+
 /** Decode a single quoted or bare TOML key segment's quoting away (shares
  *  the same basic/literal-string decoding as splitDottedKey, for the same
  *  reason: a key's own text must be compared on what it MEANS, not on its
  *  surface spelling). */
 function decodeKeySegment(seg: string): string {
-  if (seg.startsWith('"')) { try { return JSON.parse(seg) as string; } catch { return seg; } }
+  if (seg.startsWith('"')) { try { return decodeTomlBasicString(seg.slice(1, -1)); } catch { return seg; } }
   if (seg.startsWith('\'')) return seg.slice(1, -1);
   return seg;
 }
@@ -474,7 +503,17 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     if (nextText === originalText) return { kind: 'unchanged' };
     const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
     fs.write(tmp, nextText);
-    if ((existedBefore && !fs.isRegularFile(path)) || fs.read(path) !== originalText) {
+    // When the file existed before, it must still be a plain regular file
+    // with exactly the content last seen. When it did NOT exist before,
+    // `originalText` is only this function's own '' stand-in for "absent" --
+    // comparing fs.read(path) (which is genuinely `undefined` for a missing
+    // file) against that '' would always mismatch and refuse every brand-new
+    // file's own first write, so the real check there is simply that the
+    // path is STILL absent (no concurrent creation raced this one).
+    const stillMatches = existedBefore
+      ? fs.isRegularFile(path) && fs.read(path) === originalText
+      : fs.read(path) === undefined;
+    if (!stillMatches) {
       fs.remove(tmp);
       return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };
     }

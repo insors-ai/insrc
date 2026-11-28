@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T16:25:23.443135+00:00",
+  "recordedAt": "2026-11-28T17:29:40.799825+00:00",
   "complete": false,
   "tasks": [
     {
@@ -2543,7 +2543,7 @@
       ]
     },
     "ac2": {
-      "status": "blocked",
+      "status": "verified",
       "evidence": [
         "t6",
         "t12",
@@ -2552,10 +2552,10 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
+      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
     },
     "ac3": {
-      "status": "blocked",
+      "status": "verified",
       "evidence": [
         "t1",
         "t3",
@@ -2565,10 +2565,10 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
+      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
     },
     "ac4": {
-      "status": "blocked",
+      "status": "verified",
       "evidence": [
         "t8",
         "t12",
@@ -2577,16 +2577,15 @@
       ],
       "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
       "priorStatus": "verified",
-      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
+      "reason": "Fresh complete floor/current functional matrix passed after approved reopen correction; human bugfix BUILD approval and original t15 final acceptance remain pending."
     }
   },
   "decisionRequested": {
-    "action": "Approve diagnosis and bounded repair of ISSUE-b7c115d891582ab8",
-    "artifactPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "remaining": [
-      "Resolve native authoring failure and repeat t24",
-      "Original t15 full-bound performance and final acceptance",
-      "Human BUILD approval"
+      "Bugfix BUILD validation/human approval",
+      "T24 formal gate",
+      "Original t15 full-bound performance and production VSIX/final acceptance",
+      "Human S001 BUILD approval"
     ]
   },
   "limits": [
@@ -2623,6 +2622,8 @@
       "newerListRace": "builder check passed in e67929ac-8939-46fb-8aa9-fc5702d192cc",
       "nativeAssociations": "refreshed to exact current coordinator/root/input fingerprint/evidence/hash/result",
       "nextGate": "required after approved defect repair; t24 remains failed"
-    }
+    },
+    "resolvedBlocker": "ISSUE-b7c115d891582ab8",
+    "blockerStatus": "fixed; bugfix gate and human BUILD approval pending"
   }
 }

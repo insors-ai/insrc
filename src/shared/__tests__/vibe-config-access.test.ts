@@ -422,3 +422,43 @@ test('a destination that is no longer a plain regular file immediately before th
   assert.ok('kind' in result && result.kind === 'refused');
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the real file is untouched when the destination no longer looks like a plain file');
 });
+
+test('an unrelated top-level table literally named with a dot inside quotes is never mistaken for a dotted sub-table of mcp_servers', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    '',
+    '["mcp_servers.env"]',
+    'keep = true',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /\["mcp_servers\.env"]\nkeep = true/, 'the unrelated quoted single-segment table (not a real mcp_servers sub-table) survives');
+});
+
+test('a genuine dotted sub-table of the removed mcp_servers entry IS absorbed with it', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    '',
+    '[mcp_servers.env]',
+    'SOME = "value"',
+    '',
+    '[other_table]',
+    'unrelated = true',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /mcp_servers\.env|SOME = "value"/, 'the genuine dotted sub-table (owned by the removed entry) is removed with it');
+  assert.match(finalText, /\[other_table]\nunrelated = true/, 'a later, genuinely unrelated table still survives');
+});

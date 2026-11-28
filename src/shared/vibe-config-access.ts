@@ -142,10 +142,15 @@ const DOTTED_KEY = `${KEY_SEGMENT}(?:\\s*\\.\\s*${KEY_SEGMENT})*`;
 const HEADER_RE = new RegExp(`^\\s*(\\[\\[|\\[)\\s*(${DOTTED_KEY})\\s*(\\]\\]|\\])\\s*(?:#.*)?$`);
 
 /** Split a TOML dotted-key header's inner text (e.g. `a.b`, `"a"."b.c"`) into
- *  its bare key segments with quoting removed, then rejoin with plain dots --
- *  so a quoted `"mcp_servers"` header normalizes to the same `mcp_servers`
- *  this module already compares against for a bare one. */
-function normalizeDottedKey(raw: string): string {
+ *  its OWN bare key segments, quoting removed from each. Kept as an array,
+ *  never rejoined into a single string: a ONE-segment quoted name that
+ *  merely CONTAINS a literal dot (`["mcp_servers.env"]`, one segment,
+ *  `mcp_servers.env`) must stay distinguishable from a genuine TWO-segment
+ *  dotted path (`[mcp_servers.env]`, segments `mcp_servers` + `env`) -- a
+ *  string-join would make both normalize to the identical text
+ *  "mcp_servers.env", wrongly treating the first (an unrelated top-level
+ *  table) as a sub-table of mcp_servers. */
+function splitDottedKey(raw: string): readonly string[] {
   const segmentRe = /[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*'/g;
   const parts: string[] = [];
   for (const seg of raw.match(segmentRe) ?? []) {
@@ -153,12 +158,14 @@ function normalizeDottedKey(raw: string): string {
     else if (seg.startsWith('\'')) parts.push(seg.slice(1, -1));
     else parts.push(seg);
   }
-  return parts.join('.');
+  return parts;
 }
 
 /** One parsed section: its header line index and its span in the line array. */
 interface TomlSection {
-  readonly dotted: string;
+  /** The header's own dotted-key segments, e.g. `['mcp_servers']` or
+   *  `['mcp_servers', 'env']` -- never a joined string (see splitDottedKey). */
+  readonly segments: readonly string[];
   readonly isArray: boolean;
   /** Index of the header line. */
   readonly headerIndex: number;
@@ -174,7 +181,7 @@ function parseSections(lines: readonly string[]): TomlSection[] {
   for (let i = 0; i < lines.length; i++) {
     const m = HEADER_RE.exec(lines[i]!);
     if (m !== null) {
-      current = { dotted: normalizeDottedKey(m[2]!), isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
+      current = { segments: splitDottedKey(m[2]!), isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
       sections.push(current);
     } else if (current !== undefined) {
       current.body.push(lines[i]!);
@@ -184,10 +191,27 @@ function parseSections(lines: readonly string[]): TomlSection[] {
   return sections;
 }
 
+/** Whether a section's own segments are exactly `['mcp_servers']` (never a
+ *  one-segment name that merely contains the literal text "mcp_servers"
+ *  plus more, or a quoted name that happens to render the same joined). */
+function isMcpServersTable(s: TomlSection): boolean {
+  return s.segments.length === 1 && s.segments[0] === 'mcp_servers';
+}
+
+/** Whether a section is a genuine sub-table of mcp_servers -- its FIRST
+ *  segment is exactly `mcp_servers` and it has further segments, e.g.
+ *  `[mcp_servers.env]` (segments `['mcp_servers','env']`). A one-segment
+ *  quoted name that merely CONTAINS a literal dot (`["mcp_servers.env"]`,
+ *  segments `['mcp_servers.env']`) is NOT this -- it is an unrelated
+ *  top-level table and must never be absorbed into mcp_servers' own span. */
+function isMcpServersSubTable(s: TomlSection): boolean {
+  return s.segments.length > 1 && s.segments[0] === 'mcp_servers';
+}
+
 /** The `[[mcp_servers]]` sections whose body names `name`. */
 function mcpServerSections(sections: readonly TomlSection[], name: string): TomlSection[] {
   const re = nameLineRe(name);
-  return sections.filter((s) => s.isArray && s.dotted === 'mcp_servers' && s.body.some((l) => re.test(l)));
+  return sections.filter((s) => s.isArray && isMcpServersTable(s) && s.body.some((l) => re.test(l)));
 }
 
 /** Split file text into real lines (dropping only the artifact of a final newline). */
@@ -325,7 +349,7 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         // otherwise re-attach to whatever entry now precedes the gap).
         const rest = located.sections.filter((x) => x.headerIndex >= end);
         for (const x of rest) {
-          if (x.dotted.startsWith('mcp_servers.')) end = x.endIndex;
+          if (isMcpServersSubTable(x)) end = x.endIndex;
           else break;
         }
         let nextLines = [...located.lines.slice(0, s.headerIndex), ...located.lines.slice(end)];

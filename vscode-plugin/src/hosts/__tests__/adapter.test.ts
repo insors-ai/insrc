@@ -9,7 +9,7 @@ import { createHostAdapter, createHostRegistry, type HostAdapterDeps } from '../
 import { SERVER_KEY } from '../mcp-writer.js';
 import { STEERING_MARKER_START } from '../steering-writer.js';
 import type { HostSpec } from '../types.js';
-import { fakeFs, fakeEnv, type FakeFs } from './fakes.js';
+import { fakeFs, fakeEnv, fakeVibeConfigFs, type FakeFs } from './fakes.js';
 
 const MCP = '/home/u/host/mcp.json';
 const STEER = '/home/u/host/rules.md';
@@ -153,23 +153,28 @@ test('HOST_SPECS: the vibe entry detects by home path, targets ~/.vibe/config.to
 test('vibe adapter wire() writes the [[mcp_servers]] insrc TOML entry + the steering block; unwire() reverses both', async () => {
   const spec = vibeSpec();
   const { mcpConfigPath: VIBE_MCP, steeringPath: VIBE_STEER } = spec.resolveConfig();
-  const fs = fakeFs({
+  // The TOML writer's own IO (vibeFs) is a SEPARATE seam from the host's
+  // HostFileSystem (deps.fs, which still carries the steering file) --
+  // createTomlMcpConfigWriter defaults vibeFs to the real node:fs
+  // implementation, so this test must inject its own fixture rather than
+  // rely on deps.fs for the vibe config.toml content.
+  const vibeFs = fakeVibeConfigFs({
     [VIBE_MCP]: 'active_model = "mistral-medium-3.5"\n\n[[mcp_servers]]\nname = "docs"\nurl = "https://x"\n',
-    [VIBE_STEER]: '# my vibe notes\n',
   });
-  const a = createHostAdapter(spec, deps(fs, { env: fakeEnv({ homePaths: ['.vibe'] }) }));
+  const fs = fakeFs({ [VIBE_STEER]: '# my vibe notes\n' });
+  const a = createHostAdapter(spec, deps(fs, { env: fakeEnv({ homePaths: ['.vibe'] }), vibeFs }));
   assert.equal(await a.detectPresent(), true);
   await a.wire();
 
-  const toml = fs.files.get(VIBE_MCP)!;
-  assert.match(toml, /\[\[mcp_servers\]\]\nname = "insrc"\ntransport = "stdio"\ncommand = "\/bin\/bash"\nargs = \[".*insrc-mcp"\]\n/, 'insrc stdio entry written');
+  const toml = vibeFs.files.get(VIBE_MCP)!;
+  assert.match(toml, /\[\[mcp_servers\]\]\nname = "insrc"\ncommand = "\/bin\/bash"\nargs = \[".*insrc-mcp"\]\n/, 'insrc stdio entry written');
   assert.match(toml, /name = "docs"/, 'existing vibe servers preserved');
   assert.match(toml, /active_model = "mistral-medium-3.5"/, 'unrelated keys preserved');
   assert.match(fs.files.get(VIBE_STEER)!, new RegExp(STEERING_MARKER_START.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')), 'steering block in ~/.vibe/AGENTS.md');
   assert.match(fs.files.get(VIBE_STEER)!, /# my vibe notes/, 'prior AGENTS.md content preserved');
 
   await a.unwire();
-  const after = fs.files.get(VIBE_MCP)!;
+  const after = vibeFs.files.get(VIBE_MCP)!;
   assert.ok(!after.includes('"insrc"'), 'toml entry removed');
   assert.match(after, /name = "docs"/, 'other servers survive unwire');
   assert.equal(fs.files.get(VIBE_STEER), '# my vibe notes\n', 'steering block removed, prior content restored');

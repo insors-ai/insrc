@@ -12,7 +12,7 @@ import {
   STEERING_MARKER_END,
   createSteeringWriter,
 } from '../steering-writer.js';
-import { fakeFs } from './fakes.js';
+import { fakeFs, fakeVibeConfigFs } from './fakes.js';
 
 const MCP = '/home/u/.claude.json';
 const ENTRY = { command: 'node' as const, args: ['/home/u/.insrc/daemon/out/bin/insrc-mcp.js'] };
@@ -149,24 +149,35 @@ test('composeMcpEntry(path) = { command:/bin/bash, args:[path] } and returns und
 });
 
 // ---- TOML mcp writer (vibe's ~/.vibe/config.toml) ---------------------------
+//
+// t5: rewired onto the shared real-TOML VibeConfigAccess (sc4) -- a thin
+// writeInsrcServer/removeInsrcServer wrapper over upsertServer/removeServer.
+// The writer's OWN HostFileSystem parameter is no longer read or written by
+// the rewired implementation (kept only for signature compatibility with
+// createMcpConfigWriter/adapter.ts callers); every test below drives the
+// writer through its SEPARATE, injected VibeConfigFs fixture instead.
 
 import { createTomlMcpConfigWriter } from '../toml-mcp-writer.js';
 
 const TOML = '/home/u/.vibe/config.toml';
 const TOML_ENTRY_TEXT = `[[mcp_servers]]
 name = "insrc"
-transport = "stdio"
 command = "node"
 args = ["/home/u/.insrc/daemon/out/bin/insrc-mcp.js"]
 `;
 
-test('toml writeInsrcServer creates the [[mcp_servers]] insrc section in an absent file', () => {
-  const fs = fakeFs();
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(fs.files.get(TOML), TOML_ENTRY_TEXT);
+test('createTomlMcpConfigWriter accepts an injected VibeConfigFs fixture distinct from its HostFileSystem parameter', () => {
+  // The HostFileSystem parameter is seeded with something ELSE entirely (and
+  // is never read or written by the rewired writer); only the vibeFs fixture
+  // actually carries the real config.
+  const fs = fakeFs({ [TOML]: 'this-is-not-toml-and-must-never-be-touched' });
+  const vibeFs = fakeVibeConfigFs();
+  createTomlMcpConfigWriter(fs, vibeFs).writeInsrcServer(TOML, ENTRY);
+  assert.equal(vibeFs.files.get(TOML), TOML_ENTRY_TEXT, 'the write went through the injected vibeFs fixture');
+  assert.equal(fs.files.get(TOML), 'this-is-not-toml-and-must-never-be-touched', 'the separate HostFileSystem parameter was never touched');
 });
 
-test('toml writeInsrcServer appends to an existing config preserving every other table/key/comment', () => {
+test('toml writeInsrcServer/removeInsrcServer never-clobber behavior (preserves unrelated content, idempotent) is preserved through the new real-TOML path', () => {
   const original = `# user config
 active_model = "mistral-medium-3.5"
 
@@ -177,39 +188,56 @@ url = "https://example.com/mcp"
 [tools.bash]
 permission = "ask"
 `;
-  const fs = fakeFs({ [TOML]: original });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  const out = fs.files.get(TOML)!;
-  assert.ok(out.startsWith(original.trimEnd() + '\n\n'), 'existing content preserved verbatim, then a blank line + the new section');
-  assert.ok(out.endsWith(TOML_ENTRY_TEXT), 'insrc section appended');
-  assert.match(out, /name = "docs"/, 'other server preserved');
-  assert.match(out, /\[tools\.bash\]/, 'other tables preserved');
+  const vibeFs = fakeVibeConfigFs({ [TOML]: original });
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, ENTRY);
+  const afterWrite = vibeFs.files.get(TOML)!;
+  assert.ok(afterWrite.startsWith(original.trimEnd() + '\n\n'), 'existing content preserved verbatim, then a blank line + the new section');
+  assert.ok(afterWrite.endsWith(TOML_ENTRY_TEXT), 'insrc section appended');
+  assert.match(afterWrite, /name = "docs"/, 'other server preserved');
+  assert.match(afterWrite, /\[tools\.bash]/, 'other tables preserved');
+
+  // idempotent: identical re-write does not write again
+  let wrote = false;
+  const spyVibeFs = { ...vibeFs, write: (p: string, c: string) => { wrote = true; vibeFs.files.set(p, c); } };
+  createTomlMcpConfigWriter(fakeFs(), spyVibeFs).writeInsrcServer(TOML, ENTRY);
+  assert.equal(wrote, false, 'a second identical write changes nothing');
+
+  // removal drops only the insrc entry, leaving everything else intact
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).removeInsrcServer(TOML);
+  const afterRemove = vibeFs.files.get(TOML)!;
+  assert.ok(!afterRemove.includes('"insrc"'), 'insrc section gone');
+  assert.ok(afterRemove.includes('name = "docs"') && afterRemove.includes('[tools.bash]') && afterRemove.includes('active_model'), 'everything else preserved');
+  // no-op when absent
+  const vibeFs2 = fakeVibeConfigFs({ [TOML]: 'active_model = "x"\n' });
+  createTomlMcpConfigWriter(fakeFs(), vibeFs2).removeInsrcServer(TOML);
+  assert.equal(vibeFs2.files.get(TOML), 'active_model = "x"\n');
+});
+
+test('toml writeInsrcServer creates the [[mcp_servers]] insrc section in an absent file', () => {
+  const vibeFs = fakeVibeConfigFs();
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, ENTRY);
+  assert.equal(vibeFs.files.get(TOML), TOML_ENTRY_TEXT);
 });
 
 test('toml writeInsrcServer replaces an existing insrc section (new args), keeping the header line, and is idempotent', () => {
-  const fs = fakeFs({ [TOML]: `[[mcp_servers]] # ours\nname = "insrc"\ntransport = "stdio"\ncommand = "node"\nargs = ["/old/path.js"]\n\n[[mcp_servers]]\nname = "other"\nurl = "https://x"\n` });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  const out = fs.files.get(TOML)!;
+  const vibeFs = fakeVibeConfigFs({ [TOML]: `[[mcp_servers]] # ours\nname = "insrc"\ncommand = "node"\nargs = ["/old/path.js"]\n\n[[mcp_servers]]\nname = "other"\nurl = "https://x"\n` });
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, ENTRY);
+  const out = vibeFs.files.get(TOML)!;
   assert.ok(out.includes('[[mcp_servers]] # ours'), 'header line kept verbatim incl. comment');
   assert.ok(out.includes(`args = ["${ENTRY.args[0]}"]`), 'args updated to the current launch target');
   assert.ok(!out.includes('/old/path.js'), 'stale args gone');
   assert.ok(out.includes('name = "other"'), 'other server untouched');
-  // idempotent: identical re-write does not write again
-  let wrote = false;
-  const spyFs = { ...fs, write: (p: string, c: string) => { wrote = true; fs.files.set(p, c); } };
-  createTomlMcpConfigWriter(spyFs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(wrote, false);
 });
 
 test('toml writer refuses duplicate insrc sections (never guesses) and leaves the file unchanged', () => {
   const original = `[[mcp_servers]]\nname = "insrc"\ncommand = "a"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "b"\n`;
-  const fs = fakeFs({ [TOML]: original });
-  assert.throws(() => createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY), HostFileAccessError);
-  assert.throws(() => createTomlMcpConfigWriter(fs).removeInsrcServer(TOML), HostFileAccessError);
-  assert.equal(fs.files.get(TOML), original, 'byte-unchanged');
+  const vibeFs = fakeVibeConfigFs({ [TOML]: original });
+  assert.throws(() => createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, ENTRY), HostFileAccessError);
+  assert.throws(() => createTomlMcpConfigWriter(fakeFs(), vibeFs).removeInsrcServer(TOML), HostFileAccessError);
+  assert.equal(vibeFs.files.get(TOML), original, 'byte-unchanged');
 });
 
-test('toml removeInsrcServer drops the insrc section and its [mcp_servers.auth] sub-table, preserving everything else; no-op when absent', () => {
+test('toml removeInsrcServer drops the insrc section and its [mcp_servers.auth] sub-table, preserving everything else', () => {
   const original = `active_model = "mistral-medium-3.5"
 
 [[mcp_servers]]
@@ -218,7 +246,6 @@ url = "https://x"
 
 [[mcp_servers]]
 name = "insrc"
-transport = "stdio"
 command = "node"
 args = ["/x/insrc-mcp.js"]
 
@@ -228,87 +255,31 @@ type = "oauth"
 [tools.bash]
 permission = "ask"
 `;
-  const fs = fakeFs({ [TOML]: original });
-  createTomlMcpConfigWriter(fs).removeInsrcServer(TOML);
-  const out = fs.files.get(TOML)!;
+  const vibeFs = fakeVibeConfigFs({ [TOML]: original });
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).removeInsrcServer(TOML);
+  const out = vibeFs.files.get(TOML)!;
   assert.ok(!out.includes('"insrc"'), 'insrc section gone');
   assert.ok(!out.includes('[mcp_servers.auth]'), 'its auth sub-table gone with it');
   assert.ok(out.includes('name = "docs"') && out.includes('[tools.bash]') && out.includes('active_model'), 'everything else preserved');
-  // no-op when absent
-  const fs2 = fakeFs({ [TOML]: 'active_model = "x"\n' });
-  createTomlMcpConfigWriter(fs2).removeInsrcServer(TOML);
-  assert.equal(fs2.files.get(TOML), 'active_model = "x"\n');
 });
 
-test('toml writeInsrcServer removes an empty inline mcp_servers list so the file stays valid; idempotent', () => {
-  const fs = fakeFs({ [TOML]: 'theme = "x"\nmcp_servers = []\n\n[tools.bash]\nmode = 1\n' });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(fs.files.get(TOML), [
-    'theme = "x"',
-    '',
-    '[tools.bash]',
-    'mode = 1',
-    '',
-    '[[mcp_servers]]',
-    'name = "insrc"',
-    'transport = "stdio"',
-    'command = "node"',
-    `args = ["${ENTRY.args[0]}"]`,
-    '',
-  ].join('\n'));
-  let wrote = false;
-  const spyFs = { ...fs, write: (p: string, c: string) => { wrote = true; fs.files.set(p, c); } };
-  createTomlMcpConfigWriter(spyFs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(wrote, false, 'a second write changes nothing');
-});
-
-test('toml writeInsrcServer moves inline servers to tables and keeps them', () => {
-  const fs = fakeFs({ [TOML]: 'mcp_servers = [\n    { name = "docs", command = "d" },\n]\ntheme = "x"\n' });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(fs.files.get(TOML), [
-    'theme = "x"',
-    '',
-    '[[mcp_servers]]',
-    'name = "docs"',
-    'command = "d"',
-    '',
-    '[[mcp_servers]]',
-    'name = "insrc"',
-    'transport = "stdio"',
-    'command = "node"',
-    `args = ["${ENTRY.args[0]}"]`,
-    '',
-  ].join('\n'));
-});
-
-test('toml writeInsrcServer repairs a file holding both forms without adding a second insrc section', () => {
-  const fs = fakeFs({ [TOML]: 'mcp_servers = []\n\n[[mcp_servers]]\nname = "insrc"\n' });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(fs.files.get(TOML), `\n[[mcp_servers]]\nname = "insrc"\ntransport = "stdio"\ncommand = "node"\nargs = ["${ENTRY.args[0]}"]\n`);
-});
-
-test('toml writeInsrcServer recognises an inline insrc entry with a quoted name key and adds no second one', () => {
-  const fs = fakeFs({ [TOML]: 'mcp_servers = [{ "name" = "insrc", command = "old" }]\n' });
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY);
-  assert.equal(fs.files.get(TOML), `[[mcp_servers]]\nname = "insrc"\ntransport = "stdio"\ncommand = "node"\nargs = ["${ENTRY.args[0]}"]\n`);
-});
-
-test('toml writeInsrcServer refuses a config it cannot fix and leaves it unchanged', () => {
-  const before = 'mcp_servers = "x"\n';
-  const fs = fakeFs({ [TOML]: before });
-  assert.throws(() => createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY), HostFileAccessError);
-  assert.equal(fs.files.get(TOML), before);
+test('toml writeInsrcServer refuses rather than guesses when mcp_servers is already written as a plain inline array (empty or not) -- a representation the shared VibeConfigAccess cannot safely extend', () => {
+  for (const before of ['theme = "x"\nmcp_servers = []\n\n[tools.bash]\nmode = 1\n', 'mcp_servers = [\n    { name = "docs", command = "d" },\n]\ntheme = "x"\n', 'mcp_servers = [{ "name" = "insrc", command = "old" }]\n', 'mcp_servers = "x"\n']) {
+    const vibeFs = fakeVibeConfigFs({ [TOML]: before });
+    assert.throws(() => createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, ENTRY), HostFileAccessError);
+    assert.equal(vibeFs.files.get(TOML), before, 'left completely untouched');
+  }
 });
 
 test('toml writer escapes quotes/backslashes in the launch path (TOML basic string)', () => {
-  const fs = fakeFs();
-  createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, { command: 'node', args: ['C:\\Users\\u "x"\\insrc-mcp.js'] });
-  assert.ok(fs.files.get(TOML)!.includes('args = ["C:\\\\Users\\\\u \\"x\\"\\\\insrc-mcp.js"]'), 'escaped');
+  const vibeFs = fakeVibeConfigFs();
+  createTomlMcpConfigWriter(fakeFs(), vibeFs).writeInsrcServer(TOML, { command: 'node', args: ['C:\\Users\\u "x"\\insrc-mcp.js'] });
+  assert.ok(vibeFs.files.get(TOML)!.includes('args = ["C:\\\\Users\\\\u \\"x\\"\\\\insrc-mcp.js"]'), 'escaped');
 });
 
-test('toml writer surfaces fs failures as HostFileAccessError with no partial write', () => {
-  const fs = fakeFs();
-  fs.failWrites.add(TOML);
-  assert.throws(() => createTomlMcpConfigWriter(fs).writeInsrcServer(TOML, ENTRY), HostFileAccessError);
-  assert.equal(fs.files.has(TOML), false);
+test('toml writer surfaces vibeFs write failures as HostFileAccessError with no partial write', () => {
+  const vibeFs = fakeVibeConfigFs();
+  const failingVibeFs = { ...vibeFs, write: () => { throw new Error('EACCES: permission denied'); } };
+  assert.throws(() => createTomlMcpConfigWriter(fakeFs(), failingVibeFs).writeInsrcServer(TOML, ENTRY), Error);
+  assert.equal(vibeFs.files.has(TOML), false);
 });

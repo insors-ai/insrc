@@ -8,6 +8,7 @@
  * SteeringWriter; unwire() removes exactly both. A new host = one HostSpec (ac3).
  * Mirrors the JetBrains createHostAdapter/registry composition.
  */
+import type { VibeConfigFs } from '../../../src/shared/vibe-config-access.js';
 import type { HostFileSystem } from './fs.js';
 import { composeMcpEntry, createMcpConfigWriter } from './mcp-writer.js';
 import { createTomlMcpConfigWriter } from './toml-mcp-writer.js';
@@ -28,6 +29,10 @@ export interface HostAdapterDeps {
   launchTarget: () => string | undefined | Promise<string | undefined>;
   /** The tracked-workflow steering body; defaults to the extension-bundled canonical block (test seam). */
   steeringBody?: () => string;
+  /** The IO a TOML (vibe) host's own createTomlMcpConfigWriter call actually
+   *  needs; defaults to the production node:fs-backed implementation when
+   *  omitted (test seam — see createTomlMcpConfigWriter's own vibeFs param). */
+  vibeFs?: VibeConfigFs;
 }
 
 /** Run a detect predicate defensively: any throw ⇒ not-present (false). */
@@ -46,7 +51,7 @@ function detectSafely(spec: HostSpec, env: HostEnv): boolean {
 export function createHostAdapter(spec: HostSpec, deps: HostAdapterDeps): AiHostAdapter {
   // The mcp registry writer follows the host's config format: JSON mcpServers
   // key-merge by default, TOML [[mcp_servers]] for hosts like vibe.
-  const mcp = spec.mcpFormat === 'toml' ? createTomlMcpConfigWriter(deps.fs) : createMcpConfigWriter(deps.fs);
+  const mcp = spec.mcpFormat === 'toml' ? createTomlMcpConfigWriter(deps.fs, deps.vibeFs) : createMcpConfigWriter(deps.fs);
   const steering = createSteeringWriter(deps.fs);
   const steeringBody = deps.steeringBody ?? defaultSteeringBody;
 

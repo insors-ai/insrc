@@ -126,8 +126,9 @@ test('no supported host present → the command sets a "no hosts detected" statu
 
 test('source-scan: vscode-plugin/src/hosts/ imports only node builtins + the s1 surfaces (+ shared local modules) — no daemon internals/indexer/storage, no cloud/HTTP (k5)', () => {
   const allowedNode = new Set(['node:fs', 'node:os', 'node:path', 'node:url']);
-  // A pure text helper with no imports of its own, shared with the daemon's Vibe writer.
-  const allowedShared = new Set(['../../../src/shared/toml-inline-list.js']);
+  // The shared real-TOML Vibe config.toml access module (type-only import +
+  // nodeVibeConfigFs), reused by both the daemon and this plugin's TOML writer.
+  const allowedShared = new Set(['../../../src/shared/vibe-config-access.js']);
   for (const f of readdirSync(HOSTS_SRC)) {
     if (!f.endsWith('.ts')) continue;
     const src = readFileSync(join(HOSTS_SRC, f), 'utf8');

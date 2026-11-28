@@ -3,6 +3,7 @@
  * scripted HostEnv, so the writers/detection/adapters are exercised off a real fs
  * and off VS Code.
  */
+import type { VibeConfigFs } from '../../../../src/shared/vibe-config-access.js';
 import type { HostFileSystem } from '../fs.js';
 import type { HostEnv } from '../types.js';
 
@@ -33,6 +34,31 @@ export function fakeFs(seed: Record<string, string> = {}): FakeFs {
     exists(path: string): boolean {
       return files.has(path);
     },
+  };
+}
+
+export interface FakeVibeConfigFs extends VibeConfigFs {
+  files: Map<string, string>;
+}
+
+/** An in-memory VibeConfigFs (the IO VibeConfigAccess itself needs); `seed`
+ *  pre-populates path→content, mirroring fakeFs for the toml-mcp-writer
+ *  tests that inject a fixture distinct from HostFileSystem. */
+export function fakeVibeConfigFs(seed: Record<string, string> = {}): FakeVibeConfigFs {
+  const files = new Map<string, string>(Object.entries(seed));
+  return {
+    files,
+    read(path) { return files.get(path); },
+    createExclusive(path, content) {
+      if (files.has(path)) return 'exists';
+      files.set(path, content);
+      return 'created';
+    },
+    remove(path) { files.delete(path); },
+    write(path, content) { files.set(path, content); },
+    rename(from, to) { files.set(to, files.get(from)!); files.delete(from); },
+    isRegularFile(path) { return files.has(path); },
+    exists(path) { return files.has(path); },
   };
 }
 

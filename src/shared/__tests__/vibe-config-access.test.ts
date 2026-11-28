@@ -591,6 +591,27 @@ test('a file with no trailing newline keeps having none after a real edit', () =
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }]);
 });
 
+test('a line that looks like a TOML header, sitting inside a MANAGED field\'s own multi-line string value, is never mistaken for a real section header', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = """',
+    '[fake]',
+    '"""',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  // Prove the real parse itself treats this as one entry with a multi-line
+  // command value, before even exercising the surgical write path.
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: '[fake]\n' }]);
+  const result = access.upsertServer({ name: 'insrc', command: 'new' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /\[fake]/, 'the embedded header-lookalike line (really just string content) is gone with the rest of the replaced value');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }], 'a real parse of the written file is still valid TOML with exactly the new value');
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

@@ -174,19 +174,35 @@ interface TomlSection {
   readonly body: string[];
 }
 
-/** Split the file into lines and parse the top-level sections with their spans. */
+/** Split the file into lines and parse the top-level sections with their
+ *  spans. A header is only ever recognized on a line that is NOT already
+ *  part of some preceding key's own multi-line value: a `[fake]`-looking
+ *  line sitting inside a triple-quoted string (or a multi-line array) is
+ *  real string/array CONTENT, not TOML syntax, and must never be mistaken
+ *  for a fresh section header -- which would wrongly split that value's own
+ *  span into two "sections" and corrupt whichever one gets edited. Every
+ *  key line (inside or outside a tracked section) therefore has its entire
+ *  value span, via valueEndLineIndex, consumed as one unit before the next
+ *  line is even tested against HEADER_RE. */
 function parseSections(lines: readonly string[]): TomlSection[] {
   const sections: TomlSection[] = [];
   let current: TomlSection | undefined;
-  for (let i = 0; i < lines.length; i++) {
-    const m = HEADER_RE.exec(lines[i]!);
-    if (m !== null) {
-      current = { segments: splitDottedKey(m[2]!), isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i]!;
+    const header = HEADER_RE.exec(line);
+    if (header !== null) {
+      current = { segments: splitDottedKey(header[2]!), isArray: header[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
       sections.push(current);
-    } else if (current !== undefined) {
-      current.body.push(lines[i]!);
-      current.endIndex = i + 1;
+      i += 1;
+      continue;
     }
+    const key = lineKey(line);
+    const end = key === undefined ? i : valueEndLineIndex(lines, i, line.indexOf('=') + 1);
+    if (current !== undefined) {
+      for (let j = i; j <= end; j++) { current.body.push(lines[j]!); current.endIndex = j + 1; }
+    }
+    i = end + 1;
   }
   return sections;
 }

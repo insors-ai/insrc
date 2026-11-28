@@ -342,6 +342,15 @@ function lineKeySegments(line: string): { readonly segments: readonly string[]; 
  *  string-quoting state across lines; a `#` comment (TOML comments are legal
  *  on their own line inside a multi-line array) is skipped to end-of-line
  *  wherever it is not inside a string. */
+/** How many of `s`'s own leading characters repeat `s[0]` -- used to find a
+ *  multi-line string's REAL closing delimiter when up to 2 literal quote
+ *  characters sit as content right before it (see valueEndLineIndex). */
+function quoteRunLength(s: string): number {
+  let n = 0;
+  while (s[n] === s[0]) n += 1;
+  return n;
+}
+
 function valueEndLineIndex(lines: readonly string[], startIndex: number, startCol: number): number {
   let depth = 0;
   let quote: '"""' | '\'\'\'' | '"' | '\'' | undefined;
@@ -351,12 +360,19 @@ function valueEndLineIndex(lines: readonly string[], startIndex: number, startCo
     while (col < line.length) {
       const rest = line.slice(col);
       if (quote === '"""') {
-        if (rest.startsWith('"""')) { quote = undefined; col += 3; continue; }
+        // TOML allows up to 2 literal quote characters as CONTENT
+        // immediately before a multi-line basic string's closing
+        // delimiter, so a run of 4 or 5 quotes in a row still closes with
+        // its LAST three -- greedily treating the FIRST three of a longer
+        // run as the close would end the string one or two characters
+        // early, leaving the rest of this run (and whatever follows) to be
+        // misread as if it were outside the string already.
+        if (rest[0] === '"') { const run = quoteRunLength(rest); if (run >= 3) { quote = undefined; col += run; continue; } }
         col += rest.startsWith('\\') ? 2 : 1;
         continue;
       }
       if (quote === '\'\'\'') {
-        if (rest.startsWith('\'\'\'')) { quote = undefined; col += 3; continue; }
+        if (rest[0] === '\'') { const run = quoteRunLength(rest); if (run >= 3) { quote = undefined; col += run; continue; } }
         col += 1;
         continue;
       }

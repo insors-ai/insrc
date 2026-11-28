@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parse as parseToml } from 'smol-toml';
 import { acquireVibeConfigLock, createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigFs } from '../vibe-config-access.js';
 
 /** A real, confirmed-dead pid (a child already exited by the time spawnSync
@@ -699,6 +700,31 @@ test('upsertServer on a GENUINELY MISSING file (never created at all, not merely
   const result = access.upsertServer({ name: 'insrc', command: 'node' });
   assert.equal(result.kind, 'written', 'creating a brand-new file is a real write, never refused as if something concurrently changed');
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
+});
+
+test('a multi-line string ending with literal quote characters right before its closing delimiter (valid TOML, up to 2 extra) still closes at its REAL end, not at the first three quotes seen', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'description = """text""""',
+    'command = "old"',
+    '',
+  ].join('\n'));
+  // Prove this is valid TOML with a single-line-looking-but-real multi-line
+  // string value FIRST, via the real parse, before testing the surgical
+  // write path against it.
+  assert.deepEqual(
+    { ...(parseToml(readFileSync(path, 'utf8')) as unknown as { mcp_servers: readonly { description: string }[] }).mcp_servers[0] },
+    { name: 'insrc', description: 'text"', command: 'old' },
+  );
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'new' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.equal((finalText.match(/command = /g) ?? []).length, 1, 'exactly one command line remains, never a stale one plus a freshly inserted duplicate');
+  assert.match(finalText, /description = """text""""/, 'the unrelated multi-line string value, quote-run and all, survives untouched');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }]);
 });
 
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {

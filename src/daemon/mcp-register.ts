@@ -31,9 +31,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { getLogger } from '../shared/logger.js';
-import { moveInlineListToTables } from '../shared/toml-inline-list.js';
 import type { McpClient, McpClientOutcome, SteeringSelection } from '../shared/types.js';
-import { acquireVibeConfigLock, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
+import { acquireVibeConfigLock, createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigFs } from '../shared/vibe-config-access.js';
 import { readSteeringBlock, upsertMarkedSection } from './steering-inject.js';
 
 const log = getLogger('daemon:mcp-register');
@@ -158,180 +157,62 @@ function defaultVibeProjectConfigText(repoPath: string): string | undefined {
 	catch { return undefined; }
 }
 
-/** One TOML key component: a quoted basic string, a quoted literal string, or
- *  a bare key. Quoted components may hold '.', ']' and '#' — bare keys cannot. */
-const KEY_COMPONENT = /"(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[A-Za-z0-9_-]+/g;
-
-/**
- * The dot-separated components of a TOML table name, quotes resolved: a dot
- * inside a quoted component does not split (`["mcp_servers.env"]` is ONE root
- * component named `mcp_servers.env`, while `["mcp_servers".env]` and
- * `[mcp_servers.env]` are the two-component sub-table form).
- */
-function headerComponents(name: string): string[] {
-	return [...name.matchAll(KEY_COMPONENT)].map(m => {
-		const raw = m[0]!;
-		if (raw.startsWith("'")) return raw.slice(1, -1);
-		if (!raw.startsWith('"')) return raw;
-		try { return JSON.parse(raw) as string; } catch { return raw; }
-	});
-}
-
-/** A TOML table header line — single `[t]` or double `[[t]]`. Group 1 is the
- *  opening brackets (single or double), group 2 the table name, which may mix
- *  quoted and bare components (a quoted component may hold '.', ']' or '#',
- *  so a plain `[^]#]`-style name match would misread `["user#prefs"]` as a
- *  non-header and delete it with the removed entry's chunk). */
-const TABLE_HEADER = /^[ \t]*(\[\[?)[ \t]*((?:"(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[A-Za-z0-9_-]+)(?:[ \t]*\.[ \t]*(?:"(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[A-Za-z0-9_-]+))*)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
-
-/**
- * Is this single-bracket header a `[mcp_servers.<sub>]` table — a sub-table of
- * an [[mcp_servers]] entry? The removed entry owns its sub-tables (TOML
- * attaches them to the last array element), so they are dropped with the
- * entry; kept, they would re-attach to a preceding server and change its
- * configuration.
- */
-function isMcpServersSubtable(brackets: string, name: string): boolean {
-	return brackets === '[' && headerComponents(name).length > 1
-		&& headerComponents(name)[0] === 'mcp_servers';
-}
-
-/**
- * Newlines inside TOML multiline strings (basic `"""` and literal `'''`),
- * each replaced by a space: index-preserving (same length), so the removal
- * can run every line-anchored match on the masked text while slicing content
- * from the original. A line that only exists inside a string value (e.g. a
- * `name = "insrc"` line within a `'''...'''` argument) can then never fake a
- * server name or a table header. An unterminated multiline string masks to
- * the end of the file — conservative.
- */
-function maskMultilineStringNewlines(text: string): string {
-	const chars = text.split('');
-	let i = 0;
-	while (i < chars.length) {
-		const c = chars[i]!;
-		if (c === '#') {
-			// A comment runs to end of line — its quotes are not string fences
-			// (`# """` must not open a fake multiline string and mask the rest
-			// of the file, hiding a real table header from the analysis).
-			while (i < chars.length && chars[i] !== '\n') i++;
-			continue;
-		}
-		if (c === '"' || c === "'") {
-			const fence = c.repeat(3);
-			if (text.startsWith(fence, i)) {
-				const basic = c === '"';
-				let j = i + 3;
-				while (j < chars.length) {
-					// In a basic multiline string an escape sequence is content:
-					// `\"""` is an escaped quote plus two quotes, NOT a closing
-					// fence — a false close would unmask the rest of the string
-					// and expose its lines to the analysis as structure.
-					if (basic && chars[j] === '\\') {
-						// A trailing backslash continues the string across the line
-						// ending — the next line is string content, so the skipped
-						// newline must be masked too (it must not re-anchor a line).
-						if (chars[j + 1] === '\n') { chars[j + 1] = ' '; j += 2; continue; }
-						if (chars[j + 1] === '\r' && chars[j + 2] === '\n') { chars[j + 1] = ' '; chars[j + 2] = ' '; j += 3; continue; }
-						j += 2;
-						continue;
-					}
-					if (text.startsWith(fence, j)) { j += 3; break; }
-					if (chars[j] === '\n') chars[j] = ' ';
-					j++;
-				}
-				i = j;
-				continue;
-			}
-			// A single-line string holds no newline by definition — skip it so an
-			// escaped or unmatched quote cannot open a fake multiline string.
-			let j = i + 1;
-			while (j < chars.length && chars[j] !== c && chars[j] !== '\n') {
-				if (c === '"' && chars[j] === '\\') j++;
-				j++;
-			}
-			i = j + 1;
-			continue;
-		}
-		i++;
-	}
-	return chars.join('');
-}
-
 /**
  * Remove a legacy insrc [[mcp_servers]] entry from the repo's own
- * .vibe/config.toml. Returns 'absent' when the file has no such entry (or
- * cannot be read), 'removed' after rewriting the file without it — deleting
- * the file when nothing but the entry remains. An inline `mcp_servers` list
- * is first moved to tables, because TOML cannot hold both forms. IO errors,
- * and a config that cannot be brought to a valid form, propagate — the caller
- * guards and never fails the MCP registration on a cleanup write.
+ * .vibe/config.toml, via the shared real-TOML VibeConfigAccess (sc4) instead
+ * of a hand-written line-based removal. Returns 'absent' when the file has
+ * no such entry (or cannot be read, or holds mcp_servers in a representation
+ * VibeConfigAccess cannot safely edit in place — a plain inline array),
+ * 'removed' after rewriting the file without it — deleting the file entirely
+ * when nothing but the entry remains. This path is per-repo (distinct from
+ * defaultVibeConfigPath()) and, unlike registerOne's own user-global write
+ * (t6), is not lock-protected: only the daemon itself ever touches a given
+ * repo's project config, so no second writer can race it. The lock/tmp
+ * mechanics VibeConfigAccess's generic write engine still needs run on the
+ * real filesystem; only the FINAL commit is redirected through the existing
+ * writeVibeProjectConfig/removeVibeProjectConfig seams, so every existing
+ * injection point keeps working. A genuinely malformed config (VibeConfigAccess
+ * refuses rather than guesses) still propagates — the caller guards and never
+ * fails the MCP registration on a cleanup write.
  */
 export function removeVibeProjectServer(
 	repoPath: string,
 	deps: McpRegisterDeps = {},
 ): 'absent' | 'removed' {
+	const mainPath = vibeProjectConfigPath(repoPath);
 	const readText = deps.vibeProjectConfigText ?? defaultVibeProjectConfigText;
-	const found = readText(repoPath);
-	if (found === undefined) return 'absent';
-	const text = moveInlineListToTables(found, 'mcp_servers');
-	if (!vibeConfigHasServer(text, 'insrc')) return 'absent';
-	const nameLine = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']insrc["']`, 'm');
-	// All analysis runs on the newline-masked text (a table header or a server
-	// name can never live inside a string value); all content slices come from
-	// the original, byte for byte.
-	const masked = maskMultilineStringNewlines(text);
-	const starts = [...masked.matchAll(/^\[\[/gm)].map(m => m.index!);
-	// A table header of ANY kind (single [t] or double [[t]]): the insrc entry's
-	// own fields end at the next one — the name match must not read past it
-	// (a `name = "insrc"` inside a later table belongs to that table, not to
-	// the mcp_servers entry), and whatever follows inside the chunk is a table
-	// that must survive the removal unless it is the entry's own sub-table.
-	let cleaned = '';
-	cleaned += text.slice(0, starts.length > 0 ? starts[0]! : text.length); // the preamble before the first [[
-	for (let i = 0; i < starts.length; i++) {
-		const chunkStart = starts[i]! + 2; // just past the '[[' the split-style bound removed
-		const chunkEnd = i + 1 < starts.length ? starts[i + 1]! : text.length;
-		const maskedChunk = masked.slice(chunkStart, chunkEnd);
-		const origChunk = text.slice(chunkStart, chunkEnd);
-		const nextHeader = maskedChunk.search(TABLE_HEADER);
-		const fields = nextHeader > 0 ? maskedChunk.slice(0, nextHeader) : maskedChunk;
-		if (!(maskedChunk.startsWith('mcp_servers]]') && nameLine.test(fields))) {
-			cleaned += '[[' + origChunk;
-			continue;
-		}
-		// An insrc [[mcp_servers]] chunk: drop the entry's own fields and its
-		// `[mcp_servers.<sub>]` sub-tables (they belong to the removed entry —
-		// kept, they would re-attach to a preceding server), preserving any
-		// unrelated table that follows it in the same chunk.
-		if (nextHeader > 0) {
-			const restM = maskedChunk.slice(nextHeader);
-			const restO = origChunk.slice(nextHeader);
-			const headers = [...restM.matchAll(TABLE_HEADER)];
-			for (let s = 0; s < headers.length; s++) {
-				if (isMcpServersSubtable(headers[s]![1]!, headers[s]![2]!)) continue;
-				if (headers[s]![1] === '[[') {
-					// An [[...]] header inside the chunk (e.g. an INDENTED
-					// [[mcp_servers]] element — headers may carry leading
-					// whitespace) is a preserved element: its own sub-tables
-					// belong to IT, so keep everything from here to the end of
-					// the chunk verbatim.
-					cleaned += restO.slice(headers[s]!.index!);
-					break;
-				}
-				cleaned += restO.slice(headers[s]!.index!, s + 1 < headers.length ? headers[s + 1]!.index! : restO.length);
-			}
-		}
-	}
-	if (cleaned === text) return 'absent'; // the name matched only inside a later table — no entry removed
-	if (cleaned.trim() === '') {
-		const removeFile = deps.removeVibeProjectConfig ?? ((p: string) => rmSync(vibeProjectConfigPath(p)));
-		removeFile(repoPath);
-		return 'removed';
-	}
 	const writeText = deps.writeVibeProjectConfig ?? ((p: string, t: string) => writeFileSync(vibeProjectConfigPath(p), t, 'utf8'));
-	writeText(repoPath, cleaned);
-	return 'removed';
+	const removeFile = deps.removeVibeProjectConfig ?? ((p: string) => rmSync(vibeProjectConfigPath(p)));
+	// Everything except the main config path itself (the lock file, the
+	// surgical write engine's own tmp file) is purely incidental to this one
+	// call: this path has exactly one writer (the daemon itself — see this
+	// function's own doc comment), so there is nothing to serialize against
+	// and nothing worth persisting on real disk (which would also fail for a
+	// fake/test repoPath with no real .vibe directory). Keep it all in memory.
+	const scratch = new Map<string, string>();
+	const fs: VibeConfigFs = {
+		read: p => (p === mainPath ? readText(repoPath) : scratch.get(p)),
+		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },
+		remove: p => { scratch.delete(p); },
+		write: (p, content) => { scratch.set(p, content); },
+		rename: (from, to) => {
+			const content = scratch.get(from) ?? '';
+			scratch.delete(from);
+			if (to !== mainPath) { scratch.set(to, content); return; }
+			// The real commit point: decide write-vs-delete from the FINAL
+			// content before it ever reaches writeVibeProjectConfig, so a
+			// cleanup that empties the file calls removeVibeProjectConfig
+			// instead — mutually exclusive, matching the old behavior exactly
+			// (never both).
+			if (content.trim() === '') removeFile(repoPath);
+			else writeText(repoPath, content);
+		},
+		isRegularFile: p => (p === mainPath ? readText(repoPath) !== undefined : scratch.has(p)),
+		exists: p => (p === mainPath ? readText(repoPath) !== undefined : scratch.has(p)),
+	};
+	const outcome = createVibeConfigAccess(mainPath, fs).removeServer('insrc');
+	if (outcome.kind === 'refused') throw new Error(outcome.reason);
+	return outcome.kind === 'absent' ? 'absent' : 'removed';
 }
 
 /** Does vibe's config.toml text already declare an [[mcp_servers]] table named

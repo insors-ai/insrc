@@ -542,6 +542,55 @@ test('upsertServer clearing a field that was previously a MULTI-LINE array drops
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
 });
 
+test('a managed field written as an ESCAPED quoted key (decoding to the same name) is recognized in place, never left as a stale duplicate alongside a freshly inserted one', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    '"com\\u006dand" = "node"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.equal((finalText.match(/command/g) ?? []).length, 1, 'exactly one command-meaning key remains, not a stale escaped one plus a freshly inserted duplicate');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }]);
+});
+
+test('a line that merely LOOKS like a managed key, inside an unrelated multi-line (triple-quoted) string value, is never mistaken for a real key line', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    'description = """',
+    'some text',
+    'command = "embedded, not real toml"',
+    'more text',
+    '"""',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /command = "embedded, not real toml"/, 'the embedded text inside the unrelated multi-line string survives verbatim');
+  assert.match(finalText, /description = """/, 'the unrelated multi-line string value itself survives');
+  assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other', 'the REAL command field was still updated');
+});
+
+test('a file with no trailing newline keeps having none after a real edit', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = join(root, 'config.toml');
+  nodeVibeConfigFs.write(path, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  assert.ok(!readFileSync(path, 'utf8').endsWith('\n'), 'no trailing newline was added where the original file had none');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }]);
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

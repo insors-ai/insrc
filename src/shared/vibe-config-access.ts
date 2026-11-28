@@ -249,11 +249,25 @@ function entryBodyLines(entry: VibeConfigEntry): string[] {
   return lines;
 }
 
-/** A `key = ...` (or quoted-key) line for one of the managed fields, optional
- *  trailing comment -- used to find/replace/drop a field's own line in place
- *  rather than ever touching the rest of the section's body. */
-function fieldLineRe(key: 'name' | 'command' | 'args'): RegExp {
-  return new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`);
+/** Decode a single quoted or bare TOML key segment's quoting away (shares
+ *  the same basic/literal-string decoding as splitDottedKey, for the same
+ *  reason: a key's own text must be compared on what it MEANS, not on its
+ *  surface spelling). */
+function decodeKeySegment(seg: string): string {
+  if (seg.startsWith('"')) { try { return JSON.parse(seg) as string; } catch { return seg; } }
+  if (seg.startsWith('\'')) return seg.slice(1, -1);
+  return seg;
+}
+
+/** The key a line assigns to, decoded (so an escaped quoted key like
+ *  `"command"` is recognized as meaning `command`, not left as alien
+ *  text that fails to match and gets a SECOND, duplicate `command` key
+ *  inserted alongside it), or undefined when the line is not a `key = value`
+ *  line at all (a comment, a blank line, or a continuation line already
+ *  consumed as part of a preceding multi-line value). */
+function lineKey(line: string): string | undefined {
+  const m = new RegExp(`^\\s*(${KEY_SEGMENT})\\s*=`).exec(line);
+  return m === null ? undefined : decodeKeySegment(m[1]!);
 }
 
 /** Scans a value starting at `lines[startIndex]` column `startCol` (just past
@@ -333,16 +347,30 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
   let i = 0;
   while (i < existingBody.length) {
     const line = existingBody[i]!;
-    const key = managedKeys.find((k) => fieldLineRe(k).test(line));
-    if (key === undefined) { next.push(line); i += 1; continue; }
-    found.add(key);
+    const k = lineKey(line);
+    const managedKey = k === undefined ? undefined : managedKeys.find((mk) => mk === k);
+    if (managedKey === undefined) {
+      if (k === undefined) { next.push(line); i += 1; continue; }
+      // An UNRELATED key's own line -- still consume its full value span (not
+      // just this one line) before moving on, so a multi-line value (e.g. a
+      // triple-quoted string) is never left half-scanned: one of its own
+      // continuation lines could otherwise read, in isolation, exactly like a
+      // fresh `key = value` line -- including one that happens to spell a
+      // managed key's own name inside what is really just string content --
+      // and get wrongly rewritten or dropped as if it were real TOML.
+      const end = valueEndLineIndex(existingBody, i, line.indexOf('=') + 1);
+      for (let j = i; j <= end; j++) next.push(existingBody[j]!);
+      i = end + 1;
+      continue;
+    }
+    found.add(managedKey);
     // Consume the field's ENTIRE value span (a multi-line array or
     // triple-quoted string spans more than this one line) so a replace never
     // leaves orphaned continuation lines behind, and a clear never leaves
     // part of the old value's own lines in the file.
     const endIndex = valueEndLineIndex(existingBody, i, line.indexOf('=') + 1);
-    const value = values[key];
-    if (value !== undefined) { next.push(`${key} = ${value}`); lastManagedIndex = next.length - 1; }
+    const value = values[managedKey];
+    if (value !== undefined) { next.push(`${managedKey} = ${value}`); lastManagedIndex = next.length - 1; }
     // else: this field is cleared in `merged` -- drop every line of it.
     i = endIndex + 1;
   }
@@ -405,7 +433,12 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
    *  this Story does not have; see acquireVibeConfigLock's own takeover
    *  guard for the same tradeoff elsewhere in this module). */
   function commit(originalText: string, existedBefore: boolean, nextLines: readonly string[]): VibeConfigEditOutcome {
-    const nextText = `${nextLines.join('\n')}\n`;
+    // Preserve whether the ORIGINAL file ended with a trailing newline rather
+    // than always adding one -- unconditionally appending '\n' would alter
+    // unrelated trailing formatting (and force an otherwise no-op edit to
+    // write) for a file that never had one.
+    const hadTrailingNewline = originalText === '' || originalText.endsWith('\n');
+    const nextText = hadTrailingNewline ? `${nextLines.join('\n')}\n` : nextLines.join('\n');
     if (nextText === originalText) return { kind: 'unchanged' };
     const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
     fs.write(tmp, nextText);

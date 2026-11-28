@@ -11,6 +11,9 @@ const draft = { ...session, type: 'draft', draftSeq: 1, editId: 'edit_1', baseVe
 
 test('scratch editor protocol accepts every declared variant and rejects extra keys across channels', () => {
   const incoming = [
+    { ...session, type: 'open-text' },
+    { ...session, type: 'focus-ready', requestId: 'focus_1', docVersion: 1, draftSeq: 0, focused: true },
+    { ...session, type: 'validate-draft', draftSeq: 1, editId: 'edit_1', baseVersion: 1, baseDigest: state.digest },
     { ...session, type: 'editor-initialized', success: true, message: '' },
     { ...session, type: 'delete-ready', requestId: 'd1', docVersion: 1, draftSeq: 0, clean: true },
     { ...session, type: 'asset-request', requestId: 'r2', action: 'resolve-image', href: 'assets/local.png' },
@@ -24,6 +27,7 @@ test('scratch editor protocol accepts every declared variant and rejects extra k
     { ...session, type: 'asset-request', requestId: 'r1', action: 'upload-image', name: 'a.png', mediaType: 'image/png', dataBase64: 'eA==' },
   ];
   const outgoing = [
+    { ...session, type: 'focus-request', requestId: 'focus_1', docVersion: 1, draftSeq: 0 },
     {...session,type:'flush-request',requestId:'flush_1'},
     {...session,type:'lock-state',requestId:'lock_1',locked:true,success:true,message:''},
     { ...session, type: 'delete-prepare', requestId: 'd1' }, { ...session, type: 'delete-release', requestId: 'd1' },

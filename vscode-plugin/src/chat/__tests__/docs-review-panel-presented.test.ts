@@ -56,8 +56,13 @@ function fakeClient(pendingList: DocsArtifactSummary[]): DocsReviewClient {
 
 function renderShellFor(nonce: string): string {
   const fc = fakeChannel();
-  createDocsReviewHost({ createPanel: () => fc.channel, client: fakeClient([]), genNonce: () => nonce }).open();
-  return fc.html();
+  // pollMs: 0 — these fixtures do not exercise background polling, and a live poll
+  // timer would keep a bare run's event loop alive after the assertions pass.
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client: fakeClient([]), genNonce: () => nonce, pollMs: 0 });
+  host.open();
+  const html = fc.html();
+  host.dispose();
+  return html;
 }
 
 // The shell hash pin, duplicated from SHELL_BASELINE in docs-review-panel.test.ts (a test
@@ -65,9 +70,9 @@ function renderShellFor(nonce: string): string {
 // same commit that changes the shell, as that file's header requires.
 const SHELL_PIN = {
   nonce: 'FIXED-NONCE',
-  chars: 137912,
-  bytes: 137978,
-  sha256: '965c2327f01b4e95c9f71704d69d5d8bcc0aefb1da11efbfc4c40b04c5d627c9',
+  chars: 138040,
+  bytes: 138106,
+  sha256: 'e0371ae908ac77d7a7a1e4e00e06a125122e74801cb7f845a490f1cf59de0c60',
 } as const;
 
 test('e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)', () => {
@@ -85,6 +90,7 @@ test('e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, 
   assert.ok(!/<details id="insrc-rv-presented"[^>]*\sopen[\s>]/.test(html), 'no open attribute is emitted — the panel renders collapsed by default');
   assert.ok(!/presentedEl\.open\s*=/.test(html), 'the renderer never sets .open');
   assert.ok(html.includes("presentedEl.removeAttribute('open')"), 'every rebuild resets the disclosure to closed (collapsed by default on reload or after hiding)');
+  assert.ok(html.includes('var hadFocus=presentedEl.contains(document.activeElement)') && html.includes('if(hadFocus)presentedSumEl.focus()'), 'focus inside the disclosure is returned to the summary when it closes on rebuild');
   assert.ok(html.includes("presentedSumEl.textContent='Presented for review ('+list.length+'):'"), 'the count label moved into the summary');
   assert.ok(html.includes('function rvPresented(list)') && html.includes('list.length<2'), 'the >1 guard is unchanged: one or zero presented documents show no strip');
   assert.ok(html.includes("type:'open-doc',artifactId:id"), 'strip buttons still re-open through the list-row open path');
@@ -96,7 +102,9 @@ test('e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row op
     { id: 'BUILD-abc-s7', kind: 'BUILD', title: 'Build', status: 'pending' },
     { id: 'CR-abc-s7', kind: 'CR', title: 'Code review', status: 'pending' },
   ];
-  const host = createDocsReviewHost({ createPanel: () => fc.channel, client: fakeClient(pending) });
+  // pollMs: 0 — this fixture does not exercise background polling; a live poll timer
+  // would keep a bare run alive after the assertions pass.
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client: fakeClient(pending), pollMs: 0 });
   host.open();
   await tick(); await tick();
   // Present two documents (quiet opens accumulate on the presented list).
@@ -121,4 +129,5 @@ test('e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row op
   await tick(); await tick();
   const afterDispose = fc.posted.filter((p) => p.payload.type === 'docs-content').at(-1)!;
   assert.deepEqual(afterDispose.payload['presented'], ['CR-abc-s7'], 'after dispose the presented list was cleared and the new quiet open starts fresh');
+  host.dispose();
 });

@@ -1252,10 +1252,11 @@ const SHELL_BASELINE = {
   // TASK-e4af63128c7cbec2-s1-t12: add a status line and correlated progress updates
   // outside the artifact body, preserving comment anchors and drafts (+681 chars/+683 bytes).
   // STORY-e48813af5ed4f9e0/s1: the presented strip becomes a details/summary disclosure
-  // collapsed by default (markup + CSS + rvPresented summary/list split + open reset) (+444/+444 bytes).
-  chars:  137912,
-  bytes:  137978,
-  sha256: '965c2327f01b4e95c9f71704d69d5d8bcc0aefb1da11efbfc4c40b04c5d627c9',
+  // collapsed by default (markup + CSS + rvPresented summary/list split + open reset +
+  // focus restore to the summary) (+572/+572 bytes).
+  chars:  138040,
+  bytes:  138106,
+  sha256: 'e0371ae908ac77d7a7a1e4e00e06a125122e74801cb7f845a490f1cf59de0c60',
 } as const;
 
 function renderShellFor(nonce: string): string {

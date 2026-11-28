@@ -2194,9 +2194,9 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // for review, show them all so none is silently replaced by a later one; each button
       // re-opens that document through the same open-doc path a list row uses. One (or no)
       // presented document behaves as today: no strip.
-      `function rvPresented(list){if(!presentedEl||!presentedSumEl||!presentedListEl)return;while(presentedSumEl.firstChild)presentedSumEl.removeChild(presentedSumEl.firstChild);while(presentedListEl.firstChild)presentedListEl.removeChild(presentedListEl.firstChild);` +
+      `function rvPresented(list){if(!presentedEl||!presentedSumEl||!presentedListEl)return;var hadFocus=presentedEl.contains(document.activeElement);while(presentedSumEl.firstChild)presentedSumEl.removeChild(presentedSumEl.firstChild);while(presentedListEl.firstChild)presentedListEl.removeChild(presentedListEl.firstChild);` +
       `presentedEl.removeAttribute('open');` +
-      `if(!list||list.length<2){presentedEl.style.display='none';return;}` +
+      `if(!list||list.length<2){presentedEl.style.display='none';if(hadFocus)presentedSumEl.focus();return;}` +
       `presentedEl.style.display='flex';` +
       // E48813af5ed4f9e0/s1 — the label moves into the disclosure summary; the details is
       // never given an open attribute, so the panel renders collapsed by default.
@@ -2204,7 +2204,10 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `list.forEach(function(id){var known=null;for(var i=0;i<items.length;i++)if(items[i].id===id){known=items[i];break;}` +
       `var b=document.createElement('button');b.type='button';b.className='rv-pbtn'+(shown&&shown.artifactId===id?' rv-on':'');` +
       `b.setAttribute('role','listitem');b.textContent=String((known&&known.title)||id);` +
-      `b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'open-doc',artifactId:id}});});presentedListEl.appendChild(b);});}` +
+      `b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'open-doc',artifactId:id}});});presentedListEl.appendChild(b);});` +
+      // E48813af5ed4f9e0/s1 — if focus was inside the disclosure when it closed on this
+      // rebuild, return it to the visible summary so keyboard users are not dropped.
+      `if(hadFocus)presentedSumEl.focus();}` +
       // The tabs: one per document, the markdown first. With one document there is
       // nothing to choose and no tab is shown. Titles are set as text.
       `function rvTabs(){while(tabsEl.firstChild)tabsEl.removeChild(tabsEl.firstChild);` +

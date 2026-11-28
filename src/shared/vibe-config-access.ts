@@ -23,6 +23,18 @@ export interface VibeConfigEntry {
   readonly args?: readonly string[] | undefined;
 }
 
+/** The result of an upsertServer/removeServer edit (a later Task in this
+ *  Story). 'unchanged' (upsert found the entry already matches), 'absent'
+ *  (remove found no matching entry), 'written' (a verified, atomically
+ *  committed real change), or 'refused' with a reason (the config cannot be
+ *  changed safely). Exported now so the type is stable before its own logic
+ *  lands. */
+export type VibeConfigEditOutcome =
+  | { readonly kind: 'unchanged' }
+  | { readonly kind: 'absent' }
+  | { readonly kind: 'written'; readonly bytePreserved: true }
+  | { readonly kind: 'refused'; readonly reason: string };
+
 /** The narrow filesystem seam VibeConfigAccess (and its own lock primitive)
  *  need, synchronous to match every existing Vibe-config reader/writer in
  *  this codebase (mcp-register.ts's readFileSync-based seams, the plugin's

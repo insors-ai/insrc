@@ -283,3 +283,34 @@ test('toml writer surfaces vibeFs write failures as HostFileAccessError with no 
   assert.throws(() => createTomlMcpConfigWriter(fakeFs(), failingVibeFs).writeInsrcServer(TOML, ENTRY), Error);
   assert.equal(vibeFs.files.has(TOML), false);
 });
+
+// t9 — createTomlMcpConfigWriter's DEFAULT second parameter (the production
+// nodeVibeConfigFs, not an injected fixture) against a real temp file on a
+// freshly-created parent directory that does not exist yet.
+test("createTomlMcpConfigWriter with its default production VibeConfigFs against a real temp-file config on a freshly-created parent directory", async () => {
+  const { mkdtempSync, rmSync, existsSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-toml-writer-t9-'));
+  try {
+    // The parent directory itself ('vibe-home') does not exist yet -- only
+    // its grandparent (dir) does -- exercising the real nodeVibeConfigFs's
+    // own mkdir-then-write / createExclusive-creates-parent behavior, never
+    // an injected fixture that merely assumes a directory already exists.
+    const parent = join(dir, 'vibe-home');
+    const realConfigPath = join(parent, 'config.toml');
+    assert.equal(existsSync(parent), false, 'the parent directory genuinely does not exist yet');
+
+    // No second argument -- exercises the DEFAULT production VibeConfigFs.
+    createTomlMcpConfigWriter(fakeFs()).writeInsrcServer(realConfigPath, ENTRY);
+
+    assert.equal(existsSync(realConfigPath), true, 'the real file now exists');
+    assert.match(readFileSync(realConfigPath, 'utf8'), /name = "insrc"/);
+
+    createTomlMcpConfigWriter(fakeFs()).removeInsrcServer(realConfigPath);
+    assert.doesNotMatch(readFileSync(realConfigPath, 'utf8'), /name = "insrc"/, 'the entry is gone from the real file');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

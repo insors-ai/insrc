@@ -14,9 +14,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { defaultVibeConfigPath, registerMcpClients, upsertVibeAgentsSteering, vibeConfigHasServer, type McpRegisterDeps } from '../mcp-register.js';
 import type { McpClient, McpClientOutcome } from '../../shared/types.js';
-import type { VibeConfigFs } from '../../shared/vibe-config-access.js';
+import { createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigEditOutcome, type VibeConfigFs } from '../../shared/vibe-config-access.js';
 
 const ROOT = '/opt/insrc/daemon';
 
@@ -231,6 +235,83 @@ test('registerOne reporting busy/failed when the lock cannot be acquired, withou
 	assert.match(byClient(r, 'vibe').note ?? '', /busy/i);
 	assert.equal(precheckCalled, false, 'the precheck never ran');
 	assert.equal(runCalled, false, 'the external vibe mcp add never ran');
+});
+
+// t9 — the lock + precheck + add seam exercised against a REAL temp-file
+// config.toml via the production nodeVibeConfigFs, not the in-memory fake:
+// confirms the lock primitive's own real createExclusive/read/remove/rename
+// behave the same against a real filesystem as fakeVibeFs assumes above.
+
+test("registerOne's full vibe branch against a real temp-file config.toml, confirming the lock is held across the precheck and the simulated external add, then released", async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-t9-'));
+	const originalHome = process.env['VIBE_HOME'];
+	process.env['VIBE_HOME'] = dir;
+	try {
+		const configPath = defaultVibeConfigPath();
+		const lockPath = `${configPath}.lock`;
+		let heldDuringPrecheck = false;
+		let heldDuringAdd = false;
+		const vibeConfigText = (): string | undefined => {
+			heldDuringPrecheck = existsSync(lockPath);
+			return nodeVibeConfigFs.read(configPath);
+		};
+		const run = async (bin: string, args: readonly string[]): Promise<RunResult> => {
+			if (bin === 'vibe' && isAdd(args)) {
+				heldDuringAdd = existsSync(lockPath);
+				// Simulate the external `vibe mcp add` actually writing the file,
+				// the same real effect the real binary has on a real machine.
+				nodeVibeConfigFs.write(configPath, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n');
+			}
+			return ok();
+		};
+		const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText, vibeFs: nodeVibeConfigFs, steeringBlockText: () => 'x' };
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'registered');
+		assert.equal(heldDuringPrecheck, true, 'the real lock file exists on disk by the time the precheck runs');
+		assert.equal(heldDuringAdd, true, 'the real lock file still exists on disk during the simulated external add');
+		assert.equal(existsSync(lockPath), false, 'the real lock file is gone after a successful registration');
+		assert.match(readFileSync(configPath, 'utf8'), /name = "insrc"/);
+	} finally {
+		if (originalHome === undefined) delete process.env['VIBE_HOME'];
+		else process.env['VIBE_HOME'] = originalHome;
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("a real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same real temp-file path: a concurrent upsert attempted WHILE registerOne holds the lock is refused as busy (never a lost update), and the SAME upsert retried after registerOne releases succeeds and leaves both entries intact", async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-t9-race-'));
+	const originalHome = process.env['VIBE_HOME'];
+	process.env['VIBE_HOME'] = dir;
+	try {
+		const configPath = defaultVibeConfigPath();
+		let busyDuringAdd: VibeConfigEditOutcome | undefined;
+		const run = async (bin: string, args: readonly string[]): Promise<RunResult> => {
+			if (bin === 'vibe' && isAdd(args)) {
+				nodeVibeConfigFs.write(configPath, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n');
+				// The plugin's own writer, racing against this still-held lock, over
+				// the SAME real config path -- it must refuse rather than interleave
+				// its own unlocked edit with the daemon's in-flight registration.
+				busyDuringAdd = createVibeConfigAccess(configPath, nodeVibeConfigFs).upsertServer({ name: 'docs', command: 'npx' });
+			}
+			return ok();
+		};
+		const deps: McpRegisterDeps = { run, entrypointExists: () => true, vibeConfigText: () => nodeVibeConfigFs.read(configPath), vibeFs: nodeVibeConfigFs, steeringBlockText: () => 'x' };
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'registered');
+		assert.equal(busyDuringAdd?.kind, 'refused', 'the concurrent upsert was refused rather than interleaving an unlocked write');
+
+		// Retried after registerOne's lock is released: succeeds, and nothing
+		// from either writer was lost.
+		const retried = createVibeConfigAccess(configPath, nodeVibeConfigFs).upsertServer({ name: 'docs', command: 'npx' });
+		assert.equal(retried.kind, 'written');
+		const final = readFileSync(configPath, 'utf8');
+		assert.match(final, /name = "insrc"/, 'the daemon\'s own registration survived');
+		assert.match(final, /name = "docs"/, 'the retried upsert also landed -- no lost update');
+	} finally {
+		if (originalHome === undefined) delete process.env['VIBE_HOME'];
+		else process.env['VIBE_HOME'] = originalHome;
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 
 // LLD-866873cab2dedcc7 — the user-level ~/.vibe/AGENTS.md steering upsert on vibe registration.

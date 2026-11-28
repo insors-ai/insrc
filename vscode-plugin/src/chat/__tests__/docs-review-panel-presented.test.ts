@@ -11,6 +11,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createDocsReviewHost } from '../docs-review-panel.js';
 import type { ChatPanelChannel } from '../chat-panel.js';
 import type { DocsReviewClient, DocsContent, ReviewDecisionResult } from '../docs-review-client.js';
@@ -59,6 +60,23 @@ function renderShellFor(nonce: string): string {
   return fc.html();
 }
 
+// The shell hash pin, duplicated from SHELL_BASELINE in docs-review-panel.test.ts (a test
+// file cannot be imported without registering its tests here too). Both are updated in the
+// same commit that changes the shell, as that file's header requires.
+const SHELL_PIN = {
+  nonce: 'FIXED-NONCE',
+  chars: 137912,
+  bytes: 137978,
+  sha256: '965c2327f01b4e95c9f71704d69d5d8bcc0aefb1da11efbfc4c40b04c5d627c9',
+} as const;
+
+test('e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)', () => {
+  const html = renderShellFor(SHELL_PIN.nonce);
+  assert.equal(createHash('sha256').update(html, 'utf8').digest('hex'), SHELL_PIN.sha256, 'shell sha256 matches the pin');
+  assert.equal(html.length, SHELL_PIN.chars, 'shell length in characters');
+  assert.equal(Buffer.byteLength(html, 'utf8'), SHELL_PIN.bytes, 'shell length in UTF-8 bytes');
+});
+
 test('e48813af5ed4f9e0/s1: the presented strip is a details/summary disclosure, collapsed by default', () => {
   const html = renderShellFor('FIXED-NONCE');
   assert.ok(html.includes('<details id="insrc-rv-presented" class="rv-presented">'), 'the strip element is a native details disclosure');
@@ -90,15 +108,17 @@ test('e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row op
   const last = contents.at(-1)!;
   assert.equal(last.payload.artifactId, 'CR-abc-s7', 'the last presented document is the one shown');
   assert.deepEqual(last.payload['presented'], ['BUILD-abc-s7', 'CR-abc-s7'], 'every presented document stays on the strip record');
-  // A non-quiet open (list-row click) does not add to the presented list.
-  host.openArtifact({ artifactId: 'BUILD-abc-s7', mdPath: 'docs/e/S007/BUILD.md' });
+  // A non-quiet open (list-row click) of a THIRD, never-presented id does not add to the list.
+  pending.push({ id: 'LLD-abc-s7', kind: 'LLD', title: 'LLD', status: 'pending' });
+  host.openArtifact({ artifactId: 'LLD-abc-s7', mdPath: 'docs/e/S007/LLD.md' });
   await tick(); await tick();
   const after = fc.posted.filter((p) => p.payload.type === 'docs-content').at(-1)!;
-  assert.deepEqual(after.payload['presented'], ['BUILD-abc-s7', 'CR-abc-s7'], 'list-row opens are not presentations');
+  assert.equal(after.payload.artifactId, 'LLD-abc-s7');
+  assert.deepEqual(after.payload['presented'], ['BUILD-abc-s7', 'CR-abc-s7'], 'a list-row open of a new id is not added to the presented list');
   // Dispose clears the presented list: a quiet open afterwards starts from empty.
   host.dispose();
   host.openArtifact({ artifactId: 'CR-abc-s7', mdPath: 'docs/e/S007/CR.md', quiet: true });
   await tick(); await tick();
   const afterDispose = fc.posted.filter((p) => p.payload.type === 'docs-content').at(-1)!;
-  assert.notDeepEqual(afterDispose.payload['presented'], ['BUILD-abc-s7', 'CR-abc-s7'], 'after dispose the presented list was cleared, not carried over');
+  assert.deepEqual(afterDispose.payload['presented'], ['CR-abc-s7'], 'after dispose the presented list was cleared and the new quiet open starts fresh');
 });

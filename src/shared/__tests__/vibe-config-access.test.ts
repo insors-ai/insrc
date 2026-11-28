@@ -4,15 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * Epic unify-vibe-one-plain-cli-adapter, s4/t2: VibeConfigAccess's read-only
- * half (declaresServer/entries) over a REAL smol-toml parse, not line-based
- * heuristics.
+ * Epic unify-vibe-one-plain-cli-adapter, s4/t2+t3: VibeConfigAccess's
+ * read-only half (declaresServer/entries) over a REAL smol-toml parse, and
+ * acquireVibeConfigLock's PID-liveness lock primitive.
  *
  * Run: npx tsx --test src/shared/__tests__/vibe-config-access.test.ts
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVibeConfigAccess, type VibeConfigFs } from '../vibe-config-access.js';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { acquireVibeConfigLock, createVibeConfigAccess, nodeVibeConfigFs, type VibeConfigFs } from '../vibe-config-access.js';
+
+/** A real, confirmed-dead pid (a child already exited by the time spawnSync
+ *  returns), for testing the ESRCH-liveness reclaim path without mocking
+ *  process.kill. */
+function deadPid(): number {
+  const r = spawnSync(process.execPath, ['-e', 'process.exit(0)']);
+  const pid = r.pid;
+  if (pid === undefined) throw new Error('spawnSync did not report a pid');
+  return pid;
+}
 
 const fsOver = (text: string | undefined): VibeConfigFs => ({ read: () => text });
 
@@ -81,4 +95,75 @@ test('a server entry with a non-string command/args (invalid data) omits those f
   const text = '[[mcp_servers]]\nname = "insrc"\ncommand = 1\nargs = "not-an-array"\n';
   const access = createVibeConfigAccess('/x/config.toml', fsOver(text));
   assert.deepEqual(access.entries, [{ name: 'insrc' }]);
+});
+
+test('A paused-but-alive holder (live pid) is never reclaimed regardless of lock age', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  // The current test process's own pid is genuinely alive; an ancient acquiredAt
+  // must not matter -- age plays no part in the reclaim decision.
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: process.pid, token: 'holder-token', acquiredAt: 0 }));
+  const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok('refused' in result && result.refused === true);
+  assert.match((result as { reason: string }).reason, /held by pid/);
+  assert.equal(readFileSync(path, 'utf8'), JSON.stringify({ pid: process.pid, token: 'holder-token', acquiredAt: 0 }), 'the live holder\'s lock is untouched');
+});
+
+test('A genuinely dead holder (process.kill throws ESRCH) is reclaimed via unlink-then-exclusive-create', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: deadPid(), token: 'dead-holder-token', acquiredAt: Date.now() }));
+  const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok(!('refused' in result), 'the dead holder is reclaimed, not refused');
+  const content = readFileSync(path, 'utf8');
+  assert.ok(!content.includes('dead-holder-token'), 'the dead holder\'s own lock content is gone, replaced by the reclaimer\'s');
+  assert.equal(JSON.parse(content).pid, process.pid);
+  (result as { release(): void }).release();
+  assert.equal(existsSync(path), false, 'release() removes the reclaimed lock');
+});
+
+test('Two simulated reclaimers racing the post-unlink exclusive-create: the loser refuses busy, never retries a steal in the same attempt', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: deadPid(), token: 'dead-holder-token', acquiredAt: Date.now() }));
+  // A fake fs whose SECOND createExclusive call (the reclaimer's own attempt,
+  // after it has already unlinked the dead holder) reports 'exists' -- as if
+  // another reclaimer's create won the race in between.
+  let createCalls = 0;
+  const racingFs: VibeConfigFs = {
+    read: (p) => nodeVibeConfigFs.read(p),
+    createExclusive: (p, content) => {
+      createCalls++;
+      if (createCalls === 1) return nodeVibeConfigFs.createExclusive(p, content); // the OTHER reclaimer wins first
+      return 'exists'; // this reclaimer's own post-unlink attempt loses
+    },
+    remove: (p) => nodeVibeConfigFs.remove(p),
+  };
+  const result = acquireVibeConfigLock(path, racingFs);
+  assert.ok('refused' in result && result.refused === true);
+  assert.equal((result as { reason: string }).reason, 'lost the reclaim race to another writer');
+  assert.equal(createCalls, 2, 'exactly one retry -- no further steal attempt within the same call');
+});
+
+test('release() refusing to unlink when the lock\'s token no longer matches what was written at acquisition', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  const acquired = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok(!('refused' in acquired));
+  // A successor overwrites the lock file (simulating a reclaim this holder
+  // does not know about) before this holder calls release().
+  const successorContent = JSON.stringify({ pid: process.pid, token: 'successor-token', acquiredAt: Date.now() });
+  nodeVibeConfigFs.remove(path);
+  nodeVibeConfigFs.createExclusive(path, successorContent);
+  (acquired as { release(): void }).release();
+  assert.equal(readFileSync(path, 'utf8'), successorContent, 'the successor\'s lock survives -- release() never deletes a lock it did not write');
+});
+
+test('Lock-file creation creating its parent directory first when absent', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'nested', 'deeper', 'config.toml.lock');
+  assert.equal(existsSync(join(root, 'nested')), false, 'the parent directory genuinely does not exist yet');
+  const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
+  assert.ok(!('refused' in result), 'a first-ever registration succeeds without an ENOENT failure');
+  assert.equal(existsSync(path), true);
 });

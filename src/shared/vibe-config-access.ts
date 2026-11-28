@@ -15,6 +15,9 @@
  * this Story.
  */
 import { parse as parseToml } from 'smol-toml';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, unlinkSync } from 'node:fs';
+import { publishCreateOnly } from '../workflow/team/create-only.js';
 
 /** One `[[mcp_servers]]` entry's fields this codebase actually manages. */
 export interface VibeConfigEntry {
@@ -35,14 +38,38 @@ export type VibeConfigEditOutcome =
   | { readonly kind: 'written'; readonly bytePreserved: true }
   | { readonly kind: 'refused'; readonly reason: string };
 
-/** The narrow filesystem seam VibeConfigAccess (and its own lock primitive)
- *  need, synchronous to match every existing Vibe-config reader/writer in
- *  this codebase (mcp-register.ts's readFileSync-based seams, the plugin's
- *  HostFileSystem). Widened by later Tasks as the write/lock paths need it. */
+/** The narrow filesystem seam VibeConfigAccess and acquireVibeConfigLock need,
+ *  synchronous to match every existing Vibe-config reader/writer in this
+ *  codebase (mcp-register.ts's readFileSync-based seams, the plugin's
+ *  HostFileSystem). Widened by t4 as the surgical-write path needs it. */
 export interface VibeConfigFs {
   /** File content, or undefined when the file does not exist. */
   read(path: string): string | undefined;
+  /** Writes `content` to `path` ONLY if it does not already exist (creating
+   *  the parent directory first); 'created' on success, 'exists' when
+   *  another writer got there first — never throws for that one reason. */
+  createExclusive(path: string, content: string): 'created' | 'exists';
+  /** Removes `path`; a safe no-op if it is already gone. */
+  remove(path: string): void;
 }
+
+/** The production VibeConfigFs over real node:fs — the one implementation
+ *  every consumer in this codebase (daemon, plugin) can share, synchronous
+ *  throughout like every existing Vibe-config reader/writer. createExclusive
+ *  reuses the existing hard-link-based publishCreateOnly primitive (Story
+ *  team/create-only.ts), already proven for this exact create-only need. */
+export const nodeVibeConfigFs: VibeConfigFs = {
+  read(path: string): string | undefined {
+    try { return readFileSync(path, 'utf8'); }
+    catch { return undefined; }
+  },
+  createExclusive(path: string, content: string): 'created' | 'exists' {
+    return publishCreateOnly(path, content);
+  },
+  remove(path: string): void {
+    try { unlinkSync(path); } catch { /* already gone */ }
+  },
+};
 
 /** Read-only access to a parsed Vibe config.toml's `[[mcp_servers]]` entries. */
 export interface VibeConfigReader {
@@ -86,4 +113,60 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     declaresServer: (name: string): boolean => readEntries().some((e) => e.name === name),
     get entries(): readonly VibeConfigEntry[] { return readEntries(); },
   };
+}
+
+/** A held lock; release() is idempotent and safe to call more than once. */
+export interface VibeConfigLockHandle {
+  release(): void;
+}
+
+interface VibeConfigLockContent {
+  readonly pid: number;
+  readonly token: string;
+  readonly acquiredAt: number;
+}
+
+function parseLockContent(raw: string | undefined): VibeConfigLockContent | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    const value = JSON.parse(raw) as Partial<VibeConfigLockContent>;
+    if (typeof value.pid !== 'number' || typeof value.token !== 'string' || typeof value.acquiredAt !== 'number') return undefined;
+    return { pid: value.pid, token: value.token, acquiredAt: value.acquiredAt };
+  } catch { return undefined; }
+}
+
+/** Whether `pid` is still running. `process.kill(pid, 0)` signals nothing and
+ *  only observes existence; ESRCH means confirmed dead, any other outcome
+ *  (including a permission error) is conservatively treated as alive, the
+ *  same ESRCH-liveness convention this codebase already uses (approval-
+ *  owner.ts, installation-mutation-gate.ts). */
+function isProcessAlive(pid: number): boolean {
+  try { process.kill(pid, 0); return true; }
+  catch (err) { return (err as NodeJS.ErrnoException).code !== 'ESRCH'; }
+}
+
+/** Acquire the PID-liveness lock at `path`: a `{pid, token, acquiredAt}` lock
+ *  file written exclusively (parent directory created first, by
+ *  VibeConfigFs.createExclusive). On contention, reclaim is attempted ONLY
+ *  when the recorded holder's pid is confirmed dead (ESRCH) — age plays no
+ *  part in that decision, so a merely paused-but-alive holder is never
+ *  reclaimed regardless of how old its lock looks. A reclaim unlinks the dead
+ *  holder's lock and immediately attempts its own exclusive create; if that
+ *  create itself loses the race (another reclaimer won first), this refuses
+ *  as busy rather than retrying a steal within the same attempt. release()
+ *  re-reads the lock file and verifies it still carries this handle's own
+ *  content before unlinking, so a holder whose lock has since been reclaimed
+ *  by a successor never deletes that successor's lock. */
+export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfigLockHandle | { readonly refused: true; readonly reason: string } {
+  const content = JSON.stringify({ pid: process.pid, token: randomUUID(), acquiredAt: Date.now() });
+  const release = (): void => {
+    if (fs.read(path) === content) fs.remove(path);
+  };
+  if (fs.createExclusive(path, content) === 'created') return { release };
+  const existing = parseLockContent(fs.read(path));
+  if (existing === undefined) return { refused: true, reason: 'the lock file exists but is unreadable or malformed' };
+  if (isProcessAlive(existing.pid)) return { refused: true, reason: `the lock is held by pid ${existing.pid}` };
+  fs.remove(path);
+  if (fs.createExclusive(path, content) === 'created') return { release };
+  return { refused: true, reason: 'lost the reclaim race to another writer' };
 }

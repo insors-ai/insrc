@@ -147,13 +147,7 @@ const HEADER_RE = new RegExp(`^\\s*(\\[\\[|\\[)\\s*(${DOTTED_KEY})\\s*(\\]\\]|\\
  *  table) as a sub-table of mcp_servers. */
 function splitDottedKey(raw: string): readonly string[] {
   const segmentRe = /[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*'/g;
-  const parts: string[] = [];
-  for (const seg of raw.match(segmentRe) ?? []) {
-    if (seg.startsWith('"')) { try { parts.push(JSON.parse(seg) as string); } catch { parts.push(seg); } }
-    else if (seg.startsWith('\'')) parts.push(seg.slice(1, -1));
-    else parts.push(seg);
-  }
-  return parts;
+  return (raw.match(segmentRe) ?? []).map(decodeKeySegment);
 }
 
 /** One parsed section: its header line index and its span in the line array. */
@@ -192,8 +186,8 @@ function parseSections(lines: readonly string[]): TomlSection[] {
       i += 1;
       continue;
     }
-    const key = lineKey(line);
-    const end = key === undefined ? i : valueEndLineIndex(lines, i, line.indexOf('=') + 1);
+    const segments = lineKeySegments(line);
+    const end = segments === undefined ? i : valueEndLineIndex(lines, i, line.indexOf('=') + 1);
     if (current !== undefined) {
       for (let j = i; j <= end; j++) { current.body.push(lines[j]!); current.endIndex = j + 1; }
     }
@@ -286,15 +280,21 @@ function decodeKeySegment(seg: string): string {
   return seg;
 }
 
-/** The key a line assigns to, decoded (so an escaped quoted key like
- *  `"command"` is recognized as meaning `command`, not left as alien
- *  text that fails to match and gets a SECOND, duplicate `command` key
- *  inserted alongside it), or undefined when the line is not a `key = value`
- *  line at all (a comment, a blank line, or a continuation line already
- *  consumed as part of a preceding multi-line value). */
-function lineKey(line: string): string | undefined {
-  const m = new RegExp(`^\\s*(${KEY_SEGMENT})\\s*=`).exec(line);
-  return m === null ? undefined : decodeKeySegment(m[1]!);
+/** The key a line assigns to, as its OWN decoded dotted-key segments (e.g.
+ *  `['metadata', 'description']` for `metadata.description = ...`, or
+ *  `['command']` for an escaped `"command" = ...`) -- undefined only
+ *  when the line is not a `key = value` line at all (a comment, a blank
+ *  line, or a continuation line already consumed as part of a preceding
+ *  multi-line value). A DOTTED key (more than one segment) can never equal
+ *  one of the single-word managed field names, but it is still very much a
+ *  REAL key line whose own value span must be consumed as one unit -- never
+ *  undefined, or a multi-line value assigned through a dotted key (e.g.
+ *  `metadata.description = """\n...\n"""`) would be left unrecognized as a
+ *  key line, and one of its own continuation lines could then be
+ *  misread as if it were a fresh line of its own. */
+function lineKeySegments(line: string): readonly string[] | undefined {
+  const m = new RegExp(`^\\s*(${DOTTED_KEY})\\s*=`).exec(line);
+  return m === null ? undefined : splitDottedKey(m[1]!);
 }
 
 /** Scans a value starting at `lines[startIndex]` column `startCol` (just past
@@ -374,10 +374,10 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
   let i = 0;
   while (i < existingBody.length) {
     const line = existingBody[i]!;
-    const k = lineKey(line);
-    const managedKey = k === undefined ? undefined : managedKeys.find((mk) => mk === k);
+    const segments = lineKeySegments(line);
+    const managedKey = segments !== undefined && segments.length === 1 ? managedKeys.find((mk) => mk === segments[0]) : undefined;
     if (managedKey === undefined) {
-      if (k === undefined) { next.push(line); i += 1; continue; }
+      if (segments === undefined) { next.push(line); i += 1; continue; }
       // An UNRELATED key's own line -- still consume its full value span (not
       // just this one line) before moving on, so a multi-line value (e.g. a
       // triple-quoted string) is never left half-scanned: one of its own

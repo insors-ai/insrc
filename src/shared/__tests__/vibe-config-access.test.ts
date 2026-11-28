@@ -636,6 +636,28 @@ test('a server-name text match inside an UNRELATED entry\'s own multi-line strin
   assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other-command', 'the REAL target entry was the one actually updated');
 });
 
+test('a line that merely LOOKS like a managed key, inside an UNRELATED DOTTED key\'s own multi-line string value, is never mistaken for a real key line', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    'metadata.description = """',
+    'some text',
+    'command = "embedded, not real toml"',
+    'more text',
+    '"""',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /command = "embedded, not real toml"/, 'the embedded text inside the unrelated dotted-key multi-line string survives verbatim');
+  assert.match(finalText, /metadata\.description = """/, 'the unrelated dotted-key multi-line string value itself survives');
+  assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other', 'the REAL command field was still updated');
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

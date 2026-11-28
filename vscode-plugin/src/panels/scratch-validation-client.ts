@@ -80,6 +80,7 @@ export class ScratchValidationClient {
       this.pump();
     });
   }
+  get available(): boolean { return this.started && !this.closed; }
   private arm(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.stop('Background validation timed out; draft retained.'), this.timeoutMs);

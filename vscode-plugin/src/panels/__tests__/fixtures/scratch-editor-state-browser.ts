@@ -12,7 +12,7 @@ async function run(): Promise<unknown> {
   const editor = createScratchCrepe({ root, defaultValue: source });
   const validator = createScratchBrowserValidator(JSON.parse(document.head.querySelector('#scratch-validator-source')!.textContent!));
   await validator.ready;
-  const observer = await observeScratchMarkdown(editor.editor, { source: () => state.snapshot, stage: text => state.stage(text), eligible: (seq, base) => state.hasPending && state.validating(seq, base.version, base.digest), validator, failed: message => { throw new Error(message); } }, result => {
+  const observer = await observeScratchMarkdown(editor.editor, { prepare: () => {}, source: () => state.snapshot, stage: text => state.stage(text), eligible: (seq, base) => state.hasPending && state.validating(seq, base.version, base.digest), validator, failed: message => { throw new Error(message); } }, result => {
     if (result.kind === 'proposal') state.authorize(result.draftSeq, result.baseVersion, result.baseDigest);
     else throw new Error('Browser transaction did not qualify');
   });

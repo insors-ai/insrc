@@ -1,7 +1,7 @@
 /** VS Code-free, one-per-TextDocument edit controller. Activation supplies the
  * native document operations (t7), and t5 supplies durable recovery operations. */
 import { createHash } from 'node:crypto';
-import { parseScratchEditorMessage, parseScratchHostMessage, sameScratchDraft, type ScratchDraftProposal, type ScratchHostToEditor } from './scratch-editor-protocol.js';
+import { parseScratchEditorMessage, parseScratchHostMessage, sameScratchDraft, type ScratchDraftProposal, type ScratchHostToEditor, type ScratchValidationIntent } from './scratch-editor-protocol.js';
 import type { ScratchValidationClient, ScratchValidationIdentity, ScratchValidationResult } from './scratch-validation-client.js';
 import type { ScratchSnapshot } from './scratch-editor-state.js';
 
@@ -14,7 +14,7 @@ export interface ScratchDocumentControllerDeps {
   /** Clear only this exact applied draft, never a newer recovery record. */
   draftApplied(draft: ScratchDraftProposal): Promise<void>;
   admit(source: string, draft: string, base: ScratchSnapshot, identity: ScratchValidationIdentity): ScratchValidationResult | Promise<ScratchValidationResult>;
-  validation?: Pick<ScratchValidationClient, 'acceptCandidate' | 'confirmCandidate' | 'discardCandidate' | 'invalidateBase'> | undefined;
+  validation?: Pick<ScratchValidationClient, 'acceptCandidate' | 'confirmCandidate' | 'discardCandidate' | 'invalidateBase'> & { readonly available?: boolean } | undefined;
   warn(message: string): void;
 }
 export const scratchDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -36,11 +36,19 @@ interface Pane {
   locked: boolean;
   attached: boolean;
   latest?: ScratchDraftProposal | undefined;
+  durable?: ScratchDraftProposal | undefined;
   reportedBaseVersion?: number;
   cancelledParent?: { readonly editId: string; readonly baseVersion: number; readonly baseDigest: string } | undefined;
   appliedSeq: number;
   failure?: string | undefined;
   ack?: { readonly editId: string; readonly baseVersion: number; readonly baseDigest: string; readonly snapshot: ScratchSnapshot; readonly request: ScratchDraftProposal } | undefined;
+}
+
+interface Preparation {
+  readonly pane: Pane; readonly draft: ScratchDraftProposal; readonly base: ScratchSnapshot;
+  readonly promise: Promise<ScratchValidationResult>;
+  resolve(value: ScratchValidationResult): void; reject(error: Error): void;
+  required: boolean; settled: boolean; cancelled: boolean;
 }
 
 export class ScratchDocumentController {
@@ -51,6 +59,10 @@ export class ScratchDocumentController {
   private worker: Promise<void> | undefined;
   private inFlight: { readonly pane: Pane; readonly draft: ScratchDraftProposal; readonly base: ScratchSnapshot } | undefined;
   private known: ScratchSnapshot;
+  private preparation: Preparation | undefined;
+  private activePreparation: Preparation | undefined;
+  private queuedPreparation: Preparation | undefined;
+  private validationIntent: ScratchValidationIntent | undefined;
   private frozen = false;
   private disposed = false;
   private readonly waiters = new Set<() => void>();
@@ -71,6 +83,7 @@ export class ScratchDocumentController {
   }
   private notify(): void { for (const check of this.waiters) check(); }
   private conflict(pane: Pane, seq: number, message: string): void {
+    this.cancelPreparations(pane);
     this.deps.validation?.invalidateBase();
     pane.failure = message;
     this.post(pane, { type: 'conflict', paneSessionId: pane.id, draftSeq: seq, message });
@@ -84,6 +97,7 @@ export class ScratchDocumentController {
   removePane(id: string): void {
     const pane = this.panes.get(id);
     if (!pane) return;
+    this.cancelPreparations(pane);
     pane.attached = false; // accepted jobs continue; never cancel them on tab disposal
     this.notify();
     if ((pane.latest?.draftSeq ?? 0) <= pane.appliedSeq && !this.jobs.some(job => job.pane === pane) && this.inFlight?.pane !== pane) this.panes.delete(id);
@@ -132,7 +146,7 @@ export class ScratchDocumentController {
         return Promise.reject(new Error('Conflicting pending-draft promotion'));
       }
     } else if (previous?.editId === draft.editId) return Promise.reject(new Error('Reused edit identity'));
-    if (!same) { pane.reportedBaseVersion = draft.baseVersion; this.deps.validation?.discardCandidate(false, pane.id); }
+    if (!same) { this.cancelPreparations(pane); pane.reportedBaseVersion = draft.baseVersion; this.deps.validation?.discardCandidate(false, pane.id); }
     pane.latest = draft;
     const pendingReceipt = this.pendingReceipts.get(pane);
     if (pendingReceipt && draft.parentEditId !== pendingReceipt.draft.editId) {
@@ -148,6 +162,7 @@ export class ScratchDocumentController {
       if (this.pendingReceipts.get(pane) === entry) this.pendingReceipts.delete(pane);
       const draft = entry.draft;
       await this.deps.retainDraft(draft);
+      pane.durable = draft; this.dispatchValidationIntent();
       if (!await this.post(pane, { type: 'receipt', paneSessionId: id, draftSeq: draft.draftSeq, editId: draft.editId }) && pane.attached) {
         this.conflict(pane, draft.draftSeq, 'Draft receipt could not be delivered; draft retained.'); return;
       }
@@ -164,6 +179,102 @@ export class ScratchDocumentController {
     this.receipts = receipt.catch(() => { this.conflict(pane, entry.draft.draftSeq, 'Recovery could not be persisted; draft was not applied.'); });
     return receipt;
   }
+  /** The bridge carries identity only; bytes come exclusively from durable staging. */
+  async validate(id: string, sequence: number, editId: string, baseVersion: number, baseDigest: string): Promise<void> {
+    const value = parseScratchEditorMessage({ type: 'validate-draft', paneSessionId: id, draftSeq: sequence, editId, baseVersion, baseDigest });
+    const pane = this.panes.get(id);
+    if (!value || value.type !== 'validate-draft' || !pane || !this.currentIntent(pane, value)) return;
+    this.validationIntent = value; this.dispatchValidationIntent();
+  }
+  private currentIntent(pane: Pane, intent: ScratchValidationIntent): boolean {
+    return !this.disposed && !this.frozen && pane.attached && !pane.locked && !pane.failure &&
+      pane.latest?.draftSeq === intent.draftSeq && pane.latest.editId === intent.editId && pane.appliedSeq < intent.draftSeq;
+  }
+  private compatibleBase(pane: Pane, draft: ScratchDraftProposal, base: ScratchSnapshot): boolean {
+    if (draft.baseVersion === base.version && draft.baseDigest === base.digest) return true;
+    const ack = pane.ack;
+    // Same retained own-parent rebase permitted by explicit authorization.
+    // Preparing it is read-only and still requires fresh checks against base.
+    return !!ack && draft.parentEditId === ack.editId &&
+      (draft.baseVersion === ack.request.baseVersion && draft.baseDigest === ack.request.baseDigest ||
+       draft.baseVersion === ack.baseVersion && draft.baseDigest === ack.baseDigest) &&
+      base.version === ack.snapshot.version && base.digest === ack.snapshot.digest;
+  }
+  private dispatchValidationIntent(): void {
+    const intent = this.validationIntent; if (!intent) return;
+    const pane = this.panes.get(intent.paneSessionId);
+    if (!pane || !this.currentIntent(pane, intent)) { this.validationIntent = undefined; return; }
+    const latest = pane.latest!, durable = pane.durable;
+    if (!durable || durable.draftSeq !== latest.draftSeq || durable.editId !== latest.editId || durable.markdown !== latest.markdown) return;
+    const base = this.read();
+    if (base.version !== intent.baseVersion || base.digest !== intent.baseDigest || !this.compatibleBase(pane, durable, base) || !this.compatibleBase(pane, latest, base)) { this.validationIntent = undefined; return; }
+    if (this.prepare(pane, latest, base, false)) this.validationIntent = undefined;
+  }
+  private samePreparation(entry: Preparation, pane: Pane, draft: ScratchDraftProposal, base: ScratchSnapshot): boolean {
+    return !entry.cancelled && entry.pane === pane && entry.draft.draftSeq === draft.draftSeq && entry.draft.editId === draft.editId &&
+      entry.draft.markdown === draft.markdown && entry.base.version === base.version && entry.base.digest === base.digest && entry.base.markdown === base.markdown;
+  }
+  private prepare(pane: Pane, draft: ScratchDraftProposal, base: ScratchSnapshot, required: boolean): Preparation | undefined {
+    for (const entry of [this.activePreparation, this.queuedPreparation, this.preparation]) {
+      if (entry && this.samePreparation(entry, pane, draft, base) && (!entry.settled || this.deps.validation?.available !== false)) {
+        entry.required ||= required; return entry;
+      }
+    }
+    // A captured application waiting for its check cannot be evicted by a
+    // later read-only intent. Keep only that latest intent metadata for retry.
+    if (!required && this.queuedPreparation?.required) return;
+    let resolve!: (value: ScratchValidationResult) => void, reject!: (error: Error) => void;
+    const promise = new Promise<ScratchValidationResult>((yes, no) => { resolve = yes; reject = no; });
+    void promise.catch(() => {}); // read-only preparation has no waiting UI call
+    const entry: Preparation = { pane, draft, base, promise, resolve, reject, required, settled: false, cancelled: false };
+    if (this.queuedPreparation) this.cancelPreparation(this.queuedPreparation);
+    this.preparation = entry; this.queuedPreparation = entry; this.pumpPreparation(); return entry;
+  }
+  private pumpPreparation(): void {
+    if (this.disposed || this.activePreparation || !this.queuedPreparation) return;
+    const entry = this.queuedPreparation; this.queuedPreparation = undefined; this.activePreparation = entry;
+    if (!this.currentIntent(entry.pane, { type: 'validate-draft', paneSessionId: entry.pane.id, draftSeq: entry.draft.draftSeq, editId: entry.draft.editId, baseVersion: entry.base.version, baseDigest: entry.base.digest })) {
+      this.cancelPreparation(entry); this.activePreparation = undefined; this.pumpPreparation(); return;
+    }
+    const identity = { paneSessionId: entry.pane.id, draftSeq: entry.draft.draftSeq, editId: entry.draft.editId, baseVersion: entry.base.version, baseDigest: entry.base.digest };
+    void Promise.resolve().then(() => {
+      if (entry.cancelled || this.disposed) throw new Error('Validation preparation cancelled; draft retained.');
+      return this.deps.admit(entry.base.markdown, entry.draft.markdown, entry.base, identity);
+    }).then(
+      result => this.finishPreparation(entry, result),
+      error => this.finishPreparation(entry, undefined, error),
+    );
+  }
+  private finishPreparation(entry: Preparation, result?: ScratchValidationResult, error?: unknown): void {
+    if (!entry.settled) {
+      const current = this.read();
+      if (this.disposed || !entry.pane.attached || entry.pane.locked || entry.pane.failure ||
+        entry.pane.latest?.draftSeq !== entry.draft.draftSeq || current.version !== entry.base.version || current.digest !== entry.base.digest ||
+        this.deps.validation?.available === false) this.cancelPreparation(entry);
+    }
+    if (!entry.settled) {
+      entry.settled = true;
+      if (error || !result) entry.reject(error instanceof Error ? error : new Error('Independent validation failed; draft retained.'));
+      else entry.resolve(result);
+      if (!entry.required && this.preparation === entry && !entry.cancelled && !this.disposed && entry.pane.latest?.draftSeq === entry.draft.draftSeq &&
+        (error || result?.allowed === false)) this.conflict(entry.pane, entry.draft.draftSeq, result?.reason ?? 'Independent validation failed; draft retained.');
+    }
+    if (this.activePreparation === entry) this.activePreparation = undefined;
+    this.pumpPreparation(); this.dispatchValidationIntent();
+  }
+  private cancelPreparation(entry: Preparation): void {
+    entry.cancelled = true;
+    if (!entry.settled) { entry.settled = true; entry.reject(new Error('Validation preparation superseded; draft retained.')); }
+    if (this.preparation === entry) this.preparation = undefined;
+  }
+  private cancelPreparations(pane?: Pane): void {
+    if (!pane || this.validationIntent?.paneSessionId === pane.id) this.validationIntent = undefined;
+    for (const entry of new Set([this.preparation, this.activePreparation, this.queuedPreparation])) {
+      if (entry && (!pane || entry.pane === pane)) {
+        this.cancelPreparation(entry); if (this.queuedPreparation === entry) this.queuedPreparation = undefined;
+      }
+    }
+  }
   private start(): void {
     if (this.worker) return;
     this.worker = this.run().finally(() => { this.worker = undefined; if (this.jobs.length) this.start(); });
@@ -172,13 +283,14 @@ export class ScratchDocumentController {
     while (this.jobs.length) {
       const { pane, draft } = this.jobs.shift()!;
       try {
+        if (this.disposed || !pane.attached || pane.locked) { this.conflict(pane, draft.draftSeq, 'Draft cancelled before application; recovery retained.'); continue; }
         if (this.frozen || pane.failure) { this.conflict(pane, draft.draftSeq, 'Conflicting source; recovery draft retained.'); continue; }
         const base = this.read(), ack = pane.ack;
         const direct = base.version === draft.baseVersion && base.digest === draft.baseDigest;
         if (!direct) { this.conflict(pane, draft.draftSeq, 'Stale source version; draft retained.'); continue; }
         if (draft.parentEditId && ack?.editId !== draft.parentEditId && !(pane.cancelledParent?.editId === draft.parentEditId && pane.cancelledParent.baseVersion === base.version && pane.cancelledParent.baseDigest === base.digest)) { this.conflict(pane, draft.draftSeq, 'Unacknowledged edit parent; draft retained.'); continue; }
         let admission: Awaited<ReturnType<ScratchDocumentControllerDeps['admit']>>;
-        try { admission = await this.deps.admit(base.markdown, draft.markdown, base, { paneSessionId: pane.id, draftSeq: draft.draftSeq, editId: draft.editId, baseVersion: base.version, baseDigest: base.digest }); }
+        try { admission = await this.prepare(pane, draft, base, true)!.promise; }
         catch (error) {
           // An obsolete failure cannot freeze newer typing. A dead executor
           // will reject the new generation visibly when it is submitted.
@@ -243,7 +355,8 @@ export class ScratchDocumentController {
     if (next.version === this.known.version && next.digest === this.known.digest) return;
     const own = this.inFlight && next.version === this.inFlight.base.version + 1 && next.markdown === this.inFlight.draft.markdown;
     this.known = next;
-    if (own) return;
+    this.cancelPreparations();
+    if (own) { this.deps.validation?.discardCandidate(); return; }
     this.deps.validation?.invalidateBase();
     if (this.hasPending) {
       this.frozen = true;
@@ -294,5 +407,5 @@ export class ScratchDocumentController {
       this.waiters.add(check); signal?.addEventListener('abort', aborted, {once:true}); check();
     });
   }
-  async dispose(): Promise<void> { this.disposed = true; this.notify(); await this.flush(); this.panes.clear(); }
+  async dispose(): Promise<void> { this.disposed = true; this.cancelPreparations(); this.notify(); await this.flush(); this.panes.clear(); }
 }

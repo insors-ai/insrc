@@ -14,7 +14,7 @@ async function examine(source: string): Promise<unknown> {
   const validator = createScratchBrowserValidator(JSON.parse(document.head.querySelector('#scratch-validator-source')!.textContent!));
   await validator.ready;
   let sequence = 0;
-  const observer = await observeScratchMarkdown(editor.editor, { source: () => ({ version: 1, digest: 'a'.repeat(64), markdown: source }), stage: () => ++sequence, eligible: seq => seq === sequence, validator, failed: message => { throw new Error(message); } }, draft => observed.push(draft));
+  const observer = await observeScratchMarkdown(editor.editor, { prepare: () => {}, source: () => ({ version: 1, digest: 'a'.repeat(64), markdown: source }), stage: () => ++sequence, eligible: seq => seq === sequence, validator, failed: message => { throw new Error(message); } }, draft => observed.push(draft));
   await editor.create();
   try {
     const openingEvents = [...observed];

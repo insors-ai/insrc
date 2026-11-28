@@ -41,6 +41,10 @@ export function sameScratchDraft(left: ScratchDraftProposal, right: ScratchDraft
   for (const field of fields) if (left[field] !== right[field]) return false;
   return true;
 }
+export interface ScratchValidationIntent extends Session {
+  readonly type: 'validate-draft'; readonly draftSeq: number; readonly editId: string;
+  readonly baseVersion: number; readonly baseDigest: string;
+}
 export type ScratchEditorToHost =
   | (Session & { readonly type: 'editor-ready' })
   | (Session & { readonly type: 'editor-initialized'; readonly success: boolean; readonly message: string })
@@ -48,6 +52,7 @@ export type ScratchEditorToHost =
   | (Session & { readonly type: 'open-text' })
   | (Session & { readonly type: 'focus-ready'; readonly requestId: string; readonly docVersion: number; readonly draftSeq: number; readonly focused: boolean })
   | ScratchDraftProposal
+  | ScratchValidationIntent
   | ScratchSelectionSend
   | (Session & { readonly type: 'lock'; readonly requestId: string; readonly locked: boolean; readonly draftSeq: number; readonly docVersion: number })
   | (Session & { readonly type: 'lock-cancel'; readonly requestId: string })
@@ -109,6 +114,7 @@ export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost |
   const m = value;
   let valid = false;
   switch (m.type) {
+    case 'validate-draft': valid = sessionKeys(m, ['draftSeq','editId','baseVersion','baseDigest']) && count(m.draftSeq) && m.draftSeq > 0 && m.editId === scratchEditId(m.draftSeq) && version(m.baseVersion) && digest(m.baseDigest); break;
     case 'editor-ready': case 'open-text': valid = sessionKeys(m, []); break;
     case 'editor-initialized': valid = sessionKeys(m, ['success', 'message']) && typeof m.success === 'boolean' && text(m.message, 4096); break;
     case 'delete-ready': valid = sessionKeys(m, ['requestId', 'docVersion', 'draftSeq', 'clean']) && token(m.requestId) && version(m.docVersion) && count(m.draftSeq) && typeof m.clean === 'boolean'; break;

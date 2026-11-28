@@ -25,7 +25,7 @@ async function run(): Promise<unknown> {
   const timings: Array<{ phase: string; ms: number }> = [];
   let failure = '', parserCalls = 0, serializerCalls = 0;
   const observer = await observeScratchMarkdown(crepe.editor, {
-    source: () => state.snapshot, stage: draft => state.stage(draft), validator,
+    prepare: () => {}, source: () => state.snapshot, stage: draft => state.stage(draft), validator,
     eligible: (seq, base) => state.hasPending && state.validating(seq, base.version, base.digest),
     failed: message => { failure = message; }, timing: (phase, ms) => timings.push({ phase, ms }),
   }, result => { if (result.kind === 'proposal') state.authorize(result.draftSeq, result.baseVersion, result.baseDigest); else failure = result.reason ?? 'Refused'; });

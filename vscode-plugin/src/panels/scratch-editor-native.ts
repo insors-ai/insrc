@@ -181,6 +181,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       return;
     }
     if (message.type === 'draft') { await entry.controller.receive(pane.id, message); return; }
+    if (message.type === 'validate-draft') { await entry.controller.validate(pane.id, message.draftSeq, message.editId, message.baseVersion, message.baseDigest); return; }
     if (message.type === 'flush-ready') {
       if (pane.flush?.requestId === message.requestId) pane.flush.settle(message.confirmed && !entry.controller.conflicted &&
         message.draftSeq === entry.controller.latestSequence(pane.id) && message.draftSeq <= entry.controller.appliedSequence(pane.id) && message.docVersion === entry.controller.snapshot.version);

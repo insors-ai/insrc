@@ -22,7 +22,7 @@ import { inlineImageView } from '@milkdown/kit/component/image-inline';
 import { imageBlockConfig, imageBlockView, imageBlockSchema } from '@milkdown/kit/component/image-block';
 import { uploadConfig } from '@milkdown/kit/plugin/upload';
 import { history } from '@milkdown/kit/plugin/history';
-import { parseScratchEditorMessage, parseScratchHostMessage, type ScratchEditorToHost, type ScratchSelectionSend } from './scratch-editor-protocol.js';
+import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, type ScratchEditorToHost, type ScratchSelectionSend } from './scratch-editor-protocol.js';
 import { ScratchRendererState } from './scratch-editor-state.js';
 import { checkScratchMarkdown } from './scratch-markdown.js';
 import { observeScratchMarkdown, scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION } from './scratch-markdown-milkdown.js';
@@ -326,6 +326,7 @@ export class ScratchEditorPane {
       this.observer = await observeScratchMarkdown(this.crepe.editor, {
         source: () => this.state!.snapshot,
         paneSessionId: this.options.paneSessionId,
+        prepare: (sequence, base) => this.post({ type: 'validate-draft', paneSessionId: this.options.paneSessionId, draftSeq: sequence, editId: scratchEditId(sequence), baseVersion: base.version, baseDigest: base.digest }),
         validator: this.validator,
         stage: draft => {
           this.hideSend();

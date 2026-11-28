@@ -29,6 +29,7 @@ export interface ScratchObservedDraft {
 interface Candidate { readonly draft: string; readonly draftSeq: number; readonly document: ProseNode; readonly schema: Schema }
 export interface ScratchObservationOptions {
   readonly source: () => ScratchSnapshot;
+  readonly prepare: (sequence: number, base: ScratchSnapshot) => void;
   readonly paneSessionId?: string | undefined;
   readonly stage: (draft: string) => number;
   readonly eligible: (sequence: number, base: ScratchSnapshot) => boolean;
@@ -47,6 +48,7 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
     source: options.source,
     eligible: (candidate, base) => active && options.eligible(candidate.draftSeq, base),
     validate: async (candidate, base, current) => {
+      options.prepare(candidate.draftSeq, base);
       let start = performance.now();
       const expectedIntent = await scratchIntentDigest(candidate.document, candidate.schema);
       options.timing?.('intent', performance.now() - start);

@@ -1,6 +1,6 @@
 # Plan4 T7 — writable dev SDK and private operation proof
 
-Status: implementation and surrounding checks complete; registered T7 validation not yet submitted. T1–T6 are accepted. T8 consumer wiring, T9 full regression/qualification source corrections, and T10 current-source macOS/Linux VM evidence remain pending. Final Story BUILD approval is held until all ten tasks finish.
+Status: source committed bc6b30b6b. Registered R1 passed25 tests and typecheck, but failed acceptance on missing production manager wiring. T7 remains open. T8, the approved owner of that wiring, was admitted through the registered tool; integrated behavior will be tested before closing both tasks. T1–T6 are accepted. T8 consumer wiring, T9 full regression/qualification source corrections, and T10 current-source macOS/Linux VM evidence remain pending. Final Story BUILD approval is held until all ten tasks finish.
 
 ## Change
 
@@ -27,3 +27,7 @@ The first payload run diagnosed a linked asset as path-invalid during durability
 ## Limits
 
 T8 still must supply the stable manager Active context and consume these producer proofs through destructive/launch paths, including Ollama worker binding and bounded start/status. The heavy complete-payload smoke is deliberately deferred to T9; its captured cleanup wrapper is changed but is not claimed passed. T9 audits all fixture/qualifier callers before T10 evidence-only VM runs. Windows execution/enablement remains deferred. Host v2 daemon and Ollama were not updated/stopped/restarted. Memory/storage observations after reboot are possible contributors, not proof of the sole pre-reboot cause; current tests run serially and the retained failed isolate is left intact.
+
+## Registered R1
+
+See registered-r1/result.json. Sourcebc6b30b6b, BUILD33/TESTS33; all25 tests passed in487.915s and typecheck was clean. The MCP client300s timeout did not stop the original; its acceptance verdict later rejected absent manager consumption. Temporary three settings were restored and read back. No source/HEAD edit occurred before the canonical verdict. T8 admission succeeded afterward without an override; production manager integration will replace fixture-injected authority before T7 is resubmitted.

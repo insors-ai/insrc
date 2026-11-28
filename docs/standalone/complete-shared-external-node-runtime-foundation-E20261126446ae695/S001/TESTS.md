@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 150 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
+**Totals:** 171 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -380,45 +380,82 @@ Run at 2026-11-28T15:29:17.761Z on commit `4e2026b1a`. Tests check: **passed**. 
 
 ## t7
 
-Run at 2026-11-26T15:21:56.575Z on commit `402d1db8c`. Tests check: **passed**. 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-28T17:27:44.935Z on commit `bc6b30b6b`. Tests check: **passed**. 34 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers | `src/installer/__tests__/dev-toolchain.test.ts` |
 | pass | dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting | `src/installer/__tests__/dev-toolchain.test.ts` |
-| pass | missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation | `src/installer/__tests__/dev-toolchain.test.ts` |
-| pass | npm-build-fetch-and-native-probe-failure-preserve-incumbent | `src/installer/__tests__/dev-payload.test.ts` |
-| pass | dev payload flushes its directory tree before prepared and fails closed on fsync error | `src/installer/__tests__/dev-payload.test.ts` |
-| pass | preparation protocol binds paths source nonce run and bounded complete results | `src/installer/__tests__/dev-metadata.test.ts` |
 | pass | native Python imports leave the private Node npm distribution unchanged | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | source worker rejects same-version foreign executing Node before control admission | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | cancel-or-terminal-eof-drains-owned-preparation-actors-before-return | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | owned-process evidence excludes unregistered detached descendants | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | worker completion durably flushes proof and refuses a failed result flush | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | worker input rejects oversized launch and foreign cancellation frames | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | worker framing preserves fragmented UTF-8 and rejects malformed byte frames | `src/installer/__tests__/dev-worker.test.ts` |
+| pass | dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown | `src/installer/__tests__/dev-parent-integrity.test.ts` |
 
 **integration: dev-receipt2-recipe-offer-compatibility-and-application-only-payload**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | dev receipt2 and recipe reject legacy embedded formats without changing public manifest1 | `src/installer/__tests__/dev-metadata.test.ts` |
+| pass | dev-source-offer-binds-repo-branch-commit-target-runtime-recipe-without-payload-hash | `src/installer/__tests__/dev-metadata.test.ts` |
 | pass | dev-receipt-binds-final-manifest-inventory-and-contained-checkout-without-self-hash | `src/installer/__tests__/dev-metadata.test.ts` |
+| pass | dev receipt2 and recipe reject legacy embedded formats without changing public manifest1 | `src/installer/__tests__/dev-metadata.test.ts` |
+| pass | invalid-option-like-ref-source-and-ambiguous-receipts-rejected | `src/installer/__tests__/dev-metadata.test.ts` |
+| pass | preparation protocol binds paths source nonce run and bounded complete results | `src/installer/__tests__/dev-metadata.test.ts` |
+| pass | commit migration metadata preserves order and rejects malformed or duplicate hooks | `src/installer/__tests__/dev-metadata.test.ts` |
 | pass | staged-dev-payload-requires-all-control-application-assets-and-external-runtime-and-clean-worker-result | `src/installer/__tests__/dev-payload.test.ts` |
+| pass | npm-build-fetch-and-native-probe-failure-preserve-incumbent | `src/installer/__tests__/dev-payload.test.ts` |
 | pass | immutable-dev-payload-tamper-or-existing-id-conflict-refuses-before-shutdown | `src/installer/__tests__/dev-payload.test.ts` |
-| pass | durable legacy dev offer recovery preserves compatibility diagnostics without preparation or shutdown | `src/installer/__tests__/dev-manager.test.ts` |
+| pass | dev payload flushes its directory tree before prepared and fails closed on fsync error | `src/installer/__tests__/dev-payload.test.ts` |
 
 **integration: dev-candidate-open-has-no-implicit-runtime-acquisition-or-foreign-directory-trust**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process | `src/installer/__tests__/dev-runtime.test.ts` |
+| pass | source worker rejects same-version foreign executing Node before control admission | `src/installer/__tests__/dev-worker.test.ts` |
+
+**integration: application-integrity-once-per-operation-and-full-recovery-before-activation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown | `src/installer/__tests__/dev-parent-integrity.test.ts` |
+| pass | dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process | `src/installer/__tests__/dev-runtime.test.ts` |
+| pass | worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result | `src/installer/__tests__/dev-worker.test.ts` |
+
+**integration: writable-dev-SDK-isolation-and-manual-runtime-recovery-guidance**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | native Python imports leave the private Node npm distribution unchanged | `src/installer/__tests__/dev-toolchain.test.ts` |
+| pass | missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation | `src/installer/__tests__/dev-toolchain.test.ts` |
+
+**integration: dev-toolchain-corruption-checks-have-positive-baselines-and-exact-diagnostics**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation | `src/installer/__tests__/dev-toolchain.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/dev-manager.test.ts` | 0 | 7 | 189 s |  |
-| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 6 | 0.7 s |  |
-| `src/installer/__tests__/dev-payload.test.ts` | 0 | 4 | 143.2 s |  |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 33.9 s |  |
-| `src/installer/__tests__/dev-toolchain.test.ts` | 0 | 4 | 209.2 s |  |
+| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 6 | 0.3 s |  |
+| `src/installer/__tests__/dev-parent-integrity.test.ts` | 0 | 1 | 61.9 s |  |
+| `src/installer/__tests__/dev-payload.test.ts` | 0 | 4 | 122.9 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 75.4 s |  |
+| `src/installer/__tests__/dev-toolchain.test.ts` | 0 | 5 | 113.8 s |  |
+| `src/installer/__tests__/dev-worker.test.ts` | 0 | 8 | 113.6 s |  |
 
 ## t8
 

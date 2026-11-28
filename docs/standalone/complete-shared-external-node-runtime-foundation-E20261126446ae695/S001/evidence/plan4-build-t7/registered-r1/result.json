@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "bc6b30b6bb1e6cfe9b62a02094b87a51830b061f",
+  "BUILDRevision": 33,
+  "TESTSRevision": 33,
+  "task": "t7",
+  "testsPassed": true,
+  "distinctCases": 25,
+  "typecheckClean": true,
+  "passed": false,
+  "reason": "Operation integrity primitives and SDK isolation exist, but production manager wiring is absent; passing fixtures inject authority and miss repeated full verification.",
+  "integrationOwner": "Approved T8 explicitly wires manager consumption. T8 was admitted via registered implement after this verdict; T7 remains open until real wiring and non-injected integration proof are complete.",
+  "historicalRows": "Old T8/T9/T10 passed flags in aggregate artifacts are not current Plan4 evidence; no completion claimed."
+}

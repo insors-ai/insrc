@@ -1,5 +1,5 @@
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, realpathSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { captureRuntimeHome } from './_owned-runtime-home.js';
 import { join } from 'node:path';
 import { digest } from '../release-descriptor.js';
 import { resolveInstallationLocation } from '../location.js';
@@ -9,7 +9,8 @@ import type { ManagerPeers, LaunchAdmission, MigrationExitReceipt, ShutdownReque
 import type { PreparedCandidate } from '../bundle.js';
 import type { Target, ManagerEvent } from '../contracts.js';
 export function managerFixture(existingHome?: string, initialize = !existingHome) {
-  const home = existingHome ?? mkdtempSync(join(realpathSync(tmpdir()), 'insrc-mgr-'));
+  const capture = existingHome ? undefined : captureRuntimeHome('insrc-mgr-');
+  const home = existingHome ?? capture!.root;
   const location = resolveInstallationLocation('fixture', { home });
   const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'fixture' };
   const candidate = (releaseId: string): PreparedCandidate => ({ releaseId, directory: join(home, 'releases', releaseId), descriptorSha256: digest(releaseId + 'descriptor'), inventorySha256: digest(releaseId + 'inventory'), payloadSha256: digest(releaseId + 'payload'), manifest: { schemaVersion: 1, releaseId, sourceCommit: 'a'.repeat(40), target, runtime: { version: '22.22.1', target, sha256: 'b'.repeat(64), relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' }, payloadSha256: digest(releaseId + 'payload'), daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors: ['old'], migrations: [] } });
@@ -45,5 +46,5 @@ export function managerFixture(existingHome?: string, initialize = !existingHome
     },
   };
   const manager = (progress?: (event: ManagerEvent) => void) => new InstallerManager(location, target, peers, progress);
-  return { home, location, target, old, next, peers, state, manager, cleanup() { if (!existingHome) rmSync(home, { recursive: true, force: true }); } };
+  return { home, location, target, old, next, peers, state, manager, capture, async cleanup() { await capture?.cleanup(); } };
 }

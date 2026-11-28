@@ -82,7 +82,7 @@ privateRuntimeTest(import.meta.url, 'explicit-install-retry-completes-cleanup-be
     assert.equal(terminal.output.filter(x => x.includes('Retry install?')).length, 1);
     assert.ok(terminal.output.some(x => x.includes('Install and start Ollama current-new-offer')));
     assert.deepEqual(f.state.shutdowns, []); assert.equal(readFileSync(join(f.old.directory, 'marker'), 'utf8'), 'old');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'install-retry-requires-explicit-terminal-admission-and-original-install-intent', async () => {
@@ -97,7 +97,7 @@ privateRuntimeTest(import.meta.url, 'install-retry-requires-explicit-terminal-ad
     assert.deepEqual(readFileSync(file), before); assert.deepEqual(f.events, []);
     const wire = await f.manager().execute({ protocolVersion: 1, installationId: 'fixture', operationId: 'inspect-only', action: 'inspect' });
     assert.equal('installRetryOperationId' in JSON.parse(wire.state.message!), false, 'private terminal hint does not change the manager wire report');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'upgrade-retry-never-enters-install-cleanup-or-changes-selected-release', async () => {
@@ -116,7 +116,7 @@ privateRuntimeTest(import.meta.url, 'upgrade-retry-never-enters-install-cleanup-
     assert.equal(uiResult.kind, 'failed'); assert.equal(terminal.output.some(x => x.includes('Retry install?')), false);
     assert.equal(cleanups, 0); assert.deepEqual(readFileSync(join(f.home, 'install/controller.json')), before);
     assert.equal(readFileSync(join(f.old.directory, 'marker'), 'utf8'), 'old');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'install-cleanup-rejects-every-other-owner-admission-before-writes', async () => {
@@ -137,7 +137,7 @@ privateRuntimeTest(import.meta.url, 'install-cleanup-rejects-every-other-owner-a
       await assert.rejects(f.manager().retryInstall(admission(), originalId), { code: 'phase-conflict' });
       assert.deepEqual(f.events, []); assert.deepEqual(readFileSync(join(f.home, 'install/controller.json')), before);
       assert.equal(existsSync(join(f.home, 'install/operations', originalId, 'install-retry.json')), false);
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 
@@ -156,7 +156,7 @@ privateRuntimeTest(import.meta.url, 'cleanup-cancellation-or-partial-failure-pre
       if (inspected.kind === 'present') { assert.equal(inspected.snapshot.operation?.operationId, originalId); assert.equal(inspected.snapshot.operation?.phase, 'blocked'); }
       assert.equal(existsSync(join(f.home, 'install/operations', originalId, 'install-retry.json')), false);
       assert.deepEqual(readdirSync(join(f.home, 'install/operations')), [originalId]);
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 
@@ -172,7 +172,7 @@ privateRuntimeTest(import.meta.url, 'repeated-retry-after-death-is-idempotent-an
     const result = await f.run(ui(['yes', '', '', '', 'yes', 'yes'])); assert.equal(result.kind, 'completed');
     assert.deepEqual(readFileSync(join(f.home, 'install/operations', originalId, 'install-retry.json')), before);
     assert.equal(f.events.indexOf('cleanup-done') < f.events.indexOf('resolve'), true); assert.notEqual(result.event?.operationId, originalId);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'decline-creates-no-dependency-context-record-or-process-and-remains-certain', async () => {
@@ -187,7 +187,7 @@ privateRuntimeTest(import.meta.url, 'decline-creates-no-dependency-context-recor
     assert.equal(result.state.errorCode, 'dependency-blocked');
     assert.equal(existsSync(join(f.home, 'install/operations/declined-install/dependency.json')), false);
     assert.equal(existsSync(join(f.home, 'deps')), false); assert.equal(f.state.migrations.length, 0); assert.equal(f.state.activations.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery', async () => {

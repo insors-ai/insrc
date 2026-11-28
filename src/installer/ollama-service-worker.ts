@@ -16,6 +16,7 @@ import { verifyOllamaExecutable } from './ollama-layout.js';
 import { ollamaCloseUncertain, retainUncertainOllamaHandle } from './ollama-cleanup.js';
 import { resolveControlRuntime } from './runtime-binding.js';
 import { privateRuntimeIdentity } from './runtime-policy.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 
 const LOG_BYTES = 1024 * 1024;
 /** Two owned 1 MiB files. Never truncate an unknown predecessor or follow links. */
@@ -62,6 +63,8 @@ export function ollamaServiceEnvironment(frame: OllamaServiceFrame, input: NodeJ
 export interface ServiceWorkerOptions {
   /** Publisher target, never caller-selected worker policy. */
   target: Target;
+  /** Original process-local verification scope; never part of the service frame. */
+  integrity?: IntegrityOperation | undefined;
   /** Trusted process fixture only. Production always launches the exact CLI. */
   launch?: ((executable: string, argv: string[], options: SpawnOptions) => ChildProcess) | undefined;
 }
@@ -70,7 +73,7 @@ export interface ServiceWorkerOptions {
  * prevents replay even if a supervisor dies after starting its native child. */
 export async function executeOllamaServiceWorker(location: InstallationLocation, recordRelativePath: string,
   options: ServiceWorkerOptions): Promise<void> {
-  await resolveControlRuntime(location, privateRuntimeIdentity(options.target));
+  await resolveControlRuntime(location, privateRuntimeIdentity(options.target), { integrity: options.integrity });
   const record = dependencyPath(location, recordRelativePath), paths = servicePaths(record);
   const frame = parseServiceFrame(serviceJson(await readDependencyRecord(location, paths.frame, SERVICE_FRAME_LIMIT)));
   if (canonicalJson(frame.location) !== canonicalJson(location) || canonicalJson(frame.policy.target) !== canonicalJson(options.target)

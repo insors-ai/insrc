@@ -19,12 +19,15 @@ type Fixture = ReturnType<typeof managerFixture>;
 interface Session { admission: LaunchAdmission; reference: LiveAdmissionReference }
 async function owner(f: Fixture, children: ChildProcess[]): Promise<{ child: ChildProcess; session: Session }> {
   const child = spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(child);
+  f.capture?.trackChild(child);
   const session = JSON.parse(await childLine(child, 10_000)) as Session;
+  if (process.platform !== 'win32') f.capture?.allowFixtureSocket(session.reference.endpoint, child);
   assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
   return { child, session };
 }
 async function candidate(f: Fixture, session: Session, children: ChildProcess[]): Promise<ChildProcess> {
   const child = spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'candidate', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(child);
+  f.capture?.trackChild(child);
   const ready = childLine(child, 10_000); child.stdin!.write(JSON.stringify(session) + '\n'); assert.match(await ready, /waiting/); return child;
 }
 async function command(child: ChildProcess, value: string): Promise<string> {
@@ -35,6 +38,7 @@ async function exit(child: ChildProcess): Promise<void> {
 }
 async function probe(f: Fixture, children: ChildProcess[]): Promise<string> {
   const child = spawnFixture(process.execPath, [probeFixture, f.home, 'probe'], { stdio: ['ignore', 'pipe', 'pipe'] }); children.push(child);
+  f.capture?.trackChild(child);
   const closed = once(child, 'close'); const reply = await childLine(child, 10_000); assert.deepEqual(await closed, [0, null]); return reply.trim();
 }
 async function deniedFrame(address: string, frame: string): Promise<void> {
@@ -63,7 +67,7 @@ test('live launch admission requires ordered one-use barriers and an exact curre
     assert.equal(await probe(f, children), 'busy');
     await assert.rejects(authorizeLiveAdmission(f.location, admission, reference, 'lease'), { code: 'admission-unavailable' });
     await exit(actor); await exit(o.child);
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('delayed spawn and pre-lease actors cannot launch from durable admission after manager exit', { timeout: 90_000 }, async () => {
@@ -81,7 +85,7 @@ test('delayed spawn and pre-lease actors cannot launch from durable admission af
       }
       assert.equal(existsSync(join(f.home, 'install/daemon-data.lock')), false);
       assert.equal(existsSync(join(f.home, 'fixture-store-opened')), false);
-    } finally { await stopOwnedChildren(children); f.cleanup(); }
+    } finally { await stopOwnedChildren(children); await f.cleanup(); }
   }
 });
 
@@ -94,7 +98,7 @@ test('manager loss after lease but before final grant denies stores and releases
     const closed = once(actor, 'close'); assert.equal(await command(actor, 'stores'), 'blocked-before-stores'); assert.deepEqual(await closed, [0, null]);
     assert.equal(existsSync(join(f.home, 'fixture-store-opened')), false);
     assert.equal(await probe(f, children), 'acquired');
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('final admitted child survives manager loss without inheriting its controller lock', { timeout: 90_000 }, async () => {
@@ -107,7 +111,7 @@ test('final admitted child survives manager loss without inheriting its controll
     const controller = ControllerStore.acquire(f.location); controller.assertHeld(); controller.close();
     assert.equal(await probe(f, children), 'busy');
     await exit(actor); assert.equal(await probe(f, children), 'acquired');
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('replaced durable admission revision and cancellation revoke later live barriers', { timeout: 90_000 }, async () => {
@@ -119,7 +123,7 @@ test('replaced durable admission revision and cancellation revoke later live bar
       const actor = await candidate(f, o.session, children);
       const closed = once(actor, 'close'); assert.equal(await command(actor, 'lease'), 'blocked-before-lease'); assert.deepEqual(await closed, [0, null]);
       assert.equal(existsSync(join(f.home, 'fixture-store-opened')), false); await exit(o.child);
-    } finally { await stopOwnedChildren(children); f.cleanup(); }
+    } finally { await stopOwnedChildren(children); await f.cleanup(); }
   }
 });
 
@@ -133,7 +137,7 @@ test('invalid capability oversized frames and client cancellation cannot consume
     await deniedFrame(reference.endpoint, 'x'.repeat(65_537));
     await authorizeLiveAdmission(f.location, admission, reference, 'spawn');
     await exit(o.child);
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('final store grant requires the actual retained lease for the selected installation', { timeout: 90_000 }, async () => {
@@ -147,5 +151,5 @@ test('final store grant requires the actual retained lease for the selected inst
     assert.equal(existsSync(join(f.home, 'fixture-store-opened')), false);
     assert.equal(await command(actor, 'stores'), 'admitted');
     await exit(actor); await exit(o.child);
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });

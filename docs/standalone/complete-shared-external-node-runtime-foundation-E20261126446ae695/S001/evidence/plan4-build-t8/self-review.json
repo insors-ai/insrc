@@ -1,0 +1,36 @@
+{
+  "status": "ready for registered validation; no accepted T8 gate yet",
+  "analysis": "79 profiles reconciled; 26 partial reused at actual callers, 53 unrelated; no complete reusable manager/service integration. Source supplements graph coverage.",
+  "checks": {
+    "manager": "Stable private IntegrityOperation per Active; held store/current snapshot/cancellation brackets; end invalidates; prepare/resume/open/verify use same operation. Destructive install/upgrade/fresh recovery full app check; ordinary start/restart bounded open and immutable identity comparison.",
+    "service": "Real parent resolver before service frame/admission/readiness; launchWorker consumes original result. New process terminal branch independently resolves/binds before service control, then execute worker reuses same private scope; no new wire fields/handshake.",
+    "launcher": "Full exact private template plus regular owner-private nofollow/inode/bytes checks before known-owned diagnostics. Legacy or missing/corrupt predecessor retained; unknown bytes never replaced. New selection resolution deferred error classification and precedes final predecessor recheck.",
+    "fixtures": "Common original-root capture supplies asynchronous nofollow cleanup; manager synchronous factory uses captureRuntimeHome; caller cleanup awaited. Ollama/dependency resources wait for positive close; registered original children tracked; declared test symlinks unlinked without following targets; explicit linked-CLI negative removes exact retained hardlink only after original children close."
+  },
+  "passing_current_surroundings": [
+    "real parent manager full-once, bounded start/TUI/Retry and full recovery rejects JS/native corruption",
+    "manager regressions (before final bounded-open refinement; rerun planned)",
+    "parent service failure/delay before admission/readiness",
+    "published terminal/service same-process one runtime completion",
+    "saved installer success/TUI-error/missing-control scenarios",
+    "owned predecessor exact missing/corrupt/legacy diagnostics (launcher final asynchronous ordering refinement subsequently made)",
+    "qualification worker remaining-budget/reserve/final-proof under normal+slow-vm",
+    "actual fresh bundle recovery",
+    "installed Ollama bounded status",
+    "Ollama service bounded reuse"
+  ],
+  "open": [
+    "Registered T7 R2 and T8 R1 validation pending at committed source.",
+    "T9 universal fixture/qualifier source audit and full scoped regression pending.",
+    "T10 actual current-source macOS/Linux native VM qualification pending; historical aggregate rows are not current evidence."
+  ],
+  "finalCorrections": [
+    "Dependency negative proves EACCES first, then deliberately changes only original captured inode/mode and restores it; no production repair path.",
+    "Known fixture sockets captured only at ready barrier with original live registered child; cleanup closes group before unlink and retains unknown/replaced sockets. Dead-owner protocol tests remain abrupt.",
+    "Launcher asynchronous resolutions all precede final nofollow/inode/bytes recheck; missing/corrupt/legacy predecessor diagnostics are exact and preserve bytes.",
+    "Published worker tested with same-version foreign executing Node; rejects before service record IO. Terminal-to-worker canonical path reads one runtime completion.",
+    "Parameterized terminal scenarios now have separate test titles; missing-control branch checks exact ENOENT syscall/path/message and contains no dead branch.",
+    "Publisher fixture forces owned-groups closure in its own run, matching surrounding runs even when MCP daemon has no ambient confirmation flag."
+  ],
+  "designArtifacts": "Private operation/result plumbing follows approved LLD8/PLAN4; no public IPC fields, service handshake, controller ownership protocol, new lifecycle peers or UI layout. Existing proposed relationships remain applicable. No visual rendering/native VM qualification claimed in this task."
+}

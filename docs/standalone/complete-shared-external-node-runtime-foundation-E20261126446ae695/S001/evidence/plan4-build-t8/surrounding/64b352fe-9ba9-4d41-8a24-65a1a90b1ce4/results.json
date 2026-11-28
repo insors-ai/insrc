@@ -1,0 +1,69 @@
+{
+  "runId": "64b352fe-9ba9-4d41-8a24-65a1a90b1ce4",
+  "runtime": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "src/installer/__tests__/dev-parent-integrity.test.ts",
+    "src/installer/__tests__/manager.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+      "childId": "6d023364-a527-4a2b-b753-38a8d4db62f1",
+      "log": ".insrc/tmp/test-harness/runs/64b352fe-9ba9-4d41-8a24-65a1a90b1ce4/0-src_installer___tests___dev-parent-integrity.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc/.insrc/tmp/test-harness/runs/64b352fe-9ba9-4d41-8a24-65a1a90b1ce4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/manager.test.ts",
+      "childId": "13f34a16-7468-4483-911c-808f74ae95ad",
+      "log": ".insrc/tmp/test-harness/runs/64b352fe-9ba9-4d41-8a24-65a1a90b1ce4/1-src_installer___tests___manager.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc/.insrc/tmp/test-harness/runs/64b352fe-9ba9-4d41-8a24-65a1a90b1ce4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/64b352fe-9ba9-4d41-8a24-65a1a90b1ce4/cleanup.json",
+  "incomplete": false
+}

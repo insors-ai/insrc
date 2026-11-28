@@ -99,7 +99,7 @@ export async function resolveBundleDelivery(delivery: Delivery, target: Target, 
 
 /** Read-only opening of an already selected immutable release. Unlike preparing
  * an upgrade, opening the selected release does not require self-predecessorship. */
-export async function openPreparedBundle(location: import('./contracts.js').InstallationLocation, releaseId: string, target: Target, options: { signal?: AbortSignal | undefined } = {}): Promise<PreparedCandidate> {
+export async function openPreparedBundle(location: import('./contracts.js').InstallationLocation, releaseId: string, target: Target, options: { signal?: AbortSignal | undefined; integrity?: CandidateIntegrityOperation | undefined } = {}): Promise<PreparedCandidate> {
   const { installed, candidate } = await resolveInstalledControl(location, releaseId, target, options);
   if (installed.mode !== 'bundle') throw new InstallerError('candidate-conflict', 'Selected release is not bundle delivery');
   return candidate;

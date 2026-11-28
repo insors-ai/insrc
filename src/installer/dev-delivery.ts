@@ -191,7 +191,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
         return prepareCandidate(store, record.sourceOffer, context, failed);
       });
     },
-    open: (location, releaseId) => openPreparedDev(location, releaseId, target),
+    open: (location, releaseId, integrity) => openPreparedDev(location, releaseId, target, { integrity }),
     async verify(candidate, location, integrity) {
       try {
         const verified = await openPreparedDev(location, candidate.releaseId, target, { integrity });

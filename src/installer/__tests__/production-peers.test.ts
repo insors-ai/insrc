@@ -45,7 +45,8 @@ privateRuntimeTest(import.meta.url, 'published-control-payload-includes-real-dep
 const location=${JSON.stringify(base.location)},target=${JSON.stringify(base.target)};
 const {privateRuntimePaths,privateRuntimeIdentity}=await import(${JSON.stringify(join(out, 'runtime-policy.js'))});const runtime=await privateRuntimePaths(location,privateRuntimeIdentity(target));const peers=productionPeers(target,location,runtime);const report=await peers.dependencies.inspect(location);
 process.stdout.write(JSON.stringify({node:process.version,executable:process.execPath,report,ports:Object.keys(peers).sort()}));`);
-    const run = createRun(base.root, { mode: 'build' });
+    const original = createRun(base.root, { mode: 'build' });
+    const run = { ...original, environment: () => ({ ...original.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
     await withRun(run, async scope => {
       const meta = await bundleControlEntrypoint(run, scope, entry, published, base.target);
       for (const part of ['dependencies.js', 'ollama-catalog.js', 'ollama-prepare.js', 'fzstd', 'xxhash-wasm'])
@@ -63,6 +64,22 @@ process.stdout.write(JSON.stringify({node:process.version,executable:process.exe
           assert.ok(Object.keys(actual.inputs).some(path => path.includes('ollama-service-worker.js')));
           const invalid = await scope.start(base.options.runtime.node, [output, '--ollama-service-worker'], { env: { ...run.environment(), PATH: '', NODE_OPTIONS: '', NODE_PATH: '' } });
           assert.notEqual(invalid.code, 0); assert.match(readFileSync(invalid.log, 'utf8'), /schema-invalid: Service worker requires/);
+          const wrapper = join(base.root, 'service-binding-wrapper.mjs');
+          writeFileSync(wrapper, `import io from 'node:fs/promises';import {syncBuiltinESMExports} from 'node:module';
+const open=io.open;let completions=0;io.open=async(...args)=>{if(String(args[0]).endsWith('/completion.json'))completions++;return open(...args)};syncBuiltinESMExports();
+process.on('exit',()=>process.stdout.write('runtime-completions='+completions+'\\n'));const {terminalMain}=await import(${JSON.stringify(output)});try{await terminalMain()}catch(error){process.stderr.write((error.code??'failed')+': '+error.message+'\\n');process.exitCode=1};`);
+          const bound = await scope.start(base.options.runtime.node, [wrapper, '--ollama-service-worker', base.home, base.location.installationId, 'missing-attempt.json'],
+            { env: { ...run.environment(), PATH: '', NODE_OPTIONS: '', NODE_PATH: '' } });
+          const diagnostic = readFileSync(bound.log, 'utf8');
+          assert.notEqual(bound.code, 0); assert.match(diagnostic, /ENOENT/);
+          assert.match(diagnostic, /runtime-completions=1\b/, 'terminal and service worker reuse one original process-local resolver result');
+          assert.equal(process.version, 'v22.22.1'); assert.notEqual(process.execPath, base.options.runtime.node);
+          const foreign = await scope.start(process.execPath, [wrapper, '--ollama-service-worker', base.home, base.location.installationId, 'missing-attempt.json'],
+            { env: { ...run.environment(), PATH: '', NODE_OPTIONS: '', NODE_PATH: '' } });
+          const rejected = readFileSync(foreign.log, 'utf8');
+          assert.notEqual(foreign.code, 0);
+          assert.match(rejected, /runtime-invalid: Consumer is not bound to its exact verified installation runtime/);
+          assert.match(rejected, /runtime-completions=1\b/); assert.doesNotMatch(rejected, /ENOENT/);
         }
       }
       // Execute the real publisher probe with actual installed native modules.
@@ -71,6 +88,7 @@ process.stdout.write(JSON.stringify({node:process.version,executable:process.exe
       writeFileSync(join(probe, 'package.json'), '{"type":"module"}');
       copyFileSync(native, join(probe, 'native/control.node'));
       symlinkSync(fileURLToPath(new URL('../../../node_modules', import.meta.url)), join(probe, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+      base.capture.allowFixtureSymlink(join(probe, 'node_modules'));
       const commands: string[] = [], probeScope = Object.create(scope) as typeof scope;
       probeScope.start = async (...args: Parameters<typeof scope.start>) => { commands.push(args[0]); return scope.start(...args); };
       await probePayload(run, probeScope, probe, base.target, { location: base.location, identity: base.options.runtime.identity });

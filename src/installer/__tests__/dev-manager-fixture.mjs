@@ -17,11 +17,12 @@ const { devDelivery } = await import('../dev-delivery.ts');
 const { resolveInstallationLocation } = await import('../location.ts');
 const { requireTerminal } = await import('../terminal-admission.ts');
 const { managerFixture } = await import('./_manager-fixture.ts');
-const { createIntegrityOperation } = await import('../operation-integrity.ts');
+const { assertIntegrityOperationCurrent } = await import('../operation-integrity.ts');
+const { selectInstalledTui, retryCommand } = await import('../installed-launcher.ts');
 const { devWorkerPaths, readVerifiedDevBuildResult } = await import('../dev-worker.ts');
 const { ControllerStore } = await import('../controller-store.ts');
 const { canonicalJson } = await import('../release-descriptor.ts');
-const { runtimeArchive } = await import('../runtime-policy.ts');
+const { runtimeArchive, runtimeStorePaths } = await import('../runtime-policy.ts');
 const self = fileURLToPath(import.meta.url), privateRuntime = process.platform === 'win32' ? dirname(process.execPath) : dirname(dirname(process.execPath));
 const mode = process.argv[2];
 if (mode === '--dev-preparation-worker') {
@@ -49,7 +50,7 @@ if (mode === '--dev-preparation-worker') {
   await withRun(run, async scope => {
     const repository = join(root, 'repo'), {git, delivery, offer} = await createDevPayloadRepository(run, scope, repository, target, runtime);
     const home = join(root, 'h'); mkdirSync(home); const f = await createDevManagerPeers(home, runtimeDirectory, target, self);
-    let publications = 0;
+    let publications = 0, originalIntegrity;
     const appReads = new Map(), asyncOpen = io.open;
     const publish = ControllerStore.prototype.publishCandidate;
     ControllerStore.prototype.publishCandidate = function(...args) { this.assertHeld(); publications++; return publish.apply(this, args); };
@@ -72,15 +73,18 @@ if (mode === '--dev-preparation-worker') {
         const saved = JSON.parse(readFileSync(join(home,'install/operations',context.operationId,'dev-source.json'),'utf8'));
         assert.deepEqual(saved.sourceOffer,accepted); lease.assertHeld();
         if(scenario!=='integrity')return originalPrepare(lease,accepted,context);
-        const integrity=context.integrity??createIntegrityOperation(lease.location,context.operationId,lease.assertHeld,context.signal);
+        const integrity=context.integrity;
+        originalIntegrity=integrity;
+        assert.equal(assertIntegrityOperationCurrent(integrity,lease.location,context.operationId),true,'real manager supplies original live operation authority');
         io.open=async(...args)=>{const path=String(args[0]);if(typeof args[1]==='number'&&(/\/node_modules\/@insrc\/fixture\/dist\/(?:index\.js|addon\.node)$/.test(path)))appReads.set(path,(appReads.get(path)??0)+1);return asyncOpen(...args);};syncBuiltinESMExports();
-        const prepared=await originalPrepare(lease,accepted,{...context,integrity});
+        const prepared=await originalPrepare(lease,accepted,context);
         assert.equal(appReads.size,2);assert.deepEqual([...appReads.values()],[1,1],'authoritative parent hashes JS/native once after closed source/build proof');
         await f.port.verify(prepared,f.location,integrity);await f.port.verify(prepared,f.location,integrity);
         assert.deepEqual([...appReads.values()],[1,1],'same private preparation proof crosses publication without another full check');
         return prepared;
       };
       const installed = await f.manager().install(admission, 'initial', delivery); assert.equal(installed.state.phase, 'ready', installed.state.message);
+      if(scenario==='integrity')assert.deepEqual([...appReads.values()],[1,1],'real manager migration and activation reuse its original parent verification');
       assert.equal(publications,1); const selected = await f.port.open(f.location,offer.releaseId);
       assert.notEqual(selected.descriptorSha256,offer.sourceSha256); assert.equal(selected.releaseId,offer.releaseId);
       const checkpoint = JSON.parse(readFileSync(join(home,'install/operations/initial/dev-preparation.json'),'utf8'));
@@ -89,6 +93,29 @@ if (mode === '--dev-preparation-worker') {
       assert.equal(candidateRecord.descriptorSha256,selected.descriptorSha256);
       async function advance(text) { writeFileSync(join(repository,'src/main.ts'),`export const source = ${text};\n`);await git(['commit','--quiet','-am',`source ${text}`],repository); }
       if(scenario==='integrity') {
+        assert.throws(()=>assertIntegrityOperationCurrent(originalIntegrity,f.location,'initial'),{code:'candidate-conflict'},'completed manager invalidates original authority');
+        const started=await f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'bounded-start',action:'start'});
+        assert.equal(started.state.phase,'ready',started.state.message);
+        const selectedNode=join(runtimeStorePaths(home,runtime).directory,runtime.relativeExecutable);
+        assert.equal((await selectInstalledTui(f.location,target,f.peers,started)).node,selectedNode);
+        assert.ok((await retryCommand(f.location,target,offer.releaseId)).includes(selectedNode));
+        assert.deepEqual([...appReads.values()],[1,1],'ordinary start, readiness, TUI and Retry never scan application files');
+        f.state.badReady=true;
+        const restart=await f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'recover-control',action:'restart'});
+        assert.equal(restart.state.phase,'blocked');assert.equal(restart.state.errorCode,'readiness-uncertain');f.state.badReady=false;
+        const activations=f.state.activations.length,migrations=f.state.migrations.length;
+        const recover=()=>f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'recover-control',action:'retry-migration'});
+        for(const name of ['index.js','addon.node']) {
+          const path=join(selected.directory,'node_modules/@insrc/fixture/dist',name),original=readFileSync(path);
+          try {
+            writeFileSync(path,Buffer.alloc(original.length,33));
+            const blocked=await recover();assert.equal(blocked.state.phase,'blocked');assert.equal(blocked.state.errorCode,'archive-unsafe');
+            assert.equal(f.state.activations.length,activations);assert.equal(f.state.migrations.length,migrations);
+          } finally {writeFileSync(path,original);}
+        }
+        appReads.clear();const recovered=await recover();assert.equal(recovered.state.phase,'ready',recovered.state.message);
+        assert.deepEqual([...appReads.values()],[1,1],'fresh recovery hashes application once before activation reconciliation');
+        const shutdowns=f.state.shutdowns.length;
         // A genuine closed source worker may stage bad bytes. Parent integrity,
         // before publication/shutdown, remains authoritative.
         await advance(2);
@@ -100,7 +127,7 @@ if (mode === '--dev-preparation-worker') {
         assert.equal((await readVerifiedDevBuildResult(home,failed)).outcome,'prepared');
         const failedPaths=devWorkerPaths(home,failed);
         await assert.rejects(verifyDevPayload(failedPaths.stage,target,f.location),{code:'archive-unsafe',message:'Immutable payload membership differs'});
-        assert.equal(publications,1);assert.equal(f.state.shutdowns.length,0);
+        assert.equal(publications,1);assert.equal(f.state.shutdowns.length,shutdowns);
         assert.equal(f.manager().inspect().snapshot.installation.activeReleaseId,offer.releaseId);
       } else if (scenario === 'profile') {
         assert.equal(process.env.INSRC_QUALIFICATION_PROFILE,'slow-vm');

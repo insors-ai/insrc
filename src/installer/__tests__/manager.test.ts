@@ -38,7 +38,7 @@ test('cancellation at pre-shutdown observation and control admission sends no sh
         assert.equal(snapshot.snapshot.operation?.phase, boundary === 'quiescing' ? 'blocked' : undefined);
       }
       const store = ControllerStore.acquire(f.location); store.close();
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 test('install is rejected even with a forged source/bootstrap marker', async () => {
@@ -49,7 +49,7 @@ test('install is rejected even with a forged source/bootstrap marker', async () 
     assert.throws(() => requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: false } }), { code: 'install-terminal-required' });
     await assert.rejects(manager.install({ terminal: true }, 'operation', { mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' }), { code: 'install-terminal-required' });
     assert.equal(f.state.shutdowns.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 test('required peer admission and exact offer state transitions fail closed', async () => {
   const f = managerFixture();
@@ -67,7 +67,7 @@ test('required peer admission and exact offer state transitions fail closed', as
     const current = inspectController(f.location); assert.equal(current.kind, 'present'); if (current.kind === 'present') { assert.equal(current.snapshot.installation.activeReleaseId, 'next'); assert.equal(current.snapshot.operation, undefined); }
     const repeated = await progressing.execute({ ...request('upgrade'), acceptedOfferId: offered!.offerId }); assert.equal(repeated.state.phase, 'ready'); assert.equal(f.state.migrations.length, 1);
     const lock = ControllerStore.acquire(f.location); lock.close();
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 test('manager death and candidate journal receipt projections cannot start duplicate runner', async () => {
   const f = managerFixture();
@@ -85,7 +85,7 @@ test('manager death and candidate journal receipt projections cannot start dupli
     assert.equal((await f.manager().execute(request('retry-migration'))).state.phase, 'blocked'); assert.equal(f.state.activations.length, 0);
     f.state.receipt = receipt;
     const ready = await f.manager().execute(request('retry-migration')); assert.equal(ready.state.phase, 'ready'); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 test('corrupt controller revisions and immutable candidate mismatches fail closed', async () => {
   const f = managerFixture();
@@ -98,7 +98,7 @@ test('corrupt controller revisions and immutable candidate mismatches fail close
     current = inspectController(f.location); if (current.kind !== 'present') throw Error('Lost incumbent'); assert.equal(current.snapshot.installation.activeReleaseId, 'old');
     const store = ControllerStore.acquire(f.location); try { assert.throws(() => store.commit({ ...current.snapshot, revision: current.snapshot.revision + 1 }, current.snapshot.revision - 1), { code: 'revision-conflict' }); } finally { store.close(); }
     writeFileSync(join(f.home, 'install/controller.json'), '{broken'); await assert.rejects(f.manager().execute(request('start', 'third')), { code: 'controller-corrupt' });
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 
@@ -122,7 +122,7 @@ test('owned manager self exit leaves candidate running and recovery needs actual
     f.state.ownership = 'released';
     const ready = await f.manager().execute(request('retry-migration')); assert.equal(ready.state.phase, 'ready');
     assert.equal(f.state.migrations.length, 0, 'replacement manager must not spawn a duplicate migration'); assert.equal(f.state.activations.length, 1);
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('ordinary manager executable rejects forged install and terminal entry rejects redirected streams', async () => {
@@ -145,7 +145,7 @@ test('preparation receives no controller writer and post-drain tampering blocks 
     const completion = f.peers.lifecycle!.waitShutdownCompletion;
     f.peers.lifecycle!.waitShutdownCompletion = async (location, shutdown) => { const result = await completion(location, shutdown); writeFileSync(join(f.next.directory, 'marker'), 'after-drain-change'); return result; };
     const blocked = await upgrade(f); assert.equal(blocked.state.phase, 'blocked'); assert.equal(f.state.migrations.length, 0); assert.equal(f.state.activations.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 test('free lease or unreachable endpoint alone cannot authorize ordinary startup', async () => {
@@ -154,7 +154,7 @@ test('free lease or unreachable endpoint alone cannot authorize ordinary startup
     f.state.observation = { state: 'absent', resourceOwnershipReleased: true } as never;
     const blocked = await f.manager().execute(request('start'));
     assert.equal(blocked.state.phase, 'blocked'); assert.equal(f.state.activations.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 test('explicit failed-hook recovery requires real prior exit and owning hook retry policy', async () => {
@@ -168,7 +168,7 @@ test('explicit failed-hook recovery requires real prior exit and owning hook ret
     f.state.allowRetry = true;
     f.peers.lifecycle!.launchMigration = async (candidate, admission, validate) => { await launch(candidate, admission, validate); f.state.journalValidated = true; };
     const ready = await f.manager().execute(request('retry-migration')); assert.equal(ready.state.phase, 'ready'); assert.equal(f.state.migrations.length, 2);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 test('late foreign revision cannot be overwritten by readiness or error persistence', async () => {
@@ -184,7 +184,7 @@ test('late foreign revision cannot be overwritten by readiness or error persiste
     await assert.rejects(upgrade(f), { code: 'revision-conflict' });
     const current = inspectController(f.location); assert.equal(current.kind, 'present');
     if (current.kind === 'present') { assert.equal(current.snapshot.revision, foreignRevision); assert.equal(current.snapshot.installation.activeReleaseId, 'old'); assert.equal(current.snapshot.operation?.phase, 'activating'); }
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 
@@ -218,7 +218,7 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
     assert.equal((await stopOnly().execute(request('retry-migration', 'another-stop'))).state.phase, 'stopped');
     assert.equal((await stopOnly().execute(request('stop', 'new-stop'))).state.phase, 'stopped');
     assert.equal(inspections, 0, 'neither ordinary stop nor recovery checks dependency health');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 test('pre-admission manager self exit recovers install and upgrade without duplicate hooks', { timeout: 90_000 }, async () => {
@@ -250,7 +250,7 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
       assert.equal(ready.state.phase, 'ready'); assert.equal(ready.state.errorCode, undefined);
       assert.equal(f.state.shutdowns.length, fresh ? 0 : 1); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1);
       assert.equal(f.state.migrations[0]!.candidateReleaseId, 'next');
-    } finally { await stopOwnedChildren(children); f.cleanup(); }
+    } finally { await stopOwnedChildren(children); await f.cleanup(); }
   }
 });
 
@@ -267,5 +267,5 @@ test('missing launch metadata in a later phase cannot masquerade as preparation 
       const blocked = await f.manager().execute(request('retry-migration'));
       assert.equal(blocked.state.phase, 'blocked'); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 0);
     }
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });

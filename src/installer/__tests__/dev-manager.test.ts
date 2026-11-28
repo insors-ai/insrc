@@ -49,7 +49,7 @@ test('bundle-offer-receipt-and-required-sibling-admission-regressions-preserved'
     f.peers.lifecycle = undefined;
     await assert.rejects(f.manager().execute({ protocolVersion: 1, installationId: 'fixture', operationId: 'missing-sibling', action: 'upgrade', acceptedOfferId: shown!.offerId }), { code: 'capability-unavailable' });
     assert.equal(f.manager().inspect().kind, 'present'); assert.equal(f.state.shutdowns.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 test('manager checkpoint rejects source mutation after durable acceptance', async () => {
   const f = managerFixture();
@@ -73,7 +73,7 @@ test('manager checkpoint rejects source mutation after durable acceptance', asyn
     assert.equal(existsSync(join(f.home, 'install/operations/mutated-source/dev-preparation.json')), false);
     assert.equal(JSON.parse(readFileSync(join(f.home, 'install/operations/mutated-source/dev-source.json'), 'utf8')).sourceOffer.sourceCommit, offer.sourceCommit);
     assert.equal(f.state.shutdowns.length, 0);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 test('durable legacy dev offer recovery preserves compatibility diagnostics without preparation or shutdown', async () => {
   for (const legacy of [true, false]) {
@@ -106,7 +106,7 @@ test('durable legacy dev offer recovery preserves compatibility diagnostics with
       if (inspected.kind === 'present') assert.equal(inspected.snapshot.installation.activeReleaseId, 'old');
       assert.equal(existsSync(join(f.home, 'install/operations', operationId, 'candidate.json')), false);
       assert.equal(f.state.shutdowns.length + f.state.migrations.length + f.state.activations.length, 0);
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 test('bundled manager metadata does not start source preparation', async () => {

@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: live launch admission requires ordered one-use barriers and an exact current session
+not ok 1 - live launch admission requires ordered one-use barriers and an exact current session
+  ---
+  duration_ms: 591.294208
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:2629'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-JRlNk4'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:66:50)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: delayed spawn and pre-lease actors cannot launch from durable admission after manager exit
+not ok 2 - delayed spawn and pre-lease actors cannot launch from durable admission after manager exit
+  ---
+  duration_ms: 259.617625
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:3973'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-CXsqhb'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:84:52)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: manager loss after lease but before final grant denies stores and releases only at child exit
+not ok 3 - manager loss after lease but before final grant denies stores and releases only at child exit
+  ---
+  duration_ms: 595.14375
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:4892'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-hnwja2'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:97:50)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: final admitted child survives manager loss without inheriting its controller lock
+not ok 4 - final admitted child survives manager loss without inheriting its controller lock
+  ---
+  duration_ms: 596.007708
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:5671'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-y2VL8u'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:110:50)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: replaced durable admission revision and cancellation revoke later live barriers
+not ok 5 - replaced durable admission revision and cancellation revoke later live barriers
+  ---
+  duration_ms: 439.62425
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:6499'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-j1R87p'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:122:52)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: invalid capability oversized frames and client cancellation cannot consume live admission
+not ok 6 - invalid capability oversized frames and client cancellation cannot consume live admission
+  ---
+  duration_ms: 261.906625
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:7248'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-58C0lA'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:136:50)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: final store grant requires the actual retained lease for the selected installation
+not ok 7 - final store grant requires the actual retained lease for the selected installation
+  ---
+  duration_ms: 445.19
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:1:8013'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-sB7N4p'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts:95:31)
+    async Object.cleanup (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_manager-fixture.ts:49:97)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/live-admission.test.ts:150:50)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3404.033667

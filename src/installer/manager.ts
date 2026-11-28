@@ -19,6 +19,8 @@ import type { TerminalAdmission } from './terminal-admission.js';
 import { forwardImmediate, openOperationControl } from './operation-control.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
+import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 
 function fail(code: string, message: string): never { throw new InstallerError(code, message); }
 const hash = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -28,6 +30,7 @@ interface Active {
   candidate?: PreparedCandidate | undefined; admission?: LaunchAdmission | undefined; shutdown?: ShutdownRequest | undefined;
   previousResult?: OperationRecord | undefined; started: boolean; disrupted: boolean; interruptedPhase?: OperationRecord['phase'] | undefined; immediate?: Promise<void> | undefined;
   dependencyServiceAdmitted?: boolean | undefined;
+  integrity?: IntegrityOperation | undefined;
 }
 export class InstallerManager {
   #active: Active | undefined;
@@ -211,7 +214,24 @@ export class InstallerManager {
   async #verify(active: Active, candidate: PreparedCandidate): Promise<void> {
     parseReleaseManifest(candidate.manifest, { target: this.target, ...(candidate.releaseId !== active.snapshot.installation.activeReleaseId ? { predecessorId: active.snapshot.installation.activeReleaseId } : {}) });
     if (candidate.directory !== join(this.location.home, 'releases', candidate.releaseId) || candidate.releaseId !== candidate.manifest.releaseId || candidate.payloadSha256 !== candidate.manifest.payloadSha256 || !hash(candidate.descriptorSha256) || !hash(candidate.inventorySha256)) fail('candidate-conflict', 'Candidate identity or immutable location differs');
-    await this.#delivery(active.snapshot.installation.delivery).verify(candidate, this.location); active.store.assertHeld();
+    // Ordinary start/restart open bounded installed control metadata. Full app
+    // verification belongs to install/upgrade and each fresh recovery owner.
+    if (['install', 'upgrade', 'retry-migration'].includes(active.request.action)) {
+      await this.#delivery(active.snapshot.installation.delivery).verify(candidate, this.location, this.#integrity(active));
+    } else {
+      const opened = await this.#open(active, candidate.releaseId);
+      if (canonicalJson(opened) !== canonicalJson(candidate)) fail('candidate-conflict', 'Selected control receipt changed during the operation');
+    }
+    this.#assertCurrent(active); active.checkCancellation();
+  }
+  #open(active: Active, releaseId: string): Promise<PreparedCandidate> {
+    return this.#delivery(active.snapshot.installation.delivery).open(this.location, releaseId, this.#integrity(active));
+  }
+  #integrity(active: Active): IntegrityOperation {
+    return active.integrity ??= createIntegrityOperation(this.location, active.request.operationId, () => {
+      if (this.#active !== active) fail('candidate-conflict', 'Verification owner is no longer active');
+      this.#assertCurrent(active); active.checkCancellation();
+    });
   }
   #lease(active: Active, signal?: AbortSignal): PreparationLease {
     const assertHeld = () => {
@@ -296,7 +316,7 @@ export class InstallerManager {
       const value = active.store.readOperationData(active.request.operationId, 'dev-preparation');
       return value === undefined ? undefined : validate(value);
     };
-    return { operationId: active.request.operationId, signal, readCheckpoint: read, checkpoint: input => {
+    return { operationId: active.request.operationId, signal, integrity: this.#integrity(active), readCheckpoint: read, checkpoint: input => {
       this.#assertCurrent(active);
       if (active.snapshot.operation?.phase !== 'preparing') fail('preparation-uncertain', 'Preparation metadata requires its live preparing owner');
       const record = validate(input), previous = read();
@@ -526,7 +546,7 @@ export class InstallerManager {
           migrate = true;
         } else {
           if (!stored || Object.keys(stored).sort().join(',') !== 'descriptorSha256,inventorySha256,payloadSha256,releaseId' || typeof stored.releaseId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(stored.releaseId)) fail('recovery-uncertain', 'Missing candidate identity');
-          active.candidate = await delivery.open(this.location, stored.releaseId); await this.#verify(active, active.candidate);
+          active.candidate = await this.#open(active, stored.releaseId); await this.#verify(active, active.candidate);
           if (stored.releaseId !== active.candidate.releaseId || ['descriptorSha256', 'payloadSha256', 'inventorySha256'].some(key => (stored as Record<string, unknown>)[key] !== (active!.candidate as unknown as Record<string, unknown>)[key]) || active.snapshot.operation?.candidateId !== active.candidate.releaseId) fail('candidate-conflict', 'Recovery candidate differs');
           const admissionData = store.readOperationData(request.operationId, 'admission');
           if (admissionData !== undefined) {
@@ -552,7 +572,7 @@ export class InstallerManager {
       } else {
         checkCancellation();
         if (offer) this.#admitInstallDelivery(active);
-        active.candidate = offer ? await delivery.prepare(this.#lease(active, signal), offer, this.#preparation(active, offer.kind === 'dev-source' ? offer : undefined, signal)) : await delivery.open(this.location, initial.installation.activeReleaseId ?? fail('install-required', 'No selected release'));
+        active.candidate = offer ? await delivery.prepare(this.#lease(active, signal), offer, this.#preparation(active, offer.kind === 'dev-source' ? offer : undefined, signal)) : await this.#open(active, initial.installation.activeReleaseId ?? fail('install-required', 'No selected release'));
         await this.#verify(active, active.candidate);
         checkCancellation();
         if (offer) await this.#acceptedCandidate(active, offer);
@@ -593,6 +613,6 @@ export class InstallerManager {
         return this.#finish(active, failed, false, true);
       }
       throw error;
-    } finally { this.#active = undefined; store.close(); }
+    } finally { invalidateIntegrityOperation(active?.integrity); this.#active = undefined; store.close(); }
   }
 }

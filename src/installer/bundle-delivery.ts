@@ -26,11 +26,11 @@ export function bundleDelivery(target: Target, options: { transport?: DownloadTr
       return await prepareBundle(store, descriptor, { target, signal: context.signal, transport, integrity: context.integrity });
       } catch (cause) { invalidateCandidateIntegrity(context.integrity); throw cause; }
     },
-    open: (location, releaseId) => openPreparedBundle(location, releaseId, target),
+    open: (location, releaseId, integrity) => openPreparedBundle(location, releaseId, target, { integrity }),
     async verify(candidate, location, integrity) {
       try {
       bindCandidateIntegritySignal(integrity, location);
-      const verified = await openPreparedBundle(location, candidate.releaseId, target);
+      const verified = await openPreparedBundle(location, candidate.releaseId, target, { integrity });
       if (verified.descriptorSha256 !== candidate.descriptorSha256 || verified.payloadSha256 !== candidate.payloadSha256 || verified.inventorySha256 !== candidate.inventorySha256 || canonicalJson(verified.manifest) !== canonicalJson(candidate.manifest)) throw new InstallerError('candidate-conflict', 'Prepared release differs from immutable storage');
       await verifyCandidateIntegrity(candidate, location, integrity);
       } catch (cause) { invalidateCandidateIntegrity(integrity); throw cause; }

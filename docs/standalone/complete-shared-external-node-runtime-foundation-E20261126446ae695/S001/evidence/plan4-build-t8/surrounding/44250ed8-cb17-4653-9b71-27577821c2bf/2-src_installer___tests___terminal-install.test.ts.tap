@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: terminal installer requires all TTY streams and absent dev adapter fails explicitly
+ok 1 - terminal installer requires all TTY streams and absent dev adapter fails explicitly
+  ---
+  duration_ms: 51.534875
+  type: 'test'
+  ...
+# Subtest: ready commit and lock release precede same terminal installed TUI
+ok 2 - ready commit and lock release precede same terminal installed TUI
+  ---
+  duration_ms: 55643.9105
+  type: 'test'
+  ...
+# Subtest: cancel install failure and post install TUI error preserve correct outcome
+ok 3 - cancel install failure and post install TUI error preserve correct outcome
+  ---
+  duration_ms: 101886.816208
+  type: 'test'
+  ...
+# Subtest: terminal consent binds exact dependency offer and never installs coding CLIs
+ok 4 - terminal consent binds exact dependency offer and never installs coding CLIs
+  ---
+  duration_ms: 49.726542
+  type: 'test'
+  ...
+# Subtest: installed launcher preserves existing files and quotes exact private-runtime retry
+ok 5 - installed launcher preserves existing files and quotes exact private-runtime retry
+  ---
+  duration_ms: 54598.175375
+  type: 'test'
+  ...
+# Subtest: terminal cancellation settles owned work and suppresses later TUI handoff
+ok 6 - terminal cancellation settles owned work and suppresses later TUI handoff
+  ---
+  duration_ms: 561.589459
+  type: 'test'
+  ...
+# Subtest: terminal upgrade retains delivery and rejects stale dependency consent before disruption
+ok 7 - terminal upgrade retains delivery and rejects stale dependency consent before disruption
+  ---
+  duration_ms: 207.123375
+  type: 'test'
+  ...
+# Subtest: successor upgrade replaces its owned launcher and preserves ready selection
+ok 8 - successor upgrade replaces its owned launcher and preserves ready selection
+  ---
+  duration_ms: 55307.392042
+  type: 'test'
+  ...
+# Subtest: owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics
+ok 9 - owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics
+  ---
+  duration_ms: 55244.345167
+  type: 'test'
+  ...
+# Subtest: saved installer selects candidate control runtime and exact post-install retry (success)
+ok 10 - saved installer selects candidate control runtime and exact post-install retry (success)
+  ---
+  duration_ms: 56575.469
+  type: 'test'
+  ...
+# Subtest: saved installer selects candidate control runtime and exact post-install retry (tui-error)
+ok 11 - saved installer selects candidate control runtime and exact post-install retry (tui-error)
+  ---
+  duration_ms: 56573.863041
+  type: 'test'
+  ...
+# Subtest: saved installer selects candidate control runtime and exact post-install retry (missing-control)
+ok 12 - saved installer selects candidate control runtime and exact post-install retry (missing-control)
+  ---
+  duration_ms: 52981.666625
+  type: 'test'
+  ...
+# Subtest: coding-cli-advice-emitted-once-and-install-spawn-sentinels-remain-zero
+ok 13 - coding-cli-advice-emitted-once-and-install-spawn-sentinels-remain-zero
+  ---
+  duration_ms: 142.064541
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 490029.916333

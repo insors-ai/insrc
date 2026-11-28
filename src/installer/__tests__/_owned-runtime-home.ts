@@ -1,7 +1,7 @@
 /** Test-only capability. Never adopts a path or repairs a shared SDK/runtime. */
-import { constants } from 'node:fs';
+import { constants, lstatSync, mkdtempSync, realpathSync } from 'node:fs';
 import type { Stats } from 'node:fs';
-import { lstat, mkdtemp, open, readdir, realpath, rmdir, unlink } from 'node:fs/promises';
+import { lstat, open, readdir, rmdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
@@ -12,12 +12,17 @@ import { operationTimeBudgets } from '../operation-time-budgets.mjs';
 
 const uncertain = (reason: string, cause?: unknown) => new InstallerError('fixture-cleanup-uncertain', reason, { cause });
 const same = (a: Stats, b: Stats) => a.dev === b.dev && a.ino === b.ino && a.uid === b.uid
-  && a.isDirectory() === b.isDirectory() && a.isSymbolicLink() === b.isSymbolicLink();
+  && a.isDirectory() === b.isDirectory() && a.isSymbolicLink() === b.isSymbolicLink() && a.isSocket() === b.isSocket();
 
 export async function ownedRuntimeHome(prefix = 'insrc-owned-runtime-') {
+  return captureRuntimeHome(prefix);
+}
+/** Synchronous creation for existing synchronous fixture factories. Disposal is
+ * still asynchronous and requires the same retained handles and root proof. */
+export function captureRuntimeHome(prefix = 'insrc-owned-runtime-') {
   if (!prefix || /[/\\\0]/.test(prefix)) throw uncertain('Fixture prefix must be a single filename');
-  const root = await mkdtemp(join(await realpath(tmpdir()), prefix)), original = await lstat(root);
-  const children: ChildProcess[] = [], links = new Set<string>();
+  const root = mkdtempSync(join(realpathSync(tmpdir()), prefix)), original = lstatSync(root);
+  const children: ChildProcess[] = [], links = new Set<string>(), sockets = new Map<string, Stats>();
   const resources: { closed: boolean; failure?: unknown; settled: Promise<void> }[] = [];
   let retained: unknown, closing: Promise<void> | undefined;
   const assertOpen = () => { if (closing) throw uncertain('Fixture cleanup already started'); };
@@ -54,6 +59,11 @@ export async function ownedRuntimeHome(prefix = 'insrc-owned-runtime-') {
         if (stat.dev !== original.dev || (process.platform !== 'win32' && stat.uid !== original.uid)) throw uncertain('Fixture entry ownership or volume changed');
         if (stat.isSymbolicLink()) {
           if (!links.has(path)) throw uncertain('Unknown fixture symlink retained without following it');
+          files.push({ path, stat }); return;
+        }
+        if (stat.isSocket()) {
+          const captured = sockets.get(path);
+          if (!captured || !same(captured, stat) || !captured.isSocket() || stat.nlink !== 1) throw uncertain('Unknown or replaced fixture socket retained');
           files.push({ path, stat }); return;
         }
         if (stat.isDirectory()) {
@@ -99,6 +109,16 @@ export async function ownedRuntimeHome(prefix = 'insrc-owned-runtime-') {
       proof.settled = closed.then(() => { proof.closed = true; }, cause => { proof.failure = cause; }); resources.push(proof);
     },
     allowFixtureSymlink(path: string) { assertOpen(); links.add(relativePath(path)); },
+    /** Called at the private fixture's live ready barrier, with its original
+     * registered child handle. Cleanup must positively close that group first. */
+    allowFixtureSocket(path: string, child: ChildProcess) {
+      assertOpen(); relativePath(path);
+      if (process.platform === 'win32' || !children.includes(child) || child.exitCode !== null || child.signalCode !== null) throw uncertain('Fixture socket lacks its original live registered owner');
+      const stat = lstatSync(path);
+      if (!stat.isSocket() || stat.dev !== original.dev || stat.uid !== original.uid || stat.nlink !== 1) throw uncertain('Fixture socket ownership differs');
+      if (sockets.has(path)) throw uncertain('Fixture socket was already captured');
+      sockets.set(path, stat);
+    },
     retain(reason: unknown) { retained = uncertain('Fixture closure is unconfirmed', reason); },
     cleanup(): Promise<void> { return closing ??= dispose(); },
   };

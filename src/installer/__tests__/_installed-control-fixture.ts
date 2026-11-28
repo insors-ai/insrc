@@ -7,9 +7,10 @@ import type { PreparedCandidate } from '../bundle.js';
 import { canonicalJson, digest, parseReleaseDescriptor } from '../release-descriptor.js';
 import { collectTree, inventoryFor } from '../../../scripts/installer-payload.mjs';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
+import type { captureRuntimeHome } from './_owned-runtime-home.js';
 
-export async function installedControlFixture(location: InstallationLocation, target: Target, candidate: PreparedCandidate) {
-  const { runtime } = await devRuntimeFixture(location.home, target, location.installationId);
+export async function installedControlFixture(location: InstallationLocation, target: Target, candidate: PreparedCandidate, capture?: ReturnType<typeof captureRuntimeHome>) {
+  const { runtime } = await devRuntimeFixture(location.home, target, location.installationId, capture);
   candidate.manifest = { ...candidate.manifest, runtime: runtime.identity };
   const native = readFileSync(new URL('../../../out/installer/native/control.node', import.meta.url));
   const defaults = new Map<string, Buffer | string>([

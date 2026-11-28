@@ -2,7 +2,7 @@ import { installedControlFixture } from './_installed-control-fixture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, rmSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { forbidProcesses } from './_no-process-sentinel.js';
@@ -57,7 +57,7 @@ test('terminal installer requires all TTY streams and absent dev adapter fails e
     assert.equal(f.state.shutdowns.length, 0); assert.equal(f.state.migrations.length, 0);
     const missing = ui(['', '', '']);
     assert.equal((await runTerminalInstall({ ...options(f, missing), peers: { bundle: f.peers.bundle } })).errorCode, 'capability-unavailable');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 test('ready commit and lock release precede same terminal installed TUI', { timeout: 120_000 }, async () => {
@@ -70,7 +70,7 @@ test('ready commit and lock release precede same terminal installed TUI', { time
     writeFileSync(entry, `import fs from 'node:fs';import net from 'node:net';import {PATHS} from ${JSON.stringify(paths)};import {ControllerStore} from ${JSON.stringify(storeModule)};const location=${JSON.stringify(f.location)};const s=JSON.parse(fs.readFileSync(location.home+'/install/controller.json'));if(s.operation||s.lastResult.phase!=='ready')throw Error('not committed');const lock=ControllerStore.acquire(location);lock.close();const socket=net.createConnection(PATHS.sockFile);socket.on('error',e=>{throw e});socket.on('connect',()=>socket.write('{}\\n'));socket.on('data',d=>{const r=JSON.parse(String(d));if(r.result.releaseId!=='next')throw Error('wrong daemon');socket.end();fs.writeFileSync(location.home+'/tui-observed.json',JSON.stringify({node:process.execPath,home:PATHS.insrc,socket:PATHS.sockFile,nodeOptions:process.env.NODE_OPTIONS??null}));});`);
     writeFileSync(join(f.next.directory, f.next.manifest.managerEntry), '// fixture manager entry\n');
     writeFileSync(join(f.next.directory, 'bootstrap.mjs'), '// selected bootstrap fixture\n');
-    const { node: runtime } = await installedControlFixture(f.location, f.target, f.next);
+    const { node: runtime } = await installedControlFixture(f.location, f.target, f.next, f.capture);
     const activate = f.peers.lifecycle!.activate;
     f.peers.lifecycle!.activate = async (...args) => {
       const ready = await activate(...args);
@@ -85,14 +85,14 @@ test('ready commit and lock release precede same terminal installed TUI', { time
     const before = readFileSync(join(f.home, 'install/controller.json'), 'utf8');
     const duplicate = await runTerminalInstall(options(f, ui([]))); assert.equal(duplicate.kind, 'already-completed'); assert.equal(readFileSync(join(f.home, 'install/controller.json'), 'utf8'), before);
     const closed = once(daemon!, 'close'); daemon!.stdin!.end('close\n'); assert.deepEqual(await closed, [0, null]);
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });
 
 test('cancel install failure and post install TUI error preserve correct outcome', async () => {
   for (const mode of ['decline', 'closed', 'closed-progress', 'migration-failure', 'peer-error', 'tui-error', 'stale-readiness', 'busy'] as const) {
     const f = setup(); let launches = 0;
     try {
-      if (mode === 'tui-error' || mode === 'stale-readiness') await installedControlFixture(f.location, f.target, f.next);
+      if (mode === 'tui-error' || mode === 'stale-readiness') await installedControlFixture(f.location, f.target, f.next, f.capture);
       const terminal = ui(mode === 'closed' ? [] : ['', '', '', mode === 'decline' ? 'no' : 'yes']);
       if (mode === 'closed-progress') terminal.write = () => { const error = new Error('terminal closed'); error.name = 'TerminalClosedError'; throw error; };
       const select: NonNullable<TerminalInstallOptions['select']> = async () => {
@@ -118,7 +118,7 @@ test('cancel install failure and post install TUI error preserve correct outcome
         assert.equal(result.kind, 'failed'); assert.equal(launches, 0);
         if (mode === 'peer-error') { const persisted = JSON.parse(readFileSync(join(f.home, 'install/controller.json'), 'utf8')); assert.equal(persisted.operation.phase, 'blocked'); assert.equal(persisted.operation.message, 'fixture peer failed'); }
       }
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 
@@ -136,19 +136,19 @@ test('terminal consent binds exact dependency offer and never installs coding CL
     assert.equal((await runTerminalInstall(options(f, declined))).kind, 'failed'); assert.deepEqual(decisions, [{ offerId: 'offer', choice: 'decline' }]);
     assert.equal(declined.output.filter(line => line.trim() === CODING_CLI_RECOMMENDATION).length, 1);
     assert.equal(f.state.activations.length, 0); processes.assertUnused();
-  } finally { processes.restore(); f.cleanup(); }
+  } finally { processes.restore(); await f.cleanup(); }
 });
 
 test('installed launcher preserves existing files and quotes exact private-runtime retry', async () => {
   const f = setup(false), event = priorReady(f);
   try {
-    const runtime = await installedControlFixture(f.location, f.target, f.old);
+    const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     const releaseId = 'old', command = await publishInstalledLauncher(f.location, f.target, releaseId, event);
     assert.equal(await publishInstalledLauncher(f.location, f.target, releaseId, event), command);
     assert.ok(command.includes(runtime.node)); assert.match(command, /--home/); assert.equal(command, await retryCommand(f.location, f.target, releaseId));
     const file = join(f.home, 'bin/insrc'); writeFileSync(file, '# foreign launcher\n');
     await assert.rejects(publishInstalledLauncher(f.location, f.target, releaseId, event), { code: 'launcher-conflict' }); assert.equal(readFileSync(file, 'utf8'), '# foreign launcher\n');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 
@@ -179,7 +179,7 @@ test('terminal cancellation settles owned work and suppresses later TUI handoff'
       assert.equal(f.state.shutdowns.length, 0); assert.equal(f.state.migrations.length, boundary === 'preparation' ? 0 : 1);
       assert.equal(f.state.activations.length, boundary === 'preparation' || boundary === 'migration' ? 0 : 1);
       const lock = ControllerStore.acquire(f.location); lock.close();
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 
@@ -197,7 +197,7 @@ test('terminal upgrade retains delivery and rejects stale dependency consent bef
       const state = f.manager().inspect(); assert.equal(state.kind, 'present');
       if (state.kind === 'present') assert.deepEqual(state.snapshot.installation.delivery, { mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' });
       assert.doesNotMatch(terminal.output.join(''), /Delivery mode:/);
-    } finally { f.cleanup(); }
+    } finally { await f.cleanup(); }
   }
 });
 
@@ -205,8 +205,8 @@ test('terminal upgrade retains delivery and rejects stale dependency consent bef
 test('successor upgrade replaces its owned launcher and preserves ready selection', async () => {
   const f = setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
   try {
-    await installedControlFixture(f.location, f.target, f.old);
-    await installedControlFixture(f.location, f.target, f.next);
+    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    await installedControlFixture(f.location, f.target, f.next, f.capture);
     const previous = priorReady(f), oldRelease = 'old';
     const before = JSON.stringify(f.manager().inspect());
     await publishInstalledLauncher(f.location, f.target, oldRelease, previous);
@@ -231,20 +231,46 @@ test('successor upgrade replaces its owned launcher and preserves ready selectio
     writeFileSync(file, after + '# user modification\n');
     await assert.rejects(publishInstalledLauncher(f.location, f.target, 'next', outcome.event!), { code: 'launcher-conflict' });
     assert.equal(readFileSync(file, 'utf8'), after + '# user modification\n');
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
-test('saved installer selects candidate control runtime and exact post-install retry', async () => {
-  for (const mode of ['success', 'tui-error', 'missing-control'] as const) {
+test('owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics', async () => {
+  const f = setup(false), event = priorReady(f);
+  try {
+    const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
+    await publishInstalledLauncher(f.location, f.target, 'old', event);
+    const file = join(f.home, 'bin', f.target.os === 'win32' ? 'insrc.ps1' : 'insrc'), original = readFileSync(file, 'utf8');
+    const expected = { code: 'launcher-predecessor-unresolvable', message: `Owned launcher predecessor old cannot be verified. Retain ${file}; inspect its release receipt, control files and shared Node runtime before retrying.` };
+    const receipt = join(f.old.directory, '.release.json'), savedReceipt = readFileSync(receipt);
+    renameSync(receipt, receipt + '-saved');
+    try { await assert.rejects(publishInstalledLauncher(f.location, f.target, 'old', event), expected); assert.equal(readFileSync(file, 'utf8'), original); }
+    finally { renameSync(receipt + '-saved', receipt); }
+    writeFileSync(receipt, '{}');
+    try { await assert.rejects(publishInstalledLauncher(f.location, f.target, 'old', event), expected); assert.equal(readFileSync(file, 'utf8'), original); }
+    finally { writeFileSync(receipt, savedReceipt); }
+    const legacy = original.replace(runtime.node, join(f.old.directory, 'tools/node', f.old.manifest.runtime.relativeExecutable));
+    assert.notEqual(legacy, original); writeFileSync(file, legacy);
+    await assert.rejects(publishInstalledLauncher(f.location, f.target, 'old', event), {
+      code: 'legacy-runtime-format', message: `Owned launcher for old uses an embedded Node runtime. Retain ${file} and reinstall the launcher after inspecting the predecessor; automatic migration is unavailable.`,
+    });
+    assert.equal(readFileSync(file, 'utf8'), legacy);
+    writeFileSync(file, legacy + '# changed by user\n');
+    await assert.rejects(publishInstalledLauncher(f.location, f.target, 'old', event), { code: 'launcher-conflict', message: 'Existing launcher is not owned by this installation' });
+    assert.equal(readFileSync(file, 'utf8'), legacy + '# changed by user\n');
+  } finally { await f.cleanup(); }
+});
+
+for (const mode of ['success', 'tui-error', 'missing-control'] as const) {
+  test(`saved installer selects candidate control runtime and exact post-install retry (${mode})`, async () => {
     const f = setup(false), terminal = ui(['yes', 'yes']); let launches = 0;
     try {
-      await installedControlFixture(f.location, f.target, f.old);
+      await installedControlFixture(f.location, f.target, f.old, f.capture);
       await publishInstalledLauncher(f.location, f.target, 'old', priorReady(f));
       for (const entry of [f.next.manifest.tuiEntry, f.next.manifest.managerEntry, 'bootstrap.mjs']) {
         if (mode === 'missing-control' && entry === 'bootstrap.mjs') continue;
         const path = join(f.next.directory, entry); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, '// selected fixture asset\n');
       }
-      const runtime = await installedControlFixture(f.location, f.target, f.next);
+      const runtime = await installedControlFixture(f.location, f.target, f.next, f.capture);
       if (mode === 'missing-control') rmSync(join(f.next.directory, 'bootstrap.mjs'));
       const result = await runTerminalInstall({ ...options(f, terminal), launch: async selection => {
         launches++; assert.equal(selection.node, runtime.node);
@@ -254,23 +280,26 @@ test('saved installer selects candidate control runtime and exact post-install r
       assert.equal(result.kind, mode === 'success' ? 'completed' : 'post-install-tui-error', terminal.output.join(''));
       assert.equal(launches, mode === 'missing-control' ? 0 : 1);
       if (mode === 'missing-control') {
-        await assert.rejects(retryCommand(f.location, f.target, 'next'));
+        const missing = join(f.next.directory, 'bootstrap.mjs');
+        await assert.rejects(retryCommand(f.location, f.target, 'next'), {
+          code: 'ENOENT', syscall: 'lstat', path: missing, message: `ENOENT: no such file or directory, lstat '${missing}'`,
+        });
         assert.match(terminal.output.join(''), /control files could not be verified/);
         const duplicate = ui([]); assert.equal((await runTerminalInstall(options(f, duplicate))).kind, 'already-completed');
         assert.match(duplicate.output.join(''), /control files could not be verified/);
-        continue;
+        return;
       }
       const command = await retryCommand(f.location, f.target, 'next');
       assert.ok(command.includes(runtime.node)); assert.match(command, /releases\/next\/bootstrap\.mjs/);
-      if (mode === 'tui-error' || mode === 'missing-control') assert.ok(terminal.output.join('').includes(command));
-      if (mode !== 'missing-control') assert.match(readFileSync(join(f.home, 'bin/insrc'), 'utf8'), /releases\/next\/bootstrap\.mjs/);
+      if (mode === 'tui-error') assert.ok(terminal.output.join('').includes(command));
+      assert.match(readFileSync(join(f.home, 'bin/insrc'), 'utf8'), /releases\/next\/bootstrap\.mjs/);
       const duplicate = ui([]); assert.equal((await runTerminalInstall(options(f, duplicate))).kind, 'already-completed');
       assert.ok(duplicate.output.join('').includes(command), 'duplicate completion uses the selected release too');
       const current = f.manager().inspect(); assert.equal(current.kind, 'present');
       if (current.kind === 'present') assert.equal(current.snapshot.installation.activeReleaseId, 'next');
-    } finally { f.cleanup(); }
-  }
-});
+    } finally { await f.cleanup(); }
+  });
+}
 
 test('coding-cli-advice-emitted-once-and-install-spawn-sentinels-remain-zero', async () => {
   for (const count of [0, 1, 3]) for (const recommendations of [[], [CODING_CLI_RECOMMENDATION, CODING_CLI_RECOMMENDATION]]) {
@@ -283,6 +312,6 @@ test('coding-cli-advice-emitted-once-and-install-spawn-sentinels-remain-zero', a
       assert.equal((await runTerminalInstall(options(f, terminal))).kind, 'cancelled');
       assert.equal(terminal.output.filter(line => line.trim() === CODING_CLI_RECOMMENDATION).length, count ? 0 : 1);
       assert.equal(f.state.activations.length, 0); processes.assertUnused();
-    } finally { processes.restore(); f.cleanup(); }
+    } finally { processes.restore(); await f.cleanup(); }
   }
 });

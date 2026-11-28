@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { once } from 'node:events';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { setImmediate as turn } from 'node:timers/promises';
 import { forbidProcesses } from './_no-process-sentinel.js';
 import { assertLocalControlRoot } from '../location.js';
@@ -24,7 +24,7 @@ const target: Target = { os: process.platform as Target['os'], arch: process.arc
 const errno = (code: string) => Object.assign(new Error(code), { code });
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 async function fixture(handler?: Handler) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'idp-')), home = join(root, 'h'), bin = join(root, 'bin');
+  const capture = await ownedRuntimeHome('idp-'), root = capture.root, home = join(root, 'h'), bin = join(root, 'bin');
   mkdirSync(home); mkdirSync(bin);
   const location = resolveInstallationLocation('dependencies', { home });
   const requests: string[] = [], server = createServer((req, res) => { requests.push(`${req.method} ${req.url}`); (handler ?? ((_req, response) => response.end('{"version":"0.5.1"}')))(req, res); });
@@ -36,7 +36,7 @@ async function fixture(handler?: Handler) {
   const io: DependencyReadIo = { ...dependencyReadIo, async stat(file) {
     if (!file.startsWith(root + '/')) throw errno('ENOENT'); return dependencyReadIo.stat(file);
   } };
-  const { runtime } = await devRuntimeFixture(home, target, location.installationId);
+  const { runtime } = await devRuntimeFixture(home, target, location.installationId, capture);
   const options: DependencyOptions = { runtime, environment: { PATH: bin }, userHome: root, io };
   let closed = false;
   const closeServer = async () => { if (!closed) { closed = true; const end = once(server, 'close'); server.closeAllConnections(); server.close(); await end; } };
@@ -53,8 +53,8 @@ async function fixture(handler?: Handler) {
     value.qualification = { policySha256: ollamaPolicySha256(value), native: true, evidence: 'fixtures/not-native-evidence.json',
       checks: { version: true, readiness: true, reuse: true, decline: true, userOnly: true } }; return value;
   };
-  return { root, home, bin, location, endpoint, requests, server, options, executable, policy, closeServer,
-    async cleanup() { await closeServer(); rmSync(root, { recursive: true, force: true }); } };
+  return { root, home, bin, location, endpoint, requests, server, options, executable, policy, closeServer, capture,
+    async cleanup() { try { await closeServer(); } catch (cause) { capture.retain(cause); throw cause; } finally { await capture.cleanup(); } } };
 }
 function tree(root: string): unknown[] {
   return readdirSync(root).sort().map(name => { const file = join(root, name), stat = lstatSync(file);
@@ -129,7 +129,7 @@ privateRuntimeTest(import.meta.url, 'stopped-existing-ollama-has-manual-guidance
     assert.equal(result.report.ollama, 'installed-not-running'); assert.equal(result.report.ollamaInstallOffer, undefined);
     assert.ok(result.report.recommendations.some(line => line.includes(file) && line.includes('serve')));
     assert.equal(existsSync(join(f.root, 'spawned')), false);
-    rmSync(file); mkdirSync(join(f.home, 'deps')); symlinkSync(join(f.root, 'outside'), join(f.home, 'deps/ollama'));
+    rmSync(file); mkdirSync(join(f.home, 'deps')); symlinkSync(join(f.root, 'outside'), join(f.home, 'deps/ollama')); f.capture.allowFixtureSymlink(join(f.home, 'deps/ollama'));
     const linked = await inspectDependencies(f.location, target, { ...f.options, policies: [f.policy()] });
     assert.equal(linked.report.ollama, 'unavailable'); assert.equal(linked.offer, undefined);
   } finally { await f.cleanup(); }
@@ -177,11 +177,19 @@ privateRuntimeTest(import.meta.url, 'private-runtime-provenance-rejects-path-nod
     const wrong = { ...target, arch: target.arch === 'arm64' ? 'x64' as const : 'arm64' as const };
     assert.equal((await inspectDependencies(f.location, wrong, f.options)).report.runtimeReady, false);
     for (const path of [f.options.runtime.npmCli.replace(/bin[\\/]npm-cli\.js$/, 'package.json'), join(f.options.runtime.headers, 'include/node/node_version.h')]) {
-      const before = readFileSync(path);
+      await f.capture.assertOwned();
+      const before = readFileSync(path), original = lstatSync(path), mode = original.mode & 0o777;
+      const assertOriginal = () => { const current = lstatSync(path); assert.equal(current.dev, original.dev); assert.equal(current.ino, original.ino); assert.equal(current.uid, original.uid); assert.equal(current.nlink, 1); };
       try {
-        writeFileSync(path, 'changed runtime input');
+        if (process.platform !== 'win32') assert.throws(() => writeFileSync(path, before), { code: 'EACCES' });
+        assertOriginal(); chmodSync(path, mode | 0o200);
+        const changed = Buffer.from(before); changed[0] = changed[0]! ^ 1;
+        writeFileSync(path, changed); chmodSync(path, mode);
         await assert.rejects(privateRuntimePaths(f.location, f.options.runtime.identity), { code: 'runtime-invalid' });
-      } finally { writeFileSync(path, before); }
+      } finally {
+        try { assertOriginal(); chmodSync(path, mode | 0o200); writeFileSync(path, before); chmodSync(path, mode); }
+        catch (cause) { f.capture.retain(cause); throw cause; }
+      }
       assert.deepEqual(await privateRuntimePaths(f.location, f.options.runtime.identity), f.options.runtime);
     }
     let laterReads = 0, entered = false, release!: () => void, finished!: () => void;

@@ -1,0 +1,17 @@
+TAP version 13
+1..0
+# Subtest: src/installer/__tests__/owned-runtime-home.test.ts
+ok 1 - src/installer/__tests__/owned-runtime-home.test.ts
+  ---
+  duration_ms: 137.571042
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.338167

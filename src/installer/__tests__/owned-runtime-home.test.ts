@@ -5,7 +5,7 @@ import { chmod, lstat, mkdir, open, readFile, rename, symlink, writeFile } from 
 import { join } from 'node:path';
 import { once } from 'node:events';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
-import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
+import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 
 test('owned runtime cleanup restores directory write only after positive resource and child closure', { skip: process.platform === 'win32' }, async () => {
   const home = await ownedRuntimeHome(); let handle: FileHandle | undefined, close: (() => void) | undefined;
@@ -37,6 +37,28 @@ test('owned runtime cleanup unlinks only declared fixture links without touching
     assert.equal((await lstat(target)).mode, before.mode); assert.equal((await lstat(external.root)).mode, rootBefore.mode);
     assert.equal(await readFile(target, 'utf8'), 'external');
   } finally { try { await home.cleanup(); } finally { await external.cleanup(); } }
+});
+
+test('owned runtime cleanup unlinks captured fixture sockets only after original child closure', { skip: process.platform === 'win32' }, async () => {
+  const home = await ownedRuntimeHome('insrc-socket-'), path = join(home.root, 'fixture.sock');
+  const child = home.trackChild(spawnFixture(process.execPath, ['-e', `require('node:net').createServer().listen(${JSON.stringify(path)},()=>process.stdout.write('ready\\n'))`], { stdio: ['ignore', 'pipe', 'pipe'] }));
+  try {
+    assert.equal((await childLine(child)).trim(), 'ready');
+    home.allowFixtureSocket(path, child); const original = await lstat(path);
+    assert.equal(original.isSocket(), true); await chmod(home.root, 0o500);
+    await home.cleanup(); assert.notEqual(child.exitCode === null && child.signalCode === null, true);
+    await assert.rejects(lstat(home.root), { code: 'ENOENT' });
+  } finally { await home.cleanup(); }
+});
+
+test('owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption', { skip: process.platform === 'win32' }, async t => {
+  const home = await ownedRuntimeHome('insrc-socket-'), path = join(home.root, 'fixture.sock');
+  const child = home.trackChild(spawnFixture(process.execPath, ['-e', `require('node:net').createServer().listen(${JSON.stringify(path)},()=>process.stdout.write('ready\\n'))`], { stdio: ['ignore', 'pipe', 'pipe'] }));
+  assert.equal((await childLine(child)).trim(), 'ready'); await chmod(home.root, 0o500);
+  await assert.rejects(home.cleanup(), { code: 'fixture-cleanup-uncertain' });
+  assert.equal((await lstat(path)).isSocket(), true); assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+  assert.throws(() => home.allowFixtureSocket(path, child), { code: 'fixture-cleanup-uncertain' });
+  t.diagnostic(`Retained unknown socket fixture: ${home.root}`);
 });
 
 test('owned runtime cleanup retains a root with an undeclared symlink before chmod', async t => {

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: published-control-payload-includes-real-dependency-adapter-without-application-boot-imports
+ok 1 - published-control-payload-includes-real-dependency-adapter-without-application-boot-imports
+  ---
+  duration_ms: 54229.650167
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54541.391209

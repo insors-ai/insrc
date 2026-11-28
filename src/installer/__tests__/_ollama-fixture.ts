@@ -5,9 +5,9 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { ZipFile } from 'yazl';
 import { zstdCompressSync } from 'node:zlib';
-import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { tmpdir } from 'node:os';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { dependencyReadIo, inspectDependencies, inspectDependenciesClosed } from '../dependencies.js';
 import type { DependencyOptions } from '../dependencies.js';
 import { createDependencyOperationContext } from '../dependency-context.js';
@@ -32,7 +32,7 @@ export function qualifyFixturePolicy(policy: OllamaPolicy): OllamaPolicy {
 }
 /** No native Ollama executable is run here. Real native qualification is t9. */
 export async function ollamaFixture(installationId = 'ollama-preparation', contents: { executable?: Buffer; files?: Array<{ path: string; bytes: Buffer; mode: number }>; prefix?: string } = {}) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), contents.prefix ?? 'iop-')), home = join(root, 'home'), bin = join(root, 'bin');
+  const capture = await ownedRuntimeHome(contents.prefix ?? 'iop-'), root = capture.root, home = join(root, 'home'), bin = join(root, 'bin');
   mkdirSync(home, { mode: 0o700 }); mkdirSync(bin, { mode: 0o700 }); if (process.platform === 'win32') { controlBinding().protect(root); controlBinding().protect(home); }
   const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'fixture' };
   const executable = target.os === 'win32' ? 'ollama.exe' : target.os === 'darwin' ? 'Ollama.app/Contents/Resources/ollama' : 'bin/ollama';
@@ -55,7 +55,7 @@ export async function ollamaFixture(installationId = 'ollama-preparation', conte
     asset: { url: `https://github.com/ollama/ollama/releases/download/v0.0.1-fixture/ollama.${target.os === 'linux' ? 'tar.zst' : 'zip'}`, sha256: digest(bytes), bytes: bytes.length, format: target.os === 'linux' ? 'tar.zst' : 'zip' },
     limits: { expandedBytes: Math.max(1024 * 1024, files.reduce((n, file) => n + file.bytes.length, 0) * 2), fileBytes: Math.max(512 * 1024, ...files.map(file => file.bytes.length)), files: 128, windowBytes: 2 ** 25 }, layout: { executable, requiredFiles: [executable, 'lib/data.dat'], aliases: [] },
     endpoint, modelsRelativePath: 'deps/ollama/data/models', logsRelativePath: 'deps/ollama/logs/server', start: true });
-  const { runtime } = await devRuntimeFixture(home, target, installationId);
+  const { runtime } = await devRuntimeFixture(home, target, installationId, capture);
   const options: DependencyOptions = { runtime,
     userHome: root, environment: { PATH: bin }, policies: [policy], io: { ...dependencyReadIo, async stat(file) {
       const path = relative(root, file); if (path === '..' || path.startsWith('../') || path.startsWith('..\\')) throw Object.assign(new Error('fixture absence'), { code: 'ENOENT' }); return dependencyReadIo.stat(file);
@@ -65,8 +65,12 @@ export async function ollamaFixture(installationId = 'ollama-preparation', conte
     assertCurrent() { if (!owned) throw new Error('fixture manager ownership lost'); }, progress() {} });
   const recheck = (signal: AbortSignal) => inspectDependenciesClosed(location, target, options, { signal });
   const input = async () => { const result = await inspectDependencies(location, target, options); assert.ok(result.offer, JSON.stringify(result.report)); return { policy: result.policy!, offer: result.offer }; };
-  return { root, home, bin, target, location, bytes, policy, options, server, endpoint, port, context, recheck, input,
+  return { root, home, bin, target, location, bytes, policy, options, server, endpoint, port, context, recheck, input, capture,
     setPolicy(value: OllamaPolicy) { policy = qualifyFixturePolicy(value); options.policies = [policy]; },
     loseOwner() { owned = false; }, transport: async () => ({ status: 200, body: Readable.from([bytes]) }),
-    async cleanup() { if (server.listening) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); } rmSync(root, { recursive: true, force: true }); } };
+    async cleanup() {
+      try { if (server.listening) { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); } }
+      catch (cause) { capture.retain(cause); throw cause; }
+      finally { await capture.cleanup(); }
+    } };
 }

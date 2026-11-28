@@ -16,6 +16,9 @@ import { privateRuntimeTest } from './_private-runtime-test.js';
 import { observeOllamaReads } from './_ollama-read-sentinel.js';
 import { cleanupOllamaInstallAttempt } from '../ollama-recovery.js';
 import { createDependencyOperationContext, createDependencyRetryContext } from '../dependency-context.js';
+import io from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
+import { runtimeStorePaths } from '../runtime-policy.js';
 
 function serviceTest(title: string, run: () => Promise<void>): void {
   privateRuntimeTest(import.meta.url, title, run);
@@ -36,7 +39,7 @@ async function fixture() {
   let launches = 0;
   const launch = async (_frame: unknown, file: string, mode = 'ready') => {
     assert.equal(existsSync(paths.admission), true, 'durable admission precedes any retained process');
-    launches++; const child = spawnFixture(base.options.runtime.node, [driver, base.home, file, mode], { stdio: ['ignore', 'ignore', 'pipe'] }); children.push(child);
+    launches++; const child = base.capture.trackChild(spawnFixture(base.options.runtime.node, [driver, base.home, file, mode], { stdio: ['ignore', 'ignore', 'pipe'] })); children.push(child);
     workerDiagnostics.set(child, '');
     child.stderr!.on('data', (bytes: Buffer) => { workerDiagnostics.set(child, ((workerDiagnostics.get(child) ?? '') + bytes.toString()).slice(-8192)); });
     child.on('error', () => {}); await once(child, 'spawn');
@@ -47,7 +50,7 @@ async function fixture() {
     for (const child of children) if (child.exitCode === null && child.signalCode === null) await once(child, 'close');
   };
   const inspectFresh = async (framePath = paths.frame) => {
-    const child = spawnFixture(base.options.runtime.node, [inspector, framePath], { stdio: ['ignore', 'pipe', 'pipe'] }); children.push(child);
+    const child = base.capture.trackChild(spawnFixture(base.options.runtime.node, [inspector, framePath], { stdio: ['ignore', 'pipe', 'pipe'] })); children.push(child);
     let result = '', diagnostic = ''; child.stdout!.on('data', (data: Buffer) => { result += data.toString(); assert.ok(result.length <= 16384); }); child.stderr!.on('data', (data: Buffer) => { diagnostic = (diagnostic + data.toString()).slice(-8192); });
     assert.deepEqual(await once(child, 'close'), [0, null], diagnostic); return JSON.parse(result) as { ollama: string; recommendations: string[] };
   };
@@ -69,6 +72,31 @@ function replacePayload(f: Awaited<ReturnType<typeof fixture>>): () => void {
   writeFileSync(dataFile, changed); writeFileSync(inventoryFile, replacedInventory); writeFileSync(receiptFile, canonicalJson(receipt));
   return () => { writeFileSync(dataFile, dataBytes); writeFileSync(inventoryFile, inventoryBytes); writeFileSync(receiptFile, receiptBytes); };
 }
+
+serviceTest('parent runtime failure and delayed resolution precede service admission and readiness', async () => {
+  const f = await fixture(), open = io.open, completion = runtimeStorePaths(f.home, f.options.runtime.identity).completion;
+  let release!: () => void, reached!: () => void, pending: Promise<unknown> | undefined, opens = 0;
+  const barrier = new Promise<void>(resolve => { reached = resolve; }), released = new Promise<void>(resolve => { release = resolve; });
+  try {
+    io.open = async (...args) => { if (String(args[0]) === completion) throw Object.assign(new Error('exact runtime read failure'), { code: 'EIO' }); return open(...args); };
+    syncBuiltinESMExports();
+    await assert.rejects(startOllamaService(f.location, f.prepared, f.context(), f.service), { code: 'runtime-invalid' });
+    assert.equal(existsSync(f.paths.frame), false); assert.equal(existsSync(f.paths.admission), false); assert.equal(f.count(), 0);
+    io.open = async (...args) => { if (String(args[0]) === completion) { opens++; reached(); await released; } return open(...args); };
+    syncBuiltinESMExports();
+    pending = startOllamaService(f.location, f.prepared, f.context(), { ...f.service, readinessMs: 50,
+      launch: async () => ({ started: false }) });
+    await Promise.race([barrier, pending.then(() => assert.fail('resolution barrier was skipped'))]);
+    await delay(150); // Longer than readiness, but still before admission.
+    assert.equal(existsSync(f.paths.frame), false); assert.equal(existsSync(f.paths.admission), false);
+    release(); const report = await pending as { ollama: string; blockers: string[] };
+    assert.equal(report.ollama, 'unavailable'); assert.equal(opens, 1);
+    assert.ok(report.blockers.includes('Ollama supervisor did not start; inspect the private installation and retry inspection.'));
+    assert.equal(JSON.parse(readFileSync(f.paths.result, 'utf8')).state, 'not-started');
+  } finally {
+    release?.(); await pending?.catch(() => {}); io.open = open; syncBuiltinESMExports(); await f.cleanup();
+  }
+});
 
 serviceTest('reuse-and-service-admission-never-rehash-installed-files', async () => {
   const f = await fixture(); let inspecting = false;
@@ -236,17 +264,17 @@ serviceTest('service-admission-cancellation-retains-only-explicitly-accepted-ser
 
 serviceTest('supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-started-diagnostics', async () => {
   for (const kind of ['log', 'linked-cli', 'header', 'receipt', 'spawn-throw', 'spawn-error']) {
-    const f = await fixture(); let spawns = 0;
+    const f = await fixture(); let spawns = 0, linked: ReturnType<typeof lstatSync> | undefined;
     try {
       const report = await startOllamaService(f.location, f.prepared, f.context(), { ...f.service,
         launch: async frame => {
           if (kind === 'log') writeFileSync(join(f.prepared.offer.logsDirectory, `ollama-${frame.admission.nonce}.log`), 'preserve predecessor', { mode: 0o600 });
-          if (kind === 'linked-cli') linkSync(join(f.prepared.directory, f.prepared.policy.layout.executable), join(f.root, 'linked-cli'));
+          if (kind === 'linked-cli') { linkSync(join(f.prepared.directory, f.prepared.policy.layout.executable), join(f.root, 'linked-cli')); linked = lstatSync(join(f.root, 'linked-cli')); }
           if (kind === 'header') writeFileSync(join(f.prepared.directory, f.prepared.policy.layout.executable), Buffer.alloc(512));
           if (kind === 'receipt') writeFileSync(join(f.prepared.directory, '.ollama-receipt.json'), '{}');
           // The supervisor must execute under this installation's actual
           // resolver-selected Node, including fault-injection scenarios.
-          const child = spawnFixture(f.options.runtime.node, [driver, f.home, f.record, `fault-${kind}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+          const child = f.capture.trackChild(spawnFixture(f.options.runtime.node, [driver, f.home, f.record, `fault-${kind}`], { stdio: ['ignore', 'pipe', 'pipe'] }));
           f.children.push(child); let output = '';
           for (const stream of [child.stdout!, child.stderr!]) stream.on('data', bytes => { output = (output + String(bytes)).slice(-8192); });
           assert.deepEqual(await once(child, 'close'), [kind === 'spawn-error' ? 0 : 1, null], output);
@@ -261,7 +289,17 @@ serviceTest('supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-s
       assert.equal(diagnostic.stage, kind === 'spawn-throw' ? 'supervisor' : 'pre-spawn');
       assert.equal(existsSync(f.paths.running), false); assert.equal(existsSync(f.paths.launch), kind.startsWith('spawn-'));
       if (kind === 'log') assert.equal(readFileSync(join(f.prepared.offer.logsDirectory, `ollama-${JSON.parse(readFileSync(f.paths.admission, 'utf8')).nonce}.log`), 'utf8'), 'preserve predecessor');
-    } finally { await f.cleanup(); }
+    } finally {
+      if (linked) {
+        try {
+          await f.stop(); await stopOwnedChildren(f.children);
+          const path = join(f.root, 'linked-cli'), current = lstatSync(path);
+          assert.equal(current.dev, linked.dev); assert.equal(current.ino, linked.ino); assert.equal(current.uid, linked.uid); assert.equal(current.nlink, 2);
+          unlinkSync(path); // Exact negative-fixture link after original actor closure.
+        } catch (cause) { f.capture.retain(cause); }
+      }
+      await f.cleanup();
+    }
   }
 });
 

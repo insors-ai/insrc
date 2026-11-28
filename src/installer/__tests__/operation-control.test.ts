@@ -52,7 +52,7 @@ test('cross window immediate forwards while owner lock remains held', { timeout:
   } finally {
     partial?.destroy();
     completion.resolve({ operationId: 'operation', instanceId: 'incumbent', completionNonce: f.state.shutdowns[0]?.completionNonce ?? '', resourceOwnershipReleased: true });
-    await stopped.catch(() => {}); await stopOwnedChildren(children); f.cleanup();
+    await stopped.catch(() => {}); await stopOwnedChildren(children); await f.cleanup();
   }
 });
 
@@ -61,6 +61,7 @@ test('duplicate stale wrong phase and dead owner escalation preserve exact compl
   try {
     await assert.rejects(forwardImmediate(f.location, immediate()), { code: 'escalation-unavailable' });
     const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
+    f.capture!.trackChild(owner);
     assert.deepEqual(JSON.parse(await childLine(owner)), { kind: 'preparing' });
     const preparing = snapshot(f.home);
     assert.equal(JSON.parse(preparing).operation.phase, 'preparing');
@@ -69,6 +70,7 @@ test('duplicate stale wrong phase and dead owner escalation preserve exact compl
     const ready = childLine(owner); owner.stdin!.write('drain\n');
     const draining = JSON.parse(await ready) as { request: ShutdownRequest };
     const before = snapshot(f.home), path = discoveryFile(f.home), original = readFileSync(path, 'utf8');
+    if (process.platform !== 'win32') f.capture!.allowFixtureSocket((JSON.parse(original) as { endpoint: string }).endpoint, owner);
     const duplicates = await Promise.all([forward(f.home, children), forward(f.home, children)]);
     assert.ok(duplicates.every(result => result.code === 0));
     const observed = JSON.parse(readFileSync(join(f.home, 'shutdown-observations.json'), 'utf8')) as ShutdownRequest[];
@@ -98,5 +100,5 @@ test('duplicate stale wrong phase and dead owner escalation preserve exact compl
     const persisted = JSON.parse(readFileSync(join(f.home, 'install/operations/operation/shutdown.json'), 'utf8')) as ShutdownRequest;
     assert.equal(persisted.completionNonce, draining.request.completionNonce); assert.equal(persisted.completionEndpoint, draining.request.completionEndpoint);
     const lease = ControllerStore.acquire(f.location); lease.close();
-  } finally { await stopOwnedChildren(children); f.cleanup(); }
+  } finally { await stopOwnedChildren(children); await f.cleanup(); }
 });

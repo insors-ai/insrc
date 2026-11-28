@@ -117,7 +117,7 @@ privateRuntimeTest(import.meta.url, 'terminal-manager-dependency-context-preserv
     f.peers.dependencies!.inspect = async () => { throw new Error('stop must bypass dependency health'); };
     assert.equal((await f.manager().execute(request('stop', 'stop-operation'))).state.phase, 'stopped'); assert.equal(decisions, 1);
     await assert.rejects(manager.execute({ ...request('upgrade', 'forged-flag'), acceptedOfferId: offer!.offerId, installOllama: true }));
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'dependency-uncertain-recovery-preserves-operation-and-prevents-duplicate-side-effects', async () => {
@@ -141,7 +141,7 @@ privateRuntimeTest(import.meta.url, 'dependency-uncertain-recovery-preserves-ope
     f.peers.bundle!.resolve = async () => { throw new Error('recovery changed the originally accepted release'); };
     const recovered = await f.manager().execute(request('retry-migration')); assert.equal(recovered.state.phase, 'ready', recovered.state.message);
     assert.equal(decisions, 1); assert.equal(preparations, 1); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1); assert.deepEqual(readFileSync(checkpointFile), checkpoint);
-  } finally { f.cleanup(); }
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'real-install-retry-waits-for-owned-actor-closure-and-cleans-original-policy', async () => {

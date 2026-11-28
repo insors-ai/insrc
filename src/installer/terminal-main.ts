@@ -42,7 +42,11 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
     const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
     assertToken(args[2]);
     const location = resolveInstallationLocation(args[2], { home: args[1], ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
-    await executeOllamaServiceWorker(location, args[3], { target });
+    const integrity = createIntegrityOperation(location, randomUUID(), () => {});
+    try {
+      await resolveControlRuntime(location, privateRuntimeIdentity(target), { integrity });
+      await executeOllamaServiceWorker(location, args[3], { target, integrity });
+    } finally { invalidateIntegrityOperation(integrity); }
     return;
   }
   if (args[0] === '--dev-preparation-worker') {

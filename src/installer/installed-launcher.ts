@@ -9,7 +9,7 @@ import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
 import type { ManagerPeers } from './peer-contracts.js';
 import { resolveInstalledControl } from './installed-receipt.js';
-import { privateRuntimeEnvironment } from './runtime-policy.js';
+import { privateRuntimeEnvironment, privateRuntimeIdentity, runtimeStorePaths } from './runtime-policy.js';
 import { parseReleaseManifest } from './schemas.js';
 
 export interface TuiSelection { node: string; entry: string; managerEntry: string; releaseId: string; location: InstallationLocation }
@@ -79,9 +79,13 @@ export async function publishInstalledLauncher(location: InstallationLocation, t
     assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
     mkdirSync(directory, { recursive: true, mode: 0o700 }); controlBinding().protect(directory);
     const name = target.os === 'win32' ? 'insrc.ps1' : 'insrc', file = join(directory, name);
-    const command = await retryCommand(location, target, releaseId); store.assertHeld();
-    const contents = launcherContents(target, releaseId, command);
-    let present = false;
+    let command: string | undefined, resolutionFailure: unknown;
+    try { command = await retryCommand(location, target, releaseId); }
+    catch (cause) { resolutionFailure = cause; }
+    store.assertHeld();
+    // Defer a new-selection failure until the existing private template has
+    // been classified. All asynchronous resolution precedes its final recheck.
+    let present = false, previousContents: string | undefined;
     try {
       const stat = lstatSync(file); present = true;
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > 64 * 1024 || (process.platform !== 'win32' && (stat.uid !== process.getuid?.() || (stat.mode & 0o077) !== 0))) throw new Error('Not a private regular launcher');
@@ -97,7 +101,17 @@ export async function publishInstalledLauncher(location: InstallationLocation, t
       const previous: unknown = JSON.parse(line.slice(launcherMarker.length));
       if (typeof previous !== 'string') throw new Error('Launcher release is missing');
       assertToken(previous);
-      if (existing !== launcherContents(target, previous, await retryCommand(location, target, previous))) throw new Error('Launcher template differs');
+      const paths = target.os === 'win32' ? win32 : posix, identity = privateRuntimeIdentity(target);
+      const canonicalNode = paths.join(runtimeStorePaths(location.home, identity).directory, identity.relativeExecutable);
+      const legacyNode = paths.join(location.home, 'releases', previous, 'tools/node', identity.relativeExecutable);
+      // Prove the entire private template before distinguishing an unavailable
+      // predecessor from unrelated/user-modified bytes. Neither case is replaced.
+      if (existing === launcherContents(target, previous, launchCommand(location, target, previous, legacyNode))) {
+        throw new InstallerError('legacy-runtime-format', `Owned launcher for ${previous} uses an embedded Node runtime. Retain ${file} and reinstall the launcher after inspecting the predecessor; automatic migration is unavailable.`);
+      }
+      if (existing !== launcherContents(target, previous, launchCommand(location, target, previous, canonicalNode))) throw new Error('Launcher template differs');
+      try { await retryCommand(location, target, previous); }
+      catch (cause) { throw new InstallerError('launcher-predecessor-unresolvable', `Owned launcher predecessor ${previous} cannot be verified. Retain ${file}; inspect its release receipt, control files and shared Node runtime before retrying.`, { cause }); }
       const current = lstatSync(file), check = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const opened = fstatSync(check);
@@ -106,10 +120,14 @@ export async function publishInstalledLauncher(location: InstallationLocation, t
           || opened.ino !== stat.ino || opened.dev !== stat.dev || opened.size > 64 * 1024 || readLauncher(check) !== existing) throw new Error('Owned launcher changed during verification');
       } finally { closeSync(check); }
       store.assertHeld();
-      if (existing === contents) return command;
+      previousContents = existing;
     } catch (cause) {
+      if (cause instanceof InstallerError && ['legacy-runtime-format', 'launcher-predecessor-unresolvable'].includes(cause.code)) throw cause;
       if (present || (cause as NodeJS.ErrnoException).code !== 'ENOENT') throw new InstallerError('launcher-conflict', 'Existing launcher is not owned by this installation', { cause });
     }
+    if (command === undefined) throw resolutionFailure;
+    const contents = launcherContents(target, releaseId, command);
+    if (previousContents === contents) return command;
     temporary = join(directory, `.launcher-${randomUUID()}`);
     const fd = openSync(temporary, 'wx', 0o700);
     try { writeFileSync(fd, contents); fsyncSync(fd); } finally { closeSync(fd); }

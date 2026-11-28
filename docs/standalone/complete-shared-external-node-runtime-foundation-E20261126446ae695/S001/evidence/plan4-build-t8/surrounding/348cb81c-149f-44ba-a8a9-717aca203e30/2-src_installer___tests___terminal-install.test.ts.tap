@@ -1,0 +1,56 @@
+TAP version 13
+# Subtest: owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics
+not ok 1 - owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics
+  ---
+  duration_ms: 49239.179459
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/terminal-install.test.ts:1:16689'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      Comparison {
+    +   code: 'candidate-conflict',
+    +   message: 'A release must contain exactly one receipt mode'
+    -   code: 'launcher-predecessor-unresolvable',
+    -   message: 'Owned launcher predecessor old cannot be verified. Retain /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-FzWgep/bin/insrc; inspect its release receipt, control files and shared Node runtime before retrying.'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 'launcher-predecessor-unresolvable'
+    message: 'Owned launcher predecessor old cannot be verified. Retain /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-mgr-FzWgep/bin/insrc; inspect its release receipt, control files and shared Node runtime before retrying.'
+  actual:
+  error: 'A release must contain exactly one receipt mode'
+  stack: |-
+    installedReceiptMode (/Users/subhagho/work/projects/insors/insrc/src/installer/dev.ts:220:43)
+    readInstalledReceipt (/Users/subhagho/work/projects/insors/insrc/src/installer/installed-receipt.ts:31:16)
+    resolveInstalledControl (/Users/subhagho/work/projects/insors/insrc/src/installer/installed-receipt.ts:46:83)
+    retryCommand (/Users/subhagho/work/projects/insors/insrc/src/installer/installed-launcher.ts:26:29)
+    publishInstalledLauncher (/Users/subhagho/work/projects/insors/insrc/src/installer/installed-launcher.ts:82:27)
+    TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/terminal-install.test.ts:246:32)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/terminal-install.test.ts:246:11)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: saved installer selects candidate control runtime and exact post-install retry
+ok 2 - saved installer selects candidate control runtime and exact post-install retry
+  ---
+  duration_ms: 170871.016916
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220315.537083

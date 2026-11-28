@@ -16,6 +16,7 @@ import { dependencyAttemptIdentity, ollamaPolicySha256 } from './ollama-policy.j
 import type { OllamaPolicy } from './ollama-policy.js';
 import { closedOllamaAttempts, verifyPreparedOllama, readPreparedOllamaRecords } from './ollama-prepare.js';
 import { privateRuntimePaths, privateRuntimeIdentity } from './runtime-policy.js';
+import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import type { PreparedOllama } from './ollama-prepare.js';
 import { acceptedOllamaPolicy, closurePath, dependencyPath, dependencyUncertain, ensureDependencyDirectory, parseOllamaAttempt, parseOllamaClosure, readDependencyRecord, writeDependencyRecord } from './ollama-records.js';
 import { controlBinding } from './native.js';
@@ -111,8 +112,7 @@ function checkWorkerEntrypoint(entrypoint: string): void {
   if (!isAbsolute(entrypoint)) throw dependencyUncertain('Service supervisor must be an absolute control entrypoint');
   const info = lstatSync(entrypoint); if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) throw dependencyUncertain('Service supervisor control file is unsafe');
 }
-async function launchWorker(frame: OllamaServiceFrame, record: string, entrypoint: string, observed?: (child: ChildProcess) => void, signal?: AbortSignal): Promise<{ started: boolean }> {
-  const runtime = await privateRuntimePaths(frame.location, privateRuntimeIdentity(frame.policy.target), { signal });
+async function launchWorker(frame: OllamaServiceFrame, record: string, runtime: ResolvedPrivateRuntime, entrypoint: string, observed?: (child: ChildProcess) => void, signal?: AbortSignal): Promise<{ started: boolean }> {
   signal?.throwIfAborted();
   checkWorkerEntrypoint(entrypoint);
   return new Promise(resolve => {
@@ -176,6 +176,9 @@ export async function startOllamaService(location: InstallationLocation, prepare
     }
     if (check.report.ollama === 'ready') return check.report;
     if (check.report.ollama !== 'installed-not-running' || check.executable !== join(prepared.directory, prepared.policy.layout.executable)) throw new InstallerError('dependency-offer-stale', 'The accepted private binary is no longer the stopped local dependency');
+    // Resolution can be slow on a VM. It must finish before any durable
+    // service admission or readiness clock, including trusted launch fixtures.
+    const runtime = await privateRuntimePaths(location, privateRuntimeIdentity(prepared.policy.target), { signal }); current();
     if (!options.launch) checkWorkerEntrypoint(options.workerEntrypoint);
     ensureDependencyDirectory(location, prepared.policy.modelsRelativePath, current);
     ensureDependencyDirectory(location, `${dirname(prepared.policy.modelsRelativePath).replaceAll('\\', '/')}/tmp`, current);
@@ -189,7 +192,7 @@ export async function startOllamaService(location: InstallationLocation, prepare
     clearTimeout(timer); timer = setTimeout(() => deadline.abort(), Math.max(1, readinessEndsAt - performance.now()));
     current(); let supervisorStarted = false, launched: { started: boolean };
     launchInvoked = true;
-    try { launched = await (options.launch ?? ((input, file) => launchWorker(input, file, options.workerEntrypoint, child => {
+    try { launched = await (options.launch ?? ((input, file) => launchWorker(input, file, runtime, options.workerEntrypoint, child => {
       supervisorStarted = true; options.workerStarted?.(child);
     }, signal)))(frame, record); }
     catch (cause) {

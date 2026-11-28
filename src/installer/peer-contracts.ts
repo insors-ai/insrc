@@ -20,7 +20,7 @@ export interface DeliveryPort {
   resolve(delivery: Delivery): Promise<PreparedReleaseOffer>;
   prepare(store: PreparationLease, offer: PreparedReleaseOffer, context: PreparationContext): Promise<PreparedCandidate>;
   resumePreparation?(store: PreparationLease, context: PreparationContext): Promise<PreparedCandidate>;
-  open(location: InstallationLocation, releaseId: string): Promise<PreparedCandidate>;
+  open(location: InstallationLocation, releaseId: string, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<PreparedCandidate>;
   verify(candidate: PreparedCandidate, location: InstallationLocation, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<void>;
 }
 export interface BundleReleaseOffer { kind: 'bundle'; manifest: ReleaseManifest; descriptorSha256: string; descriptor?: ReleaseDescriptor | undefined }

@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1795878447668-fsq72h",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:10:59.985Z",
+    "epicCreatedAt": "2026-11-28T15:10:59.985Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 203091,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e48813af5ed4f9e0",
+    "epicSlug": "make-docs-review-presented-strip-collapsible",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1795878447668-fsq72h",
+    "hldEffectiveHash": "e48813af5ed4f9e0b52b1341d7a35da43a4e4520bff430e4e2017f04cc7471d6",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Make the docs-review presented strip a collapsible panel, collapsed by default",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "One module, two files, one obvious approach: the presented strip is a single webview element (#insrc-rv-presented) rendered by one function (rvPresented) in the docs-review panel shell, with tests in docs-review-panel.test.ts that pin the shell via SHELL_BASELINE (a legitimate shell change updates the pin in the same commit). Wrap the strip in a details/summary disclosure collapsed by default, keep the count label as the summary, keep the >1 guard.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "24daf1946d4bdcc341de029070e350f1b2e8d190d6a6cb647c9428bba3aa65bd",
+        "at": "2026-11-28T15:11:03.382Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:53:18.577Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "7964cfe642f0b0214fb753f5f0420ef851ea093b"
+  },
+  "body": {
+    "summary": {
+      "prose": "In the VS Code docs-review panel document view, the \"Presented for review (N):\" strip in the header becomes a native <details>/<summary> disclosure: collapsed by default (no open attribute is ever emitted or set), the summary carries the existing count label, and the disclosure body holds the same one-button-per-document row that posts open-doc. With fewer than two presented documents the strip stays hidden entirely, exactly as today. The change is confined to the webview shell of vscode-plugin/src/chat/docs-review-panel.ts (markup, CSS, and the rvPresented renderer) plus its test file; the SHELL_BASELINE hash pin in docs-review-panel.test.ts moves in the same commit with a declared reason, as the test header requires. No host-side, protocol, daemon, persisted-state, or migration need.",
+      "audience": "technical"
+    },
+    "contextRefs": [],
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "vscode-plugin/src/chat/docs-review-panel.ts presented-strip markup/CSS/renderer"
+        ],
+        "depends": [],
+        "internal": "Make the docs-review presented strip a collapsible panel, collapsed by default"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "rvPresented(list)",
+          "signature": "function rvPresented(list){…} — webview script in the docs-review shell",
+          "parameters": [
+            {
+              "name": "list",
+              "type": "string[] | undefined",
+              "purpose": "presented artifact ids carried on the docs-content message (m.presented)",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "fills the disclosure summary with the count label, rebuilds the button list, shows or hides the details"
+          },
+          "errors": [],
+          "preconditions": [
+            "#insrc-rv-presented details + summary + list hosts exist in the shell markup"
+          ],
+          "postconditions": [
+            "list<2 → display:none, closed; list>=2 → shown, closed (no open), summary \"Presented for review (N):\", one .rv-pbtn per id wired to open-doc"
+          ]
+        }
+      ],
+      "markup": "<details id=\"insrc-rv-presented\" class=\"rv-presented\"><summary id=\"insrc-rv-presented-sum\"></summary><div id=\"insrc-rv-presented-list\" class=\"rv-presented-list\"></div></details> (replaces the span at docs-review-panel.ts:2429)",
+      "css": ".rv-presented restyled as a disclosure (summary cursor:pointer, mirroring .rv-hist at docs-review-panel.ts:1957-1959); .rv-presented-list keeps the flex-wrap button row; .rv-pbtn unchanged",
+      "renderer": "rvPresented(list) (docs-review-panel.ts:2188-2199) rewired to fill summary + list hosts; keeps list.length<2 guard and open-doc posts; never sets .open"
+    },
+    "dataModelChanges": [
+      {
+        "entity": "insrc-rv-presented shell element",
+        "change": "invariant-change",
+        "details": "span → details/summary/list markup; collapsed by default; no schema or persisted-state change",
+        "schemaDiff": "none (webview markup only)",
+        "callSites": [
+          "vscode-plugin/src/chat/docs-review-panel.ts:2429",
+          "vscode-plugin/src/chat/docs-review-panel.ts:1887-1893",
+          "vscode-plugin/src/chat/docs-review-panel.ts:2188-2199"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "no presented list or <2 ids",
+          "detection": "list.length<2 guard",
+          "response": "display:none, closed",
+          "userImpact": "no strip, as today",
+          "recoverable": true
+        },
+        {
+          "scenario": "shell edited without moving the pin",
+          "detection": "SHELL_BASELINE t1 hash test",
+          "response": "loud test failure naming the delta",
+          "userImpact": "none at runtime",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "exactly 2 presented",
+          "expected": "shown, collapsed, summary \"Presented for review (2):\", two buttons"
+        },
+        {
+          "input": "1 presented",
+          "expected": "no strip (unchanged)"
+        },
+        {
+          "input": "reload in place",
+          "expected": "strip rebuilt; expanded state resets to closed — acceptable, presented set only changes on a new present"
+        }
+      ],
+      "invariantsToPreserve": [
+        ">1 guard (no strip at <2)",
+        "open-doc wiring of strip buttons",
+        "count label text",
+        "SHELL_BASELINE declared move"
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via the repo harness — vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts on pinned Node 22.22.1",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "shell source assertions: details/summary markup for #insrc-rv-presented, no open attribute, count label, >1 guard, open-doc wiring; SHELL_BASELINE recomputed and declared in the same commit",
+          "subjects": [
+            "renderShellFor(SHELL_BASELINE.nonce)",
+            "rvPresented source",
+            "SHELL_BASELINE pin"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "host-side presented-list behavior unchanged (docs-content presented payload, list-row opens not presentations, dispose clears)",
+          "subjects": [
+            "createDocsReviewHost posted docs-content payloads"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "shell contains <details id=\"insrc-rv-presented\"> with summary and no open attribute — collapsed by default"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "rvPresented source keeps label + list.length<2 guard + open-doc posts"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "SHELL_BASELINE t1 passes with recomputed sha256/chars/bytes"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Native details/summary disclosure",
+        "oneLineSummary": "Wrap #insrc-rv-presented in <details><summary>Presented for review (N):</summary><buttons></details>, closed by default",
+        "approach": "Change the shell markup at docs-review-panel.ts:2429 from a span to <details class=\"rv-presented\" id=\"insrc-rv-presented\"><summary id=\"insrc-rv-presented-sum\"></summary><div id=\"insrc-rv-presented-list\" class=\"rv-presented-list\"></div></details>; restyle .rv-presented as a disclosure (summary cursor:pointer like .rv-hist); rvPresented fills the summary with the count label and the buttons into the list div, keeps the <2 guard (details stays display:none), never sets .open.",
+        "pros": [
+          "Collapsed by default for free (no open attribute)",
+          "Identical pattern to #insrc-rv-hist in the same shell (2464)",
+          "No persisted state, no toggle JS, native keyboard/ARIA disclosure",
+          "Smallest diff: one markup block, one CSS block, one renderer"
+        ],
+        "cons": [
+          "Summary rebuilt per render (same as today)",
+          "Small CSS adjustment for summary inside the flex header row"
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": ""
+      },
+      {
+        "id": "a2",
+        "name": "JS toggle button",
+        "oneLineSummary": "Keep the span, add a chevron that toggles a hidden class on the button row",
+        "approach": "Add a toggle button to the header strip and a hidden class on the button row, with JS state in the webview (optionally persisted via vs.setState).",
+        "pros": [
+          "Keeps flat markup"
+        ],
+        "cons": [
+          "Needs explicit collapsed-default state and persistence decisions",
+          "More JS than the declarative option",
+          "A second disclosure mechanism alongside rv-hist"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "JS toggle adds state and a second disclosure mechanism for no gain over native details"
+      },
+      {
+        "id": "a3",
+        "name": "Fold into the section chooser",
+        "oneLineSummary": "List presented documents in the existing #insrc-docs-sections chooser",
+        "approach": "Reuse the section-chooser dropdown to also list presented documents.",
+        "pros": [
+          "One less header element"
+        ],
+        "cons": [
+          "Changes the chooser contract (it navigates document headings)",
+          "Presented docs are not sections of the shown doc",
+          "Bigger behavioral change than asked"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "repurposes the section chooser (headings) — out of scope"
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone story; no other Story of this Epic has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "none",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2429",
+      "quotedText": "<span id=\"insrc-rv-presented\" class=\"rv-presented\" role=\"list\" aria-label=\"documents presented for review by the chat\"></span>"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts:1250-1279",
+      "quotedText": "SHELL_BASELINE pin; header comment: a task that LEGITIMATELY changes the shell updates these three constants in the same commit that changes it, and says why."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2464",
+      "quotedText": "<details id=\"insrc-rv-hist\" class=\"rv-hist\"><summary id=\"insrc-rv-hist-sum\"></summary>"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2194",
+      "quotedText": "label.textContent='Presented for review ('+list.length+'):'"
+    }
+  ]
+}

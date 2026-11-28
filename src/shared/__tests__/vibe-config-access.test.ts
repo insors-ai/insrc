@@ -462,3 +462,59 @@ test('a genuine dotted sub-table of the removed mcp_servers entry IS absorbed wi
   assert.doesNotMatch(finalText, /mcp_servers\.env|SOME = "value"/, 'the genuine dotted sub-table (owned by the removed entry) is removed with it');
   assert.match(finalText, /\[other_table]\nunrelated = true/, 'a later, genuinely unrelated table still survives');
 });
+
+test('a command/args value containing control characters (newline, tab, backslash, quote) is escaped into valid TOML, round-tripping back to the exact original string', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const tricky = 'line one\nline two\tindented\\backslash"quote\rcr';
+  const result = access.upsertServer({ name: 'insrc', command: tricky, args: [tricky] });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /\n\t|line one\n/, 'the written file never contains a literal, unescaped control character from the value');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: tricky, args: [tricky] }], 'a real parse of the written file recovers the exact original string, control characters included');
+});
+
+test('upsertServer touches only the managed fields\' own lines within an EXISTING section, leaving unrelated settings/comments in that same section untouched', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    '# a comment describing this server',
+    'name = "insrc"',
+    'command = "node"',
+    'timeout_ms = 5000  # an unrelated setting this module does not manage',
+    '# a trailing comment immediately before the next header',
+    '',
+    '[[mcp_servers]]',
+    'name = "other"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other-command' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /# a comment describing this server/, 'the leading comment inside the edited section survives');
+  assert.match(finalText, /timeout_ms = 5000 {2}# an unrelated setting this module does not manage/, 'the unrelated managed-nothing setting survives byte-for-byte');
+  assert.match(finalText, /# a trailing comment immediately before the next header/, 'the trailing comment right before the next server header is not swallowed');
+  assert.match(finalText, /command = "other-command"/, 'the one field that was actually changed is updated');
+  assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other-command');
+});
+
+test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    'args = ["mcp.js"]',
+    '# kept comment',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'node', args: undefined });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /args = /, 'the cleared field\'s own line is gone');
+  assert.match(finalText, /# kept comment/, 'unrelated content in the same section survives');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
+});

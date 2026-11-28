@@ -220,16 +220,75 @@ function toLines(text: string): string[] {
   return lines.at(-1) === '' ? lines.slice(0, -1) : lines;
 }
 
-/** Escape a string into a TOML basic string (double-quoted). */
-const tomlString = (s: string): string => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+/** Escape a string into a TOML basic string (double-quoted): backslash/quote
+ *  plus every C0 control character (including bare newline/tab/CR, which are
+ *  otherwise invalid unescaped inside a TOML basic string) and DEL. Without
+ *  this, a command/arg value containing e.g. a newline would be written out
+ *  as a literal line break, producing invalid TOML on the next parse rather
+ *  than setting that value. */
+const tomlString = (s: string): string => `"${s.replace(/[\\"\x00-\x1f\x7f]/g, (c) => {
+  switch (c) {
+    case '\\': return '\\\\';
+    case '"': return '\\"';
+    case '\b': return '\\b';
+    case '\t': return '\\t';
+    case '\n': return '\\n';
+    case '\f': return '\\f';
+    case '\r': return '\\r';
+    default: return `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`;
+  }
+})}"`;
 
 /** The canonical entry body lines for a `[[mcp_servers]]` section matching this
- *  entry's own fields (name always present; command/args only when set). */
+ *  entry's own fields (name always present; command/args only when set). Used
+ *  only for a brand-new section (no existing body to merge into). */
 function entryBodyLines(entry: VibeConfigEntry): string[] {
   const lines = [`name = ${tomlString(entry.name)}`];
   if (entry.command !== undefined) lines.push(`command = ${tomlString(entry.command)}`);
   if (entry.args !== undefined) lines.push(`args = [${entry.args.map(tomlString).join(', ')}]`);
   return lines;
+}
+
+/** A `key = ...` (or quoted-key) line for one of the managed fields, optional
+ *  trailing comment -- used to find/replace/drop a field's own line in place
+ *  rather than ever touching the rest of the section's body. */
+function fieldLineRe(key: 'name' | 'command' | 'args'): RegExp {
+  return new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`);
+}
+
+/** Merge `merged`'s managed fields (name/command/args) into an EXISTING
+ *  section's own body lines, touching only those fields' own lines: a field
+ *  present in `merged` replaces its existing line in place (or is inserted,
+ *  right after the last managed field found, when it was absent before), a
+ *  field absent from `merged` (cleared) drops its line entirely. Every other
+ *  line -- unrelated settings, comments, blank lines, including one
+ *  immediately preceding the next header -- passes through untouched, so the
+ *  surgical write stays byte-preserving for everything this module does not
+ *  itself manage. */
+function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry): string[] {
+  const values: { readonly name: string; readonly command: string | undefined; readonly args: string | undefined } = {
+    name: tomlString(merged.name),
+    command: merged.command !== undefined ? tomlString(merged.command) : undefined,
+    args: merged.args !== undefined ? `[${merged.args.map(tomlString).join(', ')}]` : undefined,
+  };
+  const managedKeys = ['name', 'command', 'args'] as const;
+  const found = new Set<typeof managedKeys[number]>();
+  const next: string[] = [];
+  let lastManagedIndex = -1;
+  for (const line of existingBody) {
+    const key = managedKeys.find((k) => fieldLineRe(k).test(line));
+    if (key === undefined) { next.push(line); continue; }
+    found.add(key);
+    const value = values[key];
+    if (value !== undefined) { next.push(`${key} = ${value}`); lastManagedIndex = next.length - 1; }
+    // else: this field is cleared in `merged` -- drop the line entirely.
+  }
+  const missing = managedKeys.filter((k) => !found.has(k) && values[k] !== undefined);
+  if (missing.length > 0) {
+    const insertAt = lastManagedIndex === -1 ? 0 : lastManagedIndex + 1;
+    next.splice(insertAt, 0, ...missing.map((k) => `${k} = ${values[k]}`));
+  }
+  return next;
 }
 
 /** Two entries are equal for 'unchanged' purposes when name/command/args all match. */
@@ -321,10 +380,10 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         if (existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
         const located = locateSection(originalText, incoming.name);
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
-        const body = entryBodyLines(merged);
         const nextLines = located.match !== undefined
-          ? [...located.lines.slice(0, located.match.headerIndex), located.lines[located.match.headerIndex]!, ...body, ...located.lines.slice(located.match.endIndex)]
+          ? [...located.lines.slice(0, located.match.headerIndex + 1), ...mergeEntryBody(located.match.body, merged), ...located.lines.slice(located.match.endIndex)]
           : (() => {
+              const body = entryBodyLines(merged);
               const last = located.lines.at(-1);
               const needsBlank = located.lines.length > 0 && last !== '' && last !== undefined;
               return [...located.lines, ...(needsBlank ? [''] : []), '[[mcp_servers]]', ...body];

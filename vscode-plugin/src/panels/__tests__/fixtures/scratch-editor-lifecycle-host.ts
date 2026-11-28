@@ -212,6 +212,9 @@ export async function run() {
       const pending = await recovery.list(target.toString()); assert.ok(pending.some(p => p.draft.markdown.includes(marker)), 'Durable before receipt/apply/ack');
       const attempts = frames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length;
       const deliveries = deliveredFrames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length;
+      const phaseProof=proof.events.filter(e=>phaseSessions.has((e.identity as any)?.paneSessionId));
+      const phaseBrowser=await nativeBrowserAction(port,'.scratch-pane .ProseMirror',{expression:'return globalThis.__scratchIdleProbe;'});
+      if(type==='apply'||type==='apply-ack'){assert.ok(phaseProof.some(e=>e.phase==='accept'&&e.allowed));assert.equal(phaseProof.some(e=>e.phase==='confirm'&&e.allowed),type==='apply-ack');}
       // A dirty native tab requires an explicit discard decision. The durable
       // unconfirmed draft must survive that close and a process restart.
       if (type === 'apply-ack') await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
@@ -221,7 +224,7 @@ export async function run() {
       await until(async () => (await recovery.list(target.toString())).some(p => p.draft.markdown.includes(marker)), 'Draft survives closed transport');
       await new Promise(r => setTimeout(r, 100));
       assert.equal(await readFile(path.filePath, 'utf8'), '# Original durable file\n', 'No implicit save during delay/close');
-      checks[`close-${type}`] = { persisted: true, diskUnchanged: true, attemptedAcksBeforeClose: attempts, deliveredAcksBeforeClose: deliveries, deliveredAcksAfterClose:deliveredFrames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length };
+      checks[`close-${type}`] = { paneSessions:[...phaseSessions],proofLifecycle:phaseProof,browserProof:phaseBrowser,persisted: true, diskUnchanged: true, attemptedAcksBeforeClose: attempts, deliveredAcksBeforeClose: deliveries, deliveredAcksAfterClose:deliveredFrames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length };
       manifest.push({ id: item.id, marker, type });
     }
     await writeFile(join(root, 'recovery-manifest.json'), JSON.stringify(manifest));

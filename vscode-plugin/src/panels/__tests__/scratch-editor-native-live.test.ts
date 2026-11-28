@@ -39,6 +39,7 @@ test('scratch native VS Code qualification exercises TextDocument save undo redo
     if (retained) await writeFile(retained, evidence);
     assert.equal(result.timedOut, false, evidence + result.stderr.slice(-2000));
     assert.equal(result.exitCode, 0, evidence + result.stdout.slice(-3000) + result.stderr.slice(-3000));
-    assert.equal(JSON.parse(evidence).passed, true, evidence);
+    const recorded=JSON.parse(evidence);assert.equal(recorded.passed,true,evidence);
+    if(process.env['INSRC_NATIVE_MANUAL_FOCUS']!=='1'){assert.ok(recorded.pendingActions.save&&recorded.pendingActions.undo&&recorded.pendingActions.redo&&recorded.pendingActions.autosave);assert.ok(recorded.incomingTypes.includes('validate-draft'));assert.ok(recorded.proofLifecycle.some((e:any)=>e.phase==='confirm'&&e.allowed));}
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

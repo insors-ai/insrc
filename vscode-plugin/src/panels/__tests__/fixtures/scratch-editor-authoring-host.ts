@@ -15,6 +15,8 @@ import { registerScratchEditor, SCRATCH_EDITOR_VIEW_TYPE } from '../../scratch-e
 import { ScratchRecoveryStore } from '../../scratch-editor-recovery.js';
 import { ScratchLockPreference } from '../../scratch-editor-lock.js';
 import { scratchDigest } from '../../scratch-editor-provider.js';
+import {scratchProofProbe} from './scratch-proof-probe.js';
+import {scratchIdleProbeAssets} from './scratch-idle-native-assets.js';
 import { nativeBrowserAction } from './scratch-native-cdp.js';
 import type { ScratchHostToEditor } from '../../scratch-editor-protocol.js';
 import type { HostToWebview } from '../../../chat/protocol.js';
@@ -25,6 +27,7 @@ async function until(check: () => boolean | Promise<boolean>, label: string) { f
 export function activate() {}
 export async function run() {
   const root=process.env['INSRC_NATIVE_FIXTURE_ROOT']!, port=Number(process.env['INSRC_NATIVE_DEBUG_PORT']), workspace=join(root,'workspace');
+  const proof=scratchProofProbe();
   const warnings:string[]=[], checks:Record<string,unknown>={}, frames:ScratchHostToEditor[]=[], incoming:any[]=[], chatIncoming:any[]=[], browseIncoming:any[]=[], chatPosts:any[]=[];
   const documents=new Map<string,{panel:vscode.WebviewPanel;session:string;uri:string}>();
   let stored:boolean|undefined, holdChatReady=false, submitted=0, chatCreates=0, browseCreates=0, completed=false;
@@ -39,7 +42,9 @@ export async function run() {
   let applyHold:{hit:boolean;promise:Promise<void>;resolve:()=>void}|undefined;
   const workspaceApi=new Proxy(vscode.workspace,{get(target,key){if(key==='applyEdit')return async(...args:Parameters<typeof target.applyEdit>)=>{const held=applyHold;if(held){held.hit=true;await held.promise;}return await target.applyEdit(...args);};return Reflect.get(target,key,target);}});
   const api=new Proxy(vscode,{get(target,key){return key==='window'?windowApi:key==='workspace'?workspaceApi:Reflect.get(target,key,target);}});
-  const native=registerScratchEditor({api,store,recovery,extensionPath:process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:()=>refresh.request()});
+  const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','authoring');
+  checks['probeAssets']=probeAssets.evidence;
+  const native=registerScratchEditor({api,store,recovery,extensionPath:probeAssets.extensionPath,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:()=>refresh.request()});
   const panels=createScratchPanels({store,editor:native,panels:({viewType,title})=>{
     browsePanel=vscode.window.createWebviewPanel(viewType,title,vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});browseCreates++;const panel=browsePanel;
     return{setHtml:html=>{panel.webview.html=html;},reveal:preserve=>panel.reveal(undefined,preserve),onDidDispose:fn=>{panel.onDidDispose(fn);},onMessage:fn=>{panel.webview.onDidReceiveMessage(m=>{browseIncoming.push(m);fn(m);});},postMessage:m=>panel.webview.postMessage(m),dispose:()=>panel.dispose()};
@@ -68,7 +73,7 @@ export async function run() {
   };
   const select=async(pane:string)=>{return await act(`${pane} .ProseMirror`,{expression:"if(el.getAttribute('contenteditable')==='true')el.focus();const p=el.querySelector('p');if(!p)throw new Error('No paragraph');const range=document.createRange();range.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));return {text:p.textContent,editable:el.getAttribute('contenteditable')};"});};
   const sendClick=async(pane:string)=>{await act(`${pane} .scratch-selection-send`,{click:true});};
-  const evidence=async(passed:boolean,extra={})=>{completed=passed;await writeFile(join(root,'authoring.json'),JSON.stringify({passed,vscode:vscode.version,platform:process.platform,privateDisplay:process.env['INSRC_NATIVE_PRIVATE_DISPLAY']==='1',checks,warnings,submitted,chatCreates,browseCreates,retainedRoot:root,...extra},null,2));};
+  const evidence=async(passed:boolean,extra={})=>{completed=passed;await writeFile(join(root,'authoring.json'),JSON.stringify({passed,vscode:vscode.version,platform:process.platform,privateDisplay:process.env['INSRC_NATIVE_PRIVATE_DISPLAY']==='1',proofLifecycle:proof.events,checks,warnings,submitted,chatCreates,browseCreates,retainedRoot:root,...extra},null,2));};
   try {
     await mkdir(workspace,{recursive:true});const pickedImage=join(workspace,'picked.png'),pickedLink=join(workspace,'link target.md');await writeFile(pickedImage,png);await writeFile(pickedLink,'# Workspace target\n');
     const note=await store.createScratch('Native authoring','# Authoring\n\nSelected **bold** text 😀.\n'),resolved=await store.resolveScratch(note.id),uri=vscode.Uri.file(resolved.filePath);
@@ -144,7 +149,7 @@ export async function run() {
     completed=true;await evidence(true);
   } catch(error){await evidence(false,{error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {
-    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();await native.dispose();
+    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();await native.dispose();proof.dispose();
     if(completed)for(const item of await store.listScratches()){const path=await store.resolveScratch(item.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(path.filePath));await vscode.window.showTextDocument(doc);await vscode.commands.executeCommand('workbench.action.files.revert');}
     for(const{panel}of documents.values())panel.dispose();
   }

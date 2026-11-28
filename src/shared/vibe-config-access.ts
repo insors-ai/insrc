@@ -186,8 +186,8 @@ function parseSections(lines: readonly string[]): TomlSection[] {
       i += 1;
       continue;
     }
-    const segments = lineKeySegments(line);
-    const end = segments === undefined ? i : valueEndLineIndex(lines, i, line.indexOf('=') + 1);
+    const key = lineKeySegments(line);
+    const end = key === undefined ? i : valueEndLineIndex(lines, i, key.valueStart);
     if (current !== undefined) {
       for (let j = i; j <= end; j++) { current.body.push(lines[j]!); current.endIndex = j + 1; }
     }
@@ -291,10 +291,15 @@ function decodeKeySegment(seg: string): string {
  *  undefined, or a multi-line value assigned through a dotted key (e.g.
  *  `metadata.description = """\n...\n"""`) would be left unrecognized as a
  *  key line, and one of its own continuation lines could then be
- *  misread as if it were a fresh line of its own. */
-function lineKeySegments(line: string): readonly string[] | undefined {
+ *  misread as if it were a fresh line of its own. `valueStart` is the
+ *  column right after this match's OWN `=` -- never found via a fresh
+ *  `line.indexOf('=')`, which would instead find the FIRST `=` anywhere in
+ *  the line, including one sitting inside the key's own quoting (a key
+ *  quoted as `"a=b"` contains a literal `=` that is not the assignment
+ *  operator at all), misplacing where the value scan even starts. */
+function lineKeySegments(line: string): { readonly segments: readonly string[]; readonly valueStart: number } | undefined {
   const m = new RegExp(`^\\s*(${DOTTED_KEY})\\s*=`).exec(line);
-  return m === null ? undefined : splitDottedKey(m[1]!);
+  return m === null ? undefined : { segments: splitDottedKey(m[1]!), valueStart: m[0].length };
 }
 
 /** Scans a value starting at `lines[startIndex]` column `startCol` (just past
@@ -374,10 +379,10 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
   let i = 0;
   while (i < existingBody.length) {
     const line = existingBody[i]!;
-    const segments = lineKeySegments(line);
-    const managedKey = segments !== undefined && segments.length === 1 ? managedKeys.find((mk) => mk === segments[0]) : undefined;
+    const key = lineKeySegments(line);
+    const managedKey = key !== undefined && key.segments.length === 1 ? managedKeys.find((mk) => mk === key.segments[0]) : undefined;
     if (managedKey === undefined) {
-      if (segments === undefined) { next.push(line); i += 1; continue; }
+      if (key === undefined) { next.push(line); i += 1; continue; }
       // An UNRELATED key's own line -- still consume its full value span (not
       // just this one line) before moving on, so a multi-line value (e.g. a
       // triple-quoted string) is never left half-scanned: one of its own
@@ -385,7 +390,7 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
       // fresh `key = value` line -- including one that happens to spell a
       // managed key's own name inside what is really just string content --
       // and get wrongly rewritten or dropped as if it were real TOML.
-      const end = valueEndLineIndex(existingBody, i, line.indexOf('=') + 1);
+      const end = valueEndLineIndex(existingBody, i, key.valueStart);
       for (let j = i; j <= end; j++) next.push(existingBody[j]!);
       i = end + 1;
       continue;
@@ -395,7 +400,7 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
     // triple-quoted string spans more than this one line) so a replace never
     // leaves orphaned continuation lines behind, and a clear never leaves
     // part of the old value's own lines in the file.
-    const endIndex = valueEndLineIndex(existingBody, i, line.indexOf('=') + 1);
+    const endIndex = valueEndLineIndex(existingBody, i, key!.valueStart);
     const value = values[managedKey];
     if (value !== undefined) { next.push(`${managedKey} = ${value}`); lastManagedIndex = next.length - 1; }
     // else: this field is cleared in `merged` -- drop every line of it.

@@ -658,6 +658,24 @@ test('a line that merely LOOKS like a managed key, inside an UNRELATED DOTTED ke
   assert.equal(access.entries.find((e) => e.name === 'insrc')?.command, 'other', 'the REAL command field was still updated');
 });
 
+test('a quoted key containing a literal \'=\' never misplaces where that line\'s OWN value scan starts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    '"a=b" = "x"',
+    'command = "old"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'new' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.equal((finalText.match(/command = /g) ?? []).length, 1, 'exactly one command line remains, never a stale one plus a freshly inserted duplicate');
+  assert.match(finalText, /"a=b" = "x"/, 'the unrelated quoted-key line survives untouched');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'new' }]);
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

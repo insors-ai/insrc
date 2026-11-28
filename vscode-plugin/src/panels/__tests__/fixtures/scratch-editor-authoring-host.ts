@@ -27,6 +27,7 @@ async function until(check: () => boolean | Promise<boolean>, label: string) { f
 export function activate() {}
 export async function run() {
   const root=process.env['INSRC_NATIVE_FIXTURE_ROOT']!, port=Number(process.env['INSRC_NATIVE_DEBUG_PORT']), workspace=join(root,'workspace');
+  const readinessTrace:unknown[]=[];const trace=(value:unknown)=>{if(readinessTrace.length<5000)readinessTrace.push({at:Date.now(),...(value as object)});};
   const proof=scratchProofProbe();
   const warnings:string[]=[], checks:Record<string,unknown>={}, frames:ScratchHostToEditor[]=[], incoming:any[]=[], chatIncoming:any[]=[], browseIncoming:any[]=[], chatPosts:any[]=[];
   const documents=new Map<string,{panel:vscode.WebviewPanel;session:string;uri:string}>();
@@ -34,13 +35,13 @@ export async function run() {
   let chatPanel:vscode.WebviewPanel|undefined, browsePanel:vscode.WebviewPanel|undefined, chatTarget:ReturnType<typeof createScratchChatTarget>|undefined;
   let clipboard:ChildProcess|undefined;
   const store=createScratchStore({root:join(root,'scratches')}), recovery=new ScratchRecoveryStore(join(root,'recovery'));
-  const windowApi=new Proxy(vscode.window,{get(target,key){if(key!=='registerCustomEditorProvider')return Reflect.get(target,key,target);return(viewType:string,provider:vscode.CustomTextEditorProvider,options:unknown)=>target.registerCustomEditorProvider(viewType,{resolveCustomTextEditor:async(doc,panel,token)=>{
+  const windowApi=new Proxy(vscode.window,{get(target,key){if(key==='tabGroups'){const groups=Reflect.get(target,key,target);const wrap=(group:vscode.TabGroup)=>new Proxy(group,{get(g,k){const value=Reflect.get(g,k,g);if(k==='viewColumn')trace({type:'selected-group-column',column:value});return value;}});return new Proxy(groups,{get(g,k){const value=Reflect.get(g,k,g);if(k==='all'){trace({type:'group-snapshot',groups:value.map((x:vscode.TabGroup)=>({column:x.viewColumn,tabs:x.tabs.map(t=>({uri:(t.input as any)?.uri?.toString(),viewType:(t.input as any)?.viewType}))}))});return value.map(wrap);}if(k==='activeTabGroup')return wrap(value);return typeof value==='function'?value.bind(g):value;}});}if(key!=='registerCustomEditorProvider')return Reflect.get(target,key,target);return(viewType:string,provider:vscode.CustomTextEditorProvider,options:unknown)=>target.registerCustomEditorProvider(viewType,{resolveCustomTextEditor:async(doc,panel,token)=>{
     const webview=new Proxy(panel.webview,{get(target,key){if(key==='postMessage')return async(m:ScratchHostToEditor)=>{frames.push(m);return await target.postMessage(m);};if(key==='onDidReceiveMessage')return(fn:(m:unknown)=>unknown)=>target.onDidReceiveMessage(m=>{incoming.push(m);return fn(m);});const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;},set(target,key,value){return Reflect.set(target,key,value,target);}});
-    const wrapped=new Proxy(panel,{get(target,key){if(key==='webview')return webview;const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;}});
+    const wrapped=new Proxy(panel,{get(target,key){if(key==='webview')return webview;const value=Reflect.get(target,key,target);if(key==='viewColumn')trace({type:'candidate-pane-column',uri:doc.uri.toString(),column:value});return typeof value==='function'?value.bind(target):value;}});
     await provider.resolveCustomTextEditor(doc,wrapped,token);const session=panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!;documents.set(session,{panel,session,uri:doc.uri.toString()});panel.onDidDispose(()=>documents.delete(session));
   }},options as Parameters<typeof target.registerCustomEditorProvider>[2]);}});
   let applyHold:{hit:boolean;promise:Promise<void>;resolve:()=>void}|undefined;
-  const workspaceApi=new Proxy(vscode.workspace,{get(target,key){if(key==='applyEdit')return async(...args:Parameters<typeof target.applyEdit>)=>{const held=applyHold;if(held){held.hit=true;await held.promise;}return await target.applyEdit(...args);};return Reflect.get(target,key,target);}});
+  const workspaceApi=new Proxy(vscode.workspace,{get(target,key){if(key==='onDidCloseTextDocument')return(listener:(d:vscode.TextDocument)=>unknown)=>target.onDidCloseTextDocument(d=>{trace({type:'document-close',uri:d.uri.toString()});return listener(d);});if(key==='applyEdit')return async(...args:Parameters<typeof target.applyEdit>)=>{const held=applyHold;if(held){held.hit=true;await held.promise;}return await target.applyEdit(...args);};return Reflect.get(target,key,target);}});
   const api=new Proxy(vscode,{get(target,key){return key==='window'?windowApi:key==='workspace'?workspaceApi:Reflect.get(target,key,target);}});
   const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','authoring');
   checks['probeAssets']=probeAssets.evidence;
@@ -73,7 +74,7 @@ export async function run() {
   };
   const select=async(pane:string)=>{return await act(`${pane} .ProseMirror`,{expression:"if(el.getAttribute('contenteditable')==='true')el.focus();const p=el.querySelector('p');if(!p)throw new Error('No paragraph');const range=document.createRange();range.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));return {text:p.textContent,editable:el.getAttribute('contenteditable')};"});};
   const sendClick=async(pane:string)=>{await act(`${pane} .scratch-selection-send`,{click:true});};
-  const evidence=async(passed:boolean,extra={})=>{completed=passed;await writeFile(join(root,'authoring.json'),JSON.stringify({passed,vscode:vscode.version,platform:process.platform,privateDisplay:process.env['INSRC_NATIVE_PRIVATE_DISPLAY']==='1',proofLifecycle:proof.events,checks,warnings,submitted,chatCreates,browseCreates,retainedRoot:root,...extra},null,2));};
+  const evidence=async(passed:boolean,extra={})=>{completed=passed;await writeFile(join(root,'authoring.json'),JSON.stringify({passed,vscode:vscode.version,platform:process.platform,privateDisplay:process.env['INSRC_NATIVE_PRIVATE_DISPLAY']==='1',proofLifecycle:proof.events,readinessTrace,checks,warnings,submitted,chatCreates,browseCreates,retainedRoot:root,...extra},null,2));};
   try {
     await mkdir(workspace,{recursive:true});const pickedImage=join(workspace,'picked.png'),pickedLink=join(workspace,'link target.md');await writeFile(pickedImage,png);await writeFile(pickedLink,'# Workspace target\n');
     const note=await store.createScratch('Native authoring','# Authoring\n\nSelected **bold** text 😀.\n'),resolved=await store.resolveScratch(note.id),uri=vscode.Uri.file(resolved.filePath);

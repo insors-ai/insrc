@@ -400,12 +400,23 @@ function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
 		if (first === undefined || first.name !== 'mcp_servers' || first.dotted) continue;
 		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : masked.length;
 		if (!nameLineRe.test(masked.slice(m.index!, bodyEnd))) continue;
-		// This IS the target entry's own header. Scan forward from here.
+		// This IS the target entry's own header. Scan forward from here. Only
+		// a sub-table that is NOT part of the initial consecutive run is
+		// collected: VibeConfigAccess's own absorption already removes a
+		// consecutive one itself, so re-collecting it here risks matching a
+		// BYTE-IDENTICAL but unrelated sub-table elsewhere in the file (e.g.
+		// another entry's own `[mcp_servers.env]\nX = "1"\n`) during the
+		// later string-based removal -- collecting only genuinely
+		// non-consecutive spans makes that ambiguity impossible, since those
+		// are never something VibeConfigAccess itself could also produce.
+		let sawNonSubtable = false;
 		for (let j = i + 1; j < headers.length; j++) {
 			const next = headers[j]!;
 			if (next[1] === '[[') break; // a new array element -- everything after it is someone else's
 			const nextFirst = vplFirstComponent(next[2]!);
-			if (nextFirst === undefined || nextFirst.name !== 'mcp_servers' || !nextFirst.dotted) continue;
+			const isSubtable = nextFirst !== undefined && nextFirst.name === 'mcp_servers' && nextFirst.dotted;
+			if (!isSubtable) { sawNonSubtable = true; continue; }
+			if (!sawNonSubtable) continue; // still consecutive -- VibeConfigAccess already handles this one
 			const start = next.index!;
 			const end = j + 1 < headers.length ? headers[j + 1]!.index! : text.length;
 			spans.push(text.slice(start, end));

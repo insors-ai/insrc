@@ -750,6 +750,17 @@ test('removeVibeProjectServer never removes PART of an EARLIER entry\'s own larg
 	assert.equal(removed.length, 0);
 });
 
+test('removeVibeProjectServer never lets a sub-table\'s removal span swallow an UNRELATED quoted table (containing \'#\') that the span-boundary scan failed to recognize as a header in its own right', async () => {
+	const { removeVibeProjectServer } = await import('../mcp-register.js');
+	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\n[tools]\nfoo = 1\n[mcp_servers.env]\nX = "1"\n["user#prefs"]\nkeep = true\n']]);
+	const removed: string[] = [];
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.equal(text, '[tools]\nfoo = 1\n["user#prefs"]\nkeep = true\n', 'the quoted table (its name containing a literal #) survives intact; insrc\'s own fields and non-consecutive env sub-table are gone');
+	assert.equal(removed.length, 0);
+});
+
 test('removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n[mcp_servers.env]\nX = "1"\n[tools]\nfoo = 1\n']]);

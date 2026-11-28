@@ -397,7 +397,17 @@ function vplMaskMultilineStringNewlines(text: string): string {
 function vplEntryOwnSubtableSpans(text: string, name: string): { readonly entryHeaderStart: number; readonly spans: readonly string[] } | undefined {
 	const masked = vplMaskMultilineStringNewlines(text);
 	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
-	const headerRe = /^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
+	// A quoted header component may contain '#', '.' or ']', so a header
+	// regex that stops at the first '#' (as moveVibeInlineListToTables's own
+	// simpler scan does) would miss a header like ["user#prefs"] entirely --
+	// and since this function bounds each removed span by "up to the NEXT
+	// recognized header", a header it fails to recognize would wrongly let
+	// that span swallow everything up to the one AFTER it (or EOF) instead,
+	// deleting unrelated content. Mirrors vibe-config-access.ts's own
+	// KEY_SEGMENT/DOTTED_KEY/HEADER_RE convention for exactly this reason.
+	const keySegment = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
+	const dottedKey = `${keySegment}(?:\\s*\\.\\s*${keySegment})*`;
+	const headerRe = new RegExp(`^[ \\t]*(\\[\\[|\\[)[ \\t]*(${dottedKey})[ \\t]*(\\]\\]|\\])[ \\t]*(?:#.*)?\\r?$`, 'gm');
 	const headers = [...masked.matchAll(headerRe)];
 	for (let i = 0; i < headers.length; i++) {
 		const m = headers[i]!;

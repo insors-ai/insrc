@@ -414,16 +414,33 @@ function valueEndLineIndex(lines: readonly string[], startIndex: number, startCo
   return lines.length - 1;
 }
 
+/** Whether `key`'s own value is the SAME in `existing` and `merged` -- used
+ *  so mergeEntryBody only rewrites a field's line when its value actually
+ *  changed, rather than unconditionally regenerating every managed field's
+ *  line on every edit (which would silently drop a trailing inline comment
+ *  on a field that never changed at all, just because some OTHER field on
+ *  the same entry did). */
+function fieldUnchanged(key: 'name' | 'command' | 'args', existing: VibeConfigEntry | undefined, merged: VibeConfigEntry): boolean {
+  if (existing === undefined) return false;
+  if (key === 'name') return existing.name === merged.name;
+  if (key === 'command') return existing.command === merged.command;
+  const a = existing.args;
+  const b = merged.args;
+  return a === undefined ? b === undefined : b !== undefined && a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 /** Merge `merged`'s managed fields (name/command/args) into an EXISTING
  *  section's own body lines, touching only those fields' own lines: a field
- *  present in `merged` replaces its existing line in place (or is inserted,
- *  right after the last managed field found, when it was absent before), a
- *  field absent from `merged` (cleared) drops its line entirely. Every other
- *  line -- unrelated settings, comments, blank lines, including one
- *  immediately preceding the next header -- passes through untouched, so the
- *  surgical write stays byte-preserving for everything this module does not
- *  itself manage. */
-function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry): string[] {
+ *  present in `merged` and ACTUALLY CHANGED from `existing` replaces its
+ *  line in place (or is inserted, right after the last managed field found,
+ *  when it was absent before); an unchanged field's original line(s) --
+ *  including any trailing inline comment -- are kept verbatim rather than
+ *  regenerated; a field absent from `merged` (cleared) drops its line
+ *  entirely. Every other line -- unrelated settings, comments, blank
+ *  lines, including one immediately preceding the next header -- passes
+ *  through untouched, so the surgical write stays byte-preserving for
+ *  everything this module does not itself manage. */
+function mergeEntryBody(existingBody: readonly string[], existing: VibeConfigEntry | undefined, merged: VibeConfigEntry): string[] {
   const values: { readonly name: string; readonly command: string | undefined; readonly args: string | undefined } = {
     name: tomlString(merged.name),
     command: merged.command !== undefined ? tomlString(merged.command) : undefined,
@@ -458,9 +475,16 @@ function mergeEntryBody(existingBody: readonly string[], merged: VibeConfigEntry
     // leaves orphaned continuation lines behind, and a clear never leaves
     // part of the old value's own lines in the file.
     const endIndex = valueEndLineIndex(existingBody, i, key!.valueStart);
-    const value = values[managedKey];
-    if (value !== undefined) { next.push(`${managedKey} = ${value}`); lastManagedIndex = next.length - 1; }
-    // else: this field is cleared in `merged` -- drop every line of it.
+    if (fieldUnchanged(managedKey, existing, merged)) {
+      // Nothing about this field actually changed -- keep its original
+      // line(s), trailing comment and all, rather than regenerating it.
+      for (let j = i; j <= endIndex; j++) next.push(existingBody[j]!);
+      lastManagedIndex = next.length - 1;
+    } else {
+      const value = values[managedKey];
+      if (value !== undefined) { next.push(`${managedKey} = ${value}`); lastManagedIndex = next.length - 1; }
+      // else: this field is cleared in `merged` -- drop every line of it.
+    }
     i = endIndex + 1;
   }
   const missing = managedKeys.filter((k) => !found.has(k) && values[k] !== undefined);
@@ -495,16 +519,34 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
    *  cross-checked against the real parse's own entry count for this name --
    *  refuses rather than guesses on any mismatch (more than one match, or the
    *  text scan and the real parse disagreeing). Returns the parsed lines,
-   *  sections and the match (undefined when genuinely absent), or a refusal. */
+   *  sections and the match (undefined when genuinely absent), or a refusal.
+   *
+   *  Also cross-checks the TOTAL entry count against the total number of
+   *  `[[mcp_servers]]` HEADER sections found: TOML allows `mcp_servers` to be
+   *  written as a plain inline array (`mcp_servers = [{ name = "x" }]`)
+   *  instead of `[[mcp_servers]]` headers, which this module's surgical
+   *  writer does not understand how to edit in place. Without this check, an
+   *  entry absent BY NAME in such a file would look "genuinely absent" (0
+   *  textual matches, 0 parsed entries for that name) and the caller would
+   *  append a brand-new `[[mcp_servers]]` header -- defining the SAME
+   *  top-level key a second time, in a different syntax, which is invalid
+   *  TOML (a duplicate key). Refusing here, rather than guessing a
+   *  representation this module cannot safely extend, is this module's own
+   *  existing principle applied to a structural form it does not support. */
   function locateSection(originalText: string, name: string):
     | { readonly lines: string[]; readonly sections: readonly TomlSection[]; readonly match: TomlSection | undefined }
     | { readonly refused: true; readonly reason: string } {
-    const semanticCount = parseEntries(originalText).filter((e) => e.name === name).length;
+    const allEntries = parseEntries(originalText);
+    const semanticCount = allEntries.filter((e) => e.name === name).length;
     const lines = toLines(originalText);
     const sections = parseSections(lines);
     const matches = mcpServerSections(sections, name);
+    const headerSections = sections.filter(isMcpServersTable);
     if (matches.length > 1 || matches.length !== semanticCount) {
       return { refused: true, reason: `cannot verify the '${name}' entry's own text location unambiguously (found ${matches.length} textual section(s), ${semanticCount} parsed entr${semanticCount === 1 ? 'y' : 'ies'}); refusing rather than guessing` };
+    }
+    if (allEntries.length !== headerSections.length) {
+      return { refused: true, reason: `mcp_servers has ${allEntries.length} real entr${allEntries.length === 1 ? 'y' : 'ies'} but only ${headerSections.length} are written as [[mcp_servers]] sections (it may be a plain inline array this module cannot safely extend); refusing rather than guessing` };
     }
     return { lines, sections, match: matches[0] };
   }
@@ -577,7 +619,7 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         const located = locateSection(originalText, incoming.name);
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
         const nextLines = located.match !== undefined
-          ? [...located.lines.slice(0, located.match.headerIndex + 1), ...mergeEntryBody(located.match.body, merged), ...located.lines.slice(located.match.endIndex)]
+          ? [...located.lines.slice(0, located.match.headerIndex + 1), ...mergeEntryBody(located.match.body, existing, merged), ...located.lines.slice(located.match.endIndex)]
           : (() => {
               const body = entryBodyLines(merged);
               const last = located.lines.at(-1);

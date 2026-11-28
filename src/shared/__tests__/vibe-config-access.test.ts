@@ -744,6 +744,32 @@ test('upsertServer creating a brand-new file refuses rather than renaming over s
   assert.equal(nodeVibeConfigFs.read(path), undefined, 'the real filesystem path was never actually written to');
 });
 
+test('upsertServer changing ONE field never rewrites -- and so never drops a trailing comment from -- another UNCHANGED field on the same entry', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc" # keep',
+    'command = "node"',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /name = "insrc" # keep/, 'the unchanged name field\'s own trailing comment survives, since nothing about that field actually changed');
+  assert.match(finalText, /command = "other"/);
+});
+
+test('upsertServer refuses rather than appending a duplicate [[mcp_servers]] header when mcp_servers is already defined as a plain inline array this module cannot safely extend', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, 'mcp_servers = [{ name = "other" }]\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than guessing how to extend a representation it does not support');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

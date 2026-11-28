@@ -739,6 +739,17 @@ test('removeVibeProjectServer never removes an UNRELATED entry\'s own sub-table 
 	assert.equal(removed.length, 0);
 });
 
+test('removeVibeProjectServer never removes PART of an EARLIER entry\'s own larger sub-table merely because its text happens to contain the same prefix as the removed entry\'s own non-consecutive one', async () => {
+	const { removeVibeProjectServer } = await import('../mcp-register.js');
+	const files = new Map([['/r', '[[mcp_servers]]\nname = "docs"\n[mcp_servers.env]\nX = "1"\nY = "2"\n\n[[mcp_servers]]\nname = "insrc"\n[tools]\nfoo = 1\n[mcp_servers.env]\nX = "1"\n']]);
+	const removed: string[] = [];
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.equal(text, '[[mcp_servers]]\nname = "docs"\n[mcp_servers.env]\nX = "1"\nY = "2"\n\n[tools]\nfoo = 1\n', 'docs\' own larger sub-table survives byte for byte (Y included); insrc\'s own fields and non-consecutive sub-table are gone; [tools] survives');
+	assert.equal(removed.length, 0);
+});
+
 test('removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n[mcp_servers.env]\nX = "1"\n[tools]\nfoo = 1\n']]);

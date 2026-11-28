@@ -387,12 +387,18 @@ function vplMaskMultilineStringNewlines(text: string): string {
 	return chars.join('');
 }
 
-function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
+/** `entryHeaderStart` is the target entry's own header's offset in the
+ *  ORIGINAL text -- everything in the surgically-edited result BEFORE that
+ *  same offset is guaranteed byte-identical to the original (VibeConfigAccess
+ *  only ever touches the entry's own span onward), so the caller can search
+ *  for each span starting there and never match an EARLIER, unrelated
+ *  entry's own sub-table merely because its text happens to contain the
+ *  same substring (e.g. as a prefix of a longer sub-table body). */
+function vplEntryOwnSubtableSpans(text: string, name: string): { readonly entryHeaderStart: number; readonly spans: readonly string[] } | undefined {
 	const masked = vplMaskMultilineStringNewlines(text);
 	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
 	const headerRe = /^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
 	const headers = [...masked.matchAll(headerRe)];
-	const spans: string[] = [];
 	for (let i = 0; i < headers.length; i++) {
 		const m = headers[i]!;
 		if (m[1] !== '[[') continue;
@@ -403,12 +409,9 @@ function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
 		// This IS the target entry's own header. Scan forward from here. Only
 		// a sub-table that is NOT part of the initial consecutive run is
 		// collected: VibeConfigAccess's own absorption already removes a
-		// consecutive one itself, so re-collecting it here risks matching a
-		// BYTE-IDENTICAL but unrelated sub-table elsewhere in the file (e.g.
-		// another entry's own `[mcp_servers.env]\nX = "1"\n`) during the
-		// later string-based removal -- collecting only genuinely
-		// non-consecutive spans makes that ambiguity impossible, since those
-		// are never something VibeConfigAccess itself could also produce.
+		// consecutive one itself, so re-collecting it here would be
+		// redundant with (and risk colliding with) something it already did.
+		const spans: string[] = [];
 		let sawNonSubtable = false;
 		for (let j = i + 1; j < headers.length; j++) {
 			const next = headers[j]!;
@@ -421,8 +424,9 @@ function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
 			const end = j + 1 < headers.length ? headers[j + 1]!.index! : text.length;
 			spans.push(text.slice(start, end));
 		}
+		return { entryHeaderStart: m.index!, spans };
 	}
-	return spans;
+	return undefined;
 }
 
 /**
@@ -469,7 +473,7 @@ export function removeVibeProjectServer(
 	// sits in) can only be read off the ORIGINAL structure -- not off
 	// whatever VibeConfigAccess's edit leaves behind.
 	const initialText = normalized();
-	const extraSubtableSpans = initialText === undefined ? [] : vplEntryOwnSubtableSpans(initialText, 'insrc');
+	const entryOwnSubtables = initialText === undefined ? undefined : vplEntryOwnSubtableSpans(initialText, 'insrc');
 	const fs: VibeConfigFs = {
 		read: p => (p === mainPath ? normalized() : scratch.get(p)),
 		createExclusive: (p, content) => { if (scratch.has(p)) return 'exists'; scratch.set(p, content); return 'created'; },
@@ -487,8 +491,23 @@ export function removeVibeProjectServer(
 			// sub-tables VibeConfigAccess's own consecutive-only absorption
 			// did NOT already remove (one past an unrelated intervening
 			// table), identified before the edit by vplEntryOwnSubtableSpans.
+			// Every match search starts at entryHeaderStart: the result's own
+			// bytes before that offset are guaranteed identical to the
+			// original (VibeConfigAccess never touches anything earlier),
+			// so a span can never be matched against an EARLIER, unrelated
+			// entry's own sub-table just because its text happens to
+			// contain the same substring (e.g. as a shorter prefix of a
+			// longer one).
 			let content = raw;
-			for (const span of extraSubtableSpans) { if (content.includes(span)) content = content.replace(span, ''); }
+			if (entryOwnSubtables !== undefined) {
+				let cursor = entryOwnSubtables.entryHeaderStart;
+				for (const span of entryOwnSubtables.spans) {
+					const idx = content.indexOf(span, cursor);
+					if (idx === -1) continue;
+					content = content.slice(0, idx) + content.slice(idx + span.length);
+					cursor = idx;
+				}
+			}
 			if (content.trim() === '') removeFile(repoPath);
 			else writeText(repoPath, content);
 		},

@@ -150,13 +150,22 @@ function isProcessAlive(pid: number): boolean {
  *  VibeConfigFs.createExclusive). On contention, reclaim is attempted ONLY
  *  when the recorded holder's pid is confirmed dead (ESRCH) — age plays no
  *  part in that decision, so a merely paused-but-alive holder is never
- *  reclaimed regardless of how old its lock looks. A reclaim unlinks the dead
- *  holder's lock and immediately attempts its own exclusive create; if that
- *  create itself loses the race (another reclaimer won first), this refuses
- *  as busy rather than retrying a steal within the same attempt. release()
- *  re-reads the lock file and verifies it still carries this handle's own
- *  content before unlinking, so a holder whose lock has since been reclaimed
- *  by a successor never deletes that successor's lock. */
+ *  reclaimed regardless of how old its lock looks.
+ *
+ *  A plain unlink-then-recreate cannot by itself rule out two reclaimers
+ *  both succeeding (one's unconditional unlink could delete the OTHER's
+ *  just-created live lock, re-reading first narrows but never closes that
+ *  window without an atomic compare-and-delete this codebase does not have).
+ *  Instead, every reclaim attempt first takes an exclusive `.takeover` guard
+ *  file at `path` — since ITS OWN exclusive create is atomic, only one
+ *  reclaimer can ever hold it, so only one reclaimer ever performs the
+ *  unlink+recreate below; every other reclaimer fails the guard and refuses
+ *  immediately, never touching the main lock at all. The same pattern this
+ *  codebase already uses for build-ledger ownership (workflow/approval-
+ *  owner.ts's own takeover guard). release() re-reads the lock file and
+ *  verifies it still carries this handle's own content before unlinking, so
+ *  a holder whose lock has since been reclaimed by a successor never deletes
+ *  that successor's lock. */
 export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfigLockHandle | { readonly refused: true; readonly reason: string } {
   const content = JSON.stringify({ pid: process.pid, token: randomUUID(), acquiredAt: Date.now() });
   const release = (): void => {
@@ -167,17 +176,20 @@ export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfi
   const existing = parseLockContent(existingRaw);
   if (existing === undefined) return { refused: true, reason: 'the lock file exists but is unreadable or malformed' };
   if (isProcessAlive(existing.pid)) return { refused: true, reason: `the lock is held by pid ${existing.pid}` };
-  // Re-read immediately before reclaiming: another reclaimer may have already
-  // unlinked this exact dead holder and created its OWN live lock in the time
-  // it took to run the liveness check above -- an unconditional remove() here
-  // would delete THAT lock, not the dead holder's, letting two callers both
-  // believe they hold it. If the content has changed at all since the dead-
-  // check, refuse rather than touch whatever is there now; this narrows but
-  // (like the surgical write engine's own rename-window, elsewhere in this
-  // Story) cannot fully eliminate the race without a locking dependency this
-  // Story does not have.
-  if (fs.read(path) !== existingRaw) return { refused: true, reason: 'the lock contents changed during the reclaim check' };
-  fs.remove(path);
-  if (fs.createExclusive(path, content) === 'created') return { release };
-  return { refused: true, reason: 'lost the reclaim race to another writer' };
+  const guardPath = `${path}.takeover`;
+  if (fs.createExclusive(guardPath, randomUUID()) !== 'created') {
+    return { refused: true, reason: 'lost the reclaim race to another writer' };
+  }
+  try {
+    // Re-check under the guard's own exclusion: no OTHER reclaimer could have
+    // touched the main lock while holding the guard, so a changed content
+    // here means the ORIGINAL (still-live, or already-reclaimed-before-this-
+    // guard-existed) holder acted -- never touch it.
+    if (fs.read(path) !== existingRaw) return { refused: true, reason: 'the lock contents changed during the reclaim check' };
+    fs.remove(path);
+    if (fs.createExclusive(path, content) === 'created') return { release };
+    return { refused: true, reason: 'lost the reclaim race to another writer' };
+  } finally {
+    fs.remove(guardPath);
+  }
 }

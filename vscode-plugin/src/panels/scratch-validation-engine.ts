@@ -61,7 +61,8 @@ export function scratchValidationEngine<Document>(createCodec: () => Promise<Scr
       const intentMatches = !intent || await intent(parsed) === request.expectedIntent;
       const result = intentMatches ? job.validation.edit(request.source, request.draft, parsed)
         : { allowed: false, reason: 'The draft does not preserve the intended editor document.' };
-      if (intentMatches) job.retainBase();
+      if (result.allowed) job.retainBase();
+      else { verifier!.discardCandidate(); if (!handoff?.accepted) handoff = undefined; }
       const proof = message['qualification'] === true ? await qualify!(codec, request.source, parsed) : undefined;
       let candidateDigest: string | undefined;
       if (result.allowed && request.identity) {

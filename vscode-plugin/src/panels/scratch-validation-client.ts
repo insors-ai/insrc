@@ -135,8 +135,17 @@ export class ScratchValidationClient {
       this.port.post(message); return true;
     } catch { this.stop('Background validation control failed; draft retained.'); return false; }
   }
-  discardCandidate(revokeAccepted = false): void {
-    this.revision++; if (revokeAccepted || !this.candidate?.accepted) this.candidate = undefined;
+  discardCandidate(revokeAccepted = false, paneSessionId?: string): void {
+    const matches = (id: ScratchValidationIdentity | undefined): boolean => paneSessionId === undefined || id?.paneSessionId === paneSessionId;
+    const candidate = this.candidate && matches(this.candidate.ticket.identity) ? this.candidate : undefined;
+    const queued = this.queued && matches(this.queued.request.identity) ? this.queued : undefined;
+    const active = this.active && matches(this.active.request.identity);
+    // Ordinary typing after canonical adoption has no obsolete job/handoff:
+    // keep that confirmed base. Revoked or in-progress work takes a cold path.
+    if (!candidate && !queued && !active) return;
+    this.revision++;
+    if (queued) { this.queued = undefined; queued.reject(new Error('Validation superseded by newer typing.')); }
+    if (candidate && (revokeAccepted || !candidate.accepted)) this.candidate = undefined;
     this.control('discard', revokeAccepted ? { revoke: true } : {});
   }
   acceptCandidate(ticket: ScratchValidationTicket | undefined): boolean {

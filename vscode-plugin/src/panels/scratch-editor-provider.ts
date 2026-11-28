@@ -132,7 +132,7 @@ export class ScratchDocumentController {
         return Promise.reject(new Error('Conflicting pending-draft promotion'));
       }
     } else if (previous?.editId === draft.editId) return Promise.reject(new Error('Reused edit identity'));
-    if (!same) { pane.reportedBaseVersion = draft.baseVersion; this.deps.validation?.discardCandidate(); }
+    if (!same) { pane.reportedBaseVersion = draft.baseVersion; this.deps.validation?.discardCandidate(false, pane.id); }
     pane.latest = draft;
     const pendingReceipt = this.pendingReceipts.get(pane);
     if (pendingReceipt && draft.parentEditId !== pendingReceipt.draft.editId) {
@@ -188,7 +188,7 @@ export class ScratchDocumentController {
         const current = this.read();
         if (this.frozen || current.version !== base.version || current.digest !== base.digest) { this.conflict(pane, draft.draftSeq, 'Source changed during validation; draft retained.'); continue; }
         if (pane.latest?.draftSeq !== draft.draftSeq) {
-          this.deps.validation?.discardCandidate(true);
+          this.deps.validation?.discardCandidate(true, pane.id);
           pane.cancelledParent = { editId: draft.editId, baseVersion: base.version, baseDigest: base.digest };
           if (!await this.post(pane, { type: 'admission-superseded', paneSessionId: pane.id, draftSeq: draft.draftSeq, editId: draft.editId, baseVersion: base.version, baseDigest: base.digest }) && pane.attached) this.conflict(pane, draft.draftSeq, 'Validation cancellation could not be confirmed; draft retained.');
           continue;

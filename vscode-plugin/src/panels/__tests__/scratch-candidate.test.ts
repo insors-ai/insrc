@@ -81,7 +81,7 @@ test('canonical controller adopts only accepted successful exact native applicat
   const source='# Base\n',draft='# Candidate\n';
   for(const scenario of ['own-event','no-event','newer-typing','external','refused-apply','lost-ack'] as const){
     const h=harness();let document={version:1,markdown:source},adopted=0;let state!:ScratchRendererState;
-    const controller=new ScratchDocumentController({read:()=>document,validation:{acceptCandidate:t=>h.client.acceptCandidate(t),confirmCandidate:(t,c)=>{const ok=h.client.confirmCandidate(t,c);if(ok)adopted++;return ok;},discardCandidate:f=>h.client.discardCandidate(f),invalidateBase:()=>h.client.invalidateBase()},admit:(s,d,b,id)=>h.client.run({source:s,draft:d,baseKey:`${b.version}:${b.digest}`,identity:id}),retainDraft:async()=>{},draftApplied:async()=>{},warn:()=>{},applyEdit:async edit=>{
+    const controller=new ScratchDocumentController({read:()=>document,validation:{acceptCandidate:t=>h.client.acceptCandidate(t),confirmCandidate:(t,c)=>{const ok=h.client.confirmCandidate(t,c);if(ok)adopted++;return ok;},discardCandidate:(f,p)=>h.client.discardCandidate(f,p),invalidateBase:()=>h.client.invalidateBase()},admit:(s,d,b,id)=>h.client.run({source:s,draft:d,baseKey:`${b.version}:${b.digest}`,identity:id}),retainDraft:async()=>{},draftApplied:async()=>{},warn:()=>{},applyEdit:async edit=>{
       if(scenario==='refused-apply')return false;
       document={version:document.version+1,markdown:document.markdown.slice(0,edit.start)+edit.text+document.markdown.slice(edit.end)};
       if(scenario==='external')document={version:document.version+1,markdown:'# External\n'};
@@ -104,4 +104,16 @@ test('matching document state remains provisional until exact own acknowledgemen
     assert.equal(state.conflicted,false);const ack=state.receive({type:'apply-ack',paneSessionId:'provisional',draftSeq:1,editId:'edit_1',version:2,digest:mode==='wrong-ack-digest'?'f'.repeat(64):digest,markdown:draft});
     if(mode==='wrong-ack-digest'){assert.ok(ack.conflict);assert.equal(state.snapshot.version,1);}else{assert.equal(state.snapshot.version,2);if(mode==='newer'){assert.equal(state.markdown,'# Newer visible\n');assert.equal(state.phase,'waiting-idle');}else assert.equal(state.hasPending,false);}
   }
+});
+
+
+test('pre-apply supersession and refusal require cold verification at the identical source key',async()=>{
+  const source='# Base\n',draft='# Candidate\n',h=harness();
+  try{
+    const first=await h.run(source,draft);assert.ok(first.ticket);h.client.discardCandidate();h.parses.clear();await h.run(source,'# Latest\n',identity(source,2));assert.equal(h.parses.get(source),1,'Same source and key after pre-apply supersession must be checked again');
+    h.parses.clear();await h.run(source,'---\ntitle: unsafe\n---\n',identity(source,3));h.parses.clear();await h.run(source,'# After refusal\n',identity(source,4));assert.equal(h.parses.get(source),1,'Refused check cannot leave source proof reusable at the same key');
+    const allowed=await h.run(source,draft,identity(source,5));assert.ok(allowed.ticket);h.client.acceptCandidate(allowed.ticket);h.client.confirmCandidate(allowed.ticket,confirmation(allowed.ticket.identity,draft));h.client.discardCandidate();h.parses.clear();await h.run(draft,'# Next\n',identity(draft,6,2));assert.equal(h.parses.has(draft),false,'Ordinary idle typing preserves an actually confirmed base');
+  }finally{h.client.dispose();}
+  const held=deferred(),entered=deferred();let first=true;const active=harness(async()=>{if(first){first=false;entered.resolve();await held.promise;}return 'a'.repeat(64);});
+  try{const pending=active.run(source,draft);await entered.promise;active.client.discardCandidate();await new Promise(r=>setImmediate(r));held.resolve();assert.equal((await pending).ticket,undefined);active.parses.clear();await active.run(source,draft,identity(source,2));assert.equal(active.parses.get(source),1,'Obsolete active job cannot retain its source proof after supersession');}finally{held.resolve();active.client.dispose();}
 });

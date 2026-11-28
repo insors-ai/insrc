@@ -196,7 +196,10 @@ export class ScratchMarkdownVerifier<Document> {
   invalidate(): void { this.revision++; this.candidateRevision++; this.base = undefined; this.candidate = undefined; }
   /** New typing can revoke an unaccepted result, but an already accepted apply
    * keeps its one handoff until exact canonical confirmation or invalidation. */
-  discardCandidate(revokeAccepted = false): void { this.candidateRevision++; if (revokeAccepted || !this.candidate?.accepted) this.candidate = undefined; }
+  discardCandidate(revokeAccepted = false): void {
+    this.revision++; this.candidateRevision++; this.base = undefined;
+    if (revokeAccepted || !this.candidate?.accepted) this.candidate = undefined;
+  }
   acceptCandidate(token: number): boolean {
     if (this.candidate?.token !== token) return false;
     this.candidate.accepted = true; return true;
@@ -209,7 +212,7 @@ export class ScratchMarkdownVerifier<Document> {
   }
   job(source: string, key: string): { readonly validation: ScratchMarkdownValidationJob<Document>; retainBase(): void; retainCandidate(draft: string, token: number): boolean } {
     if (this.base && (this.base.key !== key || this.base.value.source !== source)) this.invalidate();
-    this.discardCandidate();
+    this.candidateRevision++; if (!this.candidate?.accepted) this.candidate = undefined;
     const revision = this.revision, candidateRevision = this.candidateRevision;
     const validation = new ScratchMarkdownValidationJob(this.codec, this.base?.value);
     return { validation, retainBase: () => {

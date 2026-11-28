@@ -31,13 +31,25 @@ async function run(){
       stage=name+':cold';const coldId=await id(next,3,3),cold=await client.run({source:next,draft:'# Cold\n',baseKey:`3:${coldId.baseDigest}`,identity:coldId,expectedIntent:await scratchIntentDigest(codec.parse('# Cold\n'),codec.parse('# Cold\n').type.schema)});
       const coldCounts=counts;
       stage=name+':wrongIntent';const wrongIntent=await client.run({source:next,draft:'# Cold\n',baseKey:`3:${coldId.baseDigest}`,identity:coldId,expectedIntent:'0'.repeat(64)});
-      rows.push({name,allowed:first.allowed&&second.allowed&&cold.allowed,wrongDigest,wrongIntent:wrongIntent.allowed,warmSourceParses:name==='instrumented'?(warmCounts.find(([text])=>text===draft)?.[1]??0):null,warmDraftParses:name==='instrumented'?(warmCounts.find(([text])=>text===next)?.[1]??0):null,coldSourceParses:name==='instrumented'?(coldCounts.find(([text])=>text===next)?.[1]??0):null});
+      stage=name+':rich adopted refusal';
+      const richBase='# Rich base\n',rich='# Proof\n\n```mermaid\ngraph TD\nA --> B\n```\n',richId=await id(richBase,100,100);
+      const richResult=await client.run({source:richBase,draft:rich,baseKey:`100:${richId.baseDigest}`,identity:richId,expectedIntent:await scratchIntentDigest(codec.parse(rich),codec.parse(rich).type.schema)});
+      if(!richResult.allowed||!richResult.ticket||!client.acceptCandidate(richResult.ticket)||!client.confirmCandidate(richResult.ticket,{...richId,version:101,digest:await digest(rich),markdown:rich}))throw new Error('Rich candidate adoption failed');
+      const richNextId=await id(rich,101,101),unsafe=rich.replaceAll('```','~~~')+'\nAdded text.\n';
+      const refused=await client.run({source:rich,draft:unsafe,baseKey:`101:${richNextId.baseDigest}`,identity:richNextId,expectedIntent:await scratchIntentDigest(codec.parse(unsafe),codec.parse(unsafe).type.schema)});const richWarm=counts;
+      const safe=rich+'\nSafe addition.\n',safeId=await id(rich,102,101),afterRefusal=await client.run({source:rich,draft:safe,baseKey:`101:${safeId.baseDigest}`,identity:safeId,expectedIntent:await scratchIntentDigest(codec.parse(safe),codec.parse(safe).type.schema)});const richCold=counts;
+      if(refused.allowed||refused.ticket||!afterRefusal.allowed)throw new Error('Adopted protected syntax refusal/cold recovery failed');
+      rows.push({name,allowed:first.allowed&&second.allowed&&cold.allowed,wrongDigest,wrongIntent:wrongIntent.allowed,warmSourceParses:name==='instrumented'?(warmCounts.find(([text])=>text===draft)?.[1]??0):null,warmDraftParses:name==='instrumented'?(warmCounts.find(([text])=>text===next)?.[1]??0):null,richRefused:!refused.allowed,richSourceParses:name==='instrumented'?(richWarm.find(([text])=>text===rich)?.[1]??0):null,richColdSourceParses:name==='instrumented'?(richCold.find(([text])=>text===rich)?.[1]??0):null,coldSourceParses:name==='instrumented'?(coldCounts.find(([text])=>text===next)?.[1]??0):null});
     }
     const corpus=[];let seq=10;
     for(const source of [...supportedScratchMarkdown,...unsupportedScratchMarkdown]){
       stage='corpus:'+seq;const parsed=codec.parse(source+'\nAdditional text.\n'),draft=codec.serialize(parsed),baseDigest=await digest(source),expected=checkScratchMarkdownEdit(source,draft,codec,parsed);
       const result=await production.run({source,draft,baseKey:`10:${baseDigest}`,identity:{paneSessionId:'browser-proof',draftSeq:seq,editId:`edit_${seq++}`,baseVersion:10,baseDigest},expectedIntent:await scratchIntentDigest(parsed,parsed.type.schema)});
-      corpus.push({expected:expected.allowed,allowed:result.allowed,ticket:!!result.ticket});
+      let adopted=false,followed=false;
+      if(result.allowed){if(!result.ticket||!production.acceptCandidate(result.ticket)||!production.confirmCandidate(result.ticket,{...result.ticket.identity,version:11,digest:await digest(draft),markdown:draft}))throw new Error('Corpus adoption failed');adopted=true;
+        const followDoc=codec.parse(draft+'\nFollowing addition.\n'),followDraft=codec.serialize(followDoc),followExpected=checkScratchMarkdownEdit(draft,followDraft,codec,followDoc),followDigest=await digest(draft),followId={paneSessionId:'browser-proof',draftSeq:seq,editId:`edit_${seq++}`,baseVersion:11,baseDigest:followDigest};
+        const follow=await production.run({source:draft,draft:followDraft,baseKey:`11:${followDigest}`,identity:followId,expectedIntent:await scratchIntentDigest(followDoc,followDoc.type.schema)});if(follow.allowed!==followExpected.allowed)throw new Error('Adopted corpus outcome changed');followed=true;}
+      corpus.push({expected:expected.allowed,allowed:result.allowed,ticket:!!result.ticket,adopted,followed});
     }
     stage='pane message ordering';
     const paneRoot=document.createElement('main');document.body.append(paneRoot);const sent:ScratchEditorToHost[]=[];

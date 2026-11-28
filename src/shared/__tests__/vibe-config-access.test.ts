@@ -28,7 +28,13 @@ function deadPid(): number {
   return pid;
 }
 
-const fsOver = (text: string | undefined): VibeConfigFs => ({ read: () => text });
+const fsOver = (text: string | undefined): VibeConfigFs => ({
+  read: () => text,
+  createExclusive: () => { throw new Error('fsOver is read-only'); },
+  remove: () => { throw new Error('fsOver is read-only'); },
+  write: () => { throw new Error('fsOver is read-only'); },
+  rename: () => { throw new Error('fsOver is read-only'); },
+});
 
 test('ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments', () => {
   const text = `
@@ -83,7 +89,7 @@ test('a file with no mcp_servers table reads as no entries', () => {
 
 test('entries re-reads the file on every access, reflecting whatever is currently on disk', () => {
   let text = '[[mcp_servers]]\nname = "insrc"\n';
-  const fs: VibeConfigFs = { read: () => text };
+  const fs: VibeConfigFs = { ...fsOver(undefined), read: () => text };
   const access = createVibeConfigAccess('/x/config.toml', fs);
   assert.equal(access.declaresServer('insrc'), true);
   text = '[[mcp_servers]]\nname = "other"\n';
@@ -134,6 +140,7 @@ test('Two simulated reclaimers racing the post-unlink exclusive-create: the lose
   const mainLockCreates: string[] = [];
   const removedPaths: string[] = [];
   const racingFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
     read: (p) => nodeVibeConfigFs.read(p),
     createExclusive: (p, content) => {
       if (p === guardPath) return 'exists'; // another reclaimer already holds the guard
@@ -163,6 +170,7 @@ test('the post-unlink exclusive-create on the main lock itself losing (e.g. a fr
   let mainLockCreateCalls = 0;
   const removedPaths: string[] = [];
   const racingFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
     read: (p) => nodeVibeConfigFs.read(p),
     createExclusive: (p, content) => {
       if (p === guardPath) return nodeVibeConfigFs.createExclusive(p, content);
@@ -196,6 +204,7 @@ test('a reclaimer never deletes a successor\'s freshly-created lock when the dea
   const mainLockCreates: string[] = [];
   const successorContent = JSON.stringify({ pid: process.pid, token: 'successor-token', acquiredAt: Date.now() });
   const toctouFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
     read: (p) => {
       if (p !== path) return nodeVibeConfigFs.read(p);
       mainLockReads++;
@@ -254,4 +263,103 @@ test('Lock-file creation creating its parent directory first when absent', () =>
   const result = acquireVibeConfigLock(path, nodeVibeConfigFs);
   assert.ok(!('refused' in result), 'a first-ever registration succeeds without an ENOENT failure');
   assert.equal(existsSync(path), true);
+});
+
+function writeConfig(root: string, text: string): string {
+  const path = join(root, 'config.toml');
+  nodeVibeConfigFs.write(path, text);
+  return path;
+}
+
+test('ac2: command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\nargs = ["a.js"]\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+
+  // Case 1: both keys OMITTED -- retains the existing command/args untouched.
+  const r1 = access.upsertServer({ name: 'insrc' });
+  assert.equal(r1.kind, 'unchanged', 'omitting both fields changes nothing, since both are already retained as-is');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node', args: ['a.js'] }]);
+
+  // Case 2: command key PRESENT with a defined value -- SETS it; args still omitted, still retained.
+  const r2 = access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(r2.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other', args: ['a.js'] }], 'command set to the new value; args retained from before, never cleared by omission');
+
+  // Case 3: args key PRESENT but explicitly undefined -- CLEARS it; command still omitted, still retained from case 2.
+  const r3 = access.upsertServer({ name: 'insrc', args: undefined });
+  assert.equal(r3.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'other' }], 'args explicitly cleared; command retained from the prior case, never reverted by this one\'s omission');
+});
+
+test('an incoming property outside name/command/args is read by nothing and never errors', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const incoming = { name: 'insrc', command: 'node', unexpected: { deeply: ['nested', 'junk'] } } as unknown as { name: string; command: string };
+  const result = access.upsertServer(incoming);
+  assert.equal(result.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }], 'the unexpected property never appears in the written entry');
+  assert.ok(!readFileSync(path, 'utf8').includes('unexpected'), 'the unexpected property never reaches the file at all');
+});
+
+test('upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n');
+  const lockPath = `${path}.lock`;
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+
+  // Success path: the lock is held during the edit and released after.
+  access.upsertServer({ name: 'insrc', command: 'other' });
+  assert.equal(existsSync(lockPath), false, 'the lock is released after a successful upsertServer');
+  access.removeServer('insrc');
+  assert.equal(existsSync(lockPath), false, 'the lock is released after a successful removeServer');
+
+  // Failure path: a write-time error must still release the lock (finally).
+  const throwingFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    write: () => { throw new Error('simulated write failure'); },
+  };
+  const throwingAccess = createVibeConfigAccess(path, throwingFs);
+  assert.throws(() => throwingAccess.upsertServer({ name: 'another', command: 'node' }));
+  assert.equal(existsSync(lockPath), false, 'the lock is released even when the edit itself throws');
+
+  // Observe the lock actually being held DURING the edit window.
+  let lockHeldDuringEdit = false;
+  const observingFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    write: (p, content) => { lockHeldDuringEdit = existsSync(lockPath); nodeVibeConfigFs.write(p, content); },
+  };
+  createVibeConfigAccess(path, observingFs).upsertServer({ name: 'third', command: 'node' });
+  assert.equal(lockHeldDuringEdit, true, 'the lock file exists while the surgical write is actually in progress');
+});
+
+test('removeServer: absent (no matching entry), written (removes an existing entry, preserving unrelated content byte-for-byte)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '# a leading comment',
+    '[other_table]',
+    'foo = "bar"',
+    '',
+    '[[mcp_servers]]',
+    'name = "keep-me"',
+    'command = "node"',
+    '',
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "node"',
+    'args = ["mcp.js"]',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+
+  assert.equal(access.removeServer('does-not-exist').kind, 'absent');
+
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  assert.deepEqual(access.entries, [{ name: 'keep-me', command: 'node' }], 'the unrelated server survives');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /# a leading comment/);
+  assert.match(finalText, /\[other_table]\nfoo = "bar"/);
+  assert.doesNotMatch(finalText, /insrc/);
 });

@@ -16,7 +16,8 @@
  */
 import { parse as parseToml } from 'smol-toml';
 import { randomUUID } from 'node:crypto';
-import { readFileSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { publishCreateOnly } from '../workflow/team/create-only.js';
 
 /** One `[[mcp_servers]]` entry's fields this codebase actually manages. */
@@ -41,7 +42,7 @@ export type VibeConfigEditOutcome =
 /** The narrow filesystem seam VibeConfigAccess and acquireVibeConfigLock need,
  *  synchronous to match every existing Vibe-config reader/writer in this
  *  codebase (mcp-register.ts's readFileSync-based seams, the plugin's
- *  HostFileSystem). Widened by t4 as the surgical-write path needs it. */
+ *  HostFileSystem). */
 export interface VibeConfigFs {
   /** File content, or undefined when the file does not exist. */
   read(path: string): string | undefined;
@@ -51,6 +52,12 @@ export interface VibeConfigFs {
   createExclusive(path: string, content: string): 'created' | 'exists';
   /** Removes `path`; a safe no-op if it is already gone. */
   remove(path: string): void;
+  /** Unconditionally writes `content` to `path`, creating the parent
+   *  directory first. Used only for a temp file the surgical write engine
+   *  then atomically renames into place -- never for the real path itself. */
+  write(path: string, content: string): void;
+  /** Atomically replaces `to` with `from`'s content (same filesystem). */
+  rename(from: string, to: string): void;
 }
 
 /** The production VibeConfigFs over real node:fs — the one implementation
@@ -69,12 +76,22 @@ export const nodeVibeConfigFs: VibeConfigFs = {
   remove(path: string): void {
     try { unlinkSync(path); } catch { /* already gone */ }
   },
+  write(path: string, content: string): void {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content, 'utf8');
+  },
+  rename(from: string, to: string): void {
+    renameSync(from, to);
+  },
 };
 
-/** Read-only access to a parsed Vibe config.toml's `[[mcp_servers]]` entries. */
-export interface VibeConfigReader {
+/** Read/write access to a Vibe config.toml's `[[mcp_servers]]` entries:
+ *  real-TOML-parsed reads, byte-preserving surgical writes. */
+export interface VibeConfigAccess {
   readonly declaresServer: (name: string) => boolean;
   readonly entries: readonly VibeConfigEntry[];
+  readonly upsertServer: (entry: VibeConfigEntry) => VibeConfigEditOutcome;
+  readonly removeServer: (name: string) => VibeConfigEditOutcome;
 }
 
 /** Extract the file's top-level `mcp_servers` array-of-tables as
@@ -100,18 +117,183 @@ function parseEntries(text: string): readonly VibeConfigEntry[] {
   return entries;
 }
 
-/** Read-only VibeConfigAccess over the file at `path`: declaresServer/entries,
- *  real-parsed via smol-toml on every access (the file is never held open, so
- *  a fresh read always reflects whatever is currently on disk). A missing or
- *  malformed file reads as empty — never thrown, never fabricated. */
-export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConfigReader {
+/** A `name = "x"` (or `'x'`) line naming THIS server, optional trailing comment. */
+function nameLineRe(name: string): RegExp {
+  return new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']\\s*(?:#.*)?$`);
+}
+
+/** A TOML table header line: `[a.b]` or `[[a.b]]`, optional trailing comment. */
+const HEADER_RE = /^\s*(\[\[|\[)\s*([A-Za-z0-9_.-]+)\s*(\]\]|\])\s*(?:#.*)?$/;
+
+/** One parsed section: its header line index and its span in the line array. */
+interface TomlSection {
+  readonly dotted: string;
+  readonly isArray: boolean;
+  /** Index of the header line. */
+  readonly headerIndex: number;
+  /** Index one past the section's last line (header + body); grows as body lines are added. */
+  endIndex: number;
+  readonly body: string[];
+}
+
+/** Split the file into lines and parse the top-level sections with their spans. */
+function parseSections(lines: readonly string[]): TomlSection[] {
+  const sections: TomlSection[] = [];
+  let current: TomlSection | undefined;
+  for (let i = 0; i < lines.length; i++) {
+    const m = HEADER_RE.exec(lines[i]!);
+    if (m !== null) {
+      current = { dotted: m[2]!, isArray: m[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
+      sections.push(current);
+    } else if (current !== undefined) {
+      current.body.push(lines[i]!);
+      current.endIndex = i + 1;
+    }
+  }
+  return sections;
+}
+
+/** The `[[mcp_servers]]` sections whose body names `name`. */
+function mcpServerSections(sections: readonly TomlSection[], name: string): TomlSection[] {
+  const re = nameLineRe(name);
+  return sections.filter((s) => s.isArray && s.dotted === 'mcp_servers' && s.body.some((l) => re.test(l)));
+}
+
+/** Split file text into real lines (dropping only the artifact of a final newline). */
+function toLines(text: string): string[] {
+  const lines = text.split('\n');
+  return lines.at(-1) === '' ? lines.slice(0, -1) : lines;
+}
+
+/** Escape a string into a TOML basic string (double-quoted). */
+const tomlString = (s: string): string => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+/** The canonical entry body lines for a `[[mcp_servers]]` section matching this
+ *  entry's own fields (name always present; command/args only when set). */
+function entryBodyLines(entry: VibeConfigEntry): string[] {
+  const lines = [`name = ${tomlString(entry.name)}`];
+  if (entry.command !== undefined) lines.push(`command = ${tomlString(entry.command)}`);
+  if (entry.args !== undefined) lines.push(`args = [${entry.args.map(tomlString).join(', ')}]`);
+  return lines;
+}
+
+/** Two entries are equal for 'unchanged' purposes when name/command/args all match. */
+function entriesEqual(a: VibeConfigEntry, b: VibeConfigEntry): boolean {
+  return a.name === b.name && a.command === b.command
+    && (a.args === undefined ? b.args === undefined : b.args !== undefined && a.args.length === b.args.length && a.args.every((v, i) => v === b.args![i]));
+}
+
+/** Read/write VibeConfigAccess over the file at `path`. Reads are real-parsed
+ *  via smol-toml on every access (the file is never held open, so a fresh
+ *  read always reflects whatever is currently on disk) — a missing or
+ *  malformed file reads as empty, never thrown, never fabricated. Writes are
+ *  surgical text-level edits (unrelated servers/settings/comments survive
+ *  byte-for-byte), guarded by acquireVibeConfigLock and a parse-for-
+ *  understanding cross-check that refuses rather than guesses when the real
+ *  parse and the text scan disagree on how many entries exist. */
+export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConfigAccess {
   const readEntries = (): readonly VibeConfigEntry[] => {
     const text = fs.read(path);
     return text === undefined ? [] : parseEntries(text);
   };
+
+  /** Locate the ONE `[[mcp_servers]]` section naming `name` in `originalText`,
+   *  cross-checked against the real parse's own entry count for this name --
+   *  refuses rather than guesses on any mismatch (more than one match, or the
+   *  text scan and the real parse disagreeing). Returns the parsed lines,
+   *  sections and the match (undefined when genuinely absent), or a refusal. */
+  function locateSection(originalText: string, name: string):
+    | { readonly lines: string[]; readonly sections: readonly TomlSection[]; readonly match: TomlSection | undefined }
+    | { readonly refused: true; readonly reason: string } {
+    const semanticCount = parseEntries(originalText).filter((e) => e.name === name).length;
+    const lines = toLines(originalText);
+    const sections = parseSections(lines);
+    const matches = mcpServerSections(sections, name);
+    if (matches.length > 1 || matches.length !== semanticCount) {
+      return { refused: true, reason: `cannot verify the '${name}' entry's own text location unambiguously (found ${matches.length} textual section(s), ${semanticCount} parsed entr${semanticCount === 1 ? 'y' : 'ies'}); refusing rather than guessing` };
+    }
+    return { lines, sections, match: matches[0] };
+  }
+
+  /** Writes `nextLines` in place of the file's current content, re-reading
+   *  the real path immediately before the atomic rename and refusing (not
+   *  overwriting an unseen edit) if it no longer matches `originalText` --
+   *  the residual check-to-rename window is accepted and bounded, not
+   *  eliminated (closing it fully needs a locking dependency this Story does
+   *  not have; see acquireVibeConfigLock's own takeover guard for the same
+   *  tradeoff elsewhere in this module). */
+  function commit(originalText: string, nextLines: readonly string[]): VibeConfigEditOutcome {
+    const nextText = `${nextLines.join('\n')}\n`;
+    if (nextText === originalText) return { kind: 'unchanged' };
+    const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
+    fs.write(tmp, nextText);
+    if (fs.read(path) !== originalText) {
+      fs.remove(tmp);
+      return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };
+    }
+    fs.rename(tmp, path);
+    return { kind: 'written', bytePreserved: true };
+  }
+
+  function withLock(run: () => VibeConfigEditOutcome): VibeConfigEditOutcome {
+    const lock = acquireVibeConfigLock(`${path}.lock`, fs);
+    if ('refused' in lock) return { kind: 'refused', reason: lock.reason };
+    try { return run(); } finally { lock.release(); }
+  }
+
   return {
     declaresServer: (name: string): boolean => readEntries().some((e) => e.name === name),
     get entries(): readonly VibeConfigEntry[] { return readEntries(); },
+
+    upsertServer(incoming: VibeConfigEntry): VibeConfigEditOutcome {
+      return withLock(() => {
+        const originalText = fs.read(path) ?? '';
+        const existing = parseEntries(originalText).find((e) => e.name === incoming.name);
+        // The three-case field-merge rule: a key OMITTED from `incoming` retains
+        // the existing value; a key PRESENT with a defined value SETS it; a key
+        // present but explicitly undefined CLEARS it. Any property on `incoming`
+        // outside name/command/args is read by nothing here.
+        const command = 'command' in incoming ? incoming.command : existing?.command;
+        const args = 'args' in incoming ? incoming.args : existing?.args;
+        const merged: VibeConfigEntry = { name: incoming.name, ...(command !== undefined ? { command } : {}), ...(args !== undefined ? { args } : {}) };
+        if (existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
+        const located = locateSection(originalText, incoming.name);
+        if ('refused' in located) return { kind: 'refused', reason: located.reason };
+        const body = entryBodyLines(merged);
+        const nextLines = located.match !== undefined
+          ? [...located.lines.slice(0, located.match.headerIndex), located.lines[located.match.headerIndex]!, ...body, ...located.lines.slice(located.match.endIndex)]
+          : (() => {
+              const last = located.lines.at(-1);
+              const needsBlank = located.lines.length > 0 && last !== '' && last !== undefined;
+              return [...located.lines, ...(needsBlank ? [''] : []), '[[mcp_servers]]', ...body];
+            })();
+        return commit(originalText, nextLines);
+      });
+    },
+
+    removeServer(name: string): VibeConfigEditOutcome {
+      return withLock(() => {
+        const originalText = fs.read(path) ?? '';
+        if (!parseEntries(originalText).some((e) => e.name === name)) return { kind: 'absent' };
+        const located = locateSection(originalText, name);
+        if ('refused' in located) return { kind: 'refused', reason: located.reason };
+        if (located.match === undefined) return { kind: 'absent' };
+        const s = located.match;
+        let end = s.endIndex;
+        // Absorb trailing `[mcp_servers.<sub>]` tables belonging to this entry
+        // (they attach to the preceding [[mcp_servers]] element and would
+        // otherwise re-attach to whatever entry now precedes the gap).
+        const rest = located.sections.filter((x) => x.headerIndex >= end);
+        for (const x of rest) {
+          if (x.dotted.startsWith('mcp_servers.')) end = x.endIndex;
+          else break;
+        }
+        let nextLines = [...located.lines.slice(0, s.headerIndex), ...located.lines.slice(end)];
+        const at = s.headerIndex;
+        if (nextLines[at] === '' && nextLines[at - 1] === '') nextLines = [...nextLines.slice(0, at), ...nextLines.slice(at + 1)];
+        return commit(originalText, nextLines);
+      });
+    },
   };
 }
 

@@ -22,8 +22,18 @@ test('scratch final qualification accounts for every task acceptance check and f
       if(named.currentLiveQualification){assert.equal(named.liveRequiredNoSkip,true);assert.deepEqual([...new Set(named.currentLiveQualification.map((r:any)=>r.target))].sort(),['current','floor']);}
     }
   }
-  const native=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json',import.meta.url),'utf8'));assert.equal(native.native.length,6);
-  for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']])for(const suite of ['native','lifecycle','authoring']){const raw=native.raw[target+':'+suite],rows=suite==='lifecycle'?raw.results:suite==='authoring'?[raw.result]:[raw];assert.equal(rows.length,suite==='lifecycle'?15:1);assert.ok(rows.every((r:any)=>r.passed&&r.vscode===version&&!r.timedOut));}
+  const nativePath=report.concurrentRequalification.currentSnapshot;
+  const native=JSON.parse(await readFile(new URL('../../../../'+nativePath,import.meta.url),'utf8'));assert.equal(native.native.length,6);
+  let matrixPassed=true;
+  for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']])for(const suite of ['native','lifecycle','authoring']){
+    const raw=native.raw[target+':'+suite],rows=suite==='lifecycle'?raw.results:suite==='authoring'?[raw.result]:[raw];assert.equal(rows.length,suite==='lifecycle'?15:1);assert.ok(rows.every((r:any)=>r.vscode===version&&!r.timedOut));
+    const passed=rows.every((r:any)=>r.passed);matrixPassed&&=passed;
+    if(suite==='native'&&passed){assert.ok(raw.pendingActions.save&&raw.pendingActions.undo&&raw.pendingActions.redo&&raw.pendingActions.autosave);assert.ok(raw.incomingTypes.includes('validate-draft'));for(const seq of [1,2,3,4])assert.ok(raw.proofLifecycle.some((e:any)=>e.phase==='confirm'&&e.allowed&&e.identity?.paneSessionId===raw.pendingActions.session&&e.identity?.draftSeq===seq));}
+    if(suite==='lifecycle'&&passed)for(const phase of ['idle','validation','result','receipt','apply','apply-ack']){const row=rows.find((r:any)=>r.role==='pending_'+phase);assert.equal(row.intentionalRestartCrash,true);assert.equal(row.checks.interruptedWhileBlocked.deliveredAcks,0);const proof=row.proofLifecycle;assert.ok(Array.isArray(proof));if(phase==='validation'||phase==='result'){assert.ok(proof.some((e:any)=>e.phase==='result'&&e.allowed));assert.equal(proof.some((e:any)=>e.phase==='accept'||e.phase==='confirm'),false);}if(phase==='apply'||phase==='apply-ack'){assert.ok(proof.some((e:any)=>e.phase==='accept'&&e.allowed));assert.equal(proof.some((e:any)=>e.phase==='confirm'&&e.allowed),phase==='apply-ack');}}
+    if(!passed)assert.ok(rows.some((r:any)=>r.error));
+  }
+  assert.equal(native.matrixPassed,matrixPassed);
+  if(!matrixPassed){assert.ok(native.blocker&&native.unexercisedCurrentAuthoringChecks.length);assert.equal(report.tasks.find((t:any)=>t.id==='t24').validated,false);assert.equal(report.complete,false);assert.equal(report.workflow.buildApproved,false);for(const ac of ['ac2','ac3','ac4'])assert.equal(report.acceptance[ac].status,'blocked');}
   assert.deepEqual(Object.keys(report.acceptance).sort(), ['ac1','ac2','ac3','ac4']);
   for(const ac of Object.values(report.acceptance) as any[]){assert.ok(['blocked','verified'].includes(ac.status));assert.ok(ac.evidence.length);}
   assert.equal(report.performance.requiredNoteBytes,1048576);assert.equal(report.performance.requiredMessageBytes,2097152);

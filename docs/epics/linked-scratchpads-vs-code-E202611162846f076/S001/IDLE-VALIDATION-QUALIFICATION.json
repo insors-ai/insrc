@@ -5,7 +5,7 @@
   "purpose": "Current exact-case and required native requalification for every affected prior task after concurrent validation and candidate-proof adoption. Historical ledger records are preserved.",
   "sourceTestRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
   "previousQualification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json",
-  "currentGateTestsPassed": null,
+  "currentGateTestsPassed": false,
   "currentCoordinatorPassed": true,
   "currentCoordinatorRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
   "tasks": [
@@ -634,8 +634,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         }
       ]
     },
@@ -1304,8 +1306,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         },
         {
           "name": "Close/reload with delayed receipt/apply/ack retains drafts",
@@ -1386,8 +1390,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         }
       ]
     },
@@ -1477,8 +1483,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         },
         {
           "name": "Deletion and menu/browse refresh across groups",
@@ -1568,8 +1576,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         }
       ]
     },
@@ -3623,8 +3633,10 @@
               "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
             }
           ],
-          "currentLiveResult": "pass",
-          "liveRequiredNoSkip": true
+          "currentLiveResult": "not-qualified",
+          "liveRequiredNoSkip": true,
+          "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+          "blocker": "ISSUE-b7c115d891582ab8"
         }
       ]
     },
@@ -4940,5 +4952,8 @@
       ]
     }
   ],
-  "remaining": "Original t15 full-bound 40-sample performance on both hosts and final production VSIX/ac1-ac4 acceptance remain required; no BUILD approval claimed."
+  "remaining": "Original t15 full-bound 40-sample performance on both hosts and final production VSIX/ac1-ac4 acceptance remain required; no BUILD approval claimed.",
+  "currentLiveMatrixPassed": false,
+  "requalificationBlockedBy": "ISSUE-b7c115d891582ab8",
+  "currentNativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json"
 }

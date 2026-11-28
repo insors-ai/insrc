@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-28T15:50:16.432059+00:00",
+  "recordedAt": "2026-11-28T16:25:23.443135+00:00",
   "complete": false,
   "tasks": [
     {
@@ -121,7 +121,7 @@
     {
       "id": "t24",
       "validated": false,
-      "testEvidence": "/tmp/.insrc/scratchpad-t24-qualification.json; formal gate pending"
+      "testEvidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json"
     }
   ],
   "performance": {
@@ -2543,17 +2543,19 @@
       ]
     },
     "ac2": {
-      "status": "verified",
+      "status": "blocked",
       "evidence": [
         "t6",
         "t12",
         "t14",
         "/tmp/.insrc/scratchpad-t14-qualification.json"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
+      "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+      "priorStatus": "verified",
+      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
     },
     "ac3": {
-      "status": "verified",
+      "status": "blocked",
       "evidence": [
         "t1",
         "t3",
@@ -2561,29 +2563,30 @@
         "t12",
         "43f300aa-7a56-442e-a314-2eaff2cbf182"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
+      "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+      "priorStatus": "verified",
+      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
     },
     "ac4": {
-      "status": "verified",
+      "status": "blocked",
       "evidence": [
         "t8",
         "t12",
         "t14",
         "/tmp/.insrc/scratchpad-t14-qualification.json"
       ],
-      "currentRequalification": "/tmp/.insrc/scratchpad-t24-qualification.json"
+      "currentRequalification": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+      "priorStatus": "verified",
+      "reason": "Fresh native authoring matrix failed; required later scenarios are unexercised. ISSUE-b7c115d891582ab8"
     }
   },
   "decisionRequested": {
-    "approvedDesignRevision": 8,
-    "approvedPlanRevision": 4,
-    "implementation": [
-      "t22: passed",
-      "t23: passed"
-    ],
+    "action": "Approve diagnosis and bounded repair of ISSUE-b7c115d891582ab8",
+    "artifactPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "remaining": [
-      "t24 formal gate",
-      "t15 original full-bound performance and final acceptance"
+      "Resolve native authoring failure and repeat t24",
+      "Original t15 full-bound performance and final acceptance",
+      "Human BUILD approval"
     ]
   },
   "limits": [
@@ -2612,6 +2615,9 @@
     "task": "t24",
     "formalGatePassed": false,
     "functionalEvidence": "/tmp/.insrc/scratchpad-t24-qualification.json",
-    "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json"
+    "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
+    "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+    "blocker": "ISSUE-b7c115d891582ab8",
+    "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md"
   }
 }

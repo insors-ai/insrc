@@ -341,18 +341,65 @@ function moveVibeInlineListToTables(text: string, key: string): string {
  * The caller strips whichever of these VibeConfigAccess's own
  * consecutive-only absorption did NOT already remove.
  */
+/**
+ * Index-preserving: every newline inside a TOML multi-line string (basic
+ * `"""` or literal `'''`), replaced by a space, so a `name = "..."` or
+ * header-looking LINE that only exists inside some OTHER field's string
+ * value (e.g. a docs entry's own multi-line argument) can never be mistaken
+ * for real structure by vplEntryOwnSubtableSpans's own line-anchored scans.
+ * A `#` runs to end of line first, so a comment's own quotes can never open
+ * a fake string and mask real structure after it.
+ */
+function vplMaskMultilineStringNewlines(text: string): string {
+	const chars = text.split('');
+	let i = 0;
+	while (i < chars.length) {
+		const c = chars[i]!;
+		if (c === '#') { while (i < chars.length && chars[i] !== '\n') i++; continue; }
+		if (c === '"' || c === "'") {
+			const fence = c.repeat(3);
+			if (text.startsWith(fence, i)) {
+				const basic = c === '"';
+				let j = i + 3;
+				while (j < chars.length) {
+					if (basic && chars[j] === '\\') {
+						if (chars[j + 1] === '\n') { chars[j + 1] = ' '; j += 2; continue; }
+						j += 2;
+						continue;
+					}
+					if (text.startsWith(fence, j)) { j += 3; break; }
+					if (chars[j] === '\n') chars[j] = ' ';
+					j++;
+				}
+				i = j;
+				continue;
+			}
+			let j = i + 1;
+			while (j < chars.length && chars[j] !== c && chars[j] !== '\n') {
+				if (c === '"' && chars[j] === '\\') j++;
+				j++;
+			}
+			i = j + 1;
+			continue;
+		}
+		i++;
+	}
+	return chars.join('');
+}
+
 function vplEntryOwnSubtableSpans(text: string, name: string): string[] {
+	const masked = vplMaskMultilineStringNewlines(text);
 	const nameLineRe = new RegExp(`^\\s*(?:name|"name"|'name')\\s*=\\s*["']${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'm');
 	const headerRe = /^[ \t]*(\[\[?)[ \t]*([^\]\n#]+?)[ \t]*\]\]?[ \t]*(?:#.*)?\r?$/gm;
-	const headers = [...text.matchAll(headerRe)];
+	const headers = [...masked.matchAll(headerRe)];
 	const spans: string[] = [];
 	for (let i = 0; i < headers.length; i++) {
 		const m = headers[i]!;
 		if (m[1] !== '[[') continue;
 		const first = vplFirstComponent(m[2]!);
 		if (first === undefined || first.name !== 'mcp_servers' || first.dotted) continue;
-		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : text.length;
-		if (!nameLineRe.test(text.slice(m.index!, bodyEnd))) continue;
+		const bodyEnd = i + 1 < headers.length ? headers[i + 1]!.index! : masked.length;
+		if (!nameLineRe.test(masked.slice(m.index!, bodyEnd))) continue;
 		// This IS the target entry's own header. Scan forward from here.
 		for (let j = i + 1; j < headers.length; j++) {
 			const next = headers[j]!;

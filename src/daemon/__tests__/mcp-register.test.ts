@@ -716,6 +716,18 @@ test('removeVibeProjectServer drops its own non-consecutive sub-table even when 
 	assert.equal(removed.length, 0);
 });
 
+test('removeVibeProjectServer never mistakes a fake `name = "insrc"` line INSIDE another entry\'s own multi-line string value for that entry actually being the target -- its own unrelated sub-table must survive', async () => {
+	const { removeVibeProjectServer } = await import('../mcp-register.js');
+	const files = new Map([['/r', '[[mcp_servers]]\nname = "docs"\nargs = [\'\'\'\nname = "insrc"\n\'\'\']\n[mcp_servers.env]\nKEEP = "1"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n']]);
+	const removed: string[] = [];
+	const deps = { vibeProjectConfigText: (p: string) => files.get(p), writeVibeProjectConfig: (p: string, t: string) => { files.set(p, t); }, removeVibeProjectConfig: (p: string) => { removed.push(p); } };
+	assert.equal(removeVibeProjectServer('/r', deps), 'removed');
+	const text = files.get('/r') ?? '';
+	assert.match(text, /KEEP = "1"/, 'docs\' own sub-table survives -- its embedded fake "insrc" name line never made docs look like the target entry');
+	assert.doesNotMatch(text, /command = "node"/, 'the REAL insrc entry is still gone');
+	assert.equal(removed.length, 0);
+});
+
 test('removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk', async () => {
 	const { removeVibeProjectServer } = await import('../mcp-register.js');
 	const files = new Map([['/r', '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n[mcp_servers.env]\nX = "1"\n[tools]\nfoo = 1\n']]);

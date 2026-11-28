@@ -95,6 +95,17 @@
           "revision": 4,
           "at": "2026-11-28T14:36:46.955Z",
           "externalId": "7240799886"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s1",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md"
+          },
+          "revision": 9,
+          "at": "2026-11-28T18:40:16.631Z",
+          "externalId": "7243967359"
         }
       ],
       "binding": {

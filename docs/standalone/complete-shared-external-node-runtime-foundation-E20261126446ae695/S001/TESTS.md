@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 171 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
+**Totals:** 179 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -380,7 +380,7 @@ Run at 2026-11-28T15:29:17.761Z on commit `4e2026b1a`. Tests check: **passed**. 
 
 ## t7
 
-Run at 2026-11-28T17:27:44.935Z on commit `bc6b30b6b`. Tests check: **passed**. 34 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-28T18:40:50.394Z on commit `ff532f849`. Tests check: **passed**. 34 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved**
 
@@ -451,20 +451,22 @@ Run at 2026-11-28T17:27:44.935Z on commit `bc6b30b6b`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/installer/__tests__/dev-metadata.test.ts` | 0 | 6 | 0.3 s |  |
-| `src/installer/__tests__/dev-parent-integrity.test.ts` | 0 | 1 | 61.9 s |  |
-| `src/installer/__tests__/dev-payload.test.ts` | 0 | 4 | 122.9 s |  |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 75.4 s |  |
-| `src/installer/__tests__/dev-toolchain.test.ts` | 0 | 5 | 113.8 s |  |
-| `src/installer/__tests__/dev-worker.test.ts` | 0 | 8 | 113.6 s |  |
+| `src/installer/__tests__/dev-parent-integrity.test.ts` | 0 | 1 | 71.7 s |  |
+| `src/installer/__tests__/dev-payload.test.ts` | 0 | 4 | 122.1 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 69.2 s |  |
+| `src/installer/__tests__/dev-toolchain.test.ts` | 0 | 5 | 108.5 s |  |
+| `src/installer/__tests__/dev-worker.test.ts` | 0 | 8 | 110.8 s |  |
 
 ## t8
 
-Run at 2026-11-26T19:21:41.423Z on commit `7e4100147`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-28T18:52:29.333Z on commit `ff532f849`. Tests check: **passed**. 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: bundle-dev-manager-terminal-TUI-Retry-and-publisher-probes-use-shared-resolver**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
+| pass | dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown | `src/installer/__tests__/dev-parent-integrity.test.ts` |
+| pass | fresh-bundle-peer-validates-durable-descriptor-without-resolve-map | `src/installer/__tests__/bundle-recovery.test.ts` |
 | pass | dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode | `src/installer/__tests__/installed-dev.test.ts` |
 | pass | published-control-payload-includes-real-dependency-adapter-without-application-boot-imports | `src/installer/__tests__/production-peers.test.ts` |
 
@@ -472,27 +474,55 @@ Run at 2026-11-26T19:21:41.423Z on commit `7e4100147`. Tests check: **passed**. 
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process | `src/installer/__tests__/dev-runtime.test.ts` |
+| pass | dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown | `src/installer/__tests__/dev-parent-integrity.test.ts` |
 | pass | prepared Ollama inspection reads completion records without walking or opening payload contents | `src/installer/__tests__/installed-status.test.ts` |
-| pass | legal service fact publication during reconciliation preserves causal consistency and rejects persistent contradictions | `src/installer/__tests__/ollama-service-snapshot.test.ts` |
-| pass | exit published during reconciliation rechecks surviving and closed endpoints before recording the terminal result | `src/installer/__tests__/ollama-service-snapshot.test.ts` |
 
 **integration: installed-consumer-process-executable-and-manifest-identity-bound-to-real-resolver**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build | `src/installer/__tests__/installed-dev.test.ts` |
-| pass | bundle-offer-receipt-and-required-sibling-admission-regressions-preserved | `src/installer/__tests__/installed-dev.test.ts` |
+| pass | published-control-payload-includes-real-dependency-adapter-without-application-boot-imports | `src/installer/__tests__/production-peers.test.ts` |
+| pass | dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode | `src/installer/__tests__/installed-dev.test.ts` |
+
+**integration: application-integrity-once-per-operation-and-full-recovery-before-activation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown | `src/installer/__tests__/dev-parent-integrity.test.ts` |
+| pass | fresh-bundle-peer-validates-durable-descriptor-without-resolve-map | `src/installer/__tests__/bundle-recovery.test.ts` |
+
+**integration: ollama-worker-runtime-binding-and-pre-admission-resolution-are-once-per-process**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | parent runtime failure and delayed resolution precede service admission and readiness | `src/installer/__tests__/ollama-service.test.ts` |
+| pass | published-control-payload-includes-real-dependency-adapter-without-application-boot-imports | `src/installer/__tests__/production-peers.test.ts` |
+
+**integration: owned-unresolvable-launcher-predecessor-has-distinct-actionable-diagnostic**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics | `src/installer/__tests__/terminal-install.test.ts` |
+
+**integration: terminal-negative-assertions-use-exact-diagnostics-without-dead-branches**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | saved installer selects candidate control runtime and exact post-install retry (missing-control) | `src/installer/__tests__/terminal-install.test.ts` |
+| pass | owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics | `src/installer/__tests__/terminal-install.test.ts` |
+| pass | parent runtime failure and delayed resolution precede service admission and readiness | `src/installer/__tests__/ollama-service.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 31.4 s |  |
-| `src/installer/__tests__/installed-dev.test.ts` | 0 | 3 | 105 s |  |
-| `src/installer/__tests__/installed-status.test.ts` | 0 | 1 | 25.6 s |  |
-| `src/installer/__tests__/ollama-service-snapshot.test.ts` | 0 | 2 | 102.2 s |  |
-| `src/installer/__tests__/production-peers.test.ts` | 0 | 3 | 85.4 s |  |
+| `src/installer/__tests__/bundle-recovery.test.ts` | 0 | 1 | 46.4 s |  |
+| `src/installer/__tests__/dev-parent-integrity.test.ts` | 0 | 1 | 65.1 s |  |
+| `src/installer/__tests__/installed-dev.test.ts` | 0 | 1 | 61.4 s |  |
+| `src/installer/__tests__/installed-status.test.ts` | 0 | 1 | 49.7 s |  |
+| `src/installer/__tests__/ollama-service.test.ts` | 0 | 1 | 52.8 s |  |
+| `src/installer/__tests__/production-peers.test.ts` | 0 | 1 | 53.3 s |  |
+| `src/installer/__tests__/terminal-install.test.ts` | 0 | 2 | 103.4 s |  |
 
 ## t9
 

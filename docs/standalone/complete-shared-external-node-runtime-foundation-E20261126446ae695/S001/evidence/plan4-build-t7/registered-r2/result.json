@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "sourceCommit": "ff532f849",
+  "testsRevision": 34,
+  "buildRevision": 34,
+  "mappedCasesPassed": 25,
+  "typecheckClean": true,
+  "acceptance": "pass",
+  "recordedAt": "2026-11-28T18:42:10.840Z",
+  "mcpResponse": "300s client timeout; original run continued and canonical TASKS/BUILD verdict confirmed pass",
+  "remainingCurrentPlan4Tasks": [
+    "t8",
+    "t9",
+    "t10"
+  ],
+  "historicalAggregateRowsNotRequalified": true
+}

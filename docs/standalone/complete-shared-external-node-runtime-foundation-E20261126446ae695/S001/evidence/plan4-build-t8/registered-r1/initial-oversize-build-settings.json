@@ -1,0 +1,13 @@
+{
+  "repo": "/Users/subhagho/work/projects/insors/insrc",
+  "saved": {
+    "typecheckCommand": null,
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "desired": {
+    "typecheckCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+    "testCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:dev\\x20parent\\x20verifies\\x20closed\\x20worker\\x20application\\x20once\\x20and\\x20rejects\\x20corrupt\\x20stage\\x20before\\x20publication\\x20or\\x20shutdown|dev\\-common\\-handoff\\-selects\\-candidate\\-bootstrap\\-runtime\\-and\\-retains\\-mode|fresh\\-bundle\\-peer\\-validates\\-durable\\-descriptor\\-without\\-resolve\\-map|owned\\x20missing\\x20corrupt\\x20and\\x20legacy\\x20launcher\\x20predecessors\\x20have\\x20exact\\x20actionable\\x20diagnostics|parent\\x20runtime\\x20failure\\x20and\\x20delayed\\x20resolution\\x20precede\\x20service\\x20admission\\x20and\\x20readiness|prepared\\x20Ollama\\x20inspection\\x20reads\\x20completion\\x20records\\x20without\\x20walking\\x20or\\x20opening\\x20payload\\x20contents|published\\-control\\-payload\\-includes\\-real\\-dependency\\-adapter\\-without\\-application\\-boot\\-imports|saved\\x20installer\\x20selects\\x20candidate\\x20control\\x20runtime\\x20and\\x20exact\\x20post\\-install\\x20retry\\x20\\(missing\\-control\\))$",
+    "resultFormat": "tap"
+  }
+}

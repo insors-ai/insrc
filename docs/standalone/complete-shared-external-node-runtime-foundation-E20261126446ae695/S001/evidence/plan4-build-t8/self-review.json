@@ -1,5 +1,5 @@
 {
-  "status": "ready for registered validation; no accepted T8 gate yet",
+  "status": "accepted T8 R1 at ff532f849: BUILD35/TESTS35 and current TASKS verdict",
   "analysis": "79 profiles reconciled; 26 partial reused at actual callers, 53 unrelated; no complete reusable manager/service integration. Source supplements graph coverage.",
   "checks": {
     "manager": "Stable private IntegrityOperation per Active; held store/current snapshot/cancellation brackets; end invalidates; prepare/resume/open/verify use same operation. Destructive install/upgrade/fresh recovery full app check; ordinary start/restart bounded open and immutable identity comparison.",
@@ -20,9 +20,8 @@
     "Ollama service bounded reuse"
   ],
   "open": [
-    "Registered T7 R2 and T8 R1 validation pending at committed source.",
-    "T9 universal fixture/qualifier source audit and full scoped regression pending.",
-    "T10 actual current-source macOS/Linux native VM qualification pending; historical aggregate rows are not current evidence."
+    "T9 universal fixture/qualifier source audit and full scoped regression.",
+    "T10 actual current-source macOS/Linux native VM qualification; historical aggregate rows are not current evidence."
   ],
   "finalCorrections": [
     "Dependency negative proves EACCES first, then deliberately changes only original captured inode/mode and restores it; no production repair path.",

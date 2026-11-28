@@ -1,3 +1,5 @@
+Current status: T7 R2 accepted at ff532f849 (BUILD34/TESTS34), with25 mapped cases, typecheck and all acceptance checks passing. The original R1 failure below is retained as history. [R2 result](registered-r2/result.json). T9/T10 remain pending.
+
 # Plan4 T7 — writable dev SDK and private operation proof
 
 Status: source committed bc6b30b6b. Registered R1 passed25 tests and typecheck, but failed acceptance on missing production manager wiring. T7 remains open. T8, the approved owner of that wiring, was admitted through the registered tool; integrated behavior will be tested before closing both tasks. T1–T6 are accepted. T8 consumer wiring, T9 full regression/qualification source corrections, and T10 current-source macOS/Linux VM evidence remain pending. Final Story BUILD approval is held until all ten tasks finish.

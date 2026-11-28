@@ -1,0 +1,175 @@
+{
+  "phase": "validate",
+  "target": "s1/t7",
+  "epicHash": "446ae69566d352dd",
+  "repo": "/Users/subhagho/work/projects/insors/insrc",
+  "tests": [
+    {
+      "name": "private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "native Python imports leave the private Node npm distribution unchanged"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "source worker rejects same-version foreign executing Node before control admission"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "cancel-or-terminal-eof-drains-owned-preparation-actors-before-return"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "owned-process evidence excludes unregistered detached descendants"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker completion durably flushes proof and refuses a failed result flush"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker input rejects oversized launch and foreign cancellation frames"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker framing preserves fragmented UTF-8 and rejects malformed byte frames"
+        },
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown"
+        }
+      ]
+    },
+    {
+      "name": "dev-receipt2-recipe-offer-compatibility-and-application-only-payload",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev-source-offer-binds-repo-branch-commit-target-runtime-recipe-without-payload-hash"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev-receipt-binds-final-manifest-inventory-and-contained-checkout-without-self-hash"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "invalid-option-like-ref-source-and-ambiguous-receipts-rejected"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "preparation protocol binds paths source nonce run and bounded complete results"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "commit migration metadata preserves order and rejects malformed or duplicate hooks"
+        },
+        {
+          "file": "src/installer/__tests__/dev-payload.test.ts",
+          "title": "staged-dev-payload-requires-all-control-application-assets-and-external-runtime-and-clean-worker-result"
+        },
+        {
+          "file": "src/installer/__tests__/dev-payload.test.ts",
+          "title": "npm-build-fetch-and-native-probe-failure-preserve-incumbent"
+        },
+        {
+          "file": "src/installer/__tests__/dev-payload.test.ts",
+          "title": "immutable-dev-payload-tamper-or-existing-id-conflict-refuses-before-shutdown"
+        },
+        {
+          "file": "src/installer/__tests__/dev-payload.test.ts",
+          "title": "dev payload flushes its directory tree before prepared and fails closed on fsync error"
+        }
+      ]
+    },
+    {
+      "name": "dev-candidate-open-has-no-implicit-runtime-acquisition-or-foreign-directory-trust",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-runtime.test.ts",
+          "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "source worker rejects same-version foreign executing Node before control admission"
+        }
+      ]
+    },
+    {
+      "name": "application-integrity-once-per-operation-and-full-recovery-before-activation",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown"
+        },
+        {
+          "file": "src/installer/__tests__/dev-runtime.test.ts",
+          "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result"
+        }
+      ]
+    },
+    {
+      "name": "writable-dev-SDK-isolation-and-manual-runtime-recovery-guidance",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "native Python imports leave the private Node npm distribution unchanged"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation"
+        }
+      ]
+    },
+    {
+      "name": "dev-toolchain-corruption-checks-have-positive-baselines-and-exact-diagnostics",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation"
+        }
+      ]
+    }
+  ],
+  "summary": "T7 producer and SDK checks revalidated with admitted T8 production integration at ff532f849. The real manager supplies original operation authority; its application full-once/recovery test no longer injects substitute context. T9 full scope and T10 current native VM qualification remain pending."
+}

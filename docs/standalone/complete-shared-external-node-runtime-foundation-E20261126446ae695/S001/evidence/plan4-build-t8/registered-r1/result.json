@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "sourceCommit": "ff532f849",
+  "testsRevision": 35,
+  "buildRevision": 35,
+  "mappedCasesPassed": 8,
+  "plannedSubjectsPassed": 7,
+  "typecheckClean": true,
+  "acceptance": "pass",
+  "recordedAt": "2026-11-28T18:53:52.513Z",
+  "mcpResponse": "300s client timeout; original continued and canonical TASKS/BUILD verdict confirmed pass",
+  "profileCorrection": "Oversize1133-char profile rejected before validation; restored then selected same full titles using994-char command. Only one T8 validation submitted.",
+  "remainingCurrentPlan4Tasks": [
+    "t9",
+    "t10"
+  ],
+  "historicalAggregateRowsNotRequalified": true
+}

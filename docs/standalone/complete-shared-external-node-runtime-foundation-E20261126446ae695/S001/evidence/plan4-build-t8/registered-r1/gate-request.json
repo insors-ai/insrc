@@ -1,0 +1,108 @@
+{
+  "phase": "validate",
+  "target": "s1/t8",
+  "epicHash": "446ae69566d352dd",
+  "repo": "/Users/subhagho/work/projects/insors/insrc",
+  "tests": [
+    {
+      "name": "bundle-dev-manager-terminal-TUI-Retry-and-publisher-probes-use-shared-resolver",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown"
+        },
+        {
+          "file": "src/installer/__tests__/bundle-recovery.test.ts",
+          "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map"
+        },
+        {
+          "file": "src/installer/__tests__/installed-dev.test.ts",
+          "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode"
+        },
+        {
+          "file": "src/installer/__tests__/production-peers.test.ts",
+          "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports"
+        }
+      ]
+    },
+    {
+      "name": "status-readiness-and-control-checks-do-not-scan-full-app-Ollama-payload",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown"
+        },
+        {
+          "file": "src/installer/__tests__/installed-status.test.ts",
+          "title": "prepared Ollama inspection reads completion records without walking or opening payload contents"
+        }
+      ]
+    },
+    {
+      "name": "installed-consumer-process-executable-and-manifest-identity-bound-to-real-resolver",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/production-peers.test.ts",
+          "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports"
+        },
+        {
+          "file": "src/installer/__tests__/installed-dev.test.ts",
+          "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode"
+        }
+      ]
+    },
+    {
+      "name": "application-integrity-once-per-operation-and-full-recovery-before-activation",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown"
+        },
+        {
+          "file": "src/installer/__tests__/bundle-recovery.test.ts",
+          "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map"
+        }
+      ]
+    },
+    {
+      "name": "ollama-worker-runtime-binding-and-pre-admission-resolution-are-once-per-process",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/ollama-service.test.ts",
+          "title": "parent runtime failure and delayed resolution precede service admission and readiness"
+        },
+        {
+          "file": "src/installer/__tests__/production-peers.test.ts",
+          "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports"
+        }
+      ]
+    },
+    {
+      "name": "owned-unresolvable-launcher-predecessor-has-distinct-actionable-diagnostic",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics"
+        }
+      ]
+    },
+    {
+      "name": "terminal-negative-assertions-use-exact-diagnostics-without-dead-branches",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "saved installer selects candidate control runtime and exact post-install retry (missing-control)"
+        },
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics"
+        },
+        {
+          "file": "src/installer/__tests__/ollama-service.test.ts",
+          "title": "parent runtime failure and delayed resolution precede service admission and readiness"
+        }
+      ]
+    }
+  ],
+  "summary": "T8 real manager/service/installed integration under Plan4. Eight distinct concrete cases cover seven exact planned integration subjects; exact-title Node selection preserves all mapped TAP checks within the shared gate budget. Task-local fixture/process evidence; native VM qualification remains T10."
+}

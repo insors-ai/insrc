@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: source worker rejects same-version foreign executing Node before control admission
+ok 1 - source worker rejects same-version foreign executing Node before control admission
+  ---
+  duration_ms: 51124.559666
+  type: 'test'
+  ...
+# Subtest: cancel-or-terminal-eof-drains-owned-preparation-actors-before-return
+ok 2 - cancel-or-terminal-eof-drains-owned-preparation-actors-before-return
+  ---
+  duration_ms: 8856.624125
+  type: 'test'
+  ...
+# Subtest: held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup
+ok 3 - held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup
+  ---
+  duration_ms: 11394.301875
+  type: 'test'
+  ...
+# Subtest: worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result
+ok 4 - worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result
+  ---
+  duration_ms: 25480.78425
+  type: 'test'
+  ...
+# Subtest: owned-process evidence excludes unregistered detached descendants
+ok 5 - owned-process evidence excludes unregistered detached descendants
+  ---
+  duration_ms: 3213.632875
+  type: 'test'
+  ...
+# Subtest: worker completion durably flushes proof and refuses a failed result flush
+ok 6 - worker completion durably flushes proof and refuses a failed result flush
+  ---
+  duration_ms: 9376.366667
+  type: 'test'
+  ...
+# Subtest: worker input rejects oversized launch and foreign cancellation frames
+ok 7 - worker input rejects oversized launch and foreign cancellation frames
+  ---
+  duration_ms: 3.33575
+  type: 'test'
+  ...
+# Subtest: worker framing preserves fragmented UTF-8 and rejects malformed byte frames
+ok 8 - worker framing preserves fragmented UTF-8 and rejects malformed byte frames
+  ---
+  duration_ms: 4.265583
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110800.781709

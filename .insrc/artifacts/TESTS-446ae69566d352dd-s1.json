@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 33,
-        "contentHash": "87c16a433e5331f19ac434960e3c68a0a496663d9313cd536408f8103dfc656c",
-        "at": "2026-11-28T17:27:44.978Z",
+        "number": 35,
+        "contentHash": "e1033c83ceb8b5d19ca57101454c97ae0f6320e1171a131dc6ef6658e62171ee",
+        "at": "2026-11-28T18:52:29.356Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-28T17:27:44.935Z",
+    "updatedAt": "2026-11-28T18:52:29.333Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 33
+    "revision": 35
   },
   "body": {
     "tasks": [
@@ -1580,8 +1580,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "bc6b30b6b",
-        "ranAt": "2026-11-28T17:27:44.935Z",
+        "commit": "ff532f849",
+        "ranAt": "2026-11-28T18:40:50.394Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1808,7 +1808,7 @@
             "file": "src/installer/__tests__/dev-metadata.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 320,
+            "durationMs": 285,
             "titles": [
               {
                 "title": "dev-source-offer-binds-repo-branch-commit-target-runtime-recipe-without-payload-hash",
@@ -1841,7 +1841,7 @@
             "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 61858,
+            "durationMs": 71716,
             "titles": [
               {
                 "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
@@ -1854,7 +1854,7 @@
             "file": "src/installer/__tests__/dev-payload.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 122936,
+            "durationMs": 122062,
             "titles": [
               {
                 "title": "staged-dev-payload-requires-all-control-application-assets-and-external-runtime-and-clean-worker-result",
@@ -1879,7 +1879,7 @@
             "file": "src/installer/__tests__/dev-runtime.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 75417,
+            "durationMs": 69204,
             "titles": [
               {
                 "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
@@ -1892,7 +1892,7 @@
             "file": "src/installer/__tests__/dev-toolchain.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 113799,
+            "durationMs": 108462,
             "titles": [
               {
                 "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
@@ -1921,7 +1921,7 @@
             "file": "src/installer/__tests__/dev-worker.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 113585,
+            "durationMs": 110840,
             "titles": [
               {
                 "title": "source worker rejects same-version foreign executing Node before control admission",
@@ -1962,8 +1962,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "7e4100147",
-        "ranAt": "2026-11-26T19:21:41.423Z",
+        "commit": "ff532f849",
+        "ranAt": "2026-11-28T18:52:29.333Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1971,6 +1971,16 @@
             "level": "integration",
             "source": "mapping",
             "cases": [
+              {
+                "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+                "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/bundle-recovery.test.ts",
+                "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+                "result": "pass"
+              },
               {
                 "file": "src/installer/__tests__/installed-dev.test.ts",
                 "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
@@ -1990,23 +2000,13 @@
             "source": "mapping",
             "cases": [
               {
-                "file": "src/installer/__tests__/dev-runtime.test.ts",
-                "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+                "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+                "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
                 "result": "pass"
               },
               {
                 "file": "src/installer/__tests__/installed-status.test.ts",
                 "title": "prepared Ollama inspection reads completion records without walking or opening payload contents",
-                "result": "pass"
-              },
-              {
-                "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
-                "title": "legal service fact publication during reconciliation preserves causal consistency and rejects persistent contradictions",
-                "result": "pass"
-              },
-              {
-                "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
-                "title": "exit published during reconciliation rechecks surviving and closed endpoints before recording the terminal result",
                 "result": "pass"
               }
             ],
@@ -2018,13 +2018,85 @@
             "source": "mapping",
             "cases": [
               {
-                "file": "src/installer/__tests__/installed-dev.test.ts",
-                "title": "dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build",
+                "file": "src/installer/__tests__/production-peers.test.ts",
+                "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
                 "result": "pass"
               },
               {
                 "file": "src/installer/__tests__/installed-dev.test.ts",
-                "title": "bundle-offer-receipt-and-required-sibling-admission-regressions-preserved",
+                "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "application-integrity-once-per-operation-and-full-recovery-before-activation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+                "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/bundle-recovery.test.ts",
+                "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ollama-worker-runtime-binding-and-pre-admission-resolution-are-once-per-process",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/ollama-service.test.ts",
+                "title": "parent runtime failure and delayed resolution precede service admission and readiness",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/production-peers.test.ts",
+                "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owned-unresolvable-launcher-predecessor-has-distinct-actionable-diagnostic",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "terminal-negative-assertions-use-exact-diagnostics-without-dead-branches",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "saved installer selects candidate control runtime and exact post-install retry (missing-control)",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/ollama-service.test.ts",
+                "title": "parent runtime failure and delayed resolution precede service admission and readiness",
                 "result": "pass"
               }
             ],
@@ -2033,13 +2105,26 @@
         ],
         "files": [
           {
-            "file": "src/installer/__tests__/dev-runtime.test.ts",
+            "file": "src/installer/__tests__/bundle-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 31388,
+            "durationMs": 46448,
             "titles": [
               {
-                "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+                "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 65140,
+            "titles": [
+              {
+                "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
                 "result": "pass"
               }
             ],
@@ -2049,18 +2134,10 @@
             "file": "src/installer/__tests__/installed-dev.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 105043,
+            "durationMs": 61404,
             "titles": [
               {
-                "title": "dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build",
-                "result": "pass"
-              },
-              {
                 "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
-                "result": "pass"
-              },
-              {
-                "title": "bundle-offer-receipt-and-required-sibling-admission-regressions-preserved",
                 "result": "pass"
               }
             ],
@@ -2070,7 +2147,7 @@
             "file": "src/installer/__tests__/installed-status.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 25609,
+            "durationMs": 49657,
             "titles": [
               {
                 "title": "prepared Ollama inspection reads completion records without walking or opening payload contents",
@@ -2080,17 +2157,13 @@
             "otherFailures": []
           },
           {
-            "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
+            "file": "src/installer/__tests__/ollama-service.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 102221,
+            "durationMs": 52775,
             "titles": [
               {
-                "title": "legal service fact publication during reconciliation preserves causal consistency and rejects persistent contradictions",
-                "result": "pass"
-              },
-              {
-                "title": "exit published during reconciliation rechecks surviving and closed endpoints before recording the terminal result",
+                "title": "parent runtime failure and delayed resolution precede service admission and readiness",
                 "result": "pass"
               }
             ],
@@ -2100,18 +2173,27 @@
             "file": "src/installer/__tests__/production-peers.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 85396,
+            "durationMs": 53322,
             "titles": [
-              {
-                "title": "production-dependencies-compose-with-real-delivery-and-no-fake-s4-s5",
-                "result": "pass"
-              },
               {
                 "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
                 "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/terminal-install.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 103352,
+            "titles": [
+              {
+                "title": "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics",
+                "result": "pass"
               },
               {
-                "title": "both-control-entrypoints-use-identical-installation-bound-dependency-policy",
+                "title": "saved installer selects candidate control runtime and exact post-install retry (missing-control)",
                 "result": "pass"
               }
             ],

@@ -11,16 +11,16 @@
       "t3",
       "t4",
       "t5",
-      "t6"
+      "t6",
+      "t7",
+      "t8"
     ],
     "currentTasksPending": [
-      "t7",
-      "t8",
       "t9",
       "t10"
     ],
     "finalStoryBuildApproved": false,
-    "note": "Current T6 passed at4e2026b1a (BUILD32/TESTS32,29 cases). Later BUILD rows remain historical until their current PLAN4 gates pass."
+    "note": "T7 R2 and T8 R1 accepted at ff532f849: BUILD34/TESTS34 (25 cases) and BUILD35/TESTS35 (eight cases/seven subjects), with current TASKS verdicts. T9 still must reconcile all32 subjects/findings and run full scope; T10 current native evidence pending. Historical later task rows are not current Plan4 evidence."
   },
   "nativeEvidence": "Prior macOS/Linux source equivalence becomes historical after production edits; affected regression/native qualification required before final BUILD approval",
   "findings": [
@@ -31,7 +31,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "2",
@@ -40,7 +44,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "3",
@@ -49,11 +57,15 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "4",
-      "status": "approved-design-awaiting-implementation",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "design/integrity",
       "evidence": "../../LLD.md",
       "plan4Owners": [
@@ -62,16 +74,15 @@
         "t8"
       ],
       "currentPlan4TaskGatesPassed": [
-        "t6"
-      ],
-      "remainingPlan4Owners": [
+        "t6",
         "t7",
         "t8"
-      ]
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "5",
-      "status": "approved-design-awaiting-implementation",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "design/integrity",
       "evidence": "../../LLD.md",
       "plan4Owners": [
@@ -79,7 +90,14 @@
         "t3",
         "t4",
         "t7"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t2",
+        "t3",
+        "t4",
+        "t7"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "6",
@@ -88,15 +106,23 @@
       "evidence": "../plan4-build-t6/README.md",
       "plan4Owners": [
         "t6"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t6"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "7",
-      "status": "pending",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "runtime/consumer",
       "plan4Owners": [
         "t8"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t8"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "8",
@@ -105,24 +131,37 @@
       "evidence": "../plan4-build-t1/README.md",
       "plan4Owners": [
         "t1"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t1"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "9",
-      "status": "pending",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "runtime/consumer",
       "plan4Owners": [
         "t7",
         "t8"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t7",
+        "t8"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "10",
-      "status": "pending",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "runtime/consumer",
       "plan4Owners": [
         "t8"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t8"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "11",
@@ -131,7 +170,11 @@
       "plan4Owners": [
         "t4"
       ],
-      "evidence": "../plan4-build-t4/README.md"
+      "evidence": "../plan4-build-t4/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t4"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "12",
@@ -162,10 +205,10 @@
         "t9"
       ],
       "currentPlan4TaskGatesPassed": [
-        "t6"
+        "t6",
+        "t7"
       ],
       "remainingPlan4Owners": [
-        "t7",
         "t9"
       ]
     },
@@ -176,7 +219,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "15",
@@ -185,7 +232,11 @@
       "plan4Owners": [
         "t6"
       ],
-      "evidence": "../plan4-build-t6/README.md"
+      "evidence": "../plan4-build-t6/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t6"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "16",
@@ -194,7 +245,11 @@
       "plan4Owners": [
         "t6"
       ],
-      "evidence": "../plan4-build-t6/README.md"
+      "evidence": "../plan4-build-t6/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t6"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "17",
@@ -203,7 +258,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "T1",
@@ -212,7 +271,11 @@
       "plan4Owners": [
         "t2"
       ],
-      "evidence": "../plan4-build-t2/README.md"
+      "evidence": "../plan4-build-t2/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t2"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "T2",
@@ -221,7 +284,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "T3",
@@ -240,14 +307,20 @@
     },
     {
       "id": "T4",
-      "status": "partially-implemented",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "tests",
       "note": "Bootstrap table diagnostics tightened; terminal/dev-toolchain assertions remain pending",
       "plan4Owners": [
         "t5",
         "t7",
         "t8"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5",
+        "t7",
+        "t8"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "T5",
@@ -256,7 +329,11 @@
       "evidence": "../plan4-build-t5/README.md",
       "plan4Owners": [
         "t5"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "T6",
@@ -265,7 +342,11 @@
       "plan4Owners": [
         "t6"
       ],
-      "evidence": "../plan4-build-t6/README.md"
+      "evidence": "../plan4-build-t6/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t6"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "R2-1",
@@ -278,13 +359,20 @@
         "t2",
         "t7",
         "t9"
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t2",
+        "t7"
+      ],
+      "remainingPlan4Owners": [
+        "t9"
       ]
     },
     {
       "id": "R2-2",
       "severity": "LOW-MED",
       "kind": "advisory-owner-decision",
-      "status": "owner-approved-read-only-SDK-implementation-pending",
+      "status": "implemented-awaiting-t9-reconciliation",
       "scope": "POSIX write protection versus SDK-only accepted accidental-write risk",
       "evidence": "../../LLD.md",
       "plan4Owners": [
@@ -292,7 +380,14 @@
         "t3",
         "t4",
         "t7"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t2",
+        "t3",
+        "t4",
+        "t7"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "R2-3",
@@ -303,6 +398,12 @@
       "evidence": "REVIEW-FEEDBACK-ROUND3.md",
       "plan4Owners": [
         "t5",
+        "t10"
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": [
         "t10"
       ]
     },
@@ -315,7 +416,11 @@
       "plan4Owners": [
         "t5"
       ],
-      "evidence": "../plan4-build-t5/README.md"
+      "evidence": "../plan4-build-t5/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "R2-5",
@@ -326,7 +431,11 @@
       "plan4Owners": [
         "t5"
       ],
-      "evidence": "../plan4-build-t5/README.md"
+      "evidence": "../plan4-build-t5/README.md",
+      "currentPlan4TaskGatesPassed": [
+        "t5"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "R3-1",
@@ -337,6 +446,12 @@
       "evidence": "../../LLD.md",
       "plan4Owners": [
         "t4",
+        "t10"
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t4"
+      ],
+      "remainingPlan4Owners": [
         "t10"
       ]
     },
@@ -349,7 +464,11 @@
       "evidence": "../plan4-build-t2/README.md",
       "plan4Owners": [
         "t2"
-      ]
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t2"
+      ],
+      "remainingPlan4Owners": []
     },
     {
       "id": "R3-3",
@@ -360,6 +479,12 @@
       "evidence": "round3/release-audit/summary.json",
       "plan4Owners": [
         "t4",
+        "t9"
+      ],
+      "currentPlan4TaskGatesPassed": [
+        "t4"
+      ],
+      "remainingPlan4Owners": [
         "t9"
       ]
     },
@@ -386,13 +511,13 @@
         "t3",
         "t4",
         "t5",
-        "t6"
+        "t6",
+        "t7",
+        "t8"
       ],
       "remainingPlan4Owners": [
-        "t10",
-        "t7",
-        "t8",
-        "t9"
+        "t9",
+        "t10"
       ]
     }
   ],

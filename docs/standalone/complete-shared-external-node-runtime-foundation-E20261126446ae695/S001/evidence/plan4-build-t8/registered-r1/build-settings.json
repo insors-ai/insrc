@@ -1,0 +1,13 @@
+{
+  "repo": "/Users/subhagho/work/projects/insors/insrc",
+  "saved": {
+    "typecheckCommand": null,
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "desired": {
+    "typecheckCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+    "testCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:dev\\sparent\\sverifies\\sclosed\\sworker\\sapplication\\sonce\\sand\\srejects\\scorrupt\\sstage\\sbefore\\spublication\\sor\\sshutdown|dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode|fresh-bundle-peer-validates-durable-descriptor-without-resolve-map|owned\\smissing\\scorrupt\\sand\\slegacy\\slauncher\\spredecessors\\shave\\sexact\\sactionable\\sdiagnostics|parent\\sruntime\\sfailure\\sand\\sdelayed\\sresolution\\sprecede\\sservice\\sadmission\\sand\\sreadiness|prepared\\sOllama\\sinspection\\sreads\\scompletion\\srecords\\swithout\\swalking\\sor\\sopening\\spayload\\scontents|published-control-payload-includes-real-dependency-adapter-without-application-boot-imports|saved\\sinstaller\\sselects\\scandidate\\scontrol\\sruntime\\sand\\sexact\\spost-install\\sretry\\s\\(missing-control\\))$",
+    "resultFormat": "tap"
+  }
+}

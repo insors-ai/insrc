@@ -1,0 +1,15 @@
+{
+  "restored": true,
+  "at": "2026-11-28T18:44:22.233Z",
+  "before": {
+    "typecheckCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "values": {
+    "typecheckCommand": null,
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "reason": "testCommand1133 exceeded configured1024-character limit; T8 validation never submitted"
+}

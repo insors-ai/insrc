@@ -1,0 +1,17 @@
+{
+  "titles": [
+    "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+    "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
+    "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+    "owned missing corrupt and legacy launcher predecessors have exact actionable diagnostics",
+    "parent runtime failure and delayed resolution precede service admission and readiness",
+    "prepared Ollama inspection reads completion records without walking or opening payload contents",
+    "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
+    "saved installer selects candidate control runtime and exact post-install retry (missing-control)"
+  ],
+  "pattern": "^(?:dev\\sparent\\sverifies\\sclosed\\sworker\\sapplication\\sonce\\sand\\srejects\\scorrupt\\sstage\\sbefore\\spublication\\sor\\sshutdown|dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode|fresh-bundle-peer-validates-durable-descriptor-without-resolve-map|owned\\smissing\\scorrupt\\sand\\slegacy\\slauncher\\spredecessors\\shave\\sexact\\sactionable\\sdiagnostics|parent\\sruntime\\sfailure\\sand\\sdelayed\\sresolution\\sprecede\\sservice\\sadmission\\sand\\sreadiness|prepared\\sOllama\\sinspection\\sreads\\scompletion\\srecords\\swithout\\swalking\\sor\\sopening\\spayload\\scontents|published-control-payload-includes-real-dependency-adapter-without-application-boot-imports|saved\\sinstaller\\sselects\\scandidate\\scontrol\\sruntime\\sand\\sexact\\spost-install\\sretry\\s\\(missing-control\\))$",
+  "distinctCases": 8,
+  "reason": "Execute every mapped case by exact title, with full TAP per-case enforcement, within the fixed shared600s gate. Other task tests remain covered by surrounding runs/T9.",
+  "commandLength": 994,
+  "setupCorrection": "Initial full-space-escape command1133 exceeded repository setting1024 cap, no T8 validation submitted. Full title anchors retained; regex whitespace escapes shortened and unnecessary hyphen escapes removed. All eight planned titles still selected."
+}

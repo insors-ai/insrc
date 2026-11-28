@@ -977,8 +977,10 @@ test('no production or test file references the superseded inline-TOML-list help
 		const base = join(repoRoot, dir);
 		for (const entry of readdirSync(base, { recursive: true })) {
 			const rel = String(entry);
-			if (!rel.endsWith('.ts') && !rel.endsWith('.tsx')) continue;
-			const text = readFileSync(join(base, rel), 'utf8');
+			// Any file, not just .ts/.tsx -- a stale fixture (e.g. a JSON
+			// source-inventory snapshot) can still name the deleted module.
+			let text: string;
+			try { text = readFileSync(join(base, rel), 'utf8'); } catch { continue; } // a directory, not a file
 			if (banned.test(text)) offenders.push(join(dir, rel));
 		}
 	}

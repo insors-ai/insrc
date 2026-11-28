@@ -38115,19 +38115,6 @@
       "sitesDigest": "cff34f7164be0c667b998352939bdc3270755247680319b4ff96d68679850a4f",
       "sourceDigest": "3c27334e2d736cee30335cb41092e77e58bc9d42f3274e11289c7b3bcdbd8ab9"
     },
-    "src/shared/toml-inline-list.ts": {
-      "classification": "configuration-boundary",
-      "rationale": "Parses quoted TOML keys when reshaping configuration arrays into tables. JSON parsing is local to string decoding; the helper opens no file and sends no diagnostic payload.",
-      "sites": [
-        [
-          "serialization",
-          "JSON.parse"
-        ]
-      ],
-      "siteCount": 1,
-      "sitesDigest": "8f092209afa2198fa0f7b16ab4741d4b130bfecbab70d5a9b7b808a88c77b2ea",
-      "sourceDigest": "621f5d71f3cd32e98e6ad49505517adcbcf85092b90a26b5632e2586b54f1ff3"
-    },
     "src/shared/understanding.ts": {
       "classification": "shared-transport-foundation",
       "rationale": "Shared serializer/logger/transport primitive is not an authorization boundary. Daemon callers must validate session tuple and use nonserializable authority plus execution-local quiet diagnostics; global logging stays enabled.",

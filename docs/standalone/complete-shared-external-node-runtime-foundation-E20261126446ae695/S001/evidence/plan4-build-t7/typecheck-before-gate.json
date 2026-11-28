@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-28T17:18:01.159644+00:00",
+  "node": "22.22.1",
+  "command": "node node_modules/typescript/bin/tsc --noEmit",
+  "exitCode": 0,
+  "execSession": 3190,
+  "sourceHashes": "source-pins.json"
+}

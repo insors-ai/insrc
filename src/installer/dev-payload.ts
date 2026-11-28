@@ -12,24 +12,29 @@ import { parseDevPreparation, parseDevReleaseReceipt } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt } from './dev.js';
 import { prepareDevGit } from './dev-git.js';
 import type { DevGitPreparation } from './dev-git.js';
-import { checkDevPrerequisites, installDevDependencies, loadDevBuildHelpers, ownedDevBuildEnvironment, verifyDevToolchain } from './dev-toolchain.js';
+import { checkDevPrerequisites, installDevDependencies, loadDevBuildHelpers, ownedDevBuildEnvironment, prepareDevSdk, verifyDevToolchain } from './dev-toolchain.js';
 import type { DevWorkerWork } from './dev-worker.js';
 import { devWorkerPaths } from './dev-worker.js';
 import { assertLocalControlRoot } from './location.js';
 import { controlBinding } from './native.js';
-import { privateRuntimePaths } from './runtime-policy.js';
+import { resolveOperationRuntime } from './runtime-binding.js';
+import { invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
+import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { readInstalledInventory } from './installed-control.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { InventoryFile, PayloadInventory } from './release-descriptor.js';
 import { readBoundedFile, verifyPayloadInventory } from './safe-zip.js';
 import { flushDirectoryTree, flushParents } from './durability.js';
+import { closedRuntimeOperation } from './runtime-acquire.js';
+import { operationTimeBudgets } from './operation-time-budgets.mjs';
 
 type PayloadFiles = Map<string, { bytes: Buffer; mode: number; source?: string }>;
 interface PackagingHelpers {
   bundleControlEntrypoint(run: BuildRun, scope: CommandScope, entry: string, output: string, target: Target): Promise<unknown>;
   collectProductionPayload(root: string, options: { excludedInputs: string[] }): PayloadFiles;
   assertApplicationSources(files: PayloadFiles, options: { sourceRoot: string; excludedInputs: string[]; generatedInputs: string[]; requireSource: boolean }): void;
-  probePayload(run: BuildRun, scope: CommandScope, directory: string, target: Target, context: { location: InstallationLocation; identity: DevReleaseReceipt['manifest']['runtime'] }): Promise<void>;
+  probePayload(run: BuildRun, scope: CommandScope, directory: string, target: Target, context: { location: InstallationLocation; identity: DevReleaseReceipt['manifest']['runtime']; resolveRuntime?: () => Promise<ResolvedPrivateRuntime> }): Promise<void>;
 }
 function local(directory: string): void {
   assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
@@ -87,23 +92,26 @@ export async function readDevPayloadMetadata(directory: string, target: Target, 
 }
 /** Full preparation proof. Installed opening uses bounded metadata/control checks. */
 export async function verifyDevPayload(directory: string, target: Target, location: InstallationLocation, options: {
-  expectedReceipt?: DevReleaseReceipt; signal?: AbortSignal;
+  expectedReceipt?: DevReleaseReceipt; signal?: AbortSignal; integrity?: IntegrityOperation | undefined;
 } = {}): Promise<{ receipt: DevReleaseReceipt; inventory: PayloadInventory }> {
-  const { receipt, inventory } = await readDevPayloadMetadata(directory, target, options);
-  await verifyPayloadInventory(directory, inventory, { receipt: '.dev-release.json', signal: options.signal });
-  await privateRuntimePaths(location, receipt.manifest.runtime, { signal: options.signal });
-  return { receipt, inventory };
+  const deadline = AbortSignal.timeout(operationTimeBudgets().manager.fileMs), signal = options.signal ? AbortSignal.any([deadline, options.signal]) : deadline;
+  try { return await closedRuntimeOperation((async () => {
+    const { receipt, inventory } = await readDevPayloadMetadata(directory, target, { ...options, signal });
+    await verifyPayloadInventory(directory, inventory, { receipt: '.dev-release.json', signal, operation: options.integrity });
+    await resolveOperationRuntime(location, receipt.manifest.runtime, options.integrity, { signal });
+    signal.throwIfAborted(); return { receipt, inventory };
+  })(), signal); } catch (cause) { invalidateIntegrityOperation(options.integrity); throw cause; }
 }
 
 async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparationRecord, stage: string,
-  location: InstallationLocation, source: DevGitPreparation, signal: AbortSignal, runtimeDirectory: string): Promise<{ inventorySha256: string }> {
+  location: InstallationLocation, source: DevGitPreparation, signal: AbortSignal, runtimeDirectory: string, sdkDirectory: string, integrity?: IntegrityOperation): Promise<{ inventorySha256: string }> {
   const { helpers, inventoryFor } = await packaging(run), offer = record.sourceOffer;
   const scratch = join(run.workspace, 'dev-payload'); mkdirSync(scratch, { mode: 0o700 });
   const bootstrap = join(scratch, 'bootstrap.mjs'), manager = join(scratch, 'manager.mjs');
   await helpers.bundleControlEntrypoint(run, scope, acceptedFile(run.root, 'out/installer/terminal-entry.js'), bootstrap, offer.target);
   await helpers.bundleControlEntrypoint(run, scope, acceptedFile(run.root, 'out/installer/manager-entry.js'), manager, offer.target);
   signal.throwIfAborted(); run.assertOwner();
-  const files = helpers.collectProductionPayload(run.root, { excludedInputs: [runtimeDirectory] });
+  const files = helpers.collectProductionPayload(run.root, { excludedInputs: [runtimeDirectory, sdkDirectory] });
   if (!(files instanceof Map)) throw new InstallerError('source-build-failed', 'Accepted payload helper returned no production closure');
   for (const name of ['bootstrap.mjs', 'manager.mjs', 'native/control.node', 'inventory.json', '.dev-release.json', '.release.json']) {
     if (files.has(name)) throw new InstallerError('candidate-conflict', 'Production closure overlaps reserved dev metadata/control files');
@@ -113,7 +121,7 @@ async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparati
   files.set('native/control.node', { bytes: readFileSync(acceptedFile(run.root, 'out/installer/native/control.node')), mode: 0o755, source: acceptedFile(run.root, 'out/installer/native/control.node') });
   let inventory: PayloadInventory;
   try {
-    helpers.assertApplicationSources(files, { sourceRoot: run.root, excludedInputs: [runtimeDirectory], generatedInputs: [bootstrap, manager], requireSource: true });
+    helpers.assertApplicationSources(files, { sourceRoot: run.root, excludedInputs: [runtimeDirectory, sdkDirectory], generatedInputs: [bootstrap, manager], requireSource: true });
     inventory = parseApplicationInventory({ schemaVersion: 1, files: inventoryFor(files) });
   }
   catch (cause) { throw new InstallerError('archive-unsafe', 'Collected dev payload violates bounded portable inventory rules', { cause }); }
@@ -150,8 +158,9 @@ async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparati
   writeOwned(join(stage, '.dev-release.json'), receiptBytes, 0o600);
   // Probe only the freshly staged target payload; this is local build evidence,
   // never signed/qualified publication or actual installation qualification.
-  await helpers.probePayload(run, scope, stage, offer.target, { location, identity: offer.runtime });
-  await verifyDevPayload(stage, offer.target, location, { expectedReceipt: receipt, signal });
+  await helpers.probePayload(run, scope, stage, offer.target, { location, identity: offer.runtime,
+    resolveRuntime: () => resolveOperationRuntime(location, offer.runtime, integrity, { signal }) });
+  await readDevPayloadMetadata(stage, offer.target, { expectedReceipt: receipt, signal });
   await flushDirectoryTree(stage, signal);
   flushParents(dirname(stage), location.home);
   return { inventorySha256 };
@@ -162,12 +171,13 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
   predecessor?: DevReleaseReceipt;
 } = {}): DevWorkerWork {
   const record = parseDevPreparation(input);
-  return async (base, scope, signal, stage) => {
+  return async (base, scope, signal, stage, integrity) => {
     const paths = devWorkerPaths(location.home, record);
     if (location.installationId !== record.installationId || base.root !== paths.checkout || stage !== paths.stage
       || base.runId !== record.coordinatorRunId || relative(paths.home, base.root).startsWith('..')) throw new InstallerError('identity-mismatch', 'Payload workload belongs to another private attempt');
-    const toolchain = await verifyDevToolchain(location, record.sourceOffer.runtime, { signal });
+    const sharedToolchain = await verifyDevToolchain(location, record.sourceOffer.runtime, { signal, integrity });
     const source = await prepareDevGit(base, scope, record, { location, ...(options.predecessor ? { predecessor: options.predecessor } : {}), signal });
+    const toolchain = await prepareDevSdk(base, sharedToolchain);
     const environment = ownedDevBuildEnvironment(base, toolchain, base.environment());
     const run: BuildRun = { ...base, environment: () => environment };
     await withWriter(run, scope, async () => {
@@ -186,7 +196,7 @@ export function createDevPreparationWork(location: InstallationLocation, input: 
       || prepared['runtimeExecutable'] !== realpathSync(toolchain.node) || prepared['buildExitCode'] !== 0
       || prepared['inputFingerprint'] !== inputDigest || prepared['outputFingerprint'] !== outputDigest) throw new InstallerError('source-build-failed', 'Canonical build evidence differs from accepted source/output');
     return build.withWriter(run, scope, async () => {
-      const result = await assemble(run, scope, record, stage, location, source, signal, toolchain.directory);
+      const result = await assemble(run, scope, record, stage, location, source, signal, sharedToolchain.directory, toolchain.directory, integrity);
       if (inputFingerprint(run.root) !== inputDigest || fingerprint(run.root, ['out', 'packages/project-memory/dist']) !== outputDigest) throw new InstallerError('source-build-failed', 'Build inputs or compiled outputs changed during packaging');
       signal.throwIfAborted(); run.assertOwner(); return result;
     });

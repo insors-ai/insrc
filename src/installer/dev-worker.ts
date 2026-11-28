@@ -14,8 +14,10 @@ import type { InstallationLocation } from './contracts.js';
 import { devHashSchema, devNonceSchema, devObjectSchema, devPreparationSchema, devTokenSchema, parseDevPreparation, parseDevRecord } from './dev.js';
 import type { DevPreparationRecord } from './dev.js';
 import { devPreparationPaths, parseDevReleaseReceipt } from './dev.js';
-import { normalizeHome, assertLocalControlRoot } from './location.js';
-import { privateRuntimePaths } from './runtime-policy.js';
+import { normalizeHome, assertLocalControlRoot, resolveInstallationLocation } from './location.js';
+import { resolveControlRuntime, resolveOperationRuntime } from './runtime-binding.js';
+import { assertIntegrityOperationCurrent, createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 import { canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import { controlBinding } from './native.js';
 import { verifyPayloadInventory } from './safe-zip.js';
@@ -62,7 +64,7 @@ export function parseDevPreparationResult(input: unknown, expected: DevPreparati
 
 const EVIDENCE_LIMIT = 2 * 1024 * 1024;
 export interface DevWorkerWork {
-  (run: BuildRun, scope: CommandScope, signal: AbortSignal, stage: string): Promise<{ inventorySha256: string }>;
+  (run: BuildRun, scope: CommandScope, signal: AbortSignal, stage: string, integrity?: IntegrityOperation): Promise<{ inventorySha256: string }>;
 }
 function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
 function bytes(file: string, limit = EVIDENCE_LIMIT): string {
@@ -154,7 +156,7 @@ function closureEvidence(record: DevPreparationRecord, paths: ReturnType<typeof 
     closesSha256: digest(closes.raw), disposalsSha256: digest(disposals.raw), admittedCommands: ids.size,
     commandsSucceeded: closes.rows.every(row => row['code'] === 0 && row['signal'] === null && row['timedOut'] === false && row['launchError'] === null) };
 }
-async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnType<typeof devWorkerPaths>, inventorySha256: string, signal?: AbortSignal): Promise<void> {
+async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnType<typeof devWorkerPaths>, inventorySha256: string): Promise<import('./release-descriptor.js').PayloadInventory> {
   realParents(paths.home, join(paths.stage, '.dev-release.json'));
   const receiptBytes = bytes(join(paths.stage, '.dev-release.json')), receipt = parseDevReleaseReceipt(JSON.parse(receiptBytes));
   const inventoryBytes = bytes(join(paths.stage, 'inventory.json'), 32 * 1024 * 1024), inventory = parseApplicationInventory(JSON.parse(inventoryBytes));
@@ -168,7 +170,7 @@ async function verifyStagedMetadata(record: DevPreparationRecord, paths: ReturnT
     const stat = lstatSync(join(paths.stage, name));
     if (!stat.isFile() || stat.isSymbolicLink()) throw uncertain('Worker stage has missing or linked control entries');
   }
-  await verifyPayloadInventory(paths.stage, inventory, { receipt: '.dev-release.json', signal });
+  return inventory;
 }
 
 export class DevWorkerInput {
@@ -198,53 +200,59 @@ export class DevWorkerInput {
 
 /** Run only private source work. Final result follows coordinator drain/release;
  * the worker lock remains held until every result write is complete. */
-export async function executeDevWorker(home: string, input: DevWorkerLaunch, options: { work?: DevWorkerWork; signal?: AbortSignal; environment?: NodeJS.ProcessEnv } = {}): Promise<DevPreparationResult> {
+export async function executeDevWorker(home: string, input: DevWorkerLaunch, options: { work?: DevWorkerWork; signal?: AbortSignal; environment?: NodeJS.ProcessEnv; integrity?: IntegrityOperation } = {}): Promise<DevPreparationResult> {
   const launch = parseDevWorkerLaunch(input), record = launch.checkpoint, paths = devWorkerPaths(home, record);
   const target = record.sourceOffer.target;
-  if (process.version !== 'v22.22.1' || process.platform !== target.os || process.arch !== target.arch) throw new InstallerError('runtime-invalid', 'Worker must execute its private target runtime');
-  assertLocalControlRoot(paths.home, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-  containedDirectories(paths.home, record.checkoutRelativePath); containedDirectories(paths.checkout, '.insrc/tmp/dev-preparation');
-  const handle = controlBinding().acquire(paths.lock);
+  const location = resolveInstallationLocation(record.installationId, { home: paths.home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
+  const integrity = options.integrity && assertIntegrityOperationCurrent(options.integrity, location, record.operationId)
+    ? options.integrity : createIntegrityOperation(location, record.operationId, () => options.signal?.throwIfAborted(), options.signal);
   try {
-    if (existsSync(paths.identity) || existsSync(paths.result)) throw uncertain('An attempt cannot launch twice');
-    atomicWorkerFile(handle, paths.identity, { schemaVersion: 1, ...binding(record) });
-    const base = createRun(paths.checkout, { mode: 'build', runId: record.coordinatorRunId! });
-    const run: BuildRun = { ...base, environment: () => ({ ...options.environment, INSRC_TEST_RUN_ID: base.runId, INSRC_TEST_ROOT: base.root, INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
-    let inventorySha256: string | undefined, failure: unknown;
+    await resolveControlRuntime(location, record.sourceOffer.runtime, { integrity, signal: options.signal });
+    if (process.version !== 'v22.22.1' || process.platform !== target.os || process.arch !== target.arch) throw new InstallerError('runtime-invalid', 'Worker must execute its private target runtime');
+    assertLocalControlRoot(paths.home, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+    containedDirectories(paths.home, record.checkoutRelativePath); containedDirectories(paths.checkout, '.insrc/tmp/dev-preparation');
+    const handle = controlBinding().acquire(paths.lock);
     try {
-      await withRun(run, async scope => {
-        const cancel = () => scope.stop(); options.signal?.addEventListener('abort', cancel, { once: true });
-        try {
-          options.signal?.throwIfAborted();
-          if (!options.work) throw new InstallerError('source-build-failed', 'No preparation workload has been composed');
-          const output = await options.work(run, scope, options.signal ?? new AbortController().signal, paths.stage);
-          options.signal?.throwIfAborted();
-          if (!output || !/^[a-f0-9]{64}$/.test(output.inventorySha256)) throw uncertain('Preparation workload returned no complete stage');
-          await verifyStagedMetadata(record, paths, output.inventorySha256, options.signal); inventorySha256 = output.inventorySha256;
-        } finally { options.signal?.removeEventListener('abort', cancel); }
-      });
-    } catch (cause) { failure = cause; }
-    const closure = closureEvidence(record, paths);
-    // Final results reference these exact closed journals. Persist their bytes
-    // and namespace (including active-lease removal) before publishing proof.
-    for (const name of ['cleanup.json', 'child-admissions.jsonl', 'child-results.jsonl', 'child-disposals.jsonl']) {
-      const file = join(paths.workspace, name); if (existsSync(file)) flushFile(file);
-    }
-    if (existsSync(join(paths.workspace, 'actors'))) flushDirectory(join(paths.workspace, 'actors'));
-    flushParents(paths.workspace, paths.checkout);
-    if (inventorySha256 && closure.admittedCommands === 0) throw uncertain('Prepared work has no admitted command evidence');
-    if (!closure.commandsSucceeded) failure ??= new InstallerError('source-build-failed', 'An admitted preparation command did not succeed');
-    const outcome = options.signal?.aborted ? 'cancelled' : failure ? 'failed' : 'prepared';
-    const result: DevPreparationResult = { schemaVersion: 1, ...binding(record), outcome, cleanupSha256: digest(canonicalJson(closure)),
-      inputFingerprint: inputFingerprint(paths.checkout), ...(outcome === 'prepared' ? { outputFingerprint: fingerprint(paths.checkout, ['out', 'packages/project-memory/dist']), inventorySha256: inventorySha256! } : {}) };
-    parseDevPreparationResult(result, { ...record, stage: 'building' });
-    atomicWorkerFile(handle, paths.closure, closure);
-    if (failure) atomicWorkerFile(handle, paths.diagnostic, { schemaVersion: 1, code: failure instanceof InstallerError ? failure.code : 'source-build-failed' });
-    atomicWorkerFile(handle, paths.result, result); return result;
-  } finally { controlBinding().close(handle); }
+      if (existsSync(paths.identity) || existsSync(paths.result)) throw uncertain('An attempt cannot launch twice');
+      atomicWorkerFile(handle, paths.identity, { schemaVersion: 1, ...binding(record) });
+      const base = createRun(paths.checkout, { mode: 'build', runId: record.coordinatorRunId! });
+      const run: BuildRun = { ...base, environment: () => ({ ...options.environment, INSRC_TEST_RUN_ID: base.runId, INSRC_TEST_ROOT: base.root, INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
+      let inventorySha256: string | undefined, failure: unknown;
+      try {
+        await withRun(run, async scope => {
+          const cancel = () => scope.stop(); options.signal?.addEventListener('abort', cancel, { once: true });
+          try {
+            options.signal?.throwIfAborted();
+            if (!options.work) throw new InstallerError('source-build-failed', 'No preparation workload has been composed');
+            const output = await options.work(run, scope, options.signal ?? new AbortController().signal, paths.stage, integrity);
+            options.signal?.throwIfAborted();
+            if (!output || !/^[a-f0-9]{64}$/.test(output.inventorySha256)) throw uncertain('Preparation workload returned no complete stage');
+            await verifyStagedMetadata(record, paths, output.inventorySha256); inventorySha256 = output.inventorySha256;
+          } finally { options.signal?.removeEventListener('abort', cancel); }
+        });
+      } catch (cause) { failure = cause; }
+      const closure = closureEvidence(record, paths);
+      // Final results reference these exact closed journals. Persist their bytes
+      // and namespace (including active-lease removal) before publishing proof.
+      for (const name of ['cleanup.json', 'child-admissions.jsonl', 'child-results.jsonl', 'child-disposals.jsonl']) {
+        const file = join(paths.workspace, name); if (existsSync(file)) flushFile(file);
+      }
+      if (existsSync(join(paths.workspace, 'actors'))) flushDirectory(join(paths.workspace, 'actors'));
+      flushParents(paths.workspace, paths.checkout);
+      if (inventorySha256 && closure.admittedCommands === 0) throw uncertain('Prepared work has no admitted command evidence');
+      if (!closure.commandsSucceeded) failure ??= new InstallerError('source-build-failed', 'An admitted preparation command did not succeed');
+      const outcome = options.signal?.aborted ? 'cancelled' : failure ? 'failed' : 'prepared';
+      const result: DevPreparationResult = { schemaVersion: 1, ...binding(record), outcome, cleanupSha256: digest(canonicalJson(closure)),
+        inputFingerprint: inputFingerprint(paths.checkout), ...(outcome === 'prepared' ? { outputFingerprint: fingerprint(paths.checkout, ['out', 'packages/project-memory/dist']), inventorySha256: inventorySha256! } : {}) };
+      parseDevPreparationResult(result, { ...record, stage: 'building' });
+      atomicWorkerFile(handle, paths.closure, closure);
+      if (failure) atomicWorkerFile(handle, paths.diagnostic, { schemaVersion: 1, code: failure instanceof InstallerError ? failure.code : 'source-build-failed' });
+      atomicWorkerFile(handle, paths.result, result); return result;
+    } finally { controlBinding().close(handle); }
+  } finally { invalidateIntegrityOperation(integrity); }
 }
 
-async function readDevResult(home: string, record: DevPreparationRecord, verifyStage: boolean, verifyInputs = true): Promise<DevPreparationResult> {
+async function readDevResult(home: string, record: DevPreparationRecord, verification: 'full' | 'build' | 'source', verifyInputs = true): Promise<DevPreparationResult> {
   const expected = parseDevPreparation(record), paths = devWorkerPaths(home, expected);
   try {
     assertLocalControlRoot(paths.home, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
@@ -259,9 +267,10 @@ async function readDevResult(home: string, record: DevPreparationRecord, verifyS
       if (verifyInputs && inputFingerprint(paths.checkout) !== result.inputFingerprint) throw uncertain('Prepared source inputs changed after worker completion');
       if (result.outcome === 'prepared') {
         if (!closure.commandsSucceeded || closure.admittedCommands === 0) throw uncertain('Prepared command evidence differs');
-        if (verifyStage) {
+        if (verification !== 'source') {
           if (fingerprint(paths.checkout, ['out', 'packages/project-memory/dist']) !== result.outputFingerprint) throw uncertain('Prepared output evidence differs');
-          await verifyStagedMetadata(expected, paths, result.inventorySha256!);
+          const inventory = await verifyStagedMetadata(expected, paths, result.inventorySha256!);
+          if (verification === 'full') await verifyPayloadInventory(paths.stage, inventory, { receipt: '.dev-release.json' });
         }
       }
       // Reconcile a result whose rename completed before a directory-flush
@@ -273,15 +282,18 @@ async function readDevResult(home: string, record: DevPreparationRecord, verifyS
   } catch (cause) { throw uncertain('Preparation result/ownership could not be confirmed; retain this attempt', cause); }
 }
 
-export function readVerifiedDevResult(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> { return readDevResult(home, record, true); }
+export function readVerifiedDevResult(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> { return readDevResult(home, record, 'full'); }
+/** Qualified closed worker/source/build evidence, not application integrity or
+ * publication permission. The parent must independently verify the full stage. */
+export function readVerifiedDevBuildResult(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> { return readDevResult(home, record, 'build'); }
 /** Selected-source preflight checks closed provenance and build inputs, not old
  * ignored build outputs or a stage already moved to releases. The caller must
  * verify the selected immutable release independently through delivery.open. */
-export function readVerifiedDevSourceResult(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> { return readDevResult(home, record, false); }
+export function readVerifiedDevSourceResult(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> { return readDevResult(home, record, 'source'); }
 /** Explicit retry may retain edited failed/cancelled source and clone afresh.
  * This proves only actor closure, never payload validity or cleanup permission. */
 export async function readClosedDevFailure(home: string, record: DevPreparationRecord): Promise<DevPreparationResult> {
-  const result = await readDevResult(home, record, false, false);
+  const result = await readDevResult(home, record, 'source', false);
   if (result.outcome === 'prepared') throw uncertain('Prepared work must be finalized, not retried as failed work');
   return result;
 }
@@ -298,6 +310,7 @@ export async function requireClosedDevAttempt(home: string, record: DevPreparati
 export async function launchDevWorker(scope: CommandScope, location: InstallationLocation, record: DevPreparationRecord, options: {
   entrypoint: string; signal?: AbortSignal; ownerInput?: Readable; environment: NodeJS.ProcessEnv; budgetMs?: number;
   deadline?: Readonly<{ expiresAt: number; reserveMs: number }> | undefined;
+  integrity?: IntegrityOperation | undefined;
 }): Promise<DevPreparationResult> {
   if (location.installationId !== record.installationId) throw uncertain('Worker location targets another installation');
   const paths = devWorkerPaths(location.home, record);
@@ -307,7 +320,8 @@ export async function launchDevWorker(scope: CommandScope, location: Installatio
   options.signal?.throwIfAborted();
   if (options.ownerInput?.readableEnded || options.ownerInput?.destroyed) throw new InstallerError('source-cancelled', 'Preparation owner input ended before launch');
   const cancelFrame = canonicalJson({ schemaVersion: 1, kind: 'cancel', operationId: record.operationId, attemptId: record.attemptId, workerNonce: record.workerNonce }) + '\n';
-  const runtime = await privateRuntimePaths(location, record.sourceOffer.runtime, { signal: options.signal });
+  assertIntegrityOperationCurrent(options.integrity, location, record.operationId);
+  const runtime = await resolveOperationRuntime(location, record.sourceOffer.runtime, options.integrity, { signal: options.signal });
   options.signal?.throwIfAborted();
   if (options.ownerInput?.readableEnded || options.ownerInput?.destroyed) throw new InstallerError('source-cancelled', 'Preparation owner input ended during runtime verification');
   // Setup consumed real parent time. Keep this calculation immediately before
@@ -330,7 +344,7 @@ export async function launchDevWorker(scope: CommandScope, location: Installatio
     } },
   });
   if (!await scope.drain() || result.code !== 0 || result.timedOut || result.interrupted || result.launchError) throw uncertain('Worker process closure is unconfirmed');
-  const outcome = await readVerifiedDevResult(location.home, record);
+  const outcome = await readVerifiedDevBuildResult(location.home, record);
   if (outcome.outcome === 'prepared' && (options.signal?.aborted || options.ownerInput?.readableEnded || options.ownerInput?.destroyed)) throw new InstallerError('source-cancelled', 'Owner cancelled before prepared handoff');
   return outcome;
 }

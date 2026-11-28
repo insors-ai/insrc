@@ -1,0 +1,18 @@
+{
+  "runId": "cde522ba-1822-48af-bfc1-f0b29cf2c519",
+  "canonicalRoot": "/Users/subhagho/work/projects/insors/insrc",
+  "runtimeExecutable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-11-28T17:09:15.332Z",
+  "inputFingerprint": "8bd1ca426c9efa67625c4874a724447c77f3ef3e6912f5d6ae96789e7f6187c4",
+  "outputFingerprint": "535097af0fb5879d7ba57a31cc79fdf240aff7c828ca9b6a2cbfa71f89ee5831",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-mcp.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/installer/native/control.node"
+  ]
+}

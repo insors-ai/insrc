@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: publisher native probe executes the shared protected runtime outside the application payload
+ok 1 - publisher native probe executes the shared protected runtime outside the application payload
+  ---
+  duration_ms: 46464.668166
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46611.148667

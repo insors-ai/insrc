@@ -1,22 +1,28 @@
-import { after, test } from 'node:test';
+import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { once } from 'node:events';
-import type { ChildProcess } from 'node:child_process';
 import { devRuntimeFixture } from './_dev-runtime-fixture.js';
-import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
+import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 
-const root = mkdtempSync(join(realpathSync(tmpdir()), 'idp-')), children: ChildProcess[] = [];
-after(async () => { await stopOwnedChildren(children); rmSync(root, { recursive: true, force: true }); });
-async function scenario(name: string): Promise<void> {
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
+import { allowDevFixtureLinks } from './_dev-fixture-links.js';
+const capture = await ownedRuntimeHome('idp-'), root = capture.root;
+let selected: Awaited<ReturnType<typeof devRuntimeFixture>>['runtime'];
+before(async () => {
   const target = { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'controlled-payload' };
-  const { runtime: selected } = await devRuntimeFixture(join(root, name[0]!, 'h'), target);
+  selected = (await devRuntimeFixture(join(root, 'h'), target, 'fixture', capture)).runtime;
+});
+after(async () => {
+  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+  await capture.cleanup();
+});
+async function scenario(name: string): Promise<void> {
   const node = selected.node, runtime = selected.directory;
   const child = spawnFixture(node, [realpathSync('src/installer/__tests__/dev-payload-fixture.mjs'), root, runtime, name],
     { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
-  children.push(child); let output = '';
+  capture.trackChild(child); let output = '';
   child.stdout!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   child.stderr!.on('data', data => { output = (output + String(data)).slice(-32_768); });
   assert.equal((await once(child, 'close'))[0], 0, output);

@@ -1,0 +1,146 @@
+[
+  {
+    "label": "sdk-initial",
+    "runId": "5f72a7bc-3642-4fb9-91ef-a71d8cbfed37",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/sdk-initial/0-src_installer___tests___dev-toolchain.test.ts.log.tap",
+        "pass": 5,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "payload-runtime-r1",
+    "runId": "1fa09edd-2247-4752-8da6-9aaa57cc80d0",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/payload-runtime-r1/0-src_installer___tests___dev-payload.test.ts.log.tap",
+        "pass": 3,
+        "fail": 2
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/payload-runtime-r1/1-src_installer___tests___dev-runtime.test.ts.log.tap",
+        "pass": 1,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "producer-r2",
+    "runId": "f0399ae4-83d1-4962-959b-e7fd36ed9c30",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-r2/0-src_installer___tests___dev-metadata.test.ts.log.tap",
+        "pass": 6,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-r2/1-src_installer___tests___dev-parent-integrity.test.ts.log.tap",
+        "pass": 0,
+        "fail": 1
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-r2/2-src_installer___tests___dev-payload.test.ts.log.tap",
+        "pass": 3,
+        "fail": 1
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-r2/3-src_installer___tests___dev-worker.test.ts.log.tap",
+        "pass": 2,
+        "fail": 5
+      }
+    ]
+  },
+  {
+    "label": "producer-passed",
+    "runId": "596184ad-2c02-4578-8b11-acdbb3012181",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-passed/0-src_installer___tests___dev-parent-integrity.test.ts.log.tap",
+        "pass": 1,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-passed/1-src_installer___tests___dev-payload.test.ts.log.tap",
+        "pass": 4,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/producer-passed/2-src_installer___tests___dev-worker.test.ts.log.tap",
+        "pass": 8,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "source-git-passed",
+    "runId": "12c48504-b5f5-41fd-885d-e910f58aaec4",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/source-git-passed/0-src_installer___tests___dev-git.test.ts.log.tap",
+        "pass": 4,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "sdk-owner-invalidation",
+    "runId": "1e341e3a-14e7-4639-9194-b0582ff97084",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/sdk-owner-invalidation/0-src_installer___tests___dev-toolchain.test.ts.log.tap",
+        "pass": 5,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "manager-recovery-installed",
+    "runId": "7797666d-6079-49e3-bf8c-bb771a4b2353",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/manager-recovery-installed/0-src_installer___tests___dev-manager.test.ts.log.tap",
+        "pass": 7,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/manager-recovery-installed/1-src_installer___tests___dev-recovery.test.ts.log.tap",
+        "pass": 4,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/manager-recovery-installed/2-src_installer___tests___installed-dev.test.ts.log.tap",
+        "pass": 3,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "sdk-namespace-passed",
+    "runId": "cde522ba-1822-48af-bfc1-f0b29cf2c519",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/sdk-namespace-passed/0-src_installer___tests___dev-toolchain.test.ts.log.tap",
+        "pass": 5,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "label": "bundle-publisher-passed",
+    "runId": "4f5c81c6-cabe-4ca2-88a2-b63d150d3986",
+    "files": [
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/bundle-publisher-passed/0-src_installer___tests___bundle.test.ts.log.tap",
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "log": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t7/surrounding/bundle-publisher-passed/1-src_installer___tests___publisher.test.ts.log.tap",
+        "pass": 1,
+        "fail": 0
+      }
+    ]
+  }
+]

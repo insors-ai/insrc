@@ -10,7 +10,9 @@ import { resolveControlRuntime } from './runtime-binding.js';
 import { privateRuntimeIdentity } from './runtime-policy.js';
 import { canonicalJson } from './release-descriptor.js';
 import { DevWorkerInput, executeDevWorker } from './dev-worker.js';
-import { createDevPreparationWork, verifyDevPayload } from './dev-payload.js';
+import { createDevPreparationWork, readDevPayloadMetadata } from './dev-payload.js';
+import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 import { join } from 'node:path';
 import { runTerminalInstall } from './terminal-install.js';
 import { terminalAbort } from './terminal-abort.js';
@@ -48,15 +50,17 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
     if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the target-specific control bootstrap');
     const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
     const channel = new DevWorkerInput(process.stdin);
+    let integrity: IntegrityOperation | undefined;
     try {
       const launch = await channel.launch, record = launch.checkpoint;
       if (canonicalJson(record.sourceOffer.target) !== canonicalJson(target)) throw new InstallerError('identity-mismatch', 'Worker checkpoint targets another control build');
       const location = resolveInstallationLocation(record.installationId, { home: args[1], ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
-      await resolveControlRuntime(location, record.sourceOffer.runtime, { signal: channel.controller.signal });
-      const predecessor = record.predecessorId ? (await verifyDevPayload(join(location.home, 'releases', record.predecessorId), target, location)).receipt : undefined;
-      await executeDevWorker(location.home, launch, { signal: channel.controller.signal, environment: process.env,
+      integrity = createIntegrityOperation(location, record.operationId, () => channel.controller.signal.throwIfAborted(), channel.controller.signal);
+      await resolveControlRuntime(location, record.sourceOffer.runtime, { signal: channel.controller.signal, integrity });
+      const predecessor = record.predecessorId ? (await readDevPayloadMetadata(join(location.home, 'releases', record.predecessorId), target, { signal: channel.controller.signal })).receipt : undefined;
+      await executeDevWorker(location.home, launch, { signal: channel.controller.signal, environment: process.env, integrity,
         work: createDevPreparationWork(location, record, { ...(predecessor ? { predecessor } : {}) }) });
-    } finally { channel.dispose(); }
+    } finally { invalidateIntegrityOperation(integrity); channel.dispose(); }
     return;
   }
   requireTerminal();

@@ -1,9 +1,10 @@
-# PLAN4 T6 — application integrity and publisher boundaries (in progress)
+# PLAN4 T6 — application integrity and publisher boundaries (complete)
 
-T6 was admitted after the current T1–T5 gates passed. Its code has not yet
-passed the registered task validation gate. Historical BUILD rows do not
-establish current T6 completion. T7–T10 and final Story BUILD approval remain
-pending.
+T6 passed the current registered gate at4e2026b1a: BUILD32/TESTS32 accepted all
+29 mapped cases, typecheck and acceptance checks. The records below preserve
+earlier attempts and their corrections. T7–T10, final regression/native
+qualification and final human Story BUILD approval remain pending; historical
+later-task BUILD rows are not current proof.
 
 The implementation adds private process-local operation/candidate authority,
 bound to the original independent full inventory check and same-inode native

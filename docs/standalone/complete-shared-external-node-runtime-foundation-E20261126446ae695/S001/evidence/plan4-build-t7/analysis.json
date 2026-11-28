@@ -1,0 +1,325 @@
+{
+  "completed": true,
+  "answerType": "capability-discovery",
+  "module": "/Users/subhagho/work/projects/insors/insrc/src/installer",
+  "verdict": {
+    "capability": "An owned per-build writable npm/npx/node-gyp/header/library SDK copy with canonical protected Node execution, original verified runtime reuse limited to one process/home/full identity/operation, and one independent parent application check after positively closed dev-worker/source proof.",
+    "verdicts": [
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer",
+        "verdict": "partial-match",
+        "rationale": "The listed dev-toolchain.ts, runtime-binding.ts, dev-worker.ts and candidate-integrity.ts cover related components, but the profile does not evidence the complete writable SDK capability."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts",
+        "verdict": "partial-match",
+        "rationale": "launchDevWorker, readVerifiedDevResult and requireClosedDevAttempt cover worker/source closure, not a writable SDK copy."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev-git.ts",
+        "verdict": "partial-match",
+        "rationale": "prepareDevGit and inspectManagedDevCheckout provide accepted-source preparation, not SDK isolation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev-payload.ts",
+        "verdict": "partial-match",
+        "rationale": "createDevPreparationWork and verifyDevPayload provide dev staging and verification, without an evidenced writable SDK constructor."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev-toolchain.ts",
+        "verdict": "partial-match",
+        "rationale": "verifyDevToolchain and ownedDevBuildEnvironment provide private tool paths and owned aliases, but no SDK copy operation is evidenced."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev.ts",
+        "verdict": "partial-match",
+        "rationale": "PreparationContext, DevPreparationRecord and DevReleaseReceipt carry preparation identity/contracts rather than SDK copying."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/operation-control.ts",
+        "verdict": "unrelated",
+        "rationale": "openOperationControl and forwardImmediate provide operation IPC control, not the requested SDK capability."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-acquire.ts",
+        "verdict": "partial-match",
+        "rationale": "stageRuntime and closedRuntimeOperation support verified runtime staging and closure rather than a per-build writable SDK."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-archive.ts",
+        "verdict": "partial-match",
+        "rationale": "extractRuntimeProfile and extractRuntimeArchiveBytes expose runtime extraction, not an owned writable SDK copy."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-metadata.ts",
+        "verdict": "partial-match",
+        "rationale": "ResolvedPrivateRuntime and RuntimeInventory provide relevant identity/verification types without SDK construction."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-store.ts",
+        "verdict": "partial-match",
+        "rationale": "resolveRuntimeStore and verifyRuntimeEntry provide canonical verification, not a writable per-build copy."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-protection.ts",
+        "verdict": "partial-match",
+        "rationale": "protectRuntimeDescendants and sealRuntimeRoot protect the shared canonical tree, without providing SDK isolation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/application-payload.ts",
+        "verdict": "partial-match",
+        "rationale": "assertApplicationPayload covers application/runtime separation, not the writable SDK build path."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/dev-delivery.ts",
+        "verdict": "partial-match",
+        "rationale": "devDelivery and openPreparedDev orchestrate dev candidates but the profile does not evidence isolated writable SDK construction."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/ollama-service-worker.ts",
+        "verdict": "unrelated",
+        "rationale": "executeOllamaServiceWorker targets the separate Ollama service worker."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/operation-time-budgets.mjs",
+        "verdict": "unrelated",
+        "rationale": "operationTimeBudgets and qualificationNodeArguments configure time policy, not SDK content or authority."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/owned-file.ts",
+        "verdict": "unrelated",
+        "rationale": "closeOwnedFile and closeOwnedDescriptor are generic descriptor-closure helpers rather than SDK construction."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-binding.ts",
+        "verdict": "partial-match",
+        "rationale": "assertRuntimeBinding and resolveControlRuntime provide the existing consumer runtime-binding component."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-install.ts",
+        "verdict": "partial-match",
+        "rationale": "ensurePrivateRuntime supplies shared runtime provisioning, not an owned writable SDK copy."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-policy.ts",
+        "verdict": "partial-match",
+        "rationale": "privateRuntimePaths, runtimeStorePaths and privateRuntimeEnvironment supply the relevant paths/environment component."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts",
+        "verdict": "partial-match",
+        "rationale": "ownedRuntimeHome provides test-owned fixture allocation/cleanup, not a production writable SDK."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-store.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The runtime-store.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_dev-runtime-fixture.ts",
+        "verdict": "partial-match",
+        "rationale": "devRuntimeFixture provides runtime test setup, not the requested production SDK capability."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-runtime.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-runtime.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-worker.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/owned-runtime-home.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The owned-runtime-home.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_no-process-sentinel.ts",
+        "verdict": "unrelated",
+        "rationale": "The _no-process-sentinel.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_private-runtime-test.ts",
+        "verdict": "unrelated",
+        "rationale": "The _private-runtime-test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_runtime-fixture.ts",
+        "verdict": "partial-match",
+        "rationale": "completeNode22Fixture and node22Fixture provide test Node fixtures, not an operation-bound production SDK."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_runtime-profile-fixture.ts",
+        "verdict": "unrelated",
+        "rationale": "The _runtime-profile-fixture.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-complete-payload-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-complete-payload-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-git-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-git-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-git.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-git.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-manager-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-peers-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-manager-peers-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-manager.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-metadata.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-metadata.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-payload-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-payload-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-payload.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-payload.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-recovery-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-recovery-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-recovery.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-recovery.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-source-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-source-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-toolchain.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-toolchain.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/installed-dev-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The installed-dev-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/installed-dev.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The installed-dev.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/operation-control.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The operation-control.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-runtime-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The qualification-runtime-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-runtime.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The qualification-runtime.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-worker-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The qualification-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-worker.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The qualification-worker.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-acquire.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The runtime-acquire.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-install.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The runtime-install.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-policy.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The runtime-policy.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/application-payload.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The application-payload.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-complete-payload.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The dev-complete-payload.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-toolchain-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The dev-toolchain-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-process-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The ollama-process-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-production-worker.test.ts",
+        "verdict": "unrelated",
+        "rationale": "The ollama-production-worker.test.ts test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-service-worker-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The ollama-service-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      },
+      {
+        "path": "/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/operation-control-fixture.mjs",
+        "verdict": "unrelated",
+        "rationale": "The operation-control-fixture.mjs test/fixture profile does not expose a writable SDK construction operation."
+      }
+    ]
+  },
+  "bundle": {
+    "system": "code-shaper: capability-discovery anchored on an owned writable dev SDK with protected canonical Node and scoped verification.",
+    "focus": "Intent focus: owned writable dev SDK, scoped runtime reuse and closed-parent application proof. Answer type: capability-discovery. Scope bucket: S. Candidates evaluated: 61. Clear-match: 0 | Partial-match: 19 | Unrelated: 42. LLM verdict pass: skipped=false.",
+    "summary": "No complete implementation is established by these module profiles. dev-toolchain.ts and runtime-binding.ts provide related tool paths, aliases and consumer binding; dev-worker.ts and dev-payload.ts provide related preparation and verification components. Extend these components after inspecting their source; their names/profiles do not prove writable per-workspace SDK isolation, operation-scoped runtime reuse or a single independent parent application check.\nThe ownedRuntimeHome and runtime fixture helpers are relevant test scaffolding. Test files classified unrelated to delivering the capability can still be affected coverage and cleanup callers. This lookup does not establish complete call-graph coverage or prove the capability absent from all code.",
+    "structure": "## Clear matches\n_None_\n\n## Partial matches\n- installer (/Users/subhagho/work/projects/insors/insrc/src/installer) — The listed dev-toolchain.ts, runtime-binding.ts, dev-worker.ts and candidate-integrity.ts cover related components, but the profile does not evidence the complete writable SDK capability.\n- dev-worker.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts) — launchDevWorker, readVerifiedDevResult and requireClosedDevAttempt cover worker/source closure, not a writable SDK copy.; evidence names: DevPreparationResult, DevWorkerCancel, DevWorkerInput, DevWorkerLaunch, DevWorkerWork, devWorkerPaths, dispose, executeDevWorker, launchDevWorker, parseDevPreparationResult, parseDevWorkerCancel, parseDevWorkerLaunch, readClosedDevFailure, readVerifiedDevResult, readVerifiedDevSourceResult, requireClosedDevAttempt\n- dev-git.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-git.ts) — prepareDevGit and inspectManagedDevCheckout provide accepted-source preparation, not SDK isolation.; evidence names: DevGit, DevGitPreparation, devGitEnvironment, inspectLocalDevSource, inspectManagedDevCheckout, ownedDevGit, prepareDevGit, resolveDevSource\n- dev-payload.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-payload.ts) — createDevPreparationWork and verifyDevPayload provide dev staging and verification, without an evidenced writable SDK constructor.; evidence names: createDevPreparationWork, readDevPayloadMetadata, verifyDevPayload\n- dev-toolchain.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-toolchain.ts) — verifyDevToolchain and ownedDevBuildEnvironment provide private tool paths and owned aliases, but no SDK copy operation is evidenced.; evidence names: DevBuildOwner, DevCommandScope, DevToolchain, checkDevPrerequisites, devBuildEnvironment, installDevDependencies, loadDevBuildHelpers, ownedDevBuildEnvironment, verifyDevToolchain\n- dev.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev.ts) — PreparationContext, DevPreparationRecord and DevReleaseReceipt carry preparation identity/contracts rather than SDK copying.; evidence names: DevPreparationRecord, DevReleaseReceipt, DevSourceIntent, DevSourceOffer, PreparationContext, acceptResolvedDevSource, createDevSourceOffer, devCandidateFromReceipt, devObjectSchema, devPreparationPaths, devUpgradeOfferId, installedReceiptMode, parseDevDelivery, parseDevHooks, parseDevPreparation, parseDevRecord, parseDevReleaseReceipt, parseDevSourceOffer\n- runtime-acquire.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-acquire.ts) — stageRuntime and closedRuntimeOperation support verified runtime staging and closure rather than a per-build writable SDK.; evidence names: RuntimeStageOwner, StagedRuntime, assertRuntimeStage, closedRuntimeOperation, discardRuntimeStage, retainUncertainRuntimeStage, stageRuntime\n- runtime-archive.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-archive.ts) — extractRuntimeProfile and extractRuntimeArchiveBytes expose runtime extraction, not an owned writable SDK copy.; evidence names: RuntimeArchiveSources, extractRuntimeArchiveBytes, extractRuntimeProfile\n- runtime-metadata.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-metadata.ts) — ResolvedPrivateRuntime and RuntimeInventory provide relevant identity/verification types without SDK construction.; evidence names: ResolvedPrivateRuntime, RuntimeAsset, RuntimeCompletion, RuntimeInventory, RuntimeInventoryFile, RuntimeProfile, RuntimeProtection, RuntimeStorePaths, runtimeCompletionJson, runtimeInventoryJson\n- runtime-store.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-store.ts) — resolveRuntimeStore and verifyRuntimeEntry provide canonical verification, not a writable per-build copy.; evidence names: resolveRuntimeStore, verifyRuntimeEntry, verifyRuntimeInventory\n- runtime-protection.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-protection.ts) — protectRuntimeDescendants and sealRuntimeRoot protect the shared canonical tree, without providing SDK isolation.; evidence names: protectRuntimeDescendants, sealRuntimeRoot\n- application-payload.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/application-payload.ts) — assertApplicationPayload covers application/runtime separation, not the writable SDK build path.; evidence names: assertApplicationPayload\n- dev-delivery.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-delivery.ts) — devDelivery and openPreparedDev orchestrate dev candidates but the profile does not evidence isolated writable SDK construction.; evidence names: DevDeliveryOptions, devDelivery, openPreparedDev\n- runtime-binding.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-binding.ts) — assertRuntimeBinding and resolveControlRuntime provide the existing consumer runtime-binding component.; evidence names: assertRuntimeBinding, resolveControlRuntime\n- runtime-install.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-install.ts) — ensurePrivateRuntime supplies shared runtime provisioning, not an owned writable SDK copy.; evidence names: ensurePrivateRuntime\n- runtime-policy.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-policy.ts) — privateRuntimePaths, runtimeStorePaths and privateRuntimeEnvironment supply the relevant paths/environment component.; evidence names: privateRuntimeEnvironment, privateRuntimeIdentity, privateRuntimePaths, runtimeArchive, runtimeProfile, runtimeStorePaths\n- _owned-runtime-home.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts) — ownedRuntimeHome provides test-owned fixture allocation/cleanup, not a production writable SDK.; evidence names: ownedRuntimeHome\n- _dev-runtime-fixture.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_dev-runtime-fixture.ts) — devRuntimeFixture provides runtime test setup, not the requested production SDK capability.; evidence names: devRuntimeFixture\n- _runtime-fixture.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_runtime-fixture.ts) — completeNode22Fixture and node22Fixture provide test Node fixtures, not an operation-bound production SDK.; evidence names: archiveFixture, completeNode22Fixture, node22Fixture\n\n## Unrelated (evaluated)\n- operation-control.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/operation-control.ts) — openOperationControl and forwardImmediate provide operation IPC control, not the requested SDK capability.; evidence names: forwardImmediate, openOperationControl\n- ollama-service-worker.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/ollama-service-worker.ts) — executeOllamaServiceWorker targets the separate Ollama service worker.; evidence names: ServiceWorkerOptions, executeOllamaServiceWorker, ollamaServiceEnvironment\n- operation-time-budgets.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/operation-time-budgets.mjs) — operationTimeBudgets and qualificationNodeArguments configure time policy, not SDK content or authority.; evidence names: admitQualification, operationTimeBudgets, qualificationAdmitted, qualificationNodeArguments\n- owned-file.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/owned-file.ts) — closeOwnedFile and closeOwnedDescriptor are generic descriptor-closure helpers rather than SDK construction.; evidence names: closeOwnedDescriptor, closeOwnedFile\n- runtime-store.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-store.test.ts) — The runtime-store.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-runtime.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-runtime.test.ts) — The dev-runtime.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-worker-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs) — The dev-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-worker.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts) — The dev-worker.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- owned-runtime-home.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/owned-runtime-home.test.ts) — The owned-runtime-home.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- _no-process-sentinel.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_no-process-sentinel.ts) — The _no-process-sentinel.ts test/fixture profile does not expose a writable SDK construction operation.; evidence names: forbidProcesses\n- _private-runtime-test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_private-runtime-test.ts) — The _private-runtime-test.ts test/fixture profile does not expose a writable SDK construction operation.; evidence names: privateRuntimeTest\n- _runtime-profile-fixture.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_runtime-profile-fixture.ts) — The _runtime-profile-fixture.ts test/fixture profile does not expose a writable SDK construction operation.; evidence names: officialInputs\n- dev-complete-payload-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-complete-payload-fixture.mjs) — The dev-complete-payload-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-git-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-git-fixture.mjs) — The dev-git-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-git.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-git.test.ts) — The dev-git.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-manager-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs) — The dev-manager-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-manager-peers-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-peers-fixture.mjs) — The dev-manager-peers-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.; evidence names: createDevManagerPeers\n- dev-manager.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager.test.ts) — The dev-manager.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-metadata.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-metadata.test.ts) — The dev-metadata.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-payload-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-payload-fixture.mjs) — The dev-payload-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-payload.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-payload.test.ts) — The dev-payload.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-recovery-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-recovery-fixture.mjs) — The dev-recovery-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- dev-recovery.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-recovery.test.ts) — The dev-recovery.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-source-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-source-fixture.mjs) — The dev-source-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.; evidence names: createDevPayloadRepository\n- dev-toolchain.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-toolchain.test.ts) — The dev-toolchain.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- installed-dev-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/installed-dev-fixture.mjs) — The installed-dev-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- installed-dev.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/installed-dev.test.ts) — The installed-dev.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- operation-control.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/operation-control.test.ts) — The operation-control.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- qualification-runtime-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-runtime-fixture.mjs) — The qualification-runtime-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- qualification-runtime.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-runtime.test.ts) — The qualification-runtime.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- qualification-worker-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-worker-fixture.mjs) — The qualification-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- qualification-worker.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/qualification-worker.test.ts) — The qualification-worker.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- runtime-acquire.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-acquire.test.ts) — The runtime-acquire.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- runtime-install.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-install.test.ts) — The runtime-install.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- runtime-policy.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/runtime-policy.test.ts) — The runtime-policy.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- application-payload.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/application-payload.test.ts) — The application-payload.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-complete-payload.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-complete-payload.test.ts) — The dev-complete-payload.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- dev-toolchain-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-toolchain-fixture.mjs) — The dev-toolchain-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- ollama-process-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-process-fixture.mjs) — The ollama-process-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- ollama-production-worker.test.ts (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-production-worker.test.ts) — The ollama-production-worker.test.ts test/fixture profile does not expose a writable SDK construction operation.\n- ollama-service-worker-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/ollama-service-worker-fixture.mjs) — The ollama-service-worker-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n- operation-control-fixture.mjs (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/operation-control-fixture.mjs) — The operation-control-fixture.mjs test/fixture profile does not expose a writable SDK construction operation.\n\n## Related modules (concept.resolve)\n_Not run separately._\n\n## Diagnostics\nThe exploration returned all 61 stored graph candidates; coverage of the code graph itself is not established. This was profile-based discovery, not a call-graph trace. No complete writable SDK implementation is evidenced. Source inspection and exact caller/test searches must supplement this result; surface is limited to 15 candidates for scope S.",
+    "surface": "/Users/subhagho/work/projects/insors/insrc/src/installer :: installer :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev-toolchain.ts :: dev-toolchain.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-binding.ts :: runtime-binding.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts :: dev-worker.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev-payload.ts :: dev-payload.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev-delivery.ts :: dev-delivery.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev-git.ts :: dev-git.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/dev.ts :: dev.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-store.ts :: runtime-store.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-policy.ts :: runtime-policy.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-install.ts :: runtime-install.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/runtime-archive.ts :: runtime-archive.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_owned-runtime-home.ts :: _owned-runtime-home.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_dev-runtime-fixture.ts :: _dev-runtime-fixture.ts :: partial-match\n/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/_runtime-fixture.ts :: _runtime-fixture.ts :: partial-match",
+    "artefacts": "No clear-match implementation excerpt was retrieved; no existing complete SDK implementation is claimed.",
+    "upstream": ""
+  },
+  "limits": "Profiles do not prove complete SDK support or full call graph. Actual source/caller searches supplement this result."
+}

@@ -14,7 +14,9 @@ import { readBoundedFile, validatePayloadEntries } from './safe-zip.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
 import { readInstalledInventory, verifyInstalledControl } from './installed-control.js';
-import { privateRuntimePaths } from './runtime-policy.js';
+import { resolveOperationRuntime } from './runtime-binding.js';
+import { invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 export type InstalledReceipt = { mode: 'bundle'; manifest: ReleaseManifest; descriptor: ReleaseDescriptor }
   | { mode: 'dev'; manifest: ReleaseManifest; receipt: DevReleaseReceipt };
 function present(file: string): boolean {
@@ -38,7 +40,8 @@ export async function readInstalledReceipt(directory: string, target: Target): P
 
 /** One read-only installed launch operation; no acquisition, source build or app-tree scan. */
 export async function resolveInstalledControl(location: InstallationLocation, releaseId: string, target: Target,
-  options: { signal?: AbortSignal | undefined } = {}) {
+  options: { signal?: AbortSignal | undefined; integrity?: IntegrityOperation | undefined } = {}) {
+  try {
   parseInstaller('location', location); assertToken(releaseId); options.signal?.throwIfAborted();
   const directory = join(location.home, 'releases', releaseId), installed = await readInstalledReceipt(directory, target);
   const record = installed.mode === 'bundle' ? installed.descriptor : installed.receipt;
@@ -46,8 +49,9 @@ export async function resolveInstalledControl(location: InstallationLocation, re
   if (installed.mode === 'bundle') validatePayloadEntries(inventory, installed.descriptor);
   else if (digest(canonicalJson(inventory)) !== record.inventorySha256) throw new InstallerError('candidate-conflict', 'Dev inventory is not canonical');
   await verifyInstalledControl(directory, installed.manifest, inventory, options.signal);
-  const runtime = await privateRuntimePaths(location, installed.manifest.runtime, options);
+  const runtime = await resolveOperationRuntime(location, installed.manifest.runtime, options.integrity, options);
   const candidate: PreparedCandidate = Object.freeze({ releaseId, directory, manifest: installed.manifest,
     descriptorSha256: digest(canonicalJson(record)), payloadSha256: installed.manifest.payloadSha256, inventorySha256: record.inventorySha256 });
   options.signal?.throwIfAborted(); return { installed, candidate, inventory, runtime };
+  } catch (cause) { invalidateIntegrityOperation(options.integrity); throw cause; }
 }

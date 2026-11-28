@@ -3,6 +3,7 @@ register();
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import fs from 'node:fs';
+import io from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,11 +12,13 @@ import { withRun } from '../../../scripts/test-harness/process.mjs';
 import { createDevPayloadRepository } from './dev-source-fixture.mjs';
 import {createDevManagerPeers} from './dev-manager-peers-fixture.mjs';
 const { DevWorkerInput, executeDevWorker } = await import('../dev-worker.ts');
-const { createDevPreparationWork, verifyDevPayload } = await import('../dev-payload.ts');
+const { createDevPreparationWork, verifyDevPayload, readDevPayloadMetadata } = await import('../dev-payload.ts');
 const { devDelivery } = await import('../dev-delivery.ts');
 const { resolveInstallationLocation } = await import('../location.ts');
 const { requireTerminal } = await import('../terminal-admission.ts');
 const { managerFixture } = await import('./_manager-fixture.ts');
+const { createIntegrityOperation } = await import('../operation-integrity.ts');
+const { devWorkerPaths, readVerifiedDevBuildResult } = await import('../dev-worker.ts');
 const { ControllerStore } = await import('../controller-store.ts');
 const { canonicalJson } = await import('../release-descriptor.ts');
 const { runtimeArchive } = await import('../runtime-policy.ts');
@@ -26,7 +29,7 @@ if (mode === '--dev-preparation-worker') {
   try {
     const launch = await channel.launch, record = launch.checkpoint, home = process.argv[3];
     const location = resolveInstallationLocation(record.installationId, { home });
-    const predecessor = record.predecessorId ? (await verifyDevPayload(join(home, 'releases', record.predecessorId), record.sourceOffer.target, location)).receipt : undefined;
+    const predecessor = record.predecessorId ? (await readDevPayloadMetadata(join(home, 'releases', record.predecessorId), record.sourceOffer.target)).receipt : undefined;
     await executeDevWorker(home, launch, { environment: process.env, signal: channel.controller.signal,
       work: createDevPreparationWork(location, record, { ...(predecessor ? { predecessor } : {}) }) });
   } catch (error) { process.stderr.write(`${error.code ?? 'worker-error'}: controlled preparation refused\n`); process.exitCode = 2; }
@@ -47,6 +50,7 @@ if (mode === '--dev-preparation-worker') {
     const repository = join(root, 'repo'), {git, delivery, offer} = await createDevPayloadRepository(run, scope, repository, target, runtime);
     const home = join(root, 'h'); mkdirSync(home); const f = await createDevManagerPeers(home, runtimeDirectory, target, self);
     let publications = 0;
+    const appReads = new Map(), asyncOpen = io.open;
     const publish = ControllerStore.prototype.publishCandidate;
     ControllerStore.prototype.publishCandidate = function(...args) { this.assertHeld(); publications++; return publish.apply(this, args); };
     const write = fs.writeFileSync, managerBudgets = [];
@@ -67,7 +71,14 @@ if (mode === '--dev-preparation-worker') {
         assert.equal('manifest' in accepted, false); assert.equal('descriptorSha256' in accepted, false);
         const saved = JSON.parse(readFileSync(join(home,'install/operations',context.operationId,'dev-source.json'),'utf8'));
         assert.deepEqual(saved.sourceOffer,accepted); lease.assertHeld();
-        return originalPrepare(lease,accepted,context);
+        if(scenario!=='integrity')return originalPrepare(lease,accepted,context);
+        const integrity=context.integrity??createIntegrityOperation(lease.location,context.operationId,lease.assertHeld,context.signal);
+        io.open=async(...args)=>{const path=String(args[0]);if(typeof args[1]==='number'&&(/\/node_modules\/@insrc\/fixture\/dist\/(?:index\.js|addon\.node)$/.test(path)))appReads.set(path,(appReads.get(path)??0)+1);return asyncOpen(...args);};syncBuiltinESMExports();
+        const prepared=await originalPrepare(lease,accepted,{...context,integrity});
+        assert.equal(appReads.size,2);assert.deepEqual([...appReads.values()],[1,1],'authoritative parent hashes JS/native once after closed source/build proof');
+        await f.port.verify(prepared,f.location,integrity);await f.port.verify(prepared,f.location,integrity);
+        assert.deepEqual([...appReads.values()],[1,1],'same private preparation proof crosses publication without another full check');
+        return prepared;
       };
       const installed = await f.manager().install(admission, 'initial', delivery); assert.equal(installed.state.phase, 'ready', installed.state.message);
       assert.equal(publications,1); const selected = await f.port.open(f.location,offer.releaseId);
@@ -77,7 +88,21 @@ if (mode === '--dev-preparation-worker') {
       const candidateRecord = JSON.parse(readFileSync(join(home,'install/operations/initial/candidate.json'),'utf8'));
       assert.equal(candidateRecord.descriptorSha256,selected.descriptorSha256);
       async function advance(text) { writeFileSync(join(repository,'src/main.ts'),`export const source = ${text};\n`);await git(['commit','--quiet','-am',`source ${text}`],repository); }
-      if (scenario === 'profile') {
+      if(scenario==='integrity') {
+        // A genuine closed source worker may stage bad bytes. Parent integrity,
+        // before publication/shutdown, remains authoritative.
+        await advance(2);
+        f.peers.dev=devDelivery(target,{workerEntrypoint:self,environment:()=>({...process.env,INSRC_DEV_PAYLOAD_CASE:'tamper'})});
+        const proposed=await f.manager().checkUpgrade();
+        const rejected=await f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'bad-stage',action:'upgrade',acceptedOfferId:proposed.offerId});
+        assert.equal(rejected.state.phase,'preparing');assert.equal(rejected.state.errorCode,'archive-unsafe');
+        const failed=JSON.parse(readFileSync(join(home,'install/operations/bad-stage/dev-preparation.json'),'utf8'));
+        assert.equal((await readVerifiedDevBuildResult(home,failed)).outcome,'prepared');
+        const failedPaths=devWorkerPaths(home,failed);
+        await assert.rejects(verifyDevPayload(failedPaths.stage,target,f.location),{code:'archive-unsafe',message:'Immutable payload membership differs'});
+        assert.equal(publications,1);assert.equal(f.state.shutdowns.length,0);
+        assert.equal(f.manager().inspect().snapshot.installation.activeReleaseId,offer.releaseId);
+      } else if (scenario === 'profile') {
         assert.equal(process.env.INSRC_QUALIFICATION_PROFILE,'slow-vm');
         assert.equal(run.budgets.runMs,14400000);
         const observation=JSON.parse(readFileSync(join(home,checkpoint.checkoutRelativePath,'.insrc/tmp/dev-preparation/profile-observation.json'),'utf8'));
@@ -135,6 +160,6 @@ if (mode === '--dev-preparation-worker') {
         writeFileSync(join(selected.directory,'bootstrap.mjs'),'changed control');
         await assert.rejects(f.port.open(f.location,offer.releaseId));
       }
-    } finally {ControllerStore.prototype.publishCandidate=publish;fs.writeFileSync=write;syncBuiltinESMExports();}
+    } finally {ControllerStore.prototype.publishCandidate=publish;fs.writeFileSync=write;io.open=asyncOpen;syncBuiltinESMExports();}
   });
 }

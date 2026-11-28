@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-28T17:18:01.159644+00:00",
+  "task": "t7",
+  "findingsApplied": [
+    "SDK owner/root guard failures invalidate the private operation",
+    "prepareDevSdk rejects foreign workspace before creating a namespace and invalidates reuse",
+    "aliases compare original SDK object/root/active/workspace/run instead of trusting a copied owner callback alone",
+    "exact positive-baseline corruption diagnostics replace broad negative regexes",
+    "closed-worker source/build metadata is not app integrity authority; parent verifies once before publication",
+    "actualNode execution is compared to resolved canonical Node before control admission"
+  ],
+  "checks": [
+    "exact private full-identity runtime cache within one live operation; unknown/serialized context performs fresh verification",
+    "SDK source inventory digest, per-file bytes/hash/mode and original owner/workspace checks",
+    "application original-inventory proof transfer across same-inode publication and new-operation JS/native corruption refusal",
+    "all production launchDevWorker/readVerifiedDevBuildResult/prepareDevSdk references inspected; finalStage is the sole real launch caller",
+    "source checkout, manager/recovery/installed-dev tests and common captured cleanup closure",
+    "source whitespace check and explicit noEmit typecheck passed"
+  ],
+  "design": "Approved LLD8 already specifies these private ownership/interaction boundaries. Public wire/receipt/offer/recipe fields unchanged; no persistent entity or UX change. No new ERD/UX artifact needed; companion rendering not claimed.",
+  "limits": [
+    "T8 stable manager operation context/consumer and Ollama worker wiring pending",
+    "T9 universal fixture/qualifier audit and heavy/full scoped regression pending",
+    "T10 current-source macOS/Linux VM qualification pending",
+    "Windows execution/enablement deferred",
+    "retained failed fixture idp-MblL2T1.9GiB is left intact; host v2 daemon/Ollama untouched"
+  ]
+}

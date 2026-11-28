@@ -92,12 +92,12 @@ if (process.argv[2] === '--nested') {
   } catch (error) { process.stderr.write(`${error.code ?? 'fixture-worker-error'}: preparation refused\n`); process.exitCode = 2; }
   finally { channel.dispose(); }
 } else {
-  const [root, scenario] = process.argv.slice(2), home = join(root, 'home'); mkdirSync(home);
+  const [root, scenario, sharedHome] = process.argv.slice(2), home = sharedHome ?? join(root, 'home'); mkdirSync(home, { recursive: true });
   const target = { os: process.platform, arch: process.arch, baseline: 'protocol-fixture' };
   const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery: { mode: 'dev', repository: 'https://example.test/org/repo.git', branch: 'installer' },
     sourceCommit: 'b'.repeat(40), target, runtime: { version: '22.22.1', target, sha256: runtimeArchive(target).sha256, relativeExecutable: process.platform === 'win32' ? 'node.exe' : 'bin/node' }, recipeVersion: 'dev-v2-app-only' });
-  const record = { schemaVersion: 1, installationId: 'home', operationId: 'op', attemptId: 'attempt', workerNonce: 'n'.repeat(32),
-    sourceOffer, ...devPreparationPaths('op', 'attempt'), coordinatorRunId: randomUUID(), stage: 'accepted' };
+  const record = { schemaVersion: 1, installationId: 'home', operationId: `op-${scenario}`, attemptId: `attempt-${scenario}`, workerNonce: 'n'.repeat(32),
+    sourceOffer, ...devPreparationPaths(`op-${scenario}`, `attempt-${scenario}`), coordinatorRunId: randomUUID(), stage: 'accepted' };
   const { devRuntimeFixture } = await import('./_dev-runtime-fixture.ts');
   await devRuntimeFixture(home, target, 'home');
   const paths = devWorkerPaths(home, record), location = resolveInstallationLocation('home', { home });
@@ -143,8 +143,14 @@ if (process.argv[2] === '--nested') {
       return;
     }
     const result = await pending;
-    assert.equal(result.outcome, ['abort', 'eof'].includes(scenario) ? 'cancelled' : ['empty', 'missing', 'missing-file', 'tampered-file', 'wrong-size', 'extra-file'].includes(scenario) ? 'failed' : 'prepared');
+    assert.equal(result.outcome, ['abort', 'eof'].includes(scenario) ? 'cancelled' : ['empty', 'missing'].includes(scenario) ? 'failed' : 'prepared');
     assert.equal(existsSync(paths.active), false);
+    if (['missing-file', 'tampered-file', 'wrong-size', 'extra-file'].includes(scenario)) {
+      // A closed worker result is source/build proof only. The authoritative
+      // parent's independent full app check must still reject this stage.
+      await assert.rejects(readVerifiedDevResult(home, record), { code: 'preparation-uncertain' });
+      return;
+    }
     assert.deepEqual(await readVerifiedDevResult(home, record), result);
     const admissionFile = join(paths.workspace, 'child-admissions.jsonl');
     const admissions = existsSync(admissionFile) ? readFileSync(admissionFile, 'utf8').trim().split('\n') : [];

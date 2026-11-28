@@ -29,7 +29,7 @@ await withRun(run, async scope => {
   const {git, delivery, offer} = await createDevPayloadRepository(run, scope, repository, target, runtime);
   let sequence = 0;
   async function build(kind, expected) {
-    const home = join(root, 'h'); sequence++; mkdirSync(home, { recursive: true });
+    const home = join(parent, 'h'); sequence++; mkdirSync(home, { recursive: true });
     const priorReleases = existsSync(join(home, 'releases')) ? fingerprint(join(home, 'releases'), ['.']) : undefined;
     file(join(home, 'incumbent/keep'), 'incumbent remains selected and serving');
     const before = fingerprint(join(home, 'incumbent'), ['keep']), location = resolveInstallationLocation('fixture', { home });
@@ -82,7 +82,11 @@ await withRun(run, async scope => {
     assert.equal(readFileSync(join(paths.stage,'.dev-release.json'),'utf8'),canonicalJson(receipt));
     assert.equal(receipt.manifest.migrations[0].module,'out/hooks/verify.js');assert.deepEqual(receipt.manifest.compatiblePredecessors,[]);
     const policy=JSON.parse(readFileSync(join(paths.workspace,'dev-build-policy.json'),'utf8'));assert.equal(policy.cuda,'');
-    for(const kind of ['missing','runtime','escape','collision','linked','tamper'])await build(kind,kind==='missing'?'candidate-conflict':kind==='runtime'?'archive-unsafe':kind==='escape'||kind==='collision'||kind==='linked'||kind==='tamper'?'archive-unsafe':'source-build-failed');
+    for(const kind of ['missing','runtime','sdk','escape','collision','linked'])await build(kind,kind==='missing'?'candidate-conflict':kind==='linked'?'path-invalid':'archive-unsafe');
+    const corrupted=await build('tamper');
+    assert.equal(corrupted.result.outcome,'prepared','worker completion is not full application authority');
+    await assert.rejects(readVerifiedDevResult(corrupted.location.home,corrupted.record),{code:'preparation-uncertain'});
+    await assert.rejects(verifyDevPayload(corrupted.paths.stage,target,corrupted.location),{code:'archive-unsafe',message:'Immutable payload membership differs'});
     await build('cancel','cancelled');
   } else if (scenario === 'failures') {
     for(const kind of ['npm','build','fetch','probe','input-drift'])await build(kind,kind==='fetch'?'source-fetch-failed':'source-build-failed');

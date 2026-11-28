@@ -13,11 +13,8 @@ const { devPreparationPaths, parseDevReleaseReceipt, devUpgradeOfferId, acceptRe
 const { resolveInstallationLocation } = await import('../location.ts');
 const { canonicalJson, digest } = await import('../release-descriptor.ts');
 const { runtimeArchive } = await import('../runtime-policy.ts');
-const [root, scenario] = process.argv.slice(2), ownerRoot = join(root, 'owner'); mkdirSync(ownerRoot);
-const base = createRun(ownerRoot, { mode: 'build' }), run = { ...base, environment: () => ({ ...base.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
-const target = { os: process.platform, arch: process.arch, baseline: 'git-fixture' };
-const runtime = { version: '22.22.1', target, sha256: runtimeArchive(target).sha256, relativeExecutable: process.platform === 'win32' ? 'node.exe' : 'bin/node' };
 function fixtureStage(stage, record, prepared) {
+  const { target, runtime } = record.sourceOffer;
   const files = [];
   for (const path of ['bootstrap.mjs', 'manager.mjs', 'native/control.node', 'out/daemon/index.js', 'out/cli/index.js', ...prepared.migrations.map(x => x.module)]) {
     const value = Buffer.from('controlled Git preparation fixture'); mkdirSync(dirname(join(stage, path)), { recursive: true }); writeFileSync(join(stage, path), value);
@@ -31,6 +28,19 @@ function fixtureStage(stage, record, prepared) {
   writeFileSync(join(stage, 'inventory.json'), inventory); writeFileSync(join(stage, '.dev-release.json'), canonicalJson(receipt));
   return { inventorySha256, receipt };
 }
+if (process.argv[2] === '--git-worker') {
+  const [home, recordJson, predecessorJson] = process.argv.slice(3), record = JSON.parse(recordJson), predecessor = JSON.parse(predecessorJson), location = resolveInstallationLocation(record.installationId, { home });
+  let receipt, prepared;
+  const result = await executeDevWorker(home, { schemaVersion: 1, kind: 'prepare', checkpoint: record }, { environment: process.env, work: async (owner, commands, signal, stage) => {
+    prepared = await prepareDevGit(owner, commands, record, { location, predecessor, signal });
+    const value = fixtureStage(stage, record, prepared); receipt = value.receipt; return { inventorySha256: value.inventorySha256 };
+  } });
+  writeFileSync(join(devWorkerPaths(home, record).privateRoot, 'git-fixture-result.json'), JSON.stringify({ result, receipt, prepared }));
+} else {
+const [root, scenario] = process.argv.slice(2), ownerRoot = join(root, 'owner'); mkdirSync(ownerRoot);
+const base = createRun(ownerRoot, { mode: 'build' }), run = { ...base, environment: () => ({ ...base.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
+const target = { os: process.platform, arch: process.arch, baseline: 'git-fixture' };
+const runtime = { version: '22.22.1', target, sha256: runtimeArchive(target).sha256, relativeExecutable: process.platform === 'win32' ? 'node.exe' : 'bin/node' };
 await withRun(run, async scope => {
   const git = ownedDevGit(run, scope), repository = join(root, 'source repo 源'); mkdirSync(repository);
   await git(['init', '--quiet', '--initial-branch=installer'], repository);
@@ -58,11 +68,11 @@ await withRun(run, async scope => {
     const record = { schemaVersion: 1, installationId: location.installationId, operationId: `op-${attemptId}`, attemptId, workerNonce: 'n'.repeat(32),
       sourceOffer: accepted, ...devPreparationPaths(`op-${attemptId}`, attemptId), coordinatorRunId: randomUUID(), stage: 'accepted',
       ...(predecessor ? { predecessorId: predecessor.manifest.releaseId } : {}) };
-    let receipt, prepared;
-    const result = await executeDevWorker(location.home, { schemaVersion: 1, kind: 'prepare', checkpoint: record }, { environment: process.env, work: async (owner, commands, signal, stage) => {
-      prepared = await prepareDevGit(owner, commands, record, { location, predecessor, signal });
-      const value = fixtureStage(stage, record, prepared); receipt = value.receipt; return { inventorySha256: value.inventorySha256 };
-    } });
+    const { devRuntimeFixture } = await import('./_dev-runtime-fixture.ts');
+    const { runtime: selected } = await devRuntimeFixture(location.home, target);
+    const child = await scope.start(selected.node, [process.argv[1], '--git-worker', location.home, JSON.stringify(record), JSON.stringify(predecessor ?? null)], { env: { ...run.environment(), NODE_OPTIONS: '', NODE_PATH: '' } });
+    assert.equal(child.code, 0, readFileSync(child.log, 'utf8'));
+    const { result, receipt, prepared } = JSON.parse(readFileSync(join(devWorkerPaths(location.home, record).privateRoot, 'git-fixture-result.json'), 'utf8'));
     const paths = devWorkerPaths(location.home, record);
     if (expectedFailure) {
       assert.equal(result.outcome, 'failed'); assert.equal(JSON.parse(readFileSync(paths.diagnostic, 'utf8')).code, expectedFailure);
@@ -155,3 +165,5 @@ await withRun(run, async scope => {
     assert.equal(readFileSync(join(otherLocation.home, 'incumbent.keep'), 'utf8'), 'keep');
   }
 });
+
+}

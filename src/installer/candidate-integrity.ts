@@ -6,7 +6,6 @@ import type { PreparedCandidate } from './bundle.js';
 import type { InstallationLocation } from './contracts.js';
 import { InstallerError } from './contracts.js';
 import { assertToken } from './location.js';
-import { parseInstaller } from './schemas.js';
 import { canonicalJson, digest } from './release-descriptor.js';
 import type { PayloadInventory } from './release-descriptor.js';
 import { assertVerifiedPayloadInventory, verifyPayloadInventory, verifyPublishedPayload } from './safe-zip.js';
@@ -14,39 +13,20 @@ import { readInstalledReceipt } from './installed-receipt.js';
 import { readInstalledInventory } from './installed-control.js';
 import { closedRuntimeOperation } from './runtime-acquire.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import { assertIntegrityOperationCurrent, integrityOperationSignals, invalidateIntegrityOperation as invalidateCandidateIntegrity } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
+export { createIntegrityOperation as createCandidateIntegrityOperation, bindIntegritySignal as bindCandidateIntegritySignal } from './operation-integrity.js';
+export { invalidateCandidateIntegrity };
+export type CandidateIntegrityOperation = IntegrityOperation;
 
-declare const operationBrand: unique symbol;
-export interface CandidateIntegrityOperation { readonly [operationBrand]: true }
-interface Operation {
-  home: string; installationId: string; operationId: string; assertCurrent(): void;
-  signals: Set<AbortSignal>; failed: boolean;
-  candidates: WeakMap<PreparedCandidate, { identity: string; root: Stats }>;
-}
-const operations = new WeakMap<CandidateIntegrityOperation, Operation>();
+type CandidateProofs = WeakMap<PreparedCandidate, { identity: string; root: Stats }>;
+const operations = new WeakMap<CandidateIntegrityOperation, CandidateProofs>();
 const conflict = (message: string) => new InstallerError('candidate-conflict', message);
 
-/** Called by trusted owning code, never reconstructed from operation metadata. */
-export function createCandidateIntegrityOperation(location: InstallationLocation, operationId: string, assertCurrent: () => void, signal?: AbortSignal): CandidateIntegrityOperation {
-  const checked = parseInstaller('location', location); assertToken(operationId); signal?.throwIfAborted(); assertCurrent();
-  const operation = Object.freeze({}) as CandidateIntegrityOperation;
-  operations.set(operation, { home: checked.home, installationId: checked.installationId, operationId, assertCurrent, signals: new Set(signal ? [signal] : []), failed: false, candidates: new WeakMap() });
-  return operation;
-}
-export function invalidateCandidateIntegrity(operation?: CandidateIntegrityOperation): void {
-  const state = operation && operations.get(operation); if (state) { state.failed = true; state.candidates = new WeakMap(); }
-}
-function current(operation: CandidateIntegrityOperation | undefined, location: InstallationLocation): Operation | undefined {
-  const state = operation && operations.get(operation);
-  if (!state) return undefined;
-  if (state.failed || state.home !== location.home || state.installationId !== location.installationId) throw conflict('Application verification operation is failed or belongs to another installation');
-  try { for (const signal of state.signals) signal.throwIfAborted(); state.assertCurrent(); }
-  catch (cause) { invalidateCandidateIntegrity(operation); throw cause; }
-  return state;
-}
-/** Producer cancellation joins the owning operation, even when its factory had
- * no signal. Verification-only timeout signals are never registered here. */
-export function bindCandidateIntegritySignal(operation: CandidateIntegrityOperation | undefined, location: InstallationLocation, signal?: AbortSignal): void {
-  const state = current(operation, location); if (state && signal) state.signals.add(signal); current(operation, location);
+function current(operation: CandidateIntegrityOperation | undefined, location: InstallationLocation): { signals: readonly AbortSignal[]; candidates: CandidateProofs } | undefined {
+  if (!operation || !assertIntegrityOperationCurrent(operation, location)) return undefined;
+  let candidates = operations.get(operation); if (!candidates) { candidates = new WeakMap(); operations.set(operation, candidates); }
+  return { signals: integrityOperationSignals(operation, location), candidates };
 }
 function identity(candidate: PreparedCandidate, location: InstallationLocation): string {
   assertToken(candidate.releaseId);

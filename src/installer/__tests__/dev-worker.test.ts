@@ -1,30 +1,47 @@
-import { test } from 'node:test';
+import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import type { ChildProcess } from 'node:child_process';
 import { node22Fixture } from './_runtime-fixture.js';
-import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
-import { DevWorkerInput } from '../dev-worker.js';
+import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
+import { DevWorkerInput, devWorkerPaths, executeDevWorker } from '../dev-worker.js';
 import { createDevSourceOffer, devPreparationPaths } from '../dev.js';
 import { runtimeArchive } from '../runtime-policy.js';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
+import { allowDevFixtureLinks } from './_dev-fixture-links.js';
+import { devRuntimeFixture } from './_dev-runtime-fixture.js';
+const capture = await ownedRuntimeHome('idw-'), home = join(capture.root, 'h');
+before(async () => { await devRuntimeFixture(home, { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'protocol-fixture' }, 'home', capture); });
+after(async () => {
+  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+  await capture.cleanup();
+});
+test('source worker rejects same-version foreign executing Node before control admission', async () => {
+  const target = { os: process.platform as 'darwin' | 'linux' | 'win32', arch: process.arch as 'arm64' | 'x64', baseline: 'protocol-fixture' };
+  const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery: { mode: 'dev', repository: 'https://example.test/repo.git', branch: 'installer' }, sourceCommit: 'a'.repeat(40), target,
+    runtime: { version: '22.22.1', target, sha256: runtimeArchive(target).sha256, relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' }, recipeVersion: 'dev-v2-app-only' });
+  const checkpoint = { schemaVersion: 1, installationId: 'home', operationId: 'foreign-process', attemptId: 'foreign-process', workerNonce: 'n'.repeat(32), sourceOffer,
+    ...devPreparationPaths('foreign-process', 'foreign-process'), stage: 'accepted' as const, coordinatorRunId: randomUUID() };
+  await assert.rejects(executeDevWorker(home, { schemaVersion: 1, kind: 'prepare', checkpoint }, { work: async () => assert.fail('Foreign process admitted source work') }),
+    { code: 'runtime-invalid', message: 'Consumer is not bound to its exact verified installation runtime' });
+  assert.equal(existsSync(devWorkerPaths(home, checkpoint).identity), false);
+  assert.equal(existsSync(devWorkerPaths(home, checkpoint).checkout), false);
+});
 async function scenario(name: string): Promise<void> {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'insrc-dev-worker-')), children: ChildProcess[] = [], node = await node22Fixture();
+  const root = join(capture.root, name), node = await node22Fixture(); mkdirSync(root);
   try {
     const file = realpathSync('src/installer/__tests__/dev-worker-fixture.mjs');
     const args = name === 'coordinator'
       ? ['--import', 'tsx', '--test', '--test-concurrency=1', '--test-name-pattern=Retained owned group|Whole preparation budget', 'scripts/__tests__/test-harness-coordinator.test.ts']
-      : [file, root, name];
-    const child = spawnFixture(node.executable, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] });
-    children.push(child); let output = '';
+      : [file, root, name, home];
+    const child = capture.trackChild(spawnFixture(node.executable, args, { env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', NODE_TEST_CONTEXT: undefined }, stdio: ['ignore', 'pipe', 'pipe'] })); let output = '';
     child.stdout!.on('data', value => { output += String(value); }); child.stderr!.on('data', value => { output += String(value); });
     const code = (await once(child, 'close'))[0]; assert.equal(code, 0, output);
     if (name === 'coordinator') { assert.match(output, /^# pass 2$/m); assert.match(output, /^# skipped 0$/m); }
-  } finally { await stopOwnedChildren(children); node.cleanup(); rmSync(root, { recursive: true, force: true }); }
+  } finally { node.cleanup(); }
 }
 test('cancel-or-terminal-eof-drains-owned-preparation-actors-before-return', async () => { await scenario('abort'); await scenario('eof'); await scenario('coordinator'); });
 test('held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup', async () => { await scenario('tamper'); await scenario('held'); });

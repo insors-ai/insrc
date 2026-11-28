@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown
+not ok 1 - dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown
+  ---
+  duration_ms: 65055.584542
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-parent-integrity.test.ts:1:389'
+  failureType: 'testCodeFailure'
+  error: |-
+    node:internal/modules/run_main:123
+        triggerUncaughtException(
+        ^
+    
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'preparing'
+    - 'blocked'
+    
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs:98:16
+        at async withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:17)
+        at async file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs:49:3 {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 'preparing',
+      expected: 'blocked',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs:98:16
+    async withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:17)
+    async file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-manager-fixture.mjs:49:3 {
+    TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-parent-integrity.test.ts:19:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65177.424833

@@ -1,0 +1,240 @@
+TAP version 13
+# Subtest: cancel-or-terminal-eof-drains-owned-preparation-actors-before-return
+not ok 1 - cancel-or-terminal-eof-drains-owned-preparation-actors-before-return
+  ---
+  duration_ms: 55439.020458
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:1:2065'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69
+    function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
+                                                                                  ^
+    
+    InstallerError: Existing attempt requires explicit reconciliation instead of another worker
+        at uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+        at launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+        at withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+      code: 'preparation-uncertain',
+      [cause]: undefined
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+    launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+    withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+    scenario (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:31:58)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:35:117)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup
+not ok 2 - held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup
+  ---
+  duration_ms: 1132.889917
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:1:2229'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69
+    function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
+                                                                                  ^
+    
+    InstallerError: Existing attempt requires explicit reconciliation instead of another worker
+        at uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+        at launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+        at withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+      code: 'preparation-uncertain',
+      [cause]: undefined
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+    launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+    withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+    scenario (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:31:58)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:36:94)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result
+not ok 3 - worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result
+  ---
+  duration_ms: 1153.886333
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:1:2367'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69
+    function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
+                                                                                  ^
+    
+    InstallerError: Existing attempt requires explicit reconciliation instead of another worker
+        at uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+        at launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+        at withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+      code: 'preparation-uncertain',
+      [cause]: undefined
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+    launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+    withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+    scenario (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:31:58)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:38:126)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: owned-process evidence excludes unregistered detached descendants
+not ok 4 - owned-process evidence excludes unregistered detached descendants
+  ---
+  duration_ms: 1134.159041
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:1:2589'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69
+    function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
+                                                                                  ^
+    
+    InstallerError: Existing attempt requires explicit reconciliation instead of another worker
+        at uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+        at launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+        at withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+      code: 'preparation-uncertain',
+      [cause]: undefined
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+    launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+    withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+    scenario (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:31:58)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:40:89)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: worker completion durably flushes proof and refuses a failed result flush
+not ok 5 - worker completion durably flushes proof and refuses a failed result flush
+  ---
+  duration_ms: 1151.319208
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:1:2714'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69
+    function uncertain(message: string, cause?: unknown): InstallerError { return new InstallerError('preparation-uncertain', message, { cause }); }
+                                                                                  ^
+    
+    InstallerError: Existing attempt requires explicit reconciliation instead of another worker
+        at uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+        at launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+        at withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+        at file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+      code: 'preparation-uncertain',
+      [cause]: undefined
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:69:79)
+    launchDevWorker (/Users/subhagho/work/projects/insors/insrc/src/installer/dev-worker.ts:317:97)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:115:21
+    withRun (file:///Users/subhagho/work/projects/insors/insrc/scripts/test-harness/process.mjs:180:23)
+    file:///Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker-fixture.mjs:108:15 {
+    scenario (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:31:58)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc/src/installer/__tests__/dev-worker.test.ts:41:97)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: worker input rejects oversized launch and foreign cancellation frames
+ok 6 - worker input rejects oversized launch and foreign cancellation frames
+  ---
+  duration_ms: 9.708583
+  type: 'test'
+  ...
+# Subtest: worker framing preserves fragmented UTF-8 and rejects malformed byte frames
+ok 7 - worker framing preserves fragmented UTF-8 and rejects malformed byte frames
+  ---
+  duration_ms: 5.66075
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 2
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61357.775708

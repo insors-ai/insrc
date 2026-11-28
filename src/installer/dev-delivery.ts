@@ -14,9 +14,12 @@ import type { PreparedCandidate, PreparationLease } from './bundle.js';
 import { devPreparationPaths, parseDevDelivery, parseDevHooks, parseDevPreparation, parseDevSourceOffer } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer, PreparationContext } from './dev.js';
 import { inspectLocalDevSource, inspectManagedDevCheckout, ownedDevGit, resolveDevSource } from './dev-git.js';
-import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevResult, readVerifiedDevSourceResult } from './dev-worker.js';
+import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevBuildResult, readVerifiedDevSourceResult } from './dev-worker.js';
 import { devBuildEnvironment, verifyDevToolchain } from './dev-toolchain.js';
-import { verifyDevPayload } from './dev-payload.js';
+import { readDevPayloadMetadata, verifyDevPayload } from './dev-payload.js';
+import { rememberCandidateIntegrity, verifyCandidateIntegrity } from './candidate-integrity.js';
+import { assertIntegrityOperationCurrent, bindIntegritySignal, invalidateIntegrityOperation } from './operation-integrity.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 import { resolveInstalledControl } from './installed-receipt.js';
 import { assertToken } from './location.js';
 import { canonicalJson } from './release-descriptor.js';
@@ -53,9 +56,9 @@ async function ownedScope<T>(environment: NodeJS.ProcessEnv, work: (run: BuildRu
   return result as T;
 }
 
-export async function openPreparedDev(location: InstallationLocation, releaseId: string, target: Target): Promise<PreparedCandidate> {
+export async function openPreparedDev(location: InstallationLocation, releaseId: string, target: Target, options: { signal?: AbortSignal | undefined; integrity?: IntegrityOperation | undefined } = {}): Promise<PreparedCandidate> {
   parseInstaller('location', location); assertToken(releaseId);
-  const { installed, candidate } = await resolveInstalledControl(location, releaseId, target);
+  const { installed, candidate } = await resolveInstalledControl(location, releaseId, target, options);
   if (installed.mode !== 'dev') throw new InstallerError('candidate-conflict', 'Selected release is not dev delivery');
   return candidate;
 }
@@ -64,11 +67,11 @@ async function finalStage(store: PreparationLease, record: DevPreparationRecord,
   const current = context.readCheckpoint();
   if (!current || !['building', 'prepared'].includes(current.stage) || canonicalJson({ ...current, stage: record.stage }) !== canonicalJson(record)) throw uncertain('Finalization lacks its matching admitted attempt');
   const destination = join(store.location.home, 'releases', record.sourceOffer.releaseId), published = existsSync(destination);
-  const proof = published ? readVerifiedDevSourceResult : readVerifiedDevResult;
+  const proof = published ? readVerifiedDevSourceResult : readVerifiedDevBuildResult;
   const result = await proof(store.location.home, record);
   if (result.outcome !== 'prepared') throw new InstallerError(result.outcome === 'cancelled' ? 'source-cancelled' : 'source-build-failed', 'Private source preparation did not complete; inspect its retained diagnostic');
   const paths = devWorkerPaths(store.location.home, record);
-  const { receipt } = await verifyDevPayload(published ? destination : paths.stage, target, store.location, { ...(context.signal ? { signal: context.signal } : {}) });
+  const { receipt, inventory } = await verifyDevPayload(published ? destination : paths.stage, target, store.location, { integrity: context.integrity, ...(context.signal ? { signal: context.signal } : {}) });
   const pkg = JSON.parse((await readBoundedFile(join(paths.checkout, 'package.json'), MAX_CONTROL_BYTES)).toString('utf8')) as { insrcInstaller?: unknown };
   if (canonicalJson(receipt.sourceOffer) !== canonicalJson(record.sourceOffer) || receipt.checkoutRelativePath !== record.checkoutRelativePath
     || receipt.inventorySha256 !== result.inventorySha256 || canonicalJson(receipt.manifest.migrations) !== canonicalJson(parseDevHooks(pkg.insrcInstaller))
@@ -80,20 +83,25 @@ async function finalStage(store: PreparationLease, record: DevPreparationRecord,
   context.checkpoint({ ...record, stage: 'prepared' });
   if (published) {
     try {
-      await verifyDevPayload(destination, target, store.location, { expectedReceipt: receipt, ...(context.signal ? { signal: context.signal } : {}) });
       await flushDirectoryTree(destination, context.signal); flushParents(destination, store.location.home);
     } catch (cause) { throw new InstallerError('candidate-conflict', 'Immutable dev release ID already has different or invalid bytes', { cause }); }
   } else {
     context.signal?.throwIfAborted(); store.assertHeld(); store.publishCandidate(paths.stage, receipt.manifest.releaseId);
   }
-  return openPreparedDev(store.location, receipt.manifest.releaseId, target);
+  const candidate = await openPreparedDev(store.location, receipt.manifest.releaseId, target, { integrity: context.integrity, signal: context.signal });
+  await rememberCandidateIntegrity(candidate, store.location, inventory, context.integrity, context.signal);
+  store.assertHeld(); context.signal?.throwIfAborted(); return candidate;
 }
 
 export function devDelivery(target: Target, options: DevDeliveryOptions): DeliveryPort {
   const runtime: RuntimeIdentity = { version: PRIVATE_NODE_VERSION, target, sha256: runtimeArchive(target).sha256,
     relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' };
   const inherited = () => options.environment?.() ?? process.env;
-  const prepare: DeliveryPort['prepare'] = (store, input, context) => prepareCandidate(store, input, context);
+  async function guarded<T>(location: InstallationLocation, context: PreparationContext, work: () => Promise<T>): Promise<T> {
+    try { bindIntegritySignal(context.integrity, location, context.signal); assertIntegrityOperationCurrent(context.integrity, location, context.operationId); return await work(); }
+    catch (cause) { invalidateIntegrityOperation(context.integrity); throw cause; }
+  }
+  const prepare: DeliveryPort['prepare'] = (store, input, context) => guarded(store.location, context, () => prepareCandidate(store, input, context));
   async function prepareCandidate(store: PreparationLease, input: Parameters<DeliveryPort['prepare']>[1], context: PreparationContext, retry?: DevPreparationRecord): Promise<PreparedCandidate> {
     store.assertHeld(); context.signal?.throwIfAborted();
     if (input.kind !== 'dev-source') throw new InstallerError('delivery-invalid', 'Dev preparation requires an accepted dev source offer');
@@ -110,17 +118,18 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     if (predecessorId) {
       // No implicit bundle/legacy adoption. Selected source preflight is done
       // by the fresh worker, or below when reusing an existing payload.
-      predecessor = (await verifyDevPayload(join(store.location.home, 'releases', predecessorId), target, store.location)).receipt;
+      predecessor = (await readDevPayloadMetadata(join(store.location.home, 'releases', predecessorId), target, { ...(context.signal ? { signal: context.signal } : {}) })).receipt;
       const prior = predecessor.sourceOffer;
       if (canonicalJson(prior.delivery) !== canonicalJson(offer.delivery) || canonicalJson(prior.target) !== canonicalJson(offer.target)
         || canonicalJson(prior.runtime) !== canonicalJson(offer.runtime) || prior.recipeVersion !== offer.recipeVersion) throw new InstallerError('source-incompatible', 'Selected dev provenance differs from the accepted source recipe');
     }
-    const toolchain = await verifyDevToolchain(store.location, offer.runtime, { requireCurrentProcess: false, signal: context.signal }), environment = devBuildEnvironment(toolchain, inherited());
+    const toolchain = await verifyDevToolchain(store.location, offer.runtime, { requireCurrentProcess: false, signal: context.signal, integrity: context.integrity }), environment = devBuildEnvironment(toolchain, inherited());
     const destination = join(store.location.home, 'releases', offer.releaseId);
     if (existsSync(destination)) {
-      let receipt: DevReleaseReceipt;
-      try { receipt = (await verifyDevPayload(destination, target, store.location)).receipt; }
+      let verified: Awaited<ReturnType<typeof verifyDevPayload>>;
+      try { verified = await verifyDevPayload(destination, target, store.location, { integrity: context.integrity, ...(context.signal ? { signal: context.signal } : {}) }); }
       catch (cause) { throw new InstallerError('candidate-conflict', 'Existing immutable dev release is invalid; retain it for inspection', { cause }); }
+      const { receipt, inventory } = verified;
       if (canonicalJson(receipt.sourceOffer) !== canonicalJson(offer)) throw new InstallerError('candidate-conflict', 'Existing dev release ID names another source');
       parseReleaseManifest(receipt.manifest, { target, ...(offer.releaseId !== predecessorId ? { predecessorId } : {}) });
       await ownedScope(environment, async (run, scope) => {
@@ -131,7 +140,9 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
       });
       store.assertHeld(); context.signal?.throwIfAborted();
       await flushDirectoryTree(destination, context.signal); flushParents(destination, store.location.home);
-      return openPreparedDev(store.location, offer.releaseId, target);
+      const candidate = await openPreparedDev(store.location, offer.releaseId, target, { integrity: context.integrity, signal: context.signal });
+      await rememberCandidateIntegrity(candidate, store.location, inventory, context.integrity, context.signal);
+      store.assertHeld(); context.signal?.throwIfAborted(); return candidate;
     }
     const attemptId = randomUUID(), operationId = context.operationId;
     const record = parseDevPreparation({ schemaVersion: 1, installationId: store.location.installationId, operationId, sourceOffer: offer,
@@ -140,7 +151,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     context.checkpoint(record); // Durable acceptance precedes every worker admission.
     context.checkpoint({ ...record, stage: 'building' });
     const result = await ownedScope(environment, (_run, scope, deadline) => launchDevWorker(scope, store.location, record, {
-      entrypoint: options.workerEntrypoint, environment, deadline,
+      entrypoint: options.workerEntrypoint, environment, deadline, integrity: context.integrity,
       ...(context.signal ? { signal: context.signal } : {}),
     }));
     if (result.outcome !== 'prepared') {
@@ -153,35 +164,41 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     resolve: delivery => resolveDevSource(delivery, target, runtime, { environment: inherited() }),
     prepare,
     async resumePreparation(store, context) {
-      store.assertHeld(); context.signal?.throwIfAborted();
-      const record = context.readCheckpoint();
-      const inspected = store.inspect();
-      if (!record || inspected.kind !== 'present' || inspected.snapshot.operation?.operationId !== context.operationId
-        || inspected.snapshot.operation.phase !== 'preparing' || record.operationId !== context.operationId || record.installationId !== store.location.installationId
-        || record.predecessorId !== inspected.snapshot.installation.activeReleaseId
-        || canonicalJson(record.sourceOffer.delivery) !== canonicalJson(parseDevDelivery(inspected.snapshot.installation.delivery))) throw uncertain('Recovery lacks its original preparing source/checkpoint');
-      // Source-only proof also works after native publication moved the stage.
-      // A failed attempt may retain edited source, so retry separately proves
-      // its actor closure without granting cleanup/deletion of those edits.
-      let result;
-      try { result = await readClosedDevFailure(store.location.home, record); }
-      catch (cause) {
-        try {
-          const prepared = await readVerifiedDevSourceResult(store.location.home, record);
-          if (prepared.outcome !== 'prepared' || !['building', 'prepared'].includes(record.stage)) throw cause;
-          return await finalStage(store, record, target, context);
-        } catch (error) { throw uncertain('Retained preparation cannot be reconciled; keep its evidence and source', error); }
-      }
-      if (!['building', result.outcome].includes(record.stage)) throw uncertain('Recorded preparation stage contradicts its closed outcome');
-      const failed: DevPreparationRecord = { ...record, stage: result.outcome };
-      context.checkpoint(failed);
-      context.signal?.throwIfAborted();
-      return prepareCandidate(store, record.sourceOffer, context, failed);
+      return guarded(store.location, context, async () => {
+        store.assertHeld(); context.signal?.throwIfAborted();
+        const record = context.readCheckpoint();
+        const inspected = store.inspect();
+        if (!record || inspected.kind !== 'present' || inspected.snapshot.operation?.operationId !== context.operationId
+          || inspected.snapshot.operation.phase !== 'preparing' || record.operationId !== context.operationId || record.installationId !== store.location.installationId
+          || record.predecessorId !== inspected.snapshot.installation.activeReleaseId
+          || canonicalJson(record.sourceOffer.delivery) !== canonicalJson(parseDevDelivery(inspected.snapshot.installation.delivery))) throw uncertain('Recovery lacks its original preparing source/checkpoint');
+        // Source-only proof also works after native publication moved the stage.
+        // A failed attempt may retain edited source, so retry separately proves
+        // its actor closure without granting cleanup/deletion of those edits.
+        let result;
+        try { result = await readClosedDevFailure(store.location.home, record); }
+        catch (cause) {
+          try {
+            const prepared = await readVerifiedDevSourceResult(store.location.home, record);
+            if (prepared.outcome !== 'prepared' || !['building', 'prepared'].includes(record.stage)) throw cause;
+            return await finalStage(store, record, target, context);
+          } catch (error) { throw uncertain('Retained preparation cannot be reconciled; keep its evidence and source', error); }
+        }
+        if (!['building', result.outcome].includes(record.stage)) throw uncertain('Recorded preparation stage contradicts its closed outcome');
+        const failed: DevPreparationRecord = { ...record, stage: result.outcome };
+        context.checkpoint(failed);
+        context.signal?.throwIfAborted();
+        return prepareCandidate(store, record.sourceOffer, context, failed);
+      });
     },
     open: (location, releaseId) => openPreparedDev(location, releaseId, target),
-    async verify(candidate, location) {
-      const verified = await openPreparedDev(location, candidate.releaseId, target);
-      if (canonicalJson(verified) !== canonicalJson(candidate)) throw new InstallerError('candidate-conflict', 'Dev candidate differs from its stored immutable receipt/payload');
+    async verify(candidate, location, integrity) {
+      try {
+        const verified = await openPreparedDev(location, candidate.releaseId, target, { integrity });
+        if (canonicalJson(verified) !== canonicalJson(candidate)) throw new InstallerError('candidate-conflict', 'Dev candidate differs from its stored immutable receipt/payload');
+        await readDevPayloadMetadata(candidate.directory, target);
+        await verifyCandidateIntegrity(candidate, location, integrity);
+      } catch (cause) { invalidateIntegrityOperation(integrity); throw cause; }
     },
   };
 }

@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-28T17:18:01.159644+00:00",
+  "availableBytes": 32522510336,
+  "reboot": {
+    "userConfirmed": true,
+    "exactOldRunRecovered": "75a26623-80fb-41a4-9954-9b9aa3e5b497",
+    "kernelBootTime": 1795875831,
+    "diskFreeGiBAfterBoot": 43,
+    "diskFreeGiBLatest": 34,
+    "knownPreBootTempFootprintsGiB": [
+      13,
+      4.4
+    ],
+    "preBootSwapUnknown": true,
+    "scratchImage": "/Volumes/VM DISK/insrc-plan4-t1b3dbhl/scratch.sparseimage",
+    "scratchUnmounted": true,
+    "neverAdoptOldFixtures": true
+  },
+  "recordedSessionObservations": {
+    "currentFreeGiB": 29,
+    "knownRetainedFixture": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/idp-MblL2T",
+    "retainedGiB": 1.9,
+    "swapMiB": 11590.75,
+    "physicalRAMGiB": 36,
+    "usedRAMGiB": 35,
+    "ollamaTopMEMGiB": 24,
+    "cause": "Current pressure plus known preboot temporary footprints are plausible contributors, not proof of preboot sole cause. Host daemon/Ollama untouched.",
+    "ollamaModels": [
+      {
+        "name": "qwen3.8:27b",
+        "reportedSize": "16 GB",
+        "context": 32768,
+        "processor": "100% GPU",
+        "keepalive": "24 hours"
+      },
+      {
+        "name": "qwen3-embedding:0.6b",
+        "reportedSize": "2.7 GB",
+        "context": 16384,
+        "processor": "100% GPU",
+        "keepalive": "24 hours"
+      }
+    ]
+  },
+  "note": "Model/top/swap fields are observations made earlier during this session. They are plausible contributors, not proof of a sole pre-reboot cause. No old fixture root is adopted or deleted."
+}

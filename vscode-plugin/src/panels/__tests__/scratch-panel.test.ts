@@ -59,6 +59,11 @@ test('scratch browse rejects stale render after disposal or a newer list and rep
   const live = harness(); let release!: (value: never[]) => void; live.store.listScratches = () => new Promise(resolve => { release = resolve; });
   const opening = live.controller.openBrowse(); live.panels[0]!.dispose(); release([]); await opening; assert.equal(live.panels[0]!.html, '');
   live.controller.dispose(); await assert.rejects(live.controller.openDocument('pad.md'), /disposed/); assert.equal(await live.controller.openBrowse(), undefined);
+  const racing=harness(),older=await racing.store.createScratch('Older list','old'),newer=await racing.store.createScratch('Newer list','new');
+  const lists:((value:Awaited<ReturnType<typeof racing.store.listScratches>>)=>void)[]=[];racing.store.listScratches=()=>new Promise(resolve=>lists.push(resolve));
+  const first=racing.controller.openBrowse(),second=racing.controller.refreshBrowse();assert.equal(lists.length,2,'A distinct newer list must be requested while the older list is pending');
+  lists[1]!([newer]);await second;const current=racing.panels[0]!.html;assert.ok(current.includes(newer.id));assert.equal(current.includes(older.id),false);
+  lists[0]!([older]);await first;assert.equal(racing.panels[0]!.html,current,'An older list completion cannot overwrite the newer table');racing.controller.dispose();
 });
 test('scratch composer cap retains complete Unicode code points including the ellipsis budget', () => {
   const input = '😀é'.repeat(20_000), result = capUtf8(input);

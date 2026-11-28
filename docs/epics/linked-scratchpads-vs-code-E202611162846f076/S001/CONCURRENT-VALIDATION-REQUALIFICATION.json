@@ -26,7 +26,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
     },
     {
       "target": "floor",
@@ -48,7 +49,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
     },
     {
       "target": "floor",
@@ -58,7 +60,7 @@
       "requiredScenarios": 1,
       "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
       "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
-      "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+      "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
       "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
       "runtime": {
         "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
@@ -70,7 +72,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
     },
     {
       "target": "current",
@@ -92,7 +95,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
     },
     {
       "target": "current",
@@ -114,7 +118,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
     },
     {
       "target": "current",
@@ -136,7 +141,8 @@
         "cancellationErrors": [],
         "evidenceErrors": [],
         "childCloseJournal": "child-results.jsonl"
-      }
+      },
+      "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
     }
   ],
   "raw": {

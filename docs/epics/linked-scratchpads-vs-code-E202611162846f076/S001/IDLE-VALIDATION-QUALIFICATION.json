@@ -581,63 +581,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         }
       ]
     },
@@ -1004,10 +1089,11 @@
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse surfaces deletion failure preserves file and catches row open rejection",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             }
           ]
         }
@@ -1070,19 +1156,21 @@
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse and chat document actions delegate to native lifecycle without reading or saving a second buffer",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse surfaces deletion failure preserves file and catches row open rejection",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
@@ -1253,63 +1341,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         },
         {
           "name": "Close/reload with delayed receipt/apply/ack retains drafts",
@@ -1337,63 +1510,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         }
       ]
     },
@@ -1430,63 +1688,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         },
         {
           "name": "Deletion and menu/browse refresh across groups",
@@ -1523,63 +1866,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         }
       ]
     },
@@ -3476,46 +3904,51 @@
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse preserves unbounded table icons CSP escaping singleton lifecycle and quiet refresh",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse and chat document actions delegate to native lifecycle without reading or saving a second buffer",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse surfaces deletion failure preserves file and catches row open rejection",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch browse rejects stale render after disposal or a newer list and reports factory failure",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
               "title": "scratch composer cap retains complete Unicode code points including the ellipsis budget",
               "currentResult": "pass",
-              "currentRun": "46b46e94-31a8-4a6d-940b-6e50d17f6b14",
+              "currentRun": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
               "requalificationTask": "t24",
-              "provenance": "builder-observed canonical coordinator; daemon reruns exact mappings at t24 validate",
-              "qualifiedAt": "2026-11-28T15:42:55.222Z"
+              "provenance": "builder-observed canonical coordinator; current newer-list race assertions passed; full t24 daemon requalification remains required",
+              "qualifiedAt": "2026-11-28T16:35:29.267552+00:00",
+              "currentRunRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree"
             },
             {
               "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
@@ -3580,63 +4013,148 @@
           "currentLiveQualification": [
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "native",
-              "coordinatorRun": "4933e60b-fe29-4b9d-a116-bb2b39b19abd",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "c81ee9ea-837a-41f5-9a82-1a87648661cc",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "native",
-              "coordinatorRun": "e4229e3f-0439-4218-9f52-32b51e8bde29",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
-              "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "440386e5cbb1fdad25bb479dffaea97bdc0f0b091293f4839e362a480410e882"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "lifecycle",
-              "coordinatorRun": "938607ba-6ad2-4729-9836-ad72afb51dfb",
+              "vscode": "1.141.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "7875efc2-2dda-4812-81ac-c395c8af0957",
               "evidence": "/tmp/.insrc/scratchpad-t24-floor-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
-            },
-            {
-              "target": "current",
-              "vscode": "1.146.0",
-              "suite": "lifecycle",
-              "coordinatorRun": "d0c8713c-3045-4910-93b2-19c4d3e00c48",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
-              "requiredScenarios": 15,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "d7a2f60ab18f2c18f07fa4ca89f32be379006c21229b8a790d77351a56f9022f"
             },
             {
               "target": "floor",
-              "vscode": "1.141.0",
               "suite": "authoring",
-              "coordinatorRun": "61aa61c1-e2cc-42bb-935e-6b96530d10d4",
-              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring.json",
+              "vscode": "1.141.0",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "f82ed6cf-3477-422e-963a-10e7f8849547",
+              "evidence": "/tmp/.insrc/scratchpad-t24-floor-authoring-probe-retry.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ad337ca61adb6f1c112278c99066c0309a414edf0d969b5a4cf34c1aa1d57e81"
             },
             {
               "target": "current",
+              "suite": "native",
               "vscode": "1.146.0",
-              "suite": "authoring",
-              "coordinatorRun": "cb40ddc4-50a8-4db0-8e2e-74649a141d80",
-              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "passed": true,
               "requiredScenarios": 1,
-              "sourceInputFingerprint": "0b7b24b57857f0c76b4c8a0ff73323745715edf182fd177d652e9f09b6ebb255"
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "55ea93d7-8123-4ce3-925f-f59b9bfafb7d",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-native.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "b14d00b2efdcf9342849993ccc5fa0a673c1d9050f34953930644bb295e45002"
+            },
+            {
+              "target": "current",
+              "suite": "lifecycle",
+              "vscode": "1.146.0",
+              "passed": true,
+              "requiredScenarios": 15,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "458368a4-3fa5-4d3e-a642-605db7b3cc55",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-lifecycle.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "7b101e967e6127fc2aaf453d1ca368e4d180b6e8b90d0f7e5d5ad80fa1779bfe"
+            },
+            {
+              "target": "current",
+              "suite": "authoring",
+              "vscode": "1.146.0",
+              "passed": false,
+              "requiredScenarios": 1,
+              "coordinatorRoot": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+              "coordinatorRun": "3c19a834-2f57-48cb-bdac-809219b85a5b",
+              "evidence": "/tmp/.insrc/scratchpad-t24-current-authoring.json",
+              "sourceInputFingerprint": "6b2e49ce18515ced3dd1b9e24de0f98e259a06d08b06556f685975ee1d108673",
+              "runtime": {
+                "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+                "version": "v22.22.1"
+              },
+              "processCleanup": {
+                "confirmedClosed": true,
+                "interrupted": false,
+                "cancellationErrors": [],
+                "evidenceErrors": [],
+                "childCloseJournal": "child-results.jsonl"
+              },
+              "evidenceSha256": "ba01c461277ea32410f7f63a4adad98ddfed97ded94f78b54a26abfc38d25cf1"
             }
           ],
           "currentLiveResult": "not-qualified",
           "liveRequiredNoSkip": true,
           "latestAttempt": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
-          "blocker": "ISSUE-b7c115d891582ab8"
+          "blocker": "ISSUE-b7c115d891582ab8",
+          "provenance": "Fresh builder-reported native matrix; passing and failing rows retained; original historical snapshots unchanged."
         }
       ]
     },
@@ -4955,5 +5473,15 @@
   "remaining": "Original t15 full-bound 40-sample performance on both hosts and final production VSIX/ac1-ac4 acceptance remain required; no BUILD approval claimed.",
   "currentLiveMatrixPassed": false,
   "requalificationBlockedBy": "ISSUE-b7c115d891582ab8",
-  "currentNativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json"
+  "currentNativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+  "latestNativeAssociationSource": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
+  "currentDeltaRuns": [
+    {
+      "root": "/tmp/.insrc/scratchpad-t24-qualification-tree",
+      "run": "e67929ac-8939-46fb-8aa9-fc5702d192cc",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+      "result": "pass",
+      "reason": "Add missing two-request out-of-order newer-list assertions"
+    }
+  ]
 }

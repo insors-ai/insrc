@@ -2618,6 +2618,11 @@
     "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
     "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-REQUALIFICATION.json",
     "blocker": "ISSUE-b7c115d891582ab8",
-    "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md"
+    "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
+    "postGateCorrections": {
+      "newerListRace": "builder check passed in e67929ac-8939-46fb-8aa9-fc5702d192cc",
+      "nativeAssociations": "refreshed to exact current coordinator/root/input fingerprint/evidence/hash/result",
+      "nextGate": "required after approved defect repair; t24 remains failed"
+    }
   }
 }

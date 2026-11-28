@@ -61,7 +61,7 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 /** Real native renderer input for authoring tests. Expressions inspect/select
  * actual DOM; keyboard, mouse, paste and file-drop use Chromium input events. */
 export async function nativeBrowserAction(port: number, selector: string, options: {
-  expression?: string; afterInputExpression?: string; click?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number;
+  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number;
 } = {}): Promise<any> {
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
@@ -78,10 +78,11 @@ export async function nativeBrowserAction(port: number, selector: string, option
     for(let n=0;n<100;n++) {
       if(n%5===0)await attachFrames();
       for(const context of [...contexts]) {
-        const found=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.dropFile)})el.scrollIntoView({block:'center',inline:'center'});const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(()=>undefined);
-        const rect=found?.result?.value;if(!rect || ((options.click||options.dropFile)&&(!rect.width||!rect.height)))continue;
+        const found=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.hover||options.dropFile)})el.scrollIntoView({block:'center',inline:'center'});const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(()=>undefined);
+        const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
         const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
         const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
+        if(options.hover)await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point},context.sessionId);
         if(options.click){await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},context.sessionId);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},context.sessionId);}
         let value=options.expression?await evaluate(options.expression):await evaluate('return {text:el.textContent,value:el.value,focused:document.activeElement===el};');
         const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {

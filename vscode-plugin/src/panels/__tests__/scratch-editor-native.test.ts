@@ -483,3 +483,27 @@ test('scratch lock preference rollback also covers source changes and close duri
     if(outcome==='external'){await until(()=>h.messages.some(m=>m.type==='lock-state'));assert.equal(h.doc.text,'# External during preference write\n');assert.equal(h.messages.some(m=>m.type==='lock-state'&&m.success),false);}
   });
 });
+
+test('scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree',async()=>fixture(async h=>{
+  await h.open();await new Promise<void>(resolve=>setImmediate(resolve));
+  h.panel.viewColumn=2; // Captured native failure: URI tab stays in column1 while the live pane is in2.
+  let finished=false;const opening=h.host.openDocument(h.entry.id).then(()=>{finished=true;});void opening.catch(()=>{});
+  await until(()=>finished);await opening;
+  assert.equal(h.commands.filter(c=>c.name==='vscode.openWith').length,1);assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');
+}));
+
+test('scratch reopening waits for active exact-document identity and preserves pinned-session disposal',async()=>{
+  for(const mode of ['inactive','other-uri','other-view'] as const)await fixture(async h=>{
+    await h.open();await new Promise<void>(resolve=>setImmediate(resolve));
+    const group=h.api.window.tabGroups.activeTabGroup;const original=Object.getOwnPropertyDescriptor(group,'activeTab')!;
+    if(mode==='inactive')h.setActive(false);
+    else Object.defineProperty(group,'activeTab',{configurable:true,value:{input:new CustomTab(mode==='other-uri'?Uri.file(join(h.dir,'other.md')):h.uri,mode==='other-view'?'other.editor':SCRATCH_EDITOR_VIEW_TYPE)}});
+    let finished=false;const opening=h.host.openDocument(h.entry.id).then(()=>{finished=true;});void opening.catch(()=>{});
+    await new Promise(r=>setTimeout(r,40));assert.equal(finished,false,mode);
+    h.setActive(true);Object.defineProperty(group,'activeTab',original);await opening;assert.equal(finished,true);
+  });
+  await fixture(async h=>{
+    h.setInitialization(true,true);const opening=h.host.openDocument(h.entry.id),rejected=assert.rejects(opening,/closed while opening/);
+    await until(()=>h.messages.some(m=>m.type==='document-state'));await new Promise(r=>setTimeout(r,30));h.panel.dispose();await rejected;assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');
+  });
+});

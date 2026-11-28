@@ -406,7 +406,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     if (entry) entry.commands = command.then(() => {}, () => {});
     const result = command.finally(() => { deleteJobs.delete(id); }); deleteJobs.set(id, result); return result;
   }
-  function awaitEditor(key: string, column: VSCode.ViewColumn): Promise<void> {
+  function awaitEditor(key: string): Promise<void> {
     let cancel!: (error: Error) => void;
     const promise = new Promise<void>((resolve, reject) => {
       let finished = false, target: Pane | undefined;
@@ -414,10 +414,13 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       cancel = error => finish(error);
       const check = (): void => {
         if (stopped) { finish(new Error('Scratchpad editor was disposed while opening.')); return; }
-        target ??= [...(documents.get(key)?.panes.values() ?? [])].find(candidate => !candidate.disposed && candidate.panel.viewColumn === column);
+        const entry = documents.get(key);
+        // TabGroups and panel columns can disagree during editor moves. Use
+        // the existing exact active-editor guard and pin that pane session.
+        if (!target && entry && !entry.closing) target = [...entry.panes.values()].find(candidate => !candidate.disposed && targetActive(entry, candidate));
         if (target?.disposed) finish(new Error('Scratchpad pane closed while opening.'));
         else if (target?.initFailure) finish(new Error(target.initFailure));
-        else if (target?.initialized) finish();
+        else if (target?.initialized && entry?.panes.get(target.id) === target && targetActive(entry, target)) finish();
       };
       const deadline = setTimeout(() => finish(new Error('Scratchpad editor did not initialize; the file is retained.')), 15_000);
       const poll = setInterval(check, 25); opening.add(cancel); check();
@@ -432,16 +435,9 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       await api.commands.executeCommand('vscode.openWith', uri, 'default'); return;
     }
     try {
-      const shows = (group: VSCode.TabGroup): boolean => group.tabs.some(tab => tab.input instanceof api.TabInputCustom && tab.input.viewType === SCRATCH_EDITOR_VIEW_TYPE && tab.input.uri.toString() === uri.toString());
-      const before = new Set(api.window.tabGroups.all.filter(shows).map(group => group.viewColumn));
       // Let VS Code choose placement, including its locked-group behavior.
       await api.commands.executeCommand('vscode.openWith', uri, SCRATCH_EDITOR_VIEW_TYPE);
-      const groups = api.window.tabGroups.all.filter(shows), fresh = groups.filter(group => !before.has(group.viewColumn));
-      const active = api.window.tabGroups.activeTabGroup, input = active.activeTab?.input;
-      const activeMatches = input instanceof api.TabInputCustom && input.viewType === SCRATCH_EDITOR_VIEW_TYPE && input.uri.toString() === uri.toString();
-      const target = fresh.length === 1 ? fresh[0] : activeMatches ? active : groups.length === 1 ? groups[0] : undefined;
-      if (!target) throw new Error('Could not confirm the scratchpad editor target; the file is retained.');
-      await awaitEditor(uri.toString(), target.viewColumn);
+      await awaitEditor(uri.toString());
     } catch (failure) {
       if (!stopped) {
         try {

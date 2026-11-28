@@ -1,7 +1,9 @@
 /** Loaded only by an isolated VS Code --extensionTestsPath process. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
-import { focusNativeScratchEditor } from './scratch-native-cdp.js';
+import {scratchProofProbe} from './scratch-proof-probe.js';
+import {scratchIdleProbeAssets} from './scratch-idle-native-assets.js';
+import { nativeBrowserAction, focusNativeScratchEditor } from './scratch-native-cdp.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { registerScratchEditor, SCRATCH_EDITOR_VIEW_TYPE } from '../../scratch-editor-native.js';
@@ -15,6 +17,7 @@ async function until(predicate: () => boolean, message: string, attempts = 600):
 export async function run(): Promise<void> {
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!;
   const evidencePath = join(root, 'evidence.json');
+  const proof=scratchProofProbe();
   const warnings: string[] = [], frames: ScratchHostToEditor[] = [], commands: string[] = [], incomingTypes: string[] = [];
   const manual = process.env['INSRC_NATIVE_MANUAL_FOCUS'] === '1';
   let paneId = '', nativePanel: vscode.WebviewPanel | undefined;
@@ -40,7 +43,8 @@ export async function run(): Promise<void> {
   const store = createScratchStore({ root: join(root, 'scratches') });
   const note = await store.createScratch(`Native lifecycle ${process.pid}`,  '# Native baseline\n');
   const resolved = await store.resolveScratch(note.id), uri = vscode.Uri.file(resolved.filePath);
-  const host = registerScratchEditor({ api, extensionPath: process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!, store,
+  const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','native-actions');
+  const host = registerScratchEditor({ api, extensionPath: probeAssets.extensionPath, store,
     preference: new ScratchLockPreference({ get: <T>() => false as T, update: async () => {} }),
     recovery: new ScratchRecoveryStore(join(root, 'recovery')), warn: m => warnings.push(m),
   });
@@ -84,8 +88,29 @@ export async function run(): Promise<void> {
     emit({ type: 'undo', draftSeq: 0, docVersion: doc.version });
     await until(() => frames.some(f => f.type === 'action-error'), 'Wrong-target Undo refused');
     assert.equal(other.version, otherVersion); assert.equal(other.getText(), '# Other document\n'); assert.equal(doc.version, sourceVersion);
+    // Pending rich-editor input must pass both real proofs before native actions.
+    let pendingActions:unknown;
+    if(!manual){
+      await vscode.workspace.getConfiguration().update('files.autoSave','off',vscode.ConfigurationTarget.Global);
+      const pendingNote=await store.createScratch('Pending concurrent native actions','# Pending proof\n');const pendingResolved=await store.resolveScratch(pendingNote.id),pendingUri=vscode.Uri.file(pendingResolved.filePath);await host.openDocument(pendingNote.id);
+      const pendingDoc=await vscode.workspace.openTextDocument(pendingUri),session=paneId,selector='.scratch-pane .ProseMirror[contenteditable="true"]',position="el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);return true;";
+      const typeAction=async(text:string,key?:{key:string;ctrl:boolean;shift?:boolean})=>nativeBrowserAction(Number(process.env['INSRC_NATIVE_DEBUG_PORT']),selector,{click:true,expression:position,text,...(key?{afterTextKeys:[key]}:{}),afterInputExpression:`return {probe:globalThis.__scratchIdleProbe,text:el.textContent,status:document.querySelector('.scratch-status')?.textContent};`});
+      const ack=(seq:number)=>frames.some(f=>f.type==='apply-ack'&&f.paneSessionId===session&&f.draftSeq===seq);
+      const savedInput=await typeAction('Saved',{key:'s',ctrl:true});await until(()=>ack(1)&&!pendingDoc.isDirty,'Pending rich Save waits for actual canonical proof');const savedSource=pendingDoc.getText();assert.ok(savedSource.includes('Saved'));assert.equal(await readFile(pendingResolved.filePath,'utf8'),savedSource);
+      await typeAction('UndoCandidate',{key:'z',ctrl:true});await until(()=>ack(2)&&pendingDoc.getText()===savedSource,'Pending Undo follows accepted edit and restores exact prior native source');
+      await typeAction('RedoCandidate',{key:'Z',ctrl:true,shift:true});await until(()=>ack(3)&&pendingDoc.getText().includes('RedoCandidate'),'Pending Redo flushes current edit before native redo (new edit clears redo history)');
+      // The previous accepted edit leaves the native document dirty. Hold only
+      // the next real independent result while native autosave asks to flush.
+      let willSave=false;const saveListener=vscode.workspace.onWillSaveTextDocument(e=>{if(e.document.uri.toString()===pendingUri.toString()){willSave=true;proof.release();}});
+      proof.hold();await vscode.workspace.getConfiguration().update('files.autoSaveDelay',500,vscode.ConfigurationTarget.Global);await vscode.workspace.getConfiguration().update('files.autoSave','afterDelay',vscode.ConfigurationTarget.Global);
+      try{await typeAction('AutoLatest');await until(()=>willSave&&ack(4)&&!pendingDoc.isDirty,'Native autosave drains pending concurrent proof');assert.equal(await readFile(pendingResolved.filePath,'utf8'),pendingDoc.getText());assert.ok(pendingDoc.getText().includes('AutoLatest'));}finally{proof.release();saveListener.dispose();}
+      const browser=await nativeBrowserAction(Number(process.env['INSRC_NATIVE_DEBUG_PORT']),selector,{expression:'return globalThis.__scratchIdleProbe;'});
+      assert.equal(browser.allTrusted,true);assert.ok(browser.actionInputs.filter((x:any)=>x.at-x.lastInputAt<300).length>=3,'Save Undo Redo are captured before the ordinary idle deadline');
+      for(const seq of [1,2,3,4]){const actual=proof.events.filter(e=>(e.identity as any)?.paneSessionId===session&&(e.identity as any)?.draftSeq===seq);assert.ok(actual.some(e=>e.phase==='start'));assert.ok(actual.some(e=>e.phase==='result'&&e.allowed));assert.ok(actual.some(e=>e.phase==='accept'&&e.allowed));assert.ok(actual.some(e=>e.phase==='confirm'&&e.allowed));}
+      assert.ok(incomingTypes.includes('draft')&&incomingTypes.includes('validate-draft'));pendingActions={session,save:true,undo:true,redo:true,autosave:true,willSave,browser,source:pendingDoc.getText(),savedInput};
+    }
     await mkdir(root, { recursive: true });
-    await writeFile(evidencePath, JSON.stringify({ passed: true, vscode: vscode.version, platform: process.platform, uri: uri.toString(), manualKeyboard: manual, incomingTypes, nativeSave: true, nativeUndo: true, nativeRedo: true, nativeAutosave: true, wrongTargetRefused: true, profile: { builtinAI: process.env['INSRC_NATIVE_BUILTIN_AI'] === '1', displayBackend: 'x11', privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', display: process.env['DISPLAY'] }, frames: frames.map(f => ({ type: f.type, ...('version' in f ? { version: f.version } : {}) })), warnings }, null, 2));
-  } catch (error) { await writeFile(evidencePath, JSON.stringify({ passed: false, error: String(error), stack: error instanceof Error ? error.stack : undefined, warnings, frames, commands, incomingTypes, documents: vscode.workspace.textDocuments.filter(d => d.uri.toString() === uri.toString()).map(d => ({ version: d.version, text: d.getText(), dirty: d.isDirty })), active: { textEditor: vscode.window.activeTextEditor?.document.uri.toString(), panel: nativePanel?.active, input: vscode.window.tabGroups.activeTabGroup.activeTab?.input } }, null, 2)); throw error; }
-  finally { nativePanel?.dispose(); await host.dispose(); }
+    await writeFile(evidencePath, JSON.stringify({ passed: true, vscode: vscode.version, platform: process.platform, uri: uri.toString(), manualKeyboard: manual, proofLifecycle:proof.events,probeAssets:probeAssets.evidence,pendingActions,incomingTypes, nativeSave: true, nativeUndo: true, nativeRedo: true, nativeAutosave: true, wrongTargetRefused: true, profile: { builtinAI: process.env['INSRC_NATIVE_BUILTIN_AI'] === '1', displayBackend: 'x11', privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', display: process.env['DISPLAY'] }, frames: frames.map(f => ({ type: f.type, ...('version' in f ? { version: f.version } : {}) })), warnings }, null, 2));
+  } catch (error) { await writeFile(evidencePath, JSON.stringify({ passed: false, proofLifecycle:proof.events,error: String(error), stack: error instanceof Error ? error.stack : undefined, warnings, frames, commands, incomingTypes, documents: vscode.workspace.textDocuments.filter(d => d.uri.toString() === uri.toString()).map(d => ({ version: d.version, text: d.getText(), dirty: d.isDirty })), active: { textEditor: vscode.window.activeTextEditor?.document.uri.toString(), panel: nativePanel?.active, input: vscode.window.tabGroups.activeTabGroup.activeTab?.input } }, null, 2)); throw error; }
+  finally { proof.release(); nativePanel?.dispose(); await host.dispose(); proof.dispose(); }
 }

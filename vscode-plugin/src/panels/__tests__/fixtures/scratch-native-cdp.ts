@@ -61,7 +61,7 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 /** Real native renderer input for authoring tests. Expressions inspect/select
  * actual DOM; keyboard, mouse, paste and file-drop use Chromium input events. */
 export async function nativeBrowserAction(port: number, selector: string, options: {
-  expression?: string; afterInputExpression?: string; click?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number;
+  expression?: string; afterInputExpression?: string; click?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number;
 } = {}): Promise<any> {
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
@@ -84,14 +84,16 @@ export async function nativeBrowserAction(port: number, selector: string, option
         const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
         if(options.click){await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},context.sessionId);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},context.sessionId);}
         let value=options.expression?await evaluate(options.expression):await evaluate('return {text:el.textContent,value:el.value,focused:document.activeElement===el};');
-        for(const key of options.keys??[]) {
+        const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;
           const virtual=name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);
           const modifiers=(key.ctrl?2:0)+(key.shift?8:0);
           await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
           await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
-        }
+        }};
+        await dispatchKeys(options.keys??[]);
         if(options.text!==undefined)await call('Input.insertText',{text:options.text},context.sessionId);
+        await dispatchKeys(options.afterTextKeys??[]);
         if(options.dropFile){const data={items:[],files:[options.dropFile],dragOperationsMask:1};for(const type of ['dragEnter','dragOver','drop'])await call('Input.dispatchDragEvent',{type,...point,data},context.sessionId);}
         return options.afterInputExpression ? await evaluate(options.afterInputExpression) : value;
       }

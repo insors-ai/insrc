@@ -8,6 +8,7 @@ import { registerScratchEditor, SCRATCH_EDITOR_VIEW_TYPE } from '../../scratch-e
 import { createScratchStore } from '../../../chat/scratch-store.js';
 import { ScratchRecoveryStore, SCRATCH_RECOVERY_BYTES } from '../../scratch-editor-recovery.js';
 import { ScratchLockPreference } from '../../scratch-editor-lock.js';
+import {scratchProofProbe} from './scratch-proof-probe.js';
 import { scratchIdleProbeAssets } from './scratch-idle-native-assets.js';
 import { focusNativeScratchEditor, nativeBrowserAction } from './scratch-native-cdp.js';
 import type { ScratchHostToEditor } from '../../scratch-editor-protocol.js';
@@ -18,9 +19,10 @@ const deferred = () => { let resolve!: () => void; const promise = new Promise<v
 export function activate() {}
 export async function run() {
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!, role = process.env['INSRC_NATIVE_ROLE']!, port = Number(process.env['INSRC_NATIVE_DEBUG_PORT']);
+  const proof=scratchProofProbe();
   const checks: Record<string, unknown> = {}, warnings: string[] = [];
   let completed = false;
-  const evidence = (passed: boolean, extra = {}) => { completed = passed; return writeFile(join(root, `${role}.json`), JSON.stringify({ passed, vscode: vscode.version, platform: process.platform, node: process.version, role, privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', display: process.env['DISPLAY'], checks, warnings, ...extra }, null, 2)); };
+  const evidence = (passed: boolean, extra = {}) => { completed = passed; return writeFile(join(root, `${role}.json`), JSON.stringify({ passed, vscode: vscode.version, platform: process.platform, node: process.version, role, privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', display: process.env['DISPLAY'], proofLifecycle:proof.events, checks, warnings, ...extra }, null, 2)); };
   const store = createScratchStore({ root: join(root, 'scratches') });
   const recovery = new ScratchRecoveryStore(join(root, 'recovery'));
   const panes = new Map<string, { panel: vscode.WebviewPanel; session: string }>();
@@ -45,7 +47,7 @@ export async function run() {
   } });
   const api = new Proxy(vscode, { get(target, key) { return key === 'window' ? windowApi : key === 'workspace' ? workspaceApi : Reflect.get(target, key, target); } });
   const probePhase = role.startsWith('pending_') && ['idle','validation','result'].includes(role.slice(8)) ? role.slice(8) as 'idle'|'validation'|'result' : undefined;
-  const probeAssets = probePhase ? await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,probePhase) : undefined;
+  const probeAssets = await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,probePhase??'observe',role);
   if(probeAssets)checks['probeAssets']=probeAssets.evidence;
   const host = registerScratchEditor({ api, extensionPath: probeAssets?.extensionPath ?? process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!, store, recovery, preference: new ScratchLockPreference({ get: <T>() => false as T, update: async () => {} }), warn: m => warnings.push(m) });
   const text = async (uri: vscode.Uri, value: string) => { const doc = await vscode.workspace.openTextDocument(uri); const edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), value); assert.equal(await vscode.workspace.applyEdit(edit), true); return doc; };
@@ -60,13 +62,15 @@ export async function run() {
       let finalMarker=marker;
       if(type!=='idle') {
         await until(async()=>{visible=await nativeBrowserAction(port,selector,{expression:inspect});return visible?.probe?.held?.phase===type;},`Actual worker parked at ${type}`);
+        await until(()=>proof.events.some(e=>e.phase==='result'&&e.allowed===true),'Actual independent host result while configured worker is parked');
+        assert.equal(proof.events.some(e=>e.phase==='accept'||e.phase==='confirm'),false);
         if(type==='result')assert.equal(visible.probe.held.allowed,true,'Actual full configured-codec admission completed before result parking');
         finalMarker=marker+'Resumed';
         visible=await nativeBrowserAction(port,selector,{expression:'el.focus();return true;',text:'Resumed',afterInputExpression:inspect});
         assert.ok(visible.text.includes(finalMarker),'Native input renders while the real validator is parked');
       }
       assert.equal(visible.probe.allTrusted,true);assert.ok(visible.probe.trustedInputs>=1);
-      if(type==='idle')assert.equal(visible.probe.validates,0,'No validation began before the idle checkpoint');
+      if(type==='idle'){assert.equal(visible.probe.validates,0,'No validation began before the idle checkpoint');assert.equal(proof.events.some(e=>e.phase==='start'),false);}
       let pending=await recovery.list(uri.toString());
       await until(async()=>{pending=await recovery.list(uri.toString());return pending.length===1&&pending[0]!.draft.markdown.includes(finalMarker);},'Latest native edit is durably staged before interruption');
       const record=pending[0]!,draft=record.draft.markdown,recordBytes=Buffer.byteLength(JSON.stringify(record));
@@ -99,6 +103,9 @@ export async function run() {
       assert.equal(await readFile(resolved.filePath, 'utf8'), '# Original interrupted file\n');
       await writeFile(join(root, `${role}-manifest.json`), JSON.stringify({ id: item.id, marker, type, source: '# Original interrupted file\n', draft: pending[0]!.draft.markdown }));
       assert.equal(deliveredFrames.filter(f=>f.type==='apply-ack').length,0,'The interrupted acknowledgement has not been delivered');
+      const browserProof=await nativeBrowserAction(port,'.scratch-pane .ProseMirror',{expression:'return globalThis.__scratchIdleProbe;'});
+      if(type==='apply'||type==='apply-ack'){assert.ok(proof.events.some(e=>e.phase==='result'&&e.allowed===true));assert.ok(proof.events.some(e=>e.phase==='accept'&&e.allowed===true));assert.ok(browserProof.workerEvents.some((e:any)=>e.type==='accept'));assert.equal(proof.events.some(e=>e.phase==='confirm'&&e.allowed===true),type==='apply-ack');assert.equal(browserProof.workerEvents.some((e:any)=>e.type==='confirm'),false);}
+      checks['browserProof']=browserProof;
       const nativeDirty = (await vscode.workspace.openTextDocument(uri)).isDirty;
       assert.equal(nativeDirty, type === 'apply-ack', 'Only the applied-but-unacknowledged stage changes the native dirty model');
       checks['interruptedWhileBlocked'] = { type, released: false, hostDisposed: false, recordBytes: Buffer.byteLength(record), bound: SCRATCH_RECOVERY_BYTES, status: visible.status, nativeDirty, attemptedAcks:frames.filter(f=>f.type==='apply-ack').length,deliveredAcks:deliveredFrames.filter(f=>f.type==='apply-ack').length, source: '# Original interrupted file\n', draft: pending[0]!.draft.markdown };
@@ -222,7 +229,7 @@ export async function run() {
   } catch (error) { await evidence(false, { error: String(error), stack: error instanceof Error ? error.stack : undefined, frames: frames.slice(-20), documents: vscode.workspace.textDocuments.map(d => ({ uri: d.uri.toString(), dirty: d.isDirty, text: d.getText() })) }); throw error; }
   finally {
     delay?.gate.resolve();
-    await host.dispose();
+    await host.dispose(); proof.dispose();
     // Test-process shutdown must not wait on an unsaved-files dialog. Recovery
     // records have already been asserted; explicitly revert only fixture files.
     for (const item of completed ? await store.listScratches() : []) {

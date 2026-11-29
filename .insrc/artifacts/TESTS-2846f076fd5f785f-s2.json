@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 34,
-        "contentHash": "75e833a3df14521bbd6f8d00bd4f52c040f8714cbacbb64df95ce8e710e38a38",
-        "at": "2026-11-29T18:37:21.105Z",
+        "number": 35,
+        "contentHash": "2c0c55adaf2bf83969c21f24caf7240c895f769f27f2cc5e502dea54ecdbaa13",
+        "at": "2026-11-29T18:42:09.086Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T18:37:20.935Z",
+    "updatedAt": "2026-11-29T18:42:08.907Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 34
+    "revision": 35
   },
   "body": {
     "tasks": [
@@ -3950,8 +3950,8 @@
       },
       {
         "taskId": "t15",
-        "commit": "cb68c35f8",
-        "ranAt": "2026-11-29T18:37:20.935Z",
+        "commit": "b96025cc6",
+        "ranAt": "2026-11-29T18:42:08.907Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3994,7 +3994,7 @@
             "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1942,
+            "durationMs": 1657,
             "titles": [
               {
                 "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
@@ -4019,7 +4019,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7355,
+            "durationMs": 6317,
             "titles": [
               {
                 "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
@@ -4052,7 +4052,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1483,
+            "durationMs": 1359,
             "titles": [
               {
                 "title": "Milkdown lockfile pins one compatible dependency graph",

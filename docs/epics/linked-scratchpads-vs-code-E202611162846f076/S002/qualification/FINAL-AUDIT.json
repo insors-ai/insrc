@@ -1,5 +1,5 @@
 {
-  "status": "t15-validation-pending",
+  "status": "all-task-validation-passed-human-build-approval-pending",
   "packageAudit": {
     "vsix": {
       "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-final-rVYqpH.vsix",
@@ -74,11 +74,12 @@
     }
   },
   "accounting": {
-    "passedTasksBeforeT15": 14,
+    "passedTasks": 15,
     "plannedTasks": 15,
+    "passingNamedTests": 34,
     "plannedNamedTests": 34,
-    "mandatoryPendingTask": "t15",
-    "priorMappingsPassed": true
+    "allMappingsPassed": true,
+    "humanBuildApprovalPending": true
   },
   "runs": [
     {
@@ -141,12 +142,13 @@
     "native-floor-authoring.json": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
     "PERFORMANCE-BLOCKED.json": "884c2fa770271f3e83d414c37476721ed0ed00c4f5cacb3a6718da1c3f73642c",
     "native-floor-native.json": "309db6972c05cd7c6ab902201382d6a8d253fb7e4c2a5276ec480ef008115742",
+    "FINAL-GATE.json": "1c82604d3ff0a26959b77ca040cdb501a9b046c867e142dccf9f3ad53b010d06",
     "native-current-authoring.json": "22c5122e2303dc5eaf13ced1fd5eaefbad9de170bbc98943be25249b13a7c008",
     "performance-floor-blocked.json": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
     "native-floor-lifecycle.json": "4e33af4dc98ceb471f752aa7f13d1f871ce48adf7646ecf5a4eb907f21cab5d3",
     "performance-current-post-maintenance.json": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
     "NATIVE-OPEN-REPRODUCTION.json": "ac2babeb60884678adbdd84c146ba7c861db064dbddeb1bced3bbbb7e5a1e54a",
-    "POST-MAINTENANCE-QUALIFICATION.json": "32c0c206a038fc09a40612f8eb2524419815871281dcb25b18e90888200b8fb8",
+    "POST-MAINTENANCE-QUALIFICATION.json": "e8e4f52eec01068147e30ba0e1b602f634e4123ddbd70a36d200929f9a390641",
     "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515"
   },
   "compatibility": {
@@ -160,5 +162,6 @@
     "Native qualification Linux only, VSCode1.141.0 and1.148.0",
     "Targeted story suites, full backend compile and extension typecheck/package; not a claim that unrelated repository tests passed",
     "Human BUILD approval remains separate; no removed automated review endpoint used"
-  ]
+  ],
+  "finalGate": "FINAL-GATE.json"
 }

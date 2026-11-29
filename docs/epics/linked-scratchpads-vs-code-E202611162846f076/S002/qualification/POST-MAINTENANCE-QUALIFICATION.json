@@ -1,7 +1,7 @@
 {
   "timingPassed": true,
-  "taskPassed": false,
-  "scope": "Final current-source/native performance evidence; formal t13/t14 validation and t15/final human BUILD approval remain.",
+  "taskPassed": true,
+  "scope": "Final current-source native/performance qualification and formal t13/t14/t15 validation PASS. Human BUILD approval remains pending.",
   "sourceCommits": [
     "397d2d9b3",
     "468254a30",

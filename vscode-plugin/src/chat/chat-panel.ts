@@ -1109,24 +1109,25 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Story E20261012ddc4ede1:S001: post a live event with the absolute transcript index of the row
   // it wrote (none for an event that writes no row), so the webview knows which row each node is.
+  // Epic 475c05cb4d0b796a/s1: a cursorless (pipe-fallback) spawn reports no cursor, so no turn
+  // progress with the real turn id is ever published and the webview's pinned-response widget
+  // would keep authorizing against the synthetic pending-N id. On the turn's first event, persist
+  // the real id (derived from the lifecycle's event) as turn progress and clear the synthetic
+  // pending id — for BACKGROUND sessions too, so a mid-turn restore still carries the
+  // authorization. Called from every live-event consumption path, before postLive.
+  const ensureRealTurnProgress = (s: ChatSession, ev: TurnEvent): void => {
+    const rt0 = runtimes.get(s.id);
+    const pending = rt0?.pendingTurnId;
+    if (rt0 === undefined || pending === undefined || ev.turnId === pending) return;
+    if (readTurnProgress(s)?.turnId === ev.turnId) { rt0.pendingTurnId = undefined; return; }
+    rt0.pendingTurnId = undefined;
+    const startedAt = Date.now();
+    if (setTurnProgress(s, { turnId: ev.turnId, phase: 'starting', startedAt, turnEpoch: (s.progressTurnEpoch ?? 0) + 1 })) trySave(s);
+    if (session === s) post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: ev.turnId }, progress: { turnId: ev.turnId, phase: 'starting', startedAt } });
+  };
+
   const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true, info = false): void => {
     if (s !== session) return;
-    // Epic 475c05cb4d0b796a/s1: a cursorless (pipe-fallback) spawn reports no cursor, so no turn
-    // progress with the real turn id is ever published and the webview's pinned-response widget
-    // would keep authorizing against the synthetic pending-N id. On the turn's first live event,
-    // publish the real id (derived from the lifecycle's event) as turn progress BEFORE the event.
-    if (projectTurn && !info && s !== undefined) {
-      const rt0 = runtimes.get(s.id);
-      const pending = rt0?.pendingTurnId;
-      if (pending !== undefined && event.turnId !== pending && readTurnProgress(s)?.turnId !== event.turnId) {
-        rt0!.pendingTurnId = undefined;
-        // persist the real id as turn progress too (as the lifecycle's cursor branch does), so a
-        // mid-turn restore still carries the authorization for the pinned-response widget
-        const startedAt = Date.now();
-        if (setTurnProgress(s, { turnId: event.turnId, phase: 'starting', startedAt, turnEpoch: (s.progressTurnEpoch ?? 0) + 1 })) trySave(s);
-        post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: event.turnId }, progress: { turnId: event.turnId, phase: 'starting', startedAt } });
-      }
-    }
     post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),
       ...(s !== undefined ? { target: { sessionId: s.id, viewGeneration, ...(projectTurn ? { turnId: event.turnId } : {}) } } : {}) });
   };
@@ -2110,6 +2111,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
       onEvent: (ev) => {
+        ensureRealTurnProgress(s, ev);
         if (shown === undefined) shown = beginPresented();
         presentDeclared(shown, ev, s, () => session === s);
         // A followed turn's approval requests go through the queue like a live one's.
@@ -3293,6 +3295,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         dt = active ? openDiffTurn(s) : undefined;
       },
       onEvent: (ev) => {
+        ensureRealTurnProgress(s, ev);
         // a pending follow-up run produced a non-error event: it started, so its decisions were
         // delivered (adapters that never call onSpawn are covered here; onSpawn covers spawn-only).
         // An ERROR as the first event means the spawn/setup failed BEFORE onSpawn — leave

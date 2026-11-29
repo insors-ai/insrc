@@ -12,7 +12,7 @@ import { Script, createContext } from 'node:vm';
 import { createChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
 import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
-import { createInMemoryChatSessionStore } from '../session-store.js';
+import { createInMemoryChatSessionStore, readTurnProgress } from '../session-store.js';
 import { createFileChatSessionStore, ROWS_SUFFIX } from '../session-file-store.js';
 import { fakeSessionFs } from './fake-session-fs.js';
 import { createAttachmentStore, MAX_ATTACHMENT_BYTES, type AttachmentStore } from '../attachment-store.js';
@@ -9199,4 +9199,59 @@ test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId bef
   assert.ok(pinTextOf(v2).includes('pipe answer more'), 'a delta after the mid-turn restore still joins the pin');
   v2.msg(pickLast((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done'));
   assert.ok(pinTextOf(v2).includes('pipe answer more'), 'the answer stays pinned after done');
+});
+
+// Same pipe-turn authorization, but the first output arrives while ANOTHER chat is selected:
+// the real id must still be persisted as progress, so reopening mid-turn keeps the pin authorized.
+test('chat host + shell: background pipe output on a deselected chat still persists the real turnId — a mid-turn reopen keeps the pin authorized', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const proc = fakeLiveProc(4243);
+  const realTurn = 'pipe-bg';
+  let releaseFirst!: () => void;
+  let releaseSecond!: () => void;
+  const firstGate = new Promise<void>((r) => { releaseFirst = r; });
+  const secondGate = new Promise<void>((r) => { releaseSecond = r; });
+  const adapter: StreamAdapter = {
+    async *run(_req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+      opts?.onSpawn?.(proc); // no cursor: pipe fallback
+      await firstGate;
+      yield { kind: 'assistant-delta', turnId: realTurn, text: 'bg answer' };
+      await secondGate;
+      yield { kind: 'assistant-delta', turnId: realTurn, text: ' more' };
+      yield { kind: 'done', turnId: realTurn, ok: true };
+    },
+    cancel: () => {},
+    decide: () => ({ delivered: true }),
+  };
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('ready'));
+  const other = store.create('claude');
+  fc.send(env('submit-turn', { text: 'go' })); // creates session A and starts the pipe turn
+  await waitFor(() => fc.posted.some((m) => m.payload.type === 'turn-running'));
+  fc.send(env('open-chat', { chatId: other.id })); // switch away BEFORE the first delta
+  await waitFor(() => fc.posted.some((m) => m.payload.type === 'session-restored' && m.payload['sessionId'] === other.id));
+  releaseFirst();
+  const sessA = store.list().find((s) => s.id !== other.id)!;
+  await waitFor(() => store.get(sessA.id)!.transcript.some((r) => r.role === 'assistant' && r.text === 'bg answer'));
+  assert.equal(readTurnProgress(store.get(sessA.id))?.turnId, realTurn, 'background pipe output persisted the REAL turn id as progress');
+  // reopen A mid-turn: the restore must carry the real id (not pending-N) plus the pin
+  fc.send(env('open-chat', { chatId: sessA.id }));
+  await waitFor(() => fc.posted.filter((m) => m.payload.type === 'session-restored' && m.payload['sessionId'] === sessA.id).length >= 1);
+  const payloads = fc.posted.map((m) => m.payload as Record<string, unknown>);
+  const restored = payloads.filter((p) => p['type'] === 'session-restored' && p['sessionId'] === sessA.id).at(-1)!;
+  assert.equal((restored['progress'] as { turnId?: string } | null)?.turnId, realTurn, 'mid-turn reopen carries the real turn id as progress');
+  assert.equal((restored['pin'] as { text?: string } | null)?.text, 'bg answer', 'the restore pin covers the background answer');
+  const v = runShell({});
+  const pinTextOf = (w: Shell): string => { const pin = w.el('insrc-pinned'); return [textOf(pin), ...allOf(pin).map((n) => n.innerHTML).filter((h) => h !== '')].join(' '); };
+  v.msg(restored);
+  assert.ok(pinTextOf(v).includes('bg answer'), 'the reopened shell pins the background pipe answer');
+  releaseSecond();
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  const all = fc.posted.map((m) => m.payload as Record<string, unknown>);
+  v.msg(all.find((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta' && (p['event'] as { text?: string }).text === ' more')!);
+  assert.ok(pinTextOf(v).includes('bg answer more'), 'a delta after the mid-turn reopen still joins the pin');
+  v.msg(all.filter((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done').at(-1)!);
+  assert.ok(pinTextOf(v).includes('bg answer more'), 'the answer stays pinned after done');
 });

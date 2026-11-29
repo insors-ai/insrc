@@ -70,10 +70,12 @@ asked for. Each of the three original reproduction cases is covered:
    entry whose name is a DIFFERENT string that merely starts with 'insrc' ... is never
    mistaken for the plain insrc server"`.
 3. **Section-like text inside an unrelated multi-line string left alone, not treated as a
-   real section or registration**: s4's own tracked `ac1` test above covers multiline strings
-   directly; `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer ignores a
+   real section or registration**: s4's own tracked `ac1` test exercises an ordinary
+   (non-fake-syntax) multiline string value, not this repro case's specific "fake section/
+   registration text" scenario; the exact scenario is covered by
+   `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer ignores a
    'name = "insrc"' line inside a multiline string value"` and `"...ignores a fake
-   [[table]] line inside a multiline string when finding chunk boundaries"` additionally
+   [[table]] line inside a multiline string when finding chunk boundaries"`, which directly
    confirm text that only looks like TOML syntax inside a string value is never parsed as a
    real header or key (same caveat as (2): real passing code in this Story's test files, not
    itself in S004/TESTS.md's named ledger).

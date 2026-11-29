@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ec031336-e20b-4773-aed9-a9951b53a969",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.536Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Close ISSUE-0b3114f87754959b on s4's TOML validation record",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#413",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4abcb5c67091248787d261fc5e59307a5c4b704458ae7580e42225506f086f70",
+        "at": "2026-11-29T12:42:06.536Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.537Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Close ISSUE-0b3114f87754959b on s4's TOML validation record",
+    "summary": "Close ISSUE-0b3114f87754959b citing s4's own validation record (docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md), naming which of the three original heuristic-reproduction cases the real-TOML parse-for-understanding engine now handles correctly. Live-verifying case 1 (a dotted sub-table header with no [[mcp_servers]] array entry) found s4 did NOT actually resolve it -- upsertServer still appended a conflicting header, producing invalid TOML. User-authorized correction, 2026-11-30 (\"fix this as part of this build\"): this Task also fixes that real defect directly in src/shared/vibe-config-access.ts (a refusal mirroring the module's own existing inline-array refusal), with new tests, rather than closing the issue on an inaccurate claim.",
+    "size": "S",
+    "order": 6,
+    "acceptanceChecks": [
+      "ac4 (TOML closure): the closure cites s4's actual validation record, naming which reproduction cases it covers"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers"
+      },
+      {
+        "level": "smoke",
+        "name": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

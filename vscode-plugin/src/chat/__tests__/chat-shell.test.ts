@@ -1453,3 +1453,42 @@ test('37ba4df2d254b5ee/s1: an accepted session-restored resets history and clear
   box.value = '';
   assert.equal(pressKey(box, 'ArrowUp'), false, 'history was reset by the accepted restore');
 });
+
+test('37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history', () => {
+  const v = runShell({ queue: true, attach: true });
+  v.msg({ type: 'session-restored', sessionId: 's1', transcript: [], firstIndex: 0, total: 0, mode: 'manual' });
+  const box = composer(v, '');
+  submitPrompt(box, 'real prompt');
+  // Enter recall, then Ctrl+Enter: newline inserted at the caret AND recall exits.
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'real prompt');
+  assert.equal(pressKey(box, 'Enter', { ctrlKey: true }), true, 'ctrl+Enter is prevented (newline, not submit)');
+  assert.equal(box.value, 'real prompt\n', 'newline inserted via the setRangeText fallback');
+  assert.equal(ofType(v, 'submit-turn').length, 1, 'ctrl+Enter did not submit');
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'the newline insertion exited recall: non-empty box, no navigation');
+  // Attachment-only submit: blank box + one chip posts submit-turn with empty text and stores nothing.
+  box.value = '';
+  v.msg({ type: 'attachments-pending', sessionId: 's1', items: [{ clientId: 'a1', name: 'a.png', mime: 'image/png' }] });
+  assert.equal(pressKey(box, 'Enter'), true, 'blank box with a chip submits');
+  assert.equal(ofType(v, 'submit-turn').length, 2);
+  assert.equal(ofType(v, 'submit-turn')[1]!['text'], '', 'the attachment-only submit posts the empty text as before');
+  assert.equal(box.value, '');
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'real prompt', 'the blank attachment-only submit was NOT captured: recall still lands on the real prompt');
+});
+
+test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset', () => {
+  const v = runShell({ queue: true, hostDeps: { scratchpads: { enabled: true } } }); // scratch on: the insert-into-input branch is in the script
+  const html = v.html;
+  assert.equal((html.match(/<script\b/g) ?? []).length, 1, 'still exactly one inline script');
+  assert.match(html, /<script nonce="N">/);
+  const script = html.slice(html.indexOf('>', html.indexOf('<script nonce=')) + 1, html.lastIndexOf('</script>'));
+  assert.ok(script.includes('var promptHist=[],histPos=0;'), 'history state declared');
+  assert.ok(script.includes('if(_pt.trim()&&promptHist[promptHist.length-1]!==_pt)promptHist.push(_pt);histPos=promptHist.length;'), 'doSubmit captures non-empty submits and returns to idle');
+  assert.ok(script.includes("if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)"), 'recall branch intercepts only unmodified arrows');
+  assert.ok(script.includes("if(histPos<promptHist.length)"), 'recalling state drives navigation');
+  assert.ok(script.includes("e.key==='ArrowUp'&&box.value===''&&promptHist.length>0"), 'idle entry requires an empty box');
+  assert.ok(script.includes("box.addEventListener('input',function(){histPos=promptHist.length;})"), 'input listener exits recall');
+  assert.ok(script.includes('box.focus();histPos=promptHist.length;}'), 'insert-into-input exits recall');
+  assert.ok(script.includes('if(histPos<promptHist.length&&box)box.value=\'\';promptHist=[];histPos=0;'), 'accepted session-restored resets history and clears a recalling composer');
+  // Enter semantics preserved in source: plain Enter submits, shift/alt Enter does not.
+  assert.ok(script.includes("if(e.shiftKey||e.altKey)return;e.preventDefault();doSubmit();"), 'plain Enter still submits');
+});

@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "8cfe300b997350962473cdb6d4891a17d0a9e0b23b4f07536105093f37f6ea71",
+        "at": "2026-11-29T18:08:09.843Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2199f0a64ccf33ad",
+    "storyId": "s1",
+    "createdAt": "2026-11-29T18:08:09.674Z",
+    "updatedAt": "2026-11-29T18:08:09.674Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-29T16:25:32.633Z",
+    "epicSlug": "defer-vibe-logger-initialization-safe-extension",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "468254a30",
+        "ranAt": "2026-11-29T18:08:09.674Z",
+        "testsPassed": true,
+        "tests": [],
+        "files": [],
+        "note": "no tests named for a trivial build"
+      }
+    ]
+  },
+  "citations": []
+}

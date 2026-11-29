@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795969445098-ff03j5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T16:25:32.633Z",
+    "epicCreatedAt": "2026-11-29T16:25:32.633Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 87534,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "2199f0a64ccf33ad",
+    "epicSlug": "defer-vibe-logger-initialization-safe-extension",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "97dc34d4dbbdaa984becf97afbdce13c1a0a424ffe3be70d39e83ad679f0100f",
+        "at": "2026-11-29T16:25:32.732Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Defer Vibe logger initialization for safe extension imports",
+    "reproduction": "Run the saved-daemon native authoring qualification in a private extension host with the production-shaped bundled chat/native modules and no shipped pino transport dependency: Node22.22.1, supported VSCode1.141.0, INSRC_NATIVE_SAVED_TESTS=1 INSRC_NATIVE_SAVED_TARGET=floor npm test -- --suite=vscode --concurrency=1 --file-ms=1200000 --test-name-pattern=authoring src/panels/__tests__/scratch-list-native-live.test.ts. Run4935a3f3-ca80-4799-9232-96dfb7a9edd1 exits before authoring evidence. The retained code.log reports 'unable to determine transport target for pino-pretty'; its stack enters getRoot/getLogger while evaluating the Vibe adapter imported through the chat CLI adapter. Expected: importing shared argv/export helpers must not start a backend transport or stop extension-host bootstrap. This blocks fresh native scratchpad qualification after S002 timing and deterministic checks pass. [[c1]] [[c2]]",
+    "rootCause": "src/shared/vibe-adapter.ts acquires getLogger('vibe-adapter') at module scope. Its pure shared helper exports are used in the VSCode chat path, so evaluating that module starts backend pino transport initialization even when no Vibe configuration read or CLI turn occurs. The VSCode package is self-contained and does not ship the pino-pretty transport, which the observed import stack cannot resolve. The only log.warn consumers in that module are the existing configuration-reader fallback diagnostics. This is an import-time dependency regression, distinct from scratchpad cache scheduling or the earlier reopen timeout. The analyzer located the existing config reader/helper symbols; ambiguous caller and failed text lookups were supplemented by direct source inspection. [[c1]] [[c2]] [[c3]]",
+    "fixIntent": "Make pure Vibe argv/export imports safe without backend logger/transport startup at import time; retain configuration-read warning behavior when the backend configuration reader actually runs. Preserve CLI argv, approval/allowlist behavior, read-only qualification/defaults, exported signatures and unrelated concurrent Vibe changes. Add a packaged/bundled-import regression that needs no pino transport and exercise existing Vibe configuration tests, then rerun actual native authoring with ordinary environment settings. Do not hide the problem by forcing probe-worker logging mode or shipping extra logger transports in the extension. Scope is a localized small bugfix; no schema, data migration or new feature. Human ISSUE approval is required before applying the prepared patch. [[c1]] [[c2]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts",
+      "quotedText": "const log = getLogger('vibe-adapter');"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/home/subho/.insrc/q/s2/insrc-scratch-host-m9U9KV/authoring/code.log",
+      "quotedText": "Error: unable to determine transport target for \"pino-pretty\""
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-SCHEDULING-DIAGNOSIS.json"
+    }
+  ]
+}

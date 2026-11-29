@@ -213,8 +213,13 @@ test("runReadOnlySession() refuses once live qualification against a cold cache 
 	// cache without a 4th spawn of its own.
 	const f = fakeVibe('json', JSON.stringify({ verdict: 'holds' }));
 	try {
-		const p = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000 });
 		const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-review-'));
+		// vibeConfigPathForTests isolates this assertion from whatever ~/.insrc/config.json
+		// happens to hold on the machine running the suite -- the shipped default always
+		// resolves 'configured' here, so qualification always proceeds to spend its 3
+		// bounded probe attempts regardless of any real override on the host (bugfix:
+		// review r6, config fixture isolation).
+		const p = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000, vibeConfigPathForTests: join(dir, 'no-such-config.json') });
 		try {
 			const reviewSchema = { type: 'object', properties: { verdict: { type: 'string' } }, required: ['verdict'], additionalProperties: false } as const;
 			await assert.rejects(

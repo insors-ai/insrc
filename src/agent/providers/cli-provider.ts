@@ -420,6 +420,11 @@ export interface CliProviderOpts {
 	readonly ollama?: OllamaTarget | undefined;
 	/** The pre-run check of an Ollama-targeted provider (tests pass a stub). Default checkOllamaTarget. */
 	readonly ollamaCheck?: ((target: OllamaTarget, model: string) => Promise<void>) | undefined;
+	/** Test-only override for the vibe adapter's `vibe.enabledToolsDenialWording` config
+	 *  read (see vibe-adapter.ts's own `vibeConfigPathForTests`). Isolates a test from
+	 *  whatever happens to be in the real ~/.insrc/config.json on the machine running it;
+	 *  never set in production. */
+	readonly vibeConfigPathForTests?: string | undefined;
 }
 
 
@@ -467,6 +472,7 @@ export class CliProvider implements LLMProvider {
 	private readonly timeoutMs: number;
 	private readonly codexFirstOutputMs: number;
 	private readonly embedDelegate: Pick<LLMProvider, 'embed' | 'capabilities'> | undefined;
+	private readonly vibeConfigPathForTests: string | undefined;
 	/** The Ollama server claude runs against, when this provider serves an Ollama-hosted family. */
 	readonly ollama: OllamaTarget | undefined;
 	private readonly ollamaCheck: (target: OllamaTarget, model: string) => Promise<void>;
@@ -492,6 +498,7 @@ export class CliProvider implements LLMProvider {
 		this.timeoutMs = opts.timeoutMs ?? 600_000;
 		this.codexFirstOutputMs = opts.codexFirstOutputMs ?? CODEX_FIRST_OUTPUT_MS;
 		this.embedDelegate = opts.embedDelegate;
+		this.vibeConfigPathForTests = opts.vibeConfigPathForTests;
 		this.capabilities = {
 			structuredOutput: true,
 			toolCalling: false,
@@ -552,7 +559,7 @@ export class CliProvider implements LLMProvider {
 			cwd: exec?.cwd ?? process.cwd(),
 			env: exec?.env as Readonly<Record<string, string>> | undefined,
 			processGroup: 'adapter-owned',
-		}, { command: this.binPath });
+		}, { command: this.binPath, vibeConfigPathForTests: this.vibeConfigPathForTests });
 		const turn = adapter.startTurn({
 			...request,
 			session: { kind: 'new', model: this.defaultModel || undefined, thinking: this.effort },
@@ -886,7 +893,7 @@ export class CliProvider implements LLMProvider {
 			// spent.
 			const deadlineAt = Date.now() + exec.timeoutMs;
 			const vibeContext = { cwd: exec.cwd, processGroup: 'adapter-owned' as const };
-			const vibeDeps = { command: this.binPath };
+			const vibeDeps = { command: this.binPath, vibeConfigPathForTests: this.vibeConfigPathForTests };
 			await qualifyReadOnlyCapability(vibeContext, vibeDeps, 3, {
 				...(exec.signal !== undefined ? { signal: exec.signal } : {}),
 				deadlineMs: exec.timeoutMs,

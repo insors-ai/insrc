@@ -71,14 +71,17 @@ function descriptorFor(cwd: string, command: string): string {
 	return stableDescriptorHash({ cwd, processGroup: 'adapter-owned' }, command, argv);
 }
 
-// readOnlySessionOnce (cli-provider.ts) has no per-call deps override for the denial
-// wording -- it only ever reads vibe.enabledToolsDenialWording from ~/.insrc/config.json
-// (review r5 finding 3's short-circuit refuses instantly, with no spawn, when it
-// resolves to nothing configured). The shipped default (same value as below) is now
-// live-confirmed and always present absent an explicit override, so this file no
-// longer needs to configure anything itself -- none of these fixtures ever show a
-// denial attempt, so the exact pattern is irrelevant, only that one is in effect.
+// readOnlySessionOnce (cli-provider.ts) threads CliProviderOpts.vibeConfigPathForTests
+// through to the adapter's own vibe.enabledToolsDenialWording config read (review r5
+// finding 3's short-circuit refuses instantly, with no spawn, when it resolves to
+// nothing configured). Every CliProvider this file constructs points that override at
+// a path that can never exist, so the shipped live-confirmed default below is always
+// in effect -- isolated from whatever ~/.insrc/config.json happens to hold on the
+// machine running the suite (bugfix: review r6, config fixture isolation). None of
+// these fixtures ever show a denial attempt, so the exact pattern is irrelevant, only
+// that one is in effect.
 const DENIAL_WORDING_ENV_VALUE = 'denied|not enabled';
+const NO_SUCH_CONFIG_PATH = join(tmpdir(), 'insrc-test-no-such-config-dir', 'no-such-config.json');
 
 /** The actual Map key the module now uses (review r5 finding 1): the pure stable descriptor
  *  plus the effective denial-wording fingerprint. */
@@ -99,7 +102,7 @@ test("readOnlySessionOnce's vibe branch returning the schema-validated answer on
 	const f = makeFakeVibe('{"ok":true}');
 	try {
 		qualify(f.dir, f.bin);
-		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000 });
+		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000, vibeConfigPathForTests: NO_SUCH_CONFIG_PATH });
 		const result = await provider.runReadOnlySession<{ ok: boolean }>('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 20_000 });
 		assert.deepEqual(result, { ok: true });
 		assert.equal(f.calls().length, 1);
@@ -111,7 +114,7 @@ test("the recorded argv matching buildArgv's own values exactly except outputDir
 	const f = makeFakeVibe('{"ok":true}');
 	try {
 		qualify(f.dir, f.bin);
-		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000 });
+		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000, vibeConfigPathForTests: NO_SUCH_CONFIG_PATH });
 		await provider.runReadOnlySession<{ ok: boolean }>('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 20_000 });
 		const [call] = f.calls();
 		assert.ok(call !== undefined);
@@ -128,7 +131,7 @@ test("the VibeReadOnlyUnavailableError path when probes exhaust the retry bound 
 	const f = makeFakeVibe('{"ok":true}');
 	try {
 		_readOnlyQualificationCacheForTests().set(cacheKeyFor(f.dir, f.bin), { status: 'unavailable', allowedTools: [], reason: "allow-side probe: insrc_analyze and/or insrc_analyze_step did not show a confirmed completed call (attempt 3/3)", provenAgainst: undefined });
-		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000 });
+		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000, vibeConfigPathForTests: NO_SUCH_CONFIG_PATH });
 		await assert.rejects(
 			provider.runReadOnlySession<{ ok: boolean }>('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 20_000 }),
 			(e: unknown) => e instanceof VibeReadOnlyUnavailableError && e.message.includes('did not show a confirmed completed call'),
@@ -142,7 +145,7 @@ test('the capabilityPolicy precondition refused before readOnlySessionOnce is re
 	const f = makeFakeVibe('{"ok":true}');
 	try {
 		qualify(f.dir, f.bin);
-		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000 });
+		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 10_000, vibeConfigPathForTests: NO_SUCH_CONFIG_PATH });
 		await assert.rejects(
 			provider.runReadOnlySession('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, capabilityPolicy: 'strict-read-analyze' }),
 			(e: unknown) => e instanceof UnqualifiedCapabilityPolicyError && /vibe/.test(e.message) && /strict-read-analyze/.test(e.message),
@@ -160,7 +163,7 @@ test("a cold cache that spends this call's own deadline on qualification leaves 
 	_readOnlyQualificationCacheForTests().clear();
 	const f = makeFakeVibe('{"ok":true}');
 	try {
-		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 50 });
+		const provider = new CliProvider({ kind: 'vibe', binPath: f.bin, timeoutMs: 50, vibeConfigPathForTests: NO_SUCH_CONFIG_PATH });
 		await assert.rejects(
 			provider.runReadOnlySession<{ ok: boolean }>('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 50 }),
 			(e: unknown) => e instanceof Error && e.name === 'ReadOnlySessionTimeoutError',

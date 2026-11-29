@@ -183,7 +183,13 @@ test("readOnlySessionOnce's request uses the adapter's sc2 allowlist and is refu
 	// startTurn then refuses on the still-unqualified cache without a 4th spawn.
 	const fixture = makeFakeVibe('json');
 	try {
-		const provider = new CliProvider({ kind: 'vibe', binPath: fixture.bin, timeoutMs: 10_000 });
+		// vibeConfigPathForTests points at a path that can never exist, isolating this
+		// assertion from whatever ~/.insrc/config.json happens to hold on the machine
+		// running the suite -- the shipped default always resolves 'configured' here,
+		// so qualification always proceeds to spend its 3 bounded probe attempts
+		// regardless of any real override on the host (bugfix: review r6, config
+		// fixture isolation).
+		const provider = new CliProvider({ kind: 'vibe', binPath: fixture.bin, timeoutMs: 10_000, vibeConfigPathForTests: join(fixture.dir, 'no-such-config.json') });
 		await assert.rejects(
 			provider.runReadOnlySession('hello', { type: 'object', properties: {} }, { cwd: fixture.dir, deadlineMs: 10_000 }),
 			(err: unknown) => err instanceof VibeReadOnlyUnavailableError,

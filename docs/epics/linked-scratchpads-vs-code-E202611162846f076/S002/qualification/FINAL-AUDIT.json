@@ -1,5 +1,5 @@
 {
-  "status": "all-task-validation-passed-human-build-approval-pending",
+  "status": "post-self-review-revalidation-pending",
   "packageAudit": {
     "vsix": {
       "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-final-rVYqpH.vsix",
@@ -74,11 +74,16 @@
     }
   },
   "accounting": {
-    "passedTasks": 15,
     "plannedTasks": 15,
-    "passingNamedTests": 34,
     "plannedNamedTests": 34,
-    "allMappingsPassed": true,
+    "pendingRevalidation": [
+      "t8",
+      "t9",
+      "t10",
+      "t13",
+      "t14",
+      "t15"
+    ],
     "humanBuildApprovalPending": true
   },
   "runs": [
@@ -163,5 +168,7 @@
     "Targeted story suites, full backend compile and extension typecheck/package; not a claim that unrelated repository tests passed",
     "Human BUILD approval remains separate; no removed automated review endpoint used"
   ],
-  "finalGate": "FINAL-GATE.json"
+  "finalGate": "FINAL-GATE.json",
+  "priorAudit": "FINAL-AUDIT-PRE-SELF-REVIEW.json",
+  "selfReviewFixEvidence": "SELF-REVIEW-FIX-QUALIFICATION.json"
 }

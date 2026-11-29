@@ -1,0 +1,1658 @@
+{
+  "passed": true,
+  "target": "floor",
+  "scenario": "lifecycle",
+  "version": "1.141.0",
+  "sourceHashes": {
+    "scratch-editor-lifecycle-host.ts": "e9e213da5298ed2e5248b53fbcfabd1da75ad07f88ecd34556e7f7e568075dcf",
+    "scratch-native-runner.ts": "135fbae8a6e9e3510bca999e20c5b5b2aa1312302f2c21d0c145e09d68cabbe7",
+    "scratch-native-cdp.ts": "33abecabe9dcbd4b08b9985a7ae5bdd1065e276cfce367cda14431a98d967bdc",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261130-011035-lifecycle-matrix.md",
+      "sha256": "e04d460392eb54396e9cdf39e74f0ba2259a496e0f19aa7941155adc1a85be55"
+    },
+    {
+      "file": "20261130-011040-delayed-receipt.md",
+      "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+    },
+    {
+      "file": "20261130-011041-delayed-apply.md",
+      "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+    },
+    {
+      "file": "20261130-011042-delayed-apply-ack.md",
+      "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+    },
+    {
+      "file": "20261130-011047-same-panel-restart.md",
+      "sha256": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+    },
+    {
+      "file": "20261130-011054-crash-during-idle.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    },
+    {
+      "file": "20261130-011100-crash-during-validation.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    },
+    {
+      "file": "20261130-011106-crash-during-result.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    },
+    {
+      "file": "20261130-011113-crash-during-receipt.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    },
+    {
+      "file": "20261130-011120-crash-during-apply.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    },
+    {
+      "file": "20261130-011126-crash-during-apply-ack.md",
+      "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+    }
+  ],
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "peer",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "secondWindowSave": true
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "34.906Z]\u001b[0m [AgentHost:stderr] (node:758224) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nFailed to create default profile extensions manifest in extensions installation folder. file:///home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe/peer/extensions Unable to create file 'vscode-userdata:/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe/peer/extensions/extensions.json' that already exists when overwrite flag is not set\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n\u001b[91m[main 2026-11-29T19:40:36.083Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "main",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981236280
+        },
+        {
+          "phase": "start",
+          "at": 1795981236581,
+          "identity": {
+            "paneSessionId": "8e2049c2-e892-4b32-b4ff-a5b6bcb3e401",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981236587,
+          "identity": {
+            "paneSessionId": "8e2049c2-e892-4b32-b4ff-a5b6bcb3e401",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981236592,
+          "identity": {
+            "paneSessionId": "8e2049c2-e892-4b32-b4ff-a5b6bcb3e401",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981236595
+        },
+        {
+          "phase": "confirm",
+          "at": 1795981236597,
+          "identity": {
+            "paneSessionId": "8e2049c2-e892-4b32-b4ff-a5b6bcb3e401",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981236757
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981236761
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981236821
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981237639
+        },
+        {
+          "phase": "discard",
+          "at": 1795981237767
+        },
+        {
+          "phase": "start",
+          "at": 1795981238902,
+          "identity": {
+            "paneSessionId": "3d773e39-3840-420a-9a42-3802c541595d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981238909,
+          "identity": {
+            "paneSessionId": "3d773e39-3840-420a-9a42-3802c541595d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981238914,
+          "identity": {
+            "paneSessionId": "3d773e39-3840-420a-9a42-3802c541595d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981238915
+        },
+        {
+          "phase": "confirm",
+          "at": 1795981238916,
+          "identity": {
+            "paneSessionId": "3d773e39-3840-420a-9a42-3802c541595d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981239021
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981239128
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981240323
+        },
+        {
+          "phase": "discard",
+          "at": 1795981240940
+        },
+        {
+          "phase": "discard",
+          "at": 1795981241657
+        },
+        {
+          "phase": "start",
+          "at": 1795981241957,
+          "identity": {
+            "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981241964,
+          "identity": {
+            "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981241969,
+          "identity": {
+            "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981242006
+        },
+        {
+          "phase": "discard",
+          "at": 1795981242660
+        },
+        {
+          "phase": "start",
+          "at": 1795981242961,
+          "identity": {
+            "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981242968,
+          "identity": {
+            "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981242975,
+          "identity": {
+            "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981242976
+        },
+        {
+          "phase": "confirm",
+          "at": 1795981242977,
+          "identity": {
+            "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981242997
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981243015
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "nativeTypingSave": true,
+        "nativeRevert": true,
+        "multipaneOneDocument": true,
+        "nativeCRLFEdit": true,
+        "cleanExternalEdit": true,
+        "crossWindowConflict": {
+          "disk": "peer",
+          "dirty": "primary",
+          "saveRefused": true
+        },
+        "close-receipt": {
+          "paneSessions": [
+            "4e03bd38-accf-4ebb-be27-f94589ac66c8"
+          ],
+          "proofLifecycle": [],
+          "browserProof": {
+            "lastInputAt": 1795981240936,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 0,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        },
+        "close-apply": {
+          "paneSessions": [
+            "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757"
+          ],
+          "proofLifecycle": [
+            {
+              "phase": "start",
+              "at": 1795981241957,
+              "identity": {
+                "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              }
+            },
+            {
+              "phase": "result",
+              "at": 1795981241964,
+              "identity": {
+                "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "accept",
+              "at": 1795981241969,
+              "identity": {
+                "paneSessionId": "fd3fd8c0-1e01-41ec-bcbd-d547aaeb7757",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            }
+          ],
+          "browserProof": {
+            "lastInputAt": 1795981241653,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 1,
+            "held": null,
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "receive",
+                "type": "result",
+                "requestId": 1,
+                "allowed": true,
+                "candidate": true
+              },
+              {
+                "direction": "send",
+                "type": "accept",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 0,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        },
+        "close-apply-ack": {
+          "paneSessions": [
+            "851a42f9-afc3-49f6-a586-49f9a2b383f0"
+          ],
+          "proofLifecycle": [
+            {
+              "phase": "start",
+              "at": 1795981242961,
+              "identity": {
+                "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              }
+            },
+            {
+              "phase": "result",
+              "at": 1795981242968,
+              "identity": {
+                "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "accept",
+              "at": 1795981242975,
+              "identity": {
+                "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "confirm",
+              "at": 1795981242977,
+              "identity": {
+                "paneSessionId": "851a42f9-afc3-49f6-a586-49f9a2b383f0",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            }
+          ],
+          "browserProof": {
+            "lastInputAt": 1795981242657,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 1,
+            "held": null,
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "receive",
+                "type": "result",
+                "requestId": 1,
+                "allowed": true,
+                "candidate": true
+              },
+              {
+                "direction": "send",
+                "type": "accept",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 1,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        }
+      },
+      "warnings": [
+        "Scratchpad message was not delivered; recovery data is retained.",
+        "Scratchpad message was not delivered; recovery data is retained."
+      ],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "as created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:40:35.772Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:758301) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe/home/.insrc/scratches/20261130-011035-lifecycle-matrix.md' (Error: File Modified Since) file:///home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe/home/.insrc/scratches/20261130-011035-lifecycle-matrix.md\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "reload",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981248374
+        },
+        {
+          "phase": "start",
+          "at": 1795981248675,
+          "identity": {
+            "paneSessionId": "30854e1d-5e6f-449e-8dfd-6368e7d94ed1",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981248682,
+          "identity": {
+            "paneSessionId": "30854e1d-5e6f-449e-8dfd-6368e7d94ed1",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981248687,
+          "identity": {
+            "paneSessionId": "30854e1d-5e6f-449e-8dfd-6368e7d94ed1",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981248839
+        },
+        {
+          "phase": "confirm",
+          "at": 1795981248841,
+          "identity": {
+            "paneSessionId": "30854e1d-5e6f-449e-8dfd-6368e7d94ed1",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": false,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981248841
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795981248844
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "receipt": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "apply": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "apply-ack": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "samePanelRendererRestart": {
+          "samePhysicalPanel": true,
+          "cleanInitialized": true,
+          "acceptedEditDrained": true,
+          "oldAcknowledgementNotDelivered": true,
+          "oldRecoveryRetained": true,
+          "hostSessions": [
+            "558b9ea3-bad4-4478-97c6-17fd5d2798ab",
+            "30854e1d-5e6f-449e-8dfd-6368e7d94ed1",
+            "44dcf02e-9f6f-489d-a108-50c127c47653"
+          ]
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:40:45.029Z]\u001b[0m [AgentHost:stderr] (node:759291) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:40:45.721Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:759356) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_idle",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981254753
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "idle",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "interruptedWhileBlocked": {
+          "type": "idle",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 487,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedidleOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1795981254749,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": false
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "beforeIdleKill": {
+        "lastInputAt": 1795981254749,
+        "killAt": 1795981254768,
+        "elapsedMs": 19,
+        "beforeDeadline": true
+      },
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:40:53.293Z]\u001b[0m [AgentHost:stderr] (node:760486) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:40:54.008Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:760585) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_idle",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "idle",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 487,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedidleOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:40:58.036Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:45153/devtools/browser/b09b1ce3-f5d0-45a1-a8fc-d07681ba973e\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:40:56.287Z]\u001b[0m [AgentHost:stderr] (node:761005) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:40:57.215Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_validation",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981260900
+        },
+        {
+          "phase": "start",
+          "at": 1795981261201,
+          "identity": {
+            "paneSessionId": "ed265ebe-8266-4683-965d-178f405fe061",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981261209,
+          "identity": {
+            "paneSessionId": "ed265ebe-8266-4683-965d-178f405fe061",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981261247
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "validation",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "9db61ee0eae2f69acb1203f0b645decd67eaeea243ed5eaa2e12fd6197dd53a9",
+          "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+        },
+        "interruptedWhileBlocked": {
+          "type": "validation",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 506,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1795981261245,
+            "trustedInputs": 2,
+            "allTrusted": true,
+            "validates": 1,
+            "held": {
+              "type": "insrc-qualification",
+              "phase": "validation",
+              "requestId": 1
+            },
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "send",
+                "type": "discard"
+              }
+            ],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": true
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:40:59.579Z]\u001b[0m [AgentHost:stderr] (node:761996) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:00.514Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:762135) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_validation",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "validation",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 506,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:41:04.681Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:34983/devtools/browser/9b22330b-0521-4c2c-9ff4-135589961a33\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:41:02.788Z]\u001b[0m [AgentHost:stderr] (node:762580) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:03.464Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_result",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981267656
+        },
+        {
+          "phase": "start",
+          "at": 1795981267958,
+          "identity": {
+            "paneSessionId": "84745fd9-8e32-435d-8302-fc28b2b02aa4",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981267965,
+          "identity": {
+            "paneSessionId": "84745fd9-8e32-435d-8302-fc28b2b02aa4",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981268006
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "result",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "607942f4dfdb3a62ad32ec9bbf15dff866c01598f98398779dc87458b91e5a8d",
+          "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+        },
+        "interruptedWhileBlocked": {
+          "type": "result",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 498,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1795981268005,
+            "trustedInputs": 2,
+            "allTrusted": true,
+            "validates": 1,
+            "held": {
+              "type": "insrc-qualification",
+              "phase": "result",
+              "requestId": 1,
+              "allowed": true
+            },
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "send",
+                "type": "discard"
+              }
+            ],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": true
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:41:06.246Z]\u001b[0m [AgentHost:stderr] (node:763122) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:07.140Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:763231) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_result",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "result",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 498,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:41:11.376Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44291/devtools/browser/82d1889a-421d-4a67-a82c-29c561993e61\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:41:09.592Z]\u001b[0m [AgentHost:stderr] (node:764216) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:10.480Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_receipt",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981274409
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "browserProof": {
+          "lastInputAt": 1795981274405,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 0,
+          "held": null,
+          "workerEvents": [],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "receipt",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 494,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_receiptriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:41:12.902Z]\u001b[0m [AgentHost:stderr] (node:764821) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:13.574Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:764883) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_receipt",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "receipt",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 494,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_receiptriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:41:18.018Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44117/devtools/browser/38b481b0-b009-4210-ab3f-a97d15953dd4\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:41:16.114Z]\u001b[0m [AgentHost:stderr] (node:765370) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:17.004Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_apply",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981280939
+        },
+        {
+          "phase": "start",
+          "at": 1795981281239,
+          "identity": {
+            "paneSessionId": "3e9f5be7-fabe-4ce4-9304-f5c4e3ed3090",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981281246,
+          "identity": {
+            "paneSessionId": "3e9f5be7-fabe-4ce4-9304-f5c4e3ed3090",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981281251,
+          "identity": {
+            "paneSessionId": "3e9f5be7-fabe-4ce4-9304-f5c4e3ed3090",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "browserProof": {
+          "lastInputAt": 1795981280935,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 1,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            }
+          ],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "apply",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 489,
+          "bound": 2129920,
+          "status": "Draft retained; waiting for document update.",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_applyriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:41:19.486Z]\u001b[0m [AgentHost:stderr] (node:766310) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:20.033Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:766376) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_apply",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "apply",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 489,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_applyriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:41:24.855Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:33243/devtools/browser/62b90598-d1cb-4abe-89ea-6682e9e9024d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:41:22.946Z]\u001b[0m [AgentHost:stderr] (node:766816) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:23.520Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "pending_apply-ack",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795981287654
+        },
+        {
+          "phase": "start",
+          "at": 1795981287955,
+          "identity": {
+            "paneSessionId": "a658c4db-8b34-4e02-a929-f0a99baa49e2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795981287962,
+          "identity": {
+            "paneSessionId": "a658c4db-8b34-4e02-a929-f0a99baa49e2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795981287968,
+          "identity": {
+            "paneSessionId": "a658c4db-8b34-4e02-a929-f0a99baa49e2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795981287972
+        },
+        {
+          "phase": "confirm",
+          "at": 1795981287974,
+          "identity": {
+            "paneSessionId": "a658c4db-8b34-4e02-a929-f0a99baa49e2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "browserProof": {
+          "lastInputAt": 1795981287650,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 1,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            }
+          ],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "apply-ack",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 497,
+          "bound": 2129920,
+          "status": "Draft retained; waiting for document update.",
+          "nativeDirty": true,
+          "attemptedAcks": 1,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ium.\n\u001b[91m[main 2026-11-29T19:41:26.273Z]\u001b[0m [AgentHost:stderr] (node:767354) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:27.113Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:767416) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "node": "v24.21.0",
+      "role": "verify_apply-ack",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "pendingCrashRecovery": {
+          "type": "apply-ack",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 497,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "-11-29T19:41:31.501Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:37701/devtools/browser/2c62f30e-8a9d-4a22-96aa-cb2703bf5ad1\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\n\u001b[91m[main 2026-11-29T19:41:29.590Z]\u001b[0m [AgentHost:stderr] (node:767916) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T19:41:30.513Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n"
+    }
+  ],
+  "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+  "coordinator": {
+    "runId": "f34c26d2-f90d-4a13-a25e-17fa71eed22c",
+    "inputFingerprint": "79fec37a2dc150bab5b5de680a21be901809e80685a16f074cc96ca534908323",
+    "outputFingerprint": "49ae5c7da5b1723917f49c75dcffddf3e6341278f23144b9212ebe02c5dbf51e"
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "scope": "Three S002 self-review recovery defects; existing t8/t9/t10 admissions, no separate ISSUE or approval bypass.",
+  "sourceCommits": [
+    "69c327a1a",
+    "d24a4cedd",
+    "210040411"
+  ],
+  "runtimeSourceHashes": {
+    "vscode-plugin/src/chat/scratch-list-client.ts": "6e2b18c9d79dd705b28277658b2bec5d2ed16ed025bcc15d45c7bc5a086746e5",
+    "vscode-plugin/src/panels/scratch-refresh.ts": "856bf85cc646a866234973f3203a2b3bbd4728a618c45128d7ea5fffe2594830",
+    "src/daemon/threads/scratchpad-index-worker.ts": "314d378698bd54a75c6e0b2ca8fd360891359e779277aa86c0c8d2d966082b9f",
+    "src/scratchpads/reconcile.ts": "98507c633e36f98fe21a7643ef43cf9b6fcdc35b1035f9e686fc2827b01e49eb",
+    "src/scratchpads/query.ts": "b1f55cc18b13222502f7649e1090272aa3843e1eb8553b9094e54673b37b5904",
+    "src/scratchpads/query-service.ts": "e2c179c7fe794f8df2a531a8f5043db8cdffbe3608fdc89bac3bc87148635746",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371"
+  },
+  "regressions": {
+    "beforeFixRuns": [
+      "83328436-0d4c-4a62-8e2e-035dbec26fc0",
+      "61b8817c-cf3d-4993-a499-ba5faf340db4"
+    ],
+    "passingFrontendRun": "dd55141b-61a6-4eb4-b117-96336f74b668",
+    "passingBackendRun": "0e491d89-0913-44c9-ae4f-68c7a05828a0",
+    "frontendPass": 35,
+    "backendPass": 51,
+    "skipped": 0
+  },
+  "nativeCoordinators": [
+    {
+      "target": "floor",
+      "kind": "native",
+      "runId": "f34c26d2-f90d-4a13-a25e-17fa71eed22c",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/f34c26d2-f90d-4a13-a25e-17fa71eed22c/results.json",
+      "sha256": "cb05e1f7775fb8ae4eba7cae9361fe6d7c006b46d587671acfed0dce86320b2d",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "target": "floor",
+      "runId": "067d3533-b7c2-40d7-ab95-f9a7d10cec5d",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/067d3533-b7c2-40d7-ab95-f9a7d10cec5d/results.json",
+      "sha256": "37c4b308664499b35d83effc9a42b88a06afd2e8e3add66bbcec018fd4a61761",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "target": "current",
+      "kind": "native",
+      "runId": "efeaa982-f5ca-44a2-8414-6c7830d1cbeb",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/efeaa982-f5ca-44a2-8414-6c7830d1cbeb/results.json",
+      "sha256": "9e51a9891bb80eed83c2ff707f3e42b664b8c936a52b8a602ff7cc9c28e1f3ba",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "target": "current",
+      "runId": "80304817-4e37-4a26-a577-473bb863442f",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/80304817-4e37-4a26-a577-473bb863442f/results.json",
+      "sha256": "a23eab757b1cda2f0dd2db0ba9198e3f6d89bd3341ed8cb0c0abd9a6b9f17f62",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    }
+  ],
+  "native": [
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-authoring-self-review.json",
+      "sha256": "7004c3d15f260e75dc2c33ac5cf4d5ac8513dffba54f7929d98d9e47499f9e29",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-bNrp2U",
+      "runId": "f34c26d2-f90d-4a13-a25e-17fa71eed22c",
+      "roleCount": 1
+    },
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-lifecycle-self-review.json",
+      "sha256": "3705b429f359ac4c19861913953fbe7e7d13f392f33563e78090726ad97fb1b2",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-heKvwe",
+      "runId": "f34c26d2-f90d-4a13-a25e-17fa71eed22c",
+      "roleCount": 15
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-native-self-review.json",
+      "sha256": "0be24f863b0dd1fb0de6d909b3869dca8123589250392e422334999f70bb526d",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-c6I4SL",
+      "runId": "f34c26d2-f90d-4a13-a25e-17fa71eed22c",
+      "roleCount": 1
+    },
+    {
+      "target": "current",
+      "scenario": "lifecycle",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-lifecycle-self-review.json",
+      "sha256": "c6745e00b4f5b1bd857370980676c0d0ac7c7543a34e756b3a5ed02bee384ebd",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-eKwLLL",
+      "runId": "efeaa982-f5ca-44a2-8414-6c7830d1cbeb",
+      "roleCount": 15
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-authoring-self-review.json",
+      "sha256": "c12bdb4cf048e1e531c5b7a84eab3ada5f8f8d2c170d755d877e51af1eeb9ddf",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-w4VGN8",
+      "runId": "efeaa982-f5ca-44a2-8414-6c7830d1cbeb",
+      "roleCount": 1
+    },
+    {
+      "target": "current",
+      "scenario": "native",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-native-self-review.json",
+      "sha256": "2ed50691bf5177d3b0b411f2e551dee82770a25f2fd0fcdb4156a6bc05d5c3e6",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-OP29I1",
+      "runId": "efeaa982-f5ca-44a2-8414-6c7830d1cbeb",
+      "roleCount": 1
+    }
+  ],
+  "performance": [
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "record": "performance-floor-self-review.json",
+      "sha256": "a4b7cf7b3109b5c8b2d36fe1c91d62c80c4e70e259946a1e4c902f1a04d1de01",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-Pz6ISC",
+      "runId": "067d3533-b7c2-40d7-ab95-f9a7d10cec5d",
+      "queryP95Ms": 375.96589200000017,
+      "paintP95Ms": 565.1000000014901,
+      "typingMedianRenderMs": 67.90000000037253,
+      "typingOrdinaryAckP95Ms": 1155.800000000745,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1158.5
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1133.5999999977648
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1342.8999999985099
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 875.2999999970198
+        }
+      ],
+      "updates": 90,
+      "queries": 162
+    },
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "record": "performance-current-self-review.json",
+      "sha256": "86cdebae76fcf0df11ad983b6b803c9529bf2ed5122b835d1ca5fac6f42896f7",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-FC0XwB",
+      "runId": "80304817-4e37-4a26-a577-473bb863442f",
+      "queryP95Ms": 373.14037400000234,
+      "paintP95Ms": 560.5,
+      "typingMedianRenderMs": 67.99999999813735,
+      "typingOrdinaryAckP95Ms": 1112.300000000745,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1116.0999999977648
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1100.9000000022352
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1328.7000000029802
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 825
+        }
+      ],
+      "updates": 87,
+      "queries": 156
+    }
+  ],
+  "retainedNativeFailure": {
+    "runId": "80304817-4e37-4a26-a577-473bb863442f",
+    "record": "/home/subho/.insrc/q/s2/insrc-scratch-host-OM331D/S002-native-result.json",
+    "sha256": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
+    "observed": "Actual dirty edit timed out after host proof succeeded; renderer never sent apply authorization. Source retained. Failure-only renderer diagnostics added; later complete native cohorts retained separately. Root cause not established."
+  },
+  "humanBuildApprovalPending": true,
+  "knownFrameworkBlocker": "src/workflow/pending.ts still requires a CR sibling for a tracked-epic BUILD. Not modified by these story fixes."
+}

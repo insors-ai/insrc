@@ -758,21 +758,26 @@ test("A claimed effort whose probe completes with the model confirmed and neithe
 			{ exportJson: liveExport(), stdout: 'OK' },                                    // 'genuine': outcome 'finished', no refusal signal -> the ONE positive case
 			{ exportJson: { error: 'backend unavailable' } },                              // 'errorOnly': an error present but no 'finished' outcome
 			{ exportJson: { outcome: 'infrastructure_failure' } },                          // 'failureOutcome': completed, but not the success value
+			{ exportJson: liveExport('some-other-model') },                                 // 'substituted': outcome 'finished', but a DIFFERENT active_model for THIS probe
 		],
-		['genuine', 'errorOnly', 'failureOutcome'],
+		['genuine', 'errorOnly', 'failureOutcome', 'substituted'],
 	);
 	assert.equal(result.runs, true);
-	assert.equal(result.efforts.length, 3);
+	assert.equal(result.efforts.length, 4);
 	const genuine = result.efforts.find(e => e.effort === 'genuine')!;
 	const errorOnly = result.efforts.find(e => e.effort === 'errorOnly')!;
 	const failureOutcome = result.efforts.find(e => e.effort === 'failureOutcome')!;
+	const substituted = result.efforts.find(e => e.effort === 'substituted')!;
 	assert.equal(genuine.verdict, 'recognised-unconfirmed');
 	assert.doesNotMatch(genuine.evidence, /not checked/);
-	// Negative proof of exclusivity: neither a bare error nor a non-'finished'
-	// outcome -- despite the probe having genuinely completed in both cases --
-	// is ever classified 'recognised-unconfirmed'.
+	// Negative proof of exclusivity: neither a bare error, a non-'finished'
+	// outcome, nor a per-effort model substitution -- despite the probe
+	// having genuinely completed with a 'finished' outcome in the last case
+	// -- is ever classified 'recognised-unconfirmed'.
 	assert.equal(errorOnly.verdict, 'rejected');
 	assert.equal(failureOutcome.verdict, 'rejected');
+	assert.equal(substituted.verdict, 'rejected', "a per-effort model substitution is never recognised-unconfirmed merely because the EARLIER liveness probe confirmed the model");
+	assert.match(substituted.evidence, /substitution|some-other-model/);
 	// No verdict anywhere in this suite's own named tests is ever 'accepted' --
 	// EffortVerdict's own type excludes it from being produced by checkVibe at all.
 	assert.ok(result.efforts.every(e => e.verdict !== 'accepted'));
@@ -811,6 +816,14 @@ test("The model-liveness gate reports runs:false with an error naming the mismat
 	assert.equal(mismatch.runs, false);
 	assert.match(mismatch.error ?? '', /some-other-model/);
 	for (const e of mismatch.efforts) { assert.equal(e.verdict, 'rejected'); assert.equal(e.evidence, 'not checked: the CLI could not be reached'); }
+
+	// Mismatch co-occurring with a failure-class outcome: the mismatch is
+	// never swallowed by the other, co-occurring failure reason.
+	_resetModelChecksForTests();
+	const both = await checkVibeWith([{ exportJson: { outcome: 'infrastructure_failure', config: { active_model: 'some-other-model' } } }], ['high']);
+	assert.equal(both.runs, false);
+	assert.match(both.error ?? '', /some-other-model/);
+	assert.match(both.error ?? '', /infrastructure_failure|not finish/);
 
 	// A failure-class outcome with its own error present: not a clean success.
 	_resetModelChecksForTests();

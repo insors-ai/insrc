@@ -435,16 +435,23 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 
 	const live = await probe(undefined);
 	const liveDown = unreachable(ctx, live.run);
+	const liveMatches = vibeActiveModelMatches(ctx.modelId, live.evidence.activeModel, registry);
 	const liveOk = liveDown === undefined
 		&& live.evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && live.evidence.errorMessage === undefined
-		&& vibeActiveModelMatches(ctx.modelId, live.evidence.activeModel, registry);
+		&& liveMatches;
 	if (!liveOk) {
-		const error = liveDown ?? (live.evidence.errorMessage !== undefined
-			? `the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`
-			: live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME
-				? `the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome ?? 'none reported'})`
-				: `the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
-		return notChecked(cliVersion, error);
+		// Every failing condition is reported, not just the first checked --
+		// a model mismatch is never swallowed by a co-occurring outcome/error
+		// failure, since the mismatch is the specific, actionable signal the
+		// acceptance check names.
+		const reasons: string[] = [];
+		if (liveDown !== undefined) reasons.push(liveDown);
+		else {
+			if (live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome ?? 'none reported'})`);
+			if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
+			if (!liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
+		}
+		return notChecked(cliVersion, reasons.join('; '));
 	}
 
 	// Case (2)'s one centralized verdict-normalization point: EVERY no-usable-
@@ -486,11 +493,18 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 				: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
 			continue;
 		}
+		// The model-liveness gate proved vibeActiveModelMatches ONCE, for the
+		// liveness probe's own run -- a DIFFERENT, later effort probe reporting
+		// a different active_model is a fresh substitution this specific probe
+		// must reconfirm against, never inherited from the earlier gate.
+		if (!vibeActiveModelMatches(ctx.modelId, evidence.activeModel, registry)) {
+			efforts.push(noUsableRun(effort, `the run reported active_model ${evidence.activeModel ?? 'none'}, not ${ctx.modelId} -- a model substitution, not a confirmed run of the requested model`));
+			continue;
+		}
 		// Case (3), the ONLY path that can ever produce 'recognised-unconfirmed':
 		// the probe genuinely completed with the live-confirmed success outcome,
-		// the model was positively confirmed live (the gate above already
-		// proved vibeActiveModelMatches for this ctx.modelId), and neither
-		// refusal signal fired for this specific effort.
+		// the model was positively confirmed for THIS SPECIFIC probe, and
+		// neither refusal signal fired for this specific effort.
 		efforts.push({ effort, verdict: 'recognised-unconfirmed', evidence: `the model ran and was confirmed, but '${effort}'s effective application is unverifiable; only your approval admits it` });
 	}
 	return { cliVersion, runs: true, efforts };

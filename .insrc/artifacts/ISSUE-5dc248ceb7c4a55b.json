@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795949461307-l1gr0a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T10:52:57.447Z",
+    "epicCreatedAt": "2026-11-29T10:52:57.447Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 116139,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "5dc248ceb7c4a55b",
+    "epicSlug": "icon-ify-chat-progress-outbox-indicators",
+    "standalone": true,
+    "kind": "change",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "464d88b8bd571ca8b638572f34e29587f43a4db5e3f5de004935cec80a6a9b77",
+        "at": "2026-11-29T10:52:57.455Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T10:57:19.744Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "2385b826b93bfd27",
+      "storyId": "s1",
+      "slug": "STORY-2385b826b93bfd27-s1"
+    },
+    "tracker": {
+      "adapter": "github",
+      "labelsCreated": [
+        "epic:icon-ify-chat-progress-outbox-indicators"
+      ],
+      "issueRef": "insors-ai/insrc#407",
+      "epicStatus": "closed",
+      "storyStatus": {
+        "s1": "closed"
+      },
+      "lastSyncedAt": "2026-11-29T10:59:21.637Z"
+    }
+  },
+  "body": {
+    "title": "Icon-ify chat progress/outbox indicators; queued list as a collapsed-by-default disclosure above the input",
+    "reproduction": "Requested change (as the user stated it): in the chat panel the user prompts are displayed above the chat input as \"processing ...\" and queued messages are displayed below this; replace the text by icons for both processing and queued, show the queued messages in an expandable panel (closed by default) that shows the count of queued messages and the next message snippet when closed, and the queued view must appear above the chat input.",
+    "rootCause": "The chat webview shell rendered the progress phase as plain text and the queued rows as plain text rows in a flat band; there was no icon language and no disclosure, so long queued lists were visually heavy and the queued state was easy to miss next to the input.",
+    "fixIntent": "After the change: #insrc-progress shows a per-phase icon glyph (aria-hidden) with the phase text exposed accessibly (role=status, aria-label, title, hidden status node); each queued row shows a state icon plus a visible snippet preview (full text in the accessible name/description), and the queued list lives in a native details/summary panel inside the outbox band ABOVE the chat input, collapsed on first display, showing \"N queued · next: <snippet>\" when collapsed; expansion is preserved within a session and reset on a session switch; focus is restored to the summary or the input when a rebuild removes the focused row. Host outbox payload and messages unchanged (rendering-only). Implemented and gate-validated in commit ec71072ac (BUILD-2385b826b93bfd27-s1 rev 4 passed; judge scopeRespected; 11/11 mapped test cases + real-browser smoke 29/29)."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#renderOutbox"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#updateProgress"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/LLD-2385b826b93bfd27-s1.json"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/BUILD-2385b826b93bfd27-s1.json"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/icon-ify-chat-progress-outbox-indicators-E202611292385b826/S001/LLD.md"
+    }
+  ]
+}

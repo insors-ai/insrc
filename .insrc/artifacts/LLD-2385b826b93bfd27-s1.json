@@ -30,7 +30,7 @@
     "triageRationale": "One module, one file; rendering-only shell change + tests; UX mock via uxDefinition.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 3,
         "contentHash": "b8fe6528f93755f2cec92bd535651830a14e3f85dc635c0d6b02aa127389e426",

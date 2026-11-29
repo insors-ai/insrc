@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "979bc7c2dad85045bfc231fd5a92ffd9363dccc94ff95a8cc24ce77d2ab81a75",
+        "at": "2026-11-29T10:44:48.751Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T10:50:30.289Z",
+        "override": {
+          "reason": "Automated design/code review endpoints are unavailable (being rewritten); human approval given in-chat for BUILD-2385b826b93bfd27-s1 after presentation. Gate evidence: rev 4 passed (judge passed:true, scopeRespected:true, 11/11 mapped cases + reported real-browser smoke 29/29, typecheck clean), commit ec71072ac."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-3da05f23-4058-4da4-b289-553c4d476fc1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T10:02:16.849Z",
+    "epicCreatedAt": "2026-11-29T09:20:58.161Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2385b826b93bfd27",
+    "storyId": "s1",
+    "revision": 4,
+    "updatedAt": "2026-11-29T10:43:15.081Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "epicSlug": "icon-ify-chat-progress-outbox-indicators"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Code-review round (commit ec71072ac) addressing review-feedback-2385b826b93bfd27-s1.md: (1) disclosure expansion is now session-scoped — a real session-restored switch closes + clears the outbox (open=false, hidden, rows/summary/note cleared), renderOutbox tracks obSession, expansion preserved only within a session; (2) rows carry the FULL message text in aria-label + title plus a visually-hidden .outbox__full node referenced by every action button via aria-describedby (visible preview stays the capped snippet); (3) chat-theme.test.ts disposes both fixture hosts (the docs-review host was the actual retained handle) — a bare run without --test-force-exit now exits in 0.35s. Browser smoke re-run in headless chrome over CDP: 29/29 incl. the new session-boundary and full-text accessible-name checks. chat-shell 54/54, chat-theme 12/12, chat-panel 299/300 (1 pre-existing), tsc clean, pin moved.",
+    "testRecord": {
+      "md": "docs/standalone/icon-ify-chat-progress-outbox-indicators-E202611292385b826/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T10:43:15.081Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T10:43:15.081Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T10:43:15.081Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme-before.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T10:43:15.081Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T10:43:15.081Z"
+      }
+    ],
+    "commit": "ec71072ac"
+  },
+  "citations": []
+}

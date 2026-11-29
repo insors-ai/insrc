@@ -581,3 +581,15 @@ test('scratch native fallback also refuses a durable but unapplied draft',async(
  h.send(id,{type:'open-text'});await until(()=>h.messages.some(m=>m.type==='action-error'));
  assert.equal(h.commands.some(c=>c.args[1]==='default'),false);assert.equal(h.doc.getText(),'# Before\n');
 }));
+
+
+test('scratch open readiness ignores stale hidden text-editor state without granting Undo authority',async()=>fixture(async h=>{
+  const session=await h.open();await new Promise<void>(resolve=>setImmediate(resolve));
+  Object.defineProperty(h.api.window,'activeTextEditor',{configurable:true,value:{document:{uri:Uri.file(join(h.dir,'other.md'))}}});
+  await h.host.openDocument(h.entry.id);
+  const errors=h.messages.filter(m=>m.type==='action-error').length;
+  h.send(session,{type:'undo',requestId:'undo_hidden',draftSeq:0,docVersion:1});
+  await until(()=>h.messages.filter(m=>m.type==='action-error').length>errors);
+  assert.equal(h.commands.some(c=>c.name==='undo'),false);
+  assert.equal(h.applies,0);assert.equal(h.saves,0);assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');
+}));

@@ -1,0 +1,25 @@
+{
+  "reproduction": "An actual first-pane initialization report is held; a second real same-file custom pane initializes and becomes active. Old readiness pins the first pane and times out even though the current pane is initialized. No success message is fabricated.",
+  "before": {
+    "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-agmzVS/S002-native-result.json",
+    "sha256": "d9b63496e30989f63b94cc8a992e7c424601695f59bd4336f3d280c181f8528d",
+    "runId": "76e24311-422a-4adb-b90a-d053fb68894b",
+    "passed": false,
+    "error": "AssertionError [ERR_ASSERTION]: ifError got unwanted exception: Scratchpad editor did not initialize; the file is retained."
+  },
+  "afterFloor": {
+    "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-7Y9OeE/S002-native-result.json",
+    "sha256": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
+    "runId": "5e6af86b-619d-4adc-a8d2-437292cc035b",
+    "passed": true,
+    "check": {
+      "actualSplit": true,
+      "heldActualFirstInitialization": true,
+      "currentPaneSettled": true,
+      "sourceUnchanged": true
+    }
+  },
+  "sourceFix": "Open readiness reselects the exact currently active custom pane for the requested URI. It preserves original session-disposal failure, init-failure handling,15second deadline and retained-source fallback. Existing mutation targetActive guard is unchanged.",
+  "unitEvidence": "5e6af86b-619d-4adc-a8d2-437292cc035b: all39native-adapter cases passed, including stale hidden text-editor readiness without Undo authority.",
+  "remaining": "Current-version native and final both-host performance qualification follow."
+}

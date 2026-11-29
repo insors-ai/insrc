@@ -435,12 +435,18 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       const check = (): void => {
         if (stopped) { finish(new Error('Scratchpad editor was disposed while opening.')); return; }
         const entry = documents.get(key);
-        // TabGroups and panel columns can disagree during editor moves. Use
-        // the existing exact active-editor guard and pin that pane session.
-        if (!target && entry && !entry.closing) target = [...entry.panes.values()].find(candidate => !candidate.disposed && targetActive(entry, candidate));
+        if (target?.disposed) { finish(new Error('Scratchpad pane closed while opening.')); return; }
+        // Placement can activate another same-file pane while the first one
+        // initializes. Follow that exact custom pane for open readiness only;
+        // mutation commands retain the stricter targetActive guard above.
+        const input = api.window.tabGroups.activeTabGroup.activeTab?.input;
+        const current = entry && !entry.closing && input instanceof api.TabInputCustom &&
+          input.viewType === SCRATCH_EDITOR_VIEW_TYPE && input.uri.toString() === key
+          ? [...entry.panes.values()].find(candidate => !candidate.disposed && candidate.panel.active) : undefined;
+        if (current) target = current;
         if (target?.disposed) finish(new Error('Scratchpad pane closed while opening.'));
         else if (target?.initFailure) finish(new Error(target.initFailure));
-        else if (target?.initialized && entry?.panes.get(target.id) === target && targetActive(entry, target)) finish();
+        else if (target?.initialized && target === current && entry?.panes.get(target.id) === target) finish();
       };
       const deadline = setTimeout(() => finish(new Error('Scratchpad editor did not initialize; the file is retained.')), 15_000);
       const poll = setInterval(check, 25); opening.add(cancel); check();

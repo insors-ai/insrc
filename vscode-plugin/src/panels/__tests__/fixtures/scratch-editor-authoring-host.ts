@@ -32,6 +32,7 @@ export async function run() {
   const proof=scratchProofProbe();
   const warnings:string[]=[], checks:Record<string,unknown>={}, frames:ScratchHostToEditor[]=[], incoming:any[]=[], chatIncoming:any[]=[], browseIncoming:any[]=[], chatPosts:any[]=[];
   const documents=new Map<string,{panel:vscode.WebviewPanel;session:string;uri:string}>();
+  let holdNextInitialization=false,heldInitialization:{session:string;deliver:()=>unknown}|undefined;
   let stored:boolean|undefined, holdChatReady=false, submitted=0, chatCreates=0, browseCreates=0, completed=false;
   let chatPanel:vscode.WebviewPanel|undefined, browsePanel:vscode.WebviewPanel|undefined, chatTarget:ReturnType<typeof createScratchChatTarget>|undefined;
   let clipboard:ChildProcess|undefined;
@@ -39,7 +40,7 @@ export async function run() {
   assert.ok(sourceRoot);if(savedQualification)assert.equal(sourceRoot,join(process.env['HOME']!,'.insrc','scratches'));
   const store=createScratchStore({root:sourceRoot}), recovery=new ScratchRecoveryStore(join(root,'recovery'));
   const windowApi=new Proxy(vscode.window,{get(target,key){if(key!=='registerCustomEditorProvider')return Reflect.get(target,key,target);return(viewType:string,provider:vscode.CustomTextEditorProvider,options:unknown)=>target.registerCustomEditorProvider(viewType,{resolveCustomTextEditor:async(doc,panel,token)=>{
-    const webview=new Proxy(panel.webview,{get(target,key){if(key==='postMessage')return async(m:ScratchHostToEditor)=>{frames.push(m);return await target.postMessage(m);};if(key==='onDidReceiveMessage')return(fn:(m:unknown)=>unknown)=>target.onDidReceiveMessage(m=>{incoming.push(m);return fn(m);});const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;},set(target,key,value){return Reflect.set(target,key,value,target);}});
+    const webview=new Proxy(panel.webview,{get(target,key){if(key==='postMessage')return async(m:ScratchHostToEditor)=>{frames.push(m);return await target.postMessage(m);};if(key==='onDidReceiveMessage')return(fn:(m:unknown)=>unknown)=>target.onDidReceiveMessage(m=>{incoming.push(m);if(m?.type==='editor-initialized'&&holdNextInitialization){holdNextInitialization=false;heldInitialization={session:m.paneSessionId,deliver:()=>fn(m)};return;}return fn(m);});const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;},set(target,key,value){return Reflect.set(target,key,value,target);}});
     const wrapped=new Proxy(panel,{get(target,key){if(key==='webview')return webview;const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;}});
     await provider.resolveCustomTextEditor(doc,wrapped,token);const session=panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!;documents.set(session,{panel,session,uri:doc.uri.toString()});panel.onDidDispose(()=>documents.delete(session));
   }},options as Parameters<typeof target.registerCustomEditorProvider>[2]);}});
@@ -66,7 +67,7 @@ export async function run() {
   const refresh=createScratchRefresh({list:models.control,fence:models.fence,invalidate:()=>{models.browse.invalidate();models.menu.invalidate();scratchHost.invalidateList();panels.invalidateBrowse();},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
   const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(async ok=>{if(ok){const saved=await store.resolveScratch(basename(doc.uri.fsPath));await refresh.request({ref:saved.ref});}}).catch(error=>warnings.push(String(error)));});
   const openTrace:unknown[]=[];
-  const observeOpen=(id:string)=>{const input=vscode.window.tabGroups.activeTabGroup.activeTab?.input;const snap={id,at:performance.now(),textEditor:vscode.window.activeTextEditor?.document.uri.toString(),tab:input instanceof vscode.TabInputCustom?{uri:input.uri.toString(),viewType:input.viewType}:input?.constructor?.name,panes:[...documents.values()].map(p=>({uri:p.uri,session:p.session,column:p.panel.viewColumn,active:p.panel.active,initialized:incoming.some(m=>m.type==='editor-initialized'&&m.paneSessionId===p.session&&m.success===true)}))};if(openTrace.length>=128)openTrace.shift();openTrace.push(snap);};
+  const observeOpen=(id:string)=>{const input=vscode.window.tabGroups.activeTabGroup.activeTab?.input;const snap={id,at:performance.now(),textEditor:vscode.window.activeTextEditor?.document.uri.toString(),tab:input instanceof vscode.TabInputCustom?{uri:input.uri.toString(),viewType:input.viewType}:input?.constructor?.name,panes:[...documents.values()].map(p=>({uri:p.uri,session:p.session,column:p.panel.viewColumn,active:p.panel.active,rendererInitialized:incoming.some(m=>m.type==='editor-initialized'&&m.paneSessionId===p.session&&m.success===true),initializationHeld:heldInitialization?.session===p.session}))};if(openTrace.length>=128)openTrace.shift();openTrace.push(snap);};
   const open=async(id:string)=>{observeOpen(id);const poll=setInterval(()=>observeOpen(id),50);try{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;}finally{clearInterval(poll);observeOpen(id);}};
   const act=(css:string,options:Parameters<typeof nativeBrowserAction>[2]={})=>nativeBrowserAction(port,css,options);
   const clipboardData=async(type:string,bytes:Buffer)=>{clipboard?.kill();clipboard=spawn(process.env['INSRC_XCLIP_BIN']!,['-quiet','-selection','clipboard','-t',type],{stdio:['pipe','ignore','pipe']});let failure='';clipboard.stderr?.on('data',b=>{failure+=String(b);});clipboard.stdin!.end(bytes);await new Promise(r=>setTimeout(r,100));assert.equal(clipboard.exitCode,null,failure);};
@@ -93,6 +94,24 @@ export async function run() {
     await act(`${pane} [aria-label="Edit scratchpad"]`,{click:true});await until(()=>stored===false,'Editable preference persisted');
     const sibling=await store.createScratch('Remembered editing','# Sibling\n');const siblingPane=await open(sibling.id);assert.equal((await act(`${siblingPane} .ProseMirror`,{expression:"return el.getAttribute('contenteditable');"})),'true');checks['rememberedMode']=true;
     for(let cycle=0;cycle<12;cycle++){await open(note.id);await open(sibling.id);}checks['reopenCycles']=12;
+    // Hold an actual initialization report, then focus a second real same-file
+    // pane. Open readiness must follow the initialized current pane rather than
+    // stay pinned to the first, still-live pane. No success is fabricated.
+    const moving=await store.createScratch('Moving open readiness','# Moving pane\n'),movingPath=await store.resolveScratch(moving.id),movingUri=vscode.Uri.file(movingPath.filePath);
+    holdNextInitialization=true;let movingOpened=false,movingError:unknown;
+    const movingPoll=setInterval(()=>observeOpen(moving.id),50);
+    const movingOpen=native.openDocument(moving.id).then(()=>{movingOpened=true;},error=>{movingError=error;});
+    try{
+      await until(()=>!!heldInitialization,'Actual first initialization report held');
+      await new Promise(r=>setTimeout(r,100));assert.equal(movingOpened,false);
+      await vscode.commands.executeCommand('vscode.openWith',movingUri,'insrc.scratchpad.editor',{viewColumn:vscode.ViewColumn.Beside});
+      await until(()=>[...documents.values()].some(p=>p.uri===movingUri.toString()&&p.session!==heldInitialization?.session&&p.panel.active&&incoming.some(m=>m.type==='editor-initialized'&&m.paneSessionId===p.session&&m.success===true)),'Second actual pane initialized and active');
+      await movingOpen;assert.ifError(movingError);assert.equal(movingOpened,true);
+      assert.equal(await readFile(movingPath.filePath,'utf8'),'# Moving pane\n');
+      checks['openFollowsCurrentInitializedPane']={actualSplit:true,heldActualFirstInitialization:true,currentPaneSettled:true,sourceUnchanged:true};
+    }finally{holdNextInitialization=false;heldInitialization?.deliver();heldInitialization=undefined;clearInterval(movingPoll);observeOpen(moving.id);}
+    assert.equal(await native.deleteDocument(moving.id),'deleted');
+
     const boundsNote=await store.createScratch('Rejected paste','# Keep bounded text\n'),boundsPath=await store.resolveScratch(boundsNote.id),boundsUri=vscode.Uri.file(boundsPath.filePath);
     const boundsPane=await open(boundsNote.id),boundsDoc=await vscode.workspace.openTextDocument(boundsUri),boundsBefore=boundsDoc.getText();
     await act(`${boundsPane} .ProseMirror`,{click:true});await clipboardData('text/plain',Buffer.from('x'.repeat(1048577)));

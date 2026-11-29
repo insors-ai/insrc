@@ -45,9 +45,10 @@ test('shared mutation fence rejects pre-delete replies failed refreshes and old 
     lane.reads.at(-1)!.resolve({ ...result('old-generation', 6), entries: [{ ref: { repo: 'insrc:scratchpads:home', stableId: 'deleted.md' }, titleDisplay: 'Deleted note', titleTruncated: false, previewText: '', previewTruncated: false, mtime: 1, size: 1, sourceDigest: 'a'.repeat(64) }], totalMatches: 1, totalNotes: 1 }); await rejected;
     const fresh = menu.query({ protocolVersion: 1, requestId: 'fresh-menu', surface: 'menu', limit: 10 }); await flush(); otherLane.reads[0]!.resolve(result('fresh-menu', 7)); assert.equal((await fresh).entries.length, 0);
     const restart = browse.query(request('restart')); await flush(); lane.reads.at(-1)!.resolve(result('restart', 0, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'));
-    // This existing socket cannot change daemon epoch; only a reconnected lane
-    // may reset it. No saved generation is accepted by guessing a restart.
+    // An ingestion restart changes the index epoch without closing the daemon
+    // socket. Retire that lane so Retry can negotiate rather than guessing.
     await assert.rejects(restart, code('Unavailable'));
+    assert.equal(lane.isClosed, true);
   } finally { browse.dispose(); menu.dispose(); }
 });
 
@@ -61,7 +62,7 @@ test('list adapter negotiates once rejects malformed stale epoch generation and 
     assert.deepEqual(lane.calls.filter(c => c.method.endsWith('.cancel')).map(c => c.params.requestId), ['first']);
     lane.reads[1]!.resolve(result('latest')); assert.equal((await latest).requestId, 'latest');
     lane.reads[0]!.resolve(result('first')); await old;
-    for (const [id, reply] of [['wrong-request', result('someone-else')], ['wrong-counts', { ...result('wrong-counts'), totalMatches: 1 }], ['unknown-field', { ...result('unknown-field'), body: 'PRIVATE_NOTE' }], ['wrong-epoch', result('wrong-epoch', 2, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')]] as const) {
+    for (const [id, reply] of [['wrong-request', result('someone-else')], ['wrong-counts', { ...result('wrong-counts'), totalMatches: 1 }], ['unknown-field', { ...result('unknown-field'), body: 'PRIVATE_NOTE' }]] as const) {
       const pending = client.query(request(id)), rejected = assert.rejects(pending, code('Unavailable')); await flush(); lane.reads.at(-1)!.resolve(reply); await rejected;
     }
     await client.reconcile({ protocolVersion: 1, requestId: 'saved' });
@@ -83,6 +84,36 @@ test('invalidation cancels only the live connection and reconnect resets capabil
     lanes[0]!.reads[1]!.resolve(result('before-restart', 99)); await stale;
     assert.equal(lanes.length, 2); assert.equal(lanes[1]!.calls[0]!.method, 'scratchpad.list.capabilities');
   } finally { client.dispose(); }
+});
+
+test('index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors', async () => {
+  for (const operation of ['query', 'reconcile'] as const) {
+    let currentEpoch = epoch, currentGeneration = 7;
+    const lanes: Lane[] = [], fence = createScratchListFence();
+    const token = fence.begin();
+    fence.commit(token, { protocolVersion: 1, requestId: 'floor', indexEpoch: epoch, generation: 7, status: 'ready' });
+    const client = createScratchListClient({ fence, openLane: () => {
+      class EpochLane extends Lane {
+        override rpc<T>(method: string, params: any = {}): Promise<T> {
+          if (method.endsWith('.capabilities') || method.endsWith('.cancel')) return super.rpc(method, params);
+          this.calls.push({ method, params });
+          return Promise.resolve((method.endsWith('.reconcile')
+            ? { protocolVersion: 1, requestId: params.requestId, indexEpoch: currentEpoch, generation: currentGeneration, status: 'ready' }
+            : result(params.requestId, currentGeneration, currentEpoch)) as T);
+        }
+      }
+      const lane = new EpochLane(); lanes.push(lane); return lane;
+    } });
+    const read = (id: string) => operation === 'query' ? client.query(request(id)) : client.reconcile({ protocolVersion: 1, requestId: id });
+    try {
+      await read('before'); currentEpoch = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'; currentGeneration = 0;
+      await assert.rejects(read('changed'), code('Unavailable'));
+      assert.equal(lanes[0]!.isClosed, true);
+      assert.equal(fence.accepts(fence.capture(), result('older', 6)), false, 'Retiring a lane must retain the mutation floor');
+      assert.equal((await read('retry')).indexEpoch, currentEpoch);
+      assert.equal(lanes.length, 2); assert.equal(lanes[1]!.calls[0]!.method, 'scratchpad.list.capabilities');
+    } finally { client.dispose(); }
+  }
 });
 
 test('real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation', async () => {

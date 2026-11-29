@@ -63,7 +63,14 @@ export function createScratchListClient(deps: { openLane?: ((options: IpcLaneOpt
   };
   const unavailable = (error: unknown): never => { throw error instanceof ScratchListError ? error : new ScratchListError('Unavailable'); };
   const validateGeneration = (indexEpoch: string, value: number) => {
-    if (epoch !== undefined && epoch !== indexEpoch || value < generation) throw new ScratchListError('Unavailable');
+    if (epoch !== undefined && epoch !== indexEpoch) {
+      // The ingestion owner can restart without closing daemon sockets. Reject
+      // this reply and retire the entire lane so Retry negotiates a new lifetime.
+      // Keep the shared mutation floor; reconnecting cannot revive stale rows.
+      const old = lane; lane = undefined; reset(); old?.dispose();
+      throw new ScratchListError('Unavailable');
+    }
+    if (value < generation) throw new ScratchListError('Unavailable');
     epoch = indexEpoch; generation = value;
   };
   const capabilities = (): ReturnType<ScratchpadListReadModel['capabilities']> => {

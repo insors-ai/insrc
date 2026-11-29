@@ -6,14 +6,24 @@ import { join } from 'node:path';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { closeGraphStore, setGraphStorePath, getGraphStore, withWriteTxn, backupGraphStore, compactGraphStore, MAX_DBS, getStoreHealth, recordStoreFailureIfLockError, resetStoreHealthForTests, LmdbStoreLocksLostError } from '../../db/graph/store.js';
-import { initializeScratchpadIndex, publishScratchpadRows, openScratchpadSnapshot, ScratchpadCacheUnavailable, type ScratchpadIndexMeta, type ScratchpadRow } from '../store.js';
-import { projectScratchpad } from '../projection.js';
-import { HOME_SCRATCHPAD_SCOPE } from '../../shared/scratchpad-identity.js';
+import type { ScratchpadIndexMeta, ScratchpadRow } from '../store.js';
+
+// Establish HOME before importing any application module: PATHS and logging
+// resolve it at module initialization. The crash child inherits this same HOME.
+const privateHome = mkdtempSync(join(tmpdir(), 'scratch-cache-home-'));
+const previousHome = process.env['HOME'];
+process.env['HOME'] = privateHome;
+const { PATHS } = await import('../../shared/paths.js');
+const { closeGraphStore, setGraphStorePath, getGraphStore, withWriteTxn, backupGraphStore, compactGraphStore, MAX_DBS, getStoreHealth, recordStoreFailureIfLockError, resetStoreHealthForTests, LmdbStoreLocksLostError } = await import('../../db/graph/store.js');
+const { initializeScratchpadIndex, publishScratchpadRows, openScratchpadSnapshot, ScratchpadCacheUnavailable } = await import('../store.js');
+const { projectScratchpad } = await import('../projection.js');
+const { HOME_SCRATCHPAD_SCOPE } = await import('../../shared/scratchpad-identity.js');
+assert.equal(PATHS.insrc, join(privateHome, '.insrc'));
 
 let dir: string, path: string;
-test.beforeEach(async () => { await closeGraphStore(); dir = mkdtempSync(join(tmpdir(), 'scratch-cache-')); path = join(dir, 'graph.lmdb'); setGraphStorePath(path); });
+test.beforeEach(async () => { await closeGraphStore(); dir = mkdtempSync(join(privateHome, 'cache-')); path = join(dir, 'graph.lmdb'); setGraphStorePath(path); });
 test.afterEach(async () => { await closeGraphStore(); rmSync(dir, { recursive: true, force: true }); });
+test.after(async () => { await closeGraphStore(); rmSync(privateHome, { recursive: true, force: true }); if (previousHome === undefined) delete process.env['HOME']; else process.env['HOME'] = previousHome; });
 function row(text = '# Saved\n\nbody', id = 'saved.md'): ScratchpadRow {
   return { ...projectScratchpad({ ref: { repo: HOME_SCRATCHPAD_SCOPE, stableId: id }, filePath: join(dir, id), content: text, bytes: Buffer.from(text), sourceDigest: 'a'.repeat(64), stat: { isFile: true, ino: 1, size: Buffer.byteLength(text), mtimeMs: 1, identity: { dev: '1', ino: '1', mtimeNs: '1', ctimeNs: '1' } } }), status: 'ready' };
 }
@@ -60,7 +70,7 @@ test('private cache injected ENOSPC after row writes aborts rows metadata and fr
 test('private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication', async () => {
   const original = await seed(); await closeGraphStore();
   const marker = join(dir, 'crash-marker');
-  const child = fork(fileURLToPath(new URL('./fixtures/crash-cache.ts', import.meta.url)), [path, marker], { execArgv: ['--import', 'tsx/esm'], stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+  const child = fork(fileURLToPath(new URL('./fixtures/crash-cache.ts', import.meta.url)), [path, marker, privateHome], { execArgv: ['--import', 'tsx/esm'], env: { ...process.env, HOME: privateHome }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
   const exited = once(child, 'exit');
   const timer = setTimeout(() => child.kill('SIGKILL'), 10000);
   try { const [code, signal] = await exited; assert.equal(code, null); assert.equal(signal, 'SIGKILL'); }

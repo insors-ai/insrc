@@ -17,10 +17,9 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, readdi
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { createRequire, builtinModules } from 'node:module';
+import { builtinModules } from 'node:module';
 import ts from 'typescript';
 import { execFileSync } from 'node:child_process';
-import Module from 'node:module';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = join(HERE, '..', '..'); // vscode-plugin/
@@ -186,21 +185,20 @@ test('esbuild emits self-contained CJS out/extension.js that loads under an ESM 
     assert.match(extSrc, /require\(["']vscode["']\)/, "'vscode' is left as an external require");
     assert.doesNotMatch(extSrc, /\.\.\/\.\.\/src\/shared/, 'the cross-package ../../src import is inlined, not left dangling');
 
-    // Require the bundle with a fake `vscode` injected via Module._load.
-    const origLoad = (Module as unknown as { _load: (...a: unknown[]) => unknown })._load;
-    const fakeVscode = makeFakeVscode();
-    (Module as unknown as { _load: (...a: unknown[]) => unknown })._load = function (request: string, ...rest: unknown[]) {
-      if (request === 'vscode') return fakeVscode;
-      return (origLoad as (...a: unknown[]) => unknown)(request, ...rest);
-    };
-    try {
-      const requireCjs = createRequire(import.meta.url);
-      const mod = requireCjs(extPath) as { activate?: unknown; deactivate?: unknown };
-      assert.equal(typeof mod.activate, 'function', 'bundle exposes activate()');
-      assert.equal(typeof mod.deactivate, 'function', 'bundle exposes deactivate()');
-    } finally {
-      (Module as unknown as { _load: unknown })._load = origLoad;
-    }
+    assert.doesNotMatch(extSrc, /target: ["']pino-(pretty|roll)["']/, 'the packaged extension carries no pino worker transport');
+
+    // Load it as an installed extension is loaded: a separate process, started
+    // outside the repository, where no node_modules can be found. The child is
+    // left to exit on its own, so an error raised after require() returns (a
+    // worker thread failing) ends it with a non-zero status; a load that never
+    // lets it exit fails on the timeout.
+    const stdout = execFileSync(process.execPath, ['-e', LOAD_BUNDLE_SCRIPT, extPath], {
+      cwd: dirname(out),
+      env: { HOME: dirname(out), USERPROFILE: dirname(out) },
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+    assert.deepEqual(JSON.parse(stdout), { activate: 'function', deactivate: 'function' }, 'bundle exposes activate() and deactivate()');
   } finally {
     cleanup();
   }
@@ -262,19 +260,29 @@ test('the emitted out/uninstall.js, run as `node out/uninstall.js` under a temp 
   }
 });
 
-/** A structural stub of the `vscode` API surface the bundle touches at load. */
-function makeFakeVscode(): unknown {
-  const noop = (): void => {};
-  const disposable = { dispose: noop };
-  return {
-    window: {
-      createStatusBarItem: () => ({ text: '', tooltip: undefined, command: undefined, show: noop, hide: noop, dispose: noop }),
-      showInformationMessage: async () => undefined,
-    },
-    StatusBarAlignment: { Left: 1, Right: 2 },
-    commands: { registerCommand: () => disposable },
-    extensions: { getExtension: () => undefined },
-    env: { appName: 'VS Code', uriScheme: 'vscode' },
-    workspace: { workspaceFolders: undefined },
-  };
-}
+/** Runs in a plain `node -e` child: requires the bundle named by argv[1] with a
+ *  structural stub of the `vscode` API surface it touches at load. */
+const LOAD_BUNDLE_SCRIPT = `
+const Module = require('node:module');
+const assert = require('node:assert/strict');
+assert.throws(() => require.resolve('pino-pretty'), 'the load must not see any node_modules');
+const noop = () => {};
+const disposable = { dispose: noop };
+const vscode = {
+  window: {
+    createStatusBarItem: () => ({ text: '', tooltip: undefined, command: undefined, show: noop, hide: noop, dispose: noop }),
+    showInformationMessage: async () => undefined,
+  },
+  StatusBarAlignment: { Left: 1, Right: 2 },
+  commands: { registerCommand: () => disposable },
+  extensions: { getExtension: () => undefined },
+  env: { appName: 'VS Code', uriScheme: 'vscode' },
+  workspace: { workspaceFolders: undefined },
+};
+const load = Module._load;
+Module._load = function (request, ...rest) {
+  return request === 'vscode' ? vscode : load.call(this, request, ...rest);
+};
+const bundle = require(process.argv[1]);
+process.stdout.write(JSON.stringify({ activate: typeof bundle.activate, deactivate: typeof bundle.deactivate }));
+`;

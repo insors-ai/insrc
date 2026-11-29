@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "b8555ce91cb850a245f14c033f65ed4c53aef6f6fa148f3fd33ad5e451e001bc",
+        "at": "2026-11-29T17:40:45.923Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T18:00:05.035Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-3eaf5c38-411d-4715-8e7a-9d534597af1c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T17:01:34.280Z",
+    "epicCreatedAt": "2026-11-29T16:59:19.497Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "670aff3e6e1fc476",
+    "storyId": "s1",
+    "revision": 3,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "keep-vs-code-extension-bundle-activating",
+    "updatedAt": "2026-11-29T17:39:36.835Z"
+  },
+  "body": {
+    "focus": "The extension bundle gets a plugin-safe stand-in for the shared logger, substituted at build time, which keeps the same exported interface and starts no worker transport. The daemon, CLI and MCP processes keep the real logger unchanged. The packaging test must load the emitted extension bundle in an isolated process where no node_modules can be found, and fail if loading raises either synchronously or afterwards.",
+    "producesLld": false,
+    "commit": "875891af5",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Added vscode-plugin/src/plugin-logger.ts (in-process pino, warnings and errors to the extension host log) and an esbuild plugin in vscode-plugin/esbuild.mjs that substitutes it for src/shared/logger.ts in the Node bundles. The packaging load test now loads the bundle in a separate process with no node_modules, lets that process exit on its own, and rejects pino worker transports. It failed with the reported pino-pretty error before the change and passes after; an injected error raised 2 s after load also failed it. Plugin typecheck is clean. Direct plugin suite, run before the final test edit: 2138 pass, 10 skipped, 12 fail; the same 12 fail with the Story's files stashed.",
+    "testRecord": {
+      "md": "docs/standalone/keep-vs-code-extension-bundle-activating-E20261129670aff3e/S001/TESTS.md"
+    },
+    "changeLog": []
+  },
+  "citations": []
+}

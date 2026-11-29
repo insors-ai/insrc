@@ -25,9 +25,22 @@
 import { build } from 'esbuild';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+/** Swap the shared logger for the plugin's own: the real one starts pino worker
+ *  transports that cannot be resolved inside a bundle without node_modules. */
+const pluginLogger = {
+  name: 'plugin-logger',
+  setup(builder) {
+    const shared = resolve(here, '../src/shared/logger.ts');
+    builder.onResolve({ filter: /\/logger\.js$/ }, (args) =>
+      resolve(args.resolveDir, args.path).replace(/\.js$/, '.ts') === shared
+        ? { path: join(here, 'src/plugin-logger.ts') }
+        : undefined);
+  },
+};
 
 /** Bundle the entry points into `outdir` as self-contained CJS + the CJS marker. */
 export async function bundle(outdir) {
@@ -42,6 +55,7 @@ export async function bundle(outdir) {
     target: 'node20',
     outdir,
     external: ['vscode'],
+    plugins: [pluginLogger],
     // CJS has no real `import.meta.url`; esbuild would otherwise leave it empty.
     // Shim it to the emitted file's own file:// URL so the modules that
     // self-locate (uninstall.ts's argv[1] main-check + steering-body.ts's asset

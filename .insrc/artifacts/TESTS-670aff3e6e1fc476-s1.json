@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "923aa670716aed0d8698493c72ab8db679f817b77ef2d71058f949c2f78d7098",
+        "at": "2026-11-29T17:39:36.998Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "670aff3e6e1fc476",
+    "storyId": "s1",
+    "createdAt": "2026-11-29T17:36:45.058Z",
+    "updatedAt": "2026-11-29T17:39:36.835Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-29T16:59:19.497Z",
+    "epicSlug": "keep-vs-code-extension-bundle-activating",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "8b260f05c",
+        "ranAt": "2026-11-29T17:39:36.835Z",
+        "testsPassed": true,
+        "tests": [],
+        "files": [],
+        "note": "no tests named for a trivial build"
+      }
+    ]
+  },
+  "citations": []
+}

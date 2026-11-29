@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-891baaa5-ecfc-4ab7-92b5-4c44a2c97a3b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.522Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Close ISSUE-738d62b848fd173f's catalog-coverage sub-point",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#408",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "28a38930e6461f3970295af9fbfa0edc97419e366daacf13aa5c8367e771cf9a",
+        "at": "2026-11-29T12:42:06.522Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.524Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Close ISSUE-738d62b848fd173f's catalog-coverage sub-point",
+    "summary": "Annotate ISSUE-738d62b848fd173f's versioned-model catalog-coverage sub-point as resolved, citing the shipped mistral-large-4 entry (cloud-model-catalog.json:51, confirmed unaffected by s5's build) and this Epic's own live dispatch evidence (s5's LLD/TESTS). Also authors the Ollama/activity-review sub-point of the same record as deferred, in the same commit (user-authorized correction, 2026-11-29: the Plan originally assigned one cross-cutting test name to both this Task and t2, which is unsatisfiable for t1 alone unless both annotations land together here; t2 is verification-only).",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "ac2: the annotation cites the shipped mistral-large-4 entry and this Epic's live dispatch evidence, independent of any unrelated Story's build status"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged"
+      },
+      {
+        "level": "smoke",
+        "name": "The catalog's mistral-large-4 entry and this Epic's own live-dispatch evidence are present before ISSUE-738d62b848fd173f's catalog-coverage sub-point is closed"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

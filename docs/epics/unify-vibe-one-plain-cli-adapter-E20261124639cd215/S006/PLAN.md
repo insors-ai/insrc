@@ -50,7 +50,7 @@ This Story closes the loop on five existing Vibe-integration issue records: each
 
 ### 2.1 TASK-639cd2159a87aedb-s6-t1 — Close ISSUE-738d62b848fd173f's catalog-coverage sub-point
 
-Annotate ISSUE-738d62b848fd173f's versioned-model catalog-coverage sub-point as resolved, citing the shipped mistral-large-4 entry (cloud-model-catalog.json:51, confirmed unaffected by s5's build) and this Epic's own live dispatch evidence (s5's LLD/TESTS). Does not touch the Ollama/activity-review sub-point of the same record.
+Annotate ISSUE-738d62b848fd173f's versioned-model catalog-coverage sub-point as resolved, citing the shipped mistral-large-4 entry (cloud-model-catalog.json:51, confirmed unaffected by s5's build) and this Epic's own live dispatch evidence (s5's LLD/TESTS). Also authors the Ollama/activity-review sub-point of the same record as deferred, in the same commit (user-authorized correction, 2026-11-29: the Plan originally assigned one cross-cutting test name to both this Task and t2, which is unsatisfiable for t1 alone unless both annotations land together here; t2 is verification-only).
 
 **Acceptance checks:**
 - ac2: the annotation cites the shipped mistral-large-4 entry and this Epic's live dispatch evidence, independent of any unrelated Story's build status

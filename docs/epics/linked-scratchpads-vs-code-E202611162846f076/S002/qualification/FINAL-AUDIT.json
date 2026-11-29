@@ -1,5 +1,5 @@
 {
-  "status": "post-self-review-revalidation-pending",
+  "status": "post-self-review-14-tasks-current-t15-final-validation-pending",
   "packageAudit": {
     "vsix": {
       "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-self-review-fixed.vsix",
@@ -35,72 +35,302 @@
     }
   },
   "accounting": {
+    "currentPassedTasksBeforeT15": 14,
     "plannedTasks": 15,
     "plannedNamedTests": 34,
     "pendingRevalidation": [
-      "t8",
-      "t9",
-      "t10",
-      "t13",
-      "t14",
       "t15"
     ],
+    "priorMappingsPassed": true,
     "humanBuildApprovalPending": true
   },
   "runs": [
     {
-      "runId": "57effeaf-1617-4f12-90dd-edb4550ff4ca",
-      "results": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/57effeaf-1617-4f12-90dd-edb4550ff4ca/results.json",
-      "sha256": "b52819fb88f7212f8c0b4ce28411196f253d641c3fe99e87fbcbfd92cbac97d4",
-      "cleanup": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/57effeaf-1617-4f12-90dd-edb4550ff4ca/cleanup.json",
+      "kind": "fixed-frontend",
+      "runId": "dd55141b-61a6-4eb4-b117-96336f74b668",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/dd55141b-61a6-4eb4-b117-96336f74b668/results.json",
+      "sha256": "e988e2e3aee10468ed7abd93d1f9a9438126af4859d88addf138aa38ee13666a",
       "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
-      "resultsSummary": [
+      "incomplete": false,
+      "files": [
         {
-          "tests": 6,
-          "pass": 6,
-          "fail": 0,
-          "cancelled": 0,
-          "skipped": 0,
-          "todo": 0
+          "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
         },
         {
-          "tests": 4,
-          "pass": 4,
-          "fail": 0,
-          "cancelled": 0,
-          "skipped": 0,
-          "todo": 0
+          "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
         }
       ]
     },
     {
-      "runId": "5121cff7-459a-43d8-a8d3-f43eea6b8bbf",
-      "results": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/5121cff7-459a-43d8-a8d3-f43eea6b8bbf/results.json",
-      "sha256": "c77b4c16401b4793842a6f6677531a8e7f156efc604584cf244557cea83264b0",
-      "cleanup": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/5121cff7-459a-43d8-a8d3-f43eea6b8bbf/cleanup.json",
+      "kind": "fixed-backend",
+      "runId": "0e491d89-0913-44c9-ae4f-68c7a05828a0",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/0e491d89-0913-44c9-ae4f-68c7a05828a0/results.json",
+      "sha256": "d88f4029dc6c04727624af7e20a8462e89fc43803e8937153b4d70b1dce1609e",
       "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
-      "resultsSummary": [
+      "incomplete": false,
+      "files": [
         {
-          "tests": 4,
-          "pass": 4,
-          "fail": 0,
-          "cancelled": 0,
-          "skipped": 0,
-          "todo": 0
+          "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
         },
         {
-          "tests": 6,
-          "pass": 6,
-          "fail": 0,
-          "cancelled": 0,
-          "skipped": 0,
-          "todo": 0
+          "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/ingest-worker.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/projection.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/query-service.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/query.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/reconcile.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/store.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/shared/__tests__/scratchpad-files.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/shared/__tests__/scratchpad-list.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "fixed-package-and-browser",
+      "runId": "fa284c56-4ab9-4615-b248-0f5ed49a12ee",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/fa284c56-4ab9-4615-b248-0f5ed49a12ee/results.json",
+      "sha256": "67c231f59a25bd70d5d83f80f36637145c54e120efaa6609b1bb2101a0b3ec2d",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 39,
+            "pass": 39,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
         }
       ]
     }
   ],
   "qualificationRecords": {
     "POST-MAINTENANCE-QUALIFICATION-PRE-SELF-REVIEW.json": "e8e4f52eec01068147e30ba0e1b602f634e4123ddbd70a36d200929f9a390641",
+    "performance-current-post-native-self-review.json": "8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4",
     "NATIVE-SCHEDULING-DIAGNOSIS.json": "6361d54083770c7ef53ef47645fa566344dd9095e90526cf37c36d9b41f71319",
     "native-current-native.json": "c4c7895b44ad318ec37e3060798b93520968d975e348c16dc0d1a2357528d8de",
     "NATIVE-QUALIFICATION.json": "ebc7104e5ed63bd024db88bbb9f54e930dcbc6acaae44ee3d7d9c0111e62cd85",
@@ -108,6 +338,7 @@
     "native-floor-authoring-self-review.json": "7004c3d15f260e75dc2c33ac5cf4d5ac8513dffba54f7929d98d9e47499f9e29",
     "FINAL-AUDIT-PRE-SELF-REVIEW.json": "087bdc54ccfc7e7b7cf4b71564dc1ccc0d471187ab746ba3f2ca5d4b5d0332a1",
     "native-current-lifecycle-self-review.json": "c6745e00b4f5b1bd857370980676c0d0ac7c7543a34e756b3a5ed02bee384ebd",
+    "performance-floor-post-native-self-review.json": "a14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af",
     "native-current-lifecycle.json": "3a2854f07f26a010e012150f426b2d55e3ce43a94f4d22c1a3c8c49aec336b61",
     "native-floor-authoring.json": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
     "PERFORMANCE-BLOCKED.json": "884c2fa770271f3e83d414c37476721ed0ed00c4f5cacb3a6718da1c3f73642c",
@@ -118,14 +349,18 @@
     "performance-floor-blocked.json": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
     "NATIVE-QUALIFICATION-PRE-SELF-REVIEW.json": "f33efb805c5935022b10e6a7e4c710d82f9fa29aba73f60391ce415c2a5d4277",
     "FINAL-GATE-PRE-SELF-REVIEW.json": "1c82604d3ff0a26959b77ca040cdb501a9b046c867e142dccf9f3ad53b010d06",
+    "T14-ORDER-REFUSAL.json": "3a167aed289f4ed07681e35503797c3aa978ddf95c2c49b0fc840c92dd5a2813",
     "native-current-native-self-review.json": "2ed50691bf5177d3b0b411f2e551dee82770a25f2fd0fcdb4156a6bc05d5c3e6",
     "native-floor-lifecycle.json": "4e33af4dc98ceb471f752aa7f13d1f871ce48adf7646ecf5a4eb907f21cab5d3",
     "performance-current-post-maintenance.json": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
-    "SELF-REVIEW-FIX-QUALIFICATION.json": "ad8cc43566f92ced36da16acda68e511213a272f980ed43895e501282df42781",
+    "SELF-REVIEW-FIX-QUALIFICATION.json": "46543259262d348d9a1df1f6f32bc003957e8f847b07b2f1b45449877f176473",
     "native-floor-native-self-review.json": "0be24f863b0dd1fb0de6d909b3869dca8123589250392e422334999f70bb526d",
+    "native-current-authoring-self-review-failed.json": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
+    "POST-MAINTENANCE-QUALIFICATION-PRE-ORDER-FIX.json": "372b9f07df21a72d6d1b476a75369758203491918404208348816945067eca04",
     "NATIVE-OPEN-REPRODUCTION.json": "ac2babeb60884678adbdd84c146ba7c861db064dbddeb1bced3bbbb7e5a1e54a",
+    "SELF-REVIEW-VALIDATION.json": "8bc00df4bdcd6e0938d59e003a34b57dd7380ed1d2bfee3d02d59ac5db73feae",
     "native-current-authoring-self-review.json": "c12bdb4cf048e1e531c5b7a84eab3ada5f8f8d2c170d755d877e51af1eeb9ddf",
-    "POST-MAINTENANCE-QUALIFICATION.json": "18981662de09cb83511f4f16b39ebf376e7b4090bbd293d4c429c4f7cbfe52d7",
+    "POST-MAINTENANCE-QUALIFICATION.json": "689315362bf0f01efda0812934f39e5383db4db4fe3cdb5df88bb46162c0dcc3",
     "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515",
     "performance-current-self-review.json": "86cdebae76fcf0df11ad983b6b803c9529bf2ed5122b835d1ca5fac6f42896f7"
   },
@@ -151,5 +386,22 @@
     "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
     "pass": 65,
     "skipped": 0
-  }
+  },
+  "qualificationOrder": [
+    {
+      "target": "floor",
+      "runId": "8f3182b9-d325-42c5-8f69-e99f101a6e68",
+      "requiredNativeClosedAt": "2026-11-29T19:43:45.875Z",
+      "timingPreparedAt": "2026-11-29T20:01:54.875Z",
+      "nativeBeforeTiming": true
+    },
+    {
+      "target": "current",
+      "runId": "2e9103ed-1116-485a-9146-c83b2e81c8f2",
+      "requiredNativeClosedAt": "2026-11-29T19:43:45.875Z",
+      "timingPreparedAt": "2026-11-29T20:05:27.242Z",
+      "nativeBeforeTiming": true
+    }
+  ],
+  "scope": "Three self-review recovery repairs pass t8/t9/t10. Fresh native t13 and correctly ordered post-native timing t14 revalidate. t15 is not preclaimed; this final gate will regenerate its current test/accounting record before human handoff."
 }

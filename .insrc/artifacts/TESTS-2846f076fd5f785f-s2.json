@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 35,
-        "contentHash": "2c0c55adaf2bf83969c21f24caf7240c895f769f27f2cc5e502dea54ecdbaa13",
-        "at": "2026-11-29T18:42:09.086Z",
+        "number": 41,
+        "contentHash": "644547b679ba03c0d7593d93591e26c6eea66599d18fcbbad1c2e7c3806b2e6b",
+        "at": "2026-11-29T20:10:33.710Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T18:42:08.907Z",
+    "updatedAt": "2026-11-29T20:10:33.525Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 35
+    "revision": 41
   },
   "body": {
     "tasks": [
@@ -994,8 +994,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "f4bebd6c1",
-        "ranAt": "2026-11-29T11:11:57.022Z",
+        "commit": "6eed11f79",
+        "ranAt": "2026-11-29T19:42:04.634Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1040,6 +1040,11 @@
                 "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
                 "title": "private list methods are main-owned registry entries and daemon-store audit never requires home repo registration",
                 "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+                "title": "production saved-note control requests recover after initial initialization or publication failure without a worker restart",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1050,7 +1055,7 @@
             "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1822,
+            "durationMs": 1773,
             "titles": [
               {
                 "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
@@ -1072,10 +1077,27 @@
             "otherFailures": []
           },
           {
+            "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3029,
+            "titles": [
+              {
+                "title": "production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch",
+                "result": "pass"
+              },
+              {
+                "title": "production saved-note control requests recover after initial initialization or publication failure without a worker restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "src/scratchpads/__tests__/query-service.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 617,
+            "durationMs": 537,
             "titles": [
               {
                 "title": "scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals",
@@ -1112,8 +1134,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "733c23561",
-        "ranAt": "2026-11-29T11:29:59.113Z",
+        "commit": "e18eb8f55",
+        "ranAt": "2026-11-29T19:45:35.129Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1145,6 +1167,11 @@
                 "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
                 "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1168,6 +1195,11 @@
                 "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
                 "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
                 "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+                "title": "production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1175,10 +1207,27 @@
         ],
         "files": [
           {
+            "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2818,
+            "titles": [
+              {
+                "title": "production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch",
+                "result": "pass"
+              },
+              {
+                "title": "production saved-note control requests recover after initial initialization or publication failure without a worker restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "src/shared/__tests__/ipc-lane.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 685,
+            "durationMs": 624,
             "titles": [
               {
                 "title": "versioned lane structured errors require explicit opt-in preserve default redaction and reject oversized or open error shapes",
@@ -1215,10 +1264,26 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 472,
+            "durationMs": 348,
             "titles": [
               {
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
                 "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
                 "result": "pass"
               },
               {
@@ -1238,6 +1303,10 @@
                 "result": "pass"
               },
               {
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
                 "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
                 "result": "pass"
               }
@@ -1248,14 +1317,22 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6906,
+            "durationMs": 6883,
             "titles": [
+              {
+                "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
+                "result": "pass"
+              },
               {
                 "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
                 "result": "pass"
               },
               {
                 "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors",
                 "result": "pass"
               },
               {
@@ -1277,8 +1354,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "7396595f7",
-        "ranAt": "2026-11-29T12:09:09.134Z",
+        "commit": "e18eb8f55",
+        "ranAt": "2026-11-29T19:48:29.670Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1308,7 +1385,7 @@
               },
               {
                 "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
-                "title": "degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation",
+                "title": "committed degraded acknowledgement releases only its generation floor while indexing remains suppressed",
                 "result": "pass"
               }
             ],
@@ -1363,6 +1440,11 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1373,7 +1455,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 534,
+            "durationMs": 340,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1426,7 +1508,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6528,
+            "durationMs": 6776,
             "titles": [
               {
                 "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
@@ -1438,6 +1520,10 @@
               },
               {
                 "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors",
                 "result": "pass"
               },
               {
@@ -1459,7 +1545,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6468,
+            "durationMs": 6435,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -1612,6 +1698,10 @@
               {
                 "title": "scratch native fallback also refuses a durable but unapplied draft",
                 "result": "pass"
+              },
+              {
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -1620,7 +1710,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1709,
+            "durationMs": 1764,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
@@ -1633,7 +1723,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 567,
+            "durationMs": 417,
             "titles": [
               {
                 "title": "persistent browse mounts once waits for ready and preserves current search on data refresh without reopening closed UI",
@@ -1682,7 +1772,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 550,
+            "durationMs": 330,
             "titles": [
               {
                 "title": "scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI",
@@ -1701,11 +1791,15 @@
                 "result": "pass"
               },
               {
-                "title": "degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation",
+                "title": "committed degraded acknowledgement releases only its generation floor while indexing remains suppressed",
                 "result": "pass"
               },
               {
                 "title": "scratch refresh does not lose a request queued at completion of the prior pass",
+                "result": "pass"
+              },
+              {
+                "title": "save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations",
                 "result": "pass"
               }
             ],
@@ -3633,8 +3727,8 @@
       },
       {
         "taskId": "t13",
-        "commit": "14a23ecf4",
-        "ranAt": "2026-11-29T18:24:13.726Z",
+        "commit": "cc3e4a389",
+        "ranAt": "2026-11-29T19:51:52.109Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3645,7 +3739,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json: all6fresh final-source floor/current authoring/native/lifecycle cohorts, runs5e6af86b-619d-4adc-a8d2-437292cc035b and470d0375-0edb-4380-9a2e-c16e74909fe7; actual saved-daemon queries and source actions, no skipped mandatory cases."
+              "evidence": "Current post-self-review NATIVE-QUALIFICATION.json and SELF-REVIEW-FIX-QUALIFICATION.json: six passed Linux floor1.141.0/current1.148.0 native authoring/basic/lifecycle records, with15lifecycle roles per version, actual daemon/socket saved-note integration and required S001 safety checks. Fresh final native runs floor f34c26d2-f90d-4a13-a25e-17fa71eed22c, current efeaa982-f5ca-44a2-8414-6c7830d1cbeb; no skips, source/runtime/tool hashes and cleanup audited. Prior current authoring attempt OM331D stalled after host proof with no renderer apply authorization; source unchanged, exact failed record committed as native-current-authoring-self-review-failed.json. Cause unresolved and disclosed; failure-only diagnostics added, complete later native cohorts pass. Earlier evidence remains historical; no fabricated verdicts."
             }
           },
           {
@@ -3656,7 +3750,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "Same committed manifest and6rawrecords: real pending/dirty/recovery/ENOSPC delete cancellation, exact clean deletion, native Save/Undo/Redo/autosave and captured-generation barriers, actual clipboard/link input history, lock/explicit Send,15lifecycle roles perversion. New exact active initialized-pane switch check passes;39native-adapter cases including strict Undo rejection pass. All owned processes and daemon workers close."
+              "evidence": "Current post-self-review NATIVE-QUALIFICATION.json and SELF-REVIEW-FIX-QUALIFICATION.json: six passed Linux floor1.141.0/current1.148.0 native authoring/basic/lifecycle records, with15lifecycle roles per version, actual daemon/socket saved-note integration and required S001 safety checks. Fresh final native runs floor f34c26d2-f90d-4a13-a25e-17fa71eed22c, current efeaa982-f5ca-44a2-8414-6c7830d1cbeb; no skips, source/runtime/tool hashes and cleanup audited. Prior current authoring attempt OM331D stalled after host proof with no renderer apply authorization; source unchanged, exact failed record committed as native-current-authoring-self-review-failed.json. Cause unresolved and disclosed; failure-only diagnostics added, complete later native cohorts pass. Earlier evidence remains historical; no fabricated verdicts."
             }
           }
         ],
@@ -3665,8 +3759,8 @@
       },
       {
         "taskId": "t14",
-        "commit": "14a23ecf4",
-        "ranAt": "2026-11-29T18:29:06.516Z",
+        "commit": "0858ac7b3",
+        "ranAt": "2026-11-29T20:10:33.525Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3728,7 +3822,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json."
+              "evidence": "Corrected final POST-MAINTENANCE-QUALIFICATION.json with qualificationOrder verified against native master-child close journals and timing prepared.json. Both final native cohorts closed by2026-11-29T19:43:45.875Z; new floor timing prepared20:01:54.875Z/current20:05:27.242Z. performance-floor-post-native-self-review.json SHAa14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af rootDk9XuC run8f3182b9-d325-42c5-8f69-e99f101a6e68; performance-current-post-native-self-review.json SHA8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4 roottMVGp1 run2e9103ed-1116-485a-9146-c83b2e81c8f2. Each complete1000notes64MiB+20full1MiB,20cold80warm prescribed mix,40trusted baseline/40load samples, exact source/runtime/tool/corpus hashes and cleanup. Queryp95365.990/377.321ms, paint552.9/564.8ms, loaded render67.5/65.3ms, ordinaryack1150.5/1099.2ms; latest sustained/burst/resumed/save all<=1500ms, resumed1401.7/1303.9ms. All88/85 saved updates converge exact1MiB/digest. No provider calls by this session during measurements. Earlier numerically passing pre-native timing is superseded, not selected; T14-ORDER-REFUSAL.json and pre-order manifest retain why. Six final native cohorts and the earlier unresolved authoring stall remain retained; t13 formal revalidation passed before these timing reruns."
             }
           },
           {
@@ -3739,7 +3833,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json."
+              "evidence": "Corrected final POST-MAINTENANCE-QUALIFICATION.json with qualificationOrder verified against native master-child close journals and timing prepared.json. Both final native cohorts closed by2026-11-29T19:43:45.875Z; new floor timing prepared20:01:54.875Z/current20:05:27.242Z. performance-floor-post-native-self-review.json SHAa14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af rootDk9XuC run8f3182b9-d325-42c5-8f69-e99f101a6e68; performance-current-post-native-self-review.json SHA8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4 roottMVGp1 run2e9103ed-1116-485a-9146-c83b2e81c8f2. Each complete1000notes64MiB+20full1MiB,20cold80warm prescribed mix,40trusted baseline/40load samples, exact source/runtime/tool/corpus hashes and cleanup. Queryp95365.990/377.321ms, paint552.9/564.8ms, loaded render67.5/65.3ms, ordinaryack1150.5/1099.2ms; latest sustained/burst/resumed/save all<=1500ms, resumed1401.7/1303.9ms. All88/85 saved updates converge exact1MiB/digest. No provider calls by this session during measurements. Earlier numerically passing pre-native timing is superseded, not selected; T14-ORDER-REFUSAL.json and pre-order manifest retain why. Six final native cohorts and the earlier unresolved authoring stall remain retained; t13 formal revalidation passed before these timing reruns."
             }
           }
         ],
@@ -3748,7 +3842,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 422,
+            "durationMs": 438,
             "titles": [
               {
                 "title": "candidate proofs require successful full edits and retain one immutable handoff",
@@ -3785,7 +3879,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6303,
+            "durationMs": 6331,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",

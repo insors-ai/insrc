@@ -1,0 +1,142 @@
+{
+  "pendingTask": "t15",
+  "humanBuildApprovalPending": true,
+  "checks": [
+    {
+      "taskId": "t8",
+      "passed": true,
+      "checks": [
+        {
+          "check": "Real temporary-socket tests validate exact DTOs, same-connection cancel,ready/indexing/degraded states, status/count/epoch consistency, bounded encoding and explicit MethodNotFound/UnsupportedVersion behavior.",
+          "satisfied": true,
+          "evidence": "scratchpad-list-rpc.test.ts uses temporary Unix sockets, production handlers and compiled workers. Assertions check closed DTO parsers, indexing/ready/degraded results, counts, matching generation/epoch, owner-only cancellation, JSON encoding below 2,097,152 bytes, and explicit MethodNotFound/UnsupportedVersion errors. The named freshness test verifies preparation timeout without reader dispatch or recycling. Daemon reports these tests passed."
+        },
+        {
+          "check": "Connect fixed daemon home source, private stores and health once; no per-request construction/watcher leak, note/query payload logging or default-search/registry expansion. Backend build ships worker entrypoint.",
+          "satisfied": true,
+          "evidence": "index.ts constructs the index and query services once, injects them into handlers, and closes them during shutdown. The reconciler fixes its root to PATHS.insrc/scratches and disposes watchers/timers before replacement. Queries use private scratchpad stores; worker bootstrap connects existing store health. Tests assert unchanged repo/entity tables and source content, three reused workers, health/role cleanup, compiled entrypoints, and absence of payload logging. Startup failure tests inject initialization/publication failures and verify recovery on the same worker. Daemon reports all named tests passed."
+        }
+      ],
+      "reason": "Both acceptance checks are supported by repository code and daemon-passed tests; task commits stay within IPC, lifecycle, health integration and directly related validation.",
+      "typecheckClean": true,
+      "testsPassed": true
+    },
+    {
+      "taskId": "t9",
+      "passed": true,
+      "checks": [
+        {
+          "check": "Capabilities handshake and closed response validation; old/disconnected/malformed daemon shows update/retry, never fallback disk scan or no-match success; reconnection resets epoch/lifetime/request state.",
+          "satisfied": true,
+          "evidence": "scratch-list-client.ts negotiates capabilities, applies closed DTO parsers, rejects malformed replies, and resets handshake, epoch, generation and request state on reconnection. Epoch changes retire the lane. Host/panel error paths display update/retry. Named socket, reconnect and worker-restart tests exercise these behaviors; daemon TAP confirms passes."
+        },
+        {
+          "check": "Adapter owns cancellation IDs within live connection, supersedes prior reads and ignores stale replies; no direct DB/file corpus reads. Existing create/open and explicit bounded Send remain usable as specified.",
+          "satisfied": true,
+          "evidence": "Cancellation checks the active request and owning live lane; replacement reads cancel predecessors and fence replies by revision/lifetime. Adapter contains no corpus filesystem or DB access. Host retains native create/open delegation and UTF-8-bounded Send. Passing tests assert cancellation isolation, stale replies, replaced chat targets, create despite refresh failure, and Send bounds/readiness."
+        },
+        {
+          "check": "Update all analyzer/grep-confirmed host/panel/activation and browser/native fixture injection callsites to the new adapter contract; typecheck remains clean throughout the change, no required test skips or hidden production local-list fallback.",
+          "satisfied": true,
+          "evidence": "Repository callsite search confirms explicit list injection in activation, host/panel tests and native/performance fixtures. Production consumers do not call listScratches; fixture doubles are test-only, and S002 qualification requires its owned daemon socket. Named compiler/bundle test checks plugin host/webview configurations and native fixture bundling. Supplied typecheck passed; all four saved TAP reports show zero skips."
+        }
+      ],
+      "reason": "All acceptance checks are supported by code and passing substantive tests; task changes cover the adapter, consumer/fixture wiring and necessary opt-in IPC error decoding, without changing the native editor service.",
+      "typecheckClean": true,
+      "testsPassed": true
+    },
+    {
+      "taskId": "t10",
+      "passed": true,
+      "checks": [
+        {
+          "check": "Preserve S001 native delete/open exact-URI behavior; pending/dirty/conflicted/recovered drafts cancel deletion, with no daemon unlink,auto-save or recovery discard.",
+          "satisfied": true,
+          "evidence": "scratch-editor-native.ts retains exact-URI open/tab matching and guards deletion against pending, conflicted, dirty, recovered and unconfirmed drafts. Only guarded native store deletion unlinks. Named native tests verify cancellation preserves source without refresh and confirmed deletion closes only matching tabs."
+        },
+        {
+          "check": "Known-deleted id cannot reappear after failed refresh or stale reply; generation-scoped suppression clears only on authoritative confirmation. Cancelled deletion preserves source,row,query and focus.",
+          "satisfied": true,
+          "evidence": "The shared fence blocks reads during reconciliation and rejects stale revisions, older generations and indexing acknowledgements. Failed reconciliation retains refs for retry. Named refresh/client tests exercise these boundaries; panel and Chromium tests verify preserved cancellation state, focus and rejection of stale deleted-row responses."
+        },
+        {
+          "check": "Coalesce concurrent saves/refresh, respect ready/disposed/recreated panel lifetimes and distinguish created-but-open-failed or deleted-but-refresh-failed outcomes.",
+          "satisfied": true,
+          "evidence": "scratch-refresh.ts deduplicates refs and serializes reconciliation before browse/menu refresh. Activation supplies exact saved refs through one disposable listener. Host/panel lifetime guards prevent stale delivery or reopening. Named tests cover coalescing, concurrent arrivals, disposal, readiness, replacement lifetimes and distinct post-mutation failures. Both required test groups exist, exercise their stated behavior and passed in the daemon results."
+        }
+      ],
+      "reason": "Task commits stay within scratch mutation, refresh, consumer fencing and supporting tests; repository evidence and daemon checks satisfy every acceptance check.",
+      "typecheckClean": true,
+      "testsPassed": true
+    },
+    {
+      "taskId": "t13",
+      "passed": true,
+      "checks": [
+        {
+          "check": "Real create/save/external-change/search/clear/card-open/delete paths and shared menu refresh prove complete saved projection while dirty live note differs. Browse query/focus remains stable through mutations and late replies.",
+          "satisfied": true,
+          "evidence": "scratch-saved-list-checks.ts exercises production UI and daemon IPC: New opens the exact native document; search finds saved text beyond the preview, excludes unsaved edits, and includes them after Ctrl+S; external writes converge. Assertions verify card-open identity, menu refresh, retained query/focus, and rejection of actual held IPC replies after Clear and deletion. Both final authoring records contain these passing checkpoints."
+        },
+        {
+          "check": "Real pending validation/ENOSPC-recovery/dirty/recovered-draft delete cancellation preserves all bytes; clean delete closes exact tabs and refreshes without resurrection. Preserve lock,clipboard authoring,Send and textboxUndo/Redo/Ctrl+S.",
+          "satisfied": true,
+          "evidence": "scratch-editor-authoring-host.ts exercises real browse deletion during held validation and injected ENOSPC, checking unchanged source and retained draft content. Dirty, pending-apply and recovered-draft cancellations are covered. Clean deletion verifies exact tabs across groups close while unrelated tabs survive. Clipboard, lock, Send and textbox Undo/Redo/Ctrl+S assertions appear in both passing authoring records. Lifecycle fixtures additionally verify exact crash-recovered drafts without replay across six interrupted phases."
+        },
+        {
+          "check": "Both required native versions produce non-skipped passing evidence with source/tool/corpus hashes and owned-process cleanup; report platform limits and retain all failed attempts.",
+          "satisfied": true,
+          "evidence": "Verified all six NATIVE-QUALIFICATION.json record hashes, current fixture/runtime source hashes, tool hashes and retained corpus hashes. Coordinator runs f34c26d2-f90d-4a13-a25e-17fa71eed22c and efeaa982-f5ca-44a2-8414-6c7830d1cbeb each report three passes, zero skips and concurrency one on VSCode 1.141.0/1.148.0; each lifecycle record has 15 passing roles. Cleanup receipts confirm owned processes closed with no remaining daemon workers. Historical failures and the OM331D failed record exist with matching hashes. Linux-only limits and the unresolved earlier failure are disclosed. The actual authoring/native/lifecycle cases substantiate both builder-reported named tests."
+        }
+      ],
+      "reason": "Task-specific changes stay within qualification fixtures, supporting test helpers and evidence; repository inspection and verified retained runs satisfy all acceptance checks.",
+      "typecheckClean": true,
+      "testsPassed": true
+    },
+    {
+      "taskId": "t14",
+      "passed": true,
+      "checks": [
+        {
+          "check": "Preserve S001300msidle latest-only scheduling and full independent configured/host/source checks. An established immutable base may survive ordinary supersession only for one document codec/executor epoch and exact key AND bytes; all candidate handoffs remain pane-specific. Revoked/stale jobs cannot publish a base/candidate or replace accepted handoffs; external base change failure explicit revocation and disposal invalidate appropriately. No new synchronization/undo protocol or optimistic apply.",
+          "satisfied": true,
+          "evidence": "scratch-idle-validation.ts retains the 300ms latest-only deadline. scratch-markdown.ts requires matching base key and source bytes and fences publication with revisions; scratch-validation-engine.ts preserves epoch and exact handoff identity checks. The four named candidate tests exercise established-base reuse, active supersession, refusal, invalidation, foreign executors, confirmation mismatches, revocation and disposal. Their assertions support the names; the daemon reports passes."
+        },
+        {
+          "check": "Diagnose native reopen with exact requested URI/viewType current active initialized pane and lifecycle snapshots without note text. Correct only reproduced readiness selection or transient pinning, preserving15second deadline retained-file fallback and all stricter Save Undo Redo Send lock deletion and captured-generation guards. No masking retries or timeout increases.",
+          "satisfied": true,
+          "evidence": "NATIVE-OPEN-REPRODUCTION.json retains the pre-fix timeout and actual split-pane reproduction. scratch-editor-native.ts selects the requested URI/viewType's current active initialized pane while retaining disposal failures and the 15_000ms deadline. Mutation targetActive and captured-generation guards remain unchanged. All three named readiness tests exercise their stated conditions; fresh authoring records also confirm the actual split-pane case on both hosts."
+        },
+        {
+          "check": "Corpus1000savednotes/64MiB plus20full1MiBnotes; fixed20cold+80warm final queries with prescribed query mix. Warm p95<=1000ms including queue; renderer last-keystroke-to-visible p95<=1500ms including150msdebounce/IPC/paint.",
+          "satisfied": true,
+          "evidence": "Both performance-*-post-native-self-review.json records match their original retained files and declared SHA256 hashes. Verified corpus bytes total 64MiB across 1000 notes plus twenty 1MiB notes. Each record contains 20 cold and 80 unique warm final queries with the prescribed 20/20/20/10/10 mix. Recomputed floor/current query p95 is 365.990/377.321ms and renderer paint p95 is 552.900/564.800ms."
+        },
+        {
+          "check": "Nearest-rank p95, same-clock boundaries, original raw samples and superseded/missing/cold/fail records retained; errors/timeouts/missing final outcomes block. No reduced corpus/body bounds or pretending cached scan is an inverted index.",
+          "satisfied": true,
+          "evidence": "The timing audit uses sorted index ceil(.95*N)-1 and rejects incomplete or failed final cohorts. Daemon trace boundaries include service admission, preparation and queue; renderer boundaries use one performance clock through production two-frame paint. Warm samples match original daemon traces. Superseded requests and historical failures remain retained, with zero failed final cold/warm/load outcomes. The fixture performs complete cached-body scanning without reduced bounds."
+        },
+        {
+          "check": "Concurrent search/update load preserves S001150msmedian render/1500msack and exact-native safety; no LLM workload during measurements. Cold startup progress/time reported separately, not silently folded out.",
+          "satisfied": true,
+          "evidence": "Both runs retain 40 trusted baseline and 40 trusted loaded typing samples. Loaded ordinary render medians are 67.5/65.3ms and acknowledgement p95 values are 1150.5/1099.2ms; latest sustained, burst, resumed and Save outcomes also remain below 1500ms. The isolated measurement daemon runs production scratchpad services without providers. Each run separately retains 21 startup histories, with launch-to-ready times approximately 2.58–2.82 seconds."
+        },
+        {
+          "check": "All qualification is fresh for current S002 runtime/source/corpus/native versions, not inherited S001 success. Include ingestion responsiveness under load and retain exact1000/1500msclock boundaries and query mix on both required native hosts.",
+          "satisfied": true,
+          "evidence": "Current fixture-source, backend-runtime and tool hashes match both final records for VSCode 1.141.0 and 1.148.0; retained native assets and initial corpus hashes also match. All 88/85 saved updates converge to their exact 1MiB bytes and digests. Ingestion p95 is 569.793/586.095ms and daemon health-response p95 is 0.782/0.690ms. The original 1000/1500ms thresholds and prescribed query mix remain enforced."
+        },
+        {
+          "check": "Before a passing t14 result, rerun affected deterministic validation/ownership/native readiness tests and t13 floor/current authoring/basic/lifecycle qualification against changed runtime. Retain historical failed attempts and prior task results; no skipped mandatory cases or claims that pre-maintenance native success qualifies changed workers.",
+          "satisfied": true,
+          "evidence": "The daemon passes the candidate and native-readiness suites; retained regression run fa284c56 also records their 7+39 cases without skips. All six fresh native records match original retained evidence and hashes, including fifteen lifecycle roles per host. Coordinator results show three native tests passed per host without skips. Native master processes closed by 19:43:45.875Z, before final timing preparation at 20:01:54.875Z and 20:05:27.242Z. Historical failures, the unresolved earlier authoring stall and superseded timing/order refusal remain retained."
+        }
+      ],
+      "reason": "The scoped maintenance and regression assertions are substantive; original both-host native and timing evidence verifies every acceptance check, including the corrected qualification order.",
+      "typecheckClean": true,
+      "testsPassed": true
+    }
+  ],
+  "retainedOrderingRefusal": "T14-ORDER-REFUSAL.json"
+}

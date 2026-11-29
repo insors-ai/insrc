@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 119 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 123 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -218,7 +218,7 @@ Run at 2026-11-29T10:41:45.996Z on commit `fd2811c1c`. Tests check: **passed**. 
 
 ## t8
 
-Run at 2026-11-29T11:11:57.022Z on commit `f4bebd6c1`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-29T19:42:04.634Z on commit `6eed11f79`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: Real daemon socket protocol1capabilities query reconcile and same-connection cancel enforce closed contracts**
 
@@ -235,17 +235,19 @@ Run at 2026-11-29T11:11:57.022Z on commit `f4bebd6c1`. Tests check: **passed**. 
 | pass | compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` |
 | pass | compiled private worker assets ship and RPC read paths contain no note or query logging | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` |
 | pass | private list methods are main-owned registry entries and daemon-store audit never requires home repo registration | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` |
+| pass | production saved-note control requests recover after initial initialization or publication failure without a worker restart | `src/daemon/threads/__tests__/scratchpad-index-worker.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.8 s |  |
-| `src/scratchpads/__tests__/query-service.test.ts` | 0 | 7 | 0.6 s |  |
+| `src/daemon/threads/__tests__/scratchpad-index-worker.test.ts` | 0 | 2 | 3 s |  |
+| `src/scratchpads/__tests__/query-service.test.ts` | 0 | 7 | 0.5 s |  |
 
 ## t9
 
-Run at 2026-11-29T11:29:59.113Z on commit `733c23561`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-29T19:45:35.129Z on commit `e18eb8f55`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: List client negotiates capability validates responses and rejects stale epoch request and panel lifetimes**
 
@@ -256,6 +258,7 @@ Run at 2026-11-29T11:29:59.113Z on commit `733c23561`. Tests check: **passed**. 
 | pass | menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` |
 | pass | versioned lane structured errors require explicit opt-in preserve default redaction and reject oversized or open error shapes | `src/shared/__tests__/ipc-lane.test.ts` |
 | pass | list adapter passes host and webview production typechecks and the private native fixture bundles | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
+| pass | index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
 
 **integration: Old unavailable malformed and reconnected daemon paths remain visible without local-scan fallback**
 
@@ -264,18 +267,20 @@ Run at 2026-11-29T11:29:59.113Z on commit `733c23561`. Tests check: **passed**. 
 | pass | real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
 | pass | production list consumers require injected daemon model and contain no local list or database fallback | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
 | pass | invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
+| pass | production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch | `src/daemon/threads/__tests__/scratchpad-index-worker.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/shared/__tests__/ipc-lane.test.ts` | 0 | 7 | 0.7 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 6 | 0.5 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 5 | 6.9 s |  |
+| `src/daemon/threads/__tests__/scratchpad-index-worker.test.ts` | 0 | 2 | 2.8 s |  |
+| `src/shared/__tests__/ipc-lane.test.ts` | 0 | 7 | 0.6 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 11 | 0.3 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.9 s |  |
 
 ## t10
 
-Run at 2026-11-29T12:09:09.134Z on commit `7396595f7`. Tests check: **passed**. 14 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-29T19:48:29.670Z on commit `e18eb8f55`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: Mutation reconciliation precedes current menu and browse refresh without stale delete resurrection**
 
@@ -285,7 +290,7 @@ Run at 2026-11-29T12:09:09.134Z on commit `7396595f7`. Tests check: **passed**. 
 | pass | save during reconciliation never opens an older fence and disposal prevents either consumer from reopening | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
 | pass | shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
 | pass | scratch refresh does not lose a request queued at completion of the prior pass | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
-| pass | degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
+| pass | committed degraded acknowledgement releases only its generation floor while indexing remains suppressed | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
 
 **integration: Create save confirmed-delete cancellation and refresh-failure paths preserve native drafts source and query**
 
@@ -300,17 +305,18 @@ Run at 2026-11-29T12:09:09.134Z on commit `7396595f7`. Tests check: **passed**. 
 | pass | menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` |
 | pass | browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched | `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` |
 | pass | production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling | `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` |
+| pass | save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 11 | 0.5 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 6 | 6.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 38 | 6.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` | 0 | 10 | 0.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` | 0 | 6 | 0.6 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 11 | 0.3 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` | 0 | 10 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` | 0 | 7 | 0.3 s |  |
 
 ## t11
 
@@ -387,21 +393,21 @@ Run at 2026-11-29T12:30:50.718Z on commit `a40c2cb14`. Tests check: **passed**. 
 
 ## t13
 
-Run at 2026-11-29T18:24:13.726Z on commit `14a23ecf4`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T19:51:52.109Z on commit `cc3e4a389`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 
 **live: Real floor and current VSCode plus temporary daemon prove saved search menu native open and safe delete**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json: all6fresh final-source floor/current authoring/native/lifecycle cohorts, runs5e6af86b-619d-4adc-a8d2-437292cc035b and470d0375-0edb-4380-9a2e-c16e74909fe7; actual saved-daemon queries and source actions, no skipped mandatory cases.
+Reported by the builder, not run by the gate: **pass**. Evidence: Current post-self-review NATIVE-QUALIFICATION.json and SELF-REVIEW-FIX-QUALIFICATION.json: six passed Linux floor1.141.0/current1.148.0 native authoring/basic/lifecycle records, with15lifecycle roles per version, actual daemon/socket saved-note integration and required S001 safety checks. Fresh final native runs floor f34c26d2-f90d-4a13-a25e-17fa71eed22c, current efeaa982-f5ca-44a2-8414-6c7830d1cbeb; no skips, source/runtime/tool hashes and cleanup audited. Prior current authoring attempt OM331D stalled after host proof with no renderer apply authorization; source unchanged, exact failed record committed as native-current-authoring-self-review-failed.json. Cause unresolved and disclosed; failure-only diagnostics added, complete later native cohorts pass. Earlier evidence remains historical; no fabricated verdicts.
 
 **live: Fresh S001 authoring lifecycle draft recovery lock Send and textbox shortcut regressions pass through S002 integration**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: Same committed manifest and6rawrecords: real pending/dirty/recovery/ENOSPC delete cancellation, exact clean deletion, native Save/Undo/Redo/autosave and captured-generation barriers, actual clipboard/link input history, lock/explicit Send,15lifecycle roles perversion. New exact active initialized-pane switch check passes;39native-adapter cases including strict Undo rejection pass. All owned processes and daemon workers close.
+Reported by the builder, not run by the gate: **pass**. Evidence: Current post-self-review NATIVE-QUALIFICATION.json and SELF-REVIEW-FIX-QUALIFICATION.json: six passed Linux floor1.141.0/current1.148.0 native authoring/basic/lifecycle records, with15lifecycle roles per version, actual daemon/socket saved-note integration and required S001 safety checks. Fresh final native runs floor f34c26d2-f90d-4a13-a25e-17fa71eed22c, current efeaa982-f5ca-44a2-8414-6c7830d1cbeb; no skips, source/runtime/tool hashes and cleanup audited. Prior current authoring attempt OM331D stalled after host proof with no renderer apply authorization; source unchanged, exact failed record committed as native-current-authoring-self-review-failed.json. Cause unresolved and disclosed; failure-only diagnostics added, complete later native cohorts pass. Earlier evidence remains historical; no fabricated verdicts.
 
 ## t14
 
-Run at 2026-11-29T18:29:06.516Z on commit `14a23ecf4`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T20:10:33.525Z on commit `0858ac7b3`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **unit: Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced**
 
@@ -422,11 +428,11 @@ Run at 2026-11-29T18:29:06.516Z on commit `14a23ecf4`. Tests check: **passed**. 
 
 **smoke: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json.
+Reported by the builder, not run by the gate: **pass**. Evidence: Corrected final POST-MAINTENANCE-QUALIFICATION.json with qualificationOrder verified against native master-child close journals and timing prepared.json. Both final native cohorts closed by2026-11-29T19:43:45.875Z; new floor timing prepared20:01:54.875Z/current20:05:27.242Z. performance-floor-post-native-self-review.json SHAa14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af rootDk9XuC run8f3182b9-d325-42c5-8f69-e99f101a6e68; performance-current-post-native-self-review.json SHA8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4 roottMVGp1 run2e9103ed-1116-485a-9146-c83b2e81c8f2. Each complete1000notes64MiB+20full1MiB,20cold80warm prescribed mix,40trusted baseline/40load samples, exact source/runtime/tool/corpus hashes and cleanup. Queryp95365.990/377.321ms, paint552.9/564.8ms, loaded render67.5/65.3ms, ordinaryack1150.5/1099.2ms; latest sustained/burst/resumed/save all<=1500ms, resumed1401.7/1303.9ms. All88/85 saved updates converge exact1MiB/digest. No provider calls by this session during measurements. Earlier numerically passing pre-native timing is superseded, not selected; T14-ORDER-REFUSAL.json and pre-order manifest retain why. Six final native cohorts and the earlier unresolved authoring stall remain retained; t13 formal revalidation passed before these timing reruns.
 
 **smoke: Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json.
+Reported by the builder, not run by the gate: **pass**. Evidence: Corrected final POST-MAINTENANCE-QUALIFICATION.json with qualificationOrder verified against native master-child close journals and timing prepared.json. Both final native cohorts closed by2026-11-29T19:43:45.875Z; new floor timing prepared20:01:54.875Z/current20:05:27.242Z. performance-floor-post-native-self-review.json SHAa14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af rootDk9XuC run8f3182b9-d325-42c5-8f69-e99f101a6e68; performance-current-post-native-self-review.json SHA8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4 roottMVGp1 run2e9103ed-1116-485a-9146-c83b2e81c8f2. Each complete1000notes64MiB+20full1MiB,20cold80warm prescribed mix,40trusted baseline/40load samples, exact source/runtime/tool/corpus hashes and cleanup. Queryp95365.990/377.321ms, paint552.9/564.8ms, loaded render67.5/65.3ms, ordinaryack1150.5/1099.2ms; latest sustained/burst/resumed/save all<=1500ms, resumed1401.7/1303.9ms. All88/85 saved updates converge exact1MiB/digest. No provider calls by this session during measurements. Earlier numerically passing pre-native timing is superseded, not selected; T14-ORDER-REFUSAL.json and pre-order manifest retain why. Six final native cohorts and the earlier unresolved authoring stall remain retained; t13 formal revalidation passed before these timing reruns.
 
 **Files run**
 

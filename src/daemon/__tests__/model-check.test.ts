@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { _setModelCatalogDirForTests, type ModelDefinitionsFile } from '../model-catalog.js';
 import { buildModelRegistry, getModelRegistry, profileProblem, _resetModelRegistryForTests, _setApprovedModelsPathForTests, type ApprovedProfile } from '../model-registry.js';
-import { approveCheck, checkModel, readVibeExportEvidence, rejectCheck, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
+import { approveCheck, checkModel, readVibeExportEvidence, rejectCheck, vibeThinkingDowngradeWarning, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
 
 const FIXTURE = {
 	version: 1,
@@ -603,4 +603,28 @@ test('readVibeExportEvidence returns all three fields undefined for a missing, u
 	// Fields present but the wrong type are never coerced into a fabricated value.
 	const wrongTypes = async (): Promise<string> => JSON.stringify({ outcome: 42, config: { active_model: null }, error: 7 });
 	assert.deepEqual(await readVibeExportEvidence('/wrong-types', wrongTypes), {});
+});
+
+// ── vibeThinkingDowngradeWarning (s5/t3) ────────────────────────────────────
+// Live-confirmed against the installed vibe 3.1.4 binary (2026-11-29): a
+// `--thinking` value outside its own known enum makes the run proceed
+// without any thinking level, exit 0, with a clean export.json 'finished'
+// outcome -- the stderr line below is the ONLY observable evidence.
+
+test('vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort', () => {
+	const stderr = "Model 'mistral-medium-latest': the Mistral client cannot send thinking 'ultra-max', so its requests go without a thinking level (it sends off, low, medium, high, xhigh, max, minimal). Pick another thinking level.\n";
+	assert.equal(vibeThinkingDowngradeWarning(stderr, 'ultra-max'), true);
+	// Live-confirmed against a second model/effort pair, same template.
+	const stderr2 = "Model 'zai-glm-5-3': the Mistral client cannot send thinking 'crazy-level', so its requests go without a thinking level (it sends off, low, medium, high, xhigh, max, minimal). Pick another thinking level.\n";
+	assert.equal(vibeThinkingDowngradeWarning(stderr2, 'crazy-level'), true);
+});
+
+test("vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording", () => {
+	assert.equal(vibeThinkingDowngradeWarning('Reading API keys from the system keyring (set them as environment variables to skip this)\n', 'ultra-max'), false);
+	assert.equal(vibeThinkingDowngradeWarning('', 'ultra-max'), false);
+	// The SAME warning template, but naming a DIFFERENT effort than the one claimed here.
+	const stderr = "Model 'mistral-medium-latest': the Mistral client cannot send thinking 'ultra-max', so its requests go without a thinking level (it sends off, low, medium, high, xhigh, max, minimal). Pick another thinking level.\n";
+	assert.equal(vibeThinkingDowngradeWarning(stderr, 'crazy-level'), false);
+	// A regex-special character in the claimed effort must be treated literally, not as a pattern.
+	assert.equal(vibeThinkingDowngradeWarning("cannot send thinking 'medium.high'", 'medium'), false);
 });

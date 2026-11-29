@@ -338,6 +338,25 @@ export async function readVibeExportEvidence(
 	};
 }
 
+/** Whether `stderr` carries the installed Vibe CLI's own live-confirmed
+ *  silent-downgrade warning naming exactly `effort` -- live-confirmed against
+ *  vibe 3.1.4 (2026-11-29): a `--thinking` value the client's own enum does
+ *  not recognize (any value outside off/low/medium/high/xhigh/max/minimal)
+ *  makes the run proceed WITHOUT a thinking level at all, exit 0, and
+ *  export.json reports a clean `outcome: 'finished'` with no error --
+ *  nothing in the export distinguishes this from a genuine, intentional
+ *  no-thinking run. The ONLY observable signal is this stderr line:
+ *  `Model '<modelId>': the Mistral client cannot send thinking '<effort>',
+ *  so its requests go without a thinking level (it sends off, low, medium,
+ *  high, xhigh, max, minimal). Pick another thinking level.` -- matched by
+ *  the quoted effort value alone (never the model id, which this function
+ *  is not given), so a claim for a DIFFERENT effort's own warning text
+ *  never false-matches. */
+export function vibeThinkingDowngradeWarning(stderr: string, effort: string): boolean {
+	const escaped = effort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	return new RegExp(`cannot send thinking '${escaped}'`).test(stderr);
+}
+
 /** vibe exposes no CLI surface listing a model's thinking levels (they live in
  *  the user's config.toml [[models]] entries), so every claimed level is
  *  'recognised-unconfirmed' — the user's approval admits it, exactly as with

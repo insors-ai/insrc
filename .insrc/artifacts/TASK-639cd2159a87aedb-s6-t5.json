@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-115b16a1-a982-499b-bedb-2442430d58ef",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.533Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Close ISSUE-d3e72fe73ee775a2 on sc3's qualification evidence from s2's build",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#412",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c4682f744c57e0f26ce41badad6a545fea23a780b18b7a38d3a98e9e30db8db4",
+        "at": "2026-11-29T12:42:06.533Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.534Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Close ISSUE-d3e72fe73ee775a2 on sc3's qualification evidence from s2's build",
+    "summary": "Close ISSUE-d3e72fe73ee775a2 citing sc3's ReadOnlyCapability.provenAgainst record from s2's shipped build, using s2's CURRENT field names (stableDescriptorHash, effectiveConfigFingerprint) -- confirmed in this Plan's own epic-impact verification against src/shared/vibe-adapter.ts:118,730 -- never the HLD's original, now-superseded { binaryVersion, effectivePolicy } shape. User-authorized correction, 2026-11-29/30 (pause-and-investigate, then explicit go-ahead): closing on this evidence required first fixing a real defect the live re-qualification surfaced -- vibe-adapter.ts's qualification bypass-absence check wrongly failed on a completed call to vibe's own built-in search_tool_functions (a tool-lookup helper, never executes anything) -- without which the real installed binary never resolves 'qualified' and this issue's original symptom stays unresolved. That fix (commit f93450a99) is this Task's own prerequisite, not a scope expansion beyond it.",
+    "size": "S",
+    "order": 5,
+    "acceptanceChecks": [
+      "ac4 (read-only closure): the closure cites sc3's actual provenAgainst evidence from s2's build, using s2's current field names, not the stale HLD ones"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones"
+      },
+      {
+        "level": "smoke",
+        "name": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

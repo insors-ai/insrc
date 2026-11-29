@@ -284,3 +284,26 @@ shipped under `37ba4df2d254b5ee`, but the local `EPIC`/`STORY-s1` artifacts are 
 5. Close/verify the addressed manual issues: #102, #101, #99, #98, #94, #91, #90, #95, #145, #143.
 6. Local hygiene: sweep the 145 orphaned chains (E.2) and the 16 GH-closed-but-local-draft units
    (E.3); triage or withdraw the 96 draft ISSUE/DEF heads (E.1).
+
+## G. Reconciliation log (executed 2026-11-29, after this audit)
+
+Both directions were reconciled on GitHub:
+
+**Closed as done (179 issues, each with an evidence comment):**
+- Built-but-not-closed units: `03f4fd3b9102aab8` (#196, #211–225), `50cde239426d6e2a`
+  (#195, #197–210), `a9ae072ce3b7b794` (#275), plus #321 (`9c95950064e4b916`, insrc_present BUILD fix).
+- Stale pre-artifact E-epics: #1–40 (build stage exists as `insrc_build_step`), #41–81
+  (superseded by turn-by-turn `insrc_workflow_step`), #242–307 (installer landed via #296–298).
+- Addressed manual issues: #90, #91, #92, #93, #94, #95, #99, #101, #102.
+
+**Checked the other way (closed-but-broken scan over all 60 closed issues):** no reopens
+needed — the only closed units without local evidence (#82–87) are foreign-repo imports
+(a "mind simulation" concept series) unrelated to this codebase; every other closed unit has
+completed local artifacts or closing commits.
+
+**Kept open with an audit-link comment:** #88, #96, #97, #98, #143, #145 (manual) and #315,
+#318, #325 (singles). #145 verified still open — 136 Dependabot alerts remain on the repo.
+
+**Result:** open GH issues went 354 → 175, and the remaining 175 are exactly the audited
+genuinely-open set: 6 in-progress units (166 issues: #274, #185, #155, #146, #161, #186),
+3 singles (#315, #318, #325), 6 manual (#88, #96, #97, #98, #143, #145).

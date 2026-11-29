@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795981248092-f7dw01",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T19:40:50.291Z",
+    "epicCreatedAt": "2026-11-29T19:40:50.291Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 2199,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "ba5284905845641e",
+    "epicSlug": "agents-not-instructed-amendments-process-v2",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e6d816b37d5fdc29e4fbd58c19830d4ad0092ca56081bcea34c9aaeea10737be",
+        "at": "2026-11-29T19:40:50.298Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T19:41:34.649Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "ba5284905845641e",
+      "slug": "EPIC-ba5284905845641e"
+    }
+  },
+  "body": {
+    "title": "Agents are not instructed on the amendments process on v2 (insrc_guide lacks the amendment section; dead \"insrc workflow amend\" CLI still referenced) — fix post installer-merge",
+    "reproduction": "On branch v2: call insrc_guide with no workflow — the returned validWorkflows list (triage, brainstorm, define, design.epic, design.story, plan, build, review, code-review, tracker, bugfix) has no amendment entry, and src/prompts/steering-block.md mentions amendments only in passing (lines ~270-287). The insrc_workflow_step tool description, docs/workflow.md (~333-342) and src/workflow/chain.ts nextStep() (~341,356,372,393) still tell agents to run the invented CLI \"insrc workflow amend|approve|sync ...\", which does not exist (src/cli/command.ts runWorkflow has no amend/approve-path dispatch). Consequence: a host agent cannot learn the 11 amendment kinds or the propose/approve mechanism from insrc_guide/insrc_schema and is pointed at a dead command instead.",
+    "rootCause": "The fix for this exact gap was made on the origin/installer branch (commits be8771128 \"remove dead insrc workflow amend CLI reference; add amendment guide section\" and bf8f82b9e \"correct the amendment guide section kind count and proposal shape\", story 1b517fee7dfb9f1c/s1 — the logged ISSUE cited in GH #318) but installer has not been merged into v2, so v2 HEAD carries neither the insrc:guide:amendment steering section nor the corrected MCP tool description. Separately, chain.ts nextStep() and docs/workflow.md on v2 still document the invented CLI (GH #318).",
+    "fixIntent": "POST-MERGE (after origin/installer merges into v2): port commits be8771128 + bf8f82b9e (steering-block amendment guide section + MCP tool-description pointer to insrc_guide({workflow:'amendment'}) + guide-section tests). Then repair the v2 residual tracked as GH #318: chain.ts nextStep() review-amendment/approve/tracker cases must return real insrc_workflow_approve / insrc_workflow_step call shapes (threading real AMD ids from listAmendments), and docs/workflow.md must drop every invented --list/--show/--approve/--reject flag. Acceptance: insrc_guide lists amendment and returns the section; no \"insrc workflow amend\" string remains in src/mcp/server.ts, chain.ts, or docs/workflow.md; guide-section tests green."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/prompts/steering-block.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/chain.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/mcp/server.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/workflow.md"
+    },
+    {
+      "id": "c5",
+      "kind": "commit",
+      "ref": "be8771128 (origin/installer)"
+    },
+    {
+      "id": "c6",
+      "kind": "commit",
+      "ref": "bf8f82b9e (origin/installer)"
+    },
+    {
+      "id": "c7",
+      "kind": "issue",
+      "ref": "GH #318 / ISSUE-1b517fee7dfb9f1c"
+    }
+  ]
+}

@@ -379,3 +379,29 @@ Keep sc1/sc3 but restart private validation workers on supersession, cold-checki
 - **[[c18]]** `code` `vscode-plugin/src/panels/scratch-validation-client.ts`
 - **[[c19]]** `code` `vscode-plugin/src/panels/scratch-validation-engine.ts`
 - **[[c20]]** `code` `vscode-plugin/src/panels/scratch-idle-validation.ts`
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/chat/scratch-store.ts`
+- **[[c2]]** `code` `vscode-plugin/src/chat/protocol.ts`
+- **[[c3]]** `code` `vscode-plugin/src/panels/scratch-editor-native.ts`
+- **[[c4]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c5]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md`
+- **[[c6]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md`
+- **[[c7]]** `code` `vscode-plugin/src/panels/scratch-panels.ts`
+- **[[c8]]** `code` `vscode-plugin/src/chat/scratch-host.ts`
+- **[[c9]]** `code` `vscode-plugin/src/extension.ts`
+- **[[c10]]** `code` `vscode-plugin/src/chat/scratch-identity.ts`
+- **[[c11]]** `code` `src/db/graph/store.ts`
+- **[[c40]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c41]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c42]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c12]]** `stakeholder` `User decision in this session: title128characters including ellipsis; preview3lines per record.` — "title: limit to 128 char with ellipsis. preview lines: 3 lines per record"
+- **[[c13]]** `stakeholder` `User accepts warm cached-text search-query p95<=1000ms after explanation of complete cached-title/body scanning.` — "ok, given this a p95 of upto 1sec is fine"
+- **[[c14]]** `stakeholder` `User explicitly answers yes to1.5second p95 from last keystroke to visible results, including debounce/query/IPC/rendering.` — "yes"
+- **[[c15]]** `stakeholder` `User instruction in this session: that's fine. go ahead` — "Consent to revise S002 scope for native validation scheduling with unchanged1500mslimit, after reported t14 failure."
+- **[[c16]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json`
+- **[[c17]]** `code` `vscode-plugin/src/panels/scratch-markdown.ts`
+- **[[c18]]** `code` `vscode-plugin/src/panels/scratch-validation-client.ts`
+- **[[c19]]** `code` `vscode-plugin/src/panels/scratch-validation-engine.ts`
+- **[[c20]]** `code` `vscode-plugin/src/panels/scratch-idle-validation.ts`

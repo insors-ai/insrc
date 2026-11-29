@@ -27,7 +27,7 @@
     "storyTitle": "List panel caps, previews, delete, and relevance search (menu cap 10)",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 5,
         "contentHash": "f1066316c15f7c821108725bc89f07be2cafded19c7b219bae467d7520e3b71a",
@@ -38,9 +38,20 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T15:37:59.040Z"
+      }
     },
     "envelope": {
+      "description": "",
+      "references": [],
       "attachments": []
     },
     "revision": 5

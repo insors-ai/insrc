@@ -23,6 +23,7 @@ import { assembleConfig } from '../../config/analyze.js';
 import { SHIPPED_MODEL_DEFAULTS } from '../../config/model-defaults.js';
 import { buildSummariserProvider } from '../../analyze/context/shaper-provider.js';
 import { buildModelRegistry } from '../model-registry.js';
+import { vibeActiveModelMatches } from '../model-check.js';
 import {
 	MODEL_CATALOG_DIR,
 	validateModelCatalog,
@@ -165,6 +166,20 @@ test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-
 	// still carry from before this round's rename (s5/t1).
 	assert.equal(registry.find('cli-vibe', 'mistral-vibe-cli-latest')?.id, 'mistral-medium-latest');
 	assert.equal(registry.find('cli-vibe', 'mistral-medium-3.5')?.id, 'mistral-medium-latest');
+});
+
+test("vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing (s5/t4)", () => {
+	const registry = buildModelRegistry(validateModelCatalog(), []);
+	// The exact shipped pair the review demonstrated as failing before t1's rename.
+	assert.equal(vibeActiveModelMatches('mistral-vibe-cli-latest', 'mistral-medium-latest', registry), true);
+	// Direct id equality.
+	assert.equal(vibeActiveModelMatches('mistral-medium-latest', 'mistral-medium-latest', registry), true);
+	// The OTHER retained alias, same resolved model.
+	assert.equal(vibeActiveModelMatches('mistral-medium-3.5', 'mistral-medium-latest', registry), true);
+	// Reversed: the canonical id requested, the alias observed.
+	assert.equal(vibeActiveModelMatches('mistral-medium-latest', 'mistral-vibe-cli-latest', registry), true);
+	// No active_model observed at all -- can never match.
+	assert.equal(vibeActiveModelMatches('mistral-medium-latest', undefined, registry), false);
 });
 
 test('T9-catalog-large4-entry-verified-efforts: the shipped cli-vibe family carries the versioned mistral-large-4 id with only runtime-verified efforts, and uncatalogued selections stay refused', () => {

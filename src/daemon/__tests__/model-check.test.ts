@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { _setModelCatalogDirForTests, type ModelDefinitionsFile } from '../model-catalog.js';
 import { buildModelRegistry, getModelRegistry, profileProblem, _resetModelRegistryForTests, _setApprovedModelsPathForTests, type ApprovedProfile } from '../model-registry.js';
-import { approveCheck, checkModel, readVibeExportEvidence, rejectCheck, vibeThinkingDowngradeWarning, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
+import { approveCheck, checkModel, readVibeExportEvidence, rejectCheck, vibeActiveModelMatches, vibeThinkingDowngradeWarning, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
 
 const FIXTURE = {
 	version: 1,
@@ -627,4 +627,35 @@ test("vibeThinkingDowngradeWarning returns false for unrelated stderr or a diffe
 	assert.equal(vibeThinkingDowngradeWarning(stderr, 'crazy-level'), false);
 	// A regex-special character in the claimed effort must be treated literally, not as a pattern.
 	assert.equal(vibeThinkingDowngradeWarning("cannot send thinking 'medium.high'", 'medium'), false);
+});
+
+// ── vibeActiveModelMatches (s5/t4) ──────────────────────────────────────────
+// (The positive, real-rename-pair case lives in model-catalog-asset.test.ts,
+// against the actual shipped catalog -- this file's own catalog dir is
+// overridden to a synthetic FIXTURE for its other tests.)
+
+test('vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias', () => {
+	const substitutionFixture = {
+		version: 1,
+		defaultFamily: 'cli-claude',
+		families: [
+			{ id: 'cli-claude', cliKind: 'claude', displayName: 'Claude', models: [{ id: 'claude-a', efforts: [] }], tierDefaults: { core: { model: 'claude-a' }, mid: { model: 'claude-a' }, cheap: { model: 'claude-a' } }, summariserModel: 'claude-a' },
+			{ id: 'cli-codex', cliKind: 'codex', displayName: 'Codex', models: [{ id: 'gpt-a', efforts: [] }], tierDefaults: { core: { model: 'gpt-a' }, mid: { model: 'gpt-a' }, cheap: { model: 'gpt-a' } }, summariserModel: 'gpt-a' },
+			{ id: 'ollama', displayName: 'Ollama', models: [{ id: 'o:1', efforts: [] }], toolLoopModel: 'o:1' },
+			{ id: 'ollama-claude', cliKind: 'claude', host: 'ollama', displayName: 'Claude on Ollama', models: [{ id: 'glm:cloud', efforts: [], hosting: 'cloud' }] },
+			{
+				id: 'cli-vibe', cliKind: 'vibe', displayName: 'Vibe',
+				models: [{ id: 'mistral-medium-latest', aliases: ['mistral-vibe-cli-latest'], efforts: [] }, { id: 'zai-glm-5-3', efforts: [] }],
+				tierDefaults: { core: { model: 'mistral-medium-latest' }, mid: { model: 'mistral-medium-latest' }, cheap: { model: 'zai-glm-5-3' } },
+				summariserModel: 'zai-glm-5-3',
+			},
+		],
+	} as unknown as ModelDefinitionsFile;
+	const substitutionRegistry = buildModelRegistry(substitutionFixture, []);
+	// zai-glm-5-3 is a REAL, catalogued model -- but never declared as an alias
+	// of mistral-vibe-cli-latest, so observing it when that id was requested is
+	// a genuine substitution, never a false positive via the catalog's own data.
+	assert.equal(vibeActiveModelMatches('mistral-vibe-cli-latest', 'zai-glm-5-3', substitutionRegistry), false);
+	// A requested id the catalog does not list at all, observed against a real model.
+	assert.equal(vibeActiveModelMatches('not-in-catalog', 'mistral-medium-latest', substitutionRegistry), false);
 });

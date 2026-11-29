@@ -357,6 +357,22 @@ export function vibeThinkingDowngradeWarning(stderr: string, effort: string): bo
 	return new RegExp(`cannot send thinking '${escaped}'`).test(stderr);
 }
 
+/** Whether `observedActiveModel` (export.json's `config.active_model`, the
+ *  model the run actually used) is the SAME cli-vibe model `requestedId`
+ *  (the id or alias actually sent as `--model`) names -- directly, or via
+ *  the registry's own alias resolution (ModelRegistry.find, which resolves
+ *  through resolveName internally), so a rename that retains the old id/
+ *  alias as a declared alias (t1) is recognized as the same model, never a
+ *  substitution. `undefined` (export.json carried no active_model at all)
+ *  can never match anything. */
+export function vibeActiveModelMatches(requestedId: string, observedActiveModel: string | undefined, registry: ModelRegistry): boolean {
+	if (observedActiveModel === undefined) return false;
+	if (requestedId === observedActiveModel) return true;
+	const requested = registry.find('cli-vibe', requestedId);
+	const observed = registry.find('cli-vibe', observedActiveModel);
+	return requested !== undefined && observed !== undefined && requested.id === observed.id;
+}
+
 /** vibe exposes no CLI surface listing a model's thinking levels (they live in
  *  the user's config.toml [[models]] entries), so every claimed level is
  *  'recognised-unconfirmed' — the user's approval admits it, exactly as with

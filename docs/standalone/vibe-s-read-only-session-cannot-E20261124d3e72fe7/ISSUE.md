@@ -24,3 +24,9 @@ Determine, by investigating vibe's actual session/start agentConfig surface, whe
 - **[[c3]]** `code` `src/agent/providers/cli-provider.ts:697-710`
 - **[[c4]]** `code` `src/agent/providers/cli-provider.ts:118`
 - **[[c5]]** `code` `src/agent/providers/cli-provider.ts:694`
+
+## Reconciliation (Epic `unify-vibe-one-plain-cli-adapter`, Story s6)
+
+### CLOSED
+
+This Story closes this issue, citing Story s2's own shipped qualification evidence for sc3 (the adapter-owned `ReadOnlyCapability`). s2's build (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/BUILD.md`, `S002/TESTS.md`) confirms the narrow authorization this issue's Fix intent asked be investigated DOES exist and is now wired: the adapter runs a live qualification probe against the real installed binary and exposes a `ReadOnlyCapability.status: 'qualified' | 'unavailable'`, never a caller-supplied value, bound to a `provenAgainst` record using the shape actually shipped in `src/shared/vibe-adapter.ts:118` — `{ stableDescriptorHash, effectiveConfigFingerprint }` — not the HLD's original, now-superseded `{ binaryVersion, effectivePolicy }` shape. `S002/TESTS.md` reports the `'readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability'` integration case passing (`src/agent/providers/__tests__/cli-provider-readonly-vibe.test.ts`), plus unit coverage for `stableDescriptorHash` and `effectiveConfigFingerprint` extraction. A qualification failure reports `'unavailable'` with the refusal reason and never falls back to a blanket approval bypass, preserving the safety invariant this issue's Fix intent required.

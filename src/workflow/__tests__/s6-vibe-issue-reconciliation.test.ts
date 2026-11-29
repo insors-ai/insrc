@@ -87,3 +87,28 @@ test("s3's TESTS record exists and reports the five named prompt-transport cases
 	assert.match(testsText, /\| pass \| vibe: multiline option-like prompt text never leaks into argv in new or resumed turns \|/);
 	assert.match(testsText, /\| pass \| vibe: title generation uses the same stdin prompt transport \|/);
 });
+
+test("ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones", () => {
+	const path = join(REPO_ROOT, 'docs/standalone/vibe-s-read-only-session-cannot-E20261124d3e72fe7/ISSUE.md');
+	const text = readFileSync(path, 'utf8');
+	assert.match(text, /### CLOSED/);
+	assert.match(text, /stableDescriptorHash, effectiveConfigFingerprint/);
+	// The stale HLD shape is only ever mentioned as an explicitly-named
+	// contrast ("not the HLD's original, now-superseded ... shape"), never
+	// cited as the evidence this closure actually relies on.
+	assert.match(text, /now-superseded `\{ binaryVersion, effectivePolicy \}` shape/);
+	assert.match(text, /src\/shared\/vibe-adapter\.ts:118/);
+
+	// The shipped shape (verified directly, not merely asserted) really is
+	// the current one, not the stale HLD shape.
+	const adapterPath = join(REPO_ROOT, 'src/shared/vibe-adapter.ts');
+	const adapterText = readFileSync(adapterPath, 'utf8');
+	assert.match(adapterText, /provenAgainst: \{ readonly stableDescriptorHash: string; readonly effectiveConfigFingerprint: string \} \| undefined/);
+});
+
+test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it", () => {
+	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md');
+	const testsText = readFileSync(testsPath, 'utf8');
+	assert.match(testsText, /readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability/);
+	assert.match(testsText, /\| pass \| readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability \|/);
+});

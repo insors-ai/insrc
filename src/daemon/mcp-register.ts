@@ -25,7 +25,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -119,20 +119,24 @@ export function defaultVibeConfigPath(): string {
 }
 
 /** vibe's user config.toml text, or undefined when the path is genuinely
- *  absent (ENOENT). Any OTHER read failure (the path is a directory, a
- *  permission error, …) is rethrown rather than swallowed into the SAME
- *  undefined a missing file produces: callers treat `undefined` as "safe to
- *  register against", which is only true for a genuinely absent config --
- *  conflating "nothing is there" with "something is there but this read
- *  could not open it" would let a mutator proceed against a destination
- *  this function was never actually able to confirm is a plain, readable
- *  file. */
+ *  absent. Any OTHER case -- a directory, a permission error, or a DANGLING
+ *  SYMLINK (whose target is missing, which `readFileSync` itself reports as
+ *  the SAME `ENOENT` a truly absent path produces, even though a directory
+ *  entry genuinely exists there) -- is rethrown rather than swallowed into
+ *  the same undefined a missing path produces: callers treat `undefined`
+ *  as "safe to register against", which is only true when NOTHING exists
+ *  at the path at all. `lstatSync` (never following the final symlink)
+ *  is the authority on "does anything exist here", exactly the convention
+ *  `VibeConfigFs.exists`/`isRegularFile` already use elsewhere in this
+ *  codebase for the same reason. */
 function defaultVibeConfigText(): string | undefined {
-	try { return readFileSync(defaultVibeConfigPath(), 'utf8'); }
+	const path = defaultVibeConfigPath();
+	try { lstatSync(path); }
 	catch (err) {
 		if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
 		throw err;
 	}
+	return readFileSync(path, 'utf8');
 }
 
 /** vibe's home dir: $VIBE_HOME, else ~/.vibe. */

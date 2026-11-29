@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -203,6 +203,53 @@ test('a config.toml path that is actually a directory (any read failure other th
 		assert.equal(byClient(r, 'vibe').action, 'failed');
 		assert.match(byClient(r, 'vibe').note ?? '', /EISDIR|directory/i);
 		assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'a non-ENOENT read failure never falls through to the external add');
+	} finally {
+		if (originalHome === undefined) delete process.env['VIBE_HOME'];
+		else process.env['VIBE_HOME'] = originalHome;
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test('a DANGLING symlink at config.toml (readFileSync itself reports the SAME ENOENT a genuinely absent path would) fails closed rather than being treated as absent (review round 4 finding)', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-symlink-'));
+	const originalHome = process.env['VIBE_HOME'];
+	process.env['VIBE_HOME'] = dir;
+	try {
+		symlinkSync(join(dir, 'does-not-exist.toml'), join(dir, 'config.toml'));
+		// Real default vibeConfigText again -- the directory-entry check this
+		// finding is about (lstat, not readFileSync's own ENOENT) only matters
+		// in the production reader, never an injected fake.
+		const calls: { bin: string; args: string[] }[] = [];
+		const deps: McpRegisterDeps = {
+			run: async (bin, args) => { calls.push({ bin, args: [...args] }); return ok(); },
+			entrypointExists: () => true,
+			steeringBlockText: () => 'x',
+		};
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'failed');
+		assert.match(byClient(r, 'vibe').note ?? '', /ENOENT/i);
+		assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'a dangling symlink never falls through to the external add');
+	} finally {
+		if (originalHome === undefined) delete process.env['VIBE_HOME'];
+		else process.env['VIBE_HOME'] = originalHome;
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test('a genuinely absent config.toml (no directory entry at all) still proceeds to registration, unaffected by the dangling-symlink/directory fail-closed fixes', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-absent-'));
+	const originalHome = process.env['VIBE_HOME'];
+	process.env['VIBE_HOME'] = dir;
+	try {
+		const calls: { bin: string; args: string[] }[] = [];
+		const deps: McpRegisterDeps = {
+			run: async (bin, args) => { calls.push({ bin, args: [...args] }); return ok(); },
+			entrypointExists: () => true,
+			steeringBlockText: () => 'x',
+		};
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'registered');
+		assert.equal(calls.filter(c => isAdd(c.args)).length, 1, 'a truly absent config still registers normally');
 	} finally {
 		if (originalHome === undefined) delete process.env['VIBE_HOME'];
 		else process.env['VIBE_HOME'] = originalHome;

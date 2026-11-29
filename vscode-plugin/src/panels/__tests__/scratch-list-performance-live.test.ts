@@ -32,7 +32,7 @@ test('full saved-corpus native query paint and concurrent full-bound typing qual
   let daemon: Awaited<ReturnType<typeof startNativeSavedDaemon>> | undefined, display: Awaited<ReturnType<typeof startNativeScratchDisplay>> | undefined;
   let error: unknown, audit: unknown, searchResult: any, baselineResult: any, typingResult: any, typingRoot: string | undefined, loading = false, loadError: unknown;
   let jobs: Promise<void>[] = [];
-  const record = async () => writeFile(join(h.root, 'S002-performance-result.json'), JSON.stringify({ passed: !error && !!audit && (audit as { passed: boolean }).passed && typingResult?.passed === true, target, version, hardware, sourceHashes, qualificationSourceHash, runtimeHashes, searchBundleHash, toolHashes, corpus, cold, warm, startup, load, updates, health, outcomes, audit, searchResult, baselineResult, typingResult, typingRoot, retainedRoot: h.root, coordinator: { runId: context.runId, inputFingerprint: prepared.inputFingerprint, outputFingerprint: prepared.outputFingerprint }, clocks: { query: 'same daemon performance.now at service entry after route validation through response-ready, includes queue and preparation', paint: 'same renderer performance.now at actual last input through production two-RAF paint, includes150msdebounce', typing: 'unchanged S001 native beforeinput->render/apply-ack, includes300ms idle' }, noProviderCalls: true, ...(error ? { error: String(error) } : {}) }, null, 2));
+  const record = async () => writeFile(join(h.root, 'S002-performance-result.json'), JSON.stringify({ passed: !error && !!audit && (audit as { passed: boolean }).passed && typingResult?.passed === true, target, version, hardware, sourceHashes, qualificationSourceHash, runtimeHashes, searchBundleHash, toolHashes, corpus, cold, warm, startup, load, updates, health, outcomes, audit, searchResult, baselineResult, typingResult, typingRoot, retainedRoot: h.root, coordinator: { runId: context.runId, inputFingerprint: prepared.inputFingerprint, outputFingerprint: prepared.outputFingerprint }, clocks: { query: 'same daemon performance.now at service entry after route validation through response-ready, includes queue and preparation', paint: 'same renderer performance.now at actual last input through production two-RAF paint, includes150msdebounce', typing: 'unchanged S001 native beforeinput->render/apply-ack, includes300ms idle' }, queryCadenceMs:150,noProviderCalls: true, ...(error ? { error: String(error) } : {}) }, null, 2));
   async function start(root: string, ordinal: number) {
     await mkdir(root, { recursive: true }); await copySavedPerformanceCorpus(sourceBase, join(root, 'home', '.insrc', 'scratches'), corpus);
     const began=performance.now(),owner=await startNativeSavedDaemon(root);
@@ -74,7 +74,10 @@ test('full saved-corpus native query paint and concurrent full-bound typing qual
     await daemon.control.reconcile({protocolVersion:1,requestId:randomUUID()});
     loading = true; const pendingUpdates: any[] = [];
     jobs = [
-      (async () => { let ordinal = 0; while (loading || pendingUpdates.length) {
+      (async () => { let ordinal = 0,nextQuery=performance.now(); while (loading || pendingUpdates.length) {
+        // Model the production trailing-search debounce ceiling, without a
+        // zero-gap raw-RPC saturation loop that the UI cannot generate.
+        await delay(Math.max(0,nextQuery-performance.now()));nextQuery=performance.now()+150;
         const update = pendingUpdates[0], query = update?.marker ?? (ordinal++ % 2 ? 'shared' : 'Readable'), requestId = randomUUID(), began = performance.now();
         const attempt:any={requestId,queryHash:scratchHash(query),wallAt:Date.now(),began,passed:false,terminal:'pending'};load.push(attempt);
         try{

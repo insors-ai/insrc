@@ -20,7 +20,9 @@ export function createScratchListFence() {
     begin() { blocked = true; return ++revision; },
     capture: (): number | undefined => blocked ? undefined : revision,
     commit(token: number, point: ScratchpadListReconcileResult): boolean {
-      if (token !== revision || point.status !== 'ready') return false;
+      // A degraded generation can still commit a save/delete exactly. Corpus
+      // health controls incomplete presentation, not mutation acknowledgement.
+      if (token !== revision || point.status === 'indexing') return false;
       if (floor && floor.indexEpoch !== point.indexEpoch) retiredEpoch = floor.indexEpoch;
       floor = point; blocked = false; return true;
     },

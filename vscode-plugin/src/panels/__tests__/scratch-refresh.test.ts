@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createScratchRefresh } from '../scratch-refresh.js';
-import { createScratchListFence } from '../../chat/scratch-list-client.js';
+import { createScratchListClient, createScratchListFence } from '../../chat/scratch-list-client.js';
+import { SCRATCHPAD_LIST_CAPABILITIES, type ScratchpadListResult } from '../../../../src/shared/scratchpad-list.js';
 const dependencies = () => ({ fence: createScratchListFence(), invalidate() {}, list: { reconcile: async (input: { requestId: string }) => ({ protocolVersion: 1 as const, requestId: input.requestId, indexEpoch: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', generation: 1, status: 'ready' as const }) } });
 test('scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI', async () => {
   let browse = 0, menu = 0; const warnings: string[] = [];
@@ -60,14 +61,15 @@ test('save during reconciliation never opens an older fence and disposal prevent
   refresh.dispose(); completes[1]!(); await Promise.all([first, second]); assert.equal(browse, 0); assert.equal(menu, 0);
 });
 
-test('degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation', async () => {
+test('committed degraded acknowledgement releases only its generation floor while indexing remains suppressed', async () => {
   const deps = dependencies(), token = deps.fence.begin(), point = await deps.list.reconcile({ requestId: 'confirmation' });
-  assert.equal(deps.fence.commit(token, { ...point, status: 'degraded' }), false);
-  assert.equal(deps.fence.capture(), undefined);
   assert.equal(deps.fence.commit(token, { ...point, status: 'indexing' }), false);
   assert.equal(deps.fence.capture(), undefined);
-  assert.equal(deps.fence.commit(token, point), true);
+  assert.equal(deps.fence.commit(token, { ...point, status: 'degraded' }), true);
   assert.notEqual(deps.fence.capture(), undefined);
+  const captured = deps.fence.capture();
+  assert.equal(deps.fence.accepts(captured, { ...point, generation: point.generation - 1 } as never), false);
+  assert.equal(deps.fence.accepts(captured, { ...point, status: 'degraded' } as never), true);
 });
 
 
@@ -78,4 +80,33 @@ test('scratch refresh does not lose a request queued at completion of the prior 
   }, warn: () => {} });
   await refresh.request(); for (let turn = 0; turn < 20; turn++) await Promise.resolve();
   assert.equal(menu, 2); refresh.dispose();
+});
+
+test('save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations', async () => {
+  const fence = createScratchListFence(), epoch = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  let generation = 1, ids = ['healthy.md', 'deleted.md'];
+  const result = (requestId: string): ScratchpadListResult => ({ protocolVersion: 1, requestId, indexEpoch: epoch, generation, status: 'degraded', complete: false,
+    entries: ids.map(stableId => ({ ref: { repo: 'insrc:scratchpads:home', stableId }, titleDisplay: stableId, titleTruncated: false, previewText: '', previewTruncated: false, mtime: 1, size: 1, sourceDigest: 'a'.repeat(64) })),
+    totalMatches: ids.length, totalNotes: ids.length + 1, unavailableCount: 1, reconciledAt: 1, issueCounts: { 'invalid-utf8': 1 } });
+  const openLane = () => ({ isClosed: false, onClose: () => () => {}, dispose() { this.isClosed = true; }, async rpc<T>(method: string, params: any): Promise<T> {
+    return (method.endsWith('.capabilities') ? SCRATCHPAD_LIST_CAPABILITIES : method.endsWith('.cancel') ? { ...params, cancelled: true } : result(params.requestId)) as T;
+  } });
+  const browse = createScratchListClient({ fence, openLane }), menu = createScratchListClient({ fence, openLane });
+  const seen: ScratchpadListResult[] = [], warnings: string[] = [];
+  const refresh = createScratchRefresh({ fence, invalidate() { browse.invalidate(); menu.invalidate(); }, list: { async reconcile(input) {
+    return { protocolVersion: 1, requestId: input.requestId, indexEpoch: epoch, generation: ++generation, status: 'degraded' };
+  } }, async browse() { seen.push(await browse.query({ protocolVersion: 1, requestId: 'browse_' + generation, surface: 'panel', limit: 20 })); }, async menu() {
+    seen.push(await menu.query({ protocolVersion: 1, requestId: 'menu_' + generation, surface: 'menu', limit: 10 }));
+  }, warn: message => warnings.push(message) });
+  try {
+    const oldToken = fence.capture(), beforeDelete = result('old');
+    await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'healthy.md' } });
+    ids = ['healthy.md']; await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'deleted.md' }, deleted: true });
+    assert.equal(fence.accepts(oldToken, beforeDelete), false);
+    assert.equal(fence.accepts(fence.capture(), beforeDelete), false);
+    await refresh.request();
+    assert.equal(seen.length, 6); assert.deepEqual(warnings, []);
+    assert.ok(seen.every(value => value.status === 'degraded' && !value.complete && value.unavailableCount === 1));
+    assert.ok(seen.slice(2).every(value => value.entries.length === 1 && value.entries[0]!.ref.stableId === 'healthy.md'));
+  } finally { refresh.dispose(); browse.dispose(); menu.dispose(); }
 });

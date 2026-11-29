@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { _setModelCatalogDirForTests, type ModelDefinitionsFile } from '../model-catalog.js';
 import { buildModelRegistry, getModelRegistry, profileProblem, _resetModelRegistryForTests, _setApprovedModelsPathForTests, type ApprovedProfile } from '../model-registry.js';
-import { approveCheck, checkModel, rejectCheck, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
+import { approveCheck, checkModel, readVibeExportEvidence, rejectCheck, PROBE_PROMPT, _resetModelChecksForTests, type DecisionResult, type ModelCheckDeps, type ModelCheckResult } from '../model-check.js';
 
 const FIXTURE = {
 	version: 1,
@@ -573,4 +573,34 @@ test('model-check.test.ts: DecisionResult shapes; each written profile passes pr
 	assert.equal(live.find('cli-codex', 'gpt-new')?.source, 'user-approved');
 	assert.deepEqual(live.find('cli-codex', 'gpt-new')?.efforts, ['high']);
 	assert.deepEqual(live.rejected('cli-codex'), ['gpt-gone']);
+});
+
+// ── readVibeExportEvidence (s5/t2) ──────────────────────────────────────────
+
+test("readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json", async () => {
+	const files = new Map([[join('/exp', 'export.json'), JSON.stringify({
+		outcome: 'deadline', config: { active_model: 'mistral-medium-latest' }, error: 'the probe timed out',
+	})]]);
+	const readFile = async (p: string): Promise<string> => { const t = files.get(p); if (t === undefined) throw new Error('ENOENT'); return t; };
+	assert.deepEqual(await readVibeExportEvidence('/exp', readFile), {
+		activeModel: 'mistral-medium-latest', outcome: 'deadline', errorMessage: 'the probe timed out',
+	});
+	// error as an object carrying its own string `message` is read the same way.
+	files.set(join('/exp', 'export.json'), JSON.stringify({ outcome: 'ok', error: { message: 'nested message' } }));
+	assert.deepEqual(await readVibeExportEvidence('/exp', readFile), { outcome: 'ok', errorMessage: 'nested message' });
+});
+
+test('readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing', async () => {
+	const missing = async (): Promise<string> => { throw new Error('ENOENT: no such file'); };
+	assert.deepEqual(await readVibeExportEvidence('/missing', missing), {});
+
+	const malformed = async (): Promise<string> => '{ not json';
+	assert.deepEqual(await readVibeExportEvidence('/malformed', malformed), {});
+
+	const notAnObject = async (): Promise<string> => JSON.stringify([1, 2, 3]);
+	assert.deepEqual(await readVibeExportEvidence('/array', notAnObject), {});
+
+	// Fields present but the wrong type are never coerced into a fabricated value.
+	const wrongTypes = async (): Promise<string> => JSON.stringify({ outcome: 42, config: { active_model: null }, error: 7 });
+	assert.deepEqual(await readVibeExportEvidence('/wrong-types', wrongTypes), {});
 });

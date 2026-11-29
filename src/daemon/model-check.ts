@@ -32,7 +32,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
 import { PATHS } from '../shared/paths.js';
@@ -306,6 +306,37 @@ async function checkClaude(ctx: Context, claimed: readonly EffortLevel[]): Promi
 }
 
 // ── the Vibe procedure ──────────────────────────────────────────────────────
+
+/** One `[[mcp_servers]]`-probe's `export.json` (--output-dir), read via the
+ *  injected `readFile` seam: the active model the run actually used, the
+ *  run's own outcome string, and an error message when the export itself
+ *  names one. A missing file, invalid JSON, a non-object shape, or any field
+ *  present but not a string yields that field (or all three) undefined --
+ *  never a fabricated value, and never a thrown error for any of these
+ *  cases. `error` may be a plain string or an object carrying its own
+ *  `message` string; either shape is read, nothing else is. */
+export async function readVibeExportEvidence(
+	exportDir: string,
+	readFile: (path: string) => Promise<string>,
+): Promise<{ readonly activeModel?: string | undefined; readonly outcome?: string | undefined; readonly errorMessage?: string | undefined }> {
+	let raw: string;
+	try { raw = await readFile(join(exportDir, 'export.json')); } catch { return {}; }
+	let parsed: unknown;
+	try { parsed = JSON.parse(raw); } catch { return {}; }
+	if (!isRecord(parsed)) return {};
+	const outcome = typeof parsed['outcome'] === 'string' ? parsed['outcome'] : undefined;
+	const config = parsed['config'];
+	const activeModel = isRecord(config) && typeof config['active_model'] === 'string' ? config['active_model'] : undefined;
+	const rawError = parsed['error'];
+	const errorMessage = typeof rawError === 'string'
+		? rawError
+		: isRecord(rawError) && typeof rawError['message'] === 'string' ? rawError['message'] : undefined;
+	return {
+		...(activeModel !== undefined ? { activeModel } : {}),
+		...(outcome !== undefined ? { outcome } : {}),
+		...(errorMessage !== undefined ? { errorMessage } : {}),
+	};
+}
 
 /** vibe exposes no CLI surface listing a model's thinking levels (they live in
  *  the user's config.toml [[models]] entries), so every claimed level is

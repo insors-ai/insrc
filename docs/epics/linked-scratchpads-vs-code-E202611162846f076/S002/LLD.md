@@ -344,6 +344,11 @@ Daemon privately writes derived shard files and an atomic generation manifest af
 
 - Before plan/build, complete DTO detail and acceptance bookkeeping identified by the self-check: exact capability/query/result/error/ref shapes with closed runtime validation, concrete main-thread/worker query cancellation ownership, and explicit k1/k2/k4/k5/k6 scoring for every alternative. Proposed250mswarm/500msend-to-end query budgets are S002 design targets requiring human agreement, not measured performance or inherited S001 proof.
 
+## Resolved questions
+
+- `q778e36e4` — Before plan/build, complete DTO detail and acceptance bookkeeping identified by the self-check: exact capability/query/result/error/ref shapes with closed runtime validation, concrete main-thread/worker query cancellation ownership, and explicit k1/k2/k4/k5/k6 scoring for every alternative. Proposed250mswarm/500msend-to-end query budgets are S002 design targets requiring human agreement, not measured performance or inherited S001 proof.
+  - **resolved**: Amend the S002 LLD. The user accepts warm search-query p95<=1000ms and end-to-end p95<=1500ms measured from the last keystroke through visible results, including150msdebounce, query, IPC and rendering. Retain complete cached-text scanning. Complete exact closed DTOs and cancellation ownership in that LLD revision before planning; the daemon main thread owns caller-facing lifecycle and cancellation, worker execution must observe and acknowledge cancellation. Retain complete alternative constraint scores. — User explicitly accepted up to1second p95 given full cached-text scanning, then answered yes to1.5second p95 last-keystroke-to-visible-results. These replace the unmeasured250/500ms proposals; they are acceptance targets, not measured performance. Technical contract completion remains required before plan/build; implementation ownership is a routine design decision. _(2026-11-29T08:38:29.524Z)_
+
 ## Citations
 
 - **[[c1]]** `code` `vscode-plugin/src/chat/scratch-store.ts`

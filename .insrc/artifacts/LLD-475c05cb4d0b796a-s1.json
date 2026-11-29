@@ -1,0 +1,819 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1795954459924-lw3960",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:16:16.428Z",
+    "epicCreatedAt": "2026-11-29T11:18:54.274Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 105928,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "475c05cb4d0b796a",
+    "epicSlug": "pin-latest-agent-response-above-progress",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1795954459924-lw3960",
+    "hldEffectiveHash": "2140628b63833e0d5eae2e0382211cbb47f60945ec627760d1df6b1bef3d984d",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Pin the latest agent response above the progress widget in a collapsed form",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "Confined to the chat webview shell (chat-panel.ts + protocol.ts + session-store.ts additive row fields + tests); reuses render-registry assistant row + existing turn-event stream; routed standalone design.story by triage (small).",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 4,
+        "contentHash": "19d83a3749425df96327e5dac1574c21836725340ed688d6b14429825b9d0721",
+        "at": "2026-11-29T12:16:20.072Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:22:06.049Z"
+      }
+    },
+    "revision": 4,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "4a8cf9ef6bc8601ed27bb521b2c3cd2b3b1ed308"
+  },
+  "body": {
+    "summary": {
+      "prose": "Standalone small story: pin the latest agent response above the progress widget in the VS Code chat webview. A new #insrc-pinned band (flex:0 0 auto, max-height 96px, own scroll, tabindex=-1, hidden by default) sits between #insrc-termwrap (itself now tabindex=-1, the visible focus fallback) and #insrc-progress, so the transcript shrinks by exactly the band height and keeps scrolling as before. RESPONSE IDENTITY (one rule for live and restore): a response = all assistant output of ONE turnId joined in transcript order. ELIGIBILITY (review r4): a delta is pin-eligible only when the HOST-AUTHORIZED live turn matches — target.sessionId===cur && viewGeneration===viewGen && !m.info && ev.turnId === (activeProgress.turnId ?? pendingTurn, set by turn-running/turn-progress); a novel turnId alone is NOT authoritative, and a delta arriving before any authorization is rendered in the transcript but not pinned until that turnId is authorized. pinLive is initialized only on an authorized NEW turnId; a composer submit (typed or merely queued) NEVER touches pinLive, so a queued submit cannot truncate the active response. pinCommitted holds the last committed response; effective pin = pinLive (shown session + live turn) else pinCommitted (same session) else hidden; a non-info done/error commits pinLive (partial text commits); all-tool/errored turns keep pinCommitted; the band hides only on a response-less restore. SPLICE (r4): the restore pin carries lastRowIndex (absolute transcript index of the last covered row, from the host rowIndex stamps); a live delta with m.rowIndex <= lastRowIndex is a replay and is skipped (never double-counted); rowIndex greater appends; rowIndex absent appends. RESTORE: the host scans the FULL transcript and groups by turnId — latestAssistantPin returns the turnId group of the last non-info assistant row joined as {text, at, turnId, lastRowIndex}; LEGACY rows without provenance use the trailing consecutive assistant run, and the notice-exclusion guarantee applies ONLY to stamped rows — a legacy persisted notice may be pinned after reload (disclosed limit, covered by a legacy fixture). Restore mid-turn (pendingTurnId/progress.turnId === pin.turnId) seeds pinLive from the pin including lastRowIndex. DISCLOSURE (r4): per pinIdentity the band holds ONE STABLE host.collapsible wrapper created at first render (defaultCollapsed = !pinExpanded); every update re-renders reg.renderRow(vm) into a DETACHED node and grafts only the raw content node (the .insrc-collapse__body child(ren) when the fresh row wrapped its content for length, else the bubble content) into the stable wrapper body — the wrapper is never rebuilt, so a short-to-long threshold crossing cannot nest or duplicate toggles (toggle count stays 1, expansion preserved). pinExpanded is recorded by a delegated listener on the band for .insrc-collapse__chevron, is per session+identity, and resets on session-restored. Focus: if activeElement was inside replaced content (e.g. a link), focus moves to the band, or to #insrc-termwrap when the band hides. Host changes are all additive: session-store.ts TranscriptEntry gains optional turnId/info on assistant rows (old rows keep their exact shape); protocol.ts session-restored gains optional pin?: {text, at?, turnId?, lastRowIndex?} | null; postInfo/persistInfo deltas carry info:true. Changes confined to vscode-plugin/src/chat/{chat-panel.ts, protocol.ts, session-store.ts} + tests (chat-shell host+shell tests; CHAT_SHELL_PIN and chat-theme fixture move in the same commit), with a UX mock of the pinned band above the progress widget.",
+      "audience": "builders of the chat webview shell and its host"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD; grounded on triage analyze passes over the chat shell, its host and its persistence.",
+      "ownedContracts": [
+        {
+          "id": "pinned-band",
+          "name": "pinned latest-agent-response band, turnId-identity pin state with host-authorized eligibility",
+          "purpose": "show the latest agent response collapsed above the progress widget with one response identity across live and restore and no replay double-count",
+          "interfaceSketch": "var pinCommitted/pinLive/pinExpanded/pinIdentity; updatePinned(): void; pinEvent(m,ev): void; host session-restored additive pin {text,at,turnId,lastRowIndex}; assistant rows stamped turnId/info; one stable collapsible wrapper per identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [],
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "row-renderers",
+          "name": "render-registry row renderers + collapse primitive",
+          "purpose": "render the pinned content; the stable pin wrapper is the single toggle (threshold-proof content grafting)",
+          "interfaceSketch": "reg.renderRow(vm) into a detached node; graft only the raw content into the stable host.collapsible wrapper",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s1"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "turn-events",
+          "name": "turn-event stream + session-restored + persisted rows",
+          "purpose": "feed the pin from host-authorized live-turn deltas and the restore pin; notices excluded when stamped; rowIndex splices replays",
+          "interfaceSketch": "TurnEvent kinds; turn-event target {sessionId,viewGeneration,turnId} + info + rowIndex; session-restored additive pin; TranscriptEntry assistant rows carry turnId/info",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s1"
+          ],
+          "assumptions": []
+        }
+      ],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "pinned-band"
+        ],
+        "depends": [
+          "row-renderers",
+          "turn-events"
+        ],
+        "internal": "Webview pin state machine + #insrc-pinned band between #insrc-termwrap and #insrc-progress; additive host/row fields; persisted sessions need no rewrite (pin rebuilt on restore)."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "progress-widget",
+          "owns": [],
+          "depends": [],
+          "internal": "progress widget #insrc-progress directly below the pinned band"
+        },
+        {
+          "storyId": "outbox",
+          "owns": [],
+          "depends": [],
+          "internal": "outbox band (queue-gated) below the progress widget; queued drafts never touch the pin"
+        },
+        {
+          "storyId": "transcript",
+          "owns": [],
+          "depends": [],
+          "internal": "transcript pager/windowing above; session-restored window semantics unchanged"
+        }
+      ],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {
+        "performance": "pin re-renders only on pin-eligible events; updates graft only the content node (no wrapper rebuild per delta)"
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "prose": "Layout slot above the progress widget; tabindex=-1 focus target; #insrc-termwrap also gets tabindex=-1 (visible fallback when the band hides while focused).",
+          "name": "pinned markup (renderShell)",
+          "signature": "<div id=\"insrc-pinned\" class=\"pinned\" tabindex=\"-1\" role=\"complementary\" aria-label=\"latest agent response\" hidden></div> between #insrc-termwrap (now tabindex=\"-1\") and #insrc-progress",
+          "parameters": [],
+          "returns": {
+            "type": "void",
+            "meaning": "layout slot above the progress widget"
+          },
+          "errors": [],
+          "preconditions": [
+            "renderShell emits it in the .box column"
+          ],
+          "postconditions": [
+            "flex:0 0 auto; max-height 96px with own scroll; transcript shrinks by exactly the band height and keeps scrolling"
+          ]
+        },
+        {
+          "prose": "Band styles; [hidden] display:none; focus outline suppressed on both fallback targets.",
+          "name": "pinned CSS",
+          "signature": "#insrc-pinned{flex:0 0 auto;max-height:96px;overflow-y:auto;border-top:1px solid var(--border-lit);background:var(--bg-inset);} #insrc-pinned[hidden]{display:none;} #insrc-pinned:focus,#insrc-termwrap:focus{outline:none;}",
+          "parameters": [],
+          "returns": {
+            "type": "void",
+            "meaning": "the pinned band takes layout space above the progress bar"
+          },
+          "errors": [],
+          "preconditions": [
+            "theme names exist in the layer"
+          ],
+          "postconditions": [
+            "band visible only while a response is pinned"
+          ]
+        },
+        {
+          "prose": "Pin state machine. RESPONSE = all assistant output of one turnId joined in order. PIN-ELIGIBLE delta requires the host-authorized live turn: target.sessionId===cur && viewGeneration===viewGen && !m.info && ev.turnId===(activeProgress?activeProgress.turnId:pendingTurn) — a novel turnId alone is not authoritative; a delta before any authorization is rendered but not pinned until that turnId is authorized. On an eligible delta with a new turnId: pinLive={sessionId:cur,turnId,text,lastRowIndex:m.rowIndex} (composer submit NEVER resets pinLive); same turnId: if m.rowIndex!=null && pinLive.lastRowIndex!=null && m.rowIndex<=pinLive.lastRowIndex -> replay, skip; else append text and lastRowIndex=max(lastRowIndex,m.rowIndex). Non-info done/error with ev.turnId===pinLive.turnId -> pinCommitted={...pinLive,at}, pinLive=null (partial commits); observationFailure ignored. session-restored -> pinCommitted=m.pin; pinLive seeded when m.pendingTurnId===m.pin.turnId || m.progress?.turnId===m.pin.turnId, with lastRowIndex=m.pin.lastRowIndex; pinExpanded=false; transcript-page ignored. updatePinned(): effective pin = pinLive (sessionId===cur and turnId is the live turn) else pinCommitted (sessionId===cur) else hidden. Rendering: per pinIdentity the band holds ONE STABLE host.collapsible wrapper (created at first render of the identity, defaultCollapsed=!pinExpanded); each update re-renders reg.renderRow(vm) into a DETACHED node and grafts only the raw content — the .insrc-collapse__body child(ren) when the fresh row wrapped its content (long), else the bubble content (short) — into the stable wrapper body; the wrapper is never rebuilt (toggle count stays 1 across the short/long threshold); pinExpanded recorded by a delegated click listener on the band for .insrc-collapse__chevron; focus: if activeElement was inside the replaced content, focus the band (or #insrc-termwrap when the band hides).",
+          "name": "pin state + updatePinned()/pinEvent() (webview shell)",
+          "signature": "var pinCommitted=null,pinLive=null,pinExpanded=false,pinIdentity=\"\"; function updatePinned(): void; function pinEvent(m,ev): void",
+          "parameters": [
+            {
+              "name": "m",
+              "type": "host message envelope",
+              "purpose": "turn-event (rowIndex/info/target) / session-restored (pin) / transcript-page",
+              "optional": false
+            },
+            {
+              "name": "ev",
+              "type": "TurnEvent | null",
+              "purpose": "the event, null for non-event messages",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "one update path for live deltas, terminal events, restore and paging"
+          },
+          "errors": [],
+          "preconditions": [
+            "#insrc-pinned exists; reg.renderRow/reg.toViewModel + collapsible available; matchesTarget applied"
+          ],
+          "postconditions": [
+            "pin shows ONLY the latest host-authorized response (one turnId, joined, no replay double-count); submit/queued-submit never clears or truncates pinLive; transcript-page never alters the pin; exactly one stable toggle per identity; focus always lands on a valid target"
+          ]
+        },
+        {
+          "prose": "Additive persisted provenance + host restore scan with splice marker. TranscriptEntry (user|assistant|marker variant) gains optional turnId?: string and info?: boolean — old rows keep their exact shape. rowForEvent stamps assistant rows turnId: ev.turnId; persistInfo marks info:true. latestAssistantPin(transcript): last assistant row with info!==true; if it has turnId -> join ALL rows with that turnId (info!==true) in transcript order -> {text, at: last.at, turnId, lastRowIndex: absolute index of the last covered row}; legacy rows without turnId -> join the trailing consecutive assistant run -> {text, at, lastRowIndex} (notice exclusion guaranteed only for stamped rows; legacy persisted notices may be pinned — disclosed, fixture-covered). postRestored posts pin; protocol.ts session-restored gains optional pin?: {text, at?, turnId?, lastRowIndex?} | null; postInfo/persistInfo live deltas carry info:true; postLive already attaches rowIndex.",
+          "name": "host row stamping + restore scan (session-store.ts, rowForEvent, persistInfo, postRestored, protocol.ts)",
+          "signature": "rowForEvent(ev, info?); postRestored posts pin: latestAssistantPin(s.transcript) incl. lastRowIndex; postInfo/persistInfo deltas info:true",
+          "parameters": [],
+          "returns": {
+            "type": "void",
+            "meaning": "restore pin matches the live identity, identifies its covered rows for the replay splice, and skips stamped notices"
+          },
+          "errors": [],
+          "preconditions": [
+            "rows plain-serialisable; existing sessions need no rewrite"
+          ],
+          "postconditions": [
+            "older webviews ignore the additive fields; window semantics unchanged"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "TranscriptEntry user|assistant|marker variant (session-store.ts)",
+        "change": "additive-field",
+        "details": "optional turnId?: string and info?: boolean on assistant rows; existing rows keep their exact shape (k1)",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts#rowForEvent",
+          "vscode-plugin/src/chat/session-store.ts"
+        ]
+      },
+      {
+        "entity": "session-restored message (protocol.ts)",
+        "change": "additive-field",
+        "details": "optional pin?: {text, at?, turnId?, lastRowIndex?} | null from latestAssistantPin over the full transcript",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts#postRestored",
+          "vscode-plugin/src/chat/protocol.ts"
+        ]
+      },
+      {
+        "entity": "turn-event info flag (protocol.ts)",
+        "change": "additive-field",
+        "details": "postInfo/persistInfo assistant-deltas carry info:true; rowIndex already attached by postLive",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts#postInfo",
+          "vscode-plugin/src/chat/chat-panel.ts#persistInfo",
+          "vscode-plugin/src/chat/chat-panel.ts#postLive"
+        ]
+      },
+      {
+        "entity": "shell DOM + webview pin state",
+        "change": "new",
+        "details": "#insrc-pinned band between #insrc-termwrap (tabindex=-1) and #insrc-progress; one stable collapsible wrapper per pinIdentity; pin state session-local, not persisted",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts#renderShell"
+        ]
+      },
+      {
+        "entity": "RowViewModel / TurnEvent (render-registry.ts, stream-events.ts)",
+        "change": "invariant-change",
+        "details": "consumed unchanged; the pin renders kind assistant-text only, for host-authorized live-turn non-info deltas of the current turnId",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts#renderShell"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "row-renderers",
+        "role": "consumed",
+        "howDetails": "reg.renderRow(assistantVm) into a detached node per update; only the raw content node is grafted into the stable pin wrapper (one toggle, threshold-proof); the wrapper is built once per pinIdentity via host.collapsible"
+      },
+      {
+        "contractId": "turn-events",
+        "role": "consumed",
+        "howDetails": "pin-eligible = host-authorized live turn (activeProgress.turnId ?? pendingTurn) + !info + session/viewGen match; rowIndex <= lastRowIndex replays skipped; done/error commit pinLive by turnId; session-restored pin seeds pinCommitted (+pinLive on restore-mid-turn with lastRowIndex); transcript-page ignored"
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "turn ends with no assistant text (all-tool turn, or terminal error)",
+          "detection": "non-info done/error whose turnId has no pinLive",
+          "response": "pinCommitted untouched — the pin is the latest RESPONSE, not the latest event",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "queued submit while another turn is streaming",
+          "detection": "doSubmit posts submit-turn; pinLive NOT reset",
+          "response": "active buffer keeps accumulating; later fragments append; done commits the full joined text",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "delta arrives before any turn authorization (no activeProgress/pendingTurn)",
+          "detection": "turnId matches neither authorized id",
+          "response": "rendered in the transcript; pinned only once turn-running/turn-progress authorizes that turnId",
+          "userImpact": "pin starts at authorization, not at the very first fragment (documented)",
+          "recoverable": true
+        },
+        {
+          "scenario": "novel/stale newer-looking turnId not authorized by the host",
+          "detection": "turnId !== (activeProgress?activeProgress.turnId:pendingTurn)",
+          "response": "never pin-eligible, even if the id looks newer",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "replayed fragment already covered by the restore pin",
+          "detection": "m.rowIndex <= pinLive.lastRowIndex",
+          "response": "skipped — never double-counted; rowIndex absent -> appended (cannot prove replay)",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "informational notice — live (own turnId, info) or persisted stamped (row info:true)",
+          "detection": "m.info / unauthorized turnId / scan skips info rows",
+          "response": "transcript only; never pinned when provenance exists",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "LEGACY persisted notice (pre-upgrade row, no info field) after a real answer, then reload",
+          "detection": "last assistant row has no turnId/info",
+          "response": "DISCLOSED LIMIT: the legacy trailing-run fallback may pin the notice; the exclusion guarantee covers only stamped rows; a legacy fixture documents it",
+          "userImpact": "legacy sessions only: pin may show a persisted notice after reload",
+          "recoverable": false
+        },
+        {
+          "scenario": "restored tail window contains no assistant row",
+          "detection": "pin field from the FULL transcript",
+          "response": "real latest response (turnId group) pinned; transcript-page never alters the pin",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "multi-fragment live response, then reload",
+          "detection": "rows stamped with the same turnId",
+          "response": "restore joins the same turnId group; pin text identical",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "restore while the turn is still active",
+          "detection": "pendingTurnId/progress.turnId === pin.turnId",
+          "response": "pinLive seeded from pin incl. lastRowIndex; continuing deltas append, replays skipped, done commits the whole",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "streaming answer crosses the short/long collapse threshold",
+          "detection": "fresh render shape changes (plain bubble <-> wrapped collapse)",
+          "response": "the stable pin wrapper is never rebuilt; only the raw content node is grafted — toggle count stays 1, expansion preserved",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "focus inside replaced pin content (e.g. a link) when the content is grafted",
+          "detection": "activeElement inside the old body",
+          "response": "focus moves to the band (or #insrc-termwrap when the band hides) — always a valid visible target",
+          "userImpact": "focus leaves the disappearing node",
+          "recoverable": true
+        },
+        {
+          "scenario": "error with observationFailure (non-terminal)",
+          "detection": "ev.kind===error && ev.observationFailure",
+          "response": "ignored for the pin",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "newer webview with an older host (no pin field)",
+          "detection": "m.pin undefined",
+          "response": "disclosed: band hides on restore until the next live response; no protocol error",
+          "userImpact": "pin absent after reload on mismatched host",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "first delta -> queued submit -> second delta -> done",
+          "expected": "pinLive never reset by submit; committed response = full joined text"
+        },
+        {
+          "input": "early first delta before turn-running",
+          "expected": "not pinned until the host authorizes the turnId; pin starts at authorization (documented)"
+        },
+        {
+          "input": "stale newer-looking turnId",
+          "expected": "never pin-eligible"
+        },
+        {
+          "input": "replay of a fragment already in the restore pin (rowIndex <= lastRowIndex)",
+          "expected": "skipped; no double-count"
+        },
+        {
+          "input": "interleaved tool-call/tool-result between deltas of one turn",
+          "expected": "one pinLive per turnId; tools never split it"
+        },
+        {
+          "input": "legacy transcript: persisted notice after a real answer, reload",
+          "expected": "fixture documents the disclosed limit (trailing-run fallback may pin the notice)"
+        },
+        {
+          "input": "persisted stamped notice after a real response, reload",
+          "expected": "scan skips info:true; the real response stays pinned"
+        },
+        {
+          "input": "expanded SHORT pin receives a delta crossing the long threshold",
+          "expected": "toggle count stays 1 (stable wrapper), expansion preserved, focus on a valid target"
+        },
+        {
+          "input": "session switch after expanding the pin",
+          "expected": "pinExpanded resets; the new session renders collapsed"
+        },
+        {
+          "input": "pin hidden while focused",
+          "expected": "focus -> #insrc-termwrap (visible)"
+        },
+        {
+          "input": "load-older page containing assistant rows",
+          "expected": "pin unchanged"
+        },
+        {
+          "input": "session-restored with pin:null and no pendingTurn",
+          "expected": "band hidden"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "transcript scrolling/pager/jump unchanged; the transcript shrinks by exactly the band height",
+          "source": "c5"
+        },
+        {
+          "text": "tool/command/status/notice rows never pinned when provenance exists; only host-authorized live-turn non-info deltas are pin-eligible",
+          "source": "c3"
+        },
+        {
+          "text": "session-restored window semantics unchanged; pin and row fields additive; old persisted rows keep their exact shape",
+          "source": "c6"
+        },
+        {
+          "text": "CHAT_SHELL_PIN and the chat-theme fixture move in the same commit as the shell text",
+          "source": "c5"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via runShell stub DOM (chat-shell.test.ts) + host-side unit tests for rowForEvent stamping / latestAssistantPin (+legacy fixture) + shell pin + chat-theme fixture; gate runs the pinned Node 22.22.1 tsx command; browser smoke reported via headless chrome CDP",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "pinned band behavior through the real shell script",
+          "subjects": [
+            "markup order (band between #insrc-termwrap[tabindex=-1] and #insrc-progress, hidden by default) + one stable wrapper toggle per identity",
+            "lifecycle: host-authorized eligibility; pinLive initialised only on an authorized new turnId; first delta -> queued submit -> second delta -> done commits full text; all-tool/error keeps pinCommitted",
+            "provenance+splice: tool/notice/late/unauthorized-turnId never pinned; rowIndex <= lastRowIndex replays skipped",
+            "restore: session-restored pin (turnId group + lastRowIndex) authoritative; restore-mid-turn seeds pinLive; pin:null hides; transcript-page never alters the pin",
+            "disclosure: stable wrapper across the short/long threshold (toggle count 1, expansion preserved); focus fallback band-or-termwrap; expansion resets on session switch",
+            "layout: flex:0 0 auto band; transcript still scrolls"
+          ],
+          "fixturesNeeded": []
+        },
+        {
+          "level": "unit-host",
+          "purpose": "persistence + restore scan",
+          "subjects": [
+            "rowForEvent stamps turnId (+info); latestAssistantPin joins one turnId group with lastRowIndex, skips info rows; legacy fixture: unstamped notice after a real answer documents the disclosed trailing-run limit; multi-fragment then restore yields identical pin text"
+          ],
+          "fixturesNeeded": [
+            "legacy transcript fixture without provenance fields"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "shell snapshot pins",
+          "subjects": [
+            "CHAT_SHELL_PIN chars/bytes/sha256",
+            "chat-theme before.ids gains insrc-pinned + added selectors"
+          ],
+          "fixturesNeeded": [
+            "chat-theme-before.json gains insrc-pinned"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "real-browser check",
+          "subjects": [
+            "band above progress; one collapsed toggle for short AND long answers; expanded short pin crossing the threshold keeps 1 toggle + expansion + valid focus; expand mid-stream; keyboard toggle; transcript scroll unchanged when the pin grows; hiding a focused pin; session switch collapses again; tool/notice rows not pinned"
+          ],
+          "fixturesNeeded": []
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "chat host: rowForEvent stamps assistant rows with turnId (+info), latestAssistantPin joins one turnId group with lastRowIndex, skips stamped info rows, and the legacy fixture documents the unstamped-notice limit"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)"
+          ]
+        },
+        {
+          "criterionId": "ac8",
+          "provingTests": [
+            "chat theme: every selector and element id of the shell and the row renderer from before the change is still present, the added selectors are exactly the listed ones, and the shell is still one nonce'd inline script under the same policy"
+          ]
+        },
+        {
+          "criterionId": "ac9",
+          "provingTests": [
+            "browser smoke: pinned widget placement, one-toggle collapse across the threshold, expand-mid-stream, scroll/focus behavior, session switch (reported)"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "shell without the pinned band; session-restored without pin; assistant rows without turnId/info; informational deltas without info flag; pre-upgrade persisted rows have no provenance",
+      "stateAfter": "shell with #insrc-pinned (+ #insrc-termwrap tabindex=-1) and one stable pin wrapper per identity; session-restored carries additive pin {text,at,turnId,lastRowIndex}; assistant rows stamped turnId (+info for notices); info deltas; host-authorized eligibility + rowIndex splice",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "session-store.ts + rowForEvent/persistInfo: stamp assistant rows with additive turnId/info (old rows unchanged; legacy limit disclosed)",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "protocol.ts + postRestored + postInfo/persistInfo: additive pin field (with lastRowIndex) + info deltas",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "renderShell: pinned band + pin state machine with stable wrapper; move CHAT_SHELL_PIN + chat-theme fixture in the same commit",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "all additive optional fields — older webviews ignore pin/info; older hosts give no pin (disclosed: band hides on restore until next live response); legacy unstamped rows use the trailing-run fallback and the notice-exclusion guarantee does not apply to them; persisted sessions need no rewrite",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Turn-identity pin with host-authorized eligibility, rowIndex splice boundary, and one stable disclosure wrapper per identity",
+        "oneLineSummary": "Pin-eligible = host-authorized live turn (activeProgress.turnId ?? pendingTurn) + !info + matching session/viewGen; restore pin carries turnId + lastRowIndex and replays (rowIndex <= lastRowIndex) are skipped; the pin renders through ONE stable host.collapsible wrapper per identity, grafting only the raw content node per update.",
+        "approach": "Webview pin state machine with pinCommitted/pinLive/pinIdentity/pinWrap; host stamps rows turnId/info, posts additive pin {text,at,turnId,lastRowIndex} from latestAssistantPin over the full transcript; legacy unstamped rows: trailing-run fallback with the notice-exclusion guarantee limited to stamped rows (disclosed + fixture).",
+        "pros": [
+          "authoritative turn gating — a novel turnId alone cannot pin",
+          "no double-count across restore/live splice",
+          "one stable toggle across the short/long threshold; focus always has a valid fallback",
+          "notices excluded whenever provenance exists"
+        ],
+        "cons": [
+          "pin + theme fixture move in the same commit",
+          "legacy sessions may pin a persisted notice (disclosed, fixture-covered)"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "CSS-sticky last assistant row inside the transcript",
+        "oneLineSummary": "position:sticky on the final assistant row.",
+        "approach": "Sticky class on the last assistant row.",
+        "pros": [
+          "no new shell element"
+        ],
+        "cons": [
+          "not above the progress bar; breaks pager/scroll; leaves every finding open"
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": "not above the progress bar; breaks scroll; does not answer provenance/restore/granularity"
+      },
+      {
+        "id": "a3",
+        "name": "Host-tracked pinned response with full persistence",
+        "oneLineSummary": "Host tracks the latest response per turn and persists it as a dedicated record.",
+        "approach": "New persisted record + new message type.",
+        "pros": [
+          "single source for restore"
+        ],
+        "cons": [
+          "duplicates transcript data; new protocol+storage surface; cannot fix the short/long toggle-shape problem webview-side"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "the transcript rows already carry the response; stamping them is smaller and keeps one source of truth"
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "Mock of the chat panel bottom area, top-to-bottom: scrolling transcript, then the PINNED latest-agent-response band (the assistant response rendered inside ONE stable collapsed wrapper — the pinned-mode toggle; expanding inside the band shows the response; an expansion the user made survives live updates, including across the short/long threshold, and resets on session switch), then the progress widget, then the chat input. Tool calls/commands/notices appear only in the transcript, never in the pinned band. While a turn streams, the pinned response grows in place inside the stable wrapper. Design mock, not implementation evidence.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "insrc chat — bottom area with the pinned latest agent response (mock)",
+          "weight": "bolder",
+          "size": "medium",
+          "wrap": true,
+          "description": "Actual .box column order after the change: #insrc-termwrap (transcript, flex:1, tabindex=-1 focus fallback, scrolls as before), #insrc-pinned (flex:0 0 auto, max-height 96px, tabindex=-1, hidden when no response), #insrc-progress, .inputbar."
+        },
+        {
+          "type": "Container",
+          "description": "Scrolling transcript #insrc-term: user row, tool-command row, tool-result row, notice line, assistant fragments of one turn — all agent updates live here and scroll as before; none is ever pinned.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "user: fix the failing test",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "⚙ tool: readFile …",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "agent update — transcript only, never pinned"
+            },
+            {
+              "type": "TextBlock",
+              "text": "▸ result (collapsed)",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "agent update — transcript only"
+            },
+            {
+              "type": "TextBlock",
+              "text": "ℹ sign-in notice (informational)",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "notice — transcript only, never pinned when stamped (own turnId / info row)"
+            },
+            {
+              "type": "TextBlock",
+              "text": "assistant: the fix is … (joined fragments of the turn)",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "#insrc-pinned — latest agent response = one turnId joined, rendered through ONE stable collapsed wrapper (role=complementary, aria-label \"latest agent response\", tabindex=-1); hidden when the shown session has no response.",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "▸",
+                      "weight": "bolder",
+                      "wrap": false,
+                      "description": "the single stable toggle of the pin wrapper — collapsed by default in the pinned mode; survives live updates and the short/long threshold (the wrapper is never rebuilt); keyboard-toggle expands inside the band; a user expansion survives streaming and resets on session switch"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "CLAUDE/GPT · latest response: “Here is the fix — …” (first lines, capped by the band)",
+                      "wrap": true,
+                      "description": "collapsed form of the existing assistant row: who-line + capped body; the full text stays in the transcript"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "#insrc-progress directly below the pinned band: per-phase icon glyph (aria-hidden) + status via role=status; elapsed aria-hidden.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "⟳ working…   0:42",
+              "wrap": false,
+              "description": "progress widget directly above the input, below the pinned band"
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": ".inputbar — the chat input; submitting (typed or queued) never clears or truncates the pinned response.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "> type a message…",
+              "wrap": true,
+              "isSubtle": true
+            }
+          ]
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/pin-latest-agent-response-above-progress-E20261129475c05cb/S001/ux-mock.html",
+        "title": "UX mock"
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone story; nothing already built to analyse.",
+      "storiesCovered": [],
+      "findings": "None — standalone.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#renderShell"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/render-registry.ts#renderRegistryWebviewSource"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/render-registry.ts#toViewModel"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/stream-events.ts#TurnEvent"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts#runShell"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#postRestored"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/protocol.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/transcript-window.ts#latestWindow"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#postInfo"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#rowForEvent"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-store.ts#TranscriptEntry"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts#postLive"
+    }
+  ]
+}

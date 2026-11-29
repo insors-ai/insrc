@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { listAmendments } from '../amendments/store.js';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
@@ -154,4 +155,21 @@ test("s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is close
 	const testsText = readFileSync(testsPath, 'utf8');
 	assert.match(testsText, /22 pass, 0 fail, 0 skipped, 0 not found/);
 	assert.match(testsText, /declaresServer\/entries answering correctly against configs with quoted table names, inline tables, multiline strings and comments/);
+});
+
+test('the filed amendment exists as a tracked AMD-* artifact for sc3\'s provenAgainst rename and is readable via the workflow\'s own amendment listing', () => {
+	const path = join(REPO_ROOT, '.insrc', 'artifacts', 'AMD-639cd2159a87aedb-1.json');
+	const raw = readFileSync(path, 'utf8');
+	assert.match(raw, /"id": "AMD-639cd2159a87aedb-1"/);
+	assert.match(raw, /"type": "sharedContract\.fieldRemove"/);
+	assert.match(raw, /"contractId": "sc3"/);
+	assert.match(raw, /"fieldName": "provenAgainst"/);
+	// Readable via the workflow's own amendment listing -- the real
+	// `listAmendments` function, not a re-parse of the raw file.
+	const amendments = listAmendments(REPO_ROOT, '639cd2159a87aedb');
+	const found = amendments.find((a) => a.id === 'AMD-639cd2159a87aedb-1');
+	assert.ok(found !== undefined, 'listAmendments must surface this amendment for the Epic');
+	assert.equal(found!.amendment.type, 'sharedContract.fieldRemove');
+	assert.equal((found!.amendment as { contractId: string }).contractId, 'sc3');
+	assert.equal((found!.amendment as { fieldName: string }).fieldName, 'provenAgainst');
 });

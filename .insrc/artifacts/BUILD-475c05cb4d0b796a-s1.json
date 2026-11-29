@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 8,
+        "contentHash": "b1e999f674a15d786f1e3e567db6df56fcaf1aa16f35bc57600198fdc6012b37",
+        "at": "2026-11-29T14:46:38.483Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 8,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T15:21:50.892Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-86b136ec-2cd7-4def-a7da-ad9f7f3ba74f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:49:28.767Z",
+    "epicCreatedAt": "2026-11-29T11:18:54.274Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "475c05cb4d0b796a",
+    "storyId": "s1",
+    "revision": 8,
+    "updatedAt": "2026-11-29T14:44:51.063Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "epicSlug": "pin-latest-agent-response-above-progress"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Pin the latest agent response in the VS Code chat panel (commits 125d1a71c..f108f135e). All judge + code-review findings fixed within the LLD-confined surfaces (chat-panel/protocol/session-store + tests): pipe-backed (cursorless) turns get the real turnId persisted as session progress and published at the first live event from BOTH event paths — including background (deselected) sessions — so the pin authorizes them live, across mid-turn restores/reopens, and after done; session-restored applies pin+progress before the pager's final bottom anchoring; updatePinned skips re-rendering when identity+text are unchanged (selections survive status/tool/replay events); one stable wrapper per turnId identity; all toggles via the chevron click handler; keyboard Enter/Space; late deltas rejected; stamped info notices excluded everywhere. Tests: chat-shell 60/60, chat-panel 312/312, chat-theme 12/12; tsc clean; browser smoke 33/33.",
+    "testRecord": {
+      "md": "docs/standalone/pin-latest-agent-response-above-progress-E20261129475c05cb/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme-before.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/transcript-window.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/transcript-pager.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/transcript-window.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/cli-adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T14:44:51.063Z"
+      }
+    ],
+    "commit": "f108f135e"
+  },
+  "citations": []
+}

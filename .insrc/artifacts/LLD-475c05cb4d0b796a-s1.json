@@ -30,7 +30,7 @@
     "triageRationale": "Confined to the chat webview shell (chat-panel.ts + protocol.ts + session-store.ts additive row fields + tests); reuses render-registry assistant row + existing turn-event stream; routed standalone design.story by triage (small).",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 4,
         "contentHash": "19d83a3749425df96327e5dac1574c21836725340ed688d6b14429825b9d0721",

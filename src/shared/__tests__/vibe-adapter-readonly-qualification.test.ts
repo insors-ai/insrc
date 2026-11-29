@@ -224,10 +224,13 @@ test('the VibeReadOnlyUnavailableError path when probes exhaust the retry bound 
 	// startTurn's mode:'read-only' branch is not yet wired to this suite's result
 	// (that wiring is s2/t4-t5) -- it still carries its pre-existing s1 placeholder,
 	// which already throws VibeReadOnlyUnavailableError regardless of qualification.
-	// The shipped denial-wording default is now always in effect (review r6: no
-	// longer an env var with no default), so this adapter proceeds past that
-	// short-circuit into the s1 placeholder's own "no qualified capability yet" throw.
-	const adapter = createVibeAdapter({ cwd: realDir(), processGroup: 'adapter-owned' });
+	// vibeConfigPathForTests isolates this from whatever vibe.enabledToolsDenialWording
+	// the real ~/.insrc/config.json on the host running this suite happens to hold
+	// (bugfix: review r6, config fixture isolation) -- a path that can never exist
+	// always resolves the shipped live-confirmed default, so this adapter proceeds
+	// past that short-circuit into the s1 placeholder's own "no qualified capability
+	// yet" throw.
+	const adapter = createVibeAdapter({ cwd: realDir(), processGroup: 'adapter-owned' }, { vibeConfigPathForTests: '/nonexistent/no-such-config.json' });
 	assert.throws(() => adapter.startTurn({ prompt: 'x', outputMode: 'json', session: { kind: 'new' }, mode: 'read-only' }), /no qualified capability yet/);
 });
 

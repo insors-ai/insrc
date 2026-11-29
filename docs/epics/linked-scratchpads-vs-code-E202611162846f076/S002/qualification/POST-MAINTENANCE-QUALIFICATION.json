@@ -1,0 +1,202 @@
+{
+  "timingPassed": true,
+  "taskPassed": false,
+  "scope": "Post-maintenance performance only; native authoring and t15 remain blocked, not final BUILD acceptance.",
+  "sourceCommits": [
+    "241f49507",
+    "d8182945e"
+  ],
+  "proof": [
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "record": "performance-floor-post-maintenance.json",
+      "sha256": "cb685b9d585f80dc259baadcc4afb3887be508d297e755b112c0eaf40c4f89f8",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-NCujOE",
+      "runId": "f0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7",
+      "queryP95Ms": 375.18993299999784,
+      "paintP95Ms": 562.5999999996275,
+      "typingMedianRenderMs": 67.25000000093132,
+      "typingOrdinaryAckP95Ms": 1113.2999999988824,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1098.2000000011176
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1098.7999999988824
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1316.0999999996275
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 842.5999999996275
+        }
+      ],
+      "mix": {
+        "no-match": 20,
+        "single-term": 20,
+        "multi-term": 20,
+        "broad": 10,
+        "unicode": 10
+      },
+      "updates": 86,
+      "queries": 150,
+      "ingestionP95Ms": 589.5303489999787,
+      "healthP95Ms": 0.7263589999929536
+    },
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "record": "performance-current-post-maintenance.json",
+      "sha256": "33cbfd7568241b09b9396d2ffad4cacfaabeca08ce04bc4c021daac355855964",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-MHrMoh",
+      "runId": "01012d5d-d518-4868-b64f-0fb7ecb08eaa",
+      "queryP95Ms": 366.1412710000004,
+      "paintP95Ms": 554.6999999992549,
+      "typingMedianRenderMs": 64.44999999925494,
+      "typingOrdinaryAckP95Ms": 1110.0999999996275,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1054.300000000745
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1078.4000000003725
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1315.300000000745
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 842.0999999996275
+        }
+      ],
+      "mix": {
+        "no-match": 20,
+        "single-term": 20,
+        "multi-term": 20,
+        "broad": 10,
+        "unicode": 10
+      },
+      "updates": 86,
+      "queries": 154,
+      "ingestionP95Ms": 564.4268129999982,
+      "healthP95Ms": 0.7283129999996163
+    }
+  ],
+  "audit": "Independently recomputed p95/median and corpus counts; verified current fixture/compiled-runtime/actual native asset hashes, unchanged1000saved source hashes, all update digest convergence,80trusted baseline/load samples perhost, closed owned processes and zero entity/registry counts. Both latest qualifying cohorts selected for exact current sources, not fastest timing.",
+  "retainedAttempts": [
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-25Hcua/S002-performance-result.json",
+      "sha256": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
+      "passed": false,
+      "target": "floor",
+      "runId": "7811e8f9-8bca-4b32-a4e8-0adbfee437b5",
+      "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: Performance budget failed: median render 66.9ms; p95 ack 1150.4ms\n\nfalse !== true\n",
+      "qualificationSourceHash": "027ba5839f63ae7674d1e79a6f072f08179875d60ceef1234f08295e5a3f9245"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-3TaUVW/S002-performance-result.json",
+      "sha256": "510e68b247f1ca07e8b157e1519934f239635eb1801e6ae519e8283d11705350",
+      "passed": false,
+      "target": "current",
+      "runId": "6727e3a3-c9b8-4072-8f43-b2a0987af35b",
+      "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: Performance budget failed: median render 71.7ms; p95 ack 1208.2ms\n\nfalse !== true\n",
+      "qualificationSourceHash": "3609b3e686b6f87b057bdb6e0b8f86d2c7e6b57ef3c515fcebfdef4ad4d65d8d"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-6ZEIz2/S002-performance-result.json",
+      "sha256": "e0b87ae62df673640d0730bf5777c21ea055a0c85f777f0054e51ae946ae6308",
+      "passed": true,
+      "target": "floor",
+      "runId": "01d16210-07a5-4a7b-b9d9-8a304b79a966",
+      "error": null,
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-7twrYz/S002-performance-result.json",
+      "sha256": "aabdd8f1faaa2317ceed8dd2d258d6c47754495cd00ad584194596378287c08a",
+      "passed": true,
+      "target": "current",
+      "runId": "79e263be-4be8-4845-866b-35be05bf76ca",
+      "error": null,
+      "qualificationSourceHash": null
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-DZ2cCn/S002-performance-result.json",
+      "sha256": "5eccf3a2a03abf766002adea24fa8dc6c974c2635bd4126a3cb0a72951517b8c",
+      "passed": false,
+      "target": "floor",
+      "runId": "48db0e04-254d-46d2-8ec7-8b5516b84bfd",
+      "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: Performance budget failed: median render 76.6ms; p95 ack 1302.0ms\n\nfalse !== true\n",
+      "qualificationSourceHash": "027ba5839f63ae7674d1e79a6f072f08179875d60ceef1234f08295e5a3f9245"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-MHrMoh/S002-performance-result.json",
+      "sha256": "33cbfd7568241b09b9396d2ffad4cacfaabeca08ce04bc4c021daac355855964",
+      "passed": true,
+      "target": "current",
+      "runId": "01012d5d-d518-4868-b64f-0fb7ecb08eaa",
+      "error": null,
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-NCujOE/S002-performance-result.json",
+      "sha256": "cb685b9d585f80dc259baadcc4afb3887be508d297e755b112c0eaf40c4f89f8",
+      "passed": true,
+      "target": "floor",
+      "runId": "f0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7",
+      "error": null,
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-cyCmAS/S002-performance-result.json",
+      "sha256": "78095db15f80db3cfef8612f5d6f333c627e279c4501ec41e7c39c780ccd5932",
+      "passed": true,
+      "target": "floor",
+      "runId": "127c5d2e-51be-43e2-b919-e6d93f7253b4",
+      "error": null,
+      "qualificationSourceHash": "3609b3e686b6f87b057bdb6e0b8f86d2c7e6b57ef3c515fcebfdef4ad4d65d8d"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-f1jfl1/S002-performance-result.json",
+      "sha256": "e2d0d7bf2109ffc7f17100047ba8576449e16d457ac90bdc78dfe72cfbe8e2ad",
+      "passed": true,
+      "target": "floor",
+      "runId": "22989ff4-0656-4f74-9bb7-a048541c7ceb",
+      "error": null,
+      "qualificationSourceHash": null
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-fJSaez/S002-performance-result.json",
+      "sha256": "1ab9fb229b81ac84b577762cf399eea1322c78aefe9b405c802bc735186a3a70",
+      "passed": false,
+      "target": "floor",
+      "runId": "f5791555-637d-477c-9ce7-b1cbb3608910",
+      "error": "AssertionError [ERR_ASSERTION]: undefined\n\nfalse !== true\n",
+      "qualificationSourceHash": null
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-tnKCRF/S002-performance-result.json",
+      "sha256": "a431bcf731b088d7447a8316707a509d3d119011cff27df825cdfcd5fea25ffd",
+      "passed": false,
+      "target": "floor",
+      "runId": "9565dd00-2951-4bc0-81a4-7b34479b1352",
+      "error": "AssertionError [ERR_ASSERTION]: No native evidence\n\nfalse !== true\n",
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    }
+  ],
+  "blocker": "Merged Vibe adapter eagerly initializes backend logger at import; production-shaped native authoring exits before scenarios because pino-pretty transport is not shipped. Original reopen timeout still needs fresh native investigation after dependency repair.",
+  "preparedDependencyPatch": "/tmp/.insrc/vibe-logger-startup.patch",
+  "offlineRuns": [
+    "447681b8-1011-4061-a01b-ac166866a924",
+    "d7957703-8d7e-49ac-a101-cad00fcff562"
+  ],
+  "extensionTypecheck": "Node22.22.1 npx tsc --noEmit -p vscode-plugin/tsconfig.json passed"
+}

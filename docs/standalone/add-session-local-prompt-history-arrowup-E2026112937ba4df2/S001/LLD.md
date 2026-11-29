@@ -5,10 +5,10 @@
 ## Summary
 
 **Epic:** `add-session-local-prompt-history-arrowup`
-**HLD base run:** `wf-1795931073646-34uug4`
-**HLD effective hash:** `37ba4df2d254...`
+**HLD base run:** `wf-1795939181731-ej1svl`
+**HLD effective hash:** `8e98fc590abc...`
 
-The chat webview keeps a per-session prompt history: every submitted prompt is pushed onto an in-memory array when doSubmit posts submit-turn, and while the prompt box is empty, ArrowUp/ArrowDown walk that array (oldestward/newestward, most-recent-first) writing the recalled text into the box; ArrowDown past the newest restores the draft that was in the box before recall began. The array resets when a session-restored message switches the active session, so history never leaks across sessions, and nothing is written to disk or to the host.
+Rev 2 of the chat-webview prompt history. The composer keeps an in-memory promptHist array (pushed in doSubmit) and a histPos cursor that is the whole state machine: histPos === promptHist.length is idle, histPos < length is recalling. An EMPTY prompt plus ArrowUp enters recall at the newest entry; while recalling, unmodified ArrowUp/ArrowDown keep navigating (clamped) even though the box shows the recalled text; ArrowDown past the newest empties the box and returns to idle. Any real edit — the box input event, or the two programmatic insertion paths (insert-into-input, ctrl+Enter setRangeText) — exits to idle. Every accepted session-restored resets the history and clears the composer only when it held history-derived text; a separately authored draft is preserved. Nothing is persisted or sent to the host.
 
 ## Contents
 
@@ -38,189 +38,250 @@ The chat webview keeps a per-session prompt history: every submitted prompt is p
 ### 3.1 `doSubmit (webview shell, vscode-plugin/src/chat/chat-panel.ts:2818)`
 
 ```typescript
-function doSubmit(): void — posts {type:"submit-turn", text} and clears #insrc-input
+function doSubmit(): void — posts {type:"submit-turn", text} and clears #insrc-input; now also captures history
 ```
 
-**Returns:** `void` — no return; side effects are the submit-turn post, history capture, and box clear
+**Returns:** `void` — side effects: submit-turn post, promptHist push, histPos reset to idle, box clear
 
 **Preconditions:**
-- box.value.trim() is non-empty, or attachment chips are present (existing guard)
+- box.value.trim() non-empty, or attachment chips present (existing guard)
 
 **Postconditions:**
-- the submitted text is appended to promptHist (unless identical to the last entry), histIdx resets to the newest position, box.value is cleared
+- when the submitted text trims non-empty: appended to promptHist unless identical to the last entry; histPos=promptHist.length (idle); box.value cleared
 
 ### 3.2 `box keydown handler (#insrc-input, vscode-plugin/src/chat/chat-panel.ts:2822)`
 
 ```typescript
-box.addEventListener("keydown", e => void) — extended with an ArrowUp/ArrowDown branch
+box.addEventListener("keydown", e => void) — extended with an unmodified-arrow recall branch driven by histPos state
 ```
 
 **Parameters:**
-- `e: KeyboardEvent` — key dispatch: Enter submits (existing); ArrowUp/ArrowDown recall history only when box.value is empty
+- `e: KeyboardEvent` — Enter submits (existing); ArrowUp/ArrowDown recall history when the recall branch applies: not composing (isComposing/keyCode 229), no ctrl/meta/alt, no shift (shift+arrows keeps default selection)
 
-**Returns:** `void` — preventDefault on handled arrows so the caret does not move
+**Returns:** `void` — preventDefault only when a recall step is actually taken
 
 **Preconditions:**
-- box.value is the empty string for the recall branch; non-empty box keeps default textarea arrow behavior
+- idle: box.value is empty AND promptHist non-empty AND ArrowUp — enters recall; recalling: ArrowUp/ArrowDown navigate; idle ArrowDown or any arrow in a non-empty idle box: default behavior (no preventDefault)
 
 **Postconditions:**
-- ArrowUp: histIdx moves one step older (clamped at 0), box shows promptHist[histIdx] with caret at end; first ArrowUp saves the current draft; ArrowDown: histIdx moves one step newer, past the newest restores the saved draft and clears it; any other key resets histIdx to the newest position
+- recalling ArrowUp: histPos=max(0,histPos-1), box.value=promptHist[histPos], caret at end; recalling ArrowDown: histPos=min(length,histPos+1); if histPos===length then box.value is emptied (idle) else box.value=promptHist[histPos], caret at end; boundaries clamp — no wrap
 
-### 3.3 `session-restored message handler (webview shell, vscode-plugin/src/chat/chat-panel.ts:2773)`
+### 3.3 `box input listener (new, #insrc-input)`
 
 ```typescript
-else if(m.type==="session-restored"){ ... cur=m.sessionId ... } — extended to reset prompt history
+box.addEventListener("input", () => void) — exits recall on any real user edit (typing, paste, cut, execCommand insertText)
 ```
 
 **Parameters:**
-- `m: session-restored payload` — sets the active session; now also resets promptHist and histIdx
+- `e: InputEvent` — edit detection that keydown cannot see; modifier-only key presses do not fire input and must not exit recall
 
-**Returns:** `void` — side effect only
+**Returns:** `void` — sets histPos=promptHist.length (idle)
 
 **Preconditions:**
-- viewGeneration guard passes (existing)
+- any input event on the box
 
 **Postconditions:**
-- promptHist=[] and histIdx=-1 whenever a session-restored arrives, so history is local to the active session and a webview reload starts empty
+- histPos=promptHist.length — the composer content is now user-authored, arrows return to default until the box is emptied and ArrowUp is pressed again
+
+### 3.4 `insert-into-input handler (webview shell, vscode-plugin/src/chat/chat-panel.ts:2804-2807)`
+
+```typescript
+message handler writing box.value programmatically (scratchpad Send-to-chat) — extended to exit recall
+```
+
+**Parameters:**
+- `m: insert-into-input payload { text }` — programmatic insertion fires no input event, so it resets recall explicitly
+
+**Returns:** `void` — side effects: splice/append text as today, then histPos=promptHist.length
+
+**Preconditions:**
+- m.type is insert-into-input with string text
+
+**Postconditions:**
+- box.value mutated as today; histPos=promptHist.length (idle)
+
+### 3.5 `ctrl/cmd+Enter newline branch (webview shell, vscode-plugin/src/chat/chat-panel.ts:2823)`
+
+```typescript
+keydown ctrl/cmd+Enter — execCommand insertText newline with setRangeText fallback; setRangeText fires no input event, so the branch exits recall explicitly
+```
+
+**Parameters:**
+- `e: KeyboardEvent` — newline insertion is a programmatic composer mutation
+
+**Returns:** `void` — newline inserted as today; histPos=promptHist.length
+
+**Preconditions:**
+- Enter with ctrlKey or metaKey
+
+**Postconditions:**
+- newline present; histPos=promptHist.length (idle)
+
+### 3.6 `session-restored message handler (webview shell, vscode-plugin/src/chat/chat-panel.ts:2773)`
+
+```typescript
+else if(m.type==="session-restored"){ ... } — extended to reset history state and conditionally clear the composer
+```
+
+**Parameters:**
+- `m: session-restored payload` — accepted restore (passes the viewGeneration guard) resets prompt history; stale/rejected restores return early and change nothing
+
+**Returns:** `void` — side effects only
+
+**Preconditions:**
+- viewGeneration guard passes (existing early returns unchanged)
+
+**Postconditions:**
+- promptHist=[]; if the composer was recalling (histPos<old length) then box.value is cleared — history-derived text never survives into the new session; a separately authored draft (idle) is left exactly as today; histPos=0
 
 ## 4. Data model changes
 
 ### 4.1 `promptHist (new webview state)` — new
 
-string[] of submitted prompts for the active session, in submission order, most recent last; consecutive duplicates are not stored; in-memory only (webview JS var next to cur), never serialized, never sent to the host.
+string[] of submitted prompts for the active session, submission order, most recent last; consecutive duplicates skipped; non-empty trimmed text only; in-memory webview var; never serialized, never posted.
 
 **Call sites:**
-- `vscode-plugin/src/chat/chat-panel.ts:2602`
 - `vscode-plugin/src/chat/chat-panel.ts:2818`
 - `vscode-plugin/src/chat/chat-panel.ts:2822`
 - `vscode-plugin/src/chat/chat-panel.ts:2773`
 
-### 4.2 `histIdx (new webview state)` — new
+### 4.2 `histPos (new webview state)` — new
 
-integer index into promptHist while recalling; the newest position means editing a fresh draft; reset on submit and on any non-arrow key.
+integer cursor into promptHist; histPos===promptHist.length means idle, histPos<length means recalling and promptHist[histPos] is what the composer shows; entry from empty box sets histPos=length-1; exits set histPos=length; reset to 0 with the array on accepted session-restored. Replaces rev 1 histIdx+savedDraft (entry requires an empty box, so the entry draft is always empty and ArrowDown past newest just clears the box).
 
 **Call sites:**
 - `vscode-plugin/src/chat/chat-panel.ts:2822`
 - `vscode-plugin/src/chat/chat-panel.ts:2818`
-
-### 4.3 `savedDraft (new webview state)` — new
-
-string holding the box content captured when recall begins, restored by ArrowDown past the newest entry; empty string in the common empty-box case.
-
-**Call sites:**
-- `vscode-plugin/src/chat/chat-panel.ts:2822`
+- `vscode-plugin/src/chat/chat-panel.ts:2804-2807`
+- `vscode-plugin/src/chat/chat-panel.ts:2773`
 
 ## 5. Error paths
 
 **Error cases**
 
-- **ArrowUp pressed with empty history** (recoverable)
-  - Detection: histIdx navigation clamps at the array bounds (out-of-range index is a no-op)
-  - Response: Nothing changes; with an empty history the key falls through to default behavior (a no-op in an empty textarea anyway)
-  - User impact: None — pressing ArrowUp on a fresh chat does nothing visible
-- **Recall while an IME composition is active on the box** (recoverable)
-  - Detection: e.isComposing / e.keyCode===229 flags (same guard as the Enter path)
-  - Response: Skip history recall during composition so candidate-window navigation is untouched
-  - User impact: IME users get normal candidate selection
-- **Submit with attachments-only (blank box + chips)** (recoverable)
-  - Detection: doSubmit existing guard allows a blank box when attachment chips are present; the would-be history entry is the empty box text
-  - Response: Do not push an empty string into promptHist (only push when the text trims non-empty); attachments are not part of prompt history
-  - User impact: History contains prompts, not attachment-only submits
+- **ArrowUp in an empty box with empty history** (recoverable)
+  - Detection: recall entry checks promptHist.length>0 before entering recall
+  - Response: No state change, no preventDefault — default textarea behavior (no-op in an empty box)
+  - User impact: None on a fresh session
+- **Arrow key pressed during IME composition** (recoverable)
+  - Detection: e.isComposing || e.keyCode===229 guard (same as the Enter path)
+  - Response: Recall branch skipped entirely; candidate-window navigation untouched
+  - User impact: IME users unaffected
+- **Modified arrows (ctrl/meta/alt+Arrow, shift+Arrow)** (recoverable)
+  - Detection: the recall branch requires no ctrlKey/metaKey/altKey and no shiftKey
+  - Response: Not intercepted, no preventDefault — ctrl+arrow word-jump and shift+arrow selection keep default behavior
+  - User impact: Standard text-editing shortcuts keep working inside a recalled prompt
+- **Attachment-only submit (blank box + chips)** (recoverable)
+  - Detection: doSubmit existing guard allows it; the would-be history entry is the empty box text
+  - Response: Only push when the text trims non-empty; attachments are not prompt history
+  - User impact: History holds prompts only
+- **Session switch while a recalled prompt is visible in the composer** (recoverable)
+  - Detection: accepted session-restored records wasRecalling = histPos < promptHist.length before resetting
+  - Response: promptHist=[] and histPos=0 always; box.value cleared only when wasRecalling — history-derived text never enters the new session
+  - User impact: No stale prompt from the previous chat is visible or submittable after a switch
+- **Stale session-restored (older viewGeneration) arrives after a newer one** (recoverable)
+  - Detection: existing viewGeneration guard returns early before any state change
+  - Response: No history reset, no composer change — the guard runs before the reset code
+  - User impact: Out-of-order restores cannot wipe or resurrect history
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
-| Box non-empty and user presses ArrowUp/ArrowDown | Default textarea behavior (caret line movement) — the recall branch is gated on an empty box, so typing is never disturbed |
-| Same prompt submitted twice in a row | Stored once (consecutive-duplicate skip) so ArrowUp does not bounce between identical entries |
-| ArrowUp several times, then type a character, then ArrowUp again | Editing resets histIdx to newest; the next ArrowUp recalls the most recent entry again |
-| ArrowUp once from an empty box, then ArrowDown past the newest | Box returns to the saved draft (empty here) and histIdx is back at newest; further ArrowDown is a no-op |
-| session-restored arrives for the SAME session after a webview reload | promptHist resets to [] — in-memory state was already lost on reload; history is per webview-session-lifetime |
-| session-restored switches to a different session | promptHist resets — history never crosses sessions |
-| Very long prompt recalled | box.value set to the full text with caret at end; the textarea scrolls to the caret natively |
-| Multi-line prompt (newlines from ctrl+Enter) | Recalled verbatim including newlines; the textarea shows all lines |
+| Empty box, ArrowUp, ArrowUp, ArrowDown, ArrowDown in sequence (box never cleared by the user) | Recalls newest, then second-newest, then newest again, then past-newest clears the box to empty idle — continuous navigation without any clearing between keys (review finding 1 test) |
+| Recalling, then a printable key / paste (input event) | input listener sets histPos=length (idle); the box keeps the edited text; next ArrowUp in the now-non-empty box is default (no recall) until the box is emptied |
+| Recalling, then a modifier-only key (Shift alone, Control alone) | No input event fires; histPos unchanged — recall continues; next ArrowDown still navigates |
+| Recalling, then insert-into-input message (scratchpad Send-to-chat) | Text spliced as today AND histPos=length — the programmatic write exits recall explicitly (no input event fires) |
+| Recalling, then ctrl+Enter (setRangeText fallback path) | Newline appended as today AND histPos=length — explicit exit in the branch |
+| Same prompt submitted twice in a row | Stored once (consecutive-duplicate skip) |
+| ArrowUp at the oldest entry (histPos=0) | Clamped — box keeps showing the oldest entry, no wrap to newest |
+| ArrowDown at idle (empty box, never recalled) | Default behavior, no preventDefault, histPos stays at length |
+| Accepted session-restored for the SAME session in the same webview | History resets (consistent rule: every accepted restore resets); if the composer was idle with a user-authored draft, the draft is preserved exactly as today (session-restored never touched box.value) |
+| Multi-line or very long prompt recalled | box.value set verbatim, caret at end (selectionStart=selectionEnd=value.length) |
 
 **Invariants to preserve**
 
-- Enter submission semantics unchanged: Enter (without ctrl/meta/shift/alt, not composing) still posts submit-turn exactly once and clears the box; ctrl/cmd+Enter still inserts a newline [[c1]]
-- The host protocol is untouched: no new message types, submit-turn payload shape unchanged, nothing posted to the host about history [[c1]]
-- Popup menus keep their own ArrowUp/ArrowDown handling (chatMenuKey) — the box-level branch must not interfere when a popup is open [[c2]]
-- Session switching still clears the transcript on session-restored (existing behavior); the history reset rides the same handler [[c3]]
-- SHELL_BASELINE sha256 pin tests move in the same commit as any shell script change [[c4]]
+- Enter submission unchanged: plain Enter posts submit-turn exactly once and clears the box; ctrl/cmd+Enter still inserts a newline (now also exiting recall) [[c1]]
+- Host protocol untouched: no new message types, submit-turn payload unchanged, nothing about history is posted [[c1]]
+- insert-into-input splice/append semantics unchanged — only histPos reset is added [[c2]]
+- session-restored behavior for the transcript, pager, running state, and a user-authored draft is unchanged; only history state and a recalling composer are reset [[c3]]
+- Popup menus keep their own arrow handling (chatMenuKey); the box recall branch lives on the box listener only [[c3]]
+- SHELL_BASELINE sha256 pin moves in the same commit as the shell change [[c4]]
 
 ## 6. Test strategy
 
-**Test framework:** `node:test via tsx on pinned Node 22.22.1 — behavior tests execute the real rendered shell script with the runShell fake-DOM harness in vscode-plugin/src/chat/__tests__/chat-shell.test.ts (drive host messages via shell.msg, key events on the #insrc-input stub, read posted messages via shell.sent); source-level pins in vscode-plugin/src/chat/__tests__/chat-panel.test.ts (SHELL_BASELINE sha256 moves in the same commit).`
+**Test framework:** `node:test via tsx on pinned Node 22.22.1 — behavior tests execute the real rendered shell with the runShell fake-DOM harness in vscode-plugin/src/chat/__tests__/chat-shell.test.ts (shell.msg delivers host messages incl. session-restored and insert-into-input; keydown/input listeners dispatched on the #insrc-input stub via shell.el; posted messages read from shell.sent); source-level pins in vscode-plugin/src/chat/__tests__/chat-panel.test.ts with SHELL_BASELINE sha256 moved in the same commit.`
 
 **Test levels**
 
-- **unit** — shell source assertions: the box keydown handler contains an ArrowUp/ArrowDown branch gated on an empty box, doSubmit captures history, session-restored resets it; SHELL_BASELINE recomputed and declared in the same commit
-  - Subjects: `renderShellFor(SHELL_BASELINE.nonce)`, `box keydown source`, `doSubmit source`, `SHELL_BASELINE pin`
-- **integration** — execute the real shell via runShell: submit prompts (Enter on #insrc-input), then ArrowUp/ArrowDown on the empty box and assert box.value sequences, draft restore, duplicate skip, session-restored reset, and that submit-turn posts are unchanged
-  - Subjects: `runShell executed prompt-history keydown behavior`, `session-restored resets prompt history`
+- **unit** — shell source assertions: box keydown has the unmodified-arrow recall branch gated on histPos state and empty-box entry; input listener resets histPos; insert-into-input and ctrl+Enter paths reset histPos; doSubmit pushes history; session-restored resets history and conditionally clears the composer; SHELL_BASELINE recomputed in the same commit
+  - Subjects: `renderShellFor(SHELL_BASELINE.nonce)`, `box keydown recall source`, `box input listener source`, `doSubmit source`, `session-restored source`, `SHELL_BASELINE pin`
+- **integration** — runShell executed behavior: submit two/three prompts via Enter, then drive ArrowUp/ArrowUp/ArrowDown/ArrowDown on the empty box and assert the exact box.value sequence incl. caret-at-end and final empty; edit mid-recall exits recall; modifier-only key does not; insert-into-input during recall exits recall; session-restored while a recalled prompt is visible clears the box and history; same-session restore with an authored draft preserves the draft; stale viewGeneration restore changes nothing; submit-turn posts unchanged
+  - Subjects: `runShell executed prompt-history recall state machine`, `session-restored resets prompt history and recalling composer only`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `every submitted (non-empty) prompt is captured in order; consecutive duplicates stored once; blank-box attachment-only submits are not captured` |
-| `ac2` | `empty box: ArrowUp recalls most-recent first then older, caret at end; ArrowDown walks back newer and past newest restores the saved draft; non-empty box: arrows keep default behavior; IME composing skips recall` |
-| `ac3` | `session-restored (same or different session) resets history; history never crosses sessions; nothing about history is posted to the host (shell.sent contains only submit-turn etc.)` |
-| `ac4` | `Enter submit semantics unchanged (one submit-turn post, box cleared, running state set as before); SHELL_BASELINE pin test passes with the recomputed hash in the same commit` |
+| `ac1` | `submit three prompts, ArrowUp/ArrowUp/ArrowDown/ArrowDown on the empty box reproduces them newest-first then back, ending empty (continuous navigation, review finding 1); duplicate submit stored once; attachment-only blank submit not stored` |
+| `ac2` | `caret at end after each recall; oldest boundary clamps without wrap; idle ArrowDown and arrows in a non-empty idle box are default (not prevented); shift/ctrl/meta/alt arrows not intercepted; IME composing skips recall` |
+| `ac3` | `input event mid-recall exits recall (next ArrowUp in non-empty box is default); modifier-only key keeps recall; insert-into-input during recall splices text and exits recall; ctrl+Enter newline exits recall` |
+| `ac4` | `session-restored while recalling clears box and resets history (switch with recalled text visible); accepted same-session restore resets history but preserves an authored draft; stale viewGeneration restore changes nothing; shell.sent shows submit-turn posts unchanged and nothing about history is posted; SHELL_BASELINE pin passes with the recomputed hash in the same commit` |
 
 ## 7. Migration
 
-**State before:** The chat webview shell has no prompt history: doSubmit posts submit-turn and clears the box; the box keydown handler deals with Enter only; session-restored sets cur and clears the transcript. No persisted prompt state exists anywhere (webview, host, disk).
+**State before:** No prompt history: doSubmit posts submit-turn and clears the box; the box keydown handles Enter only; session-restored never touches box.value, so an authored draft survives session switches. No persisted prompt state anywhere (s1 c1-c4).
 
-**State after:** The shell additionally keeps promptHist[], histIdx and savedDraft as in-memory webview vars: doSubmit captures each submitted non-empty prompt, the empty-box ArrowUp/ArrowDown branch recalls entries, and session-restored resets the history. Still nothing persisted anywhere; the host protocol is unchanged.
+**State after:** Webview keeps promptHist[] + histPos (idle/recalling cursor): doSubmit captures non-empty submits; unmodified ArrowUp/ArrowDown on the empty box / while recalling navigate with clamped boundaries; input event and the two programmatic insertion paths exit recall; accepted session-restored resets history and clears a recalling composer only. Still nothing persisted; protocol unchanged.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
 **Steps**
 
-1. Add the three webview vars (promptHist, histIdx, savedDraft) next to cur in the shell script — pure addition — ↩ rollbackable
-2. Extend doSubmit to push the submitted text (skipping consecutive duplicates and empty text) and reset histIdx — ↩ rollbackable
-3. Extend the box keydown handler with the empty-box-gated ArrowUp/ArrowDown recall branch — ↩ rollbackable
-4. Reset promptHist/histIdx in the session-restored handler — ↩ rollbackable
-5. Move the SHELL_BASELINE pin to the recomputed hash in the same commit as the shell change, with the reason comment — ↩ rollbackable
+1. Add promptHist and histPos webview vars — pure addition — ↩ rollbackable
+2. doSubmit: push non-empty submitted text (skip consecutive duplicates), set histPos idle — submit path otherwise unchanged — ↩ rollbackable
+3. box keydown: add the histPos-driven unmodified-arrow recall branch (empty-box entry, clamped navigation, ArrowDown past newest clears box); Enter handling untouched — ↩ rollbackable
+4. Add box input listener exiting recall; add explicit histPos reset in insert-into-input and the ctrl+Enter setRangeText path — ↩ rollbackable
+5. session-restored: reset promptHist/histPos on every accepted restore; clear box.value only when it was recalling — ↩ rollbackable
+6. Move SHELL_BASELINE pin to the recomputed hash in the same commit with a reason comment — ↩ rollbackable
 
-**Backward compat:** Fully backward compatible: no public API, protocol message, persisted schema, or on-disk format changes. Removing the branch restores prior behavior exactly (rollbackable per step).
+**Backward compat:** Fully backward compatible: no public API, protocol message, persisted schema, or on-disk format changes; session-restored still preserves an authored draft. Removing the new listeners/vars restores prior behavior exactly (each step rollbackable).
 
 ## 8. Alternatives considered
 
-### 8.1 a1: In-memory per-session array + keydown branch (minimal) — **CHOSEN**
+### 8.1 a1: Idle/recalling state machine, histPos cursor (rev-2 minimal) — **CHOSEN**
 
-A webview-local promptHist array captured in doSubmit; ArrowUp/ArrowDown in the existing box keydown handler recall entries only while the box is empty; reset on session-restored.
+Two webview states: idle (histPos === promptHist.length) and recalling (histPos < length). Empty box + ArrowUp enters recall at the newest entry; while recalling, unmodified ArrowUp/ArrowDown move histPos (clamped) and rewrite the box; ArrowDown past the newest sets the box empty and returns to idle; any real edit (input event, or the two programmatic insertion paths) exits to idle.
 
-Add var promptHist=[] and var histIdx=-1 next to cur; in doSubmit, push the submitted text (skip when identical to the immediately-last entry) before clearing the box and reset histIdx; in the box keydown handler, handle ArrowUp/ArrowDown only when the box is empty: ArrowUp moves histIdx toward older entries and writes promptHist[histIdx] into the box with the caret at the end, ArrowDown moves toward newer and past the newest restores the saved draft; any other key or edit resets histIdx. Reset promptHist=[] and histIdx=-1 in the session-restored handler where cur is set.
+Webview vars promptHist[] and histPos (init 0/length = idle). doSubmit pushes the submitted non-empty text (consecutive-duplicate skip) and sets histPos=promptHist.length. Box keydown: intercept only e.key ArrowUp/ArrowDown with no ctrl/meta/alt, not composing, no shift (shift+arrows keeps selection default): in idle, ArrowUp with an empty box and non-empty history enters recall (histPos=length-1, box=promptHist[histPos], caret end, preventDefault); ArrowDown in idle is default. In recalling, ArrowUp decrements histPos (clamp 0) and shows promptHist[histPos]; ArrowDown increments, and at histPos===length clears box.value and returns to idle; both preventDefault. An input listener on the box exits recall (histPos=length); the insert-into-input handler and the ctrl+Enter setRangeText path also set histPos=length explicitly. session-restored (accepted) resets promptHist=[], histPos=0, and clears box.value only if it was recalling (box held history-derived text); a user-authored draft is untouched.
 
-### 8.2 a2: vs.setState persistence across webview reloads
+### 8.2 a2: Bash-style recall with saved draft, entry from any box content
 
-Same as a1 but mirror promptHist into vs.setState so history survives a webview reload, still keyed per session id.
+Like a1 but ArrowUp enters recall even with a non-empty draft, saving that draft and restoring it on ArrowDown past newest.
 
-a1 plus vs.setState({promptHist}) on every mutation and vs.getState() on script start, validated against cur on session-restored.
+a1 plus a savedDraft string captured on entry from a non-empty box; ArrowDown past newest restores savedDraft instead of clearing.
 
-**Rejected because:** Over-persists via vs.setState beyond the requested in-memory session scope; adds keying/staleness edge cases.
+**Rejected because:** Adds unrequested entry-from-nonempty-box semantics and a savedDraft state with extra session-switch disambiguation edges.
 
-### 8.3 a3: Host-side session store history
+### 8.3 a3: Empty-box gate on every keypress (rev-1 shape)
 
-Capture prompts in the extension host (session-store) on submit-turn and send them down with session-restored; the webview only renders recall.
+Arrows recall only while box.value is empty — the first ArrowUp fills the box, so navigation stops after one step.
 
-Persist submitted prompts per session in the host session store, include them in the session-restored payload, webview keeps only histIdx for navigation.
+Gate each arrow keydown on box.value==="".
 
-**Rejected because:** Writes prompts to the host session store and protocol — violates the explicit not-persisted, webview-local constraint; much larger blast radius.
+**Rejected because:** The rev-1 empty-box gate the review rejected: continuous navigation impossible (HIGH), keydown-only reset misses programmatic edits and cancels on modifier-only keys.
 
-### 8.4 a4: Dropdown recall menu (like the history chip)
+### 8.4 a4: Persist history via vs.setState or host store
 
-A popup listing previous prompts, opened by ArrowUp, instead of direct textarea recall.
+a1 with history mirrored into webview state or the host session store.
 
-Render a menu of promptHist entries above the input on ArrowUp; Enter or click inserts the chosen entry into the box.
+Serialize promptHist on mutation; reload restores it; host variant adds a session-restored payload field.
 
-**Rejected because:** Menu-based recall changes the requested interaction shape and adds UI surface and focus juggling.
+**Rejected because:** Persists history across reloads or to the host — violates the explicit not-persisted, webview-local session scope.
 
 ## 9. References
 
 - **[[c1]]** `code` `vscode-plugin/src/chat/chat-panel.ts:2810-2829` — "const box=document.getElementById("insrc-input"); function doSubmit(){if(!box.value.trim()...)return;...vs.postMessage({v:1,payload:{type:"submit-turn",text:box.value}});box.value="";...} box.addEvent"
-- **[[c2]]** `code` `vscode-plugin/src/chat/chat-panel.ts:2668` — "function chatMenuKey(trigger,menu,e){...if(e.key==="ArrowDown"){...}else if(e.key==="ArrowUp"){...}...}"
-- **[[c3]]** `code` `vscode-plugin/src/chat/chat-panel.ts:2773` — "else if(m.type==="session-restored"){...cur=m.sessionId||"";t.textContent="";reg.resetKeys();..."
-- **[[c4]]** `code` `vscode-plugin/src/chat/__tests__/chat-shell.test.ts:40` — "export function runShell(opts...): Shell { ... runInNewContext(script, context); ... }"
+- **[[c2]]** `code` `vscode-plugin/src/chat/chat-panel.ts:2804-2807` — "else if(m.type==="insert-into-input"){...box.value=box.value.slice(0,s)+v+box.value.slice(e);...box.selectionStart=box.selectionEnd=s+v.length;...box.focus();}"
+- **[[c3]]** `code` `vscode-plugin/src/chat/chat-panel.ts:2773-2786` — "else if(m.type==="session-restored"){if(typeof m.viewGeneration==="number"){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;cur=m.sessionId||"";t.textContent="";"
+- **[[c4]]** `code` `vscode-plugin/src/chat/__tests__/chat-shell.test.ts:40-136` — "export function runShell(opts...): Shell { ... runInNewContext(script, context); ... const msg = (payload) => { for (const l of listeners) l({ data: { v: 1, payload } }); }; ... }"

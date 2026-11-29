@@ -23,6 +23,7 @@ export interface ScratchpadIndexMeta {
 export class ScratchpadCacheUnavailable extends Error {
   constructor() { super('Saved-note index unavailable; reconcile or rebuild its derived cache'); this.name = 'ScratchpadCacheUnavailable'; }
 }
+export class ScratchpadPublicationSuperseded extends Error {}
 const integer = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) >= 0;
 const time = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 const object = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -91,6 +92,8 @@ export interface ScratchpadPublication {
   readonly authoritative?: boolean | undefined;
   readonly rootUnavailable?: boolean | undefined;
   readonly reconciledAt?: number | undefined;
+  /** Ingestion token checked at transaction execution, after any queue wait. */
+  readonly isCurrent?: (() => boolean) | undefined;
 }
 /** All mutations and their health/count/generation become visible together.
  * A failed transaction rejects; no in-memory freshness is advanced. */
@@ -98,6 +101,7 @@ export async function publishScratchpadRows(update: ScratchpadPublication): Prom
   for (const change of update.changes) if (!isScratchpadId(change.stableId) || (change.row !== null && !validRow(change.row, change.stableId))) throw new ScratchpadCacheUnavailable();
   if (update.reconciledAt !== undefined && !time(update.reconciledAt)) throw new ScratchpadCacheUnavailable();
   return withWriteTxn(s => {
+    if (update.isCurrent && !update.isCurrent()) throw new ScratchpadPublicationSuperseded();
     const current: unknown = s.scratchpadListMeta.get('state');
     if (!validMeta(current) || current.indexEpoch !== update.indexEpoch || current.generation === Number.MAX_SAFE_INTEGER) throw new ScratchpadCacheUnavailable();
     let totalNotes = current.totalNotes, unavailableCount = current.unavailableCount;

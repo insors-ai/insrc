@@ -39,13 +39,25 @@ Epic Story s4 (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S0
 (`createVibeConfigAccess`, `src/shared/vibe-config-access.ts`), which this issue's fix intent
 asked for. Each of the three original reproduction cases is covered:
 
-1. **Quoted/dotted table headers never mistaken for `mcp_servers`, no array-of-tables entry
-   required** (the original repro's `[mcp_servers."a#b"]` form): s4's own tracked named test
-   `"declaresServer/entries answering correctly against configs with quoted table names,
-   inline tables, multiline strings and comments"` (S004/TESTS.md, t2 --
-   `vibe-config-access.test.ts`'s `ac1`) exercises quoted table names directly. Since the fix
-   replaced the heuristic matcher with a real TOML grammar parse, it resolves the whole class
-   this reproduction case named, not only its one literal spelling.
+1. **A dotted sub-table header with no `[[mcp_servers]]` array-of-tables entry** (the
+   original repro's exact `[mcp_servers."a#b"]` form): live-verified this was NOT actually
+   resolved by s4 alone -- `createVibeConfigAccess(...).upsertServer({name:'insrc', ...})`
+   against a file holding only `[mcp_servers."a#b"]\nfoo = "bar"\n` appended a new
+   `[[mcp_servers]]` header unconditionally, producing a file smol-toml itself rejects
+   ("trying to redefine an already defined table or value") -- s4's own tracked `ac1` test
+   exercises a DIFFERENT quoted-header shape (`[["mcp_servers"]]`, the array-of-tables form
+   itself quoted) and never caught this. Fixed directly as part of this Task (t6):
+   `locateSection` in `src/shared/vibe-config-access.ts` now refuses (file left untouched,
+   still valid) when `mcp_servers` is already defined via a dotted sub-table and no real
+   `[[mcp_servers]]` header exists to attach to -- mirroring this module's own existing
+   inline-array refusal. Live-verified after the fix: the same repro now refuses cleanly
+   and the original file is untouched. New test:
+   `src/shared/__tests__/vibe-config-access.test.ts`'s `"upsertServer refuses rather than
+   appending a conflicting [[mcp_servers]] header when mcp_servers is already defined as a
+   dotted sub-table with no array-of-tables header to attach to (ISSUE-0b3114f87754959b
+   repro case 1)"`, plus a sibling test confirming the LEGITIMATE coexistence case (a dotted
+   sub-table immediately after a real `[[mcp_servers]]` entry, TOML's own standard
+   sub-table-of-the-last-element form) still writes normally.
 2. **An inline entry whose name merely starts with "insrc" (the original repro's literal
    example, `name = "insrc'docs"`) is correctly recognized as a DIFFERENT server, not a
    false-positive match for "insrc"**: live-verified directly against the real parser

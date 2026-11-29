@@ -131,11 +131,13 @@ test("ISSUE-0b3114f87754959b's closure cites s4's actual validation record and n
 	assert.match(text, /### CLOSED/);
 	assert.match(text, /S004\/TESTS\.md/);
 	// All three original reproduction cases are named and distinctly addressed.
-	assert.match(text, /Quoted\/dotted table headers never mistaken for `mcp_servers`, no array-of-tables entry\n\s*required/);
+	assert.match(text, /A dotted sub-table header with no `\[\[mcp_servers\]\]` array-of-tables entry/);
 	assert.match(text, /An inline entry whose name merely starts with "insrc" \(the original repro's literal\n\s*example, `name = "insrc'docs"`\)/);
 	assert.match(text, /Section-like text inside an unrelated multi-line string left alone/);
-	// Case 1's primary citation is s4's own TRACKED named test (S004/TESTS.md, t2).
-	assert.match(text, /declaresServer\/entries answering correctly against configs with quoted table names,\n\s*inline tables, multiline strings and comments/);
+	// Case 1 was NOT actually resolved by s4 alone -- live-verified and fixed directly as
+	// part of this Task (t6), with a dedicated refusal + test, not an s4 citation.
+	assert.match(text, /live-verified this was NOT actually\n\s*resolved by s4 alone/);
+	assert.match(text, /upsertServer refuses rather than\n\s*appending a conflicting \[\[mcp_servers\]\] header when mcp_servers is already defined as a\n\s*dotted sub-table with no array-of-tables header to attach to \(ISSUE-0b3114f87754959b\n\s*repro case 1\)/);
 	// Case 2's citation: a live-verified probe plus a new dedicated test (this repro case's
 	// own exact example had no prior test).
 	assert.match(text, /declaresServer\('insrc'\)` on\n\s*`mcp_servers = \[\{ name = "insrc'docs", command = "docs" \}\]` resolves `false`,/);

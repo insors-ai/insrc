@@ -622,6 +622,21 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     if (allEntries.length !== headerSections.length || preambleDefinesMcpServers(lines, sections)) {
       return { refused: true, reason: `mcp_servers appears to be written at least partly as a plain inline array (found ${allEntries.length} real entr${allEntries.length === 1 ? 'y' : 'ies'} but only ${headerSections.length} [[mcp_servers]] section(s)), a representation this module cannot safely extend; refusing rather than guessing` };
     }
+    // ISSUE-0b3114f87754959b repro case 1: a dotted sub-table header
+    // (`[mcp_servers."a#b"]`) with NO `[[mcp_servers]]` array-of-tables header
+    // anywhere already implicitly defines the top-level `mcp_servers` key as a
+    // plain (non-array) table -- appending a brand-new `[[mcp_servers]]` header
+    // below would redefine that same key as an array, which is invalid TOML
+    // (live-confirmed: smol-toml rejects it with "trying to redefine an
+    // already defined table or value"). When a real header already exists,
+    // this is NOT a conflict: a dotted sub-table immediately after a
+    // `[[mcp_servers]]` header is TOML's own standard way to attach a
+    // sub-table to the LAST array element (see the `env`-sub-table fixtures
+    // elsewhere in this module's own tests), so only refuse when there is no
+    // array-of-tables header for it to attach to.
+    if (headerSections.length === 0 && sections.some(isMcpServersSubTable)) {
+      return { refused: true, reason: 'mcp_servers is already defined as a plain table via a dotted sub-table header (e.g. [mcp_servers."name"]), with no [[mcp_servers]] array-of-tables header to attach to; appending one would redefine the same key as an array, which is invalid TOML -- refusing rather than corrupting the file' };
+    }
     return { lines, sections, match: matches[0] };
   }
 

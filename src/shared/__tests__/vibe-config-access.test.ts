@@ -952,6 +952,26 @@ test('upsertServer refuses against an EMPTY plain inline array (mcp_servers = []
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
 });
 
+test('upsertServer refuses rather than appending a conflicting [[mcp_servers]] header when mcp_servers is already defined as a dotted sub-table with no array-of-tables header to attach to (ISSUE-0b3114f87754959b repro case 1)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[mcp_servers."a#b"]\nfoo = "bar"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  assert.equal(access.declaresServer('insrc'), false);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than redefining mcp_servers as an array when a dotted sub-table already defines it as a plain table, which smol-toml itself rejects as a duplicate key');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched, still valid TOML');
+});
+
+test('a dotted sub-table header immediately after a REAL [[mcp_servers]] array entry is still the standard TOML sub-table-of-the-last-element form, not a conflict -- upsertServer on a DIFFERENT name still writes normally', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "docs"\ncommand = "d"\n\n[mcp_servers.env]\nFOO = "bar"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'written', 'a real [[mcp_servers]] header already exists, so the dotted sub-table is its own last-element sub-table, not a conflicting redefinition');
+  assert.deepEqual(access.entries, [{ name: 'docs', command: 'd' }, { name: 'insrc', command: 'node' }]);
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

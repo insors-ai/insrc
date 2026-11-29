@@ -8,6 +8,7 @@ import { scratchpadCard, projectScratchpad } from '../../../../src/scratchpads/p
 import type { ScratchpadListResult } from '../../../../src/shared/scratchpad-list.js';
 import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
 import { nativeBrowserAction } from './fixtures/scratch-native-cdp.js';
+import { parseScratchListIntent } from '../scratch-list-protocol.js';
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 test('production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling', { timeout: 120000 }, async t => {
@@ -73,7 +74,14 @@ test('production Chromium list debounces clear preserves input focus and caret c
         ['indexing', { ...point, complete: false, status: 'indexing' as const }, 'count incomplete'],
         ['degraded', { ...point, complete: false, status: 'degraded' as const, unavailableCount: 2, totalMatches: 35, issueCounts: { unreadable: 2 } }, '2 notes unavailable'],
       ] as const) { await send(frame(cleared, value)); const label = await inspect("return document.getElementById('scratch-status').textContent;"); assert.ok(label.includes(text), label); evidence[key] = true; }
-      await send({ type: 'scratch-error', sessionId: cleared.sessionId, requestId: cleared.requestId, queryGeneration: cleared.queryGeneration, query: '', viewRevision: ++revision, message: '<img src=x onerror="window.injected=true"> Retry' });
+      const hostileQuery = '</script><img src=x onerror="window.injected=true">';
+      await nativeBrowserAction(port, '#scratch-search', { click: true, text: hostileQuery });
+      await until(`return window.__listMessages.filter(m=>m.payload.type==='scratch-search').at(-1)?.payload.query===${JSON.stringify(hostileQuery)};`);
+      const hostile = await last(); assert.ok(parseScratchListIntent({ v: 1, payload: hostile }));
+      await send(frame(hostile, { ...point, entries: [], totalMatches: 0 }));
+      assert.equal(await nativeBrowserAction(port, '#scratch-search', { expression: 'return el.value;' }), hostileQuery);
+      assert.equal(await inspect('return document.images.length;'), 0); assert.equal(await inspect('return !!window.injected;'), false); evidence['hostileQueryInert'] = true;
+      await send({ type: 'scratch-error', sessionId: hostile.sessionId, requestId: hostile.requestId, queryGeneration: hostile.queryGeneration, query: hostile.query, viewRevision: ++revision, message: '<img src=x onerror="window.injected=true"> Retry' });
       assert.equal(await inspect("return document.images.length;"), 0); assert.equal(await inspect('return !!window.injected;'), false); assert.match(await inspect("return document.getElementById('scratch-status').textContent;"), /<img/);
       const samples = await inspect('return window.__samples;'); assert.ok(samples.length >= 1); assert.ok(samples[0].paintedAt - samples[0].inputAt >= 150); evidence['paintSamples'] = samples;
       assert.deepEqual(await inspect('return window.__violations;'), []);

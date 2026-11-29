@@ -128,9 +128,14 @@ async function qualify({ parent = realpathSync(tmpdir()), baseline = 'native-fou
           }; syncBuiltinESMExports();
           try {
             if (process.platform === 'win32') runtime = await store.ensureRuntime(identity, { signal: cancellation.signal });
-            else await assert.rejects(store.ensureRuntime(identity, { signal: cancellation.signal }), error => {
-              assert.equal(injected, true); assert.equal(error.code, 'resource-close-uncertain'); return true;
-            });
+            else await store.ensureRuntime(identity, { signal: cancellation.signal }).then(
+              () => assert.fail('Expected the injected native publication interruption'),
+              error => {
+                // Acquisition/protection can fail before the deliberate fault.
+                // Preserve that error instead of masking it with a probe assertion.
+                if (!injected) throw error;
+                assert.equal(error.code, 'resource-close-uncertain');
+              });
           } finally { io.open = open; fs.lstatSync = stat; syncBuiltinESMExports(); }
           if (process.platform !== 'win32') {
             const interrupted = stat(paths.root); assert.equal(interrupted.mode & 0o7777, 0o700);

@@ -1,0 +1,262 @@
+{
+  "passed": false,
+  "target": "floor",
+  "scenario": "authoring",
+  "version": "1.141.0",
+  "sourceHashes": {
+    "scratch-editor-authoring-host.ts": "bb7bb3af9622883256c4dbe28804cdf55a9d2ed93150fc02479c7222786e1644",
+    "scratch-native-runner.ts": "b454cc924677bacbc2bd01c586adfb181575904cbdf9b4b9ce7c1184f38a521a",
+    "scratch-native-cdp.ts": "33abecabe9dcbd4b08b9985a7ae5bdd1065e276cfce367cda14431a98d967bdc",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261129-200852-native-authoring.md",
+      "sha256": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+    },
+    {
+      "file": "20261129-200853-remembered-editing.md",
+      "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+    }
+  ],
+  "results": [
+    {
+      "passed": false,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "privateDisplay": true,
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "lockedClosedChatSend": {
+          "exactText": "Selected bold text 😀.",
+          "noSubmit": true,
+          "noSelectionWrite": true
+        }
+      },
+      "warnings": [
+        "[scratches] dropped malformed message: non-string or unknown type"
+      ],
+      "submitted": 0,
+      "chatCreates": 1,
+      "browseCreates": 0,
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34",
+      "error": "Error: Scratchpad editor did not initialize; the file is retained.",
+      "stack": "Error: Scratchpad editor did not initialize; the file is retained.\n\tat Timeout.<anonymous> (/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/extension/out/fixture.cjs:8184:48)\n\tat listOnTimeout (node:internal/timers:685:17)\n\tat process.processTimers (node:internal/timers:618:7)",
+      "frames": [
+        {
+          "type": "document-state",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "version": 1,
+          "markdown": "# Authoring\n\nSelected **bold** text 😀.\n",
+          "digest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304",
+          "locked": true
+        },
+        {
+          "type": "selection-result",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "requestId": "send_1",
+          "sent": true,
+          "message": "Selection sent to the chat composer."
+        },
+        {
+          "type": "lock-state",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "requestId": "lock_1",
+          "locked": false,
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "document-state",
+          "paneSessionId": "1b437c95-af59-4818-9cb5-931749607e9b",
+          "version": 1,
+          "markdown": "# Sibling\n",
+          "digest": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c",
+          "locked": false
+        }
+      ],
+      "incoming": [
+        {
+          "type": "editor-ready",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "rendererSessionId": "3e3f65b0-be73-4824-8703-8dc12853a432"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "send-selection",
+          "requestId": "send_1",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "draftSeq": 0,
+          "docVersion": 1,
+          "selectedText": "Selected bold text 😀."
+        },
+        {
+          "type": "lock",
+          "paneSessionId": "aefdfc91-77a3-4ca4-ad40-8f8c372b3aaf",
+          "requestId": "lock_1",
+          "locked": false,
+          "draftSeq": 0,
+          "docVersion": 1
+        },
+        {
+          "type": "editor-ready",
+          "paneSessionId": "1b437c95-af59-4818-9cb5-931749607e9b",
+          "rendererSessionId": "e1f6b8d2-8203-4ced-8cd8-fd7bacfb837b"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "1b437c95-af59-4818-9cb5-931749607e9b",
+          "success": true,
+          "message": ""
+        }
+      ],
+      "chatIncoming": [
+        {
+          "v": 1,
+          "payload": {
+            "type": "ready",
+            "targetedActions": true
+          }
+        }
+      ],
+      "browseIncoming": [],
+      "activeGroup": {
+        "column": 1,
+        "input": {
+          "uri": {
+            "$mid": 1,
+            "fsPath": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+            "external": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+            "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+            "scheme": "file"
+          },
+          "viewType": "insrc.scratchpad.editor"
+        }
+      },
+      "nativePanes": [
+        {
+          "uri": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+          "column": 2,
+          "active": true
+        },
+        {
+          "uri": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200853-remembered-editing.md",
+          "column": 2,
+          "active": false
+        }
+      ],
+      "tabGroups": [
+        {
+          "column": 1,
+          "tabs": [
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "external": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": false
+            }
+          ]
+        },
+        {
+          "column": 2,
+          "tabs": [
+            {
+              "input": {
+                "viewType": "mainThreadWebview-insrc.chatPanel"
+              },
+              "dirty": false
+            },
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "external": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": false
+            },
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200853-remembered-editing.md",
+                  "external": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200853-remembered-editing.md",
+                  "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200853-remembered-editing.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": false
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "uri": "chatSessionInput:input-0",
+          "dirty": false,
+          "text": ""
+        },
+        {
+          "uri": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200852-native-authoring.md",
+          "dirty": false,
+          "text": "# Authoring\n\nSelected **bold** text 😀.\n"
+        },
+        {
+          "uri": "file:///home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/home/.insrc/scratches/20261129-200853-remembered-editing.md",
+          "dirty": false,
+          "text": "# Sibling\n"
+        }
+      ],
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "rabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T14:38:52.622Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:250973) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nError: Scratchpad editor did not initialize; the file is retained.\n\tat Timeout.<anonymous> (/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34/extension/out/fixture.cjs:8184:48)\n\tat listOnTimeout (node:internal/timers:685:17)\n\tat process.processTimers (node:internal/timers:618:7)\n"
+    }
+  ],
+  "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34",
+  "coordinator": {
+    "runId": "2849a409-e661-47b2-813a-94e39f6b0ead",
+    "inputFingerprint": "3ddd2be154343b965d874ace5c19e4eb9ae6a9d6210c0fa721e339ade29e6a6f",
+    "outputFingerprint": "c7916c04dd4d73fa31a4454a0fb2476901da86a4d171a33cc21721058eb6c3b3"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Scratchpad editor did not initialize; the file is retained.; retained at /home/subho/.insrc/q/s2/insrc-scratch-host-QtTl34\n\nfalse !== true\n"
+}

@@ -1,0 +1,1103 @@
+{
+  "passed": true,
+  "target": "floor",
+  "scenario": "authoring",
+  "version": "1.141.0",
+  "sourceHashes": {
+    "scratch-editor-authoring-host.ts": "5704a5494a91847f7409f53c43119d493ed976f5fd972f1eae9db79d79f9b176",
+    "scratch-native-runner.ts": "b454cc924677bacbc2bd01c586adfb181575904cbdf9b4b9ce7c1184f38a521a",
+    "scratch-native-cdp.ts": "33abecabe9dcbd4b08b9985a7ae5bdd1065e276cfce367cda14431a98d967bdc",
+    "scratch-native-list-models.ts": "f6b1c1ac01d27617e952ed7da4e67ee3279f6d566bd71a5a01c0660b81799a8f",
+    "scratch-saved-list-checks.ts": "76d2a4281cf6e9104448365d76a6b4cfe442427d6713f403d311625c6d615c0e",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261129-190323-remembered-editing.md",
+      "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+    },
+    {
+      "file": "20261129-190324-rejected-paste.md",
+      "sha256": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb"
+    },
+    {
+      "file": "20261129-190327-link-input-paste.md",
+      "sha256": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+    },
+    {
+      "file": "20261129-190330-recovery-failure.md",
+      "sha256": "2fe1ca089232e4f9bfe723372d95ccd7a363f3fca6ed0a87f2eb668863cbcad3"
+    },
+    {
+      "file": "20261129-190331-large-selection.md",
+      "sha256": "dc00f0ff5c790bbc5fa86a1f536a3cc34f3411a1a3e715120dfc64506fe7803d"
+    },
+    {
+      "file": "20261129-190333-dirty-cancellation.md",
+      "sha256": "e4dbceac777e07f1ab79e1538e72aa5d18422e320c190aa0868bc8a75975c08f"
+    },
+    {
+      "file": "20261129-190333-pending-cancellation.md",
+      "sha256": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+    },
+    {
+      "file": "20261129-190334-recovery-cancellation.md",
+      "sha256": "bf8cecce4dfa4eaee6863847d0f5b8c2c6d4a6f7c799d845930734f85df5881e"
+    },
+    {
+      "file": "20261129-190335-unlink-failure.md",
+      "sha256": "53b933c5e2d29d663202f5a499f94622f041bd564371c794cd3ac12f14224ab0"
+    },
+    {
+      "file": "20261129-190336-remembered-locked-mode.md",
+      "sha256": "cafa09a8a90a0858436c06768fc4ee151081f70677ca6881b49a22910f93e647"
+    }
+  ],
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "privateDisplay": true,
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1795959205390
+        },
+        {
+          "phase": "start",
+          "at": 1795959205691,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959205701,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795959205707,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959205709
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959205710,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959205731
+        },
+        {
+          "phase": "start",
+          "at": 1795959206032,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "2e4613477d694fe4eb4eb1cf47df4fa493890188f7f113a2fe64859f4edf3678"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959206034,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "2e4613477d694fe4eb4eb1cf47df4fa493890188f7f113a2fe64859f4edf3678"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "accept",
+          "at": 1795959206038,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "2e4613477d694fe4eb4eb1cf47df4fa493890188f7f113a2fe64859f4edf3678"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206039
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959206039,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "2e4613477d694fe4eb4eb1cf47df4fa493890188f7f113a2fe64859f4edf3678"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206138
+        },
+        {
+          "phase": "start",
+          "at": 1795959206439,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 3,
+            "baseDigest": "14211e4db2d141e99cf08cb058c2af0d946eead5aeabadcdd24c4fc6bd2690a2"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959206440,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 3,
+            "baseDigest": "14211e4db2d141e99cf08cb058c2af0d946eead5aeabadcdd24c4fc6bd2690a2"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "accept",
+          "at": 1795959206445,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 3,
+            "baseDigest": "14211e4db2d141e99cf08cb058c2af0d946eead5aeabadcdd24c4fc6bd2690a2"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206446
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959206446,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 3,
+            "baseDigest": "14211e4db2d141e99cf08cb058c2af0d946eead5aeabadcdd24c4fc6bd2690a2"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206522
+        },
+        {
+          "phase": "start",
+          "at": 1795959206822,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 4,
+            "baseDigest": "fefd838dbbda39813341cb40e268d3aaafd2f4a9976e1793bccade0608c3e47e"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959206825,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 4,
+            "baseDigest": "fefd838dbbda39813341cb40e268d3aaafd2f4a9976e1793bccade0608c3e47e"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "accept",
+          "at": 1795959206828,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 4,
+            "baseDigest": "fefd838dbbda39813341cb40e268d3aaafd2f4a9976e1793bccade0608c3e47e"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206829
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959206829,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 4,
+            "baseDigest": "fefd838dbbda39813341cb40e268d3aaafd2f4a9976e1793bccade0608c3e47e"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "discard",
+          "at": 1795959206958
+        },
+        {
+          "phase": "start",
+          "at": 1795959207258,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 5,
+            "editId": "edit_5",
+            "baseVersion": 5,
+            "baseDigest": "1b02885ef4bd50023911fea0b5b264451870ab0c6f3d09fa9b7f1534f3191c60"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959207260,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 5,
+            "editId": "edit_5",
+            "baseVersion": 5,
+            "baseDigest": "1b02885ef4bd50023911fea0b5b264451870ab0c6f3d09fa9b7f1534f3191c60"
+          },
+          "allowed": true,
+          "requestId": 5
+        },
+        {
+          "phase": "accept",
+          "at": 1795959207264,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 5,
+            "editId": "edit_5",
+            "baseVersion": 5,
+            "baseDigest": "1b02885ef4bd50023911fea0b5b264451870ab0c6f3d09fa9b7f1534f3191c60"
+          },
+          "allowed": true,
+          "requestId": 5
+        },
+        {
+          "phase": "discard",
+          "at": 1795959207265
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959207266,
+          "identity": {
+            "paneSessionId": "4e96f00d-6693-49c6-9ca5-6dfaf8923ef9",
+            "draftSeq": 5,
+            "editId": "edit_5",
+            "baseVersion": 5,
+            "baseDigest": "1b02885ef4bd50023911fea0b5b264451870ab0c6f3d09fa9b7f1534f3191c60"
+          },
+          "allowed": true,
+          "requestId": 5
+        },
+        {
+          "phase": "discard",
+          "at": 1795959207704
+        },
+        {
+          "phase": "start",
+          "at": 1795959208005,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "c2af6f788f43f8fc57026a7cdf10fd20792111da43f542ed4353ddbbb22a8bec"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959208013,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "c2af6f788f43f8fc57026a7cdf10fd20792111da43f542ed4353ddbbb22a8bec"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795959208019,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "c2af6f788f43f8fc57026a7cdf10fd20792111da43f542ed4353ddbbb22a8bec"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959208020
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959208021,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "c2af6f788f43f8fc57026a7cdf10fd20792111da43f542ed4353ddbbb22a8bec"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959209839
+        },
+        {
+          "phase": "start",
+          "at": 1795959210139,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959210140,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "accept",
+          "at": 1795959210145,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1795959210146
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959210147,
+          "identity": {
+            "paneSessionId": "c57e7224-bfd6-49b7-87ed-b2784c1c2a64",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1795959210654
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795959210654
+        },
+        {
+          "phase": "discard",
+          "at": 1795959213435
+        },
+        {
+          "phase": "start",
+          "at": 1795959213735,
+          "identity": {
+            "paneSessionId": "4a72e33c-3c71-4e88-89b0-e1a667e9d160",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "26980f7ec25d09b083c5faaa0f7897ce656fd3516251fba074cd561737c0a618"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959213742,
+          "identity": {
+            "paneSessionId": "4a72e33c-3c71-4e88-89b0-e1a667e9d160",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "26980f7ec25d09b083c5faaa0f7897ce656fd3516251fba074cd561737c0a618"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795959213747,
+          "identity": {
+            "paneSessionId": "4a72e33c-3c71-4e88-89b0-e1a667e9d160",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "26980f7ec25d09b083c5faaa0f7897ce656fd3516251fba074cd561737c0a618"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959213748
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959213749,
+          "identity": {
+            "paneSessionId": "4a72e33c-3c71-4e88-89b0-e1a667e9d160",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "26980f7ec25d09b083c5faaa0f7897ce656fd3516251fba074cd561737c0a618"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959214248
+        },
+        {
+          "phase": "start",
+          "at": 1795959214902,
+          "identity": {
+            "paneSessionId": "39939508-fa08-471c-8b02-3973f19343ba",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959214909,
+          "identity": {
+            "paneSessionId": "39939508-fa08-471c-8b02-3973f19343ba",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795959214913,
+          "identity": {
+            "paneSessionId": "39939508-fa08-471c-8b02-3973f19343ba",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959214969
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959214970,
+          "identity": {
+            "paneSessionId": "39939508-fa08-471c-8b02-3973f19343ba",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795959216884
+        },
+        {
+          "phase": "discard",
+          "at": 1795959217511
+        },
+        {
+          "phase": "start",
+          "at": 1795959217812,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "73bfc8c984fe4a7f35ad9b7d3fc94ef984cc9a23e5863240e25df9f927b113be"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959217820,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "73bfc8c984fe4a7f35ad9b7d3fc94ef984cc9a23e5863240e25df9f927b113be"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795959217826,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "73bfc8c984fe4a7f35ad9b7d3fc94ef984cc9a23e5863240e25df9f927b113be"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795959217826
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959217827,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "73bfc8c984fe4a7f35ad9b7d3fc94ef984cc9a23e5863240e25df9f927b113be"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795959218676
+        },
+        {
+          "phase": "discard",
+          "at": 1795959218833
+        },
+        {
+          "phase": "start",
+          "at": 1795959219134,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 4,
+            "baseDigest": "04578a6fc0fa0cbf7bd1eca48b83061683e11fafbd7d4b3280e627ec64a596c0"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795959219136,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 4,
+            "baseDigest": "04578a6fc0fa0cbf7bd1eca48b83061683e11fafbd7d4b3280e627ec64a596c0"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "accept",
+          "at": 1795959219141,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 4,
+            "baseDigest": "04578a6fc0fa0cbf7bd1eca48b83061683e11fafbd7d4b3280e627ec64a596c0"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1795959219142
+        },
+        {
+          "phase": "confirm",
+          "at": 1795959219143,
+          "identity": {
+            "paneSessionId": "9a4ec5f0-591d-4efd-a900-2e3c7597884c",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 4,
+            "baseDigest": "04578a6fc0fa0cbf7bd1eca48b83061683e11fafbd7d4b3280e627ec64a596c0"
+          },
+          "allowed": true,
+          "requestId": 2
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
+          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "lockedClosedChatSend": {
+          "exactText": "Selected bold text 😀.",
+          "noSubmit": true,
+          "noSelectionWrite": true
+        },
+        "rememberedMode": {
+          "editableNewPane": true,
+          "lockedNewPane": true
+        },
+        "reopenCycles": 12,
+        "rejectedOversizePasteAndFallback": {
+          "realClipboard": true,
+          "rejectedBeforeInsertion": true,
+          "sourceUnchanged": true,
+          "cleanNativeDocument": true,
+          "noUnstagedDraftLost": true
+        },
+        "editableKeyboardSend": {
+          "exactText": "Selected bold text 😀.",
+          "noSubmit": true
+        },
+        "disposedChatSendRetainsCapture": true,
+        "realImagePaste": true,
+        "realFileDrop": true,
+        "nativeLinkFieldPaste": {
+          "realClipboard": true,
+          "unchangedBeforeConfirm": true,
+          "cancelPreservesSource": true,
+          "confirmUpdatesLink": true,
+          "imagePastePreservesSource": true,
+          "textboxUndoPreservesSource": true,
+          "textboxRedoPreservesSource": true,
+          "textboxSaveUsesDocumentBarrier": true
+        },
+        "failedRecoveryFallback": {
+          "injectedENOSPC": true,
+          "canonicalUnchanged": true,
+          "recoveryEmpty": true,
+          "richPaneRetained": true,
+          "fallbackDisabled": true,
+          "copyIncludesMarkdown": true
+        },
+        "trustedNativeEvents": [
+          {
+            "type": "paste",
+            "trusted": true,
+            "files": 1
+          },
+          {
+            "type": "drop",
+            "trusted": true,
+            "files": 1
+          },
+          {
+            "type": "paste",
+            "trusted": true,
+            "files": 0
+          }
+        ],
+        "realPasteDropAndPickers": {
+          "assetCount": 3,
+          "portable": true,
+          "workspaceLink": true,
+          "urlPaste": true
+        },
+        "realPickerCancelAndInvalidImageNoMutation": true,
+        "productionCspLocalImages": {
+          "csp": "default-src 'none'; connect-src 'none'; worker-src blob:; img-src 'self' https://*.vscode-cdn.net data:; font-src 'self' https://*.vscode-cdn.net data:; style-src 'unsafe-inline' 'self' https://*.vscode-cdn.net; script-src 'nonce-aETxuFxAbtjFJBAqzxlhRw==';",
+          "rawInputs": 0,
+          "resizeControls": 0,
+          "images": [
+            {
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/home/.insrc/scratches/assets/ac29efad-e9cd-4e3d-aba2-7d4b0f3023f6.png",
+              "width": 1
+            },
+            {
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/home/.insrc/scratches/assets/d3f843e7-10e7-4846-8f65-a371e7a553ce.png",
+              "width": 1
+            },
+            {
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/home/.insrc/scratches/assets/2cbc54e4-1eb6-42f6-b55d-36ffdac6a928.png",
+              "width": 1
+            }
+          ]
+        },
+        "composerCap": {
+          "bytes": 65535,
+          "endsWithEllipsis": true,
+          "noSubmit": true
+        },
+        "cleanBrowseDelete": {
+          "allMatchingGroupsClosed": true,
+          "unrelatedTabRetained": true,
+          "browseAndMenuRefreshed": true
+        },
+        "dirtyDeleteCancelled": true,
+        "pendingDeleteCancelled": true,
+        "recoveryDeleteCancelled": true,
+        "unlinkFailureReopenedSameFile": true,
+        "saveRefreshWithDisposedUiNoReopen": true,
+        "savedDaemonIntegration": {
+          "create": {
+            "id": "20261129-190336-native-saved-flow-37be4a53f1a34a60983d24ccd80245b3.md",
+            "sourceHash": "5f1b64a10ec43860941b4d8ba094601447aee12096b7e74e70eab6e131818aff",
+            "autoOpenedNative": true
+          },
+          "wholeSavedSearch": {
+            "hiddenSavedMatch": true,
+            "previewDoesNotContainTerm": true
+          },
+          "savedOnlyWhileDirty": {
+            "sourceUnchanged": true,
+            "draftNotSearchable": true
+          },
+          "nativeSave": {
+            "savedDraftSearchable": true,
+            "sourceHash": "15a44bfcc0cc6100c15f63d1e5b30a44d22a2cfd3b8fc40bfdb181bcb9fa23c4"
+          },
+          "externalChange": {
+            "watcherConverged": true,
+            "sourceHash": "04578a6fc0fa0cbf7bd1eca48b83061683e11fafbd7d4b3280e627ec64a596c0"
+          },
+          "clearAndOpen": {
+            "clear": true,
+            "exactNativeUri": "file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/home/.insrc/scratches/20261129-190336-native-saved-flow-37be4a53f1a34a60983d24ccd80245b3.md"
+          },
+          "cancelDelete": {
+            "sourceUnchanged": true,
+            "draftRetained": true,
+            "queryRetained": true,
+            "sameRowAndFocus": true
+          },
+          "cleanDelete": {
+            "allExactTabsClosed": true,
+            "unrelatedRetained": true,
+            "sourceRemoved": true,
+            "currentQueryRetained": true,
+            "menuRefreshed": true
+          },
+          "ipc": {
+            "calls": [
+              {
+                "method": "scratchpad.list.capabilities"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "85effe17-85da-4e17-b74f-ce99996bcdda"
+              },
+              {
+                "method": "scratchpad.list.capabilities"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "c4fbfc90-7358-4941-9e3d-70c331d07e1e"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "40097bf5-81e6-42b7-aba5-60325dbb5282"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "4ef4aeba-96d9-44b4-b96c-7f7431c192bd"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "89c19142-39b9-497b-a0fd-9d994726f0ae"
+              },
+              {
+                "method": "scratchpad.list.capabilities"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "ab17d509-63d0-4128-bff2-bc85c9ab100c"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "25475adf-c285-49fb-ae39-a4e716df21aa"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "f828d0ed-86b7-4de2-b52a-5f961123c525"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "eefa25d2-433a-4c44-ab4c-6d3cf01efc95"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "1de9ed8d-adac-45bb-bf73-a4fc30926b33"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "b320a1c8-0f86-4baf-8806-71569963198b"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "947697d1-07a5-43d9-b3d6-d950bc1cbed0"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "4febe6b6-979b-4fce-972c-c04dff5c4e7c"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "6d1c4805-4665-4584-b04b-b849ddbe5a90"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "430edd91-10ea-4415-a67c-a7c3b203d822"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "634d91d8-6bf1-4ffb-b9d8-43bfe94ad974"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "9d22cb14-e368-41bb-84ef-257c60df7587"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "5f86bd5b-78e1-48ec-827c-487f85ff2d8d"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "3fc4eaf5-e484-4db1-ba56-d28b155ca460"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "2212060e-18e6-495f-b5b0-d95efa5b0c5d"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "429a3719-6b83-4eab-b67b-53d7bfaf70d2"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "7353f338-804f-4659-bd77-3ce2cb287655"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "1cd9fcb1-4b54-45d6-a44a-9a2a45731a0a"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "6a407714-63b0-4bbc-9d93-654becbaba80"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "2770cf49-f1dc-4dba-a60f-019be03772dc"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "92438273-e52f-43ee-a62c-54054741caa6"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "bd2e9569-60d2-4ada-8b40-311ba6fa9472"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "a106eac0-0c1a-450d-b9b0-aaa4fb7e717a"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "1a2a1c5a-7412-441b-bfad-0ad1f1e8f505"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "ed14da82-9f46-423e-a408-aac98ed1f402"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "18cabd30-a93d-4dfd-987c-1d1d8f97ac69"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "7f1feef9-7523-49ac-a06d-08d1b55d1d99"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "d0127b36-8a85-43b2-8548-03174c6b34e1"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "5ebb6945-7a64-4c94-81aa-bb0655c06458"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "0b985217-5f86-4bad-948f-7a38e1826690"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "8267d14c-5cdc-44d8-b75d-9ebf98440014"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "007b18cc-88b5-4d51-941e-1a4161942cde"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "81037383-1502-4341-9e77-81c9f0665d92"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "1cd2d720-029e-4b6c-9ab0-687c204fe0d7"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "d90c3422-3419-4033-8748-1b935ca37ce2"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "e1b33b32-2afb-40b7-944d-c787252050ef"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "203f6330-5c0b-41f0-b445-57660f936aaf"
+              },
+              {
+                "method": "scratchpad.list.reconcile",
+                "requestId": "1f98588d-d8c0-426a-a5d0-d97d8cdbc598"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "774bdb77-e018-492f-8d90-50353fe613a6"
+              },
+              {
+                "method": "scratchpad.list.query",
+                "requestId": "27a7106d-6f31-4221-806a-0f8dcc49edca"
+              }
+            ],
+            "noDefaultSearchOrRegistryCalls": true
+          }
+        }
+      },
+      "warnings": [
+        "[scratches] dropped malformed message: non-string or unknown type",
+        "Scratchpad: Chat closed before the selection could be inserted.",
+        "Scratchpad: fixture recovery disk full",
+        "Scratchpad: Unsupported image content.",
+        "[scratches] dropped malformed message: non-string or unknown type",
+        "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+        "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+        "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.",
+        "[scratches] dropped malformed message: non-string or unknown type",
+        "Save may contain an earlier document version; pending draft remains recoverable.",
+        "Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying."
+      ],
+      "submitted": 0,
+      "chatCreates": 4,
+      "browseCreates": 2,
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "(WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-11-29T13:33:22.100Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:69263) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[68922:1129/190335.794490:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794513:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794517:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794521:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794524:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794528:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794532:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794537:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n[68922:1129/190335.794542:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.\n"
+    }
+  ],
+  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG",
+  "coordinator": {
+    "runId": "5eaecd96-405c-4fdf-a3c3-f2c122bd4f8f",
+    "inputFingerprint": "6f87768554191c9e02b79f8dfa6a5f72e2e4a9a033cc657a88bf86fe4d3e5031",
+    "outputFingerprint": "e543da325d5e87521cad7566335711d0ca222718ce59946e8a0399fb6fa976fd"
+  }
+}

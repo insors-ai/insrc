@@ -123,6 +123,11 @@ export async function run() {
     const pasteLink=async()=>{await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'a',ctrl:true}]});await clipboardData('text/plain',Buffer.from('https://new.test'));await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'v',ctrl:true}]});await until(async()=>(await act(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Native clipboard URL fills the link field');assert.equal(linkDoc.getText(),linkBefore);};
     await openLink();await pasteLink();
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'z',ctrl:true}]});await new Promise(r=>setTimeout(r,500));assert.equal(linkDoc.getText(),linkBefore,'Textbox Undo cannot undo the prior document edit');
+    const textboxAfterUndo=(await act(`${linkPane} .milkdown-link-edit input`)).value;
+    assert.notEqual(textboxAfterUndo,'https://new.test','Textbox Undo changes its own input history');
+    await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Z',ctrl:true,shift:true}]});
+    await until(async()=>(await act(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Textbox Redo restores its own input history');
+    assert.equal(linkDoc.getText(),linkBefore,'Textbox Redo cannot redo a document edit');
     const textboxSaveCount=incoming.filter(m=>m.type==='save'&&linkPane.includes(m.paneSessionId)).length;
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'s',ctrl:true}]});
     await until(()=>incoming.filter(m=>m.type==='save'&&linkPane.includes(m.paneSessionId)).length===textboxSaveCount+1&&!linkDoc.isDirty,'Textbox Save still routes through the document barrier');
@@ -132,7 +137,7 @@ export async function run() {
     assert.equal(linkDoc.getText(),linkBefore,'Textbox image paste cannot mutate Markdown');assert.equal((await readdir(join(sourceRoot,'assets'))).length,assetsBeforeTextboxPaste);
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Escape'}]});assert.equal(linkDoc.getText(),linkBefore);
     await openLink();await pasteLink();await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Enter'}]});await until(()=>linkDoc.getText().includes('[Before](https://new.test)'),'Only explicit link confirmation edits the source');
-    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true,textboxSaveUsesDocumentBarrier:true};
+    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true,textboxRedoPreservesSource:true,textboxSaveUsesDocumentBarrier:true};
     await until(async()=>(await recovery.list(linkUri.toString())).length===0,'Link edit recovery cleared before failure injection');
     const failureNote=await store.createScratch('Recovery failure','# Keep raw **Markdown**\n'),failurePath=await store.resolveScratch(failureNote.id),failureUri=vscode.Uri.file(failurePath.filePath);
     const failurePane=await open(failureNote.id),failureDoc=await vscode.workspace.openTextDocument(failureUri),failureSource=failureDoc.getText();

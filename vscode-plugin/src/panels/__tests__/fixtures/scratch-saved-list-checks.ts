@@ -37,12 +37,13 @@ export async function savedListNativeChecks(deps: {
     deps.chatHost.open();
     const state2 = await act("#insrc-scratchmenu", { expression: "return el.classList.contains('open');" });
     if (!state2) await act("#insrc-scratch", { click: true });
+    await until2(()=>act('#insrc-scratchmenu',{expression:"return {open:el.classList.contains('open'),loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),newAction:!!el.querySelector('[aria-label=\"New scratchpad\"]')};"}),value=>value.open&&!value.loading&&!value.unavailable&&value.newAction,'Current menu did not finish rendering');
   };
   const before = new Set((await store.listScratches()).map((row) => row.id));
   deps.setTitlePrompt(async () => vscode.window.showInputBox({ prompt: "Native saved search title" }));
   await openMenu();
   await act('#insrc-scratchmenu [aria-label="New scratchpad"]', { click: true });
-  await act(".quick-input-widget .monaco-inputbox input", { click: true, text: `Native saved flow ${token2}`, afterTextKeys: [{ key: "Enter" }] });
+  await act(".quick-input-widget .quick-input-box input", { click: true, text: `Native saved flow ${token2}`, afterTextKeys: [{ key: "Enter" }] });
   const rows = await until2(() => store.listScratches(), (value) => value.some((row) => !before.has(row.id)), "Real New did not create its file");
   const entry = rows.find((row) => !before.has(row.id)); assert.ok(entry);
   deps.setTitlePrompt(async () => void 0);

@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1795939304236-d3kv0c",
+    "runId": "wf-1795940301814-fn0tqu",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-29T08:10:16.929Z",
+    "createdAt": "2026-11-29T08:21:10.541Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 502904,
+    "elapsedMs": 158142,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
@@ -27,28 +27,33 @@
     "storyTitle": "List panel caps, previews, delete, and relevance search (menu cap 10)",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "2d38537ab17effc9c8aaf37c02d8217535113348e7a338765b3bc9fa425279a4",
-        "at": "2026-11-29T08:10:20.475Z",
+        "number": 2,
+        "contentHash": "8785cc0c6b40f40f5c1e625e0f674811a80852db0297439af0e39fa304e78e30",
+        "at": "2026-11-29T08:21:14.447Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": []
-    },
-    "revision": 1,
-    "questionResolutions": {
-      "q04286ac9": {
-        "question": "Before plan/build, settle bounded list presentation and transport for unusually long titles/preview lines. Recommendation: bounded display strings with explicit truncation indicators while private index retains complete title/body search; do not silently alter sc3 non-lossy meaning. Record exact DTO fields, byte/character ceilings, response cap and behavior of worst-case1MiB heading/line notes after the user's decision. No silent source loss or recency prefilter.",
-        "status": "resolved",
-        "choice": "List-card titles display at most128Unicode characters total, including a trailing ellipsis when truncated. Each record displays three preview lines. This is presentation only: preserve the complete saved note and full title/body matching in the search index.",
-        "rationale": "Explicit user decision: 'title: limit to 128 char with ellipsis. preview lines: 3 lines per record'. Treat128as the final displayed title length; preview is a three-line display limit, not an additional per-line character truncation. This supersedes the draft's proposed512-codepoint preview-line clipping.",
-        "resolvedAt": "2026-11-29T08:17:20.795Z"
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:23:41.691Z"
       }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
     }
   },
   "body": {
@@ -229,7 +234,7 @@
             "Watch events debounce100ms per id. Full directory+stat reconciliation every10seconds and before a query when last reconciliation is older than10seconds; unchanged strong identity skips body reads. Root replacement/watch failure switches degraded and retries root watch. Save/create/delete refresh calls proposed scratchpad.list.reconcile with validated refs and awaits committed generation, so same-window refresh sees its saved mutation. External changes converge within10seconds plus ingestion; current I/O error is surfaced until recovered. Query never reparses the whole corpus.",
             "Query runs in a daemon-owned worker/read transaction at one committed generation; query and row updates cannot interleave within that response. Iterate records in batches without accumulating full corpus; one active query per panel, cancellation supersedes older work, worker queries have5second deadline and explicit timeout. LMDB opening/closing follows current store ownership/worker lifecycle, with private injected stores in tests. No frontend DB access.",
             "Title extraction is deterministic from saved Markdown: use its leading top-level H1 block (ATX '# ' or Setext '=') if present after optional BOM/blank lines, preserving its text and Unicode rather than slugifying; leading fenced code is not a title. Otherwise use exact basename without .md, with no claim to reconstruct a lost typed title. S007 can later supply authoritative metadata behind same sc3 shape. Do not write/normalize the note.",
-            "For generated H1 notes, body starts after that leading title block and separator blank lines; otherwise body is all content. previewLines is the first up-to3physical body lines, preserving intervening empty lines, CRLF decoded to line boundaries. Per-line visual clipping <=512Unicode codepoints uses previewTruncated=true and ellipsis, never alters full foldedBody. Query matching always uses full supported saved body, including content beyond preview and general8192-character doc-search caps.",
+            "For generated H1 notes, body starts after that leading title block and separator blank lines; otherwise body is all content. previewLines is the first up-to3physical body lines, preserving intervening empty lines, CRLF decoded to line boundaries. Each record displays three preview lines. Apply a three-line presentation clamp to the preview as a whole; there is no512-character per-line cutoff. Display title is at most128Unicode characters total; when longer, show its first127characters and one ellipsis. Keep complete saved title/body in the index and original file; neither display limit changes matching. Query matching always uses full supported saved body, including content beyond preview and general8192-character doc-search caps.",
             "Search is lexical only: normalize NFKC then Unicode lowercase, trim/split whitespace into <=16terms; every term must occur as literal substring in title or body. Title tier0 when every term occurs in title, otherwise matching tier1. Sort tier ascending,mtime descending,stableId ascending using locale-independent comparator. Empty/whitespace search sorts mtime then stableId. Search whole scope before taking20; menu query has no search and limit10. No regex evaluation, recency pre-cap, semantic ranking or automatic context insertion.",
             "Proposed performance qualification uses1000saved notes/64MiB aggregate plus20full1MiB notes; query p95<=250ms warm daemon and<=500ms end-to-end from debounced request on recorded reference hardware. Index startup reports progress without blocking editor typing; timeout errors never manufacture exhaustive counts. These are proposed S002 acceptance budgets requiring human LLD approval, separate from S001150/1500ms measurements. No hard corpus-count cap is imposed."
           ]
@@ -432,6 +437,10 @@
         {
           "input": "Mouse/keyboard Delete on card, repeated delete, clear during delete, panel reopened",
           "expected": "Delete never bubbles into open, duplicate job shares pending state, cancellation preserves source and query. Success refresh targets current query; panel lifetime/request guards reject late old callbacks."
+        },
+        {
+          "input": "Displayed title longer than128Unicode characters; a preview paragraph that exceeds three visible lines",
+          "expected": "Display first127title characters plus one ellipsis; show a three-line preview per record. Preserve full saved title/body and search every supported saved byte; there is no512-character-per-line cutoff."
         }
       ],
       "invariantsToPreserve": [
@@ -465,7 +474,8 @@
             "Whole-corpus literal title-first search counts ranks clears and rejects stale replies",
             "Heading/title fallback, CRLF/BOM, fenced first block, Unicode normalization, physical empty preview lines and complete match near1MiB end",
             "Closed IPC/webview shapes, query/request caps, unsafe root/filename/type/symlink/TOCTOU and fatal UTF8 refusal",
-            "Query lifecycle fake clocks:150msdebounce, immediate clear, cancellation, stale/lifetime response rejection, retain focus/input through refresh"
+            "Query lifecycle fake clocks:150msdebounce, immediate clear, cancellation, stale/lifetime response rejection, retain focus/input through refresh",
+            "Displayed title boundary127/128/129Unicode characters, including ellipsis in the128limit; emoji/codepoint safety; three visible preview lines per record, without per-line character truncation or changed saved/search bytes."
           ],
           "fixturesNeeded": [
             "Extend existing scratch store/host/panel fakes rather than replacing native editor safety logic",
@@ -705,13 +715,12 @@
     ],
     "chosenAlternative": "a2",
     "openQuestions": [
-      "Before plan/build, settle bounded list presentation and transport for unusually long titles/preview lines. Recommendation: bounded display strings with explicit truncation indicators while private index retains complete title/body search; do not silently alter sc3 non-lossy meaning. Record exact DTO fields, byte/character ceilings, response cap and behavior of worst-case1MiB heading/line notes after the user's decision. No silent source loss or recency prefilter.",
       "Before plan/build, complete DTO detail and acceptance bookkeeping identified by the self-check: exact capability/query/result/error/ref shapes with closed runtime validation, concrete main-thread/worker query cancellation ownership, and explicit k1/k2/k4/k5/k6 scoring for every alternative. Proposed250mswarm/500msend-to-end query budgets are S002 design targets requiring human agreement, not measured performance or inherited S001 proof."
     ],
     "uxDefinition": {
       "type": "AdaptiveCard",
       "version": "1.5",
-      "narrative": "Illustrative S002 list panel and chat menu, with saved-only search at the top and accessible card actions. Search never appears inside the note. State examples explain errors and cancelled deletion; this mock does not prove native integration.",
+      "narrative": "S002 list cards show titles capped at128characters including ellipsis and three visible preview lines per record. The long-title example demonstrates clipping; full saved title/body remain searchable. This is a design mock, not native implementation evidence.",
       "body": [
         {
           "type": "TextBlock",
@@ -729,7 +738,7 @@
         },
         {
           "type": "TextBlock",
-          "text": "Showing20of37matches · Saved notes",
+          "text": "Showing 20 of 37 matches · Saved notes",
           "isSubtle": true,
           "wrap": true,
           "description": "Count before result cap; unavailable/degraded state changes this wording."
@@ -740,20 +749,38 @@
           "items": [
             {
               "type": "TextBlock",
-              "text": "Deployment rollback notes",
+              "text": "Deployment rollback notes for the production release: database migration checks, service health verification, incident timeline…",
               "weight": "bolder",
               "wrap": true,
-              "description": "Readable Unicode title from saved leading H1; clipping decision is pending."
+              "description": "Long-title example: exactly128Unicode characters including the trailing ellipsis. Original saved title stays complete."
+            },
+            {
+              "type": "Container",
+              "description": "Exactly three visible preview lines for this record. The actual list applies a three-line presentation clamp; no character cutoff per line and no saved/search-text truncation.",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Roll back the latest deployment.",
+                  "wrap": false,
+                  "description": "Preview line 1 of3, displayed separately so it cannot collapse into a single paragraph."
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "Check the service health.",
+                  "wrap": false,
+                  "description": "Preview line 2 of3, displayed separately so it cannot collapse into a single paragraph."
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "Keep the migration log.",
+                  "wrap": false,
+                  "description": "Preview line 3 of3, displayed separately so it cannot collapse into a single paragraph."
+                }
+              ]
             },
             {
               "type": "TextBlock",
-              "text": "Roll back the latest deployment.\nCheck the service health.\nKeep the migration log.",
-              "wrap": true,
-              "description": "Exactly the first three physical saved-body lines, not a search snippet."
-            },
-            {
-              "type": "TextBlock",
-              "text": "Modified29Nov2026,13:10",
+              "text": "Modified 29 Nov 2026, 13:10",
               "isSubtle": true,
               "description": "Recency metadata; ties use stableId."
             },
@@ -777,6 +804,13 @@
         },
         {
           "type": "TextBlock",
+          "text": "Titles: up to 128 characters, including … when clipped. Preview: 3 lines per record. Full saved text is searchable.",
+          "wrap": true,
+          "isSubtle": true,
+          "description": "Explains the two user-selected display bounds without imposing source or search truncation."
+        },
+        {
+          "type": "TextBlock",
           "text": "Cancelled deletion: save or revert this note and resolve pending or recovered drafts before retrying.",
           "color": "warning",
           "wrap": true,
@@ -790,7 +824,7 @@
         },
         {
           "type": "TextBlock",
-          "text": "Chat menu: New scratchpad · Browse all ·10most recent notes",
+          "text": "Chat menu: New scratchpad · Browse all · 10 most recent notes",
           "wrap": true,
           "description": "Menu has no search query and keeps New/Browse actions even when index is unavailable."
         }
@@ -1074,6 +1108,12 @@
       "id": "c42",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
+    },
+    {
+      "id": "c12",
+      "kind": "stakeholder",
+      "ref": "User decision in this session: title128characters including ellipsis; preview3lines per record.",
+      "quotedText": "title: limit to 128 char with ellipsis. preview lines: 3 lines per record"
     }
   ]
 }

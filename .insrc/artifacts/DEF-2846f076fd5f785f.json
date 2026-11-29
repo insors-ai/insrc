@@ -134,9 +134,10 @@
       "adapter": "github",
       "epicStatus": "open",
       "storyStatus": {
-        "s1": "open"
+        "s1": "open",
+        "s2": "open"
       },
-      "lastSyncedAt": "2026-11-29T07:56:49.885Z"
+      "lastSyncedAt": "2026-11-29T08:14:20.061Z"
     }
   },
   "body": {

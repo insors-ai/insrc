@@ -1,0 +1,366 @@
+<!-- insrc:artifact LLD-2846f076fd5f785f-s2 -->
+
+# LLD: STORY-2846f076fd5f785f-s2 — List panel caps, previews, delete, and relevance search (menu cap 10)
+
+## Summary
+
+**Epic:** `linked-scratchpads-vs-code`
+**HLD base run:** `wf-1795803141296-eodyo2`
+**HLD effective hash:** `6a3ff5cbf2ff...`
+**Tracker:** [insors-ai/insrc#390](https://github.com/insors-ai/insrc/issues/390)
+
+S002 makes the scratchpad list searchable and scannable: up to20cards with three saved-body lines and per-row delete, plus10recent pads in the chat menu. A private daemon index supplies real titles and complete saved-text matching without reparsing files when the list renders. Cards continue to open the S001 editor, and deletion preserves its dirty, pending and recovery protections.
+
+## Contents
+
+1. [Epic impact analysis](#1-epic-impact-analysis)
+2. [HLD context](#2-hld-context)
+3. [Contract details](#3-contract-details)
+4. [Data model changes](#4-data-model-changes)
+5. [Diagrams](#5-diagrams)
+6. [Interaction with shared contracts](#6-interaction-with-shared-contracts)
+7. [Error paths](#7-error-paths)
+8. [Test strategy](#8-test-strategy)
+9. [Migration](#9-migration)
+10. [Alternatives considered](#10-alternatives-considered)
+11. [UX](#11-ux)
+12. [References](#12-references)
+13. [Open questions](#13-open-questions)
+
+## 1. Epic impact analysis
+
+**Stories covered:** `s1`
+
+S001 changed scratch-store/identity, scratch-host, panels, activation, shared refresh and native editor lifecycle. Reuse sc1 home-scope basename identities without assigning repo associations; leave persisted rename/archive metadata to S007. Reuse the exact native open/delete APIs: never unlink through daemon/list code, auto-save, discard pending drafts or reopen the legacy renderer. Preserve dirty/conflict/recovery refusal, per-pane freeze/close/recheck semantics, shared create/save/delete refresh, lock and click-only bounded Send, local assets/CSP, existing supported1MiB/2MiB editor bounds and300ms idle validation. S002 should change only list read-model/query/refresh/menu/browse contracts and tests; no renderer synchronization/undo redesign. Existing metadata-only unlimited browse and five-item menu require replacement by sc3; this is not a completed S001 promise. Approved BUILD69 completed with all24task gates; latest LLD9 is an acceptance-only revision, so read prior source/tests/qualification rather than treating its reduced text as complete implementation detail. Preserve historical timing failures and platform limitations. S002 must requalify current native browse/menu/open/delete and pending/dirty/recovery behavior, plus index correctness/performance; prior S001 tests alone do not qualify the new daemon integration.
+
+**Sources:**
+- .insrc/artifacts/BUILD-2846f076fd5f785f-s1.json
+- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md
+- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md
+- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md
+- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/ROUND2-SAVE-QUALIFICATION.json
+- vscode-plugin/src/panels/scratch-editor-native.ts
+- vscode-plugin/src/chat/scratch-store.ts
+- vscode-plugin/src/extension.ts
+
+## 2. HLD context
+
+> See **HLD-2846f076fd5f785f** § 2. Framework summary
+
+**Rollout phase:** Phase B2 — List, find, dated entries, lifecycle
+**Owns:** `sc3` (ScratchpadListReadModel)
+**Consumes:** `sc1` (ScratchpadRef)
+
+**Adjacent scope (owned by other stories — do NOT implement here):**
+- `s1`: Milkdown + Crepe hosted in one VS Code CustomTextEditorProvider pane is private to s1. It owns rendering/editing, per-pane lock/pencil controls, explicit selection Send popup, versioned transaction/document synchronization, local asset packaging and TextDocument lifecycle integration. It preserves the .md file and sc1 identity, replaces the old textarea/save protocol atomically and retains browse/new/delete/send/list-refresh behavior. Locked mode keeps selection and Send available; a custom tooltip may be needed because default formatting toolbars can hide when read-only. No s8 attachments, s7 metadata persistence, backlinks or search ranking are implemented here. — owns `sc1`
+- `s3`: Find-in-note's match highlighting, wraparound navigation, and collapsed-section reveal operate entirely on the open editor's live text buffer — no cross-story data or contract is produced or consumed.
+- `s4`: The entry-boundary/timestamp Markdown convention, day-grouping, and the Undated bucket are private to how one note's content renders; no story downstream of s4 in the Epic's dependency graph consumes dated-entry structure, so it is not exposed as a shared contract.
+- `s5`: The link-target picker UI and the qualified-target Markdown syntax (percent-encoded target segments, versioned, per the HLD's resolved open question) are private to s5; sc2 exposes only the resolved-reference and backlink-query shape s6 consumes, not the authoring UI or syntax. — owns `sc2`
+- `s6`: The backlink view's grouping-by-source-note rendering, on the pad and on file/symbol surfaces, is private UI; no story is downstream of s6 in the Epic's graph, so it exposes no further contract.
+- `s7`: The archive/restore state machine, the permanent-delete confirmation flow, and the decision of where stable ID/repo-association/archive-state are actually persisted are private to s7; it extends sc1's bare ScratchpadRef with lifecycle state but does not re-expose that lifecycle representation as a further contract, since s8/s9/s10 only need sc1's identity.
+- `s8`: The attach-to-turn picker UI, the removable-preview rendering, and revision-pinning for a queued turn are private to s8; it consumes sc1 to cite the note and exposes no further contract, since only s9 depends on s8 and s9's own need (provenance link) is satisfied by sc1 directly.
+- `s9`: The promote-to-draft action's brainstorm/ISSUE routing and idempotent-retry handling are private to s9; no story is downstream of s9 in the Epic's graph.
+- `s10`: The tag-filter UI and starter-template catalog are private to s10; it extends sc3's list read-model with the tags field but no story is downstream of s10 in the Epic's graph.
+
+## 3. Contract details
+
+**Surface level:** internal-shared
+
+### 3.1 `ScratchpadListReadModel`
+
+```typescript
+interface ScratchpadListReadModel { query(input: ScratchpadListQuery & { protocolVersion: 1 }): Promise<ScratchpadListResult>; reconcile(input: { protocolVersion: 1; refs?: readonly ScratchpadRef[] }): Promise<{ generation: number; status: 'ready' | 'indexing' | 'degraded' }>; }
+```
+
+**Parameters:**
+- `input: ScratchpadListQuery & { protocolVersion: 1 }` — Proposed IPC scratchpad.list.query, fixed daemon-owned home root; limit10for menu or20for panel, optional list-only search. No caller filesystem root or Markdown payload.
+
+**Returns:** `ScratchpadListResult` — Proposed result {protocolVersion:1,generation,status,entries,totalMatches,totalNotes,unavailableCount,reconciledAt,issues}. entries expose sc3 fields plus sourceDigest, size and previewTruncated; totalMatches is computed before limit. Results with any skipped/unreadable/oversized rows are explicitly degraded and cannot claim an exhaustive match count.
+
+**Errors:**
+- `InvalidParams` when Unknown fields, version!=1, unsupported scope, limit not10/20, nonstring/over512UTF8-byte query, >16terms, malformed refs or >20reconcile refs.
+- `MethodNotFound / UnsupportedVersion` when Old daemon lacks capability; show update/retry state and do not fall back to disk scans or claim no results.
+- `IndexUnavailable / QueryTimedOut` when DB failure, interrupted startup reconciliation or5second query deadline; show visible incomplete/unavailable status, retain original files and last rows only if explicitly stale.
+
+**Preconditions:**
+- Consume unchanged sc1 home scope and validated basename identity; only saved bytes under the daemon's fixed ~/.insrc/scratches root are indexed.
+- Proposed new src/shared/scratchpad-list.ts holds serializable DTOs; preserve vscode-plugin/src/chat/scratch-identity.ts re-export compatibility when factoring sc1 type. Backend must not import plugin or vscode runtime.
+- Expose protocolVersion1 through proposed scratchpad.list.capabilities before querying; atomic handshake identifies accepted versions and maxNoteBytes1048576, maxQueryBytes512, menuLimit10, panelLimit20. Old clients ignore new methods; new clients show actionable unavailable state with New/open existing native functions intact.
+
+**Postconditions:**
+- Implement proposed private LMDB named databases scratchpadListRow and scratchpadListMeta in existing daemon-owned store lifecycle. One scope has0..N rows; one (scope,stableId) owns at most one derived row. No Entity, repo registry allocation, Lance embedding, graph relationship, default search inclusion, CLI/JetBrains UI, or cloud/LLM use.
+- A row contains schemaVersion1,ref,validated basename,source identity(dev,ino,size,mtimeNs,ctimeNs), SHA256 of complete bytes, title,previewLines,foldedTitle,foldedBody and readability status. Persist derived rows and generation atomically; an error invalidates prior searchable content rather than serving old text as fresh. Never store drafts or recovery bytes.
+- Daemon watches only immediate supported .md children of fixed home root; root/file symlinks, directories, traversal, special files and disallowed names are refused using no-follow descriptor reads and before/after identity checks. Factor/reuse existing guarded ScratchStore read semantics in a shared vscode-free helper rather than weaken or fork them. Root absent is a valid empty corpus; permission/symlink root is an error. Never enroll root as a repo.
+- Start watcher before initial inventory; process reads serially with a coalesced latest-per-id queue and cancellation tokens so stale parse completion cannot resurrect removed/replaced files. Each source read is <=1MiB+1byte; >1MiB is visibly unavailable without truncating searchable body. Cold startup reconciles all current inventory and removes missing rows before status ready. Indexing/partial results carry status and incomplete count wording.
+- Watch events debounce100ms per id. Full directory+stat reconciliation every10seconds and before a query when last reconciliation is older than10seconds; unchanged strong identity skips body reads. Root replacement/watch failure switches degraded and retries root watch. Save/create/delete refresh calls proposed scratchpad.list.reconcile with validated refs and awaits committed generation, so same-window refresh sees its saved mutation. External changes converge within10seconds plus ingestion; current I/O error is surfaced until recovered. Query never reparses the whole corpus.
+- Query runs in a daemon-owned worker/read transaction at one committed generation; query and row updates cannot interleave within that response. Iterate records in batches without accumulating full corpus; one active query per panel, cancellation supersedes older work, worker queries have5second deadline and explicit timeout. LMDB opening/closing follows current store ownership/worker lifecycle, with private injected stores in tests. No frontend DB access.
+- Title extraction is deterministic from saved Markdown: use its leading top-level H1 block (ATX '# ' or Setext '=') if present after optional BOM/blank lines, preserving its text and Unicode rather than slugifying; leading fenced code is not a title. Otherwise use exact basename without .md, with no claim to reconstruct a lost typed title. S007 can later supply authoritative metadata behind same sc3 shape. Do not write/normalize the note.
+- For generated H1 notes, body starts after that leading title block and separator blank lines; otherwise body is all content. previewLines is the first up-to3physical body lines, preserving intervening empty lines, CRLF decoded to line boundaries. Per-line visual clipping <=512Unicode codepoints uses previewTruncated=true and ellipsis, never alters full foldedBody. Query matching always uses full supported saved body, including content beyond preview and general8192-character doc-search caps.
+- Search is lexical only: normalize NFKC then Unicode lowercase, trim/split whitespace into <=16terms; every term must occur as literal substring in title or body. Title tier0 when every term occurs in title, otherwise matching tier1. Sort tier ascending,mtime descending,stableId ascending using locale-independent comparator. Empty/whitespace search sorts mtime then stableId. Search whole scope before taking20; menu query has no search and limit10. No regex evaluation, recency pre-cap, semantic ranking or automatic context insertion.
+- Proposed performance qualification uses1000saved notes/64MiB aggregate plus20full1MiB notes; query p95<=250ms warm daemon and<=500ms end-to-end from debounced request on recorded reference hardware. Index startup reports progress without blocking editor typing; timeout errors never manufacture exhaustive counts. These are proposed S002 acceptance budgets requiring human LLD approval, separate from S001150/1500ms measurements. No hard corpus-count cap is imposed.
+
+### 3.2 `createScratchPanels`
+
+```typescript
+createScratchPanels(deps: ScratchPanelsDeps & { list: ScratchpadListReadModel }): ScratchPanels
+```
+
+**Parameters:**
+- `deps.list: ScratchpadListReadModel` — Injected daemon IPC adapter instead of store.listScratches for list render; store and native editor remain action owners.
+
+**Returns:** `ScratchPanels` — Same openBrowse/openDocument/deleteDocument/refreshBrowse/dispose lifecycle, with persistent query/focus state and incremental data updates.
+
+**Errors:**
+- `ListUnavailable` when Capability, query or refresh failure renders error/retry with query preserved; do not display zero-results success.
+
+**Preconditions:**
+- Keep one list panel separate from the open note; cap every success render at20cards.
+- Webview validates closed version1 search/open/delete envelopes, bounded requestId/query/id and ignores unknown fields.
+
+**Postconditions:**
+- Mount search/control shell once. Webview sends query after150ms trailing gap and immediately on clear; requestId+panel lifetime+query generation gate replies. Reconcile refresh reuses current query; stale responses cannot replace later search, clear, delete, disposed or recreated panel state.
+- Accessible input labeled Search scratchpads, Escape clears, Enter opens only a focused card, Tab reaches separate Open and Delete controls. Cards display title, first3body lines,mtime and delete icon; blank, loading, no notes, no matches, degraded/error, deleting and cancelled-delete states are distinct. All title/body/query/error text is escaped or assigned via textContent under existing nonce CSP.
+- Card body is one keyboard-operable open action; Delete is a sibling button with stopPropagation, never nested button. A delete click cannot open the card. Row is pending/disabled while native deleteDocument runs; remove only after 'deleted' and acknowledged reconcile, then refill from same query. Cancellation keeps row, query, focus and source; failure surfaces inline and permits retry. Do not add S007 archive/trash/confirmation semantics.
+- No selection Send handler or note editor find/search changes; no automatic chat insert/submit. Changed browse UI uses message-based DOM updates so typing/caret is retained across refresh.
+
+### 3.3 `createScratchHost`
+
+```typescript
+createScratchHost(deps: ScratchHostDeps & { list: ScratchpadListReadModel }): ScratchHost
+```
+
+**Parameters:**
+- `deps.list: ScratchpadListReadModel` — Shared protocol1 daemon adapter for menu10 saved entries.
+
+**Returns:** `ScratchHost` — Existing scratch intents and selection Send remain; menu list maps sc3 title/ref to existing ScratchEntry-compatible id/name/mtime/size fields.
+
+**Errors:**
+- `ListUnavailable` when Menu retains New/Browse actions and shows error/retry instead of empty success.
+
+**Preconditions:**
+- Keep New/Browse actions always present. Set SCRATCH_MENU_LIMIT10; never use panel search for recent menu.
+
+**Postconditions:**
+- Use latest menu request/lifetime guard so earlier query success cannot overwrite newer failure or mutation refresh. Native create/save/delete refresh reconciles changed refs before querying menu and current browse. Existing bounded explicit composer Send and created-but-open-failed reporting remain unchanged.
+
+### 3.4 `registerScratchEditor`
+
+```typescript
+registerScratchEditor(deps: ScratchNativeDeps): { openDocument(id: string): Promise<void>; deleteDocument(id: string): Promise<'deleted' | 'cancelled'>; accepts(uri: VSCode.Uri): Promise<boolean>; dispose(): Promise<void>; }
+```
+
+**Returns:** `Existing native editor service` — Consumed unchanged; index has no mutation authority.
+
+**Preconditions:**
+- Only guarded validated basename IDs from sc1 may reach existing native operations.
+
+**Postconditions:**
+- S002 delegates open and delete to S001. Keep pending/dirty/conflict/recovery cancellation, multi-pane freeze/close/rechecks and post-delete refresh. Refuse stale/missing/symlink targets at action time even if an old row existed; daemon generation is not authorization.
+
+## 4. Data model changes
+
+### 4.1 `ScratchpadListEntry` — new
+
+sc3 derived saved-note read projection keyed by sc1(scope,stableId); additive response metadata distinguishes freshness/truncation. One saved source owns0..1row; one committed index generation exposes0..Nrows; deleting source invalidates only its derived row. Identity/lifecycle ownership remains S001/S007. sc3 optional tags reserved for S010 and omitted in S002.
+
+**Call sites:**
+- `vscode-plugin/src/chat/scratch-host.ts`
+- `vscode-plugin/src/panels/scratch-panels.ts`
+- `vscode-plugin/src/extension.ts`
+
+### 4.2 `ScratchpadRef` — invariant-change
+
+No semantic change: retain insrc:scratchpads:home plus basename. Share type declaration through dependency-safe DTO module and preserve plugin re-export. No workspace/repo inference or new mapping persistence.
+
+**Call sites:**
+- `vscode-plugin/src/chat/scratch-identity.ts`
+- `vscode-plugin/src/chat/scratch-store.ts`
+
+## 5. Diagrams
+
+- [ER model](./er-model.html)
+- [Sequence diagram](./sequence-diagram.html)
+- [Component dependencies](./component-dependency.html)
+
+## 6. Interaction with shared contracts
+
+| Contract | Role | How |
+| :--- | :--- | :--- |
+| `sc3` | implements | S002 owns daemon query/title/preview projection, its local lexical ranking and menu/list consumers. Keep public sc3 fields compatible and optional tags untouched; generation/status/count are additive query-envelope metadata. |
+| `sc1` | consumes | Use unchanged home identity; never derive ownership from active workspace. Later S007 associations must preserve IDs and extend the index adapter through explicit migration; S002 builds no rename/archive identity layer. |
+
+## 7. Error paths
+
+**Error cases**
+
+- **Older/unavailable daemon or protocol mismatch** (recoverable)
+  - Detection: Capabilities RPC returns method-not-found, unsupported version or connection failure; runtime DTO parser rejects mismatched response.
+  - Response: Show update/retry or disconnected state; keep New/native open functions available, do not silently disk-scan or render no matches. Reconnect restarts capabilities and current query with new lifetime.
+  - User impact: Saved list search unavailable until daemon is compatible; note content remains intact.
+- **Unreadable, unsafe, invalid UTF8 or oversized saved source** (recoverable)
+  - Detection: No-follow descriptor identity checks, fatal UTF8 decode, supported-name/root checks, 1MiB+1bounded read and post-read fstat mismatch.
+  - Response: Invalidate previous searchable text for that id and retain explicit unavailable inventory entry/count. Do not return stale text as fresh or claim exhaustive results. Retry changed source on reconcile; ENOENT removes row only after authoritative inventory/read result. Never truncate body to fit search.
+  - User impact: List discloses excluded note and retry; source remains untouched and safe native open may be attempted only through revalidation.
+- **DB write/full disk or corrupt/incompatible derived cache** (recoverable)
+  - Detection: Store transaction/open/schema validation fails or committed row cannot decode.
+  - Response: Do not advance index generation/freshness on failure; surface IndexUnavailable and stop fresh queries until derived state is repaired/rebuilt. Clear only the private derived namespace through its schema recovery path after recording diagnostic, never source .md/assets/recovery or unrelated LMDB tables. Startup cannot treat pre-crash rows as freshly reconciled.
+  - User impact: Index unavailable with Retry; original files and editor drafts remain safe.
+- **Watch loss/root replacement/event overflow or silent missed events** (recoverable)
+  - Detection: Watcher error/close, root dev/ino change and periodic10second full inventory/stat comparisons.
+  - Response: Invalidate freshness, reattach fixed-root watch, reconcile saved sources and removals. Use per-id mutation token before async read and recheck at publish. Refuse ready status if inventory failed; repeat periodic reconciliation regardless of event health.
+  - User impact: External updates may take up to10seconds plus read time; degraded status is explicit rather than indefinitely stale results.
+- **Search replies race query/clear/refresh/delete/disposal** (recoverable)
+  - Detection: Response requestId,query revision,panel lifetime or index generation is older than current accepted request.
+  - Response: Drop obsolete response without changing rows,input,caret,error or busy state. At most one active/one latest queued query per panel; cancel old server work. Dispose removes timers/listeners/worker requests; menu has its own lifetime guard.
+  - User impact: Typing and clear remain stable; stale matches cannot reappear after a successful delete.
+- **Query cancellation/deadline or degraded corpus** (recoverable)
+  - Detection: Abort/deadline signal or inventory rows with failed ingestion.
+  - Response: Timeout is an error, not an empty success; incomplete matches are labeled 'matches in available notes' with unavailable count, never exact whole-corpus result count. Preserve current query and clearly stale last results if shown. Query worker yields/cancels without blocking daemon IPC or editor.
+  - User impact: Can retry; no false assertion that a missing result does not exist.
+- **Native delete cancelled by pending/dirty/recovery/conflict or stale target** (recoverable)
+  - Detection: Existing registerScratchEditor.deleteDocument returns cancelled or rejects guarded identity/path check.
+  - Response: Keep row and input; show cancellation/error inline and restore focus to same control. Do not auto-save, discard recovery or invoke daemon unlink. On success await changed-ref reconcile; if that refresh fails, suppress the known-deleted row locally with a generation-scoped tombstone and show refresh error until authoritative query confirms deletion, rather than resurrecting it.
+  - User impact: Unsaved drafts survive; deletion only succeeds under existing safe rules.
+- **Untrusted query/text/id or malformed webview message** (recoverable)
+  - Detection: Closed shape parser checks envelope/version/type/requestId/basename/query bytes and bounded counts before dispatch; renderer treats all response strings as text.
+  - Response: Reject without evaluating regex/HTML/commands or reading caller paths. Log operation/id/error code without note/query text; no payload-body logging.
+  - User impact: No note loss or execution; valid next input works.
+
+**Edge cases**
+
+| Input | Expected |
+| :--- | :--- |
+| Empty or whitespace query; no notes; fewer than20notes | Whitespace query equals recency mode; no-notes CTA differs from no matches. Return all available entries up to20 and exact count only when corpus is ready. |
+| 100matching notes, oldest note is sole title match; mtime ties and duplicate titles | Search entire scope before limit, title tier comes first even when older than newest20; deterministic mtime/id tie break and identity-addressed actions avoid title ambiguity. |
+| CRLF/BOM, Unicode title, Setext H1, H1-like text in leading fenced code, no heading, blank body lines, long preview lines | Title rule only recognizes leading top-level H1; fences stay body. Preserve Unicode heading text without slug loss; filename fallback disclosed for headingless notes. Preview first3physical body lines includes interior blank lines; explicit presentation clipping does not change search. |
+| Literal punctuation, accents, composed/decomposed Unicode, search beyond8192characters and near1MiB end | Apply declared NFKC+lowercase and literal all-term substring semantics; no regex/HTML parsing and no hidden snippet truncation. Validate each supported full body. |
+| Dirty or pending editor differs from saved file, undo without save, cancelled save | List/search show saved projection only and label that scope; no draft export or full-document validation on query typing. Open note retains live S001 document. Successful native save triggers reconcile. |
+| Cold daemon, interrupted initial crawl, source rename/replacement, concurrent windows, nonexistent root | Indexing/degraded explicit until full reconciliation; missing root yields ready empty without creating/enrolling it. Legacy filename rename means remove/add under current sc1, with stable rename mapping deferred to S007. Other windows retain normal VSCode external change/delete semantics; do not claim distributed deletion locks. |
+| Mouse/keyboard Delete on card, repeated delete, clear during delete, panel reopened | Delete never bubbles into open, duplicate job shares pending state, cancellation preserves source and query. Success refresh targets current query; panel lifetime/request guards reject late old callbacks. |
+
+**Invariants to preserve**
+
+- sc1 home-scope basename identity and guarded no-follow store operations; no repo enrollment or active workspace identity inference. Context symbol/data-model bundles plus source validation. [[c1]]
+- Use S001 native open/delete and keep dirty/pending/conflict/recovery refusal, exact tab close and post-async rechecks. Context usage/example and completed S001 evidence. [[c3]]
+- Preserve explicit click-only capped composer insertion, local CSP assets, native document save/undo and300ms editor validation gap; list search introduces no note editing or automatic context. Context usage and test bundles. [[c5]]
+- No client DB opens, no cloud REST/LLM use, no default general-search exposure of home notes; daemon projection is derived and private. Approved HLD slice and context search bundle. [[c4]]
+
+## 8. Test strategy
+
+**Test framework:** `node:test + node:assert/strict in *.test.ts, TypeScript via repository canonical npm test coordinator on Node22.22.1; existing injected store/host/panel fakes, Playwright production-bundle webview tests and real VSCode extension-host/CDP native fixtures. Backend tests use isolated private LMDB stores; never live graph data.`
+
+**Test levels**
+
+- **unit** — Deterministic projection/query/race correctness and no unsafe actions.
+  - Subjects: `Menu returns10saved recents with New/Browse actions and stale-response protection`, `List caps20cards with exact first3body lines and safe per-row delete`, `Whole-corpus literal title-first search counts ranks clears and rejects stale replies`, `Heading/title fallback, CRLF/BOM, fenced first block, Unicode normalization, physical empty preview lines and complete match near1MiB end`, `Closed IPC/webview shapes, query/request caps, unsafe root/filename/type/symlink/TOCTOU and fatal UTF8 refusal`, `Query lifecycle fake clocks:150msdebounce, immediate clear, cancellation, stale/lifetime response rejection, retain focus/input through refresh`
+  - Fixtures: `Extend existing scratch store/host/panel fakes rather than replacing native editor safety logic`, `Inject clock, directory watcher, guarded FS and abortable query adapter; mutation tokens and disk-full fault points`
+- **contract** — Wire/version/sc1/sc3 compatibility and isolation.
+  - Subjects: `Protocol1capabilities/query/reconcile golden DTO parsing; missing methods/old daemon/malformed response show unavailable, never empty success`, `Same(homeScope,id)across new/menu/list/native routes and future optional tags ignored; no active workspace leakage`, `No default search.query/entity/repo indexing/LLM calls for home projection; no frontend LMDB/Lance opens`, `Response row/string/count bounds; counts are exhaustive only when complete and status ready`
+  - Fixtures: `Daemon RPC in-memory transport or temporary socket fixture with isolated home/store`, `Old/new daemon capability fixtures and malicious note/query text`
+- **integration** — Real private LMDB and saved-source reconciliation with production assets.
+  - Subjects: `Daemon private projection reconciles crash missed events unsafe reads and DB failures`, `Menu returns10saved recents with New/Browse actions and stale-response protection`, `List caps20cards with exact first3body lines and safe per-row delete`, `Whole-corpus literal title-first search counts ranks clears and rejects stale replies`, `Card and keyboard open use S001 native editor; Delete never opens`, `Initial watch-before-crawl, restart, atomic replace/in-place edit/same-mtime ctime change, deletion during read, root watch loss and periodic convergence`, `DB transaction failure/crash before generation publish leaves no fresh claim; derived schema rebuild never alters original bytes or unrelated tables`, `Production browser list UI uses textContent/escaping and stable shell; XSS/command/regex-looking source is inert; Delete cancellation and refresh errors preserve rows/query`
+  - Fixtures: `Temporary .md corpus with deterministic hashes/timestamps, fake failed reads/writes and filesystem atomic replacement`, `Private LMDB in coordinator-owned temp root; stop all watchers/read transactions/workers and assert cleanup`, `Production bundled browse/chat HTML loaded in browser, not source-string assertions alone`
+- **live** — Requalify changed native integration on supported-floor and current VSCode.
+  - Subjects: `Real VSCode list/menu/open/delete preserves dirty pending recovered drafts and selection Send`, `Real daemon integration: create note =>menu/list title/preview; native save=>reconcile; saved-only search while editor dirty; external change=>reconciliation; clear query during refresh; clickcard=>same real TextDocument`, `Attempt per-row delete with pending validation, failed recovery, dirty source and recovered draft: cancellation retains bytes/draft and accessible feedback. Clean deletion closes all exact tabs, removes note and refills current query without resurrected stale row`, `Remembered lock, image authoring, explicit selection Send and local textbox Undo/Redo/Ctrl+S remain intact`
+  - Fixtures: `Extend existing native authoring/lifecycle fixture with real temporary daemon index+saved corpus, Linux private display and explicit clipboard fixture`, `Required VSCode1.141.0supported floor and recorded current version; platform limits disclosed. No silent live skip counts as proof`
+- **smoke** — Measured corpus/index latency and packaged availability.
+  - Subjects: `Warm full-corpus query and end-to-end list latency meet proposed S002 budgets without typing regression`, `1000saved notes/64MiB aggregate including nonrecent matches plus20full1MiB notes: warm query p95<=250ms and request-to-render p95<=500ms;20cold+80warm query samples with all timeouts/errors retained`, `Exercise20full-bound notes and400ms-interval saved-source updates while browse query load runs; compare S001 typing qualification on same hardware, retaining150msmedian render and1500msack budgets rather than treating index p95 as keystroke latency`, `Cold startup progress, version negotiation, packaged DTO/worker assets and watch disposal; no remote assets or note normalization`
+  - Fixtures: `Recorded reference hardware, corpus hashes, daemon build/source hashes, fixed100query set and high-resolution request/render clocks`, `Cold startup time measured and reported separately; ready/error accuracy never replaced by a guessed warm latency`
+
+**Acceptance mapping**
+
+| Criterion | Proving tests |
+| :--- | :--- |
+| `ac1` | `Menu returns10saved recents with New/Browse actions and stale-response protection`, `Real create/save/delete refresh with protocol1menu query; New/Browse remain on failure` |
+| `ac2` | `List caps20cards with exact first3body lines and safe per-row delete`, `Real VSCode list/menu/open/delete preserves dirty pending recovered drafts and selection Send`, `Native delete cancellation/failure/success and20card refill with retained query/focus` |
+| `ac3` | `Whole-corpus literal title-first search counts ranks clears and rejects stale replies`, `Daemon private projection reconciles crash missed events unsafe reads and DB failures`, `Warm full-corpus query and end-to-end list latency meet proposed S002 budgets without typing regression`, `Nonrecent title match beyond initial20, body match beyond8192chars, degraded-count disclosure and immediate clear` |
+| `ac4` | `Card and keyboard open use S001 native editor; Delete never opens`, `Real VSCode list/menu/open/delete preserves dirty pending recovered drafts and selection Send`, `Actual card/keyboard opens existing Milkdown/TextDocument; stale/missing ids revalidate` |
+
+## 9. Migration
+
+**State before:** Context symbol/data-model/usage/text bundles verify metadata-only extension listScratches, five-recents menu and unlimited browse table. S001 owns real native TextDocument and safe open/delete, sc1 home/basename identity, guarded store and shared refresh. No established sc3 private daemon projection exists; current source fallback corrected stale analyzer profile exports.
+
+**State after:** Daemon protocol1private derived LMDB projection provides saved-title/preview/lexical queries; extension menu10 and persistent-search list20 consume it while S001 actions and original Markdown remain authoritative. S007 persisted lifecycle metadata is absent and optional S010tags remain unimplemented.
+
+**Zero downtime:** no — **Data rewrite:** no
+
+**Steps**
+
+1. Introduce shared DTO module and additive private daemon named databases within existing verified store ownership/lifecycle; preserve plugin sc1 re-export and existing identity values. Derived schema has explicit version, health and rebuild path. Qualify named-DB capacity/compaction/backup and worker closure with isolated stores before rollout. — ↩ rollbackable
+2. Add protocol1capabilities/query/reconcile handlers and fixed-root watcher/read-model. Backfill disposable derived rows from complete supported saved files under guarded reads; ready only after authoritative inventory plus queued changes. No note/assets/recovery rewrite and no home repo registration. — ↩ rollbackable
+3. Wire a capability-negotiating extension adapter; switch menu and browse reads together to sc3, with10/20caps and unchanged native mutations. New UI paired with old daemon shows update/retry rather than silently stale/no results. Preserve all six scratch intents and native command/editor identity. — ↩ rollbackable
+4. Qualify unit/contract/integration/browser plus both native versions and measured query/typing budgets, then human approval. Roll back client package to prior client and stop/revert daemon handlers if necessary; leave original notes untouched. Private derived namespace is safe to discard/rebuild through daemon maintenance only; do not downgrade/clear unrelated LMDB data. — ↩ rollbackable
+
+**Backward compat:** New IPC methods are additive and versioned; older clients keep existing native/store behavior. New clients require protocol1for index-backed menu/list and visibly report missing support. Existing ScratchEntry wire shape for chat can be retained by mapping sc3 ref/title/mtime/size; semantic caps10/20are intended changes. sc1 home/basename IDs, native editor viewType, source paths/content, six intents, explicit capped Send, real save/undo and deletion protections stay compatible. No live rolling-upgrade guarantee: extension reload/daemon restart may interrupt list availability, with retry and untouched source.
+
+## 10. Alternatives considered
+
+### 10.1 a1: Daemon incremental in-memory projection
+
+Build sc3 once per daemon lifetime from guarded saved files; reconcile incrementally and query cached full-text records.
+
+Daemon-owned private map keyed by unchanged sc1 scope+stableId. Full supported saved note bytes yield non-lossy heading title, first3body lines and normalized full-text search; startup crawl plus watch/reconcile updates changed records only. sc3 uses one query/result contract for both clients; native open/delete remain extension-owned. Derived cache is disposable and not S007 identity metadata. No database or client full-corpus reparse. A measured corpus budget must refuse incomplete success explicitly rather than silently dropping notes.
+
+**Rejected because:** Smaller and all acceptance scores satisfy within a finite memory envelope, but a hard whole-corpus resident budget imposes avoidable availability limits.
+
+### 10.2 a2: Daemon persistent private LMDB projection — **CHOSEN**
+
+Store derived saved-note projection in a private daemon-owned LMDB namespace and query it through sc3.
+
+Persist source fingerprint, title, preview and normalized full saved body keyed by sc1 scope+id in a new private namespace, outside graph entities and search.query. Startup reconciles all inventory before claiming fresh results. Query semantics and native actions match a1. Incremental replacement/deletion is atomic, crash-recoverable and schema-versioned; persistence contains derived data only, not S007 stable-id associations.
+
+### 10.3 a3: Daemon disk projection with paged immutable generations
+
+Publish versioned derived snapshots with daemon-owned bounded page reads and atomic generation switch.
+
+Daemon privately writes derived shard files and an atomic generation manifest after incremental source reconciliation. sc3 queries those records in a worker with the same title/preview/ranking semantics, explicit freshness and refusal states. This preserves the approved daemon boundary and no client parse while separating large corpus data from LMDB.
+
+**Rejected because:** Meets contracts but custom snapshot persistence duplicates facilities already provided by LMDB.
+
+## 11. UX
+
+- [UX mock](./ux-mock.html)
+
+## 12. References
+
+- **[[c1]]** `code` `vscode-plugin/src/chat/scratch-store.ts`
+- **[[c2]]** `code` `vscode-plugin/src/chat/protocol.ts`
+- **[[c3]]** `code` `vscode-plugin/src/panels/scratch-editor-native.ts`
+- **[[c4]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c5]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md`
+- **[[c6]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md`
+- **[[c7]]** `code` `vscode-plugin/src/panels/scratch-panels.ts`
+- **[[c8]]** `code` `vscode-plugin/src/chat/scratch-host.ts`
+- **[[c9]]** `code` `vscode-plugin/src/extension.ts`
+- **[[c10]]** `code` `vscode-plugin/src/chat/scratch-identity.ts`
+- **[[c11]]** `code` `src/db/graph/store.ts`
+- **[[c40]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c41]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c42]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+
+## 13. Open questions
+
+- Before plan/build, settle bounded list presentation and transport for unusually long titles/preview lines. Recommendation: bounded display strings with explicit truncation indicators while private index retains complete title/body search; do not silently alter sc3 non-lossy meaning. Record exact DTO fields, byte/character ceilings, response cap and behavior of worst-case1MiB heading/line notes after the user's decision. No silent source loss or recency prefilter.
+- Before plan/build, complete DTO detail and acceptance bookkeeping identified by the self-check: exact capability/query/result/error/ref shapes with closed runtime validation, concrete main-thread/worker query cancellation ownership, and explicit k1/k2/k4/k5/k6 scoring for every alternative. Proposed250mswarm/500msend-to-end query budgets are S002 design targets requiring human agreement, not measured performance or inherited S001 proof.
+
+## Resolved questions
+
+- `q04286ac9` — Before plan/build, settle bounded list presentation and transport for unusually long titles/preview lines. Recommendation: bounded display strings with explicit truncation indicators while private index retains complete title/body search; do not silently alter sc3 non-lossy meaning. Record exact DTO fields, byte/character ceilings, response cap and behavior of worst-case1MiB heading/line notes after the user's decision. No silent source loss or recency prefilter.
+  - **resolved**: List-card titles display at most128Unicode characters total, including a trailing ellipsis when truncated. Each record displays three preview lines. This is presentation only: preserve the complete saved note and full title/body matching in the search index. — Explicit user decision: 'title: limit to 128 char with ellipsis. preview lines: 3 lines per record'. Treat128as the final displayed title length; preview is a three-line display limit, not an additional per-line character truncation. This supersedes the draft's proposed512-codepoint preview-line clipping. _(2026-11-29T08:17:20.795Z)_
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/chat/scratch-store.ts`
+- **[[c2]]** `code` `vscode-plugin/src/chat/protocol.ts`
+- **[[c3]]** `code` `vscode-plugin/src/panels/scratch-editor-native.ts`
+- **[[c4]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c5]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md`
+- **[[c6]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md`
+- **[[c7]]** `code` `vscode-plugin/src/panels/scratch-panels.ts`
+- **[[c8]]** `code` `vscode-plugin/src/chat/scratch-host.ts`
+- **[[c9]]** `code` `vscode-plugin/src/extension.ts`
+- **[[c10]]** `code` `vscode-plugin/src/chat/scratch-identity.ts`
+- **[[c11]]** `code` `src/db/graph/store.ts`
+- **[[c40]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c41]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c42]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`

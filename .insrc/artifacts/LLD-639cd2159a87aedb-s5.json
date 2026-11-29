@@ -69,6 +69,13 @@
         "choice": "Centralized verdict normalization",
         "rationale": "A single shared decision point assigning 'rejected' for every no-usable-run case is more maintainable and less error-prone than duplicating the mapping at each exit path, with no contract change either way.",
         "resolvedAt": "2026-11-29T05:49:40.023Z"
+      },
+      "q9869c842": {
+        "question": "ApprovedProfile's cliVersion/decidedAt fields cannot identify which check-procedure version produced a profile; this Story's stronger admission guarantee is prospective only. A procedure-provenance field is a back-flow candidate for the owning Epic (ce99b72065d03b1b), not something s5 invents.",
+        "status": "resolved",
+        "choice": "Proceed with prospective guarantee",
+        "rationale": "Matches what the approved LLD already states explicitly; provenance is an accepted limitation of the other Epic's own ApprovedProfile shape, not something s5 has a mandate to invent.",
+        "resolvedAt": "2026-11-29T05:50:17.593Z"
       }
     }
   },

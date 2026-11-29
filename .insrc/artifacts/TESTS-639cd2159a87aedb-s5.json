@@ -1,0 +1,1069 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 22,
+        "contentHash": "ff4c5e59e00922344270690deccbfa2d5bbcf5f16196f8168ad1c955b3138052",
+        "at": "2026-11-29T11:35:13.393Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "createdAt": "2026-11-29T08:05:31.233Z",
+    "updatedAt": "2026-11-29T11:35:13.081Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter",
+    "revision": 22
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "62de6da01",
+        "ranAt": "2026-11-29T08:09:49.359Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "validateModelCatalog loads the renamed catalog without throwing; tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "resolveName matches BOTH 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog.test.ts",
+                "title": "model-catalog.test.ts: resolveName (exercised via validateFamily's own internal tierDefaults resolution, not ModelRegistry's separate nameMatches helper) matches BOTH real retained alias strings 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' of the renamed model",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError (regression guard for an inconsistent rename edit)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog.test.ts",
+                "title": "model-catalog.test.ts: an inconsistently-renamed tierDefaults.mid (updated id but a stale reference left behind) refuses with ModelCatalogValidationError (s5/t1 regression guard)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 808,
+            "titles": [
+              {
+                "title": "model-catalog-asset.test.ts: shipped asset validates, ships via copy-assets, lists today's models and aliases; its tier defaults equal DEFAULT_TIERS; the installer reads its defaults from the file; the summariser comes from summariserModel",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: Codex models carry the 1048576-char inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: every shipped Ollama model has memoryMb and the build gate passes",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped file validates, lists ollama-claude after the existing families, and every host-family model has hosting 'cloud' with its efforts",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              },
+              {
+                "title": "T9-catalog-large4-entry-verified-efforts: the shipped cli-vibe family carries the versioned mistral-large-4 id with only runtime-verified efforts, and uncatalogued selections stay refused",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/model-catalog.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 651,
+            "titles": [
+              {
+                "title": "model-catalog.test.ts: one synchronous refusal per fixture reason, each naming the entry and rule (incl. the three tier-default effort fixtures)",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: a valid fixture whose tier default names its model by alias and carries an accepted effort validates",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: validateModelCatalog returns and caches the frozen file; a second call does not re-read",
+                "result": "pass"
+              },
+              {
+                "title": "modelCatalogDir(): the in-process override, else INSRC_MODEL_CATALOG_DIR, else MODEL_CATALOG_DIR",
+                "result": "pass"
+              },
+              {
+                "title": "smoke: the built out/assets/models stages the catalog JSON, non-empty",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: memoryMb accepted on Ollama models, refused when not a positive integer or on a CLI model",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: the five-family fixture with ollama-claude and cli-vibe validates",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: a renamed model id that retains its old id and existing alias as declared aliases validates and resolves tierDefaults.mid by both the new id and either retained alias (s5/t1 regression guard, mirroring the real mistral-vibe-cli-latest -> mistral-medium-latest rename)",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: resolveName (exercised via validateFamily's own internal tierDefaults resolution, not ModelRegistry's separate nameMatches helper) matches BOTH real retained alias strings 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' of the renamed model",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: an inconsistently-renamed tierDefaults.mid (updated id but a stale reference left behind) refuses with ModelCatalogValidationError (s5/t1 regression guard)",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: a host family missing host, cliKind or a model's hosting, or carrying tierDefaults or summariserModel, fails naming the family and field",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: hosting on a vendor or plain-Ollama model fails",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: the existing families validate as before",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog.test.ts: ollama-claude must run the claude CLI and declare at least one model",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "0836de609",
+        "ranAt": "2026-11-29T08:13:28.973Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5377,
+            "titles": [
+              {
+                "title": "model-check.test.ts: Codex check — efforts from `debug models`, ultra rejected despite a successful run, unlisted model rejects every effort, no inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreachable vs refusing (Codex) — ENOENT and timeout give 'could not be reached', turn.failed gives 'refused the model'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Codex) — probe prompt on stdin, temp cwd; no turn.completed or nonzero exit without refusal give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: one at a time — concurrent checks never overlap CLI children; a failing first check does not stop the second",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: invalid params refused with no CLI call",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: the unknown-model check refuses a host family",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `codex debug models` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: ModelCheckResult carries exactly the sc4 fields",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: Claude check — recognised-unconfirmed / rejected, never accepted; inputLimit from modelUsage including the alias-vs-canonical key and ambiguous cases",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Claude) — is_error with exit 1 refuses; subtype error_max_turns and exit 1 with a success envelope give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `claude --help` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: decisions — guards, approved/rejected profiles, consumed and evicted checks",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: store write — created, appended verbatim, write-failed for malformed / versionless / string / version-2 stores and a failing rename",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: after unreadable effort discovery approve with an effort is invalid-efforts and approve with [] succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: DecisionResult shapes; each written profile passes profileProblem and reads back through buildModelRegistry and getModelRegistry",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "4652587cd",
+        "ranAt": "2026-11-29T08:18:02.795Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5606,
+            "titles": [
+              {
+                "title": "model-check.test.ts: Codex check — efforts from `debug models`, ultra rejected despite a successful run, unlisted model rejects every effort, no inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreachable vs refusing (Codex) — ENOENT and timeout give 'could not be reached', turn.failed gives 'refused the model'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Codex) — probe prompt on stdin, temp cwd; no turn.completed or nonzero exit without refusal give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: one at a time — concurrent checks never overlap CLI children; a failing first check does not stop the second",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: invalid params refused with no CLI call",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: the unknown-model check refuses a host family",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `codex debug models` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: ModelCheckResult carries exactly the sc4 fields",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: Claude check — recognised-unconfirmed / rejected, never accepted; inputLimit from modelUsage including the alias-vs-canonical key and ambiguous cases",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Claude) — is_error with exit 1 refuses; subtype error_max_turns and exit 1 with a success envelope give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `claude --help` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: decisions — guards, approved/rejected profiles, consumed and evicted checks",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: store write — created, appended verbatim, write-failed for malformed / versionless / string / version-2 stores and a failing rename",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: after unreadable effort discovery approve with an effort is invalid-efforts and approve with [] succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: DecisionResult shapes; each written profile passes profileProblem and reads back through buildModelRegistry and getModelRegistry",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "4509aada9",
+        "ranAt": "2026-11-29T08:21:21.486Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+                "title": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing (s5/t4)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-catalog-asset.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 927,
+            "titles": [
+              {
+                "title": "model-catalog-asset.test.ts: shipped asset validates, ships via copy-assets, lists today's models and aliases; its tier defaults equal DEFAULT_TIERS; the installer reads its defaults from the file; the summariser comes from summariserModel",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: Codex models carry the 1048576-char inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: every shipped Ollama model has memoryMb and the build gate passes",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped file validates, lists ollama-claude after the existing families, and every host-family model has hosting 'cloud' with its efforts",
+                "result": "pass"
+              },
+              {
+                "title": "model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-verified Mistral models and tier defaults (ISSUE-de3ab23659bc21fd)",
+                "result": "pass"
+              },
+              {
+                "title": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing (s5/t4)",
+                "result": "pass"
+              },
+              {
+                "title": "T9-catalog-large4-entry-verified-efforts: the shipped cli-vibe family carries the versioned mistral-large-4 id with only runtime-verified efforts, and uncatalogued selections stay refused",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/model-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5809,
+            "titles": [
+              {
+                "title": "model-check.test.ts: Codex check — efforts from `debug models`, ultra rejected despite a successful run, unlisted model rejects every effort, no inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreachable vs refusing (Codex) — ENOENT and timeout give 'could not be reached', turn.failed gives 'refused the model'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Codex) — probe prompt on stdin, temp cwd; no turn.completed or nonzero exit without refusal give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: one at a time — concurrent checks never overlap CLI children; a failing first check does not stop the second",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: invalid params refused with no CLI call",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: the unknown-model check refuses a host family",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `codex debug models` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: ModelCheckResult carries exactly the sc4 fields",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: Claude check — recognised-unconfirmed / rejected, never accepted; inputLimit from modelUsage including the alias-vs-canonical key and ambiguous cases",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Claude) — is_error with exit 1 refuses; subtype error_max_turns and exit 1 with a success envelope give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `claude --help` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: decisions — guards, approved/rejected profiles, consumed and evicted checks",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: store write — created, appended verbatim, write-failed for malformed / versionless / string / version-2 stores and a failing rename",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: after unreadable effort discovery approve with an effort is invalid-efforts and approve with [] succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: DecisionResult shapes; each written profile passes profileProblem and reads back through buildModelRegistry and getModelRegistry",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+                "result": "pass"
+              },
+              {
+                "title": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "781b813f7",
+        "ranAt": "2026-11-29T11:35:13.081Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5851,
+            "titles": [
+              {
+                "title": "model-check.test.ts: Codex check — efforts from `debug models`, ultra rejected despite a successful run, unlisted model rejects every effort, no inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreachable vs refusing (Codex) — ENOENT and timeout give 'could not be reached', turn.failed gives 'refused the model'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Codex) — probe prompt on stdin, temp cwd; no turn.completed or nonzero exit without refusal give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: one at a time — concurrent checks never overlap CLI children; a failing first check does not stop the second",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: invalid params refused with no CLI call",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: the unknown-model check refuses a host family",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `codex debug models` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: ModelCheckResult carries exactly the sc4 fields",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: Claude check — recognised-unconfirmed / rejected, never accepted; inputLimit from modelUsage including the alias-vs-canonical key and ambiguous cases",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Claude) — is_error with exit 1 refuses; subtype error_max_turns and exit 1 with a success envelope give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `claude --help` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: decisions — guards, approved/rejected profiles, consumed and evicted checks",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: store write — created, appended verbatim, write-failed for malformed / versionless / string / version-2 stores and a failing rename",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: after unreadable effort discovery approve with an effort is invalid-efforts and approve with [] succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: DecisionResult shapes; each written profile passes profileProblem and reads back through buildModelRegistry and getModelRegistry",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence's stopReason field is three-state: a string is read, an explicit null is CONFIRMED absence, the key's outright absence is UNCONFIRMED (review r5), and a wrong type is a disqualifying placeholder that still preserves every OTHER field",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+                "result": "pass"
+              },
+              {
+                "title": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias",
+                "result": "pass"
+              },
+              {
+                "title": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget",
+                "result": "pass"
+              },
+              {
+                "title": "an effort probe that is still queued behind another concurrent check's own slow call when the shared daemon-wide serial() chain finally reaches it, with the shared deadline ALREADY exhausted by the time it is spawned, is classified 'rejected' with evidence naming the exhausted deadline, not a generic timeout (review r3, 979e48be8: the loop's own pre-check only catches exhaustion at loop-entry, never exhaustion while already queued behind SOMEONE ELSE's concurrent call on the one daemon-wide chain)",
+                "result": "pass"
+              },
+              {
+                "title": "an effort whose probe starts before the shared deadline but returns a genuinely successful result WELL within budget is still classified 'recognised-unconfirmed' -- the post-probe deadline check does not reject fast, on-time results",
+                "result": "pass"
+              },
+              {
+                "title": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+                "result": "pass"
+              },
+              {
+                "title": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict",
+                "result": "pass"
+              },
+              {
+                "title": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome",
+                "result": "pass"
+              },
+              {
+                "title": "A model-liveness probe that exits nonzero never counts as affirmative evidence, even alongside an export.json that otherwise looks like a finished, matching, error-free run",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export reporting outcome:'finished' alongside a generic, effort-agnostic export error is never classified 'recognised-unconfirmed' -- a contradictory export is never affirmative evidence just because its text doesn't happen to name the claimed effort",
+                "result": "pass"
+              },
+              {
+                "title": "An effort probe that exits nonzero never counts as affirmative evidence, even alongside a finished, matching, error-free export",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export carrying a non-null stop_reason is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r3, 979e48be8)",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export carrying an error field present but in a shape readVibeExportEvidence cannot extract a message from (e.g. an empty object) is never classified 'recognised-unconfirmed' -- its mere presence, not its shape, is what disqualifies it (review r3, 979e48be8)",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export that OMITS stop_reason entirely (not an explicit null) is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r5, f1e9ca6ba: a missing field is never the same confirmation as the live-confirmed explicit null)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate also refuses an export that OMITS stop_reason entirely, even with a zero exit and a matching active model (review r5, f1e9ca6ba)",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export carrying a numeric (neither string nor null) stop_reason is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r4, 236ad2b6a: an invalid-type stop_reason must never be conflated with a confirmed-clean null)",
+                "result": "pass"
+              },
+              {
+                "title": "An effort export with an invalid-type stop_reason that ALSO carries an error naming the claimed effort still hits case 1's deterministic refusal (naming the effort), proving the invalid stop_reason never blinds the other, perfectly readable fields (review r4, 236ad2b6a: the gate's own finding on the first attempt's whole-export wipe)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate still reports a genuine active_model mismatch even when the SAME export's stop_reason is an invalid type, proving the invalid stop_reason never blinds the mismatch check (review r4, 236ad2b6a: the gate's own finding on the first attempt's whole-export wipe)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate also refuses a numeric (neither string nor null) stop_reason, even with a zero exit and a matching active model (review r4, 236ad2b6a)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate also refuses a non-null stop_reason or an unrecognized-shape error, even with a zero exit and a matching active model (review r3, 979e48be8)",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck",
+                "result": "pass"
+              },
+              {
+                "title": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "eb39167f8",
+        "ranAt": "2026-11-29T08:43:23.433Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/model-check.test.ts",
+                "title": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/model-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5598,
+            "titles": [
+              {
+                "title": "model-check.test.ts: Codex check — efforts from `debug models`, ultra rejected despite a successful run, unlisted model rejects every effort, no inputLimit",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreachable vs refusing (Codex) — ENOENT and timeout give 'could not be reached', turn.failed gives 'refused the model'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Codex) — probe prompt on stdin, temp cwd; no turn.completed or nonzero exit without refusal give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: one at a time — concurrent checks never overlap CLI children; a failing first check does not stop the second",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: invalid params refused with no CLI call",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: the unknown-model check refuses a host family",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `codex debug models` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: ModelCheckResult carries exactly the sc4 fields",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: Claude check — recognised-unconfirmed / rejected, never accepted; inputLimit from modelUsage including the alias-vs-canonical key and ambiguous cases",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: run protocol (Claude) — is_error with exit 1 refuses; subtype error_max_turns and exit 1 with a success envelope give 'gave unreadable output'",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: unreadable `claude --help` with a successful run gives runs:true and every effort rejected",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: decisions — guards, approved/rejected profiles, consumed and evicted checks",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: store write — created, appended verbatim, write-failed for malformed / versionless / string / version-2 stores and a failing rename",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: after unreadable effort discovery approve with an effort is invalid-efforts and approve with [] succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "model-check.test.ts: DecisionResult shapes; each written profile passes profileProblem and reads back through buildModelRegistry and getModelRegistry",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json",
+                "result": "pass"
+              },
+              {
+                "title": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort",
+                "result": "pass"
+              },
+              {
+                "title": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording",
+                "result": "pass"
+              },
+              {
+                "title": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias",
+                "result": "pass"
+              },
+              {
+                "title": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget",
+                "result": "pass"
+              },
+              {
+                "title": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+                "result": "pass"
+              },
+              {
+                "title": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict",
+                "result": "pass"
+              },
+              {
+                "title": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)",
+                "result": "pass"
+              },
+              {
+                "title": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck",
+                "result": "pass"
+              },
+              {
+                "title": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows",
+                "result": "pass"
+              },
+              {
+                "title": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "8e14acc41",
+        "ranAt": "2026-11-29T11:00:22.764Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases 'mistral-vibe-cli-latest'/'mistral-medium-3.5') dispatches successfully with vibeActiveModelMatches confirming the observed active_model",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "INSRC_LIVE_TESTS=1 npx tsx --test src/daemon/__tests__/model-check-vibe-live.test.ts against the installed vibe 3.1.4 binary (fixed stderr-capture test, run after the catalog alias fix). All 5 model ids and every retained alias dispatched with outcome 'finished' and vibeActiveModelMatches true. Full run log (24 dispatches, each logged with exitCode/stderr/evidence): /tmp/insrc-vibe-t7-live.log. Test run: 1 pass, 0 fail, 101s."
+            }
+          },
+          {
+            "name": "Every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Same run and log (/tmp/insrc-vibe-t7-live.log): all 14 declared-effort dispatches logged with their real stderr (captured via spawnSync on every exit code, not just nonzero) -- `grep -i 'cannot send thinking' /tmp/insrc-vibe-t7-live.log` returns zero matches across all 24 log lines, and no outcome/errorMessage named any claimed effort."
+            }
+          },
+          {
+            "name": "The tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Same run: tierDefaults.core (mistral-large-4-0), .mid (mistral-medium-latest, the renamed t1 default) and .cheap (zai-glm-5-3-flash), plus summariserModel (zai-glm-5-3-flash), each confirmed among the model ids the sweep's own dispatch loop (logged in /tmp/insrc-vibe-t7-live.log) already verified live."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

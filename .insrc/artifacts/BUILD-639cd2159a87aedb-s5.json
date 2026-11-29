@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 22,
+        "contentHash": "1631a8dc39fce99667116bf50c112ef28eb2a3d81e00f7b5171be8540175907d",
+        "at": "2026-11-29T11:36:53.404Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 22,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:11:42.500Z",
+        "override": {
+          "reason": "Code review is globally disabled daemon-wide (insrc_code_review_step errors immediately), so no CR sibling can ever exist for this tracked Story -- the same structural blocker already resolved identically for this Epic's Story s4. User reviewed the full build history (7 Tasks, 5 external review rounds with real confirmed fixes each round, one disclosed t7 scope deviation accepted as-is) via the review packet and explicitly said \"approved\" in chat."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-4db9c0d6-0e30-479a-b0c4-a3528659a255",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:05:31.233Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "revision": 22,
+    "updatedAt": "2026-11-29T11:35:13.081Z",
+    "authoredBy": "controller",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": false
+      }
+    ],
+    "summary": "Review round 5 (f1e9ca6ba) found readVibeExportEvidence mapping both an explicit null and the field's outright absence to the same undefined stopReason, and vibeRunSucceeded accepting that value -- an export that simply omitted stop_reason still reached 'recognised-unconfirmed', even though every real export.json this Story has captured carries the key explicitly. Fixed by making stopReason three-state (string | null | undefined): null means confirmed absent (the only value vibeRunSucceeded now accepts), undefined means missing/unconfirmed, a defined string is a reported reason or the existing unrecognized-shape placeholder. Updated messaging to name this case distinctly; fixed the liveExport() test fixture to include the explicit null, matching the real schema. Added regression tests at both the reader and checkVibe level; all 44 tests in model-check.test.ts and tsc --noEmit pass. Live sweep re-run against the real installed vibe 3.1.4 binary (unaffected -- real exports always carry the explicit null): pass, 193.9s.",
+    "testRecord": {
+      "md": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S005/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/model-catalog.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/model-catalog-asset.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/model-check.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/model-check.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/models/cloud-model-catalog.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/model-check-vibe-live.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T11:35:13.081Z"
+      }
+    ],
+    "commit": "781b813f7"
+  },
+  "citations": []
+}

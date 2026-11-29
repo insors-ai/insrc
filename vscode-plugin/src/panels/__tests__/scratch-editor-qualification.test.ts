@@ -13,6 +13,7 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.ok(report.tasks.every((t: any) => typeof t.validated==='boolean' && typeof t.testEvidence==='string'));
   const crosswalk = JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json', import.meta.url), 'utf8'));
   assert.equal(crosswalk.tasks.length, 22);
+  const priorBytes=await readFile(new URL('../../../../'+crosswalk.previousRound2Qualification.path,import.meta.url));assert.equal(createHash('sha256').update(priorBytes).digest('hex'),crosswalk.previousRound2Qualification.sha256);assert.equal(JSON.parse(priorBytes.toString('utf8')).tasks.length,22);
   assert.equal(crosswalk.ownerTask,'t24');assert.equal(crosswalk.currentCoordinatorPassed,true);assert.equal(crosswalk.currentGateTestsPassed,report.concurrentRequalification.formalGatePassed);if(report.tasks.find((t:any)=>t.id==='t24').validated)assert.equal(report.concurrentRequalification.formalGatePassed,true);
   const historical=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION-T21.json',import.meta.url),'utf8'));assert.equal(historical.ownerTask,'t21');assert.equal(historical.tasks.length,14);
   for(const task of crosswalk.tasks) {
@@ -31,7 +32,7 @@ test('scratch final qualification accounts for every task acceptance check and f
     const passed=rows.every((r:any)=>r.passed);matrixPassed&&=passed;
     if(suite==='native'&&passed){assert.ok(raw.pendingActions.save&&raw.pendingActions.undo&&raw.pendingActions.redo&&raw.pendingActions.autosave);assert.ok(raw.incomingTypes.includes('validate-draft'));for(const seq of [1,2,3,4])assert.ok(raw.proofLifecycle.some((e:any)=>e.phase==='confirm'&&e.allowed&&e.identity?.paneSessionId===raw.pendingActions.session&&e.identity?.draftSeq===seq));}
     if(suite==='lifecycle'&&passed)for(const phase of ['idle','validation','result','receipt','apply','apply-ack']){const row=rows.find((r:any)=>r.role==='pending_'+phase);assert.equal(row.intentionalRestartCrash,true);assert.equal(row.checks.interruptedWhileBlocked.deliveredAcks,0);const proof=row.proofLifecycle;assert.ok(Array.isArray(proof));if(phase==='validation'||phase==='result'){assert.ok(proof.some((e:any)=>e.phase==='result'&&e.allowed));assert.equal(proof.some((e:any)=>e.phase==='accept'||e.phase==='confirm'),false);}if(phase==='apply'||phase==='apply-ack'){assert.ok(proof.some((e:any)=>e.phase==='accept'&&e.allowed));assert.equal(proof.some((e:any)=>e.phase==='confirm'&&e.allowed),phase==='apply-ack');}}
-    if(suite==='authoring'&&passed){assert.equal(raw.result.checks.reopenCycles,12);assert.equal(raw.result.checks.rejectedOversizePasteAndFallback.noUnstagedDraftLost,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.cancelPreservesSource,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.confirmUpdatesLink,true);}
+    if(suite==='authoring'&&passed){assert.equal(raw.result.checks.reopenCycles,12);assert.equal(raw.result.checks.rejectedOversizePasteAndFallback.noUnstagedDraftLost,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.cancelPreservesSource,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.confirmUpdatesLink,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.imagePastePreservesSource,true);assert.equal(raw.result.checks.nativeLinkFieldPaste.textboxUndoPreservesSource,true);for(const key of ['injectedENOSPC','canonicalUnchanged','recoveryEmpty','richPaneRetained','fallbackDisabled','copyIncludesMarkdown'])assert.equal(raw.result.checks.failedRecoveryFallback[key],true);}
     if(suite==='lifecycle'&&passed){const restart=rows.find((r:any)=>r.role==='reload').checks.samePanelRendererRestart;for(const key of ['samePhysicalPanel','cleanInitialized','acceptedEditDrained','oldAcknowledgementNotDelivered','oldRecoveryRetained'])assert.equal(restart[key],true);assert.equal(new Set(restart.hostSessions).size,3);}
     if(!passed)assert.ok(rows.some((r:any)=>r.error));
   }
@@ -44,13 +45,14 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.deepEqual(report.performance.targets,{medianRenderMs:150,p95AckMs:1500});
   assert.deepEqual(report.performance.originalTargets,{medianRenderMs:150,p95AckMs:1000});
   const currentRevision=report.performance.acceptedQualification;
+  const round1Revision=report.performance.previousRound2AcceptedQualification;
   const revision=report.performance.previousAcceptedQualification;
   assert.equal(revision.lld.revision,9);assert.ok(revision.lld.approvedAt);
   assert.equal(revision.plan.revision,5);assert.ok(revision.plan.approvedAt);
   assert.equal(revision.runtimeUnchangedSince,'3da2bc017');
-  assert.equal(currentRevision.runtimeUnchangedSince,'b1bb647bb');
+  assert.equal(round1Revision.runtimeUnchangedSince,'b1bb647bb');assert.equal(currentRevision.runtimeUnchangedSince,'be4e55639');
   assert.deepEqual(currentRevision.lld,revision.lld);assert.deepEqual(currentRevision.plan,revision.plan);
-  assert.equal(Object.keys(currentRevision.runtimeSourceSha256).length,24);
+  assert.equal(Object.keys(currentRevision.runtimeSourceSha256).length,25);
   for(const [path,hash] of Object.entries(currentRevision.runtimeSourceSha256)) {
     const bytes=await readFile(new URL('../../../../'+path,import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,`Runtime changed since native qualification: ${path}`);
@@ -80,8 +82,13 @@ test('scratch final qualification accounts for every task acceptance check and f
   // New native measurements qualify the corrected runtime; old raw1000ms
   // failures above remain an independently checked historical record.
   const currentResults=[];
-  for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']]){
-    const raw=report.performance.rawOpenStoryFixQualification[target],summary=report.performance.openStoryFixQualification[target],host=currentRevision.hosts[target];
+  // Keep the previous corrected-runtime measurements independently audited;
+  // only fresh round2 captures qualify the new runtime and failure-state CSS.
+  for(const [rawSet,summarySet,qualifiedRevision] of [
+    [report.performance.rawOpenStoryFixQualification,report.performance.openStoryFixQualification,round1Revision],
+    [report.performance.rawRound2FixQualification,report.performance.round2FixQualification,currentRevision],
+  ])for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']]){
+    const raw=rawSet[target],summary=summarySet[target],host=qualifiedRevision.hosts[target];
     assert.equal(raw.hardware.vscode,version);assert.equal(raw.hardware.privateDisplay,true);
     assert.equal(raw.bytes,1048576);assert.equal(raw.noteBound,1048576);assert.equal(raw.messageBound,2097152);
     assert.deepEqual(raw.targets,{medianRenderMs:150,p95AckMs:1500});

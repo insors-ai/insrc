@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-29T05:21:14.860217+00:00",
+  "recordedAt": "2026-11-29T05:30:15.144465+00:00",
   "complete": false,
   "tasks": [
     {
@@ -127,9 +127,9 @@
     },
     {
       "id": "t24",
-      "validated": false,
-      "testEvidence": "Current round2 correction gate pending; previous pass retained in previousRound2FixState.",
-      "validatedAt": "2026-11-28T20:58:23.693740+00:00"
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-round2-t24-gate-ledger-proof.json",
+      "validatedAt": "2026-11-29T05:30:15.144465+00:00"
     }
   ],
   "performance": {
@@ -12958,19 +12958,40 @@
   "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
   "concurrentRequalification": {
     "task": "t24",
-    "formalGatePassed": false,
+    "formalGatePassed": true,
     "functionalEvidence": "/tmp/.insrc/scratchpad-round2-functional-qualification.json",
     "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
     "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/ROUND2-FIX-QUALIFICATION.json",
     "blocker": null,
     "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "postGateCorrections": {
-      "source": "SR2-01 unapplied fallback;SR2-02 embedded inputs",
-      "nextGate": "Current t24 validation pending"
+      "source": "SR2-01/SR2-02",
+      "nextGate": "t24 passed; final t15/human approval remain separate."
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
-    "blockerStatus": "Current round2 native qualification passed; current formal validation pending.",
-    "gateVerdict": null
+    "blockerStatus": "Current round2 integration gate passed.",
+    "gateVerdict": "/tmp/.insrc/scratchpad-round2-t24-gate-ledger-proof.json",
+    "recordedLedgerProof": {
+      "source": "Official BUILD and TESTS ledger after client transport timeout; not a returned MCP verdict.",
+      "observedAt": "2026-11-29T05:29:36.702939+00:00",
+      "buildRevision": {
+        "number": 65,
+        "contentHash": "b15e91d278750ac3930a40e6d69552b60cec53b7257b81e4a0ad0d724ca53fe9",
+        "at": "2026-11-29T05:28:30.942Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "buildSha256": "b4c16660c42cdbde06c3df3d6ba4ca3a14997bef1d29316e04544d6743d49313",
+      "freshBuildMatchesRequest": true,
+      "passed": true,
+      "daemonTestsPassed": true,
+      "mappedCases": 203,
+      "latestBuildLogLine": "413\t{\"artifactId\":\"BUILD-2846f076fd5f785f-s1\",\"entry\":{\"id\":\"36031409d9ff4a76b6d5e033022ae64a\",\"actor\":{\"id\":\"insrc:build\",\"kind\":\"system\",\"properties\":{}},\"timestamp\":\"2026-11-29T05:28:30.942Z\",\"operation\":\"update\",\"revision\":{\"number\":65,\"contentHash\":\"b15e91d278750ac3930a40e6d69552b60cec53b7257b81e4a0ad0d724ca53fe9\"},\"outcome\":{\"result\":\"passed\",\"summary\":\"BUILD round: 24 of 24 Task(s) passed\"},\"addresses\":[]}}",
+      "transportFailure": "/tmp/.insrc/scratchpad-round2-t24-gate.json"
+    }
   },
   "previousOpenStoryQualification": {
     "tasks": [

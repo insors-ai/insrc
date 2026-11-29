@@ -1,0 +1,223 @@
+{
+  "sourceCommit": "f8d31f339",
+  "sourceFiles": {
+    "scripts/qualify-runtime-foundation.mjs": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa",
+    "src/installer/__tests__/qualification-runtime.test.ts": "fa57e24257cceb64144481b9fc593c4304790031f245ff0a74a0889a20e0d706",
+    "src/installer/__tests__/qualification-runtime-fixture.mjs": "8ded9bceb022906bcbd2122e6b5d2ee99e63bf61a4d1c2a562e4224db93066d3"
+  },
+  "runs": [
+    {
+      "runId": "4d0d28e7-c828-4c0b-9ed9-22777922e8b6",
+      "sourceCommit": "7a871e6b949203fd00dbed99d2bb80fa49b26937",
+      "purpose": "red",
+      "totals": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalCommands": 10,
+      "records": [
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/results.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/results.json",
+          "encoding": "identity",
+          "sha256": "57ada5f29fdc34613253198380f1a84197aa0054393001e06bad6a262c59b752",
+          "bytes": 1508
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/prepared.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/prepared.json",
+          "encoding": "identity",
+          "sha256": "9b5da99eeac23e917865ba56f9d8ac979c49295746c484104ef5041d8d353a2c",
+          "bytes": 822
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/cleanup.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/cleanup.json",
+          "encoding": "identity",
+          "sha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+          "bytes": 160
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-admissions.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-admissions.jsonl",
+          "encoding": "identity",
+          "sha256": "24baaed2b1c99b6d357f4026b51d93b0a2a4ca3e43e7bf000eeabab45adc850b",
+          "bytes": 980
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-results.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-results.jsonl",
+          "encoding": "identity",
+          "sha256": "582ac274f0ce9b66aac8b800166bff70b68f42b22b83e811b496e494fcdf973a",
+          "bytes": 3823
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-disposals.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/child-disposals.jsonl",
+          "encoding": "identity",
+          "sha256": "6fb5b11c64ec31d263ba9229f6f7cae4d380e9b12a80191252c706e0b6cd82bd",
+          "bytes": 1150
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/0-src_installer___tests___qualification-runtime.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/4d0d28e7-c828-4c0b-9ed9-22777922e8b6/0-src_installer___tests___qualification-runtime.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "bc194c12b135e7a83cb838bb842c9c0de44e94ccdb3affc712e9a240b564c7fd",
+          "bytes": 1467
+        }
+      ]
+    },
+    {
+      "runId": "7d729023-abeb-48a7-886d-5b14a0bc566f",
+      "sourceCommit": "f8d31f339",
+      "purpose": "green-surrounding",
+      "totals": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalCommands": 14,
+      "records": [
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/results.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/results.json",
+          "encoding": "identity",
+          "sha256": "cfd3a748c4ab27a15a3fc592e231094bfd59011fdcb8803a87e2eefd6dd1016c",
+          "bytes": 4875
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/prepared.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/prepared.json",
+          "encoding": "identity",
+          "sha256": "df4f8b07fdac9c1f1d388f8d471d43a39867a34de7966569439ef915686451c2",
+          "bytes": 822
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/cleanup.json",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/cleanup.json",
+          "encoding": "identity",
+          "sha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+          "bytes": 160
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/child-admissions.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/child-admissions.jsonl",
+          "encoding": "identity",
+          "sha256": "6f34420a44970c16e71012fc96263960608fb755e920f5530f92ec8367657f0a",
+          "bytes": 1372
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/child-results.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/child-results.jsonl",
+          "encoding": "identity",
+          "sha256": "a867203f0a1365e36c86545a464bcdba95ef300c114d132ebe205f97b3811b2d",
+          "bytes": 5400
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/child-disposals.jsonl",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/child-disposals.jsonl",
+          "encoding": "identity",
+          "sha256": "b812c3207e2196bd02675a87da3c28adec9f4c147bac32ec9661dc7ef58ab176",
+          "bytes": 1610
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/0-scripts___tests___qualification-containment.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/0-scripts___tests___qualification-containment.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "9b2b905a5b00e2251d66b0c7264beea1340633eefea33cf198d8ea58460ebcd3",
+          "bytes": 1005
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/1-src_installer___tests___production-deadlines.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/1-src_installer___tests___production-deadlines.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "e302a3c629e0434123f5ba4ea051fc3628ef8d1a39859fd31129442cc11d9753",
+          "bytes": 625
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/2-src_installer___tests___qualification-runtime.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/2-src_installer___tests___qualification-runtime.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "16ffff242dd7ad811edc442ae9f806c2e469b73256c234b7b55ea6f5818e0516",
+          "bytes": 1045
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/3-src_installer___tests___qualification-scopes.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/3-src_installer___tests___qualification-scopes.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "21436faf80abdc5de345246393f77afeb17fc1c0afb25ddf67c8faaf0b801393",
+          "bytes": 690
+        },
+        {
+          "source": ".insrc/tmp/test-harness/runs/7d729023-abeb-48a7-886d-5b14a0bc566f/4-src_installer___tests___qualification-time-budgets.test.ts.log",
+          "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/7d729023-abeb-48a7-886d-5b14a0bc566f/4-src_installer___tests___qualification-time-budgets.test.ts.log.tap",
+          "encoding": "identity",
+          "sha256": "acfa3c9f5f81b17c52f3d7dff841bd3642f3788c25001b22805978c7a5a87a10",
+          "bytes": 906
+        }
+      ]
+    }
+  ],
+  "expectedRedInnerRecords": [
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-76cbdb77-a66a-4cc8-a14a-0c3cb1a134f2.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-76cbdb77-a66a-4cc8-a14a-0c3cb1a134f2.log.tap",
+      "encoding": "identity",
+      "sha256": "d1e5c2fb495514a2e2f162db86dc8d5d185df6b0094e3a0b27d3f9e97e435821",
+      "bytes": 41
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-admissions.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-admissions.jsonl",
+      "encoding": "identity",
+      "sha256": "0eb8dc44bbed8ac3a59c30175d21b17ac3a0b54f266ce8d2c294e1e04587b1ce",
+      "bytes": 196
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-cd7d5541-6e82-4fd1-9363-97adee4bd91c.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-cd7d5541-6e82-4fd1-9363-97adee4bd91c.log.tap",
+      "encoding": "identity",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-disposals.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-disposals.jsonl",
+      "encoding": "identity",
+      "sha256": "18eccfad74d294f0e2cb83104435f28d1a2bdbc777b57284aab8621f105bb9f0",
+      "bytes": 230
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-results.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/child-results.jsonl",
+      "encoding": "identity",
+      "sha256": "dc1ab84c6e819793ebbe5b9a361ab5176dff143a930e3128a37059d1bf48821c",
+      "bytes": 786
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/cleanup.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/.insrc/tmp/test-harness/runs/95dc3141-1b1c-4ca2-9797-d5d6189a957c/cleanup.json",
+      "encoding": "identity",
+      "sha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+      "bytes": 160
+    },
+    {
+      "source": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/result.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/expected-red-inner/result.json",
+      "encoding": "identity",
+      "sha256": "088d42eaa5dc65edee5db8ba91f0af2392dd6b44ac2eaabcd8ae6705a7c28d6a",
+      "bytes": 2394
+    }
+  ],
+  "expectedRedOuterRetained": true,
+  "oldRootsAdopted": false,
+  "fullCurrentRegressionPending": true,
+  "nativeQualificationPassed": false
+}

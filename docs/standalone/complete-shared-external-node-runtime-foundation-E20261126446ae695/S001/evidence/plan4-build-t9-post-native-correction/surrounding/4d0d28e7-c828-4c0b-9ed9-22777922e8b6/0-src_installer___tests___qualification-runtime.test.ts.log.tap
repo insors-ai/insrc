@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: native qualifier preserves a pre-publication runtime failure and closes its original resources
+not ok 1 - native qualifier preserves a pre-publication runtime failure and closes its original resources
+  ---
+  duration_ms: 1412.87675
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/qualification-runtime.test.ts:1:1779'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/_owned-runtime-home.ts:116:31)
+    async scenario (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/qualification-runtime.test.ts:25:19)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/qualification-runtime.test.ts:34:118)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1630.344541

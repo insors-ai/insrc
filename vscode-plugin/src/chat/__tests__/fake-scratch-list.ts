@@ -7,7 +7,7 @@ export function fakeScratchList(store: Pick<ScratchStore, 'listScratches'>): Scr
   return {
     capabilities: async () => SCRATCHPAD_LIST_CAPABILITIES,
     query: async input => {
-      const rows = await store.listScratches(input.surface === 'menu' ? 5 : undefined);
+      const rows = await store.listScratches(input.surface === 'menu' ? 10 : undefined);
       return { protocolVersion: 1, requestId: input.requestId, indexEpoch, generation: 1, status: 'ready', complete: true,
         entries: rows.slice(0, input.limit).map(row => ({ ref: { repo: HOME_SCRATCHPAD_SCOPE, stableId: row.id }, titleDisplay: row.name, titleTruncated: false, previewText: '', previewTruncated: false, mtime: row.mtime, size: row.size, sourceDigest: 'a'.repeat(64) })),
         totalMatches: rows.length, totalNotes: rows.length, unavailableCount: 0, reconciledAt: 1, issueCounts: {} };

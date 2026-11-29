@@ -65,15 +65,15 @@ export interface ScratchHost {
 
 }
 
-/** The recent-list cap for the chat status-bar menu (top 5 by mtime). */
-export const SCRATCH_MENU_LIMIT = 5;
+/** Saved recents are ranked by the daemon before this presentation cap. */
+export const SCRATCH_MENU_LIMIT = 10;
 
 export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
   const log = deps.logger ?? { warn: () => {} };
   let listRevision = 0;
 
   /**
-   * Answer scratch-open-menu with the recent top-5; a store failure carries the error
+   * Answer scratch-open-menu with ten saved recents; a list failure carries the error
    * field. `forceError` lets a caller that already failed (e.g. scratch-new's create)
    * still push the error line even when the list itself succeeds — otherwise the menu
    * would look healthy and hide the failure.
@@ -126,7 +126,8 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
     }
     switch (msg.type) {
       case 'scratch-open-menu':
-        void sendScratchList();
+        if (msg.retry === true && deps.refresh) void deps.refresh().catch(() => sendScratchList('Saved-note refresh failed; retry.'));
+        else void sendScratchList();
         return;
       case 'scratch-new':
         void (async () => {

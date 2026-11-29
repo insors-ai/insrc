@@ -292,8 +292,8 @@ export type HostToWebview =
   // text for the frame; absent when the file is not one of the document's or could not be read.
   | { readonly type: 'docs-companion'; readonly artifactId: string; readonly relPath: string; readonly html?: string | undefined }
   // Story E202611134642d49a:S001 t2: the answer to a 'scratch-open-menu' — the most recent
-  // scratchpads (the host lists top 5 by mtime). `error` is one plain sentence when the
-  // store could not list; the menu then renders unusable with that line.
+  // saved scratchpads (ten daemon-ranked recents). An error keeps New/Browse
+  // available and offers Retry without pretending the saved corpus is empty.
   | { readonly type: 'scratch-list'; readonly entries: readonly ScratchEntry[]; readonly error?: string | undefined }
   // Story E202611134642d49a:S001 t2: the answer to a 'send-to-chat' (posted from the
   // scratchpad document view) — text the chat webview inserts into its input and focuses.
@@ -364,8 +364,8 @@ export type WebviewToHost =
   // Epic E20261014613abdb3 Story S002: an outbox action on one row ('outbox-retry-now' is Story S004's).
   | OutboxAction
   // Story E202611134642d49a:S001 t2: the scratchpads button's menu opens; the host answers
-  // with 'scratch-list' (top 5 by mtime) so the menu can render.
-  | { readonly type: 'scratch-open-menu' }
+  // with 'scratch-list' (ten saved recents) so the menu can render.
+  | { readonly type: 'scratch-open-menu'; readonly retry?: true | undefined }
   // Story E202611134642d49a:S001 t2: TITLELESS new-scratchpad intent — the host acquires the
   // title itself (window.showInputBox), then creates and opens.
   | { readonly type: 'scratch-new' }

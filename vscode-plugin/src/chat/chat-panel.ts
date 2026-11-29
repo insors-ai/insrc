@@ -2574,15 +2574,17 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `var SCRATCH_NEW_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M8 3v10M3 8h10"/></svg>';` +
         `var SCRATCH_BROWSE_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M2 4h12M2 8h12M2 12h8"/></svg>';` +
         `function actionRow(label,icon,type){var row=mitem(false,label,undefined,undefined,undefined,false,icon);row.setAttribute('aria-label',label);row.setAttribute('title',label);row.className=row.className+' iconrow';row.querySelector('.lbl').setAttribute('hidden','');row.onclick=function(){vs.postMessage({v:1,payload:{type:type}});};return row;}` +
-        `function renderScratchMenu(m){scratchMenu.innerHTML='';var err=typeof m.error==='string'?m.error:'';if(err){scratchMenu.appendChild(mitem(false,err.indexOf('scratchpads unavailable:')===0?err:'scratchpads unavailable: '+err,undefined,undefined,undefined,true,''));return;}var es=Array.isArray(m.entries)?m.entries:[];` +
+        `function renderScratchMenu(m){scratchMenu.innerHTML='';var err=typeof m.error==='string'?m.error:'';var es=Array.isArray(m.entries)?m.entries.slice(0,10):[];` +
         `var acts=document.createElement('div');acts.className='scratchacts';` +
         `acts.appendChild(actionRow('New scratchpad',SCRATCH_NEW_ICON,'scratch-new'));` +
         `acts.appendChild(actionRow('Browse all',SCRATCH_BROWSE_ICON,'scratch-browse'));` +
         `scratchMenu.appendChild(acts);` +
+        `if(m.loading){scratchMenu.appendChild(mitem(false,'Loading saved scratchpads…',undefined,undefined,undefined,true,''));return;}` +
+        `if(err){scratchMenu.appendChild(mitem(false,err.indexOf('scratchpads unavailable:')===0?err:'scratchpads unavailable: '+err,undefined,undefined,undefined,true,''));var retry=mitem(false,'Retry list',undefined,undefined,undefined,false,'');retry.onclick=function(){vs.postMessage({v:1,payload:{type:'scratch-open-menu',retry:true}});renderScratchMenu({loading:true});};scratchMenu.appendChild(retry);return;}` +
         `if(es.length===0){scratchMenu.appendChild(mitem(false,'no scratchpads yet — use the + above',undefined,undefined,undefined,true,''));}` +
         `es.forEach(function(e){if(e&&typeof e.id==='string'){var row=mitem(false,String(e.name!==undefined?e.name:e.id),undefined,undefined,undefined,false,'');row.setAttribute('data-id',e.id);row.onclick=function(){vs.postMessage({v:1,payload:{type:'scratch-open',id:e.id}});};scratchMenu.appendChild(row);}});}` +
-        `if(scratchBtn)scratchBtn.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();vs.postMessage({v:1,payload:{type:'scratch-open-menu'}});toggleChatMenu(scratchBtn,scratchMenu,function(){renderScratchMenu(scratchList||{entries:[]});});});` +
-        `if(scratchBtn)scratchBtn.addEventListener('keydown',function(e){triggerKey(scratchBtn,scratchMenu,function(){renderScratchMenu(scratchList||{entries:[]});},e);});` +
+        `if(scratchBtn)scratchBtn.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();vs.postMessage({v:1,payload:{type:'scratch-open-menu'}});toggleChatMenu(scratchBtn,scratchMenu,function(){renderScratchMenu({loading:true});});});` +
+        `if(scratchBtn)scratchBtn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'||e.key==='ArrowUp')vs.postMessage({v:1,payload:{type:'scratch-open-menu'}});triggerKey(scratchBtn,scratchMenu,function(){renderScratchMenu({loading:true});},e);});` +
         `if(scratchMenu)scratchMenu.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();});` +
         `if(scratchMenu)scratchMenu.addEventListener('keydown',function(e){chatMenuKey(scratchBtn,scratchMenu,e);});`;
     // A paste holding images attaches them and is prevented; any other paste is left alone.

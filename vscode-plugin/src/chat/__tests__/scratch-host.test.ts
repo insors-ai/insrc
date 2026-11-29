@@ -21,6 +21,33 @@ const fakeChat = (): ScratchChatSeam & { posted: HostToWebview[] } => { const po
 const flush = async () => { for (let turn = 0; turn < 40; turn++) await Promise.resolve(); };
 const makeHost = (store: ReturnType<typeof fakeStore>, panels: ReturnType<typeof fakePanels>, chat: ReturnType<typeof fakeChat>, warnings: string[]) => createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => undefined, logger: { warn: message => warnings.push(message) } });
 
+test('recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity', async () => {
+  const store = fakeStore(), chat = fakeChat(), panels = fakePanels(), list = fakeScratchList(store), queries: unknown[] = [];
+  const title = '😀'.repeat(127) + '…';
+  const rows = Array.from({ length: 12 }, (_, i) => ({ id: `note-${String(i).padStart(2, '0')}.md`, name: i === 0 ? title : `Note ${i}`, mtime: 100 - Math.floor(i / 2), size: 1 }));
+  store.listScratches = async limit => rows.slice(0, limit);
+  const original = list.query; list.query = input => { queries.push(input); return original(input); };
+  const host = createScratchHost({ store, list, panels, chat, promptTitle: async () => undefined });
+  await host.refreshList(); const message = chat.posted[0]; assert.ok(message?.type === 'scratch-list');
+  assert.equal(message.entries.length, 10); assert.deepEqual(message.entries.map(row => row.id), rows.slice(0, 10).map(row => row.id));
+  assert.equal(message.entries[0]!.name, title); assert.equal(Array.from(message.entries[0]!.name).length, 128);
+  const query = queries[0] as { protocolVersion: number; surface: string; limit: number; search?: string; requestId: string };
+  assert.equal(query.protocolVersion, 1); assert.equal(query.surface, 'menu'); assert.equal(query.limit, 10); assert.equal('search' in query, false);
+  host.onMessage({ type: 'scratch-open', id: message.entries[0]!.id }); await flush(); assert.ok(panels.calls.includes('openDocument:note-00.md'));
+});
+
+test('older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent', async () => {
+  const store = fakeStore(), chat = fakeChat(), list = fakeScratchList(store), original = list.query;
+  const pending: { resolve(value: Awaited<ReturnType<typeof list.query>>): void; reject(error: Error): void }[] = [];
+  list.query = () => new Promise((resolve, reject) => pending.push({ resolve, reject })); let retried = 0;
+  const host = createScratchHost({ store, list, panels: fakePanels(), chat, promptTitle: async () => undefined, refresh: async () => { retried++; } });
+  const older = host.refreshList(), newer = host.refreshList(); pending[1]!.reject(new Error('new unavailable')); await newer;
+  pending[0]!.resolve(await original({ protocolVersion: 1, requestId: 'old', surface: 'menu', limit: 10 })); await older;
+  assert.equal(chat.posted.length, 1); const message = chat.posted[0]; assert.ok(message?.type === 'scratch-list'); assert.match(message.error ?? '', /new unavailable/);
+  host.onMessage({ type: 'scratch-open-menu', retry: true }); await flush(); assert.equal(retried, 1);
+  assert.equal(pending.length, 2, 'Retry does not bypass the shared reconciliation boundary');
+});
+
 test('menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send', async () => {
   const store = fakeStore(), chat = fakeChat(), panels = fakePanels(), list = fakeScratchList(store);
   const reads: { resolve(value: Awaited<ReturnType<typeof list.query>>): void; reject(error: Error): void }[] = [];

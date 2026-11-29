@@ -8610,19 +8610,38 @@ test('chat-panel.test.ts: #insrc-scratchmenu .popup.chatmenu renders the icon-on
   v.msg({ type: 'scratch-list', entries: [] });
   assert.equal(menu.children.length, 2, 'strip + hint row');
   assert.match(labels()[0]!, /no scratchpads yet/i, 'empty-state hint row');
-  // Error list: one disabled row naming the failure (no action strip on error).
+  // Listing errors retain native New/Browse and an explicit retry action.
   v.msg({ type: 'scratch-list', entries: [], error: 'scratchpads unavailable: EACCES' });
-  assert.equal(menu.children.length, 1, 'the error row is the menu\'s only child');
-  assert.deepEqual([lblOf(menu.children[0]!)], ['scratchpads unavailable: EACCES'], 'error row replaces the entries');
-  assert.equal(menu.children[0]!.attrs['aria-disabled'], 'true', 'the error row is disabled');
+  assert.equal(menu.children.length, 3, 'actions, error and Retry remain usable');
+  assert.deepEqual([lblOf(menu.children[1]!)], ['scratchpads unavailable: EACCES'], 'error row replaces the entries');
+  assert.equal(menu.children[1]!.attrs['aria-disabled'], 'true', 'the error row is disabled');
   // Second click closed the menu (toggle); a later push while closed only caches the list.
   fire(v.el('insrc-scratch'), 'click');
   assert.ok(!(menu.children.length === 0), 'rows stay while closed');
   v.msg({ type: 'scratch-list', entries: [{ id: '20260113-090000-late.md', name: '20260113-090000-late', mtime: 400, size: 1 }] });
-  assert.equal(lblOf(menu.children[0]!), 'scratchpads unavailable: EACCES', 'a push while closed does not re-render');
+  assert.equal(lblOf(menu.children[1]!), 'scratchpads unavailable: EACCES', 'a push while closed does not re-render');
   fire(v.el('insrc-scratch'), 'click');
   assert.match(menu.children[0]!.className, /scratchacts/, 'reopened menu shows the action strip first');
-  assert.deepEqual(labels(), ['20260113-090000-late'], 'the reopened menu renders the cached list after the strip');
+  assert.match(labels()[0]!, /Loading saved scratchpads/, 'a reopened menu waits for a current saved generation');
+  v.msg({ type: 'scratch-list', entries: [{ id: '20260113-090000-late.md', name: '20260113-090000-late', mtime: 400, size: 1 }] });
+  assert.deepEqual(labels(), ['20260113-090000-late'], 'the current response renders after the strip');
+});
+
+test('saved recent menu keeps New Browse during loading empty and error caps ten inert rows and supports keyboard opening and explicit Retry', () => {
+  const v = runShell({ hostDeps: { scratchpads: { enabled: true } } }), menu = v.el('insrc-scratchmenu');
+  fire(v.el('insrc-scratch'), 'keydown', { key: 'ArrowDown', preventDefault() {} });
+  assert.equal(ofType(v, 'scratch-open-menu').length, 1);
+  const actions = () => menu.children[0]!.children;
+  assert.deepEqual(actions().map(row => row.attrs['aria-label']), ['New scratchpad', 'Browse all']);
+  const labels = () => menu.children.slice(1).map(row => (row.querySelector('.lbl') as BodyStub | null)?.textContent ?? '');
+  assert.match(labels()[0]!, /Loading/);
+  v.msg({ type: 'scratch-list', entries: Array.from({ length: 12 }, (_, i) => ({ id: `n${i}.md`, name: i === 0 ? '<script>unsafe</script>' : `Note ${i}`, mtime: 20 - i, size: 1 })) });
+  assert.equal(menu.children.length, 11); assert.equal(labels()[0], '<script>unsafe</script>');
+  v.msg({ type: 'scratch-list', entries: [] }); assert.equal(actions().length, 2); assert.match(labels()[0]!, /no scratchpads yet/);
+  v.msg({ type: 'scratch-list', entries: [], error: 'Update daemon and retry' }); assert.equal(actions().length, 2); assert.match(labels()[0]!, /Update daemon/);
+  const retry = menu.children[2]!; (retry as unknown as { onclick(): void }).onclick();
+  assert.deepEqual(ofType(v, 'scratch-open-menu').at(-1), { type: 'scratch-open-menu', retry: true });
+  assert.equal(actions().length, 2); assert.match(labels()[0]!, /Loading/);
 });
 
 test("chat-panel.test.ts: bootstrap click on #insrc-scratch posts {type:'scratch-open-menu'} (ac2)", () => {
@@ -8740,10 +8759,13 @@ test('chat-panel.test.ts + scratch-panel.test.ts: every button in the new UI is 
   const scratchButtons = buttonLiterals.filter((b) => b.includes('id="insrc-attach"') || b.includes('id="insrc-scratch"'));
   assert.equal(scratchButtons.length, 2, 'exactly the attach + scratch buttons are in scope');
   for (const b of scratchButtons) assert.ok(b.includes('title="'), `every scratchpad-UI button literal carries a strict title= hover: ${b.slice(0, 80)}`);
-  const { dirname, join } = await import('node:path');
-  const { fileURLToPath } = await import('node:url');
-  const here = dirname(fileURLToPath(import.meta.url));
-  assert.match(readFileSync(join(here, '..', '..', 'panels', '__tests__', 'scratch-panel.test.ts'), 'utf8'), /title/, 'scratch-panel.test.ts pins the icon-only+title contract for the scratch panels');
+  const { browseHtml } = await import('../../panels/scratch-panels.js');
+  const panelButtons = [...browseHtml([{ id: 'note.md', name: 'Note', mtime: 1, size: 1 }]).matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(panelButtons.length, 2);
+  for (const button of panelButtons) {
+    assert.match(button[0], /title="/); assert.match(button[1]!, /^<svg /);
+    assert.equal(button[1]!.replace(/<[^>]*>/g, '').trim(), '', 'Browse actions render icons with hover titles');
+  }
   void allOf;
 });
 

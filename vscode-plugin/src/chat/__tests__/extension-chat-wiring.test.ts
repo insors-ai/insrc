@@ -640,7 +640,7 @@ test('extension-chat-wiring.test.ts: scratch-list error field renders the unavai
   host.onMessage({ type: 'scratch-browse' });
   host.onMessage({ type: 'send-to-chat', text: 'hello' });
   await flush();
-  assert.ok(store.calls.includes('list:5'), 'scratch-open-menu -> top-5 list');
+  assert.ok(store.calls.includes('list:10'), 'scratch-open-menu -> ten saved recents');
   assert.ok(panels.calls.includes('openDocument:a.md'), 'scratch-open -> document panel');
   assert.deepEqual(store.deleted, ['b.md'], 'scratch-delete -> store delete');
   assert.ok(panels.calls.includes('deleteDocument:b.md'), 'scratch-delete delegates to native lifecycle');
@@ -695,9 +695,9 @@ test('extension-chat-wiring.test.ts: scratch-list error field renders the unavai
     renderStore.failList = true;
     renderHost.onMessage({ type: 'scratch-open-menu' });
     await flush();
-    assert.equal(menu.children.length, 1, 'the failure renders exactly one row (no action strip on error)');
-    assert.match(lblOf(menu.children[0]!), /^scratchpads unavailable: .*EACCES/, 'the real menu renders the unavailable error row');
-    assert.equal(menu.children[0]!.attrs['aria-disabled'], 'true', 'the error row is disabled in the real render');
+    assert.equal(menu.children.length, 3, 'the failure retains New/Browse, an error row and Retry');
+    assert.match(lblOf(menu.children[1]!), /^scratchpads unavailable: .*EACCES/, 'the real menu renders the unavailable error row');
+    assert.equal(menu.children[1]!.attrs['aria-disabled'], 'true', 'the error row is disabled in the real render');
     renderStore.failList = false;
     renderHost.onMessage({ type: 'scratch-open-menu' });
     await flush();

@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1795967959442-rjr9bx",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T15:59:43.526Z",
+    "epicCreatedAt": "2026-11-29T15:59:43.526Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 19312,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ccaff8742f67c4ff",
+    "epicSlug": "show-current-prompt-progress-bar-outbox",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1795967959442-rjr9bx",
+    "hldEffectiveHash": "ccaff8742f67c4ff9c2443a257ab1040724f3cc8d3b78ae381ece5e046e4ec94",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Show the current prompt in the progress bar; outbox \"next\" only when messages are queued",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "Small UX correction to 2385b826b93bfd27: 2 source files + tests/fixture/pin; one module area, no new contract.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "555799977865af462eadb9ceb1f241f840b25c1ac7e98634cbc56844b2c7cc55",
+        "at": "2026-11-29T15:59:45.151Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T16:01:10.265Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "610cbe32deff79edc13b165edf35af03648c2558"
+  },
+  "body": {
+    "summary": {
+      "text": "Move the current (processing) user prompt from the outbox panel \"next\" snippet into the #insrc-progress bar (new truncated .pprompt span between the spin/label and the elapsed time); the outbox panel summary shows \"next: ...\" only when queued messages exist. Host projectors gain a running field; webview sets/clears #insrc-pprompt; chat-theme fixture + CHAT_SHELL_PIN move with the shell text."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone small story — no parent HLD; grounded on the queue feature 2385b826b93bfd27 (outbox panel + progress widget).",
+      "ownedContracts": [
+        {
+          "id": "progress-widget",
+          "name": "progress bar widget",
+          "description": "#insrc-progress: spin indicators, phase label, prompt slot, elapsed time"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "outbox",
+          "name": "outbox view",
+          "description": "host-posted outbox view (rows incl. processing state, running field) rendered by the webview panel"
+        }
+      ],
+      "boundary": {
+        "owns": [
+          "progress-widget prompt slot",
+          "outbox panel summary policy"
+        ],
+        "consumes": [
+          "outbox"
+        ],
+        "adjacent": [
+          "transcript",
+          "pinned band"
+        ]
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "OutboxView.running (chat-outbox.ts)",
+          "signature": "running?: { text: string; attachments: number } | undefined on both LegacyOutboxView and SessionOutboxView",
+          "parameters": [
+            {
+              "name": "rows",
+              "type": "readonly QueuedMessage[]",
+              "purpose": "queue rows incl. the processing one",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "OutboxView",
+            "meaning": "adds this session's processing message as running"
+          },
+          "errors": [],
+          "preconditions": [
+            "host posts outbox view"
+          ],
+          "postconditions": [
+            "webview can show the current prompt in the progress bar"
+          ]
+        },
+        {
+          "name": "renderShell progress markup (chat-panel.ts)",
+          "signature": "<span class=\"pprompt\" id=\"insrc-pprompt\"></span> between .plabel and .elapsed in #insrc-progress",
+          "parameters": [],
+          "returns": {
+            "type": "void",
+            "meaning": "layout slot for the current prompt"
+          },
+          "errors": [],
+          "preconditions": [
+            "renderShell emits it"
+          ],
+          "postconditions": [
+            "flex:0 1 auto, ellipsis, empty when idle"
+          ]
+        },
+        {
+          "name": "renderOutbox summary policy",
+          "signature": "next = waiting[0] only when waiting.length>0; progress prompt = v.running snippet",
+          "parameters": [
+            {
+              "name": "v",
+              "type": "OutboxView",
+              "purpose": "host outbox message",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "updates panel summary + progress prompt"
+          },
+          "errors": [],
+          "preconditions": [
+            "queueOn"
+          ],
+          "postconditions": [
+            "next shown only when queued; prompt in progress bar"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "OutboxView (LegacyOutboxView/SessionOutboxView)",
+        "change": "field-add",
+        "details": "optional running?: { text, attachments } carrying this session's processing (current) message; additive, absent-safe",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-outbox.ts",
+          "vscode-plugin/src/chat/chat-panel.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "outbox",
+        "role": "consumes",
+        "howDetails": "renderOutbox reads v.running for the progress prompt and waiting[] for the next snippet"
+      },
+      {
+        "contractId": "progress-widget",
+        "role": "implements",
+        "howDetails": "adds the .pprompt slot between indicators and elapsed; flex:0 1 auto with ellipsis"
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [],
+      "edgeCases": [
+        {
+          "input": "processing row only, nothing queued",
+          "expected": "progress bar shows the current prompt; outbox panel shows count without any next snippet"
+        },
+        {
+          "input": "queued rows + processing row",
+          "expected": "progress bar shows current prompt; panel summary \"N queued · next: ...\""
+        },
+        {
+          "input": "no rows at all",
+          "expected": "panel hidden; progress prompt cleared"
+        },
+        {
+          "input": "session-restored",
+          "expected": "progress prompt cleared, panel rebuilt from the restore"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "CHAT_SHELL_PIN and the chat-theme fixture move in the same commit as any shell-text change",
+          "source": "c1"
+        },
+        {
+          "text": "outbox rows keep their exact shape; running is additive and absent-safe for older hosts",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx; runShell stub DOM (chat-shell.test.ts) + projector unit tests (chat-outbox.test.ts) + chat-theme fixture; gate runs the pinned Node 22.22.1 tsx command",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "projectors expose running; webview renders prompt slot and queued-only next",
+          "subjects": [
+            "projectOutbox/projectSessionOutbox set running to this session's processing message (text+attachments), absent otherwise",
+            "renderOutbox sets #insrc-pprompt from v.running (snippet text, full text in title) and clears it when absent",
+            "panel summary shows \"next: ...\" only when waiting.length>0; processing-only shows count without next; empty hides the panel",
+            "session-restored clears the progress prompt"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "shell snapshot pins",
+          "subjects": [
+            "CHAT_SHELL_PIN chars/bytes/sha256",
+            "chat-theme before.ids gains insrc-pprompt + .pprompt selector"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "chat shell: progress bar shows the current prompt and the outbox next is queued-only"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "chat-outbox: projectors expose running"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "prompt slot in the progress bar",
+        "oneLineSummary": "add .pprompt span between indicators and elapsed",
+        "approach": "new span in #insrc-progress, flex ellipsis",
+        "pros": [
+          "current prompt always visible while running",
+          "outbox panel stays queue-only"
+        ],
+        "cons": [
+          "one more shell element (theme fixture + pin move)"
+        ],
+        "costEstimate": "XS"
+      },
+      {
+        "id": "a2",
+        "name": "keep next in the panel but label it running",
+        "oneLineSummary": "panel summary distinguishes running vs queued",
+        "approach": "change the fallback label only",
+        "pros": [
+          "smallest diff"
+        ],
+        "cons": [
+          "current prompt still buried in the collapsible panel"
+        ],
+        "costEstimate": "XS"
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.4",
+      "body": [
+        {
+          "type": "Container",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "#insrc-progress (running)",
+              "weight": "bolder"
+            },
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "spin + phase glyph"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "current prompt text (truncated, ellipsis)",
+                      "isSubtle": true,
+                      "wrap": true
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "0:42 elapsed",
+                      "isSubtle": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TextBlock",
+              "text": "Outbox panel summary: \"N queued · next: ...\" only when queued; processing-only shows the count with no next.",
+              "isSubtle": true,
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/show-current-prompt-progress-bar-outbox-E20261129ccaff874/S001/ux-mock.html",
+        "title": "UX mock"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-outbox.ts"
+    }
+  ]
+}

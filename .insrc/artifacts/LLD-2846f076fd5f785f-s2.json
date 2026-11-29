@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1795941530824-t2user",
+    "runId": "wf-1795966054724-kg2aon",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-29T08:42:37.594Z",
+    "createdAt": "2026-11-29T15:28:53.209Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 216254,
+    "elapsedMs": 73850,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
@@ -27,39 +27,28 @@
     "storyTitle": "List panel caps, previews, delete, and relevance search (menu cap 10)",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "7730c3170332e39382cd32bf628ec0baa1415d5a1af903506ab390f4f974d2d1",
-        "at": "2026-11-29T08:42:42.151Z",
+        "number": 5,
+        "contentHash": "f1066316c15f7c821108725bc89f07be2cafded19c7b219bae467d7520e3b71a",
+        "at": "2026-11-29T15:28:54.894Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 3,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-29T08:44:32.457Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 3
+    "revision": 5
   },
   "body": {
     "summary": {
       "audience": "product",
-      "prose": "S002 makes the scratchpad list searchable and scannable: up to20cards with three saved-body lines and per-row delete, plus10recent pads in the chat menu. A private daemon index supplies real titles and complete saved-text matching without reparsing files when the list renders. Cards continue to open the S001 editor, and deletion preserves its dirty, pending and recovery protections."
+      "prose": "S002 makes the scratchpad list searchable and scannable: up to20cards with three saved-body lines and per-row delete, plus10recent pads in the chat menu. A private daemon index supplies real titles and complete saved-text matching without reparsing files when the list renders. Cards continue to open the S001 editor, and deletion preserves its dirty, pending and recovery protections. This revision permits narrowly scoped native validation scheduling and editor-open readiness maintenance after combined-load qualification failed. All existing typing/search limits, independent validation, source preservation and recovery protections remain required; passing measurements are still outstanding."
     },
     "hldContextSlice": {
       "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]]",
@@ -240,7 +229,11 @@
             "Search is lexical only: normalize NFKC then Unicode lowercase, trim/split whitespace into <=16terms; every term must occur as literal substring in title or body. Title tier0 when every term occurs in title, otherwise matching tier1. Sort tier ascending,mtime descending,stableId ascending using locale-independent comparator. Empty/whitespace search sorts mtime then stableId. Search whole scope before taking20; menu query has no search and limit10. No regex evaluation, recency pre-cap, semantic ranking or automatic context insertion.",
             "Human-accepted S002 qualification: warm daemon search-query p95<=1000ms and last-keystroke-to-visible-results p95<=1500ms, including150msdebounce, query execution, IPC and rendering. These replace the old250/500msproposals and are acceptance targets, not measured results. Qualify1000saved notes/64MiB aggregate plus20full1MiB notes with a fixed query set and full-corpus scan. No hard corpus-count cap; index progress/error remains explicit. Preserve S001150msrender/1500msack typing budgets independently; search timing is not keystroke rendering latency.",
             "Enforce serialized JSON response<=2097152UTF8bytes before sending. Cards are bounded by title128codepoints, preview16384UTF8bytes, basename255bytes and at most20entries; issueCounts uses fixed enum counters with no unbounded message array. Card labels/errors are inert text. Error message<=1024UTF8bytes with no note/query content. Oversized response is explicit IndexUnavailable, never silent recency prefilter or lost matches. Shared sc3 optional tags stay private/omitted until S010.",
-            "Timing definitions: warm query duration is monotonic daemon-clock time from validated request admission to complete response ready, including queue wait, pinned read/scan/rank/count but excluding cold index build; end-to-end uses one renderer performance clock from final content-changing search-input event, including150msdebounce, until latest matching request's cards/count/status paint(two animation frames). No cross-process clock subtraction. Retain every sample/timeout and requestId/epoch/generation/corpus/source hash. Superseded requests are separately reported, not counted as fast final responses; failed/missing final outcomes block qualification. Report cold startup separately and exclude it only explicitly from warm metric."
+            "Timing definitions: warm query duration is monotonic daemon-clock time from validated request admission to complete response ready, including queue wait, pinned read/scan/rank/count but excluding cold index build; end-to-end uses one renderer performance clock from final content-changing search-input event, including150msdebounce, until latest matching request's cards/count/status paint(two animation frames). No cross-process clock subtraction. Retain every sample/timeout and requestId/epoch/generation/corpus/source hash. Superseded requests are separately reported, not counted as fast final responses; failed/missing final outcomes block qualification. Report cold startup separately and exclude it only explicitly from warm metric.",
+            "User-authorized S002 dependency maintenance after failed t14 qualification: permit changes only to existing native validation scheduling/cache lifecycle and open readiness, with full S001 safety and unchanged budgets. S001 retains ownership of rendering, synchronization, Undo/Redo, recovery and sc1. No new synchronization protocol, optimistic application, action guard relaxation, worker restart architecture or sibling feature. Before coding, revise the current plan and obtain human approval of LLD/plan; keep existing task/history records.",
+            "An established immutable fully verified source base belongs to exactly one codec/executor epoch and exact base key(version:digest) AND source bytes. Ordinary supersession invalidates the obsolete job's publication rights and unaccepted candidate, but may retain that established base. A pending, partially checked or merely staged source never becomes a base. Every new candidate still receives complete configured validation, independent host/source grammar, intent/roundtrip/protected-span checks and exact-generation canonical authorization. No transfer between documents, codec/executor instances or epochs. A document-owned host executor may serve multiple panes of that same document using the same exact verified base; all candidate tickets, accepted handoffs and authorizations remain pane/session specific. External/canonical base mismatch, explicit invalidation/revocation, failed identity/confirmation, dead worker and disposal take the cold/fail-closed path. Accepted handoffs remain owned by their original exact ticket/identity until matching canonical confirmation or explicit revocation; supersession cannot publish an old candidate or adopt an unconfirmed base.",
+            "Native open readiness is separate from mutation authority: wait for the requested exact URI/custom viewType and a live currently active initialized pane session after normal VSCode placement settles. Resolve the current exact candidate rather than permanently pinning an earlier transient pane. A stale hidden activeTextEditor is not by itself evidence that the active custom tab is another document; never select a merely visible/first same-URI pane. Retain existing15second deadline, disposal/failure rejection and retained-source fallback. Existing stricter Save/Undo/Redo/lock/Send/deletion action guards are unchanged. Add diagnostic snapshots of active tab URI/viewType, panel/session lifecycle and activeTextEditor URI without document text, then correct only a reproduced readiness condition; no retry or timeout increase that masks a failure.",
+            "Performance diagnosis is fixture-only and must separate idle wait, recovery staging, configured worker, host worker, canonical apply and acknowledgement using local clocks and identity correlation. No cross-process timestamp subtraction. Preserve300msidle,150msmedian render,1500msordinaryp95/latest sustained/burst/resumed ack,explicit-action clocks,1MiBnote/2MiBmessage bounds and original no-load/load workloads. Proposed cache/readiness changes are unqualified until current floor/current native suites and full20cold/80warm timing cohorts pass; retain failures rather than select fastest attempts."
           ]
         },
         {
@@ -341,6 +334,15 @@
           "vscode-plugin/src/chat/scratch-identity.ts",
           "vscode-plugin/src/chat/scratch-store.ts"
         ]
+      },
+      {
+        "entity": "Private verified source base and candidate ownership",
+        "change": "invariant-change",
+        "details": "An established immutable fully verified source base belongs to exactly one codec/executor epoch and exact base key(version:digest) AND source bytes. Ordinary supersession invalidates the obsolete job's publication rights and unaccepted candidate, but may retain that established base. A pending, partially checked or merely staged source never becomes a base. Every new candidate still receives complete configured validation, independent host/source grammar, intent/roundtrip/protected-span checks and exact-generation canonical authorization. No transfer between documents, codec/executor instances or epochs. A document-owned host executor may serve multiple panes of that same document using the same exact verified base; all candidate tickets, accepted handoffs and authorizations remain pane/session specific. External/canonical base mismatch, explicit invalidation/revocation, failed identity/confirmation, dead worker and disposal take the cold/fail-closed path. Accepted handoffs remain owned by their original exact ticket/identity until matching canonical confirmation or explicit revocation; supersession cannot publish an old candidate or adopt an unconfirmed base. Ownership is one executor->zero-or-one established base and zero-or-one candidate; jobs borrow a read-only exact base. Candidate invalidation and base invalidation remain separate internal lifecycle events, not a new public API or persisted schema.",
+        "callSites": [
+          "vscode-plugin/src/panels/scratch-validation-client.ts",
+          "vscode-plugin/src/panels/scratch-validation-engine.ts"
+        ]
       }
     ],
     "interactionWithShared": [
@@ -419,6 +421,20 @@
           "response": "Only same-connection active/queued job can be cancelled; completed/unknown cancel returns cancelled=false. First terminal outcome wins; no late query success after cancellation. Release worker reader/iterator, discard cancelled result, recreate only unresponsive read worker. Queue bound32and2executors returns Busy rather than unbounded work.",
           "userImpact": "Latest search remains authoritative and other clients' jobs remain isolated.",
           "recoverable": true
+        },
+        {
+          "scenario": "A cancelled candidate finishes after supersession or an external base change",
+          "detection": "Worker epoch/request id and verifier publication revisions differ, or exact base key AND source bytes no longer match; host preparation/authorization also checks pane/session/sequence/base.",
+          "response": "Discard obsolete result and candidate publication rights. Preserve only an already fully verified base for ordinary supersession on the same epoch/exact base; explicit revocation/base mismatch/failure clears it. Never acknowledge or apply stale bytes.",
+          "userImpact": "Newest raw draft remains recoverable and gets its own valid pass; no old edit can overwrite it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Native reopen readiness times out despite a renderer initialization report",
+          "detection": "At the existing15second deadline capture requested URI/custom viewType, active tab and pane session/initialized/disposed states plus activeTextEditor URI; initialization of an unrelated or transient pane does not satisfy readiness.",
+          "response": "Reject open and retain original source/fallback. Diagnose and correct only readiness selection for the exact current custom pane; do not increase timeout or relax any mutation action authority guard.",
+          "userImpact": "Visible retained-file error and safe text fallback remain available; no content loss or unsolicited save.",
+          "recoverable": true
         }
       ],
       "edgeCases": [
@@ -457,6 +473,14 @@
         {
           "input": "1MiB title or one extremely long preview line, astral Unicode near128title limit, control characters expanding JSON, daemon restart with old generation number",
           "expected": "Complete semantic title/body stays indexed. Bounded card title128codepoints including ellipsis and preview16KiBprefix/3visible lines, with exact truncation flags and2MiBserialized response cap. No source write and no loss of full-text matching. indexEpoch plus request lifetime rejects old restart-era responses."
+        },
+        {
+          "input": "Typing resumes during a full validation pass on an unchanged fully verified canonical base",
+          "expected": "An established immutable fully verified source base belongs to exactly one codec/executor epoch and exact base key(version:digest) AND source bytes. Ordinary supersession invalidates the obsolete job's publication rights and unaccepted candidate, but may retain that established base. A pending, partially checked or merely staged source never becomes a base. Every new candidate still receives complete configured validation, independent host/source grammar, intent/roundtrip/protected-span checks and exact-generation canonical authorization. No transfer between documents, codec/executor instances or epochs. A document-owned host executor may serve multiple panes of that same document using the same exact verified base; all candidate tickets, accepted handoffs and authorizations remain pane/session specific. External/canonical base mismatch, explicit invalidation/revocation, failed identity/confirmation, dead worker and disposal take the cold/fail-closed path. Accepted handoffs remain owned by their original exact ticket/identity until matching canonical confirmation or explicit revocation; supersession cannot publish an old candidate or adopt an unconfirmed base."
+        },
+        {
+          "input": "Split/moved custom panes while native tab placement settles, or a hidden stale text editor remains reported",
+          "expected": "Native open readiness is separate from mutation authority: wait for the requested exact URI/custom viewType and a live currently active initialized pane session after normal VSCode placement settles. Resolve the current exact candidate rather than permanently pinning an earlier transient pane. A stale hidden activeTextEditor is not by itself evidence that the active custom tab is another document; never select a merely visible/first same-URI pane. Retain existing15second deadline, disposal/failure rejection and retained-source fallback. Existing stricter Save/Undo/Redo/lock/Send/deletion action guards are unchanged. Add diagnostic snapshots of active tab URI/viewType, panel/session lifecycle and activeTextEditor URI without document text, then correct only a reproduced readiness condition; no retry or timeout increase that masks a failure."
         }
       ],
       "invariantsToPreserve": [
@@ -475,6 +499,10 @@
         {
           "text": "No client DB opens, no cloud REST/LLM use, no default general-search exposure of home notes; daemon projection is derived and private. Approved HLD slice and context search bundle.",
           "source": "c4"
+        },
+        {
+          "text": "Source inspection and the native validation reuse analyze bundle identify existing300mslatest-only scheduling and independent configured/host validation. Keep exact epochs/identities, canonical confirmation, accepted handoff ownership, complete candidate checks, recovery and captured action barriers. Scoped exception is maintenance only; no source or proof-protocol redesign.",
+          "source": "c5"
         }
       ]
     },
@@ -492,7 +520,8 @@
             "Closed IPC/webview shapes, query/request caps, unsafe root/filename/type/symlink/TOCTOU and fatal UTF8 refusal",
             "Query lifecycle fake clocks:150msdebounce, immediate clear, cancellation, stale/lifetime response rejection, retain focus/input through refresh",
             "Displayed title boundary127/128/129Unicode characters, including ellipsis in the128limit; emoji/codepoint safety; three visible preview lines per record, without per-line character truncation or changed saved/search bytes.",
-            "Main-thread job lifecycle race matrix: cancel-before-run, cancel-during-scan, result-before-cancel, duplicate terminal, disconnect, request-id reuse refusal, other-client cancel, worker nonresponse/recreation,2active/32queuedbounds; all pinned readers closed."
+            "Main-thread job lifecycle race matrix: cancel-before-run, cancel-during-scan, result-before-cancel, duplicate terminal, disconnect, request-id reuse refusal, other-client cancel, worker nonresponse/recreation,2active/32queuedbounds; all pinned readers closed.",
+            "Verified-base reuse survives ordinary supersession only for exact source bytes key codec and worker epoch; stale in-flight completion cannot publish a base or candidate; explicit revocation external change failure and disposal invalidate; accepted handoff cannot be stolen or silently replaced"
           ],
           "fixturesNeeded": [
             "Extend existing scratch store/host/panel fakes rather than replacing native editor safety logic",
@@ -526,7 +555,8 @@
             "Initial watch-before-crawl, restart, atomic replace/in-place edit/same-mtime ctime change, deletion during read, root watch loss and periodic convergence",
             "DB transaction failure/crash before generation publish leaves no fresh claim; derived schema rebuild never alters original bytes or unrelated tables",
             "Production browser list UI uses textContent/escaping and stable shell; XSS/command/regex-looking source is inert; Delete cancellation and refresh errors preserve rows/query",
-            "Worst-case1MiBheading/preview/control-character notes still searchable by omitted display suffix;128Unicode-codepoint titles and16KiBpreviewprefix produce explicit flags and a <=2MiBJSON page, with three visible preview lines."
+            "Worst-case1MiBheading/preview/control-character notes still searchable by omitted display suffix;128Unicode-codepoint titles and16KiBpreviewprefix produce explicit flags and a <=2MiBJSON page, with three visible preview lines.",
+            "Native open readiness tracks only the exact current initialized custom pane through split move and hidden-text-editor states while Save Undo Redo Send lock deletion and captured-generation guards remain unchanged"
           ],
           "fixturesNeeded": [
             "Temporary .md corpus with deterministic hashes/timestamps, fake failed reads/writes and filesystem atomic replacement",
@@ -556,7 +586,8 @@
             "1000saved notes/64MiB aggregate including nonrecent matches plus20full1MiB notes: warm query p95<=1000ms and last-keystroke-to-visible-results p95<=1500ms;20cold+80warm query samples with all timeouts/errors retained",
             "Exercise20full-bound notes and400ms-interval saved-source updates while browse query load runs; compare S001 typing qualification on same hardware, retaining150msmedian render and1500msack budgets rather than treating index p95 as keystroke latency",
             "Cold startup progress, version negotiation, packaged DTO/worker assets and watch disposal; no remote assets or note normalization",
-            "For80warm final queries use nearest-rank p95(sorted index ceil(0.95*N)-1). Fixed mix:20no-match,20single-term,20multi-term,10broad/high-match,10Unicode/punctuation. Separate20cold measurements. Warm query clock includes admission/queue/scan/count/response-ready; renderer end-to-end clock includes150msdebounce from final input through latest-result paint. Retain all timeout/missing/error outcomes, which block qualification; never drop cold/slow/superseded evidence or count superseded work as fast final queries."
+            "For80warm final queries use nearest-rank p95(sorted index ceil(0.95*N)-1). Fixed mix:20no-match,20single-term,20multi-term,10broad/high-match,10Unicode/punctuation. Separate20cold measurements. Warm query clock includes admission/queue/scan/count/response-ready; renderer end-to-end clock includes150msdebounce from final input through latest-result paint. Retain all timeout/missing/error outcomes, which block qualification; never drop cold/slow/superseded evidence or count superseded work as fast final queries.",
+            "Fresh floor/current native and full-bound20cold80warm search/load typing qualification after native scheduling maintenance retains all failures exact hashes full source bounds and1500msack limits"
           ],
           "fixturesNeeded": [
             "Recorded reference hardware, corpus hashes, daemon build/source hashes, fixed100query set and high-resolution request/render clocks",
@@ -586,7 +617,9 @@
             "Whole-corpus literal title-first search counts ranks clears and rejects stale replies",
             "Daemon private projection reconciles crash missed events unsafe reads and DB failures",
             "Warm full-corpus query and end-to-end list latency meet proposed S002 budgets without typing regression",
-            "Nonrecent title match beyond initial20, body match beyond8192chars, degraded-count disclosure and immediate clear"
+            "Nonrecent title match beyond initial20, body match beyond8192chars, degraded-count disclosure and immediate clear",
+            "Verified-base reuse survives ordinary supersession only for exact source bytes key codec and worker epoch; stale in-flight completion cannot publish a base or candidate; explicit revocation external change failure and disposal invalidate; accepted handoff cannot be stolen or silently replaced",
+            "Fresh floor/current native and full-bound20cold80warm search/load typing qualification after native scheduling maintenance retains all failures exact hashes full source bounds and1500msack limits"
           ]
         },
         {
@@ -594,37 +627,49 @@
           "provingTests": [
             "Card and keyboard open use S001 native editor; Delete never opens",
             "Real VSCode list/menu/open/delete preserves dirty pending recovered drafts and selection Send",
-            "Actual card/keyboard opens existing Milkdown/TextDocument; stale/missing ids revalidate"
+            "Actual card/keyboard opens existing Milkdown/TextDocument; stale/missing ids revalidate",
+            "Native open readiness tracks only the exact current initialized custom pane through split move and hidden-text-editor states while Save Undo Redo Send lock deletion and captured-generation guards remain unchanged",
+            "Fresh floor/current native and full-bound20cold80warm search/load typing qualification after native scheduling maintenance retains all failures exact hashes full source bounds and1500msack limits"
           ]
         }
       ]
     },
     "migration": {
-      "stateBefore": "Context symbol/data-model/usage/text bundles verify metadata-only extension listScratches, five-recents menu and unlimited browse table. S001 owns real native TextDocument and safe open/delete, sc1 home/basename identity, guarded store and shared refresh. No established sc3 private daemon projection exists; current source fallback corrected stale analyzer profile exports.",
-      "stateAfter": "Daemon protocol1private derived LMDB projection provides saved-title/preview/lexical queries; extension menu10 and persistent-search list20 consume it while S001 actions and original Markdown remain authoritative. S007 persisted lifecycle metadata is absent and optional S010tags remain unimplemented. Protocol1 now concretely separates full semantic sc3 projection from bounded list-card transport, with daemon-main-thread cancellation authority and worker acknowledgement. Human acceptance uses1000mswarm-query p95 and1500mslast-keystroke-to-visible p95, including debounce; original250/500ms proposals are superseded and not claimed measured.",
+      "stateBefore": "Historical pre-S002 baseline: context symbol/data-model/usage/text bundles verified metadata-only extension listScratches, five-recents menu and unlimited browse table. S001 owns real native TextDocument and safe open/delete, sc1 home/basename identity, guarded store and shared refresh. At that baseline no sc3 private daemon projection existed; source fallback corrected stale analyzer profile exports. Current built S002 has t1-t13 validated and t14 halted with raw concurrent typing failure in qualification/PERFORMANCE-BLOCKED.json. The native-validation reuse analyze bundle locates existing idle scheduler/workers/native service; no implementation of this proposed maintenance is yet qualified.",
+      "stateAfter": "Daemon protocol1private derived LMDB projection provides saved-title/preview/lexical queries; extension menu10 and persistent-search list20 consume it while S001 actions and original Markdown remain authoritative. S007 persisted lifecycle metadata is absent and optional S010tags remain unimplemented. Protocol1 now concretely separates full semantic sc3 projection from bounded list-card transport, with daemon-main-thread cancellation authority and worker acknowledgement. Human acceptance uses1000mswarm-query p95 and1500mslast-keystroke-to-visible p95, including debounce; original250/500ms proposals are superseded and not claimed measured. Narrow dependency maintenance retains fully verified exact-base caches on ordinary supersession and exact native open readiness only after diagnosis, with unchanged public contracts, accepted safety invariants and budgets. Completion requires fresh both-host native/performance and final packaging evidence.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Introduce shared DTO module and additive private daemon named databases within existing verified store ownership/lifecycle; preserve plugin sc1 re-export and existing identity values. Derived schema has explicit version, health and rebuild path. Qualify named-DB capacity/compaction/backup and worker closure with isolated stores before rollout.",
+          "action": "Present and approve revised S002 LLD, then revise and approve its existing plan with explicit bounded native-maintenance work and dependency ordering before rerunning t13/t14/t15. Preserve historical task ids/results; do not silently mark completed tasks current for changed runtime.",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Add protocol1capabilities/query/reconcile handlers and fixed-root watcher/read-model. Backfill disposable derived rows from complete supported saved files under guarded reads; ready only after authoritative inventory plus queued changes. No note/assets/recovery rewrite and no home repo registration.",
+          "action": "Introduce shared DTO module and additive private daemon named databases within existing verified store ownership/lifecycle; preserve plugin sc1 re-export and existing identity values. Derived schema has explicit version, health and rebuild path. Qualify named-DB capacity/compaction/backup and worker closure with isolated stores before rollout.",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Wire a capability-negotiating extension adapter; switch menu and browse reads together to sc3, with10/20caps and unchanged native mutations. New UI paired with old daemon shows update/retry rather than silently stale/no results. Preserve all six scratch intents and native command/editor identity.",
+          "action": "Add protocol1capabilities/query/reconcile handlers and fixed-root watcher/read-model. Backfill disposable derived rows from complete supported saved files under guarded reads; ready only after authoritative inventory plus queued changes. No note/assets/recovery rewrite and no home repo registration.",
           "rollbackable": true
         },
         {
           "order": 4,
+          "action": "Wire a capability-negotiating extension adapter; switch menu and browse reads together to sc3, with10/20caps and unchanged native mutations. New UI paired with old daemon shows update/retry rather than silently stale/no results. Preserve all six scratch intents and native command/editor identity.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
           "action": "Qualify unit/contract/integration/browser plus both native versions and measured query/typing budgets, then human approval. Roll back client package to prior client and stop/revert daemon handlers if necessary; leave original notes untouched. Private derived namespace is safe to discard/rebuild through daemon maintenance only; do not downgrade/clear unrelated LMDB data.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "If native cache/readiness maintenance fails qualification, retain raw outcomes, halt completion and roll back that scoped source change without modifying notes or unrelated derived namespaces. Restarted workers begin cold; no verified base or ticket migrates across versions/epochs.",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "New IPC methods are additive and versioned; older clients keep existing native/store behavior. New clients require protocol1for index-backed menu/list and visibly report missing support. Existing ScratchEntry wire shape for chat can be retained by mapping sc3 ref/title/mtime/size; semantic caps10/20are intended changes. sc1 home/basename IDs, native editor viewType, source paths/content, six intents, explicit capped Send, real save/undo and deletion protections stay compatible. No live rolling-upgrade guarantee: extension reload/daemon restart may interrupt list availability, with retry and untouched source.",
+      "backwardCompat": "New IPC methods are additive and versioned; older clients keep existing native/store behavior. New clients require protocol1for index-backed menu/list and visibly report missing support. Existing ScratchEntry wire shape for chat can be retained by mapping sc3 ref/title/mtime/size; semantic caps10/20are intended changes. sc1 home/basename IDs, native editor viewType, source paths/content, six intents, explicit capped Send, real save/undo and deletion protections stay compatible. No live rolling-upgrade guarantee: extension reload/daemon restart may interrupt list availability, with retry and untouched source. Native maintenance changes no public bridge/IPC/sc1/sc3 identity or persistent schema. Caches remain private ephemeral executor-owned values; rollback clears them by normal executor disposal, never rewrites source.",
       "zeroDowntime": false,
       "dataRewriteRequired": false
     },
@@ -683,57 +728,35 @@
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Daemon incremental in-memory projection",
-        "oneLineSummary": "Build sc3 once per daemon lifetime from guarded saved files; reconcile incrementally and query cached full-text records.",
-        "approach": "Daemon-owned private map keyed by unchanged sc1 scope+stableId. Full supported saved note bytes yield non-lossy heading title, first3body lines and normalized full-text search; startup crawl plus watch/reconcile updates changed records only. sc3 uses one query/result contract for both clients; native open/delete remain extension-owned. Derived cache is disposable and not S007 identity metadata. No database or client full-corpus reparse. A measured corpus budget must refuse incomplete success explicitly rather than silently dropping notes.",
+        "name": "Exact document-owned verified-base reuse and native readiness maintenance",
+        "oneLineSummary": "Keep current list/validation protocols and narrow dependency maintenance.",
+        "approach": "Retain existing persistent private LMDB projection, complete saved matching, sc1/sc3 and native editor architecture. Clarify that one document-owned host executor can serve multiple panes but exact verified-base reuse never crosses documents/executors/epochs. Ordinary supersession invalidates stale job/candidate publication rights, preserving only established exact bases. Candidate handoffs remain pane-specific. Diagnose and correct exact open readiness without relaxing action authority; fully requalify unchanged budgets.",
         "pros": [
-          "Smallest HLD-consistent daemon-owned index with no schema migration",
-          "Preserves S001 file ownership and avoids new DB/entity relationships",
-          "Straightforward exact query semantics and generation snapshots"
+          "Smallest change reuses built bounded workers and ownership.",
+          "No public IPC/schema/UI or source change."
         ],
         "cons": [
-          "Cold rebuild after each daemon restart",
-          "Memory budget must be explicit and surfaced; cannot silently cap corpus",
-          "Watcher/reconciliation correctness still requires careful publication"
+          "Performance and timeout correction still require measured evidence."
         ],
-        "costEstimate": "M",
-        "reasonRejected": "Smaller and all acceptance scores satisfy within a finite memory envelope, but a hard whole-corpus resident budget imposes avoidable availability limits."
+        "costEstimate": "M"
       },
       {
         "id": "a2",
-        "name": "Daemon persistent private LMDB projection",
-        "oneLineSummary": "Store derived saved-note projection in a private daemon-owned LMDB namespace and query it through sc3.",
-        "approach": "Persist source fingerprint, title, preview and normalized full saved body keyed by sc1 scope+id in a new private namespace, outside graph entities and search.query. Startup reconciles all inventory before claiming fresh results. Query semantics and native actions match a1. Incremental replacement/deletion is atomic, crash-recoverable and schema-versioned; persistence contains derived data only, not S007 stable-id associations.",
+        "name": "Replace worker lifecycle on supersession",
+        "oneLineSummary": "Restart workers to preempt obsolete validation.",
+        "approach": "Keep sc1/sc3 but restart private validation workers on supersession, cold-checking bases and protecting accepted handoffs across replacement. This would require broader execution/epoch maintenance and full native qualification.",
         "pros": [
-          "Avoids repeat full-body parse of unchanged corpus after restart",
-          "Less resident full-text memory; records iterate from embedded store"
+          "Preempts obsolete CPU work."
         ],
         "cons": [
-          "New storage schema/compaction/ownership qualification and disk failure modes",
-          "Persistent note-derived data needs removal and schema invalidation policy",
-          "Exact whole-corpus matching still needs bounded query execution or additional lexical index"
-        ],
-        "costEstimate": "L"
-      },
-      {
-        "id": "a3",
-        "name": "Daemon disk projection with paged immutable generations",
-        "oneLineSummary": "Publish versioned derived snapshots with daemon-owned bounded page reads and atomic generation switch.",
-        "approach": "Daemon privately writes derived shard files and an atomic generation manifest after incremental source reconciliation. sc3 queries those records in a worker with the same title/preview/ranking semantics, explicit freshness and refusal states. This preserves the approved daemon boundary and no client parse while separating large corpus data from LMDB.",
-        "pros": [
-          "Bounded resident memory and no graph namespace",
-          "Published generation can remain consistent during replacement"
-        ],
-        "cons": [
-          "Adds a custom persistent index format, garbage collection and crash protocol",
-          "More code than existing LMDB facilities for a disposable read-model",
-          "Unneeded flexibility for first S002 corpus"
+          "Cold startup may worsen latency.",
+          "Accepted handoff ownership becomes more complex."
         ],
         "costEstimate": "L",
-        "reasonRejected": "Meets contracts but custom snapshot persistence duplicates facilities already provided by LMDB."
+        "reasonRejected": "Worker startup and cold checks may worsen latency and replacement complicates accepted handoff/epoch ownership. Existing bounded scheduler and exact verified-base reuse is the smaller maintenance path."
       }
     ],
-    "chosenAlternative": "a2",
+    "chosenAlternative": "a1",
     "openQuestions": [],
     "uxDefinition": {
       "type": "AdaptiveCard",
@@ -953,7 +976,7 @@
         {
           "id": "native",
           "label": "S001native editor",
-          "description": "Unchanged native document and draft protection.",
+          "description": "S001 native editor retains lifecycle and mutation authority; S002 permits only explicitly approved scheduling/cache and exact open-readiness maintenance.",
           "path": "vscode-plugin/src/panels/scratch-editor-native.ts"
         },
         {
@@ -1020,17 +1043,13 @@
       "storiesCovered": [
         "s1"
       ],
-      "reason": "S001 is completed and S002 changes its list/menu integration surfaces.",
-      "findings": "S001 changed scratch-store/identity, scratch-host, panels, activation, shared refresh and native editor lifecycle. Reuse sc1 home-scope basename identities without assigning repo associations; leave persisted rename/archive metadata to S007. Reuse the exact native open/delete APIs: never unlink through daemon/list code, auto-save, discard pending drafts or reopen the legacy renderer. Preserve dirty/conflict/recovery refusal, per-pane freeze/close/recheck semantics, shared create/save/delete refresh, lock and click-only bounded Send, local assets/CSP, existing supported1MiB/2MiB editor bounds and300ms idle validation. S002 should change only list read-model/query/refresh/menu/browse contracts and tests; no renderer synchronization/undo redesign. Existing metadata-only unlimited browse and five-item menu require replacement by sc3; this is not a completed S001 promise. Approved BUILD69 completed with all24task gates; latest LLD9 is an acceptance-only revision, so read prior source/tests/qualification rather than treating its reduced text as complete implementation detail. Preserve historical timing failures and platform limitations. S002 must requalify current native browse/menu/open/delete and pending/dirty/recovery behavior, plus index correctness/performance; prior S001 tests alone do not qualify the new daemon integration.",
+      "findings": "S001 owns native Milkdown rendering, locks/selection Send, sc1 identity, recovery, native Save/Undo/Redo and versioned synchronization. Its approved acceptance-only LLD preserves300msidle,150msmedian render and1500msordinary p95/latest sustained/burst/resumed ack,1MiBsource/2MiBmessages. S002 reuses all these surfaces and must requalify them under its new scan/ingestion load. The user explicitly authorizes proposing a narrow exception to S002's original no-native-changes scope: scheduling/performance and exact-pane open-readiness maintenance only. No transfer of sc1 ownership or feature redesign, no weakening validation, no new renderer/undo protocol. Existing built task records and failures remain historical; changes require revised LLD and plan human approval before build.",
       "sources": [
-        ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/ROUND2-SAVE-QUALIFICATION.json",
-        "vscode-plugin/src/panels/scratch-editor-native.ts",
-        "vscode-plugin/src/chat/scratch-store.ts",
-        "vscode-plugin/src/extension.ts"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json"
       ]
     },
     "companions": [
@@ -1144,6 +1163,37 @@
       "kind": "stakeholder",
       "ref": "User explicitly answers yes to1.5second p95 from last keystroke to visible results, including debounce/query/IPC/rendering.",
       "quotedText": "yes"
+    },
+    {
+      "id": "c15",
+      "kind": "stakeholder",
+      "ref": "User instruction in this session: that's fine. go ahead",
+      "quotedText": "Consent to revise S002 scope for native validation scheduling with unchanged1500mslimit, after reported t14 failure."
+    },
+    {
+      "id": "c16",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json"
+    },
+    {
+      "id": "c17",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-markdown.ts"
+    },
+    {
+      "id": "c18",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-validation-client.ts"
+    },
+    {
+      "id": "c19",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-validation-engine.ts"
+    },
+    {
+      "id": "c20",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-idle-validation.ts"
     }
   ]
 }

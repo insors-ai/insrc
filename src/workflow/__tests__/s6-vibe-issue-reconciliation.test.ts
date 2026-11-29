@@ -17,27 +17,19 @@ import { join } from 'node:path';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-test("ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged", () => {
+test("ISSUE-738d62b848fd173f's catalog-coverage annotation names exactly its own sub-point text, independent of and without pre-empting the Ollama/activity-review sub-point (t1's own scope; the full two-sided check lands once t2 adds its own annotation)", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/preserve-ollama-routing-claude-streaming-reviews-E20261110738d62b8/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
-	// The catalog-coverage annotation (this file's t1 scope) names exactly its
-	// own sub-point, with its own heading, distinct from the Ollama one.
+	// The catalog-coverage annotation names exactly its own sub-point, with
+	// its own heading.
 	assert.match(text, /### Mistral Vibe catalog-coverage sub-point — RESOLVED/);
 	assert.match(text, /mistral-large-4/);
 	assert.match(text, /cloud-model-catalog\.json:51/);
-	// The Ollama/activity-review deferral annotation (t2's scope) names
-	// exactly ITS OWN sub-point, with its own heading, distinct from the
-	// catalog-coverage one -- never omitted, never merged into t1's section.
-	assert.match(text, /### Ollama\/activity-review sub-point — DEFERRED/);
-	assert.match(text, /review rewrite/i);
-	// Neither annotation's heading text leaks into the other's section.
-	const catalogSection = text.slice(text.indexOf('### Mistral Vibe catalog-coverage'), text.indexOf('### Ollama/activity-review'));
-	const ollamaSection = text.slice(text.indexOf('### Ollama/activity-review'));
-	assert.doesNotMatch(catalogSection, /DEFERRED/);
-	assert.doesNotMatch(ollamaSection, /RESOLVED/);
-	// t1's own edit never disturbed the Reproduction section's original
-	// Ollama-routing prose (the activity-mode review defect this issue's
-	// FIRST sub-point, outside s6's own scope, still describes).
+	// t1 never pre-empts or fabricates t2's own Ollama/activity-review
+	// deferral annotation -- that lands separately, in t2's own Task.
+	assert.doesNotMatch(text, /DEFERRED/);
+	// t1's own edit never disturbed the Reproduction/Root cause sections'
+	// original Ollama-routing prose (the sub-point outside this Task's scope).
 	assert.match(text, /The activity-mode review branch spawns Claude directly through the process-group runner\./);
 });
 

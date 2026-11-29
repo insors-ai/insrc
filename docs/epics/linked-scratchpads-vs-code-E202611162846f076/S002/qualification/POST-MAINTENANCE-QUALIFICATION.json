@@ -198,5 +198,21 @@
     "447681b8-1011-4061-a01b-ac166866a924",
     "d7957703-8d7e-49ac-a101-cad00fcff562"
   ],
-  "extensionTypecheck": "Node22.22.1 npx tsc --noEmit -p vscode-plugin/tsconfig.json passed"
+  "extensionTypecheck": "Node22.22.1 npx tsc --noEmit -p vscode-plugin/tsconfig.json passed",
+  "mainRuntimeRefresh": {
+    "runId": "b0a68727-d617-4f5c-bf51-b0f10f8cdf14",
+    "result": "pass",
+    "runtimeHashesMatchMeasuredCohorts": {
+      "out/daemon/threads/scratchpad-index-worker.js": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
+      "out/daemon/threads/scratchpad-query-worker.js": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
+      "out/scratchpads/query.js": "678851befd55a2f51e048ff60277f04c616c2f100e9dbd5e27e942091987b271",
+      "out/scratchpads/query-service.js": "d590841e9fa1211ae580f4c59d03ed1b7cf5ad22f7d62e4ea3a0067d402a46cf",
+      "out/scratchpads/reconcile.js": "e2bb568d1a2e42df3aae01c14af78e8c6872f2693e3427335f6e7441f1243393",
+      "out/scratchpads/projection.js": "3bf23c9e9440e9a47814ede1327b2e1da425b735828dab310ecd461d310c7f66",
+      "out/scratchpads/store.js": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
+      "out/shared/scratchpad-list.js": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
+      "src/scratchpads/__tests__/fixtures/saved-list-daemon.mjs": "15d1c63069c982d98b6be1536b4af1908408867e9bb4595d1ec89505c794e0fe"
+    },
+    "note": "Main checkout emitted output was stale when t14 gate inspected it. Canonical coordinator rebuilt current source and passed all query cases; all recorded daemon runtime hashes now match. This removes that output-freshness discrepancy only; native authoring/reopen qualification remains blocked."
+  }
 }

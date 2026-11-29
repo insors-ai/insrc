@@ -11,7 +11,7 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "envelope": {
-      "description": "Measure accepted search budgets and concurrent typing safety",
+      "description": "Maintain native validation readiness and qualify concurrent search typing",
       "parent": {
         "entityId": "STORY-2846f076fd5f785f-s2",
         "type": "STORY",
@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s2",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s2-t13",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#405",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "10012f757206d71fc71b7a8639ee0c8a01cae972834d9130b7dc746e560e9700",
-        "at": "2026-11-29T08:57:18.031Z",
+        "number": 2,
+        "contentHash": "8ff6a7970c587dbd23b7071e1f591924511e222390ed9389fc6fb6b580a152a8",
+        "at": "2026-11-29T15:58:40.179Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,20 +64,31 @@
         "at": "2026-11-29T08:57:18.033Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
-    "title": "Measure accepted search budgets and concurrent typing safety",
-    "summary": "Add reproducible smoke/performance corpus and raw evidence audit; qualify complete scan and UI clocks at approved bounds on recorded floor/current reference hosts.",
-    "size": "M",
+    "title": "Maintain native validation readiness and qualify concurrent search typing",
+    "summary": "Profile the failed full-bound workload, narrowly maintain verified-base reuse and exact native-open readiness under approved LLD revision5, then rerun affected native safety and full-corpus timing qualification on both supported-floor/current hosts. Work order is diagnosis/profile, bounded maintenance plus deterministic regression tests, fresh affected t13 authoring/basic/lifecycle validation, then final floor/current timing with no provider workload; do not infer a t13->t14->t13 dependency cycle or reuse superseded runtime success.",
+    "size": "L",
     "order": 14,
     "acceptanceChecks": [
+      "Preserve S001300msidle latest-only scheduling and full independent configured/host/source checks. An established immutable base may survive ordinary supersession only for one document codec/executor epoch and exact key AND bytes; all candidate handoffs remain pane-specific. Revoked/stale jobs cannot publish a base/candidate or replace accepted handoffs; external base change failure explicit revocation and disposal invalidate appropriately. No new synchronization/undo protocol or optimistic apply.",
+      "Diagnose native reopen with exact requested URI/viewType current active initialized pane and lifecycle snapshots without note text. Correct only reproduced readiness selection or transient pinning, preserving15second deadline retained-file fallback and all stricter Save Undo Redo Send lock deletion and captured-generation guards. No masking retries or timeout increases.",
       "Corpus1000savednotes/64MiB plus20full1MiBnotes; fixed20cold+80warm final queries with prescribed query mix. Warm p95<=1000ms including queue; renderer last-keystroke-to-visible p95<=1500ms including150msdebounce/IPC/paint.",
       "Nearest-rank p95, same-clock boundaries, original raw samples and superseded/missing/cold/fail records retained; errors/timeouts/missing final outcomes block. No reduced corpus/body bounds or pretending cached scan is an inverted index.",
       "Concurrent search/update load preserves S001150msmedian render/1500msack and exact-native safety; no LLM workload during measurements. Cold startup progress/time reported separately, not silently folded out.",
-      "All qualification is fresh for current S002 runtime/source/corpus/native versions, not inherited S001 success. Include ingestion responsiveness under load and retain exact1000/1500msclock boundaries and query mix on both required native hosts."
+      "All qualification is fresh for current S002 runtime/source/corpus/native versions, not inherited S001 success. Include ingestion responsiveness under load and retain exact1000/1500msclock boundaries and query mix on both required native hosts.",
+      "Before a passing t14 result, rerun affected deterministic validation/ownership/native readiness tests and t13 floor/current authoring/basic/lifecycle qualification against changed runtime. Retain historical failed attempts and prior task results; no skipped mandatory cases or claims that pre-maintenance native success qualifies changed workers."
     ],
     "tests": [
+      {
+        "level": "unit",
+        "name": "Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced"
+      },
+      {
+        "level": "integration",
+        "name": "Exact initialized custom-pane readiness survives native placement while captured action and source recovery guards remain strict"
+      },
       {
         "level": "smoke",
         "name": "Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained"

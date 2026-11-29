@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 109 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+**Totals:** 115 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -401,14 +401,35 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t14
 
-Run at 2026-11-29T14:49:24.774Z on commit `33be1cdd2`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T16:25:54.402Z on commit `b70072620`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
-no test files to run; reported as failed by the builder: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained; Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets
+**unit: Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | established document proof survives active supersession without late candidate or cross-executor adoption | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` |
+| pass | ordinary supersession preserves an established exact base while refusal and unverified active work stay cold | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` |
+| pass | candidate invalidation during active intent prevents late cache repopulation | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` |
+| pass | candidate client binds executor identity canonical bytes digest and version without replay | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` |
+
+**integration: Exact initialized custom-pane readiness survives native placement while captured action and source recovery guards remain strict**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
+| pass | scratch reopening waits for active exact-document identity and preserves pinned-session disposal | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
 
 **smoke: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; floor20cold/80warm pass but final current-version cohort for this runtime not completed, so both-host acceptance remains incomplete.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; runsf0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7 and01012d5d-d518-4868-b64f-0fb7ecb08eaa; both current-source cohorts pass20cold80warm exact prescribed mix.
 
 **smoke: Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; run7811e8f9-8bca-4b32-a4e8-0adbfee437b5 retained /home/subho/.insrc/q/s2/insrc-scratch-host-25Hcua: latest sustained ack1581.1ms >1500ms.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; full trusted40baseline+40loaded native samples on each version,86saved updates each, all digest-converged, latestack<=1500ms, unchanged300msidle, zero registry/entities and owned disposal confirmed. Functional authoring gate still blocked separately.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` | 0 | 7 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 38 | 6.3 s |  |

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 30,
-        "contentHash": "637e45635d1cb92ca8d91820eaa03d65cec4be75a498c4b3dcd094715bf0ad1a",
-        "at": "2026-11-29T14:49:24.930Z",
+        "number": 31,
+        "contentHash": "3a0590d69b5cebe62d2881475085111d5639d0d17d3991f505e1f6b31e121f16",
+        "at": "2026-11-29T16:25:54.578Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T14:49:24.774Z",
+    "updatedAt": "2026-11-29T16:25:54.402Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 30
+    "revision": 31
   },
   "body": {
     "tasks": [
@@ -3665,10 +3665,56 @@
       },
       {
         "taskId": "t14",
-        "commit": "33be1cdd2",
-        "ranAt": "2026-11-29T14:49:24.774Z",
-        "testsPassed": false,
+        "commit": "b70072620",
+        "ranAt": "2026-11-29T16:25:54.402Z",
+        "testsPassed": true,
         "tests": [
+          {
+            "name": "Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+                "title": "established document proof survives active supersession without late candidate or cross-executor adoption",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+                "title": "ordinary supersession preserves an established exact base while refusal and unverified active work stay cold",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+                "title": "candidate invalidation during active intent prevents late cache repopulation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+                "title": "candidate client binds executor identity canonical bytes digest and version without replay",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Exact initialized custom-pane readiness survives native placement while captured action and source recovery guards remain strict",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
           {
             "name": "Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained",
             "level": "smoke",
@@ -3676,8 +3722,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; floor20cold/80warm pass but final current-version cohort for this runtime not completed, so both-host acceptance remains incomplete."
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; runsf0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7 and01012d5d-d518-4868-b64f-0fb7ecb08eaa; both current-source cohorts pass20cold80warm exact prescribed mix."
             }
           },
           {
@@ -3687,13 +3733,211 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; run7811e8f9-8bca-4b32-a4e8-0adbfee437b5 retained /home/subho/.insrc/q/s2/insrc-scratch-host-25Hcua: latest sustained ack1581.1ms >1500ms."
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; full trusted40baseline+40loaded native samples on each version,86saved updates each, all digest-converged, latestack<=1500ms, unchanged300msidle, zero registry/entities and owned disposal confirmed. Functional authoring gate still blocked separately."
             }
           }
         ],
-        "files": [],
-        "note": "no test files to run; reported as failed by the builder: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained; Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets"
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 439,
+            "titles": [
+              {
+                "title": "candidate proofs require successful full edits and retain one immutable handoff",
+                "result": "pass"
+              },
+              {
+                "title": "candidate client binds executor identity canonical bytes digest and version without replay",
+                "result": "pass"
+              },
+              {
+                "title": "candidate invalidation during active intent prevents late cache repopulation",
+                "result": "pass"
+              },
+              {
+                "title": "canonical controller adopts only accepted successful exact native application",
+                "result": "pass"
+              },
+              {
+                "title": "matching document state remains provisional until exact own acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "ordinary supersession preserves an established exact base while refusal and unverified active work stay cold",
+                "result": "pass"
+              },
+              {
+                "title": "established document proof survives active supersession without late candidate or cross-executor adoption",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6259,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart drains accepted native work before its new canonical snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
       }
     ]
   },

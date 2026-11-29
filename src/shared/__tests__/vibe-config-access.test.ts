@@ -73,6 +73,12 @@ foo = "bar"
   ], 'the multiline string is a real value, the comment and the quoted/inline tables elsewhere never leak into the entries');
 });
 
+test("an inline mcp_servers entry whose name is a DIFFERENT string that merely starts with 'insrc' (e.g. \"insrc'docs\") is never mistaken for the plain insrc server (ISSUE-0b3114f87754959b repro case 2: the old heuristic matcher found the embedded apostrophe and treated it as already-registered insrc)", () => {
+  const access = createVibeConfigAccess('/x/config.toml', fsOver(`mcp_servers = [{ name = "insrc'docs", command = "docs" }]\n`));
+  assert.equal(access.declaresServer('insrc'), false, "insrc'docs is a distinct name, not insrc");
+  assert.deepEqual(access.entries, [{ name: "insrc'docs", command: 'docs' }], 'the real parser recovers the exact literal name, embedded apostrophe included');
+});
+
 test('a missing file reads as no entries, never thrown', () => {
   const access = createVibeConfigAccess('/x/config.toml', fsOver(undefined));
   assert.deepEqual(access.entries, []);

@@ -46,13 +46,17 @@ asked for. Each of the three original reproduction cases is covered:
    `vibe-config-access.test.ts`'s `ac1`) exercises quoted table names directly. Since the fix
    replaced the heuristic matcher with a real TOML grammar parse, it resolves the whole class
    this reproduction case named, not only its one literal spelling.
-2. **An inline entry (`mcp_servers = [{ name = "insrc", ... }]`) correctly recognized as
-   already registered**: s4's own tracked `ac1` test above covers TOML inline tables
-   generally; the specific `mcp_servers` inline-array-literal form is additionally exercised
-   by `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer deletes a config
-   whose only content was an inline insrc entry with a quoted name key"` (real code in this
-   Story's own test file, not itself named in S004/TESTS.md's per-Task ledger, but passing
-   against the same real-TOML `createVibeConfigAccess` path).
+2. **An inline entry whose name merely starts with "insrc" (the original repro's literal
+   example, `name = "insrc'docs"`) is correctly recognized as a DIFFERENT server, not a
+   false-positive match for "insrc"**: live-verified directly against the real parser
+   (`createVibeConfigAccess('/x/config.toml', ...).declaresServer('insrc')` on
+   `mcp_servers = [{ name = "insrc'docs", command = "docs" }]` resolves `false`, and
+   `entries` recovers the exact literal name `insrc'docs`, embedded apostrophe included --
+   2026-11-30). s4's own tracked `ac1` test covers TOML inline tables generally; this repro
+   case's own exact example had no dedicated test, so one was added directly to this Story's
+   test file: `src/shared/__tests__/vibe-config-access.test.ts`'s `"an inline mcp_servers
+   entry whose name is a DIFFERENT string that merely starts with 'insrc' ... is never
+   mistaken for the plain insrc server"`.
 3. **Section-like text inside an unrelated multi-line string left alone, not treated as a
    real section or registration**: s4's own tracked `ac1` test above covers multiline strings
    directly; `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer ignores a

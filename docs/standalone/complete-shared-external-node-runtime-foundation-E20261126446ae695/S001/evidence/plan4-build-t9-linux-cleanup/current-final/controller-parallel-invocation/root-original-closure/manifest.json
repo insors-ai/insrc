@@ -1,0 +1,30 @@
+{
+  "runId": "b8371127-2b03-4a78-8034-9d6bb8f28de4",
+  "actorsEmptyObserved": true,
+  "records": [
+    {
+      "source": ".insrc/tmp/test-harness/runs/b8371127-2b03-4a78-8034-9d6bb8f28de4/cleanup.json",
+      "retained": "cleanup.json",
+      "bytes": 160,
+      "sha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582"
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/b8371127-2b03-4a78-8034-9d6bb8f28de4/child-admissions.jsonl",
+      "retained": "child-admissions.jsonl",
+      "bytes": 1764,
+      "sha256": "0a81629484efd4923395d90cd3a043739c496a1b60196e53a8ab169fce747a8a"
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/b8371127-2b03-4a78-8034-9d6bb8f28de4/child-results.jsonl",
+      "retained": "child-results.jsonl",
+      "bytes": 6876,
+      "sha256": "138c2ed4b703a88140c0ae7883ca4c61661cee2637fd315d9471204640a9ba6b"
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/b8371127-2b03-4a78-8034-9d6bb8f28de4/child-disposals.jsonl",
+      "retained": "child-disposals.jsonl",
+      "bytes": 2070,
+      "sha256": "53e3ccaae37801783fa7ecdb9096b2f442f638daf6746ea0f6bda0678fe76773"
+    }
+  ]
+}

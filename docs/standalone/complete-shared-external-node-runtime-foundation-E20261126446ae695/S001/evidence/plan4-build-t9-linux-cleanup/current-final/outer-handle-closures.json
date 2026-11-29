@@ -1,0 +1,31 @@
+{
+  "originalFullRunSessions": [
+    {
+      "runId": "8b238138-98ab-401b-90b9-913ada706704",
+      "session": 73450,
+      "exitCode": 0,
+      "closed": true
+    },
+    {
+      "runId": "f5b8e3f4-c6ee-41ac-943b-4d0969bc1922",
+      "session": 36372,
+      "exitCode": 0,
+      "closed": true
+    }
+  ],
+  "controller": {
+    "session": 78611,
+    "exitCode": 0,
+    "closed": true,
+    "fileConcurrency": 1,
+    "forceExit": false
+  },
+  "failedOperatorInvocation": {
+    "session": 59848,
+    "exitCode": 1,
+    "closed": true,
+    "evidence": "controller-parallel-invocation/operator-disposition.json"
+  },
+  "fullScopeSpaceCancellationRequested": false,
+  "completionNotInferredFromPidOrAge": true
+}

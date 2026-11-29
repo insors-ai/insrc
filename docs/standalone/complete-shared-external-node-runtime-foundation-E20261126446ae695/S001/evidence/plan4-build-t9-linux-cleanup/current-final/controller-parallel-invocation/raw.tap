@@ -1,0 +1,194 @@
+TAP version 13
+# Subtest: Root and VSCode command overlap refuses before asset synchronization
+not ok 1 - Root and VSCode command overlap refuses before asset synchronization
+  ---
+  duration_ms: 0.936917
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-commands.test.ts:1:705'
+  failureType: 'testCodeFailure'
+  error: 'Checkout already owned; inspect .insrc/tmp/test-harness/active. Never recover by PID or age alone.'
+  code: 'harness-busy'
+  stack: |-
+    harnessError (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:18:23)
+    createRun (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:113:38)
+    TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-commands.test.ts:15:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Build stages and specialized launcher gate policies survive wrapper integration
+ok 2 - Build stages and specialized launcher gate policies survive wrapper integration
+  ---
+  duration_ms: 12.284625
+  type: 'test'
+  ...
+# Subtest: Specialized stages retain writer ownership and reader closure precedes later mutation
+ok 3 - Specialized stages retain writer ownership and reader closure precedes later mutation
+  ---
+  duration_ms: 277.832916
+  type: 'test'
+  ...
+# Subtest: Native refusal and saved-mode controls remain enforced
+not ok 4 - Native refusal and saved-mode controls remain enforced
+  ---
+  duration_ms: 0.686375
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-commands.test.ts:1:5104'
+  failureType: 'testCodeFailure'
+  error: 'Checkout already owned; inspect .insrc/tmp/test-harness/active. Never recover by PID or age alone.'
+  code: 'harness-busy'
+  stack: |-
+    harnessError (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:18:23)
+    createRun (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:113:38)
+    TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-commands.test.ts:80:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Retirement mutation refuses raw invocation without changing prepared output
+ok 5 - Retirement mutation refuses raw invocation without changing prepared output
+  ---
+  duration_ms: 527.171833
+  type: 'test'
+  ...
+# Subtest: Retirement-package stale-output rebuild remains a serial mutation regression
+not ok 6 - Retirement-package stale-output rebuild remains a serial mutation regression
+  ---
+  duration_ms: 0.967667
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-consumers.test.ts:1:1025'
+  failureType: 'testCodeFailure'
+  error: 'Checkout already owned; inspect .insrc/tmp/test-harness/active. Never recover by PID or age alone.'
+  code: 'harness-busy'
+  stack: |-
+    harnessError (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:18:23)
+    createRun (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/context.mjs:113:38)
+    runHarness (file:///Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/test-harness/run.mjs:50:26)
+    TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/__tests__/test-harness-consumers.test.ts:20:23)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Prepared build excludes simultaneous writers and readers, validates helpers and rejects fingerprint drift
+ok 7 - Prepared build excludes simultaneous writers and readers, validates helpers and rejects fingerprint drift
+  ---
+  duration_ms: 272.014958
+  type: 'test'
+  ...
+# src/daemon/__tests__/review-retirement-package.test.ts: passed (.insrc/tmp/test-harness/runs/3f00014d-f20e-4f1a-b3f4-d8b30d1ce74b/0-src_daemon___tests___review-retirement-package.test.ts.log)
+# src/__tests__/a.test.ts: passed (.insrc/tmp/test-harness/runs/3f00014d-f20e-4f1a-b3f4-d8b30d1ce74b/1-src___tests___a.test.ts.log)
+# src/daemon/__tests__/review-retirement-package.test.ts: passed (.insrc/tmp/test-harness/runs/c9234d87-9d35-443b-a10c-9005c0ddc68c/0-src_daemon___tests___review-retirement-package.test.ts.log)
+# src/__tests__/a.test.ts: passed (.insrc/tmp/test-harness/runs/6b43a76b-9a57-4405-86f0-806a6d962868/0-src___tests___a.test.ts.log)
+# Subtest: Output mutation lane precedes ordinary prepared readers and source drift never passes
+ok 8 - Output mutation lane precedes ordinary prepared readers and source drift never passes
+  ---
+  duration_ms: 334.165625
+  type: 'test'
+  ...
+# src/__tests__/a.test.ts: failed/incomplete (.insrc/tmp/test-harness/runs/2c016f3c-0f4e-4c25-a4eb-adf5f2895b84/0-src___tests___a.test.ts.log)
+# src/__tests__/a.test.ts: failed/incomplete (.insrc/tmp/test-harness/runs/0e2c9859-ce0f-4021-9335-bb6fbca43074/0-src___tests___a.test.ts.log)
+# Subtest: SIGINT/SIGTERM and deadline drain registered actors or retain blocked incomplete outcome
+ok 9 - SIGINT/SIGTERM and deadline drain registered actors or retain blocked incomplete outcome
+  ---
+  duration_ms: 5867.438416
+  type: 'test'
+  ...
+# src/__tests__/a.test.ts: failed/incomplete (.insrc/tmp/test-harness/runs/e5760264-f2b5-4b0a-9521-ca8445df3a49/0-src___tests___a.test.ts.log)
+# Subtest: Missing TAP destinations and failed build stages retain logs, actual closure and unavailable coverage
+ok 10 - Missing TAP destinations and failed build stages retain logs, actual closure and unavailable coverage
+  ---
+  duration_ms: 102.085917
+  type: 'test'
+  ...
+# Subtest: Selector deduplication, explicit budgets and bounded concurrency reject invalid admission
+ok 11 - Selector deduplication, explicit budgets and bounded concurrency reject invalid admission
+  ---
+  duration_ms: 4.552166
+  type: 'test'
+  ...
+# Subtest: A timed-out writer retains its reservation until its child closes
+ok 12 - A timed-out writer retains its reservation until its child closes
+  ---
+  duration_ms: 620.259292
+  type: 'test'
+  ...
+# Subtest: Default prepared output requires the host native installer control binding
+ok 13 - Default prepared output requires the host native installer control binding
+  ---
+  duration_ms: 5.497542
+  type: 'test'
+  ...
+# src/__tests__/a.test.ts: passed (.insrc/tmp/test-harness/runs/0437c1c9-955a-47ab-81de-de5b9b8a8cfa/0-src___tests___a.test.ts.log)
+# src/__tests__/b.test.ts: passed (.insrc/tmp/test-harness/runs/0437c1c9-955a-47ab-81de-de5b9b8a8cfa/1-src___tests___b.test.ts.log)
+# Subtest: Explicit live opt-in admits files serially without enabling services in the control
+ok 14 - Explicit live opt-in admits files serially without enabling services in the control
+  ---
+  duration_ms: 500.38225
+  type: 'test'
+  ...
+# Subtest: Retained owned group drains after leader exit, including inherited output pipes
+ok 15 - Retained owned group drains after leader exit, including inherited output pipes
+  ---
+  duration_ms: 142.496541
+  type: 'test'
+  ...
+# Subtest: Whole preparation budget spans commands and deadline cancellation uses owner channel
+ok 16 - Whole preparation budget spans commands and deadline cancellation uses owner channel
+  ---
+  duration_ms: 1350.662125
+  type: 'test'
+  ...
+# vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts: passed (.insrc/tmp/test-harness/runs/b8371127-2b03-4a78-8034-9d6bb8f28de4/0-vscode-plugin_src_chat___tests___docs-review-panel.test.ts.log)
+# Subtest: Real panel type probes preserve positive and intended-negative diagnostics
+ok 17 - Real panel type probes preserve positive and intended-negative diagnostics
+  ---
+  duration_ms: 45119.90925
+  type: 'test'
+  ...
+# Subtest: Compiler launch failure and interruption cannot pass a negative probe or pollute source includes
+ok 18 - Compiler launch failure and interruption cannot pass a negative probe or pollute source includes
+  ---
+  duration_ms: 4063.606458
+  type: 'test'
+  ...
+# Subtest: Canonical-path contenders refuse overlap and preserve foreign/replaced/symlinked ownership
+ok 19 - Canonical-path contenders refuse overlap and preserve foreign/replaced/symlinked ownership
+  ---
+  duration_ms: 51.249875
+  type: 'test'
+  ...
+# Subtest: Unsupported Node refuses before mutation and child environment resolves selected runtime
+ok 20 - Unsupported Node refuses before mutation and child environment resolves selected runtime
+  ---
+  duration_ms: 72.068125
+  type: 'test'
+  ...
+# Subtest: Abandoned ownership cannot be stolen by age or PID absence
+ok 21 - Abandoned ownership cannot be stolen by age or PID absence
+  ---
+  duration_ms: 38.260916
+  type: 'test'
+  ...
+# Subtest: Malformed lease records and parent symlinks refuse without removal
+ok 22 - Malformed lease records and parent symlinks refuse without removal
+  ---
+  duration_ms: 5.792834
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 19
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49401.89525

@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "tests": 22,
+  "pass": 22,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "exitCode": 0,
+  "forceExitFlag": false,
+  "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+  "outputFingerprintAfter": "f59bd69b4a4b2d12e130dce388c06f60970b5278877e09a2b08d78e149c5a66b",
+  "activeLeaseAbsent": true,
+  "stdoutCapture": "Exact unmodified stdout written directly by the original foreground Node process; no tool-output reconstruction or truncation.",
+  "raw": {
+    "file": "raw.tap",
+    "encoding": "identity",
+    "sha256": "fba9c6395231ee7833add808fe7c1298afcc930e28ea1fc03e16fc7890942f94",
+    "bytes": 7368
+  },
+  "finishedAt": "2026-11-29T23:54:31.263037+00:00",
+  "originalSession": 78611,
+  "originalForegroundClosed": true,
+  "fileConcurrency": 1,
+  "supersedesOperatorInvocation": "../controller-parallel-invocation/operator-disposition.json"
+}

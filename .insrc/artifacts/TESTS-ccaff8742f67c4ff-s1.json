@@ -1,0 +1,469 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "2525c0737d34b9e91416a453834123058eabbef0c4a70eb3cb3b4194323fd64e",
+        "at": "2026-11-29T16:39:48.171Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "ccaff8742f67c4ff",
+    "storyId": "s1",
+    "createdAt": "2026-11-29T16:17:15.532Z",
+    "updatedAt": "2026-11-29T16:39:47.996Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-29T15:59:43.526Z",
+    "epicSlug": "show-current-prompt-progress-bar-outbox",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "118787520",
+        "ranAt": "2026-11-29T16:39:47.996Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "projectOutbox/projectSessionOutbox set running to this session's processing message (text+attachments), absent otherwise",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-outbox.test.ts",
+                "title": "outbox projection: the chat's own processing message is running (text + attachment count), absent otherwise, on both projectors",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "renderOutbox sets #insrc-pprompt from v.running (snippet text, full text in title) and clears it when absent",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "panel summary shows \"next: ...\" only when waiting.length>0; processing-only shows count without next; empty hides the panel",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "session-restored clears the progress prompt",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CHAT_SHELL_PIN chars/bytes/sha256",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "chat-theme before.ids gains insrc-pprompt + .pprompt selector",
+            "level": "contract",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts",
+                "title": "chat theme: every selector and element id of the shell and the row renderer from before the change is still present, the added selectors are exactly the listed ones, and the shell is still one nonce'd inline script under the same policy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-outbox.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 281,
+            "titles": [
+              {
+                "title": "wait reason uses shared eligibility for FIFO, retries, origin and capacity",
+                "result": "pass"
+              },
+              {
+                "title": "outbox projection: with a turn running, the chat's two waiting messages show places 2 and 3, one message from another chat is ahead, and the running chat is named",
+                "result": "pass"
+              },
+              {
+                "title": "outbox projection: processing rows are dropped, failed and not-delivered rows have no place, blockedBy comes from another chat's processing row, attachments are counted and the note is carried",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row carries attempt and nextAttemptAt",
+                "result": "pass"
+              },
+              {
+                "title": "outbox projection: the chat's own processing message is running (text + attachment count), absent otherwise, on both projectors",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 689,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 445,
+            "titles": [
+              {
+                "title": "chat theme: the chat's own style has no hex, rgb, rgba or hsl value, no radial gradient and no var() with a literal fallback; its only color-mix is the assistant message's ground, declared once; the colour scheme follows the theme kind; a linear gradient is built only from names and transparent",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: every name used in the shell style, the row renderer style and the chat's markdown rules is defined in the named layer",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: every name but the one derived ground holds a theme variable of this design's mapping, and every optional one falls back to another theme variable",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: each component uses the name the mapping gives it (bars, transcript, user and assistant bubbles, tool row, markers, diff lines, approval card and buttons, decided badge, selection card, input, selects, pill, attachment chips, progress, markdown)",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: the new-chat button and the history chip share the chrome's right cluster (new-chat first), the chip is one wrapper around the trigger button with a masked icon in the current text colour; the trigger keeps its id, and every image source the shell declares is allowed by its content security policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: every selector and element id of the shell and the row renderer from before the change is still present, the added selectors are exactly the listed ones, and the shell is still one nonce'd inline script under the same policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: the shared token sheet and the docs-review markdown rules are byte-identical to before the change, and the docs-review panel uses none of the chat's three style sources",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: the transcript's children do not shrink, the diff widget's rules name only the shell's theme names, and the .insrc-term-diff rule still out-ranks the shared sheet",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme: the progress widget keeps its colours, and its idle variant has its own slower animation that reduced motion stops",
+                "result": "pass"
+              },
+              {
+                "title": "the shell inlines the highlighter source once, holds no script tag in it, and the CSP is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "chat theme controls: a valid theme variant renders a deterministic token sheet carrying the variant, and invalid tokens are rejected with TerminalThemeError naming the path",
+                "result": "pass"
+              },
+              {
+                "title": "the token classes take their colours from existing :root names with no new --vscode- name in the widget rules, and the added selectors are listed exactly",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "578be9f69a046fcde3fc873aa4b3010be3ab46953dde8e3eee908d2861a134ac",
+        "at": "2026-11-29T16:41:04.641Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T16:51:03.109Z",
+        "override": {
+          "reason": "Automated design/code review endpoints are unavailable (being rewritten); human approval given in-chat for BUILD-ccaff8742f67c4ff-s1 after insrc_present; gate evidence: rev 2 passed (judge passed:true 7/7 checks, mapped tests green, typecheck clean), commit 12090f97d."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-c1096abc-fde9-4319-b75b-a5bf1d8be745",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T16:17:15.532Z",
+    "epicCreatedAt": "2026-11-29T15:59:43.526Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ccaff8742f67c4ff",
+    "storyId": "s1",
+    "revision": 2,
+    "updatedAt": "2026-11-29T16:39:47.996Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "epicSlug": "show-current-prompt-progress-bar-outbox"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "LLD-ccaff8742f67c4ff-s1 implemented in commit 12090f97d: chat-outbox.ts projectors expose additive running?: {text, attachments} (this session's processing message) on both LegacyOutboxView and SessionOutboxView; chat-panel.ts shell gains the .pprompt slot (#insrc-pprompt) inside #insrc-progress between the status node and the elapsed timer (CSS flex:0 1 auto ellipsis, :empty hidden), renderOutbox sets/clears it from view.running (snippet + full-text title) and the panel summary shows \"next: ...\" only when waiting.length>0 (panel still shows for any rows, failed-only keeps count without next); setIdle clears the slot on done/error/session-restored. Tests: new projector test + new runShell test in chat-shell.test.ts, updated failed-only assertion, chat-theme fixture ids (+insrc-pprompt) + added selectors (.pprompt rules), CHAT_SHELL_PIN moved. Local runs: chat-outbox 5/5, chat-shell 61/61, chat-theme 12/12, chat-panel 313/313, chat-queue-outbox-host 12/12, extension-chat-wiring 94/94 pass; plugin tsc clean.",
+    "testRecord": {
+      "md": "docs/standalone/show-current-prompt-progress-bar-outbox-E20261129ccaff874/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/standalone/show-current-prompt-progress-bar-outbox-E20261129ccaff874/S001/ux-mock.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-outbox.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme-before.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-outbox.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T16:39:47.996Z"
+      }
+    ],
+    "commit": "12090f97d"
+  },
+  "citations": []
+}

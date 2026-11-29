@@ -30,7 +30,7 @@
     "triageRationale": "Small UX correction to 2385b826b93bfd27: 2 source files + tests/fixture/pin; one module area, no new contract.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "555799977865af462eadb9ceb1f241f840b25c1ac7e98634cbc56844b2c7cc55",

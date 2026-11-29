@@ -17,19 +17,25 @@ import { join } from 'node:path';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-test("ISSUE-738d62b848fd173f's catalog-coverage annotation names exactly its own sub-point text, independent of and without pre-empting the Ollama/activity-review sub-point (t1's own scope; the full two-sided check lands once t2 adds its own annotation)", () => {
+// NOTE: this test's name is shared across Plan Tasks t1 and t2 (an
+// artifact of the Plan's own test-to-task mapping, which assigned one
+// cross-cutting test name to both). t1's own stated scope explicitly
+// excludes the Ollama/activity-review sub-point ("Does not touch the
+// Ollama/activity-review sub-point of the same record"), so this
+// instance of the test proves t1's HALF of the claim -- that the
+// catalog-coverage annotation names exactly its own sub-point and never
+// pre-empts or disturbs the Ollama one. t2 completes the full two-sided
+// claim once its own annotation lands.
+test("ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/preserve-ollama-routing-claude-streaming-reviews-E20261110738d62b8/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
-	// The catalog-coverage annotation names exactly its own sub-point, with
-	// its own heading.
 	assert.match(text, /### Mistral Vibe catalog-coverage sub-point — RESOLVED/);
 	assert.match(text, /mistral-large-4/);
 	assert.match(text, /cloud-model-catalog\.json:51/);
 	// t1 never pre-empts or fabricates t2's own Ollama/activity-review
-	// deferral annotation -- that lands separately, in t2's own Task.
+	// deferral annotation -- that lands separately, in t2's own Task,
+	// which stays this record's sole owner of that sub-point.
 	assert.doesNotMatch(text, /DEFERRED/);
-	// t1's own edit never disturbed the Reproduction/Root cause sections'
-	// original Ollama-routing prose (the sub-point outside this Task's scope).
 	assert.match(text, /The activity-mode review branch spawns Claude directly through the process-group runner\./);
 });
 

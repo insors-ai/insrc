@@ -69,7 +69,14 @@ export async function nativeBrowserAction(port: number, selector: string, option
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise<void>((resolve,reject) => { const timer = setTimeout(() => reject(new Error('Native debugger open timeout')),requestMs); socket.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});socket.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Native debugger failed'));},{once:true}); });
   let id=0; const contexts:{id:number;sessionId?:string}[]=[], pending=new Map<number,{resolve:(x:any)=>void;reject:(e:Error)=>void;timer:ReturnType<typeof setTimeout>}>();
-  socket.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.method==='Runtime.executionContextCreated')contexts.push({id:m.params.context.id,...(m.sessionId?{sessionId:m.sessionId}:{})});if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(p){clearTimeout(p.timer);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);}}});
+  socket.addEventListener('message',e=>{
+    const m=JSON.parse(String(e.data));
+    if(m.method==='Runtime.executionContextCreated')contexts.push({id:m.params.context.id,...(m.sessionId?{sessionId:m.sessionId}:{})});
+    if(m.method==='Runtime.executionContextDestroyed'||m.method==='Runtime.executionContextsCleared'){
+      for(let i=contexts.length-1;i>=0;i--){const context=contexts[i]!;if(context.sessionId===m.sessionId&&(m.method==='Runtime.executionContextsCleared'||context.id===m.params.executionContextId))contexts.splice(i,1);}
+    }
+    if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(p){clearTimeout(p.timer);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);}}
+  });
   const call=(method:string,params:unknown={},sessionId?:string):Promise<any>=>new Promise((resolve,reject)=>{const next=++id;const timer=setTimeout(()=>{pending.delete(next);reject(new Error(`Native ${method} timeout`));},requestMs);pending.set(next,{resolve,reject,timer});socket.send(JSON.stringify({id:next,method,params,...(sessionId?{sessionId}:{})}));});
   try {
     await call('Page.bringToFront');await call('Runtime.enable');
@@ -84,7 +91,14 @@ export async function nativeBrowserAction(port: number, selector: string, option
         const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
         if(options.hover)await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point},context.sessionId);
         if(options.click){await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},context.sessionId);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},context.sessionId);}
-        let value=options.expression?await evaluate(options.expression):await evaluate('return {text:el.textContent,value:el.value,focused:document.activeElement===el};');
+        let value;
+        try { value=options.expression?await evaluate(options.expression):await evaluate('return {text:el.textContent,value:el.value,focused:document.activeElement===el};'); }
+        catch(error){
+          // Only a command rejected for a missing context BEFORE input can be
+          // retried. Mouse/key/paste actions are never replayed after a race.
+          if(!options.click&&!options.hover&&error instanceof Error&&error.message==='Cannot find context with specified id')continue;
+          throw error;
+        }
         const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;
           const virtual=name==='End'?35:name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);

@@ -341,7 +341,16 @@ const VIBE_SUCCESSFUL_OUTCOME = 'finished';
  *  projected to the same undefined `errorMessage` as no error at all --
  *  genuine error presence must never be discarded just because its shape
  *  isn't the one or two this reads a message out of, so that case now
- *  yields a placeholder `errorMessage` instead, preserving presence. */
+ *  yields a placeholder `errorMessage` instead, preserving presence.
+ *  Review r4 (236ad2b6a) found a FOURTH case: `stop_reason` present but
+ *  neither a string nor the live-confirmed `null` (e.g. a stray number) was
+ *  coerced to the SAME undefined `stopReason` as an explicit, confirmed-
+ *  clean `null` -- conflating "confirmed no stop reason" with "this export
+ *  doesn't even match the shape we know how to read". Mirroring
+ *  `readExitEvidence`'s own already-reviewed discipline for this exact
+ *  field, that case now distrusts the WHOLE export (never a fabricated
+ *  partial reading from a shape outside the one this is confirmed to
+ *  understand). */
 export async function readVibeExportEvidence(
 	exportDir: string,
 	readFile: (path: string) => Promise<string>,
@@ -355,6 +364,7 @@ export async function readVibeExportEvidence(
 	const config = parsed['config'];
 	const activeModel = isRecord(config) && typeof config['active_model'] === 'string' ? config['active_model'] : undefined;
 	const rawStopReason = parsed['stop_reason'];
+	if (rawStopReason !== undefined && rawStopReason !== null && typeof rawStopReason !== 'string') return {};
 	const stopReason = typeof rawStopReason === 'string' ? rawStopReason : undefined;
 	const rawError = parsed['error'];
 	const errorPresent = rawError !== undefined && rawError !== null;

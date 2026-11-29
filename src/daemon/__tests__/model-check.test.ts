@@ -622,6 +622,16 @@ test("readVibeExportEvidence's stopReason field: a string stop_reason is read, n
 
 	const noReasonKey = async (): Promise<string> => JSON.stringify({ outcome: 'finished' });
 	assert.deepEqual(await readVibeExportEvidence('/no-reason-key', noReasonKey), { outcome: 'finished' });
+
+	// Review r4 (236ad2b6a): a stop_reason present but neither a string nor
+	// the live-confirmed null (e.g. a stray number) must NEVER be coerced to
+	// the same undefined as a confirmed-clean null -- the whole export is
+	// distrusted instead, same as any other unrecognized export shape.
+	const numericReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 42, config: { active_model: 'm' } });
+	assert.deepEqual(await readVibeExportEvidence('/numeric-reason', numericReason), {});
+
+	const objectReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: { code: 'x' }, config: { active_model: 'm' } });
+	assert.deepEqual(await readVibeExportEvidence('/object-reason', objectReason), {});
 });
 
 // ── vibeThinkingDowngradeWarning (s5/t3) ────────────────────────────────────
@@ -952,6 +962,23 @@ test("An effort export carrying an error field present but in a shape readVibeEx
 	assert.equal(result.runs, true);
 	assert.equal(result.efforts[0]!.verdict, 'rejected');
 	assert.match(result.efforts[0]!.evidence, /unrecognized shape/);
+});
+
+test("An effort export carrying a numeric (neither string nor null) stop_reason is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r4, 236ad2b6a: an invalid-type stop_reason must never be conflated with a confirmed-clean null)", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', stop_reason: 42, config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /no completion evidence/);
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
+	assert.equal(decision.ok, false);
+});
+
+test("The model-liveness gate also refuses a numeric (neither string nor null) stop_reason, even with a zero exit and a matching active model (review r4, 236ad2b6a)", async () => {
+	const result = await checkVibeWith([{ exportJson: { outcome: 'finished', stop_reason: 42, config: { active_model: vibeModelId } } }], ['high']);
+	assert.equal(result.runs, false);
 });
 
 test("The model-liveness gate also refuses a non-null stop_reason or an unrecognized-shape error, even with a zero exit and a matching active model (review r3, 979e48be8)", async () => {

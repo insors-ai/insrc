@@ -159,6 +159,12 @@ test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-
 	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'mistral-medium-latest');
 	assert.equal(registry.tierDefault('cli-vibe', 'cheap').model, 'zai-glm-5-3-flash');
 	assert.equal(registry.summariserModel('cli-vibe').id, 'zai-glm-5-3-flash');
+	// resolveName (exercised here via ModelRegistry.find, its public call path)
+	// matches the renamed model by BOTH of its retained aliases, the real
+	// strings a persisted tier setting or approved-model-store entry could
+	// still carry from before this round's rename (s5/t1).
+	assert.equal(registry.find('cli-vibe', 'mistral-vibe-cli-latest')?.id, 'mistral-medium-latest');
+	assert.equal(registry.find('cli-vibe', 'mistral-medium-3.5')?.id, 'mistral-medium-latest');
 });
 
 test('T9-catalog-large4-entry-verified-efforts: the shipped cli-vibe family carries the versioned mistral-large-4 id with only runtime-verified efforts, and uncatalogued selections stay refused', () => {

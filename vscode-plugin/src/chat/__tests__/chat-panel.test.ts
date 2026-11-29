@@ -9139,17 +9139,22 @@ test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAs
 
 // Epic 475c05cb4d0b796a/s1 code-review finding 1: a cursorless (pipe-fallback) spawn must publish
 // the REAL lifecycle turn id as progress BEFORE the first delta, so the pin's authorization check
-// accepts the deltas. Replays the real host's actual messages into the rendered shell.
-test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId before the first delta, so the pin tracks the answer live and after done', async () => {
+// accepts the deltas — and the id must survive a mid-turn restore. Replays the real host's actual
+// messages into the rendered shell.
+test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId before the first delta, so the pin tracks the answer live, across a mid-turn restore, and after done', async () => {
   const fc = fakeChannel();
   const store = createInMemoryChatSessionStore();
   const proc = fakeLiveProc(4242);
   const realTurn = 'pipe-actual';
+  let releaseSecond!: () => void;
+  const secondGate = new Promise<void>((r) => { releaseSecond = r; });
   const adapter: StreamAdapter = {
     async *run(_req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
       // no cursor: the pipe-fallback spawn — the real turn id arrives only with the events
       opts?.onSpawn?.(proc);
       yield { kind: 'assistant-delta', turnId: realTurn, text: 'pipe answer' };
+      await secondGate;
+      yield { kind: 'assistant-delta', turnId: realTurn, text: ' more' };
       yield { kind: 'done', turnId: realTurn, ok: true };
     },
     cancel: () => {},
@@ -9159,24 +9164,39 @@ test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId bef
   host.open();
   fc.send(env('ready'));
   fc.send(env('submit-turn', { text: 'go' }));
-  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
-  const payloads = fc.posted.map((m) => m.payload as Record<string, unknown>);
-  const progIdx = payloads.findIndex((p) => p['type'] === 'turn-progress' && (p['progress'] as { turnId?: string } | null)?.turnId === realTurn);
-  const deltaIdx = payloads.findIndex((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta');
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'assistant-delta'));
+  const payloads = (): Record<string, unknown>[] => fc.posted.map((m) => m.payload as Record<string, unknown>);
+  const pick = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads().find(pred)!;
+  const pickLast = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads().filter(pred).at(-1)!;
+  const progIdx = payloads().findIndex((p) => p['type'] === 'turn-progress' && (p['progress'] as { turnId?: string } | null)?.turnId === realTurn);
+  const deltaIdx = payloads().findIndex((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta');
   assert.ok(progIdx !== -1, 'a cursorless spawn publishes turn progress carrying the REAL turn id');
   assert.ok(deltaIdx !== -1 && progIdx < deltaIdx, 'the real turn id is published before the first delta');
-  // replay the host's actual messages into the rendered shell, in order (latest session-restored
+  // live: replay the host's actual messages into the rendered shell (latest session-restored
   // carries the viewGeneration the turn messages target)
-  const pick = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads.find(pred)!;
-  const pickLast = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads.filter(pred).at(-1)!;
   const v = runShell({});
-  const pinText = (): string => { const pin = v.el('insrc-pinned'); return [textOf(pin), ...allOf(pin).map((n) => n.innerHTML).filter((h) => h !== '')].join(' '); };
+  const pinTextOf = (w: Shell): string => { const pin = w.el('insrc-pinned'); return [textOf(pin), ...allOf(pin).map((n) => n.innerHTML).filter((h) => h !== '')].join(' '); };
   v.msg(pickLast((p) => p['type'] === 'session-restored'));
   v.msg(pickLast((p) => p['type'] === 'turn-running'));
   v.msg(pick((p) => p['type'] === 'turn-progress' && (p['progress'] as { turnId?: string } | null)?.turnId === realTurn));
   assert.equal(v.el('insrc-pinned')!.hidden, true, 'band hidden before any response');
   v.msg(pick((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta'));
-  assert.ok(pinText().includes('pipe answer'), 'the pipe-backed answer pins live (authorized by the real turn id)');
-  v.msg(pick((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done'));
-  assert.ok(pinText().includes('pipe answer'), 'the answer stays pinned after done');
+  assert.ok(pinTextOf(v).includes('pipe answer'), 'the pipe-backed answer pins live (authorized by the real turn id)');
+  // mid-turn restore (the turn is still gated before its second delta): the reopened chat must
+  // still carry the real id as progress and the pin over the persisted rows
+  fc.send(env('open-chat', { chatId: store.list()[0]!.id }));
+  await waitFor(() => fc.posted.filter((m) => m.payload.type === 'session-restored').length >= 2);
+  const restored2 = pickLast((p) => p['type'] === 'session-restored');
+  assert.equal((restored2['progress'] as { turnId?: string } | null)?.turnId, realTurn, 'a mid-turn restore carries the real turn id as progress');
+  assert.equal((restored2['pin'] as { text?: string } | null)?.text, 'pipe answer', 'the restore pin covers the pipe answer');
+  const v2 = runShell({});
+  v2.msg(restored2);
+  assert.ok(pinTextOf(v2).includes('pipe answer'), 'the restored shell pins the pipe answer');
+  // release the rest of the turn and replay it into the restored shell: deltas keep joining
+  releaseSecond();
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  v2.msg(pick((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta' && (p['event'] as { text?: string }).text === ' more'));
+  assert.ok(pinTextOf(v2).includes('pipe answer more'), 'a delta after the mid-turn restore still joins the pin');
+  v2.msg(pickLast((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done'));
+  assert.ok(pinTextOf(v2).includes('pipe answer more'), 'the answer stays pinned after done');
 });

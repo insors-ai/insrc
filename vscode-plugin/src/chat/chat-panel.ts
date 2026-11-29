@@ -1120,7 +1120,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const pending = rt0?.pendingTurnId;
       if (pending !== undefined && event.turnId !== pending && readTurnProgress(s)?.turnId !== event.turnId) {
         rt0!.pendingTurnId = undefined;
-        post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: event.turnId }, progress: { turnId: event.turnId, phase: 'starting', startedAt: Date.now() } });
+        // persist the real id as turn progress too (as the lifecycle's cursor branch does), so a
+        // mid-turn restore still carries the authorization for the pinned-response widget
+        const startedAt = Date.now();
+        if (setTurnProgress(s, { turnId: event.turnId, phase: 'starting', startedAt, turnEpoch: (s.progressTurnEpoch ?? 0) + 1 })) trySave(s);
+        post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: event.turnId }, progress: { turnId: event.turnId, phase: 'starting', startedAt } });
       }
     }
     post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),

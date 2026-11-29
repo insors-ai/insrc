@@ -31,7 +31,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 /** Swap the shared logger for the plugin's own: the real one starts pino worker
  *  transports that cannot be resolved inside a bundle without node_modules. */
-const pluginLogger = {
+export const pluginLogger = {
   name: 'plugin-logger',
   setup(builder) {
     const shared = resolve(here, '../src/shared/logger.ts');

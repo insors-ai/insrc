@@ -14,9 +14,10 @@ export async function nativeScratchRun(fixture: string, options: { workspace?: b
   const root = await mkdtemp(join(tmpdir(), 'insrc-scratch-host-')), extension = join(root, 'extension'), out = join(extension, 'out');
   await mkdir(out, { recursive: true });
   if (options.workspace) await mkdir(join(root, 'workspace'), { recursive: true });
-  await build({ entryPoints: [fileURLToPath(new URL(fixture, import.meta.url))], outfile: join(out, 'fixture.cjs'), bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['vscode'], logLevel: 'silent' });
+  const { bundleScratchEditor, pluginLogger } = await import('../../../../esbuild.mjs');
+  await build({ entryPoints: [fileURLToPath(new URL(fixture, import.meta.url))], outfile: join(out, 'fixture.cjs'), bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['vscode'], plugins: [pluginLogger], logLevel: 'silent' });
   await writeFile(join(out,'scratch-validation-host-worker.js'),await scratchHostWorkerBytes());
-  const { bundleScratchEditor } = await import('../../../../esbuild.mjs'); await bundleScratchEditor(join(out, 'scratch-editor'));
+  await bundleScratchEditor(join(out, 'scratch-editor'));
   await writeFile(join(extension, 'package.json'), JSON.stringify({ name: 'scratch-lifecycle-fixture', publisher: 'insrc-test', version: '0.0.1', engines: { vscode: '^1.141.0' }, main: './out/fixture.cjs', activationEvents: ['*'], contributes: { customEditors: [{ viewType: 'insrc.scratchpad.editor', displayName: 'Scratchpad qualification', selector: [{ filenamePattern: '*.md' }], priority: 'option' }] } }));
   return { root, async dispose(options: { retainFiles?: boolean } = {}) { if (!options.retainFiles) await rm(root, { recursive: true, force: true }); }, async launch(role: string, extraEnv: NodeJS.ProcessEnv = {}) {
     const runtimeAssets = Object.fromEntries(await Promise.all(['fixture.cjs', 'scratch-validation-host-worker.js', 'scratch-editor/editor.js', 'scratch-editor/editor.css', 'scratch-editor/validator.js'].map(async name => [name, createHash('sha256').update(await readFile(join(out, name))).digest('hex')])));

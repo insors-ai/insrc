@@ -109,7 +109,9 @@ test('compiled daemon workers and real sockets enforce protocol capabilities com
       ['scratchpad.list.reconcile', { protocolVersion: 1, requestId: 'bad-ref', refs: [{ repo: HOME_SCRATCHPAD_SCOPE, stableId: '../secret.md' }] }, 'InvalidParams'],
       ['scratchpad.list.capabilities', { extra: 'SECRET_QUERY_CANARY' }, 'InvalidParams'],
     ] as const) { const error = parseScratchpadListError((await a.call(method, params)).error); assert.ok(error); assert.equal(error.code, code); assert.ok(!error.message.includes('SECRET_QUERY_CANARY')); }
-    assert.equal((await a.call('legacy.fail')).error, 'legacy failure'); assert.match(String((await a.call('scratchpad.list.unknown')).error), /unknown method/);
+    assert.equal((await a.call('legacy.fail')).error, 'legacy failure');
+    assert.deepEqual((await a.call('scratchpad.list.unknown')).error, { code: 'MethodNotFound', message: 'Saved-note list method is unavailable; update the client or daemon' });
+    assert.match(String((await a.call('legacy.unknown')).error), /unknown method/);
     writeFileSync(join(root, 'bad.md'), Buffer.from([255]));
     await a.call('scratchpad.list.reconcile', { protocolVersion: 1, requestId: 'refresh' });
     const degradedRequest = request('degraded'), degraded = parseScratchpadListResult((await a.call('scratchpad.list.query', degradedRequest)).result, degradedRequest);

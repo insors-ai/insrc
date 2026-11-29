@@ -88,7 +88,8 @@ export function directDispatch(handlers: RpcHandlers, streamHandlers: StreamHand
       };
       const handler = Object.hasOwn(handlers, method) ? handlers[method] : undefined;
       if (!handler) {
-				finish({ kind: 'reply', requestId, error: privateReply ? 'unsupported-temporary' : `unknown method: ${method}` });
+        finish({ kind: 'reply', requestId, error: privateReply ? 'unsupported-temporary' : `unknown method: ${method}`,
+          ...(!privateReply && method.startsWith('scratchpad.list.') ? { structuredError: { code: 'MethodNotFound', message: 'Saved-note list method is unavailable; update the client or daemon' } } : {}) });
         return () => {};
       }
       let running: Promise<unknown>;

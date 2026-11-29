@@ -1,0 +1,164 @@
+{
+  "status": "t15-validation-pending",
+  "packageAudit": {
+    "vsix": {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-final-rVYqpH.vsix",
+      "sha256": "360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a",
+      "bytes": 2949614,
+      "entries": 122,
+      "requiredEntries": [
+        "extension/package.json",
+        "extension/out/extension.js",
+        "extension/out/uninstall.js",
+        "extension/out/package.json",
+        "extension/out/scratch-editor/editor.js",
+        "extension/out/scratch-editor/editor.css",
+        "extension/out/scratch-editor/validator.js",
+        "extension/out/scratch-validation-host-worker.js"
+      ],
+      "methodNames": [
+        "scratchpad.list.capabilities",
+        "scratchpad.list.query",
+        "scratchpad.list.reconcile",
+        "scratchpad.list.cancel"
+      ],
+      "homeScopePresent": true,
+      "testSourceAbsent": true,
+      "qualificationInstrumentationAbsent": true
+    },
+    "backendAssets": {
+      "out/daemon/index.js": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
+      "out/bin/insrc-mcp.js": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
+      "out/daemon/threads/scratchpad-index-worker.js": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
+      "out/daemon/threads/scratchpad-query-worker.js": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
+      "out/shared/scratchpad-list.js": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
+      "out/shared/scratchpad-identity.js": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
+      "out/scratchpads/store.js": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337"
+    },
+    "backendAssetAudit": {
+      "out/daemon/index.js": {
+        "expected": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
+        "main": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
+        "matches": true
+      },
+      "out/bin/insrc-mcp.js": {
+        "expected": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
+        "main": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
+        "matches": true
+      },
+      "out/daemon/threads/scratchpad-index-worker.js": {
+        "expected": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
+        "main": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
+        "matches": true
+      },
+      "out/daemon/threads/scratchpad-query-worker.js": {
+        "expected": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
+        "main": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
+        "matches": true
+      },
+      "out/shared/scratchpad-list.js": {
+        "expected": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
+        "main": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
+        "matches": true
+      },
+      "out/shared/scratchpad-identity.js": {
+        "expected": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
+        "main": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
+        "matches": true
+      },
+      "out/scratchpads/store.js": {
+        "expected": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
+        "main": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
+        "matches": true
+      }
+    }
+  },
+  "accounting": {
+    "passedTasksBeforeT15": 14,
+    "plannedTasks": 15,
+    "plannedNamedTests": 34,
+    "mandatoryPendingTask": "t15",
+    "priorMappingsPassed": true
+  },
+  "runs": [
+    {
+      "runId": "57effeaf-1617-4f12-90dd-edb4550ff4ca",
+      "results": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/57effeaf-1617-4f12-90dd-edb4550ff4ca/results.json",
+      "sha256": "b52819fb88f7212f8c0b4ce28411196f253d641c3fe99e87fbcbfd92cbac97d4",
+      "cleanup": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/57effeaf-1617-4f12-90dd-edb4550ff4ca/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "resultsSummary": [
+        {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "runId": "5121cff7-459a-43d8-a8d3-f43eea6b8bbf",
+      "results": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/5121cff7-459a-43d8-a8d3-f43eea6b8bbf/results.json",
+      "sha256": "c77b4c16401b4793842a6f6677531a8e7f156efc604584cf244557cea83264b0",
+      "cleanup": "/home/subho/.insrc/scratchpad-s002-build/.insrc/tmp/test-harness/runs/5121cff7-459a-43d8-a8d3-f43eea6b8bbf/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "resultsSummary": [
+        {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  ],
+  "qualificationRecords": {
+    "NATIVE-SCHEDULING-DIAGNOSIS.json": "6361d54083770c7ef53ef47645fa566344dd9095e90526cf37c36d9b41f71319",
+    "native-current-native.json": "c4c7895b44ad318ec37e3060798b93520968d975e348c16dc0d1a2357528d8de",
+    "NATIVE-QUALIFICATION.json": "f33efb805c5935022b10e6a7e4c710d82f9fa29aba73f60391ce415c2a5d4277",
+    "performance-floor-post-maintenance.json": "c706f8887b8761fbda699d2ae17bc167e2c501d58a1047892d1458db64679b3c",
+    "native-current-lifecycle.json": "3a2854f07f26a010e012150f426b2d55e3ce43a94f4d22c1a3c8c49aec336b61",
+    "native-floor-authoring.json": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
+    "PERFORMANCE-BLOCKED.json": "884c2fa770271f3e83d414c37476721ed0ed00c4f5cacb3a6718da1c3f73642c",
+    "native-floor-native.json": "309db6972c05cd7c6ab902201382d6a8d253fb7e4c2a5276ec480ef008115742",
+    "native-current-authoring.json": "22c5122e2303dc5eaf13ced1fd5eaefbad9de170bbc98943be25249b13a7c008",
+    "performance-floor-blocked.json": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
+    "native-floor-lifecycle.json": "4e33af4dc98ceb471f752aa7f13d1f871ce48adf7646ecf5a4eb907f21cab5d3",
+    "performance-current-post-maintenance.json": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
+    "NATIVE-OPEN-REPRODUCTION.json": "ac2babeb60884678adbdd84c146ba7c861db064dbddeb1bced3bbbb7e5a1e54a",
+    "POST-MAINTENANCE-QUALIFICATION.json": "32c0c206a038fc09a40612f8eb2524419815871281dcb25b18e90888200b8fb8",
+    "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515"
+  },
+  "compatibility": {
+    "evidence": "LLD.md rollout steps1-6 and backward compatibility; mapped real persistent socket/compiled worker/store tests",
+    "oldDaemon": "Explicit unavailable/update/retry; no filesystem fallback or empty-success substitution",
+    "oldClient": "Additive versioned methods leave sc1 identity and original Markdown source unchanged",
+    "rollback": "Stop/revert handlers or client package; discard/rebuild only private derived namespace through daemon maintenance; preserve unrelated LMDB and original files",
+    "visuals": "Existing approved LLD/PLAN companions describe unchanged menu/browse UX; t14 maintenance changes no layout"
+  },
+  "limits": [
+    "Native qualification Linux only, VSCode1.141.0 and1.148.0",
+    "Targeted story suites, full backend compile and extension typecheck/package; not a claim that unrelated repository tests passed",
+    "Human BUILD approval remains separate; no removed automated review endpoint used"
+  ]
+}

@@ -613,7 +613,7 @@ test('readVibeExportEvidence returns all three fields undefined for a missing, u
 	assert.deepEqual(await readVibeExportEvidence('/null-error', nullError), { outcome: 'finished' });
 });
 
-test("readVibeExportEvidence's stopReason field: a string stop_reason is read, null is absence, and a wrong type is the whole export's own failure to be read", async () => {
+test("readVibeExportEvidence's stopReason field: a string stop_reason is read, null (or the key's absence) is confirmed absence, and a wrong type is a disqualifying placeholder that still preserves every OTHER field", async () => {
 	const withReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 'max_turns' });
 	assert.deepEqual(await readVibeExportEvidence('/with-reason', withReason), { outcome: 'finished', stopReason: 'max_turns' });
 
@@ -625,13 +625,25 @@ test("readVibeExportEvidence's stopReason field: a string stop_reason is read, n
 
 	// Review r4 (236ad2b6a): a stop_reason present but neither a string nor
 	// the live-confirmed null (e.g. a stray number) must NEVER be coerced to
-	// the same undefined as a confirmed-clean null -- the whole export is
-	// distrusted instead, same as any other unrecognized export shape.
+	// the same undefined as a confirmed-clean null. The gate's OWN validate
+	// pass on this fix's first attempt (which distrusted the whole export)
+	// then found THAT discarded other perfectly readable fields too
+	// (outcome, activeModel, errorMessage), losing a genuine case-1 refusal
+	// or liveness mismatch report that happened to co-occur -- so the fix
+	// now yields a disqualifying PLACEHOLDER stopReason instead, while every
+	// other field is still read normally from the same export.
 	const numericReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 42, config: { active_model: 'm' } });
-	assert.deepEqual(await readVibeExportEvidence('/numeric-reason', numericReason), {});
+	assert.deepEqual(await readVibeExportEvidence('/numeric-reason', numericReason), { outcome: 'finished', activeModel: 'm', stopReason: 'an unrecognized stop_reason value' });
 
 	const objectReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: { code: 'x' }, config: { active_model: 'm' } });
-	assert.deepEqual(await readVibeExportEvidence('/object-reason', objectReason), {});
+	assert.deepEqual(await readVibeExportEvidence('/object-reason', objectReason), { outcome: 'finished', activeModel: 'm', stopReason: 'an unrecognized stop_reason value' });
+
+	// The co-occurring case the gate's finding specifically reproduced: an
+	// invalid stop_reason alongside an error that NAMES a claimed effort
+	// must still surface that error, so case 1's deterministic refusal check
+	// (which reads errorMessage/outcome directly) is never blinded by it.
+	const withNamedEffortError = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 42, error: 'high is unsupported', config: { active_model: 'm' } });
+	assert.deepEqual(await readVibeExportEvidence('/named-effort-error', withNamedEffortError), { outcome: 'finished', activeModel: 'm', stopReason: 'an unrecognized stop_reason value', errorMessage: 'high is unsupported' });
 });
 
 // ── vibeThinkingDowngradeWarning (s5/t3) ────────────────────────────────────
@@ -971,9 +983,25 @@ test("An effort export carrying a numeric (neither string nor null) stop_reason 
 	);
 	assert.equal(result.runs, true);
 	assert.equal(result.efforts[0]!.verdict, 'rejected');
-	assert.match(result.efforts[0]!.evidence, /no completion evidence/);
+	assert.match(result.efforts[0]!.evidence, /stop_reason/);
 	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
 	assert.equal(decision.ok, false);
+});
+
+test("An effort export with an invalid-type stop_reason that ALSO carries an error naming the claimed effort still hits case 1's deterministic refusal (naming the effort), proving the invalid stop_reason never blinds the other, perfectly readable fields (review r4, 236ad2b6a: the gate's own finding on the first attempt's whole-export wipe)", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', stop_reason: 42, error: "the run refused 'high'", config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /refused 'high'/);
+});
+
+test("The model-liveness gate still reports a genuine active_model mismatch even when the SAME export's stop_reason is an invalid type, proving the invalid stop_reason never blinds the mismatch check (review r4, 236ad2b6a: the gate's own finding on the first attempt's whole-export wipe)", async () => {
+	const result = await checkVibeWith([{ exportJson: { outcome: 'finished', stop_reason: 42, config: { active_model: 'some-other-model' } } }], ['high']);
+	assert.equal(result.runs, false);
+	assert.match(result.error ?? '', /some-other-model/);
 });
 
 test("The model-liveness gate also refuses a numeric (neither string nor null) stop_reason, even with a zero exit and a matching active model (review r4, 236ad2b6a)", async () => {

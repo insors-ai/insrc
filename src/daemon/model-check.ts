@@ -346,11 +346,18 @@ const VIBE_SUCCESSFUL_OUTCOME = 'finished';
  *  neither a string nor the live-confirmed `null` (e.g. a stray number) was
  *  coerced to the SAME undefined `stopReason` as an explicit, confirmed-
  *  clean `null` -- conflating "confirmed no stop reason" with "this export
- *  doesn't even match the shape we know how to read". Mirroring
- *  `readExitEvidence`'s own already-reviewed discipline for this exact
- *  field, that case now distrusts the WHOLE export (never a fabricated
- *  partial reading from a shape outside the one this is confirmed to
- *  understand). */
+ *  doesn't even match the shape we know how to read". A first fix (r4's own
+ *  earlier attempt) distrusted the WHOLE export on this condition, mirroring
+ *  `readExitEvidence`'s own discipline for the field in isolation -- but the
+ *  gate's OWN validate pass on that fix then found this discarded OTHER
+ *  perfectly readable fields too (outcome, activeModel, errorMessage),
+ *  losing a genuine case-1 refusal or a liveness model-mismatch report that
+ *  happened to co-occur with the bad stop_reason. The SAME placeholder
+ *  pattern already used for an unrecognized-shape `error` is used here
+ *  instead: an invalid stop_reason yields a non-undefined PLACEHOLDER
+ *  `stopReason` (still disqualifying for `vibeRunSucceeded`, since that only
+ *  accepts `stopReason === undefined`), while every OTHER field is read
+ *  normally from the same export. */
 export async function readVibeExportEvidence(
 	exportDir: string,
 	readFile: (path: string) => Promise<string>,
@@ -364,8 +371,12 @@ export async function readVibeExportEvidence(
 	const config = parsed['config'];
 	const activeModel = isRecord(config) && typeof config['active_model'] === 'string' ? config['active_model'] : undefined;
 	const rawStopReason = parsed['stop_reason'];
-	if (rawStopReason !== undefined && rawStopReason !== null && typeof rawStopReason !== 'string') return {};
-	const stopReason = typeof rawStopReason === 'string' ? rawStopReason : undefined;
+	const stopReasonPresent = rawStopReason !== undefined && rawStopReason !== null;
+	const stopReason = !stopReasonPresent
+		? undefined
+		: typeof rawStopReason === 'string'
+			? rawStopReason
+			: 'an unrecognized stop_reason value';
 	const rawError = parsed['error'];
 	const errorPresent = rawError !== undefined && rawError !== null;
 	const errorMessage = !errorPresent

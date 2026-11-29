@@ -111,12 +111,36 @@ export async function run() {
     await act(`${pane} .ProseMirror p:last-child`,{click:true});await pick(pane,'Insert workspace link',pickedLink);await until(()=>doc.getText().includes('link%20target.md'),'Actual native workspace picker inserted portable link');
     await act(`${pane} .ProseMirror`,{click:true});await clipboardData('text/plain',Buffer.from('https://example.test/native-url'));await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});await until(()=>doc.getText().includes('https://example.test/native-url'),'Real URL paste inserts a Markdown link');await act(`${pane} a[href="https://example.test/native-url"]`);
     const linkNote=await store.createScratch('Link input paste','# Link input\n\n[Before](https://old.test)\n'),linkPath=await store.resolveScratch(linkNote.id),linkUri=vscode.Uri.file(linkPath.filePath);
-    const linkPane=await open(linkNote.id),linkDoc=await vscode.workspace.openTextDocument(linkUri),linkBefore=linkDoc.getText();
+    const linkPane=await open(linkNote.id),linkDoc=await vscode.workspace.openTextDocument(linkUri);
+    await act(`${linkPane} .ProseMirror h1`,{click:true,keys:[{key:'End'}],text:' prior edit'});await until(()=>linkDoc.getText().includes('prior edit'),'Link note has an undoable document edit');const linkBefore=linkDoc.getText();
     const openLink=async()=>{await act(`${linkPane} .ProseMirror a`,{click:true});await act(`${linkPane} .ProseMirror a`,{hover:true});await act(`${linkPane} .milkdown-link-preview .link-edit-button`,{click:true});};
     const pasteLink=async()=>{await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'a',ctrl:true}]});await clipboardData('text/plain',Buffer.from('https://new.test'));await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'v',ctrl:true}]});await until(async()=>(await act(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Native clipboard URL fills the link field');assert.equal(linkDoc.getText(),linkBefore);};
-    await openLink();await pasteLink();await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Escape'}]});assert.equal(linkDoc.getText(),linkBefore);
+    await openLink();await pasteLink();
+    await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'z',ctrl:true}]});await new Promise(r=>setTimeout(r,500));assert.equal(linkDoc.getText(),linkBefore,'Textbox Undo cannot undo the prior document edit');
+    const assetsBeforeTextboxPaste=(await readdir(join(root,'scratches','assets'))).length;
+    await clipboardData('image/png',png);await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'v',ctrl:true}]});await new Promise(r=>setTimeout(r,500));
+    assert.equal(linkDoc.getText(),linkBefore,'Textbox image paste cannot mutate Markdown');assert.equal((await readdir(join(root,'scratches','assets'))).length,assetsBeforeTextboxPaste);
+    await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Escape'}]});assert.equal(linkDoc.getText(),linkBefore);
     await openLink();await pasteLink();await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Enter'}]});await until(()=>linkDoc.getText().includes('[Before](https://new.test)'),'Only explicit link confirmation edits the source');
-    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true};
+    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true};
+    await until(async()=>(await recovery.list(linkUri.toString())).length===0,'Link edit recovery cleared before failure injection');
+    const failureNote=await store.createScratch('Recovery failure','# Keep raw **Markdown**\n'),failurePath=await store.resolveScratch(failureNote.id),failureUri=vscode.Uri.file(failurePath.filePath);
+    const failurePane=await open(failureNote.id),failureDoc=await vscode.workspace.openTextDocument(failureUri),failureSource=failureDoc.getText();
+    const originalRetain=recovery.retain;
+    try{
+      recovery.retain=async()=>{throw Object.assign(new Error('fixture recovery disk full'),{code:'ENOSPC'});};
+      await act(`${failurePane} .ProseMirror`,{click:true,keys:[{key:'End'}],text:' local draft'});
+      await until(async()=>{const field=await act(`${failurePane} .scratch-retained-draft`);return !field.hidden&&String(field.value).includes('local draft');},'Native recovery failure exposes full raw Markdown');
+      const raw=await act(`${failurePane} .scratch-retained-draft`,{expression:'return {value:el.value,readonly:el.readOnly,visible:!el.hidden};'});
+      assert.equal(raw.readonly,true);assert.equal(raw.visible,true);assert.match(raw.value,/\*\*Markdown\*\*/);assert.ok(raw.value.includes('local draft'));
+      assert.equal((await act(`${failurePane} [aria-label="Open this file in the text editor"]`,{expression:'return el.disabled;'})),true);
+      await act(`${failurePane} [aria-label="Open this file in the text editor"]`,{click:true});
+      assert.equal(failureDoc.getText(),failureSource);assert.equal(await readFile(failurePath.filePath,'utf8'),failureSource);assert.equal((await recovery.list(failureUri.toString())).length,0);
+      assert.ok([...documents.values()].some(p=>`main[data-pane-session="${p.session}"]`===failurePane));
+      await writeFile(join(root,'copied-unapplied-draft.md'),raw.value);
+      checks['failedRecoveryFallback']={injectedENOSPC:true,canonicalUnchanged:true,recoveryEmpty:true,richPaneRetained:true,fallbackDisabled:true,copyIncludesMarkdown:true};
+    }finally{recovery.retain=originalRetain;}
+
     pane=await open(note.id);
     const assets=await readdir(join(root,'scratches','assets'));assert.ok(assets.length>=3);let exactImages=0;for(const file of assets){const bytes=await readFile(join(root,'scratches','assets',file));assert.deepEqual(bytes.subarray(0,8),png.subarray(0,8));if(bytes.equals(png))exactImages++;}assert.ok(exactImages>=2,'Picked and dropped files retain original bytes');
     const trustedEvents=await act(pane,{expression:'return window.__scratchNativeEvents;'});assert.ok(trustedEvents.some((e:any)=>e.type==='paste'&&e.trusted&&e.files===1));assert.ok(trustedEvents.some((e:any)=>e.type==='drop'&&e.trusted&&e.files===1));checks['trustedNativeEvents']=trustedEvents;

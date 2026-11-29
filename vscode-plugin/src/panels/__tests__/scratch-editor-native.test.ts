@@ -553,3 +553,28 @@ test('scratch disposing the physical panel during renderer restart cannot attach
   await h.host.dispose();assert.equal(panelSession(h),old);assert.equal(h.incoming.size,0);assert.equal(h.doc.text,'# Draft\n');
   assert.ok((await h.recovery.list(h.uri.toString())).some(r=>r.draft.markdown==='# Draft\n'));
 }));
+
+test('scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes',async()=>fixture(async h=>{
+  const id=await h.open();
+  h.recovery.retain=async()=>{throw Object.assign(new Error('disk full'),{code:'ENOSPC'});};
+  h.send(id,{...draft,apply:false});
+  await until(()=>h.messages.some(m=>m.type==='conflict'));
+  assert.equal(h.doc.getText(),'# Before\n');assert.equal(h.applies,0);assert.equal((await h.recovery.list(h.uri.toString())).length,0);
+  const errors=h.messages.filter(m=>m.type==='action-error').length;h.send(id,{type:'open-text'});await until(()=>h.messages.filter(m=>m.type==='action-error').length>errors);assert.equal(h.commands.some(c=>c.args[1]==='default'),false);h.setRichEditor(false);await assert.rejects(h.host.openDocument(h.entry.id),/unapplied|Unapplied/);assert.equal(h.commands.some(c=>c.args[1]==='default'),false);
+  h.setRichEditor(true);h.setFallbackChoice('Open in text editor');
+  const original=h.api.commands.executeCommand;
+  h.api.commands.executeCommand=(async(name:string,...args:unknown[])=>{if(name==='vscode.openWith'&&args[1]===SCRATCH_EDITOR_VIEW_TYPE)throw new Error('fixture open failed');return original(name,...args);}) as typeof original;
+  const warnings=h.warnings.length;await assert.rejects(h.host.openDocument(h.entry.id),/fixture open failed/);
+  await until(()=>h.warnings.length>warnings);assert.equal(h.commands.some(c=>c.args[1]==='default'),false);
+  const evidence={canonical:h.doc.getText(),disk:await readFile(h.resolved.filePath,'utf8'),recovery:await h.recovery.list(h.uri.toString()),conflicts:h.messages.filter(m=>m.type==='conflict'),warnings:h.warnings,fallback:h.commands.filter(c=>c.name==='vscode.openWith').map(c=>({name:c.name,target:String(c.args[0]),viewType:c.args[1]}))};
+  await writeFile('/tmp/.insrc/scratchpad-round2-fixed-native-evidence.json',JSON.stringify(evidence,null,2));
+  assert.equal(h.warnings.some(m=>m.includes('remains in recovery')),false);
+}));
+
+
+test('scratch native fallback also refuses a durable but unapplied draft',async()=>fixture(async h=>{
+ const id=await h.open();h.send(id,{...draft,apply:false});await until(()=>h.messages.some(m=>m.type==='receipt'));
+ assert.equal((await h.recovery.list(h.uri.toString()))[0]?.draft.markdown,draft.markdown);
+ h.send(id,{type:'open-text'});await until(()=>h.messages.some(m=>m.type==='action-error'));
+ assert.equal(h.commands.some(c=>c.args[1]==='default'),false);assert.equal(h.doc.getText(),'# Before\n');
+}));

@@ -87,7 +87,7 @@ export async function nativeBrowserAction(port: number, selector: string, option
         let value=options.expression?await evaluate(options.expression):await evaluate('return {text:el.textContent,value:el.value,focused:document.activeElement===el};');
         const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;
-          const virtual=name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);
+          const virtual=name==='End'?35:name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);
           const modifiers=(key.ctrl?2:0)+(key.shift?8:0);
           await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
           await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);

@@ -44,6 +44,7 @@ export class ScratchEditorPane {
   private readonly fallback: HTMLButtonElement;
   private readonly send: HTMLButtonElement;
   private readonly retainedSelection: HTMLTextAreaElement;
+  private readonly retainedDraft: HTMLTextAreaElement;
   private crepe: Crepe | undefined;
   private state: ScratchRendererState | undefined;
   private observer: Awaited<ReturnType<typeof observeScratchMarkdown>> | undefined;
@@ -82,7 +83,10 @@ export class ScratchEditorPane {
       const button = this.button(label, glyph, () => { void this.pickAsset(action).catch(e => this.assetError(e)); });
       button.className = 'scratch-author-action'; this.toolbar.append(button);
     }
-    this.fallback = this.button('Open this file in the text editor', 'Open in text editor', () => this.post({ type: 'open-text', paneSessionId: options.paneSessionId }));
+    this.fallback = this.button('Open this file in the text editor', 'Open in text editor', () => {
+      if (this.state?.hasPending) { this.preserveUnappliedDraft(); return; }
+      this.post({ type: 'open-text', paneSessionId: options.paneSessionId });
+    });
     this.fallback.hidden = true; this.toolbar.append(this.fallback);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
@@ -90,6 +94,10 @@ export class ScratchEditorPane {
     this.retainedSelection.readOnly = true; this.retainedSelection.hidden = true;
     this.retainedSelection.className = 'scratch-retained-selection';
     this.retainedSelection.setAttribute('aria-label', 'Captured selection retained after failed Send');
+    this.retainedDraft = document.createElement('textarea');
+    this.retainedDraft.readOnly = true; this.retainedDraft.hidden = true;
+    this.retainedDraft.className = 'scratch-retained-draft';
+    this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
     this.send = this.button('Send selection to chat', '➤ Send', () => {
       if (this.pendingSelection) return;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
@@ -123,7 +131,7 @@ export class ScratchEditorPane {
       e.preventDefault(); // capture before pointer focus can collapse the selection
       this.captured = this.captureSelection();
     });
-    root.append(this.toolbar, this.status, this.retainedSelection, this.editorRoot, this.send);
+    root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
     root.addEventListener('scroll', this.hideSend, true);
@@ -173,6 +181,13 @@ export class ScratchEditorPane {
     this.observer?.deactivate(); this.validator?.dispose();
     this.failed = true; this.fallback.hidden = false; this.toggle.disabled = true;
     this.status.textContent = message; this.status.setAttribute('role', 'alert'); this.setLocked(this.locked); this.hideSend();
+    if (this.state?.hasPending) this.preserveUnappliedDraft();
+  }
+  private preserveUnappliedDraft(): void {
+    if (!this.state?.hasPending) return;
+    this.retainedDraft.value = this.state.markdown; this.retainedDraft.hidden = false;
+    this.fallback.disabled = true;
+    this.status.textContent += ' Unapplied Markdown is shown below for copying. Keep this pane open; switching editors is blocked while this draft is unconfirmed.';
   }
   private setLocked(value: boolean): void {
     this.locked = value;
@@ -227,6 +242,9 @@ export class ScratchEditorPane {
     }
     const oldBase = this.state.snapshot;
     const result = this.state.receive(msg);
+    // An exact late acknowledgement may make same-file fallback safe. A
+    // receipt alone never does: it is not confirmation of native application.
+    this.fallback.disabled = this.state.hasPending;
     let adopted = false;
     if (msg.type === 'apply-ack' && this.candidateProof && msg.draftSeq === this.candidateProof.identity.draftSeq && msg.editId === this.candidateProof.identity.editId && !result.conflict &&
       this.state.snapshot.version === msg.version && this.state.snapshot.digest === msg.digest && this.state.snapshot.markdown === msg.markdown) {
@@ -432,19 +450,20 @@ export class ScratchEditorPane {
   // files before either plugin so mixed HTML/file clipboard input cannot bypass
   // the host boundary. Drop shares exactly the same captured insertion path.
   private readonly pasteFiles = (event: ClipboardEvent): void => {
+    if (!this.authoringTarget(event.target)) return;
     const files = event.clipboardData?.files; if (!files?.length) return;
     event.preventDefault(); event.stopPropagation();
     void this.insertImageFiles(files).catch(error => this.assetError(error));
   };
   private readonly dropFiles = (event: DragEvent): void => {
+    if (!this.authoringTarget(event.target)) return;
     const files = event.dataTransfer?.files; if (!files?.length) return;
     event.preventDefault(); event.stopPropagation();
     void this.insertImageFiles(files, { left: event.clientX, top: event.clientY }).catch(error => this.assetError(error));
   };
   private readonly pasteUrl = (event: ClipboardEvent): void => {
     if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || event.clipboardData?.files.length) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target?.closest('.ProseMirror') || target.closest('input,textarea,select,[contenteditable="false"]')) return;
+    if (!this.authoringTarget(event.target)) return;
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (!/^https?:\/\/[^\s]+$/i.test(text)) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx));
@@ -457,6 +476,10 @@ export class ScratchEditorPane {
       view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.text(label, [link.create({ href: text })]), false).scrollIntoView());
     } catch (error) { this.assetError(error); }
   };
+  private authoringTarget(target: EventTarget | null): boolean {
+    return target instanceof Element && this.editorRoot.contains(target) && !!target.closest('.ProseMirror') &&
+      !target.closest('input,textarea,select,[contenteditable="false"]');
+  }
   private captureSelection(): ScratchSelectionSend | undefined {
     const selected = this.selected, state = this.state;
     if (!selected || !state || !this.crepe || this.lockTransition || this.failed || this.deleting !== undefined || this.pendingSelection) return;
@@ -503,6 +526,9 @@ export class ScratchEditorPane {
     this.send.hidden = false;
   };
   private readonly keydown = (event: KeyboardEvent): void => {
+    // Native form controls own their editing history and focus navigation;
+    // CodeMirror's contenteditable surface still uses document Undo/Redo.
+    if (event.target instanceof Element && event.target.closest('input,textarea,select')) return;
     if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !this.send.hidden && document.activeElement !== this.send) {
       this.captured = this.captureSelection();
       if (this.captured) { event.preventDefault(); event.stopPropagation(); this.send.focus(); }

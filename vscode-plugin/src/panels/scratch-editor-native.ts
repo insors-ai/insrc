@@ -230,9 +230,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       if (!await delivered(pane,result)) warn('Lock state confirmation was not delivered; the pane must synchronize before editing.'); return;
     }
     if (message.type === 'open-text') {
-      await validate(entry.document.uri);
-      if (entry.controller.hasPending) warn('Unapplied scratchpad text remains in recovery; opening the text editor does not apply it.');
-      await api.commands.executeCommand('vscode.openWith', entry.document.uri, 'default'); return;
+      await openTextDocument(entry.document.uri); return;
     }
     if (message.type === 'asset-request') {
       try {
@@ -453,8 +451,8 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     const resolved = await store.resolveScratch(id), uri = api.Uri.file(resolved.filePath);
     if (stopped || deleting.has(uri.toString())) throw new Error('Scratchpad editor is disposed or the file is being deleted.');
     if (deps.richEditor?.() === false) {
-      warn('Rich scratchpad editing is disabled. Opening this file in the text editor.');
-      await api.commands.executeCommand('vscode.openWith', uri, 'default'); return;
+      await openTextDocument(uri);
+      warn('Rich scratchpad editing is disabled. Opened this file in the text editor.'); return;
     }
     try {
       // Let VS Code choose placement, including its locked-group behavior.
@@ -465,13 +463,20 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
         try {
           void Promise.resolve(api.window.showWarningMessage('The rich scratchpad editor could not open. The file is retained.', 'Open in text editor')).then(async choice => {
             if (choice !== 'Open in text editor' || stopped || deleting.has(uri.toString())) return;
-            await validate(uri);
-            if (!stopped && !deleting.has(uri.toString())) await api.commands.executeCommand('vscode.openWith', uri, 'default');
-          }).catch(() => warn('The scratchpad text fallback could not be opened.'));
+            await openTextDocument(uri);
+          }).catch(failure => warn(failure instanceof Error ? failure.message : 'The scratchpad text fallback could not be opened.'));
         } catch { warn('The scratchpad fallback notice could not be shown.'); }
       }
       throw failure;
     }
+  }
+  async function openTextDocument(uri: VSCode.Uri): Promise<void> {
+    await validate(uri);
+    if (stopped || deleting.has(uri.toString())) throw new Error('Scratchpad is disposed or the file is being deleted.');
+    const entry = documents.get(uri.toString());
+    if (entry?.closing) throw new Error('Scratchpad is closing; retry after pending work finishes.');
+    if (entry?.controller.hasPending) throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
+    await api.commands.executeCommand('vscode.openWith', uri, 'default');
   }
   async function resolveEditor(document: VSCode.TextDocument, panel: VSCode.WebviewPanel, cancelled: () => boolean): Promise<void> {
     await validate(document.uri);

@@ -51,6 +51,61 @@
           "revision": 1,
           "at": "2026-11-29T09:03:22.436Z",
           "externalId": "7253505842"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md"
+          },
+          "revision": 5,
+          "at": "2026-11-29T15:39:49.775Z",
+          "externalId": "7258267177"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/er-model.html"
+          },
+          "revision": 5,
+          "at": "2026-11-29T15:39:51.445Z",
+          "externalId": "7258267556"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/ux-mock.html"
+          },
+          "revision": 5,
+          "at": "2026-11-29T15:39:52.830Z",
+          "externalId": "7258267851"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/sequence-diagram.html"
+          },
+          "revision": 5,
+          "at": "2026-11-29T15:39:54.680Z",
+          "externalId": "7258268215"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/component-dependency.html"
+          },
+          "revision": 5,
+          "at": "2026-11-29T15:39:56.363Z",
+          "externalId": "7258268589"
         }
       ],
       "binding": {

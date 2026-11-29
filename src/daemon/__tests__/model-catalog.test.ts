@@ -29,6 +29,7 @@ import {
 	_setModelCatalogDirForTests,
 	_resetModelCatalogForTests,
 } from '../model-catalog.js';
+import { buildModelRegistry } from '../model-registry.js';
 
 const CATALOG_FILE = 'cloud-model-catalog.json';
 
@@ -227,6 +228,35 @@ test('model-catalog.test.ts: the five-family fixture with ollama-claude and cli-
 	assert.equal(vibe.cliKind, 'vibe');
 	assert.deepEqual(vibe.tierDefaults?.core, { model: 'vbig' });
 	assert.equal(vibe.summariserModel, 'vibe-small');
+});
+
+test('model-catalog.test.ts: a renamed model id that retains its old id and existing alias as declared aliases validates and resolves tierDefaults.mid by both the new id and either retained alias (s5/t1 regression guard, mirroring the real mistral-vibe-cli-latest -> mistral-medium-latest rename)', () => {
+	const x = valid();
+	const vibeFamily = x.families[4];
+	// Rename 'vibe-big' (alias 'vbig') to 'vibe-big-renamed', retaining the OLD id 'vibe-big' alongside the existing alias 'vbig' as declared aliases.
+	vibeFamily.models[0] = { id: 'vibe-big-renamed', aliases: ['vibe-big', 'vbig'], efforts: ['low', 'max'] };
+	vibeFamily.tierDefaults.mid = { model: 'vibe-big-renamed' };
+	useAsset(JSON.stringify(x));
+	const file = validateModelCatalog();
+	const vibe = file.families.find(f => f.id === 'cli-vibe')!;
+	assert.deepEqual(vibe.tierDefaults?.mid, { model: 'vibe-big-renamed' });
+	const registry = buildModelRegistry(file, []);
+	assert.equal(registry.find('cli-vibe', 'vibe-big-renamed')?.id, 'vibe-big-renamed', 'the new canonical id resolves directly');
+	assert.equal(registry.find('cli-vibe', 'vibe-big')?.id, 'vibe-big-renamed', 'the OLD id, now a declared alias, still resolves to the renamed model');
+	assert.equal(registry.find('cli-vibe', 'vbig')?.id, 'vibe-big-renamed', 'the existing alias, retained, still resolves to the renamed model');
+	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'vibe-big-renamed');
+});
+
+test('model-catalog.test.ts: an inconsistently-renamed tierDefaults.mid (updated id but a stale reference left behind) refuses with ModelCatalogValidationError (s5/t1 regression guard)', () => {
+	assertRefused(
+		'cli-vibe tierDefaults.mid left pointing at a pre-rename id no longer declared anywhere',
+		x => {
+			const vibeFamily = x.families[4];
+			vibeFamily.models[0] = { id: 'vibe-big-renamed', aliases: ['vbig'], efforts: ['low', 'max'] };
+			// tierDefaults.mid is NOT updated to match -- simulates one half of the rename edit being forgotten.
+		},
+		/families\[4\] \(cli-vibe\): tierDefaults\.mid\.model 'vibe-big' is not a model or alias of cli-vibe/,
+	);
 });
 
 /** Expect one refusal of `mutate(valid())` whose reason matches `reason`. */

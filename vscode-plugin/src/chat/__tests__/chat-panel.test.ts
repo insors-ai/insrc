@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
-import { createChatPanelHost, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
+import { createChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
 import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
 import { createInMemoryChatSessionStore } from '../session-store.js';
@@ -9009,25 +9009,89 @@ test('ISSUE-d3ca1368b1f4cccd ac4: a genuine run-config change re-renders the ope
   assert.equal(w.htmlWritesOf('insrc-runbtn'), btnWrites + 1, 'the echoed confirm of the same value does not rewrite the label again');
 });
 
+// Epic 475c05cb4d0b796a/s1: latestAssistantPin lives in chat-panel (the host) — the restore scan over
+// the FULL transcript. One response identity: all assistant output of one turnId joined in order.
+test('chat host: latestAssistantPin joins one turnId group (fragments interleaved with tool rows), skips info rows, and reports lastRowIndex', () => {
+  const t: TranscriptEntry[] = [
+    { role: 'user', text: 'q', at: 't0' },
+    { role: 'assistant', text: 'Hello', at: 't1', turnId: 't1' },
+    { role: 'tool-result', command: 'ls', output: '…', at: 't2' },
+    { role: 'assistant', text: ' world', at: 't3', turnId: 't1' },
+    { role: 'assistant', text: 'older turn', at: 't4', turnId: 't0' },
+    { role: 'assistant', text: 'a sign-in notice', at: 't5', turnId: 'notice-1', info: true },
+  ];
+  assert.deepEqual(latestAssistantPin(t), { text: 'older turn', at: 't4', turnId: 't0', lastRowIndex: 4 });
+  // a stamped notice after a real response is never selected
+  const t2: TranscriptEntry[] = [
+    ...t,
+    { role: 'assistant', text: 'real answer', at: 't6', turnId: 't9' },
+    { role: 'assistant', text: 'retrying (attempt 1 of 3)', at: 't7', turnId: 'notice-2', info: true },
+  ];
+  assert.deepEqual(latestAssistantPin(t2), { text: 'real answer', at: 't6', turnId: 't9', lastRowIndex: 6 });
+  // multi-fragment response of the latest turn, fragments interleaved with tools
+  const t3: TranscriptEntry[] = [
+    { role: 'user', text: 'q', at: 't0' },
+    { role: 'assistant', text: 'part1', at: 't1', turnId: 't1' },
+    { role: 'tool-result', command: 'ls', output: '…', at: 't2' },
+    { role: 'assistant', text: 'part2', at: 't3', turnId: 't1' },
+  ];
+  assert.deepEqual(latestAssistantPin(t3), { text: 'part1part2', at: 't3', turnId: 't1', lastRowIndex: 3 });
+  // no assistant row at all -> null
+  assert.equal(latestAssistantPin([{ role: 'user', text: 'q', at: 't' }]), null);
+  assert.equal(latestAssistantPin([]), null);
+});
+
+test('chat host: latestAssistantPin legacy fallback — rows without provenance join the trailing consecutive assistant run (disclosed: a legacy notice in that run may be selected)', () => {
+  // Legacy transcript (no turnId/info anywhere): a persisted notice after a real answer.
+  const legacy: TranscriptEntry[] = [
+    { role: 'user', text: 'q', at: 't0' },
+    { role: 'assistant', text: 'the real answer', at: 't1' },
+    { role: 'assistant', text: 'the CLI is not signed in — sign in, then resend', at: 't2' },
+  ];
+  // Disclosed limit, fixture-documented: the trailing run is joined, notice included.
+  assert.deepEqual(latestAssistantPin(legacy), { text: 'the real answerthe CLI is not signed in — sign in, then resend', at: 't2', lastRowIndex: 2 });
+  // A legacy transcript ending in a single assistant row pins that row.
+  const single: TranscriptEntry[] = [
+    { role: 'user', text: 'q', at: 't0' },
+    { role: 'tool-result', command: 'ls', output: '…', at: 't1' },
+    { role: 'assistant', text: 'answer', at: 't2' },
+  ];
+  assert.deepEqual(latestAssistantPin(single), { text: 'answer', at: 't2', lastRowIndex: 2 });
+});
+
 // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response host contract — assistant rows are
 // stamped with their turnId (informational notices with info:true), and session-restored carries
 // the additive `pin` (latestAssistantPin over the FULL transcript, with lastRowIndex).
 test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAssistantPin joins one turnId group with lastRowIndex, skips stamped info rows, and the legacy fixture documents the unstamped-notice limit', async () => {
   const fc = fakeChannel();
   const store = createInMemoryChatSessionStore();
-  const adapter = scriptedAdapter([
+  // run 1 answers; run 2 fails with an auth error, which makes the queue persistInfo a sign-in notice
+  const goodTurn: TurnEvent[] = [
     { kind: 'assistant-delta', turnId: 't1', text: 'hel' },
     { kind: 'tool-result', turnId: 't1', command: 'ls', output: 'a\nb\nc\nd' },
     { kind: 'assistant-delta', turnId: 't1', text: 'lo' },
     { kind: 'done', turnId: 't1', ok: true },
-  ]);
+  ];
+  let runNo = 0;
+  const adapter: StreamAdapter = {
+    async *run(): AsyncIterable<TurnEvent> {
+      runNo++;
+      if (runNo === 1) { for (const ev of goodTurn) yield ev; return; }
+      yield { kind: 'error', turnId: 't2', message: 'request failed with 401 Unauthorized — authentication required' };
+    },
+    cancel: () => {},
+    decide: () => {},
+  };
+  const q = tempQueue();
   const host = createChatPanelHost({
     createPanel: () => fc.channel,
     providers: registry({ claude: adapter }, ['claude']),
     store,
     cwd: () => '/repo',
+    queue: q.queue,
   });
   host.open();
+  fc.send(env('ready'));
   fc.send(env('submit-turn', { text: 'say hello' }));
   await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
   const summary = store.list()[0]!;
@@ -9042,8 +9106,13 @@ test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAs
   assert.ok(pin && pin.text === 'hello' && pin.turnId === 't1', 'the restore pin joins the live turn\'s fragments');
   const lastAssistant = sess.transcript.findLastIndex((r) => r.role === 'assistant');
   assert.equal(pin!.lastRowIndex, lastAssistant, 'lastRowIndex covers the last row of the group');
-  // a stamped notice after the response is excluded from the pin
-  store.append(summary.id, { role: 'assistant', text: 'sign in, then resend', at: 't', turnId: 'notice-1', info: true });
+  // a second turn that fails with an auth error makes the host persistInfo a sign-in notice —
+  // stamped info:true + turnId by rowForEvent itself (no manual store writes)
+  fc.send(env('submit-turn', { text: 'again' }));
+  await waitFor(() => store.get(summary.id)!.transcript.some((r) => r.role === 'assistant' && r.info === true));
+  const notice = store.get(summary.id)!.transcript.find((r) => r.role === 'assistant' && r.info === true) as { text: string; turnId?: string; info?: boolean };
+  assert.equal(notice.info, true, 'persistInfo stamps the notice row info:true');
+  assert.equal(typeof notice.turnId, 'string', 'the notice row carries its turnId');
   fc.send(env('open-chat', { chatId: summary.id }));
   const restored2 = fc.posted.filter((m) => m.payload.type === 'session-restored').at(-1)!;
   const pin2 = restored2.payload['pin'] as { text: string } | null;
@@ -9057,4 +9126,5 @@ test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAs
   const restored3 = fc.posted.filter((m) => m.payload.type === 'session-restored').at(-1)!;
   const pin3 = restored3.payload['pin'] as { text: string } | null;
   assert.equal(pin3!.text, 'the real answerlegacy notice', 'legacy rows without provenance use the disclosed trailing-run fallback');
+  q.done();
 });

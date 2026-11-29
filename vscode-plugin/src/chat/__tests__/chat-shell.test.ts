@@ -1757,6 +1757,10 @@ test('chat shell: the pin tracks one host-authorized response identity — pinLi
   // done commits the response
   v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true }, target: pinTarget('t1', 1) });
   assert.ok(pinText(v).includes('Hello world'), 'done keeps the committed response');
+  // a late delta arriving after the turn's done is never spliced into the committed pin
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: ' LATE' }, rowIndex: 7, target: pinTarget('t1', 1, 7) });
+  assert.ok(!pinText(v).includes('LATE'), 'a late delta after done is not pinned');
+  assert.ok(pinText(v).includes('Hello world'), 'the committed pin is unchanged by the late delta');
   // a later all-tool turn that ends in error keeps the previous response
   v.msg({ type: 'turn-running', sessionId: 's1', pendingTurnId: 't2' });
   v.msg({ type: 'turn-event', event: { kind: 'tool-call', turnId: 't2', text: 'ls' }, rowIndex: 6, target: pinTarget('t2', 1, 6) });
@@ -1790,19 +1794,43 @@ test('chat shell: the stable wrapper survives the short/long threshold with expa
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual', pendingTurnId: 't1', pin: { text: 'short', turnId: 't1', lastRowIndex: 0 } });
   assert.equal(pinToggles(v).length, 1, 'one toggle');
   const chev = pinToggles(v)[0]!.children.find((c) => (' ' + c.className + ' ').includes(' insrc-collapse__chevron '))!;
-  fire(chev, 'click');
-  assert.ok(!pinCollapsed(v), 'the user expanded the pin');
+  assert.equal(chev.getAttribute('tabindex'), '0', 'the chevron is keyboard-focusable');
+  assert.equal(chev.getAttribute('aria-expanded'), 'false', 'collapsed by default, reflected in aria-expanded');
+  // keyboard: Enter on the chevron expands the pin (the pin flips the stable wrapper itself)
+  fire(pinOf(v), 'keydown', { key: 'Enter', target: chev, preventDefault: () => {} });
+  assert.ok(!pinCollapsed(v), 'Enter on the chevron expanded the pin');
+  assert.equal(chev.getAttribute('aria-expanded'), 'true', 'aria-expanded follows the keyboard toggle');
+  fire(pinOf(v), 'keydown', { key: ' ', target: chev, preventDefault: () => {} });
+  assert.ok(pinCollapsed(v), 'Space on the chevron collapses it again');
+  fire(pinOf(v), 'keydown', { key: 'Enter', target: chev, preventDefault: () => {} });
+  assert.ok(!pinCollapsed(v), 'Enter re-expands it');
   // a delta crossing the long threshold: same identity -> in-place graft, toggle count stays 1, expansion preserved
   v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'y'.repeat(500) }, rowIndex: 1, target: pinTarget('t1', 1, 1) });
   assert.equal(pinToggles(v).length, 1, 'still exactly one toggle after crossing the long threshold');
   assert.ok(!pinCollapsed(v), 'the expansion survived the shape change');
   assert.ok(pinText(v).includes('yyyy'), 'the grown content is grafted in place');
+  // inner scroll of the wrapper body is preserved across a same-identity graft (same element, same scrollTop)
+  const body = pinToggles(v)[0]!.children.find((c) => (' ' + c.className + ' ').includes(' insrc-collapse__body '))! as BodyStub & { scrollTop?: number };
+  body.scrollTop = 37;
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'w'.repeat(200) }, rowIndex: 2, target: pinTarget('t1', 1, 2) });
+  const bodyAfter = pinToggles(v)[0]!.children.find((c) => (' ' + c.className + ' ').includes(' insrc-collapse__body '))! as BodyStub & { scrollTop?: number };
+  assert.equal(bodyAfter, body, 'the wrapper body is the same element across grafts');
+  assert.equal(bodyAfter.scrollTop, 37, 'the inner scroll position is preserved');
   // focus inside the replaced content falls back to the band
   const pin = pinOf(v) as BodyStub & Record<string, unknown>;
   const inner = allOf(pin).find((e) => (' ' + e.className + ' ').includes(' insrc-pinned__content '))!;
   (v.doc as Record<string, unknown>)['activeElement'] = inner;
-  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'z' }, rowIndex: 2, target: pinTarget('t1', 1, 2) });
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'z' }, rowIndex: 3, target: pinTarget('t1', 1, 3) });
   assert.ok(pin['focusedWith'] !== undefined, 'focus moved to the band when the content was grafted');
+  // focus on the RETAINED chevron is not stolen by a graft
+  delete pin['focusedWith'];
+  (v.doc as Record<string, unknown>)['activeElement'] = chev;
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'q' }, rowIndex: 4, target: pinTarget('t1', 1, 4) });
+  assert.equal(pin['focusedWith'], undefined, 'a graft does not move focus off the retained chevron');
+  // a same-identity restore resets the expansion AND actively collapses the existing wrapper
+  assert.ok(!pinCollapsed(v), 'still expanded before the restore');
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'short', turnId: 't1', lastRowIndex: 0 } });
+  assert.ok(pinCollapsed(v), 'a same-identity session restore collapses the existing wrapper');
   // session switch resets the expansion
   v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'other', turnId: 't2', lastRowIndex: 1 } });
   assert.ok(pinCollapsed(v), 'expansion resets on session switch (collapsed again)');
@@ -1823,12 +1851,17 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
   assert.equal(v.term.children.length, 100, 'the transcript still pages as before');
   assert.equal(v.term.scrollTop, v.maxTop(), 'the transcript still ends at the bottom');
   assert.equal(pinOf(v).hidden, false, 'the pin shows alongside the full transcript');
+  // the transcript keeps following its own rows while the pin grows (the pager owns scrollTop)
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't', text: 'more' }, rowIndex: 1000, target: pinTarget('t', 1, 1000) });
+  assert.equal(v.term.scrollTop, v.maxTop(), 'the transcript still follows its own rows at the bottom');
+  assert.ok(pinText(v).includes('pinned response'), 'the committed pin is unchanged by an unauthorized delta');
+  assert.ok(!pinText(v).includes('more'), 'the unauthorized delta is not pinned');
 });
 
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 229790, bytes: 229901, sha256: '5a3227cd485da3f6eb91df9e93d9820355ecf2d297e142dbb65e0c5446f47fee' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
+const CHAT_SHELL_PIN = { chars: 231141, bytes: 231252, sha256: '0cbeda223eda6539861446adefa2bb2eef8d5888f7be32eb15f1d82aaf4af157' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

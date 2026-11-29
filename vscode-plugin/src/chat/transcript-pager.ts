@@ -127,5 +127,5 @@ term.addEventListener('scroll',onScroll);
 if(bar)bar.addEventListener('click',function(){requestOlder();});
 if(jump)jump.addEventListener('click',toBottom);
 showBar();
-return {attach:attach,append:append,stamp:stamp,track:track,trimIfNeeded:trimIfNeeded,reset:reset,prepend:prepend,requestOlder:requestOlder,atBottom:atBottom,toBottom:toBottom,state:state};}`;
+return {attach:attach,append:append,stamp:stamp,track:track,trimIfNeeded:trimIfNeeded,reset:reset,prepend:prepend,requestOlder:requestOlder,atBottom:atBottom,state:state};}`;
 }

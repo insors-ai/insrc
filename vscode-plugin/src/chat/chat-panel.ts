@@ -25,7 +25,7 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 // apart from a working-directory / sandbox-allowlist block (the two must not share an Approve path).
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
-import { latestAssistantPin, latestWindow, pageBefore } from './transcript-window.js';
+import { latestWindow, pageBefore } from './transcript-window.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
@@ -152,6 +152,56 @@ export function reconcileRunConfig(provider: ProviderId, next: RunConfig, catalo
   if (selected === undefined) return {};
   return next.effort !== undefined && selected.efforts.includes(next.effort)
     ? { model, effort: next.effort } : { model };
+}
+
+/**
+ * Epic 475c05cb4d0b796a/s1 — the session's latest agent response for the pinned widget, computed
+ * from the FULL transcript (the posted restore window is only latestWindow, which can end in tool
+ * or status rows). One response identity for live and restore: a response is all assistant output
+ * of one turnId, joined in transcript order.
+ *
+ * Rows stamped `info: true` (informational notices, persistInfo) are never selected. Rows carrying
+ * a `turnId` group by it; the group's rows may be interleaved with tool rows of the same turn.
+ * Legacy pre-upgrade rows have no provenance: the fallback joins the trailing run of consecutive
+ * assistant rows — disclosed limit: a legacy persisted notice in that run may be selected.
+ *
+ * `lastRowIndex` is the absolute transcript index of the last row the pin covers, so the webview
+ * can recognise (and skip) a replayed live fragment already included in the restore pin.
+ */
+export interface AssistantPin {
+  readonly text: string;
+  readonly at: string;
+  readonly turnId?: string | undefined;
+  readonly lastRowIndex: number;
+}
+
+export function latestAssistantPin(transcript: readonly TranscriptEntry[]): AssistantPin | null {
+  let last = -1;
+  for (let i = transcript.length - 1; i >= 0; i--) {
+    const row = transcript[i]!;
+    if (row.role === 'assistant' && row.info !== true) { last = i; break; }
+  }
+  if (last < 0) return null;
+  const lastRow = transcript[last]!;
+  if (lastRow.role !== 'assistant') return null;
+  if (lastRow.turnId === undefined) {
+    // Legacy fallback: trailing consecutive assistant run (no provenance to exclude notices).
+    let first = last;
+    while (first > 0 && transcript[first - 1]!.role === 'assistant') first--;
+    const parts: string[] = [];
+    for (let i = first; i <= last; i++) {
+      const row = transcript[i]!;
+      if (row.role === 'assistant') parts.push(row.text);
+    }
+    return { text: parts.join(''), at: lastRow.at, lastRowIndex: last };
+  }
+  const turnId = lastRow.turnId;
+  const parts: string[] = [];
+  for (let i = 0; i <= last; i++) {
+    const row = transcript[i]!;
+    if (row.role === 'assistant' && row.info !== true && row.turnId === turnId) parts.push(row.text);
+  }
+  return { text: parts.join(''), at: lastRow.at, turnId, lastRowIndex: last };
 }
 
 export interface ChatPanelHostDeps {
@@ -2791,7 +2841,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // not authoritative); a composer submit (typed or queued) NEVER resets pinLive. The band
       // renders through ONE STABLE host.collapsible wrapper per identity; updates graft only the
       // raw content node, so the toggle count stays 1 across the short/long threshold.
-      `var pinCommitted=null,pinLive=null,pinExpanded=false,pinIdentity='';` +
+      `var pinCommitted=null,pinLive=null,pinExpanded=false,pinExpandedFor='',pinIdentity='',pinDoneTurn='';` +
       `const pinBand=document.getElementById('insrc-pinned');` +
       `function liveTurnId(){return activeProgress?activeProgress.turnId:pendingTurn;}` +
       `function insideNode(a,b){var x=b;while(x){if(x===a)return true;x=x.parentNode;}return false;}` +
@@ -2801,10 +2851,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function renderDetached(vm){var got=null;var ap=pager.append;pager.append=function(d){if(got===null)got=d;return d;};try{reg.renderRow(vm);}catch(e){}pager.append=ap;return got;}` +
       // the raw content of a freshly rendered assistant row: the collapse body's children when the row wrapped its content (long), else the bubble's children
       `function pinContent(fresh){var out=[];var bubble=pinChild(fresh,'insrc-bubble');if(!bubble)return out;var col=pinChild(bubble,'insrc-collapse');var body=col?pinChild(col,'insrc-collapse__body'):null;var src=body||bubble;for(var i=0;i<src.children.length;i++)out.push(src.children[i]);if(out.length===0&&src.textContent)out.push(document.createTextNode(src.textContent));return out;}` +
-      `function updatePinned(){if(!pinBand)return;var lt=liveTurnId();var eff=null,key='';if(pinLive&&pinLive.sessionId===cur&&pinLive.turnId===lt){eff=pinLive;key='live:'+pinLive.turnId;}else if(pinCommitted&&pinCommitted.sessionId===cur){eff=pinCommitted;key='c:'+(pinCommitted.turnId||'');}if(!eff){if(!pinBand.hidden&&document.activeElement&&insideNode(pinBand,document.activeElement)){var tw=document.getElementById('insrc-termwrap');if(tw&&tw.focus)tw.focus();}pinBand.hidden=true;pinBand.textContent='';pinIdentity='';return;}var identity=cur+'|'+key;var vm=reg.toViewModel({role:'assistant',text:eff.text});if(eff.at)vm.meta={at:eff.at};var fresh=renderDetached(vm);if(identity!==pinIdentity){var hadFocus=document.activeElement&&insideNode(pinBand,document.activeElement);pinIdentity=identity;pinBand.textContent='';var who=pinChild(fresh,'insrc-who');if(who)pinBand.appendChild(who);var box=document.createElement('div');box.className='insrc-pinned__content';var content=pinContent(fresh);for(var i=0;i<content.length;i++)box.appendChild(content[i]);var wrap=reg.collapsible(box,{defaultCollapsed:!pinExpanded});pinBand.appendChild(wrap);if(hadFocus&&pinBand.focus)pinBand.focus();}else{var hadFocus2=document.activeElement&&insideNode(pinBand,document.activeElement);var wrap0=pinChild(pinBand,'insrc-collapse');var body=wrap0?pinChild(wrap0,'insrc-collapse__body'):null;var box2=body?body.firstChild:null;var content2=pinContent(fresh);if(box2){while(box2.firstChild)box2.removeChild(box2.firstChild);for(var j=0;j<content2.length;j++)box2.appendChild(content2[j]);}if(hadFocus2&&pinBand.focus)pinBand.focus();}var wasAtBottom=pager.atBottom();pinBand.hidden=false;if(wasAtBottom)pager.toBottom();}` +
-      `function pinEvent(m,ev){if(m.type==='turn-event'&&ev){if(ev.kind==='assistant-delta'&&!m.info&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen&&ev.turnId===liveTurnId()){var ri=typeof m.rowIndex==='number'?m.rowIndex:undefined;if(!pinLive||pinLive.turnId!==ev.turnId){pinLive={sessionId:cur,turnId:ev.turnId,text:ev.text,lastRowIndex:ri};}else if(ri===undefined||pinLive.lastRowIndex===undefined||ri>pinLive.lastRowIndex){pinLive.text+=ev.text;if(ri!==undefined)pinLive.lastRowIndex=ri;}}else if((ev.kind==='done'||(ev.kind==='error'&&!ev.observationFailure))&&!m.info&&pinLive&&ev.turnId===pinLive.turnId){pinCommitted={sessionId:cur,turnId:pinLive.turnId,text:pinLive.text};pinLive=null;}updatePinned();}else if(m.type==='session-restored'){var p=m.pin;pinCommitted=(p&&typeof p.text==='string')?{sessionId:m.sessionId||'',turnId:typeof p.turnId==='string'?p.turnId:undefined,text:p.text,at:typeof p.at==='string'?p.at:undefined,lastRowIndex:typeof p.lastRowIndex==='number'?p.lastRowIndex:undefined}:null;var lt=m.pendingTurnId||(m.progress&&m.progress.turnId)||null;pinLive=(pinCommitted&&lt&&pinCommitted.turnId===lt)?{sessionId:pinCommitted.sessionId,turnId:pinCommitted.turnId,text:pinCommitted.text,lastRowIndex:pinCommitted.lastRowIndex}:null;pinExpanded=false;updatePinned();}}` +
-      // the pin's single toggle: record the user's expansion state (the stable wrapper's chevron)
-      `if(pinBand)pinBand.addEventListener('click',function(e){var t=e&&e.target;if(t&&clsHas(t,'insrc-collapse__chevron')){var w=pinChild(pinBand,'insrc-collapse');pinExpanded=!!(w&&!clsHas(w,'insrc-collapse--collapsed'));}});` +
+      // flip the stable wrapper's collapsed state from the pin side (keyboard toggle, expansion reset), keeping pinExpanded in sync
+      `function pinSetCollapsed(w,collapsed){if(!w)return;var chev=pinChild(w,'insrc-collapse__chevron');w.className='insrc-collapse'+(collapsed?' insrc-collapse--collapsed':'');if(chev){chev.textContent=String.fromCharCode(collapsed?0x25b8:0x25be);chev.setAttribute('aria-expanded',String(!collapsed));}pinExpanded=!collapsed;pinExpandedFor=pinIdentity;}` +
+      `function updatePinned(){if(!pinBand)return;var lt=liveTurnId();var eff=null;if(pinLive&&pinLive.sessionId===cur&&pinLive.turnId===lt){eff=pinLive;}else if(pinCommitted&&pinCommitted.sessionId===cur){eff=pinCommitted;}if(!eff){if(!pinBand.hidden&&document.activeElement&&insideNode(pinBand,document.activeElement)){var tw=document.getElementById('insrc-termwrap');if(tw&&tw.focus)tw.focus();}pinBand.hidden=true;pinBand.textContent='';pinIdentity='';pinExpanded=false;pinExpandedFor='';return;}var identity=cur+'|t:'+(eff.turnId||('legacy@'+(eff.at||'')));if(pinExpandedFor!==identity){pinExpanded=false;pinExpandedFor=identity;if(pinIdentity===identity){var ex=pinChild(pinBand,'insrc-collapse');if(ex)pinSetCollapsed(ex,true);}}var vm=reg.toViewModel({role:'assistant',text:eff.text});if(eff.at)vm.meta={at:eff.at};var fresh=renderDetached(vm);if(identity!==pinIdentity){var ae=document.activeElement;var oldWrap=pinChild(pinBand,'insrc-collapse');var oldChev=oldWrap?pinChild(oldWrap,'insrc-collapse__chevron'):null;var hadFocus=ae&&insideNode(pinBand,ae)&&!(oldChev&&insideNode(oldChev,ae));pinIdentity=identity;pinBand.textContent='';var who=pinChild(fresh,'insrc-who');if(who)pinBand.appendChild(who);var box=document.createElement('div');box.className='insrc-pinned__content';var content=pinContent(fresh);for(var i=0;i<content.length;i++)box.appendChild(content[i]);var wrap=reg.collapsible(box,{defaultCollapsed:!pinExpanded});var chev=pinChild(wrap,'insrc-collapse__chevron');if(chev){chev.setAttribute('tabindex','0');chev.setAttribute('aria-expanded',String(pinExpanded));}pinBand.appendChild(wrap);if(hadFocus&&pinBand.focus)pinBand.focus();}else{var ae2=document.activeElement;var wrap0=pinChild(pinBand,'insrc-collapse');var body=wrap0?pinChild(wrap0,'insrc-collapse__body'):null;var hadFocus2=ae2&&body&&insideNode(body,ae2);var box2=body?body.firstChild:null;var content2=pinContent(fresh);if(box2){while(box2.firstChild)box2.removeChild(box2.firstChild);for(var j=0;j<content2.length;j++)box2.appendChild(content2[j]);}if(hadFocus2&&pinBand.focus)pinBand.focus();}pinBand.hidden=false;}` +
+      `function pinEvent(m,ev){if(m.type==='turn-event'&&ev){if(ev.kind==='assistant-delta'&&!m.info&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen&&ev.turnId===liveTurnId()&&ev.turnId!==pinDoneTurn){var ri=typeof m.rowIndex==='number'?m.rowIndex:undefined;if(!pinLive||pinLive.turnId!==ev.turnId){pinLive={sessionId:cur,turnId:ev.turnId,text:ev.text,lastRowIndex:ri};}else if(ri===undefined||pinLive.lastRowIndex===undefined||ri>pinLive.lastRowIndex){pinLive.text+=ev.text;if(ri!==undefined)pinLive.lastRowIndex=ri;}}else if((ev.kind==='done'||(ev.kind==='error'&&!ev.observationFailure))&&!m.info&&pinLive&&ev.turnId===pinLive.turnId){pinCommitted={sessionId:cur,turnId:pinLive.turnId,text:pinLive.text};pinDoneTurn=pinLive.turnId;pinLive=null;}updatePinned();}else if(m.type==='session-restored'){var p=m.pin;pinCommitted=(p&&typeof p.text==='string')?{sessionId:m.sessionId||'',turnId:typeof p.turnId==='string'?p.turnId:undefined,text:p.text,at:typeof p.at==='string'?p.at:undefined,lastRowIndex:typeof p.lastRowIndex==='number'?p.lastRowIndex:undefined}:null;var lt=m.pendingTurnId||(m.progress&&m.progress.turnId)||null;pinLive=(pinCommitted&&lt&&pinCommitted.turnId===lt)?{sessionId:pinCommitted.sessionId,turnId:pinCommitted.turnId,text:pinCommitted.text,lastRowIndex:pinCommitted.lastRowIndex}:null;pinDoneTurn=pinLive?'':((pinCommitted&&pinCommitted.turnId)||'');pinExpanded=false;pinExpandedFor='';updatePinned();}}` +
+      // the pin's single toggle: click (the chevron's own handler flips the wrapper) or keyboard Enter/Space (the pin flips it) — either way record the expansion state
+      `if(pinBand)pinBand.addEventListener('click',function(e){var t=e&&e.target;if(t&&clsHas(t,'insrc-collapse__chevron')){var w=pinChild(pinBand,'insrc-collapse');pinExpanded=!!(w&&!clsHas(w,'insrc-collapse--collapsed'));pinExpandedFor=pinIdentity;var c=w?pinChild(w,'insrc-collapse__chevron'):null;if(c)c.setAttribute('aria-expanded',String(pinExpanded));}});` +
+      `if(pinBand)pinBand.addEventListener('keydown',function(e){var t=e&&e.target;if(!t||!clsHas(t,'insrc-collapse__chevron'))return;if(e.key!=='Enter'&&e.key!==' ')return;if(e.preventDefault)e.preventDefault();var w=t.parentNode;if(w&&clsHas(w,'insrc-collapse'))pinSetCollapsed(w,!clsHas(w,'insrc-collapse--collapsed'));});` +
       `if(pinBand)pinBand.hidden=true;` +
       `function decisionTarget(ev){return viewGen>0?{sessionId:cur,viewGeneration:viewGen,turnId:ev.turnId,requestId:ev.requestId}:undefined;}` +
       // S001 (bugfix): the SINGLE chat-mode control (Manual / Edit Automatically / Auto). Posts

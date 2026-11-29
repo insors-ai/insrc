@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGE_ROWS, latestAssistantPin, latestWindow, pageBefore } from '../transcript-window.js';
+import { PAGE_ROWS, latestWindow, pageBefore } from '../transcript-window.js';
 import type { TranscriptEntry } from '../session-store.js';
 
 /** `n` rows; a user row at every index in `userAt`, an assistant row elsewhere. Text is the index. */
@@ -132,53 +132,4 @@ test('transcript window: a diff row is given with the content of the last later 
   // A transcript with no diff rows is cut exactly as before.
   const plain = rows(250, (i) => i % 20 === 0);
   assert.deepEqual(pageBefore(plain, 250).rows, plain.slice(pageBefore(plain, 250).firstIndex, 250));
-});
-
-// Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response restore scan.
-test('transcript-window: latestAssistantPin joins one turnId group (fragments interleaved with tool rows), skips info rows, and reports lastRowIndex', () => {
-  const t: TranscriptEntry[] = [
-    { role: 'user', text: 'q', at: 't0' },
-    { role: 'assistant', text: 'Hello', at: 't1', turnId: 't1' },
-    { role: 'tool-result', command: 'ls', output: '…', at: 't2' },
-    { role: 'assistant', text: ' world', at: 't3', turnId: 't1' },
-    { role: 'assistant', text: 'older turn', at: 't4', turnId: 't0' },
-    { role: 'assistant', text: 'a sign-in notice', at: 't5', turnId: 'notice-1', info: true },
-  ];
-  assert.deepEqual(latestAssistantPin(t), { text: 'older turn', at: 't4', turnId: 't0', lastRowIndex: 4 });
-  // a stamped notice after a real response is never selected
-  const t2: TranscriptEntry[] = [
-    ...t,
-    { role: 'assistant', text: 'real answer', at: 't6', turnId: 't9' },
-    { role: 'assistant', text: 'retrying (attempt 1 of 3)', at: 't7', turnId: 'notice-2', info: true },
-  ];
-  assert.deepEqual(latestAssistantPin(t2), { text: 'real answer', at: 't6', turnId: 't9', lastRowIndex: 6 });
-  // multi-fragment response of the latest turn, fragments interleaved with tools
-  const t3: TranscriptEntry[] = [
-    { role: 'user', text: 'q', at: 't0' },
-    { role: 'assistant', text: 'part1', at: 't1', turnId: 't1' },
-    { role: 'tool-result', command: 'ls', output: '…', at: 't2' },
-    { role: 'assistant', text: 'part2', at: 't3', turnId: 't1' },
-  ];
-  assert.deepEqual(latestAssistantPin(t3), { text: 'part1part2', at: 't3', turnId: 't1', lastRowIndex: 3 });
-  // no assistant row at all -> null
-  assert.equal(latestAssistantPin([{ role: 'user', text: 'q', at: 't' }]), null);
-  assert.equal(latestAssistantPin([]), null);
-});
-
-test('transcript-window: latestAssistantPin legacy fallback — rows without provenance join the trailing consecutive assistant run (disclosed: a legacy notice in that run may be selected)', () => {
-  // Legacy transcript (no turnId/info anywhere): a persisted notice after a real answer.
-  const legacy: TranscriptEntry[] = [
-    { role: 'user', text: 'q', at: 't0' },
-    { role: 'assistant', text: 'the real answer', at: 't1' },
-    { role: 'assistant', text: 'the CLI is not signed in — sign in, then resend', at: 't2' },
-  ];
-  // Disclosed limit, fixture-documented: the trailing run is joined, notice included.
-  assert.deepEqual(latestAssistantPin(legacy), { text: 'the real answerthe CLI is not signed in — sign in, then resend', at: 't2', lastRowIndex: 2 });
-  // A legacy transcript ending in a single assistant row pins that row.
-  const single: TranscriptEntry[] = [
-    { role: 'user', text: 'q', at: 't0' },
-    { role: 'tool-result', command: 'ls', output: '…', at: 't1' },
-    { role: 'assistant', text: 'answer', at: 't2' },
-  ];
-  assert.deepEqual(latestAssistantPin(single), { text: 'answer', at: 't2', lastRowIndex: 2 });
 });

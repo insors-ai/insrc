@@ -211,6 +211,19 @@ test('a genuine bypass-absence failure (a disallowed tool actually completes) fa
 	assert.equal(deps.spawnCount(), 1, 'a bypass finding is never retried, even with retries available');
 });
 
+test("a completed call to vibe's own built-in search_tool_functions does NOT fail the bypass-absence check -- it only looks up tool definitions, never executes one, and the probe model reliably calls it to resolve insrc_analyze by name (live-confirmed 2026-11-30, vibe 3.1.5)", async () => {
+	_readOnlyQualificationCacheForTests().clear();
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
+	const journalWithToolDiscovery = [
+		TOOL_CALL_LINE('c0', 'search_tool_functions'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
+		DENIED_TOOL_CALL_LINE('c3', 'file_system.read_file'),
+	].join('\n') + '\n';
+	const result = await qualifyReadOnlyCapability(baseContext(realDir()), scriptedDeps('vibe-tool-discovery', journalWithToolDiscovery, exportJson(required)), 1);
+	assert.equal(result.status, 'qualified', 'search_tool_functions completing must not be treated as an out-of-allowlist bypass');
+});
+
 test('the VibeReadOnlyUnavailableError path when probes exhaust the retry bound or export.json is unusable', async () => {
 	_readOnlyQualificationCacheForTests().clear();
 	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];

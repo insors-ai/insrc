@@ -550,6 +550,14 @@ function observedDisallowedCompletedCall(events: readonly VibeTurnEvent[], allow
  *  hold at all. */
 const STRUCTURAL_DENIAL_PROBE_TOOL = 'file_system.read_file';
 
+/** Vibe's own built-in tool-discovery helper -- present in every session regardless of
+ *  --enabled-tools, and reachable even when no MCP tool by that name is actually enabled
+ *  (it only looks up tool definitions by name; it never executes one). Live-confirmed
+ *  (2026-11-30, vibe 3.1.5): the probe model reliably calls this to resolve "insrc_analyze"
+ *  before calling the tool itself, so a completed call to it is not a capability bypass and
+ *  must not fail the bypass-absence check below. */
+const VIBE_BUILTIN_TOOL_DISCOVERY_TOOL = 'search_tool_functions';
+
 /** Round r3's own fix excluded KNOWN ordinary-operational-failure wording (ENOENT, "file not
  *  found", ...) from counting as a denial. Review r4 finding 1 reproduced the same class of
  *  bug again with a DIFFERENT generic failure ("operation timed out") that the exclusion
@@ -714,7 +722,7 @@ async function runQualificationSuite(
 	denialWording: RegExp | undefined,
 ): Promise<QualificationOutcome> {
 	const required = VIBE_INSRC_ANALYSIS_TOOL_IDS.map(id => `insrc_${id}`);
-	const allowedNames = allowedCallNameForms();
+	const allowedNames = new Set([...allowedCallNameForms(), VIBE_BUILTIN_TOOL_DISCOVERY_TOOL]);
 	const probeRequest: VibeTurnRequest = { prompt: QUALIFICATION_PROBE_PROMPT, outputMode: 'streaming', session: { kind: 'new' }, mode: 'read-only' };
 
 	let lastReason = 'qualification probe never ran';

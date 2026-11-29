@@ -1777,9 +1777,12 @@ test('chat shell: the pin tracks one host-authorized response identity — pinLi
 
 test('chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it', () => {
   const v = runShell({});
-  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: rows(0, 5), firstIndex: 0, total: 5, mode: 'manual', pin: { text: 'the response', turnId: 't3', lastRowIndex: 4 } });
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: rows(900, 905), firstIndex: 900, total: 1000, mode: 'manual', pin: { text: 'the response', turnId: 't3', lastRowIndex: 904 } });
   assert.ok(pinText(v).includes('the response'), 'the host-supplied pin is authoritative');
-  v.msg({ type: 'transcript-page', sessionId: 's1', before: 0, firstIndex: 0, rows: [{ role: 'assistant', text: 'OLDER', at: 't' }], total: 5 });
+  const childrenBefore = v.term.children.length;
+  // an ACCEPTED older page (before === current firstIndex, firstIndex < first) prepends assistant rows
+  v.msg({ type: 'transcript-page', sessionId: 's1', before: 900, firstIndex: 895, rows: [{ role: 'assistant', text: 'OLDER', at: 't' }], total: 1000 });
+  assert.ok(v.term.children.length > childrenBefore, 'the older page was accepted and prepended');
   assert.ok(!pinText(v).includes('OLDER'), 'a transcript-page never writes pin state');
   assert.ok(pinText(v).includes('the response'), 'the pin is unchanged after paging');
   v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: null });
@@ -1831,13 +1834,13 @@ test('chat shell: the stable wrapper survives the short/long threshold with expa
   assert.ok(!pinCollapsed(v), 'still expanded before the restore');
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'short', turnId: 't1', lastRowIndex: 0 } });
   assert.ok(pinCollapsed(v), 'a same-identity session restore collapses the existing wrapper');
-  // session switch resets the expansion
-  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'other', turnId: 't2', lastRowIndex: 1 } });
+  // session switch resets the expansion (a fresh, higher viewGeneration so the switch is accepted)
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 3, transcript: [], mode: 'manual', pin: { text: 'other', turnId: 't2', lastRowIndex: 1 } });
   assert.ok(pinCollapsed(v), 'expansion resets on session switch (collapsed again)');
   // hiding the band while focused moves focus to the visible transcript fallback
   const innerNow = allOf(pin).find((e) => (' ' + e.className + ' ').includes(' insrc-pinned__content '))!;
   (v.doc as Record<string, unknown>)['activeElement'] = innerNow;
-  v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 3, transcript: [], mode: 'manual', pin: null });
+  v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 4, transcript: [], mode: 'manual', pin: null });
   assert.equal(pin.hidden, true, 'band hidden');
   const tw = v.el('insrc-termwrap') as BodyStub & Record<string, unknown>;
   assert.ok(tw['focusedWith'] !== undefined, 'focus fell back to #insrc-termwrap');
@@ -1861,7 +1864,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 231141, bytes: 231252, sha256: '0cbeda223eda6539861446adefa2bb2eef8d5888f7be32eb15f1d82aaf4af157' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
+const CHAT_SHELL_PIN = { chars: 231018, bytes: 231129, sha256: 'f16f56dd33a9fc92ec0f698b2c334899417273cc37603bdad7794d529e83e430' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

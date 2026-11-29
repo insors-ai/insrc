@@ -243,6 +243,11 @@ Declare the two review-machinery-dependent records resolved on the strength of t
 
 - Two other ungoverned pending export asks exist elsewhere in this Epic (s3's dependency on vibe-adapter.ts exporting buildArgv/readExitEvidence; s5's dependency on it exporting buildApprovalArgs) -- neither is owned by s6 or touched by this Story's boundary, and now that the correct amendment-filing mechanism (sharedContract.methodAdd for an export, verified this round against the applier's own types) is understood, the user should action those separately using the SAME verified mechanism.
 
+## Resolved questions
+
+- `qe872ec53` — Two other ungoverned pending export asks exist elsewhere in this Epic (s3's dependency on vibe-adapter.ts exporting buildArgv/readExitEvidence; s5's dependency on it exporting buildApprovalArgs) -- neither is owned by s6 or touched by this Story's boundary, and now that the correct amendment-filing mechanism (sharedContract.methodAdd for an export, verified this round against the applier's own types) is understood, the user should action those separately using the SAME verified mechanism.
+  - **deferred**: deferred for review — Explicitly out of s6's boundary per the LLD's own §11 framing (neither export ask is owned by s6 or touched by this Story). Filing amendments for s3's and s5's exports is a separate, epic-wide governance action the user should direct explicitly, not something to decide while starting s6's plan. Deferring so it surfaces for an explicit user decision later, without blocking s6. _(2026-11-29T12:26:05.468Z)_
+
 ## Citations
 
 - **[[c1]]** `prior-artifact` `docs/standalone/pass-vibe-chat-prompts-correctly-programmatic-E20261105910fce32/ISSUE.md`

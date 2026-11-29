@@ -77,3 +77,46 @@ test('production read workers cancel and reclaim stalled startup and pinned scan
     supervisor.stop(); await pool?.service.close(); await index.stop().catch(() => {}); await supervisor.terminateAll(); await closeGraphStore(); resetLiveStoreDeclarationsForTests(); rmSync(home, { recursive: true, force: true });
   }
 });
+
+test('production cooperative cancel disconnect timeout and late success close real pinned readers before request drain without recycling healthy workers', { timeout: 30000 }, async () => {
+  declareLiveStoreOwner();
+  const root = join(PATHS.insrc, 'scratches'); mkdirSync(root, { recursive: true }); writeFileSync(join(root, 'note.md'), '# Record\n\ncomplete saved body');
+  const services = new ThreadServices(() => ({ startedAt: Date.now(), modelState: { status: 'ready' }, installedCommit: 'test' }));
+  const router = new Router({ classOf: () => 'admin', registry: services.registry, routed: new Set(), local: directDispatch({}) });
+  const fatal: string[] = [], supervisor = new Supervisor({ services, router, shutdown: reason => fatal.push(reason) });
+  const index = startSavedScratchpadIndex(supervisor); let pool: ReturnType<typeof startSavedScratchpadQueries> | undefined;
+  try {
+    await index.ensureFresh(); pool = startSavedScratchpadQueries(supervisor); await pool.ready;
+    const reader = supervisor.current('saved-scratchpad-query-1')!, otherId = supervisor.current('saved-scratchpad-query-2')!.threadId;
+    const producerId = supervisor.current('saved-scratchpads')!.threadId;
+    const arm = async (op: string, acknowledgement: string) => { const armed = message(reader.worker, acknowledgement); reader.worker.postMessage({ op }); await armed; };
+    for (const phase of ['cancel', 'disconnect', 'timeout']) {
+      await arm('test.pause-next-read', 'test.pause-armed');
+      const opened = message(reader.worker, 'test.reader-opened'), controller = new AbortController(), drains: Promise<unknown>[] = [];
+      const work = outcome(pool.service.query({ ...context(phase), connectionSignal: controller.signal, registerDrain: pending => { drains.push(Promise.resolve(pending)); } }, request(phase)));
+      await opened; assert.equal(drains.length, 1);
+      const other = await pool.service.query(context(`other-${phase}`), request(`other-${phase}`)); assert.equal(other.totalNotes, 1);
+      if (phase === 'cancel') assert.equal(pool.service.cancel(phase, phase), true);
+      if (phase === 'disconnect') controller.abort();
+      // timeout deliberately waits for the REAL five-second admission clock.
+      assert.equal((await work).code, phase === 'timeout' ? 'QueryTimedOut' : 'QueryCancelled');
+      let drained = false; void drains[0]!.then(() => { drained = true; }); await Promise.resolve(); assert.equal(drained, false, 'Terminal response must precede pinned-reader acknowledgement');
+      const closed = message(reader.worker, 'test.reader-closed'); reader.worker.postMessage({ op: 'test.resume-read' }); await closed; await drains[0];
+      assert.equal(drained, true); assert.equal(supervisor.current('saved-scratchpad-query-1')!.threadId, reader.threadId, 'Cooperative acknowledgement must not recycle a healthy reader');
+      assert.equal(supervisor.current('saved-scratchpad-query-2')!.threadId, otherId); assert.equal(supervisor.current('saved-scratchpads')!.threadId, producerId);
+    }
+    await arm('test.delay-next-reply', 'test.reply-delay-armed');
+    const closed = message(reader.worker, 'test.reader-closed'), lateDrains: Promise<unknown>[] = [];
+    let terminals = 0;
+    const late = outcome(pool.service.query({ ...context('late'), registerDrain: pending => { lateDrains.push(Promise.resolve(pending)); } }, request('late'))).then(value => { terminals++; return value; });
+    await closed; // real scan has succeeded and closed its transaction; reply is held
+    assert.equal(pool.service.cancel('late', 'late'), true); assert.equal((await late).code, 'QueryCancelled');
+    reader.worker.postMessage({ op: 'test.resume-reply' }); await lateDrains[0]; assert.equal(terminals, 1); assert.equal((await late).code, 'QueryCancelled');
+    const normalDrains: Promise<unknown>[] = [], normalClosed = message(reader.worker, 'test.reader-closed');
+    const normal = await pool.service.query({ ...context('normal'), registerDrain: pending => { normalDrains.push(Promise.resolve(pending)); } }, request('normal'));
+    await normalClosed; await normalDrains[0]; assert.equal(normal.totalNotes, 1); assert.equal(pool.service.cancel('normal', 'normal'), false);
+    assert.equal(getStoreHealth().state, 'ok'); assert.deepEqual(fatal, []);
+  } finally {
+    supervisor.stop(); await pool?.service.close(); await index.stop().catch(() => {}); await supervisor.terminateAll(); await closeGraphStore(); resetLiveStoreDeclarationsForTests(); rmSync(home, { recursive: true, force: true });
+  }
+});

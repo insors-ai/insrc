@@ -20,7 +20,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MessageChannel, Worker } from 'node:worker_threads';
 
@@ -39,6 +39,7 @@ const { serveHub } = await import('../channel.js');
 const { LocalStepStateStore, stepStateHubHandlers } = await import('../step-state.js');
 const { NotADaemonWorkerError, startDaemonWorker } = await import('../worker-entry.js');
 
+const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = '/repo/worker-stores';
 const guardBlock = createStoreGuardBlock();
 const lockBlock = createLockBlock();
@@ -54,18 +55,11 @@ interface ScriptedWorker {
 
 async function spawn(declare: boolean): Promise<ScriptedWorker> {
 	const { port1, port2 } = new MessageChannel();
-	const detach = declare ? serveHub(port1, stepStateHubHandlers(steps)) : () => {};
-	if (!declare) { port1.close(); port2.close(); }
-	// Same explicit source-loader bootstrap as production startWorker: Node 22's
-	// native .ts worker loader does not resolve NodeNext .js specifiers to .ts.
-	const source = new URL('./helpers/store-worker.ts', import.meta.url).href;
-	const bootstrap = `import(${JSON.stringify(import.meta.resolve('tsx/esm/api'))}).then(async({register})=>{register();await import(${JSON.stringify(source)});});`;
-	const worker = new Worker(bootstrap, {
-		eval: true,
+	serveHub(port1, stepStateHubHandlers(steps));
+	const worker = new Worker(join(HERE, 'helpers', 'store-worker.ts'), {
 		workerData: declare ? { declare, guardBlock, lockBlock, hubPort: port2 } : { declare },
 		transferList: declare ? [port2] : [],
 	});
-	worker.once('exit', () => { detach(); port1.close(); });
 	workers.push(worker);
 	const inbox: Reply[] = [];
 	const waiting: ((m: Reply) => void)[] = [];

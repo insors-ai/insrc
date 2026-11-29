@@ -13,7 +13,7 @@ export interface ScratchpadQueryExecutor {
   recycle(): Promise<void>;
   close(): Promise<void>;
 }
-type Connection = Pick<TrustedRpcContext, 'connectionIdentity' | 'daemonEpoch' | 'connectionSignal'>;
+type Connection = Pick<TrustedRpcContext, 'connectionIdentity' | 'daemonEpoch' | 'connectionSignal' | 'registerDrain'>;
 interface Owner {
   readonly key: string;
   readonly signal: AbortSignal | undefined;
@@ -57,7 +57,8 @@ export class ScratchpadQueryService {
     if (connection.connectionSignal?.aborted) return Promise.reject(new ScratchpadQueryError('QueryCancelled'));
     let owner = this.owners.get(connection.connectionIdentity);
     if (!owner) {
-      owner = { key: connection.connectionIdentity, signal: connection.connectionSignal, disconnected: () => this.disconnect(connection.connectionIdentity) };
+      const identity = connection.connectionIdentity;
+      owner = { key: identity, signal: connection.connectionSignal, disconnected: () => this.disconnect(identity) };
       this.owners.set(owner.key, owner); owner.signal?.addEventListener('abort', owner.disconnected, { once: true });
     }
     // IDs are unique among outstanding jobs, including reader teardown. There
@@ -73,7 +74,10 @@ export class ScratchpadQueryService {
       const drained = new Promise<void>(done => { releaseDrain = done; });
       const job: Job = { owner: authority, request, cancel: new Int32Array(new SharedArrayBuffer(4)), resolve, reject, drained, releaseDrain, expiresAt: performance.now() + SCRATCHPAD_QUERY_DEADLINE_MS, terminal: false, released: false };
       job.deadline = setTimeout(() => this.cancelJob(job, 'QueryTimedOut'), SCRATCHPAD_QUERY_DEADLINE_MS);
-      authority.queued = job; this.queue.push(job); this.jobs.add(job); this.pump();
+      authority.queued = job; this.queue.push(job); this.jobs.add(job);
+      try { connection.registerDrain?.(job.drained); }
+      catch { this.cancelJob(job, 'QueryCancelled'); return; }
+      this.pump();
     });
   }
   cancel(connectionIdentity: string, requestId: string): boolean {

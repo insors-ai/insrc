@@ -88,16 +88,24 @@ test("s3's TESTS record exists and reports the five named prompt-transport cases
 	assert.match(testsText, /\| pass \| vibe: title generation uses the same stdin prompt transport \|/);
 });
 
-test("ISSUE-d3e72fe73ee775a2 is CLOSED, citing s2's own re-qualification against the real installed binary after the --enabled-tools naming, --auto-approve, and search_tool_functions bypass-absence fixes landed -- the prior 'stays open' reconciliation is kept for history, not deleted", () => {
+test("ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/vibe-s-read-only-session-cannot-E20261124d3e72fe7/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
 	assert.match(text, /### CLOSED \(superseding the 2026-11-29 "stays open" reconciliation below\)/);
 	assert.match(text, /### Prior reconciliation \(2026-11-29\) — superseded, kept for history/);
 	assert.match(text, /resolved `status:'qualified'`, `allowedTools: \['insrc_analyze', 'insrc_analyze_step'\]`/);
+	// ac4: the closure cites sc3's actual provenAgainst value, s2's CURRENT field names
+	// (stableDescriptorHash, effectiveConfigFingerprint), never the HLD's stale
+	// { binaryVersion, effectivePolicy } shape.
+	assert.match(text, /provenAgainst: \{ stableDescriptorHash:/);
+	assert.match(text, /"ee41f104306eb3a428f06d9f188c92367f47d24d766e8aa0e5190ec38633e768"/);
+	assert.match(text, /effectiveConfigFingerprint:/);
+	assert.match(text, /"6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86"/);
+	assert.doesNotMatch(text, /provenAgainst: \{ binaryVersion/);
 	assert.match(text, /ISSUE-9583f52fe5a2248f/);
 });
 
-test("s2's BUILD record exists and its Addendum shows sc3's ReadOnlyCapability.status is now 'qualified' against the real installed binary, after the fixes landed", () => {
+test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it", () => {
 	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md');
 	const testsText = readFileSync(testsPath, 'utf8');
 	// The qualification MECHANISM is tested and passes (fake-binary
@@ -105,8 +113,11 @@ test("s2's BUILD record exists and its Addendum shows sc3's ReadOnlyCapability.s
 	assert.match(testsText, /\| pass \| readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability \|/);
 	// ...and the Addendum records the REAL, live-against-the-installed-binary
 	// result is now 'qualified', not 'unavailable' -- confirmed directly
-	// against the committed record, not assumed.
+	// against the committed record, not assumed -- including the actual
+	// provenAgainst hash values the ISSUE's closure cites.
 	assert.match(testsText, /## Addendum \(2026-11-30\) — the 'unavailable' result above is now superseded/);
 	assert.match(testsText, /"status": "qualified"/);
 	assert.match(testsText, /"allowedTools": \["insrc_analyze", "insrc_analyze_step"\]/);
+	assert.match(testsText, /"stableDescriptorHash": "ee41f104306eb3a428f06d9f188c92367f47d24d766e8aa0e5190ec38633e768"/);
+	assert.match(testsText, /"effectiveConfigFingerprint": "6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86"/);
 });

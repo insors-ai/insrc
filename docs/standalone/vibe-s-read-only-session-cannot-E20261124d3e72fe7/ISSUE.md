@@ -38,9 +38,14 @@ separately: `ISSUE-9583f52fe5a2248f` for the `--enabled-tools` naming + missing
 commit `f93450a99`). With both fixed, a fresh live run against the real installed vibe 3.1.5
 binary on 2026-11-30 (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md`'s
 Addendum) resolved `status:'qualified'`, `allowedTools: ['insrc_analyze', 'insrc_analyze_step']`,
-reproduced twice. This issue's originally-reported symptom -- the insrc analyze tools cannot be
-called in a read-only Vibe session -- is now resolved end-to-end in this environment. Closed on
-that live-qualified evidence.
+with a `provenAgainst` record carrying s2's CURRENT field names (`stableDescriptorHash`,
+`effectiveConfigFingerprint` -- never the HLD's original, now-superseded
+`{ binaryVersion, effectivePolicy }` shape): `provenAgainst: { stableDescriptorHash:
+"ee41f104306eb3a428f06d9f188c92367f47d24d766e8aa0e5190ec38633e768", effectiveConfigFingerprint:
+"6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86" }`. Reproduced twice. This
+issue's originally-reported symptom -- the insrc analyze tools cannot be called in a read-only
+Vibe session -- is now resolved end-to-end in this environment. Closed on that live-qualified
+evidence.
 
 ### Prior reconciliation (2026-11-29) — superseded, kept for history
 

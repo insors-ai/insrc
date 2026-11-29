@@ -61,7 +61,7 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 /** Real native renderer input for authoring tests. Expressions inspect/select
  * actual DOM; keyboard, mouse, paste and file-drop use Chromium input events. */
 export async function nativeBrowserAction(port: number, selector: string, options: {
-  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number;
+  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
 } = {}): Promise<any> {
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
@@ -89,13 +89,14 @@ export async function nativeBrowserAction(port: number, selector: string, option
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;
           const virtual=name==='End'?35:name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);
           const modifiers=(key.ctrl?2:0)+(key.shift?8:0);
-          await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
+          await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers,...(!key.ctrl&&(name==='Enter'||name===' ')?{text:name==='Enter'?'\r':' ',unmodifiedText:name==='Enter'?'\r':' '}:{})},context.sessionId);
           await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
         }};
         await dispatchKeys(options.keys??[]);
         if(options.text!==undefined)await call('Input.insertText',{text:options.text},context.sessionId);
         await dispatchKeys(options.afterTextKeys??[]);
         if(options.dropFile){const data={items:[],files:[options.dropFile],dragOperationsMask:1};for(const type of ['dragEnter','dragOver','drop'])await call('Input.dispatchDragEvent',{type,...point,data},context.sessionId);}
+        if(options.screenshot){const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(options.screenshot,Buffer.from(shot.data,'base64'));}
         return options.afterInputExpression ? await evaluate(options.afterInputExpression) : value;
       }
       await new Promise(r=>setTimeout(r,30));

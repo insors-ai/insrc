@@ -442,7 +442,7 @@ const fakePanels = (store?: FakeScratchStore): FakePanels => {
     calls: [],
     openBrowse: async () => { p.calls.push('openBrowse'); return { setHtml: () => {}, reveal: () => {}, onMessage: () => {}, onDidDispose: () => {}, postMessage: async () => true, dispose: () => {} }; },
     openDocument: async (id: string) => { p.calls.push(`openDocument:${id}`); return undefined; },
-    refreshBrowse: async () => { p.calls.push('refreshBrowse'); },
+    invalidateBrowse: () => {}, refreshBrowse: async () => { p.calls.push('refreshBrowse'); },
     deleteDocument: async (id: string) => { p.calls.push(`deleteDocument:${id}`); await store?.deleteScratch(id); return 'deleted'; },
     dispose: () => { p.calls.push('dispose'); },
   };

@@ -15,7 +15,7 @@ const fakeStore = (): ScratchStore & { calls: string[] } => {
     readScratch: async () => ({ entry, content: 'body' }), deleteScratch: async id => { calls.push(`delete:${id}`); }, updateScratch: async () => {}, };
 };
 const fakePanels = (): ScratchPanels & { calls: string[] } => {
-  const calls: string[] = []; return { calls, openBrowse: async () => { calls.push('browse'); return undefined; }, openDocument: async id => { calls.push(`openDocument:${id}`); }, deleteDocument: async id => { calls.push(`deleteDocument:${id}`); return 'cancelled'; }, refreshBrowse: async () => { calls.push('refresh'); }, dispose: () => {} };
+  const calls: string[] = []; return { calls, invalidateBrowse: () => {}, openBrowse: async () => { calls.push('browse'); return undefined; }, openDocument: async id => { calls.push(`openDocument:${id}`); }, deleteDocument: async id => { calls.push(`deleteDocument:${id}`); return 'cancelled'; }, refreshBrowse: async () => { calls.push('refresh'); }, dispose: () => {} };
 };
 const fakeChat = (): ScratchChatSeam & { posted: HostToWebview[] } => { const posted: HostToWebview[] = []; return { posted, open: () => {}, ready: async () => {}, disposed: () => false, post: message => { posted.push(message); } }; };
 const flush = async () => { for (let turn = 0; turn < 40; turn++) await Promise.resolve(); };

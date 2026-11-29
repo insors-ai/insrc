@@ -1,41 +1,143 @@
-/** Scratchpad browse UI and UTF-8 composer cap. Document lifecycle belongs to
- * the native custom editor; this module never keeps or saves note content. */
+/** Saved-note browse shell. Native TextDocuments remain the only note editors. */
 import { makeNonce } from './html.js';
-import { shellHtml } from './shell.js';
 import type { PanelFactory, PanelHandle } from './types.js';
-import type { ScratchEntry, ScratchStore } from '../chat/scratch-store.js';
-import { scratchListRequestId, type ScratchpadListReadModel } from '../chat/scratch-list-client.js';
-
+import type { ScratchStore } from '../chat/scratch-store.js';
+import { scratchListRequestId, ScratchListError, type ScratchpadListReadModel } from '../chat/scratch-list-client.js';
+import { parseScratchListIntent, type ScratchListIntent } from './scratch-list-protocol.js';
+import { scratchListShell, renderScratchListCards, scratchListPresentation } from './scratch-list-view.js';
 export const SCRATCHPADS_VIEW_TYPE = 'insrc.scratchpads';
 export type ScratchPanelHandle = PanelHandle;
 export interface ScratchPanelsDeps {
-  readonly list: ScratchpadListReadModel;
   readonly panels: PanelFactory;
   readonly store: ScratchStore;
-  /** Native service owns exact-URI operations and shared post-delete refresh. */
+  readonly list: ScratchpadListReadModel;
   readonly editor: { openDocument(id: string): Promise<void>; deleteDocument(id: string): Promise<'deleted' | 'cancelled'> };
+  readonly refresh?: (() => Promise<void>) | undefined;
   readonly logger?: { warn(message: string): void } | undefined;
   readonly genNonce?: (() => string) | undefined;
 }
 export interface ScratchPanels {
+  invalidateBrowse(): void;
   openBrowse(): Promise<ScratchPanelHandle | undefined>;
   openDocument(id: string): Promise<void>;
   deleteDocument(id: string): Promise<'deleted' | 'cancelled'>;
   refreshBrowse(): Promise<void>;
   dispose(): void;
 }
-
-const escapeAttr = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-const fmtDate = (mtime: number): string => {
-  const d = new Date(mtime);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number): string => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-};
-
-const OPEN_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M4 1.5h6l3 3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14V2a.5.5 0 0 1 .5-.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M10 1.5V5h3.5"/></svg>';
-const DELETE_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M3 4h10M6.5 4V2.8A.8.8 0 0 1 7.3 2h1.4a.8.8 0 0 1 .8.8V4M5 4l.6 9.2A.8.8 0 0 0 6.4 14h3.2a.8.8 0 0 0 .8-.8L11 4"/></svg>';
+interface Browse {
+  readonly handle: ScratchPanelHandle;
+  sessionId?: string | undefined;
+  requestId?: string | undefined;
+  query: string;
+  queryGeneration: number;
+  inputAt: number;
+  revision: number;
+  viewRevision: number;
+  pending?: string | undefined;
+  visible: ReadonlySet<string>;
+}
+export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
+  const log = deps.logger ?? { warn: () => {} };
+  let browse: Browse | undefined, stopped = false;
+  const live = (state: Browse, revision?: number) => !stopped && browse === state && (revision === undefined || revision === state.revision);
+  const cancel = (state: Browse) => {
+    state.revision++; const requestId = state.pending; state.pending = undefined;
+    if (requestId) void deps.list.cancel({ protocolVersion: 1, requestId }).catch(() => undefined);
+  };
+  async function post(state: Browse, payload: Record<string, unknown>, sessionId = state.sessionId): Promise<void> {
+    if (!live(state) || !sessionId || state.sessionId !== sessionId) return;
+    const message = { v: 1, payload: { ...payload, sessionId } };
+    if (Buffer.byteLength(JSON.stringify(message), 'utf8') > 2097152) throw new Error('Saved-note response exceeds its display bound.');
+    if (!await state.handle.postMessage(message) && live(state) && state.sessionId === sessionId) throw new Error('Saved-note display delivery was not confirmed.');
+  }
+  async function read(state: Browse): Promise<void> {
+    if (!live(state) || !state.sessionId || !state.requestId) return;
+    const revision = ++state.revision, sessionId = state.sessionId, requestId = state.requestId, query = state.query, queryGeneration = state.queryGeneration, inputAt = state.inputAt;
+    const rpcId = scratchListRequestId(); state.pending = rpcId;
+    try {
+      const result = await deps.list.query({ protocolVersion: 1, requestId: rpcId, surface: 'panel', limit: 20, search: query });
+      if (!live(state, revision) || state.sessionId !== sessionId) return;
+      state.visible = new Set(result.entries.map(card => card.ref.stableId));
+      await post(state, { type: 'scratch-result', requestId, query, queryGeneration, viewRevision: ++state.viewRevision, inputAt, ...scratchListPresentation(result, query), html: renderScratchListCards(result.entries), indexEpoch: result.indexEpoch, generation: result.generation }, sessionId);
+    } catch (error) {
+      if (!live(state, revision) || state.sessionId !== sessionId) return;
+      state.visible = new Set();
+      const message = error instanceof ScratchListError && error.code === 'UpdateRequired' ? error.message
+        : error instanceof ScratchListError && error.code === 'QueryTimedOut' ? 'Saved-note search timed out. Retry.'
+        : error instanceof ScratchListError && error.code === 'Busy' ? 'Saved-note search is busy. Retry.' : 'Saved-note index unavailable. Retry.';
+      await post(state, { type: 'scratch-error', requestId, query, queryGeneration, viewRevision: ++state.viewRevision, message }, sessionId);
+    } finally { if (state.pending === rpcId) state.pending = undefined; }
+  }
+  async function openDocument(id: string): Promise<void> {
+    if (stopped) throw new Error('Scratchpad controller is disposed.');
+    await deps.editor.openDocument(id);
+  }
+  async function deleteDocument(id: string): Promise<'deleted' | 'cancelled'> {
+    if (stopped) throw new Error('Scratchpad controller is disposed.');
+    return deps.editor.deleteDocument(id);
+  }
+  async function action(state: Browse, intent: Extract<ScratchListIntent, { type: 'scratch-open' | 'scratch-delete' }>): Promise<void> {
+    const { sessionId, requestId, queryGeneration, id } = intent;
+    try {
+      if (intent.type === 'scratch-open') { await openDocument(id); return; }
+      const outcome = await deleteDocument(id);
+      if (outcome === 'deleted' && live(state) && state.sessionId === sessionId) state.visible = new Set([...state.visible].filter(visible => visible !== id));
+      await post(state, { type: 'scratch-action', requestId, queryGeneration, viewRevision: ++state.viewRevision, id, outcome,
+        message: outcome === 'deleted' ? 'Note deleted.' : 'Deletion cancelled. Save or revert this note and resolve pending or recovered drafts before retrying.' }, sessionId);
+      // The native owner already reconciled and refreshed the current query.
+      // A newer search remains independent of this action's completion.
+    } catch {
+      await post(state, { type: 'scratch-action', requestId, queryGeneration, id, outcome: 'error', message: intent.type === 'scratch-open' ? 'Note could not be opened. Retry.' : 'Note could not be deleted. Retry.' }, sessionId);
+    }
+  }
+  function receive(state: Browse, raw: unknown): void {
+    if (!live(state)) return;
+    const intent = parseScratchListIntent(raw); if (!intent) return;
+    if (intent.type === 'scratch-list-ready') {
+      if (intent.sessionId === state.sessionId) return;
+      cancel(state); state.sessionId = intent.sessionId; state.requestId = undefined; state.queryGeneration = 0; state.visible = new Set(); return;
+    }
+    if (intent.sessionId !== state.sessionId) return;
+    if (intent.type === 'scratch-search') {
+      if (intent.queryGeneration <= state.queryGeneration) return;
+      state.queryGeneration = intent.queryGeneration; state.requestId = intent.requestId; state.query = intent.query; state.inputAt = intent.inputAt;
+      void read(state).catch(() => log.warn('Scratchpad list response could not be delivered.')); return;
+    }
+    if (intent.requestId !== state.requestId || intent.queryGeneration !== state.queryGeneration) return;
+    if (intent.type === 'scratch-retry') {
+      void (deps.refresh ? deps.refresh() : read(state)).catch(() => log.warn('Scratchpad list retry failed.')); return;
+    }
+    if (!state.visible.has(intent.id)) return;
+    void action(state, intent).catch(() => log.warn('Scratchpad action result could not be delivered.'));
+  }
+  return {
+    invalidateBrowse() {
+      const state = browse; if (!state || stopped) return; cancel(state); state.visible = new Set();
+      if (state.sessionId && state.requestId) void post(state, { type: 'scratch-invalidated', requestId: state.requestId, queryGeneration: state.queryGeneration, viewRevision: ++state.viewRevision }).catch(() => log.warn('Scratchpad refresh state could not be delivered.'));
+    },
+    openDocument, deleteDocument,
+    async openBrowse() {
+      if (stopped) return undefined;
+      const existing = browse;
+      if (!browse) {
+        try {
+          const handle = deps.panels({ viewType: SCRATCHPADS_VIEW_TYPE, title: 'insrc scratchpads' });
+          const state: Browse = { handle, query: '', queryGeneration: 0, inputAt: 0, revision: 0, viewRevision: 0, visible: new Set() }; browse = state;
+          handle.onDidDispose(() => { if (browse === state) { cancel(state); browse = undefined; } });
+          handle.onMessage(value => receive(state, value));
+          handle.setHtml(scratchListShell(deps.genNonce?.() ?? makeNonce()));
+        } catch (failure) { const failed = browse; browse = undefined; if (failed) { cancel(failed); try { failed.handle.dispose(); } catch {} } log.warn(`Scratchpad browse could not open: ${String(failure)}`); return undefined; }
+      }
+      const current = browse;
+      if (!current) return undefined;
+      if (existing && current.sessionId) await read(current);
+      if (!live(current)) return undefined;
+      current.handle.reveal(true); return current.handle;
+    },
+    refreshBrowse: async () => { if (browse && !stopped) await read(browse); },
+    dispose() { stopped = true; if (browse) cancel(browse); browse = undefined; },
+  };
+}
 export const SEND_TO_CHAT_CAP = 65_536;
 const ELLIPSIS = '…';
 
@@ -57,97 +159,4 @@ export function capUtf8(s: string, cap: number = SEND_TO_CHAT_CAP): string {
     budget -= b;
   }
   return out + ELLIPSIS;
-}
-
-/** The browse table body (content only — the shell wraps it). */
-export function browseHtml(entries: readonly ScratchEntry[], error?: string): string {
-  const head = `<table class="scratch-table"><thead><tr><th>Name</th><th>Modified</th><th></th></tr></thead><tbody>`;
-  const tail = `</tbody></table>`;
-  if (error !== undefined) {
-    return head + `<tr class="scratch-error-row"><td colspan="3" class="error" role="alert">${escapeAttr(error)}</td></tr>` + tail;
-  }
-  if (entries.length === 0) {
-    return head + `<tr class="scratch-empty-row"><td colspan="3" class="placeholder">No scratchpads yet — create one from the chat panel's scratchpad menu.</td></tr>` + tail;
-  }
-  const rows = entries.map((e) => {
-    const name = escapeAttr(e.name);
-    return `<tr data-id="${escapeAttr(e.id)}">` +
-      `<td class="scratch-name">${name}</td>` +
-      `<td class="scratch-mtime">${escapeAttr(fmtDate(e.mtime))}</td>` +
-      `<td class="scratch-actions">` +
-      `<button type="button" class="scratch-open" data-id="${escapeAttr(e.id)}" title="open" aria-label="open ${name}">${OPEN_ICON}</button>` +
-      `<button type="button" class="scratch-delete" data-id="${escapeAttr(e.id)}" title="delete" aria-label="delete ${name}">${DELETE_ICON}</button>` +
-      `</td></tr>`;
-  }).join('');
-  return head + rows + tail;
-}
-
-const BROWSE_STYLE =
-  `.scratch-table{border-collapse:collapse;width:100%;}` +
-  `.scratch-table th,.scratch-table td{padding:6px 10px;border-bottom:1px solid var(--vscode-panel-border,#666);text-align:left;}` +
-  `.scratch-table thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;}` +
-  `.scratch-actions{white-space:nowrap;text-align:right;}` +
-  `.scratch-open,.scratch-delete{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;margin-left:4px;background:transparent;border:1px solid transparent;border-radius:4px;color:var(--vscode-descriptionForeground,#aaa);cursor:pointer;}` +
-  `.scratch-open:hover,.scratch-delete:hover,.scratch-open:focus-visible,.scratch-delete:focus-visible{color:var(--vscode-textLink-foreground,#08f);border-color:var(--vscode-panel-border,#666);outline:none;}` +
-  `.scratch-open svg,.scratch-delete svg{width:14px;height:14px;}`;
-
-const browseBootstrap = (): string =>
-  `const vs=acquireVsCodeApi();` +
-  `document.querySelectorAll('.scratch-open').forEach(function(b){b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'scratch-open',id:b.getAttribute('data-id')||''}});});});` +
-  `document.querySelectorAll('.scratch-delete').forEach(function(b){b.addEventListener('click',function(){vs.postMessage({v:1,payload:{type:'scratch-delete',id:b.getAttribute('data-id')||''}});});});`;
-
-export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
-  const log = deps.logger ?? { warn: () => {} };
-  let browse: ScratchPanelHandle | undefined, disposed = false, browseRevision = 0;
-  let browseRequest: string | undefined;
-  const cancelBrowse = () => {
-    const requestId = browseRequest; browseRequest = undefined;
-    if (requestId) void deps.list.cancel({ protocolVersion: 1, requestId }).catch(() => undefined);
-  };
-  async function render(handle: ScratchPanelHandle, forceError?: string): Promise<void> {
-    const revision = ++browseRevision; let entries: readonly ScratchEntry[] = [], error = forceError;
-    const requestId = scratchListRequestId(); browseRequest = requestId;
-    try {
-      const result = await deps.list.query({ protocolVersion: 1, requestId, surface: 'panel', limit: 20 });
-      entries = result.entries.map(card => ({ id: card.ref.stableId, name: card.titleDisplay, mtime: card.mtime, size: card.size }));
-      if (result.status !== 'ready') error ??= `Saved-note index ${result.status}; results are incomplete. Retry.`;
-    } catch (failure) { error = forceError ? `${forceError} Scratchpad listing is unavailable; retry.` : `scratchpads unavailable: ${String(failure)}`; }
-    if (browseRequest === requestId) browseRequest = undefined;
-    if (disposed || browse !== handle || revision !== browseRevision) return;
-    handle.setHtml(shellHtml('insrc scratchpads', browseHtml(entries, error) + `<style>${BROWSE_STYLE}</style>`, deps.genNonce?.() ?? makeNonce(), browseBootstrap()));
-  }
-  async function openDocument(id: string): Promise<void> {
-    if (disposed) throw new Error('Scratchpad controller is disposed.');
-    await deps.editor.openDocument(id);
-  }
-  async function deleteDocument(id: string): Promise<'deleted' | 'cancelled'> {
-    if (disposed) throw new Error('Scratchpad controller is disposed.');
-    try { return await deps.editor.deleteDocument(id); }
-    catch (failure) {
-      if (browse) { try { await render(browse, `delete failed: ${String(failure)}`); } catch { log.warn('Scratchpad deletion error could not be displayed.'); } }
-      throw failure;
-    }
-  }
-  return {
-    openDocument, deleteDocument,
-    openBrowse: async () => {
-      if (disposed) return undefined;
-      if (!browse) {
-        try {
-          const panel = deps.panels({ viewType: SCRATCHPADS_VIEW_TYPE, title: 'insrc scratchpads' }); browse = panel;
-          panel.onDidDispose(() => { if (browse === panel) { browse = undefined; browseRevision++; cancelBrowse(); } });
-          panel.onMessage(value => {
-            const envelope = value as { v?: unknown; payload?: { type?: unknown; id?: unknown } } | null;
-            if (!envelope || envelope.v !== 1 || !envelope.payload || typeof envelope.payload !== 'object') return;
-            const message = envelope.payload;
-            if (message.type === 'scratch-open' && typeof message.id === 'string') void openDocument(message.id).catch(failure => log.warn(`Scratchpad open failed: ${String(failure)}`));
-            if (message.type === 'scratch-delete' && typeof message.id === 'string') void deleteDocument(message.id).catch(failure => log.warn(`Scratchpad deletion failed: ${String(failure)}`));
-          });
-        } catch (failure) { log.warn(`Scratchpad browse could not open: ${String(failure)}`); return undefined; }
-      }
-      const handle = browse; handle.reveal(true); await render(handle); return handle;
-    },
-    refreshBrowse: async () => { if (browse && !disposed) await render(browse); },
-    dispose: () => { disposed = true; browseRevision++; browse = undefined; cancelBrowse(); },
-  };
 }

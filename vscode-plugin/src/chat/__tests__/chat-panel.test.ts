@@ -8759,9 +8759,9 @@ test('chat-panel.test.ts + scratch-panel.test.ts: every button in the new UI is 
   const scratchButtons = buttonLiterals.filter((b) => b.includes('id="insrc-attach"') || b.includes('id="insrc-scratch"'));
   assert.equal(scratchButtons.length, 2, 'exactly the attach + scratch buttons are in scope');
   for (const b of scratchButtons) assert.ok(b.includes('title="'), `every scratchpad-UI button literal carries a strict title= hover: ${b.slice(0, 80)}`);
-  const { browseHtml } = await import('../../panels/scratch-panels.js');
-  const panelButtons = [...browseHtml([{ id: 'note.md', name: 'Note', mtime: 1, size: 1 }]).matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)];
-  assert.equal(panelButtons.length, 2);
+  const { renderScratchListCards } = await import('../../panels/scratch-list-view.js');
+  const panelButtons = [...renderScratchListCards([{ ref: { repo: 'insrc:scratchpads:home', stableId: 'note.md' }, titleDisplay: 'Note', titleTruncated: false, previewText: 'body', previewTruncated: false, mtime: 1, size: 1, sourceDigest: 'a'.repeat(64) }]).matchAll(/<button\b[^>]*class="scratch-delete"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(panelButtons.length, 1, 'S002 keeps Delete icon-only; the whole card is the separately labelled Open action');
   for (const button of panelButtons) {
     assert.match(button[0], /title="/); assert.match(button[1]!, /^<svg /);
     assert.equal(button[1]!.replace(/<[^>]*>/g, '').trim(), '', 'Browse actions render icons with hover titles');

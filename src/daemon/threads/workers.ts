@@ -50,7 +50,7 @@ export interface Reclaimed {
 }
 
 /** Observes each worker as it is created, before it is ready (the supervisor's shutdown terminates it). */
-export type OnWorkerCreated = (worker: Worker) => void;
+export type OnWorkerCreated = (worker: Worker, reclaimed: Promise<Reclaimed>) => void;
 
 /**
  * Start a worker of `cls` from `script`; resolves once it is ready, registered
@@ -90,7 +90,7 @@ export function startWorker(services: ThreadServices, name: string, script: stri
   services.reclaimArtifactWrites(conn.port);
   return {locks,stores};
  });
-	onCreated?.(worker);
+	onCreated?.(worker, reclaimed);
 	return new Promise<StartedWorker>((resolve, reject) => {
 		// It rejects once the worker exited and was reclaimed, so a retry starts after the reclaim.
 		let error: string | undefined;

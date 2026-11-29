@@ -24,7 +24,7 @@ import type { FrameEnvelope, MethodClass, ReplyEnvelope } from './channel.js';
 import type { ThreadServices } from './main-services.js';
 import type { Router } from './router.js';
 import { startClassWorker, startWorker } from './workers.js';
-import type { StartedWorker, WorkerExtra } from './workers.js';
+import type { StartedWorker, WorkerExtra, OnWorkerCreated } from './workers.js';
 
 const log = getLogger('supervisor');
 
@@ -33,6 +33,8 @@ export const DEFAULT_RESTART_WINDOW_MS = 60_000;
 
 /** A supervised worker: how to start it, and what to do around its replacement. */
 export interface WorkerSpec {
+	/** Observe ownership/reclamation even before a worker reports ready. */
+	readonly created?: OnWorkerCreated | undefined;
 	/** Unique among the supervisor's workers; names the thread in logs and errors when it serves no class. */
 	readonly name: string;
 	readonly script: string;
@@ -68,9 +70,10 @@ export class Supervisor {
 	/** Start a worker of `spec`, supervised from now on; resolves once it is ready. */
 	async start(spec: WorkerSpec): Promise<StartedWorker> {
 		const { services, router } = this.opts;
-		const track = (worker: Worker): void => {
+		const track: OnWorkerCreated = (worker, reclaimed): void => {
 			this.created.add(worker);
 			worker.once('exit', () => this.created.delete(worker));
+			spec.created?.(worker, reclaimed);
 		};
 		const extra = spec.extra?.();
 		const started = spec.cls !== undefined

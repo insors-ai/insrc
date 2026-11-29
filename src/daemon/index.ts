@@ -87,6 +87,7 @@ import type { HandlerRuntime, RuntimeIndexer, RuntimeQueue } from './handler-run
 import type { ForwardRequest } from './server.js';
 import { Supervisor } from './threads/supervisor.js';
 import { startSavedScratchpadIndex } from './threads/scratchpad-index.js';
+import { startSavedScratchpadQueries } from './threads/scratchpad-query-workers.js';
 import { startIndexingWorkers } from './threads/indexing-workers.js';
 import { setIndexRunSource } from '../indexer/run-record.js';
 import type { MethodClass } from './threads/channel.js';
@@ -435,6 +436,8 @@ async function main(): Promise<void> {
 		shutdown: reason => shutdownDaemon(reason),
 	});
 	const scratchpadIndex = startSavedScratchpadIndex(supervisor);
+	const scratchpadQueries = startSavedScratchpadQueries(supervisor);
+	void scratchpadQueries.ready.catch(() => {});
 	// Run queue in background (never awaited until shutdown)
 	const queueDone = startQueue();
 
@@ -697,6 +700,7 @@ async function main(): Promise<void> {
 			},
 		}),
 		stopBackgroundWork: () => {
+			supervisor?.stop();
 			connectionSessionRuntime.stopAdmission();
 			void connectionTestSupervisor.shutdown();
 			understandingService?.stop();
@@ -709,6 +713,7 @@ async function main(): Promise<void> {
 			void maintenance?.stop();
 			stopIndexing();
 			void scratchpadIndex.stop().catch(() => {});
+			void scratchpadQueries.service.close().catch(() => {});
 			if (hostsSharedState) void disposeChatHandlers();
 			serverClosing = managed === undefined ? server.close()
 				: managed.withRunFiles(daemonRunFiles, PATHS.daemonRunGuard, () => server.close());
@@ -734,6 +739,7 @@ async function main(): Promise<void> {
 				await maintenance?.stop();
 				await sessionPool?.close();
 				await scratchpadIndex.stop().catch(() => {});
+				await scratchpadQueries.service.close().catch(() => {});
 				await supervisor.terminateAll();
 				log.info('shutdown: the daemon\'s workers exited');
 			}

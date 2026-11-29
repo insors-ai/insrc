@@ -7,7 +7,7 @@ import { openScratchpadSnapshot, SCRATCHPAD_ISSUES, type ScratchpadSnapshot, typ
 
 export class ScratchpadQueryError extends Error {
   constructor(readonly code: ScratchpadListErrorCode) {
-    super(code === 'QueryCancelled' ? 'Saved-note query cancelled' : code === 'InvalidParams' ? 'Invalid saved-note query' : 'Saved-note index unavailable; retry');
+    super(code === 'QueryCancelled' ? 'Saved-note query cancelled' : code === 'QueryTimedOut' ? 'Saved-note query timed out; retry' : code === 'Busy' ? 'Saved-note query queue is busy; retry' : code === 'InvalidParams' ? 'Invalid saved-note query' : 'Saved-note index unavailable; retry');
     this.name = 'ScratchpadQueryError';
   }
 }

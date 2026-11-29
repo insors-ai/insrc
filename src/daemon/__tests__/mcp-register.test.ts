@@ -175,12 +175,13 @@ test('vibe already present via a validly-quoted `[["mcp_servers"]]` header → u
 	assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'the real parser recognizes the quoted header; no redundant `vibe mcp add` is attempted');
 });
 
-test('an existing vibe config that is not valid TOML at all is treated as not-yet-registered (logged distinctly), and the add still proceeds rather than silently skipping registration', async () => {
+test('an existing vibe config that is not valid TOML at all refuses rather than mutating content it cannot itself confirm is safe to touch (review round 2 finding 3)', async () => {
 	const config = 'theme = "x"\nbad_array = [1, 2,\n'; // unterminated array: genuinely invalid TOML
 	const { deps, calls } = stub(() => ok(), () => config);
 	const r = await registerMcpClients(ROOT, { vibe: true }, deps);
-	assert.equal(byClient(r, 'vibe').action, 'registered');
-	assert.equal(calls.filter(c => isAdd(c.args)).length, 1, 'malformed existing content never silently blocks registration');
+	assert.equal(byClient(r, 'vibe').action, 'failed');
+	assert.match(byClient(r, 'vibe').note ?? '', /not valid TOML/);
+	assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'malformed existing content never triggers an external mutation attempt');
 });
 
 test('vibe add failure → failed carrying the CLI stderr; other clients unaffected', async () => {

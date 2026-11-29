@@ -92,23 +92,33 @@ export const nodeVibeConfigFs: VibeConfigFs = {
     try { unlinkSync(path); } catch { /* already gone */ }
   },
   write(path: string, content: string): void {
+    // ONLY ever called for a brand-new temp file (never the real path
+    // itself -- see this interface's own doc comment), so `mode` here
+    // always governs this file's real creation, never a no-op against an
+    // already-existing one. Private (0600) from the very first byte: a
+    // config.toml can hold secrets (an MCP server's own auth fields, for
+    // instance), so the full replacement content must never sit on disk
+    // under a broader, umask-derived default mode even briefly between
+    // this write and the later rename's own permission fix-up.
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, content, 'utf8');
+    writeFileSync(path, content, { encoding: 'utf8', mode: 0o600 });
   },
   rename(from: string, to: string): void {
-    // `from` is always a freshly-written temp file (writeFileSync's own
-    // default mode, world/group-readable), about to replace `to` outright --
-    // a plain rename does NOT inherit the destination's own permissions, it
-    // keeps the SOURCE's. A config.toml can hold secrets (an MCP server's
-    // own auth fields, for instance), so every surgical edit would otherwise
-    // silently widen a deliberately-restrictive mode (e.g. 0600) on each
-    // write. Preserve the real destination's existing mode when there is
-    // one; a brand-new file gets a private 0600 default instead of
-    // whatever writeFileSync's own umask-derived default happened to be.
+    // `from` was created private (0600) by `write` above; apply the
+    // DESTINATION's real preserved mode (or keep the already-private 0600
+    // default for a brand-new file) immediately before publication -- a
+    // plain rename does not inherit the destination's own permissions, it
+    // keeps the source's, so every surgical edit would otherwise silently
+    // widen a deliberately-restrictive mode (e.g. 0600) to whatever `write`
+    // used.
     try {
       chmodSync(from, lstatSync(to).mode & 0o777);
     } catch {
-      chmodSync(from, 0o600);
+      // either the destination genuinely does not exist yet (brand-new
+      // file: 0600 is already correct), or lstat failed for some other
+      // reason -- either way, falling through with the already-private
+      // 0600 `from` already has is the safe default, never a fallback to
+      // something broader.
     }
     renameSync(from, to);
   },
@@ -636,24 +646,31 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
     const nextText = hadTrailingNewline ? `${nextLines.join('\n')}\n` : nextLines.join('\n');
     if (nextText === originalText) return { kind: 'unchanged' };
     const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
-    fs.write(tmp, nextText);
-    // When the file existed before, it must still be a plain regular file
-    // with exactly the content last seen. When it did NOT exist before, the
-    // real check is that the path is STILL genuinely absent -- `exists`,
-    // not `read`: a dangling symlink (or any other non-file dirent) reads
-    // as `undefined` too (its target, if any, is what `read` would fail to
-    // open), so checking `read(path) === undefined` alone would wrongly
-    // treat "something non-file is now there" as "still nothing is there"
-    // and rename straight over it.
-    const stillMatches = existedBefore
-      ? fs.isRegularFile(path) && fs.read(path) === originalText
-      : !fs.exists(path);
-    if (!stillMatches) {
+    try {
+      fs.write(tmp, nextText);
+      // When the file existed before, it must still be a plain regular file
+      // with exactly the content last seen. When it did NOT exist before, the
+      // real check is that the path is STILL genuinely absent -- `exists`,
+      // not `read`: a dangling symlink (or any other non-file dirent) reads
+      // as `undefined` too (its target, if any, is what `read` would fail to
+      // open), so checking `read(path) === undefined` alone would wrongly
+      // treat "something non-file is now there" as "still nothing is there"
+      // and rename straight over it.
+      const stillMatches = existedBefore
+        ? fs.isRegularFile(path) && fs.read(path) === originalText
+        : !fs.exists(path);
+      if (!stillMatches) {
+        fs.remove(tmp);
+        return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };
+      }
+      fs.rename(tmp, path);
+      return { kind: 'written', bytePreserved: true };
+    } catch (err) {
+      // Never strand a private-but-still-live staging file on a write/rename
+      // failure (e.g. ENOSPC) -- clean it up before propagating.
       fs.remove(tmp);
-      return { kind: 'refused', reason: 'the config changed concurrently; refusing rather than overwriting an unseen edit' };
+      throw err;
     }
-    fs.rename(tmp, path);
-    return { kind: 'written', bytePreserved: true };
   }
 
   function withLock(run: () => VibeConfigEditOutcome): VibeConfigEditOutcome {
@@ -788,7 +805,19 @@ function isProcessAlive(pid: number): boolean {
  *  owner.ts's own takeover guard). release() re-reads the lock file and
  *  verifies it still carries this handle's own content before unlinking, so
  *  a holder whose lock has since been reclaimed by a successor never deletes
- *  that successor's lock. */
+ *  that successor's lock.
+ *
+ *  The guard itself is acquired via a RECURSIVE call to this very function,
+ *  not a hand-rolled parallel re-check-then-recreate sequence: a guard left
+ *  behind by a reclaimer that crashed before releasing it is exactly the
+ *  same kind of dead-holder resource the main lock itself can get stuck
+ *  with, so it gets exactly the same already-correct, already-tested
+ *  PID-liveness reclaim (including, if needed, the guard's OWN nested
+ *  takeover guard) rather than a second, independently-written version of
+ *  the identical race this function exists to close. This also gives the
+ *  guard's cleanup the main lock's own content-matching `release()` (never
+ *  an unconditional remove that could delete a DIFFERENT reclaimer's own,
+ *  still-live guard). */
 export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfigLockHandle | { readonly refused: true; readonly reason: string } {
   const content = JSON.stringify({ pid: process.pid, token: randomUUID(), acquiredAt: Date.now() });
   const release = (): void => {
@@ -800,27 +829,8 @@ export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfi
   if (existing === undefined) return { refused: true, reason: 'the lock file exists but is unreadable or malformed' };
   if (isProcessAlive(existing.pid)) return { refused: true, reason: `the lock is held by pid ${existing.pid}` };
   const guardPath = `${path}.takeover`;
-  // The guard itself now carries the SAME {pid, token, acquiredAt} shape the
-  // main lock does (not a bare token), so a crash between creating it and
-  // its own `finally`-removal below never deadlocks every later reclaim
-  // attempt forever: a reclaimer that loses the guard's exclusive-create
-  // checks whether the GUARD's own recorded holder is confirmed dead
-  // (ESRCH), and if so treats it as a stale, abandoned guard and reclaims
-  // the guard itself via the identical re-check-then-recreate discipline the
-  // main lock already uses -- never a bare "someone else has it, forever".
-  const guardContent = JSON.stringify({ pid: process.pid, token: randomUUID(), acquiredAt: Date.now() });
-  if (fs.createExclusive(guardPath, guardContent) !== 'created') {
-    const existingGuardRaw = fs.read(guardPath);
-    const existingGuard = parseLockContent(existingGuardRaw);
-    if (existingGuard === undefined || isProcessAlive(existingGuard.pid)) {
-      return { refused: true, reason: 'lost the reclaim race to another writer' };
-    }
-    if (fs.read(guardPath) !== existingGuardRaw) return { refused: true, reason: 'the takeover guard changed during the reclaim check' };
-    fs.remove(guardPath);
-    if (fs.createExclusive(guardPath, guardContent) !== 'created') {
-      return { refused: true, reason: 'lost the reclaim race to another writer' };
-    }
-  }
+  const guard = acquireVibeConfigLock(guardPath, fs);
+  if ('refused' in guard) return { refused: true, reason: 'lost the reclaim race to another writer' };
   try {
     // Re-check under the guard's own exclusion: no OTHER reclaimer could have
     // touched the main lock while holding the guard, so a changed content
@@ -831,6 +841,6 @@ export function acquireVibeConfigLock(path: string, fs: VibeConfigFs): VibeConfi
     if (fs.createExclusive(path, content) === 'created') return { release };
     return { refused: true, reason: 'lost the reclaim race to another writer' };
   } finally {
-    fs.remove(guardPath);
+    guard.release();
   }
 }

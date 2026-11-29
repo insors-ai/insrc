@@ -715,14 +715,14 @@ async function registerOne(
 				// literal, unquoted `[[mcp_servers]]` header and silently misses
 				// a validly-quoted equivalent a real parse accepts, which would
 				// attempt a redundant external add against an already-registered
-				// config. 'unreadable' (not valid TOML at all) is logged
-				// distinctly from a confirmed 'absent' -- both still fall through
-				// to the add attempt, since this precheck has no safer action to
-				// take on malformed existing content than the add it already runs
-				// unconditionally for a missing config.
+				// config. 'unreadable' (not valid TOML at all) REFUSES outright --
+				// unlike a missing file, existing-but-malformed content is reserved
+				// for a human to look at; the external `vibe mcp add` mutating a
+				// config we cannot ourselves confirm is safe to touch is not this
+				// precheck's call to make.
 				const declared = vibeConfigDeclaresServer(text, 'insrc');
 				if (declared === 'unreadable') {
-					log.warn('vibe config.toml pre-check: existing content is not valid TOML; proceeding as not-yet-registered');
+					return { client: p.client, action: 'failed', note: 'vibe config.toml is not valid TOML; refusing to register against unreadable existing content' };
 				}
 				if (declared === 'declared') {
 					return { client: p.client, action: 'unchanged' };

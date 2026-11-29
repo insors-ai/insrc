@@ -188,6 +188,56 @@ test('a takeover guard held by a genuinely LIVE reclaimer still refuses -- only 
   assert.equal(existsSync(guardPath), true, 'a live guard-holder\'s own guard is left exactly as it was');
 });
 
+test('two contenders racing to reclaim the SAME stale (dead-holder) takeover guard: the guard\'s own reclaim has the identical TOCTOU protection the main lock does, so the second contender never deletes the first\'s freshly-created guard (review finding 2)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
+  const path = join(root, 'config.toml.lock');
+  const guardPath = `${path}.takeover`;
+  nodeVibeConfigFs.createExclusive(path, JSON.stringify({ pid: deadPid(), token: 'dead-main-holder', acquiredAt: Date.now() }));
+  const deadGuardContent = JSON.stringify({ pid: deadPid(), token: 'crashed-reclaimer-guard', acquiredAt: Date.now() });
+  nodeVibeConfigFs.createExclusive(guardPath, deadGuardContent);
+  // The guard is reclaimed via a RECURSIVE acquireVibeConfigLock(guardPath,
+  // ...) call -- this hook simulates a SECOND contender reclaiming (and
+  // replacing) the guard's own dead content in the exact window between
+  // THIS call's own dead-check read of the guard and its re-check under the
+  // guard's own (recursive) takeover guard, exercising the identical TOCTOU
+  // protection the main lock already has, one level down. Before this
+  // round's fix (a hand-rolled, non-recursive re-check), the unconditional
+  // `fs.remove(guardPath)` that followed would have deleted that second
+  // contender's own freshly-created, live guard.
+  let guardReads = 0;
+  const guardRemoves: string[] = [];
+  const guardCreates: string[] = [];
+  const otherContenderGuardContent = JSON.stringify({ pid: process.pid, token: 'other-contender-guard', acquiredAt: Date.now() });
+  const toctouFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    read: (p) => {
+      if (p !== guardPath) return nodeVibeConfigFs.read(p);
+      guardReads++;
+      // First read: the guard's own dead-check. Second read: its own
+      // re-check under ITS OWN (nested) takeover guard -- by now another
+      // contender has really replaced it on disk (simulating that
+      // contender's own real remove+create landing in this exact window).
+      if (guardReads === 1) return nodeVibeConfigFs.read(p);
+      nodeVibeConfigFs.remove(guardPath);
+      nodeVibeConfigFs.createExclusive(guardPath, otherContenderGuardContent);
+      return otherContenderGuardContent;
+    },
+    createExclusive: (p, content) => {
+      if (p === guardPath) guardCreates.push(p);
+      return nodeVibeConfigFs.createExclusive(p, content);
+    },
+    remove: (p) => {
+      if (p === guardPath) guardRemoves.push(p);
+      return nodeVibeConfigFs.remove(p);
+    },
+  };
+  const result = acquireVibeConfigLock(path, toctouFs);
+  assert.ok('refused' in result && result.refused === true, 'refuses rather than proceeding once the guard it thought it held was actually someone else\'s');
+  assert.equal(guardRemoves.length, 0, 'never unlinks the guard once its content is seen to have changed from underneath it');
+  assert.equal(nodeVibeConfigFs.read(guardPath), otherContenderGuardContent, 'the OTHER contender\'s own live guard survives untouched');
+  void guardCreates;
+});
+
 test('the post-unlink exclusive-create on the main lock itself losing (e.g. a fresh acquirer winning the brief remove-to-create gap) refuses busy, never retries a steal in the same attempt', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-lock-'));
   const path = join(root, 'config.toml.lock');
@@ -454,7 +504,7 @@ test('a destination that is no longer a plain regular file immediately before th
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the real file is untouched when the destination no longer looks like a plain file');
 });
 
-test('a surgical edit preserves an existing config\'s own restrictive file permissions, and gives a brand-new config a private default (review finding 2)', () => {
+test('a surgical edit preserves an existing config\'s own restrictive file permissions, and gives a brand-new config a private default (round 1 review finding 2)', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, '[[mcp_servers]]\nname = "docs"\ncommand = "d"\n');
   chmodSync(path, 0o600);
@@ -467,6 +517,36 @@ test('a surgical edit preserves an existing config\'s own restrictive file permi
   const freshResult = createVibeConfigAccess(freshPath, nodeVibeConfigFs).upsertServer({ name: 'insrc', command: 'node' });
   assert.equal(freshResult.kind, 'written');
   assert.equal(statSync(freshPath).mode & 0o777, 0o600, 'a brand-new config gets a private 0600 default, not writeFileSync\'s own umask-derived default');
+});
+
+test('the staging file itself is created private (0600) from its very first byte, never briefly sitting world/group-readable before the rename\'s own chmod (round 2 review finding 1)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "docs"\ncommand = "d"\n');
+  chmodSync(path, 0o600);
+  const seenTmpModes: number[] = [];
+  const spyFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    write: (p, content) => {
+      nodeVibeConfigFs.write(p, content);
+      if (p !== path) seenTmpModes.push(statSync(p).mode & 0o777);
+    },
+  };
+  const result = createVibeConfigAccess(path, spyFs).upsertServer({ name: 'insrc', command: 'node' });
+  assert.equal(result.kind, 'written');
+  assert.deepEqual(seenTmpModes, [0o600], 'the staging file is already 0600 the instant its content is written, not merely by the time it is renamed');
+});
+
+test('a write/rename failure never strands the staging file on disk', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "docs"\ncommand = "d"\n');
+  let capturedTmp: string | undefined;
+  const failingFs: VibeConfigFs = {
+    ...nodeVibeConfigFs,
+    rename: (from, to) => { capturedTmp = from; throw new Error('ENOSPC: no space left on device'); },
+  };
+  assert.throws(() => createVibeConfigAccess(path, failingFs).upsertServer({ name: 'insrc', command: 'node' }), /ENOSPC/);
+  assert.ok(capturedTmp !== undefined);
+  assert.equal(existsSync(capturedTmp), false, 'the staging file is cleaned up even when the rename itself throws');
 });
 
 test('upsertServer refuses rather than reporting success against an existing config that is not valid TOML at all (review finding 4)', () => {

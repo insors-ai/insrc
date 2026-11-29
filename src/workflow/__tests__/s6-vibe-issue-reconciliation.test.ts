@@ -88,27 +88,24 @@ test("s3's TESTS record exists and reports the five named prompt-transport cases
 	assert.match(testsText, /\| pass \| vibe: title generation uses the same stdin prompt transport \|/);
 });
 
-test("ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones", () => {
+test("ISSUE-d3e72fe73ee775a2 stays open (not closed), citing s2's own LIVE qualification result against the real installed binary, since that run resolved status:'unavailable', not 'qualified' -- the mechanism's own current field names (stableDescriptorHash, effectiveConfigFingerprint) are named for context, never as proof of a live-qualified result", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/vibe-s-read-only-session-cannot-E20261124d3e72fe7/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
-	assert.match(text, /### CLOSED/);
+	assert.match(text, /### STAYS OPEN/);
+	assert.doesNotMatch(text, /### CLOSED/);
 	assert.match(text, /stableDescriptorHash, effectiveConfigFingerprint/);
-	// The stale HLD shape is only ever mentioned as an explicitly-named
-	// contrast ("not the HLD's original, now-superseded ... shape"), never
-	// cited as the evidence this closure actually relies on.
-	assert.match(text, /now-superseded `\{ binaryVersion, effectivePolicy \}` shape/);
-	assert.match(text, /src\/shared\/vibe-adapter\.ts:118/);
-
-	// The shipped shape (verified directly, not merely asserted) really is
-	// the current one, not the stale HLD shape.
-	const adapterPath = join(REPO_ROOT, 'src/shared/vibe-adapter.ts');
-	const adapterText = readFileSync(adapterPath, 'utf8');
-	assert.match(adapterText, /provenAgainst: \{ readonly stableDescriptorHash: string; readonly effectiveConfigFingerprint: string \} \| undefined/);
+	assert.match(text, /resolved `status:'unavailable'`/);
+	assert.match(text, /allow-side probe: insrc_analyze and\/or insrc_analyze_step did not show a confirmed completed call/);
 });
 
-test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it", () => {
+test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it -- this check's OWN premise does not hold: s2's real live run resolved 'unavailable', which is exactly why the issue stays open rather than closing", () => {
 	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md');
 	const testsText = readFileSync(testsPath, 'utf8');
-	assert.match(testsText, /readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability/);
+	// The qualification MECHANISM is tested and passes (fake-binary
+	// integration coverage)...
 	assert.match(testsText, /\| pass \| readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability \|/);
+	// ...but the REAL, live-against-the-installed-binary result is
+	// 'unavailable', not 'qualified' -- confirmed directly against the
+	// committed record, not assumed from the integration test's fake input.
+	assert.match(testsText, /resolved status:'unavailable', reason 'allow-side probe/);
 });

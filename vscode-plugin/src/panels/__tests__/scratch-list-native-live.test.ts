@@ -11,7 +11,8 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
   test(`real saved-daemon ${scenario} qualification on supported floor or current VSCode`, { skip: process.env['INSRC_NATIVE_SAVED_TESTS'] !== '1', timeout: 1100000 }, async t => {
     const target = process.env['INSRC_NATIVE_SAVED_TARGET']; assert.ok(target === 'floor' || target === 'current');
     const binary = target === 'floor' ? '/home/subho/.insrc/native-tools/VSCode-linux-x64/code' : '/usr/share/code/code';
-    const version = target === 'floor' ? '1.141.0' : '1.146.0';
+    const version = target === 'floor' ? '1.141.0' : JSON.parse(await readFile('/usr/share/code/resources/app/package.json','utf8')).version as string;
+    assert.match(version,/^\d+\.\d+\.\d+$/);
     const fixture = `scratch-editor-${scenario}-host.ts`, h = await nativeScratchRun(`./${fixture}`, { workspace: scenario === 'authoring', timeoutMs: 180000 });
     t.diagnostic(`Retained ${target} ${scenario} evidence: ${h.root}`);
     let daemon: Awaited<ReturnType<typeof startNativeSavedDaemon>> | undefined, display: Awaited<ReturnType<typeof startNativeScratchDisplay>> | undefined, error: unknown;
@@ -51,6 +52,8 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
           await launch(`verify_${phase}`);
         } assert.equal(results.length, 15);
       }
+      assert.equal(await digest(binary),toolHashes.code,'Native binary changed during qualification');
+      if(target==='current')assert.equal(JSON.parse(await readFile('/usr/share/code/resources/app/package.json','utf8')).version,version,'Native package changed during qualification');
       const state = await daemon.state(); assert.equal(state.registry, 0); assert.equal(state.entities, 0); assert.equal(state.health.state, 'ok');
       const list = await daemon.control.query({ protocolVersion: 1, requestId: `verify_${scenario}`, surface: 'panel', limit: 20 }); assert.equal(list.status, 'ready'); assert.ok(list.totalNotes > 0);
     } catch (cause) { error = cause; }

@@ -2,7 +2,7 @@
   "passed": true,
   "target": "current",
   "scenario": "authoring",
-  "version": "1.146.0",
+  "version": "1.148.0",
   "sourceHashes": {
     "scratch-editor-authoring-host.ts": "bb7bb3af9622883256c4dbe28804cdf55a9d2ed93150fc02479c7222786e1644",
     "scratch-native-runner.ts": "b454cc924677bacbc2bd01c586adfb181575904cbdf9b4b9ce7c1184f38a521a",
@@ -13,73 +13,73 @@
     "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
   },
   "toolHashes": {
-    "code": "47f63c7657e829cf08ddc44065186dff56bdb254455dcbd310a39a964f7b33dd",
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
     "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
     "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
     "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
   },
   "corpus": [
     {
-      "file": "20261129-191535-remembered-editing.md",
-      "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
-    },
-    {
-      "file": "20261129-191536-rejected-paste.md",
+      "file": "20261129-192132-rejected-paste.md",
       "sha256": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb"
     },
     {
-      "file": "20261129-191539-link-input-paste.md",
+      "file": "20261129-192132-remembered-editing.md",
+      "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+    },
+    {
+      "file": "20261129-192135-link-input-paste.md",
       "sha256": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
     },
     {
-      "file": "20261129-191542-recovery-failure.md",
+      "file": "20261129-192138-recovery-failure.md",
       "sha256": "2fe1ca089232e4f9bfe723372d95ccd7a363f3fca6ed0a87f2eb668863cbcad3"
     },
     {
-      "file": "20261129-191543-large-selection.md",
+      "file": "20261129-192139-large-selection.md",
       "sha256": "dc00f0ff5c790bbc5fa86a1f536a3cc34f3411a1a3e715120dfc64506fe7803d"
     },
     {
-      "file": "20261129-191545-dirty-cancellation.md",
+      "file": "20261129-192141-dirty-cancellation.md",
       "sha256": "e4dbceac777e07f1ab79e1538e72aa5d18422e320c190aa0868bc8a75975c08f"
     },
     {
-      "file": "20261129-191546-pending-cancellation.md",
+      "file": "20261129-192142-pending-cancellation.md",
       "sha256": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
     },
     {
-      "file": "20261129-191547-validation-cancellation.md",
-      "sha256": "83cc054695e95c4d8a233b2869e242773a2ff53204a0f02b883538c7d195ff3b"
-    },
-    {
-      "file": "20261129-191548-recovery-cancellation.md",
+      "file": "20261129-192143-recovery-cancellation.md",
       "sha256": "bf8cecce4dfa4eaee6863847d0f5b8c2c6d4a6f7c799d845930734f85df5881e"
     },
     {
-      "file": "20261129-191548-unlink-failure.md",
+      "file": "20261129-192143-validation-cancellation.md",
+      "sha256": "83cc054695e95c4d8a233b2869e242773a2ff53204a0f02b883538c7d195ff3b"
+    },
+    {
+      "file": "20261129-192144-unlink-failure.md",
       "sha256": "53b933c5e2d29d663202f5a499f94622f041bd564371c794cd3ac12f14224ab0"
     },
     {
-      "file": "20261129-191549-remembered-locked-mode.md",
+      "file": "20261129-192145-remembered-locked-mode.md",
       "sha256": "cafa09a8a90a0858436c06768fc4ee151081f70677ca6881b49a22910f93e647"
     }
   ],
   "results": [
     {
       "passed": true,
-      "vscode": "1.146.0",
+      "vscode": "1.148.0",
       "platform": "linux",
       "privateDisplay": true,
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795959937826
+          "at": 1795960294094
         },
         {
           "phase": "start",
-          "at": 1795959938127,
+          "at": 1795960294395,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -88,9 +88,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959938137,
+          "at": 1795960294404,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -101,9 +101,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959938142,
+          "at": 1795960294410,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -114,13 +114,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959938145
+          "at": 1795960294412
         },
         {
           "phase": "confirm",
-          "at": 1795959938147,
+          "at": 1795960294413,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -131,245 +131,245 @@
         },
         {
           "phase": "discard",
-          "at": 1795959938167
+          "at": 1795960294433
         },
         {
           "phase": "start",
-          "at": 1795959938468,
+          "at": 1795960294733,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
-            "baseDigest": "7e418c339ef0ec3921ea24d24fa51bd937ba267a87554b24079318ed617eaf6f"
+            "baseDigest": "503c52e6f3d84694a35ea96f230d51730a695d3f28e3180312c73ae3eec66362"
           }
         },
         {
           "phase": "result",
-          "at": 1795959938470,
+          "at": 1795960294735,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
-            "baseDigest": "7e418c339ef0ec3921ea24d24fa51bd937ba267a87554b24079318ed617eaf6f"
+            "baseDigest": "503c52e6f3d84694a35ea96f230d51730a695d3f28e3180312c73ae3eec66362"
           },
           "allowed": true,
           "requestId": 2
         },
         {
           "phase": "accept",
-          "at": 1795959938474,
+          "at": 1795960294740,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
-            "baseDigest": "7e418c339ef0ec3921ea24d24fa51bd937ba267a87554b24079318ed617eaf6f"
+            "baseDigest": "503c52e6f3d84694a35ea96f230d51730a695d3f28e3180312c73ae3eec66362"
           },
           "allowed": true,
           "requestId": 2
         },
         {
           "phase": "discard",
-          "at": 1795959938475
+          "at": 1795960294740
         },
         {
           "phase": "confirm",
-          "at": 1795959938475,
+          "at": 1795960294741,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
-            "baseDigest": "7e418c339ef0ec3921ea24d24fa51bd937ba267a87554b24079318ed617eaf6f"
+            "baseDigest": "503c52e6f3d84694a35ea96f230d51730a695d3f28e3180312c73ae3eec66362"
           },
           "allowed": true,
           "requestId": 2
         },
         {
           "phase": "discard",
-          "at": 1795959938582
+          "at": 1795960294831
         },
         {
           "phase": "start",
-          "at": 1795959938882,
+          "at": 1795960295131,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 3,
-            "baseDigest": "e051fdeef8af42bc77c79c9149ff33706e0232891a3760efa78bd12b5d098d6c"
+            "baseDigest": "658405cf80d1263cc407a42484d925f81dbc5e29bfe9fe51bdc6b987a728422a"
           }
         },
         {
           "phase": "result",
-          "at": 1795959938884,
+          "at": 1795960295133,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 3,
-            "baseDigest": "e051fdeef8af42bc77c79c9149ff33706e0232891a3760efa78bd12b5d098d6c"
+            "baseDigest": "658405cf80d1263cc407a42484d925f81dbc5e29bfe9fe51bdc6b987a728422a"
           },
           "allowed": true,
           "requestId": 3
         },
         {
           "phase": "accept",
-          "at": 1795959938888,
+          "at": 1795960295137,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 3,
-            "baseDigest": "e051fdeef8af42bc77c79c9149ff33706e0232891a3760efa78bd12b5d098d6c"
+            "baseDigest": "658405cf80d1263cc407a42484d925f81dbc5e29bfe9fe51bdc6b987a728422a"
           },
           "allowed": true,
           "requestId": 3
         },
         {
           "phase": "discard",
-          "at": 1795959938889
+          "at": 1795960295138
         },
         {
           "phase": "confirm",
-          "at": 1795959938890,
+          "at": 1795960295139,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 3,
-            "baseDigest": "e051fdeef8af42bc77c79c9149ff33706e0232891a3760efa78bd12b5d098d6c"
+            "baseDigest": "658405cf80d1263cc407a42484d925f81dbc5e29bfe9fe51bdc6b987a728422a"
           },
           "allowed": true,
           "requestId": 3
         },
         {
           "phase": "discard",
-          "at": 1795959938964
+          "at": 1795960295204
         },
         {
           "phase": "start",
-          "at": 1795959939264,
+          "at": 1795960295504,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 4,
-            "baseDigest": "0b011270f7e995fdb199330e9f38248fe235e7609b903936ad485c08029b599c"
+            "baseDigest": "a8f209b4d24a01f81c8aa65ec9e2b038ede1eb0de33dac5dbc06f48ae2fc56fd"
           }
         },
         {
           "phase": "result",
-          "at": 1795959939266,
+          "at": 1795960295506,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 4,
-            "baseDigest": "0b011270f7e995fdb199330e9f38248fe235e7609b903936ad485c08029b599c"
+            "baseDigest": "a8f209b4d24a01f81c8aa65ec9e2b038ede1eb0de33dac5dbc06f48ae2fc56fd"
           },
           "allowed": true,
           "requestId": 4
         },
         {
           "phase": "accept",
-          "at": 1795959939271,
+          "at": 1795960295510,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 4,
-            "baseDigest": "0b011270f7e995fdb199330e9f38248fe235e7609b903936ad485c08029b599c"
+            "baseDigest": "a8f209b4d24a01f81c8aa65ec9e2b038ede1eb0de33dac5dbc06f48ae2fc56fd"
           },
           "allowed": true,
           "requestId": 4
         },
         {
           "phase": "discard",
-          "at": 1795959939272
+          "at": 1795960295511
         },
         {
           "phase": "confirm",
-          "at": 1795959939272,
+          "at": 1795960295511,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 4,
-            "baseDigest": "0b011270f7e995fdb199330e9f38248fe235e7609b903936ad485c08029b599c"
+            "baseDigest": "a8f209b4d24a01f81c8aa65ec9e2b038ede1eb0de33dac5dbc06f48ae2fc56fd"
           },
           "allowed": true,
           "requestId": 4
         },
         {
           "phase": "discard",
-          "at": 1795959939418
+          "at": 1795960295650
         },
         {
           "phase": "start",
-          "at": 1795959939718,
+          "at": 1795960295951,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 5,
             "editId": "edit_5",
             "baseVersion": 5,
-            "baseDigest": "5011c0c88524497f52f023595ec8279247fe000bd72e2b0a946ca82c6c1e5f2d"
+            "baseDigest": "bb53c516e59040af3885abda7f8e555dbeead843fcc31d56b1fd12417696befd"
           }
         },
         {
           "phase": "result",
-          "at": 1795959939720,
+          "at": 1795960295953,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 5,
             "editId": "edit_5",
             "baseVersion": 5,
-            "baseDigest": "5011c0c88524497f52f023595ec8279247fe000bd72e2b0a946ca82c6c1e5f2d"
+            "baseDigest": "bb53c516e59040af3885abda7f8e555dbeead843fcc31d56b1fd12417696befd"
           },
           "allowed": true,
           "requestId": 5
         },
         {
           "phase": "accept",
-          "at": 1795959939724,
+          "at": 1795960295958,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 5,
             "editId": "edit_5",
             "baseVersion": 5,
-            "baseDigest": "5011c0c88524497f52f023595ec8279247fe000bd72e2b0a946ca82c6c1e5f2d"
+            "baseDigest": "bb53c516e59040af3885abda7f8e555dbeead843fcc31d56b1fd12417696befd"
           },
           "allowed": true,
           "requestId": 5
         },
         {
           "phase": "discard",
-          "at": 1795959939726
+          "at": 1795960295959
         },
         {
           "phase": "confirm",
-          "at": 1795959939726,
+          "at": 1795960295959,
           "identity": {
-            "paneSessionId": "d9c92f6e-242e-4fa5-83a0-7bd3a68d226f",
+            "paneSessionId": "77139c23-380c-423a-a7fa-f866c612760f",
             "draftSeq": 5,
             "editId": "edit_5",
             "baseVersion": 5,
-            "baseDigest": "5011c0c88524497f52f023595ec8279247fe000bd72e2b0a946ca82c6c1e5f2d"
+            "baseDigest": "bb53c516e59040af3885abda7f8e555dbeead843fcc31d56b1fd12417696befd"
           },
           "allowed": true,
           "requestId": 5
         },
         {
           "phase": "discard",
-          "at": 1795959940189
+          "at": 1795960296408
         },
         {
           "phase": "start",
-          "at": 1795959940490,
+          "at": 1795960296709,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -378,9 +378,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959940499,
+          "at": 1795960296717,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -391,9 +391,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959940505,
+          "at": 1795960296722,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -404,13 +404,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959940506
+          "at": 1795960296723
         },
         {
           "phase": "confirm",
-          "at": 1795959940508,
+          "at": 1795960296725,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -421,13 +421,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959942324
+          "at": 1795960298516
         },
         {
           "phase": "start",
-          "at": 1795959942625,
+          "at": 1795960298816,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -436,9 +436,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959942626,
+          "at": 1795960298818,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -449,9 +449,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959942630,
+          "at": 1795960298822,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -462,13 +462,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959942631
+          "at": 1795960298822
         },
         {
           "phase": "confirm",
-          "at": 1795959942632,
+          "at": 1795960298823,
           "identity": {
-            "paneSessionId": "1afd0efe-7a24-4365-aac7-47d4a0ec4201",
+            "paneSessionId": "2cbae07a-3f91-4c8f-96da-8ac8ba72e455",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -479,21 +479,21 @@
         },
         {
           "phase": "discard",
-          "at": 1795959943109
+          "at": 1795960299302
         },
         {
           "phase": "invalidate",
-          "at": 1795959943109
+          "at": 1795960299302
         },
         {
           "phase": "discard",
-          "at": 1795959946041
+          "at": 1795960301960
         },
         {
           "phase": "start",
-          "at": 1795959946342,
+          "at": 1795960302260,
           "identity": {
-            "paneSessionId": "89259d4b-c1b0-4f5f-933d-f3e853ff514c",
+            "paneSessionId": "1b247e5e-9998-46c1-b843-04712f3fd09a",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -502,9 +502,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959946349,
+          "at": 1795960302266,
           "identity": {
-            "paneSessionId": "89259d4b-c1b0-4f5f-933d-f3e853ff514c",
+            "paneSessionId": "1b247e5e-9998-46c1-b843-04712f3fd09a",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -515,9 +515,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959946353,
+          "at": 1795960302271,
           "identity": {
-            "paneSessionId": "89259d4b-c1b0-4f5f-933d-f3e853ff514c",
+            "paneSessionId": "1b247e5e-9998-46c1-b843-04712f3fd09a",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -528,13 +528,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959946354
+          "at": 1795960302272
         },
         {
           "phase": "confirm",
-          "at": 1795959946356,
+          "at": 1795960302273,
           "identity": {
-            "paneSessionId": "89259d4b-c1b0-4f5f-933d-f3e853ff514c",
+            "paneSessionId": "1b247e5e-9998-46c1-b843-04712f3fd09a",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -545,13 +545,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959946858
+          "at": 1795960302742
         },
         {
           "phase": "start",
-          "at": 1795959947159,
+          "at": 1795960303043,
           "identity": {
-            "paneSessionId": "fd4fee82-4cfa-4e35-b1bf-70487cb1bd47",
+            "paneSessionId": "5839df88-e50a-4380-96e0-e6fa41714704",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -560,9 +560,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959947167,
+          "at": 1795960303049,
           "identity": {
-            "paneSessionId": "fd4fee82-4cfa-4e35-b1bf-70487cb1bd47",
+            "paneSessionId": "5839df88-e50a-4380-96e0-e6fa41714704",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -573,9 +573,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959947170,
+          "at": 1795960303054,
           "identity": {
-            "paneSessionId": "fd4fee82-4cfa-4e35-b1bf-70487cb1bd47",
+            "paneSessionId": "5839df88-e50a-4380-96e0-e6fa41714704",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -586,13 +586,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959947219
+          "at": 1795960303105
         },
         {
           "phase": "confirm",
-          "at": 1795959947220,
+          "at": 1795960303106,
           "identity": {
-            "paneSessionId": "fd4fee82-4cfa-4e35-b1bf-70487cb1bd47",
+            "paneSessionId": "5839df88-e50a-4380-96e0-e6fa41714704",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -603,13 +603,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795959947697
+          "at": 1795960303563
         },
         {
           "phase": "start",
-          "at": 1795959947998,
+          "at": 1795960303864,
           "identity": {
-            "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+            "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -618,9 +618,9 @@
         },
         {
           "phase": "result",
-          "at": 1795959948005,
+          "at": 1795960303871,
           "identity": {
-            "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+            "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -631,9 +631,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795959948055,
+          "at": 1795960303915,
           "identity": {
-            "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+            "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -644,141 +644,141 @@
         },
         {
           "phase": "discard",
-          "at": 1795959948056
+          "at": 1795960303917
         },
         {
           "phase": "confirm",
-          "at": 1795959948057,
+          "at": 1795960303917,
           "identity": {
-            "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+            "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
             "baseDigest": "83cc054695e95c4d8a233b2869e242773a2ff53204a0f02b883538c7d195ff3b"
-          },
-          "allowed": true,
-          "requestId": 1
-        },
-        {
-          "phase": "invalidate",
-          "at": 1795959950373
-        },
-        {
-          "phase": "discard",
-          "at": 1795959951206
-        },
-        {
-          "phase": "start",
-          "at": 1795959951507,
-          "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
-            "draftSeq": 1,
-            "editId": "edit_1",
-            "baseVersion": 2,
-            "baseDigest": "3a101cec3bff25a01ecf38b02dcb6569ba219c8dbbce4ca8cf3722805b36fd7f"
-          }
-        },
-        {
-          "phase": "result",
-          "at": 1795959951515,
-          "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
-            "draftSeq": 1,
-            "editId": "edit_1",
-            "baseVersion": 2,
-            "baseDigest": "3a101cec3bff25a01ecf38b02dcb6569ba219c8dbbce4ca8cf3722805b36fd7f"
-          },
-          "allowed": true,
-          "requestId": 1
-        },
-        {
-          "phase": "accept",
-          "at": 1795959951521,
-          "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
-            "draftSeq": 1,
-            "editId": "edit_1",
-            "baseVersion": 2,
-            "baseDigest": "3a101cec3bff25a01ecf38b02dcb6569ba219c8dbbce4ca8cf3722805b36fd7f"
-          },
-          "allowed": true,
-          "requestId": 1
-        },
-        {
-          "phase": "discard",
-          "at": 1795959951521
-        },
-        {
-          "phase": "confirm",
-          "at": 1795959951522,
-          "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
-            "draftSeq": 1,
-            "editId": "edit_1",
-            "baseVersion": 2,
-            "baseDigest": "3a101cec3bff25a01ecf38b02dcb6569ba219c8dbbce4ca8cf3722805b36fd7f"
           },
           "allowed": true,
           "requestId": 1
         },
         {
           "phase": "invalidate",
-          "at": 1795959952344
+          "at": 1795960305998
         },
         {
           "phase": "discard",
-          "at": 1795959952508
+          "at": 1795960306758
         },
         {
           "phase": "start",
-          "at": 1795959952809,
+          "at": 1795960307059,
           "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
-            "draftSeq": 2,
-            "editId": "edit_2",
-            "baseVersion": 4,
-            "baseDigest": "09853f83a9a796f0bec3f1430d3a9c02dc13e9a04ccdca606b743a20f2db07bc"
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "d02e9e3b8c74eda7983e9520b01d606277ff04f5365ab3944e309282cf3fab64"
           }
         },
         {
           "phase": "result",
-          "at": 1795959952812,
+          "at": 1795960307068,
           "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "d02e9e3b8c74eda7983e9520b01d606277ff04f5365ab3944e309282cf3fab64"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1795960307072,
+          "identity": {
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "d02e9e3b8c74eda7983e9520b01d606277ff04f5365ab3944e309282cf3fab64"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1795960307073
+        },
+        {
+          "phase": "confirm",
+          "at": 1795960307074,
+          "identity": {
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 2,
+            "baseDigest": "d02e9e3b8c74eda7983e9520b01d606277ff04f5365ab3944e309282cf3fab64"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1795960307898
+        },
+        {
+          "phase": "discard",
+          "at": 1795960308059
+        },
+        {
+          "phase": "start",
+          "at": 1795960308359,
+          "identity": {
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 4,
-            "baseDigest": "09853f83a9a796f0bec3f1430d3a9c02dc13e9a04ccdca606b743a20f2db07bc"
+            "baseDigest": "259ed73f03bd87b17d1120a4a61ddbcaa939813112d80de861043e9e2525f71e"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1795960308361,
+          "identity": {
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 4,
+            "baseDigest": "259ed73f03bd87b17d1120a4a61ddbcaa939813112d80de861043e9e2525f71e"
           },
           "allowed": true,
           "requestId": 2
         },
         {
           "phase": "accept",
-          "at": 1795959952816,
+          "at": 1795960308367,
           "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 4,
-            "baseDigest": "09853f83a9a796f0bec3f1430d3a9c02dc13e9a04ccdca606b743a20f2db07bc"
+            "baseDigest": "259ed73f03bd87b17d1120a4a61ddbcaa939813112d80de861043e9e2525f71e"
           },
           "allowed": true,
           "requestId": 2
         },
         {
           "phase": "discard",
-          "at": 1795959952817
+          "at": 1795960308367
         },
         {
           "phase": "confirm",
-          "at": 1795959952818,
+          "at": 1795960308368,
           "identity": {
-            "paneSessionId": "20a23390-9d6f-4f6a-b3c3-e86874ddf607",
+            "paneSessionId": "94aedfde-c5b6-47de-a0b3-875e095b8c4d",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 4,
-            "baseDigest": "09853f83a9a796f0bec3f1430d3a9c02dc13e9a04ccdca606b743a20f2db07bc"
+            "baseDigest": "259ed73f03bd87b17d1120a4a61ddbcaa939813112d80de861043e9e2525f71e"
           },
           "allowed": true,
           "requestId": 2
@@ -867,20 +867,20 @@
         },
         "realPickerCancelAndInvalidImageNoMutation": true,
         "productionCspLocalImages": {
-          "csp": "default-src 'none'; connect-src 'none'; worker-src blob:; img-src 'self' https://*.vscode-cdn.net data:; font-src 'self' https://*.vscode-cdn.net data:; style-src 'unsafe-inline' 'self' https://*.vscode-cdn.net; script-src 'nonce-Ex0++Hz7IUsCzSCofUzdPw==';",
+          "csp": "default-src 'none'; connect-src 'none'; worker-src blob:; img-src 'self' https://*.vscode-cdn.net data:; font-src 'self' https://*.vscode-cdn.net data:; style-src 'unsafe-inline' 'self' https://*.vscode-cdn.net; script-src 'nonce-gaIZD8s+0DUkxb0r/kwTeQ==';",
           "rawInputs": 0,
           "resizeControls": 0,
           "images": [
             {
-              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/home/.insrc/scratches/assets/d6c414a8-8ce0-4ec4-b267-ccf7a2444264.png",
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh/home/.insrc/scratches/assets/21f9e157-6af1-4703-90b4-ef65e22d7edb.png",
               "width": 1
             },
             {
-              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/home/.insrc/scratches/assets/6a031f9d-7059-4de7-aab7-074b4dc592ad.png",
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh/home/.insrc/scratches/assets/9374c577-3566-4a7d-b31c-b1d094f02322.png",
               "width": 1
             },
             {
-              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/home/.insrc/scratches/assets/9805d0f5-992a-4f83-96ac-c196d4750385.png",
+              "src": "https://file+.vscode-resource.vscode-cdn.net/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh/home/.insrc/scratches/assets/c0139fc2-47d1-4509-97d4-d409995e88ad.png",
               "width": 1
             }
           ]
@@ -906,13 +906,13 @@
           "proof": [
             {
               "phase": "discard",
-              "at": 1795959947697
+              "at": 1795960303563
             },
             {
               "phase": "start",
-              "at": 1795959947998,
+              "at": 1795960303864,
               "identity": {
-                "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+                "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -921,9 +921,9 @@
             },
             {
               "phase": "result",
-              "at": 1795959948005,
+              "at": 1795960303871,
               "identity": {
-                "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+                "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -934,9 +934,9 @@
             },
             {
               "phase": "accept",
-              "at": 1795959948055,
+              "at": 1795960303915,
               "identity": {
-                "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+                "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -947,13 +947,13 @@
             },
             {
               "phase": "discard",
-              "at": 1795959948056
+              "at": 1795960303917
             },
             {
               "phase": "confirm",
-              "at": 1795959948057,
+              "at": 1795960303917,
               "identity": {
-                "paneSessionId": "1c53adad-853c-4371-b19f-ea6beb38d409",
+                "paneSessionId": "2e42346e-59ff-437f-b5a5-5e7b0c17f166",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -969,8 +969,8 @@
         "saveRefreshWithDisposedUiNoReopen": true,
         "savedDaemonIntegration": {
           "create": {
-            "id": "20261129-191550-native-saved-flow-f11efd7e99a748cdba42ec68a59e33e9.md",
-            "sourceHash": "b52970bff26573b1e8303ef24c0b3bf3b60c8b5e3b21cabd398686eee363cea0",
+            "id": "20261129-192145-native-saved-flow-92f3fcb464164b51b045b3dc5b502bb9.md",
+            "sourceHash": "a7751f2573115c98ce3c410d4d68532651748a160be645fdd9d23c0bd73cc464",
             "autoOpenedNative": true
           },
           "wholeSavedSearch": {
@@ -978,8 +978,8 @@
             "previewDoesNotContainTerm": true
           },
           "lateReplyAfterClear": {
-            "requestId": "f26ab47f-c852-40d2-81e8-f6957c0f12e2",
-            "indexEpoch": "5181950a-9309-42e0-808b-6f8982b2f351",
+            "requestId": "aa84c219-654e-48bf-ba72-77abbb8803f8",
+            "indexEpoch": "955d6428-5840-460b-bf4e-75c9b341348d",
             "generation": 22,
             "actualWireReply": true,
             "currentQuery": "",
@@ -991,15 +991,15 @@
           },
           "nativeSave": {
             "savedDraftSearchable": true,
-            "sourceHash": "79054483ee14727357d4d6f28aabdf435398c2b18279f930376c0a41655787c3"
+            "sourceHash": "2462324b9f339a6885eeef6d6a0d0a71c7690a567849fad031a44d4fc7607c95"
           },
           "externalChange": {
             "watcherConverged": true,
-            "sourceHash": "09853f83a9a796f0bec3f1430d3a9c02dc13e9a04ccdca606b743a20f2db07bc"
+            "sourceHash": "259ed73f03bd87b17d1120a4a61ddbcaa939813112d80de861043e9e2525f71e"
           },
           "clearAndOpen": {
             "clear": true,
-            "exactNativeUri": "file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/home/.insrc/scratches/20261129-191550-native-saved-flow-f11efd7e99a748cdba42ec68a59e33e9.md"
+            "exactNativeUri": "file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh/home/.insrc/scratches/20261129-192145-native-saved-flow-92f3fcb464164b51b045b3dc5b502bb9.md"
           },
           "cancelDelete": {
             "sourceUnchanged": true,
@@ -1015,8 +1015,8 @@
             "menuRefreshed": true
           },
           "lateReplyAfterMutation": {
-            "requestId": "695b4c58-6244-4ddb-9a2f-e0629769fdb5",
-            "indexEpoch": "5181950a-9309-42e0-808b-6f8982b2f351",
+            "requestId": "4607163f-d28e-4685-aaef-f74c819255a5",
+            "indexEpoch": "955d6428-5840-460b-bf4e-75c9b341348d",
             "generation": 28,
             "actualWireReply": true,
             "deletedRowNotResurrected": true,
@@ -1029,273 +1029,273 @@
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "3fea7ad0-c3be-4405-be1b-b0742d1fff25"
+                "requestId": "b1e05efc-af14-43e7-930b-93fa2198060b"
               },
               {
                 "method": "scratchpad.list.capabilities"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "5bf48c7c-77e0-4d47-952c-1681b2c18c9b"
+                "requestId": "086eef9c-314b-4244-be08-d75a6fb20c08"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "78b86920-8024-4a79-8680-9af32688f324"
+                "requestId": "f84420b8-0072-4bb9-989c-1781a7a5b97c"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "06f47be3-6f4b-42cd-ae6d-3eb546bc5da6"
+                "requestId": "65f072ed-b548-4980-983e-2eab2e82a76a"
               },
               {
                 "method": "scratchpad.list.capabilities"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "c2ff2b0a-9734-451d-981a-81d33fb4d3c9"
+                "requestId": "96868877-ac58-4397-8c42-a035698ea158"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "b8bde4a3-539a-496d-a630-0a603b67805d"
+                "requestId": "e66fd9fd-58a7-42ea-a3e5-f5c369f6fcef"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "a35d0cc5-239c-4786-ad79-fb9a02da5ae2"
+                "requestId": "c1ee6a32-e689-41ef-bbdd-3f57d67c3b81"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "c36ddcb6-b21d-42d6-ba01-2aa9aefd4ca7"
+                "requestId": "c655fe69-f67f-4c99-99e6-030b69edb033"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "05fbeace-9655-4f9f-aec9-8e871a57c49a"
+                "requestId": "a92ca003-e1b9-42b7-b911-406a7f1e0fb6"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "b62c491c-c569-451f-94a2-3945d2bd2dd9"
+                "requestId": "ae6c4b6f-b927-4752-88b9-ce92069585c2"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "2923c5d7-45c5-44b6-a106-9a98bc094cd8"
+                "requestId": "f8c6eae9-5385-40b4-a6df-53c75667d5cf"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "43d2cfac-bc6a-4632-a371-9a60d35bbbbf"
+                "requestId": "2426802c-e8cf-4655-863d-19083931044e"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "02fabf44-ecd7-455b-b0c7-0e4cb5fcca63"
+                "requestId": "49d5d710-632c-4bee-adb9-3324af958162"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "f9ad9f67-5fde-4c7d-ad99-c5920c84355b"
+                "requestId": "c65fb5dc-f35b-4c8b-843f-3d8c28757f09"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "a19ed6a7-aad0-4ea2-9dff-e4919785b65f"
+                "requestId": "9e9157da-e901-4450-9667-450ba5ba596c"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "c5e7a17e-95dd-4192-ad45-85f1b077de5d"
+                "requestId": "4cebab4e-5881-47ac-8f19-36d1deb28373"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "ddb110cb-10d5-4ad6-b908-a0825cd708ff"
+                "requestId": "413b64a3-917a-4008-9df6-ab033b3137eb"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "22b3369c-5a65-45b8-8e9b-4c28725cd85e"
+                "requestId": "4bb9544d-5fa6-41e0-963a-bc725006ea10"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "5779d373-15ef-4d37-ab97-2dee0513f3d8"
+                "requestId": "b7134df8-df0c-4435-b493-4a94ce726f45"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "eeceaa00-437b-485a-bcde-0120f8f4bd45"
+                "requestId": "a55e9e7a-0483-47ea-8b0f-ceba62c1aa66"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "c5a38b1c-d662-4b2a-97a2-493541d244d0"
+                "requestId": "ae5ddfa4-e787-4d34-bbc1-5401f0f4f2dc"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "6b727b75-ad52-422c-8c0a-31d8f30c619b"
+                "requestId": "ae903f76-bc61-45bf-934f-1743ba24364f"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "e79dbdf5-d8b3-405b-8529-1d665a680076"
+                "requestId": "5842fc17-09f9-4224-9dea-02f0796e80aa"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "c00dd32d-22af-4976-8ed8-77e0ac86a373"
+                "requestId": "b8778a47-b434-4872-8a83-3040cda54658"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "69249780-af37-4f61-bdbc-c85e9127672b"
+                "requestId": "c8a056a9-b863-4fc6-a3ae-6e7261d10351"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "5eff9715-c60d-404a-89f4-f8aa97027732"
+                "requestId": "7b75d2b2-ba83-494b-b9a4-38784650ad41"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "fae957a3-893f-4a1f-9c43-a708a62aec5f"
+                "requestId": "40d8c61d-97a1-46e4-bdc9-548a2a1e3d41"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "d3df07fa-0d5b-4610-b188-02d6c7f946ee"
+                "requestId": "4dd126ee-a31a-4bb1-8b25-e1192535d9b0"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "27fff1a8-6f31-4a9b-87f1-adddd33d0b84"
+                "requestId": "d4ad25d2-226c-4bd6-8350-a3085e939f96"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "baff2e10-7074-499e-826e-cedf143e9290"
+                "requestId": "dd60e793-0f75-4d48-ab37-2ecb682e69fb"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "dc281350-9ceb-4cfc-aafc-dcda2aa76fba"
+                "requestId": "23b90a4c-3d2e-47ce-8f5b-45a15d0e4980"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "01dd2e8c-34de-404e-b019-d9051e56542a"
+                "requestId": "703596c2-d832-4fa2-9437-46f3c5bd37a5"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "f26ab47f-c852-40d2-81e8-f6957c0f12e2"
+                "requestId": "aa84c219-654e-48bf-ba72-77abbb8803f8"
               },
               {
                 "method": "scratchpad.list.cancel",
-                "requestId": "f26ab47f-c852-40d2-81e8-f6957c0f12e2"
+                "requestId": "aa84c219-654e-48bf-ba72-77abbb8803f8"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "e1080386-b422-42fb-9626-595e00ab0fe6"
+                "requestId": "861fc0ee-e0f2-4ae6-8e98-ff7720b5cf33"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "0f3e3781-6eec-44b7-8857-a1bba3739c02"
+                "requestId": "3df8e261-c3a6-437a-86ed-3337ad4670b5"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "0fa0d750-019c-476d-9448-6432837ee027"
+                "requestId": "b146f9e2-df53-4638-8d81-95019e75f792"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "bc10a8d2-e253-4617-bc15-be2fa28cc81e"
+                "requestId": "1fd7e9fc-2e6c-433f-a2ce-73f1f420aba4"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "fdab5a7f-b53b-4d10-9d2c-9623d6b839b9"
+                "requestId": "130b28f6-dad2-4994-8ef5-88295f308568"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "56e9148a-ec61-4ba1-82f0-5c181928e683"
+                "requestId": "867c40e0-be28-4767-a788-88e500290b89"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "fb1177c1-49a8-49f7-a11e-280e3824999c"
+                "requestId": "005cfac9-54b0-4b02-88a9-c19614a529dc"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "1941d132-3ae8-4aa6-bb0a-f63ebacfeb95"
+                "requestId": "8ebc4e2a-9ca4-4afe-8a7a-9cab3d911c61"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "7e42f7ca-b695-4654-8ee3-0e9e2c5f8d68"
+                "requestId": "de3ce980-deae-4877-9118-1f9346a8fcac"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "3ebc2b7c-d292-4304-b477-6bdaa7725226"
+                "requestId": "76d715b3-a18f-42bc-8d46-1d1fd1d39f06"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "73ece7b8-230d-4197-a51a-9cf1ae2d5ad0"
+                "requestId": "b1f9ef63-9fe3-49f1-85dc-b676fc5aff81"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "2635e062-eb45-4818-94f7-b7a1e91ca476"
+                "requestId": "8bfac381-be02-4ab7-877e-311d948544a6"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "1a25c7d0-6e97-48b8-a83b-5a8aa9e2e987"
+                "requestId": "3d3e17f9-7a6f-4af4-955b-cb95d2b934c4"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "d0a0bf7c-27fb-4a65-ab16-cafc3729f864"
+                "requestId": "64653ee3-d11b-4bbb-bfad-f6d4aa32b18d"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "c5f70510-4ce0-4b38-9a08-ddc4671d951b"
+                "requestId": "544b5420-ae1e-466f-b109-08ae6db577ff"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "a465d7e5-45fc-4402-8e01-ebbce328963f"
+                "requestId": "a8a351b6-9415-40f8-aadb-65a45c291a84"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "b202b72c-dc07-4c47-a3bd-161b337eed9e"
+                "requestId": "5391bcff-38ad-4f82-ac95-2946895d52a7"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "5d9f3182-bf2f-46da-bb79-a066f33f078b"
+                "requestId": "17d2b44a-0a6b-4f71-a16c-cbab80f46a29"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "04760f5d-34c0-4910-9f50-ee22ed8f7433"
+                "requestId": "c526259d-eaef-4fde-9393-1eca4d97ad00"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "9697a5d8-1088-4153-81a9-11d799dfd1f0"
+                "requestId": "c3ed05ae-b95d-4173-a91b-52b9b7d2537a"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "d43ec9d2-1150-4cba-bf72-f4de8cf898ec"
+                "requestId": "fe326236-ea1a-4bf8-a583-a716424b461c"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "91dc908a-e4f9-4f59-80af-e8139d78059c"
+                "requestId": "66d65f0a-49f4-4722-893e-e4fa2f0c0314"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "8440b01c-811d-42b2-8fed-dd9b5b5e6da4"
+                "requestId": "878f026f-07d9-4e63-ae14-49c448ae8169"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "5687ff37-1509-41c1-9fbc-1b6a67b98bbe"
+                "requestId": "09007754-098c-469b-96c3-91493bab5c0e"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "01182b00-711d-4bbb-a90c-38fcd9f0ae52"
+                "requestId": "6f8cb6b3-960b-4725-9e72-c03087f5d48b"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "f67bdadd-fe7a-4bcd-9988-a9d47d4d8dd0"
+                "requestId": "aa91a301-637f-4172-ac21-f32e14bc958b"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "1988b2c5-ce69-478b-b4b5-3780529a2f14"
+                "requestId": "edaa3a96-fb86-414f-85ea-ddf684f94d35"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "695b4c58-6244-4ddb-9a2f-e0629769fdb5"
+                "requestId": "4607163f-d28e-4685-aaef-f74c819255a5"
               },
               {
                 "method": "scratchpad.list.cancel",
-                "requestId": "695b4c58-6244-4ddb-9a2f-e0629769fdb5"
+                "requestId": "4607163f-d28e-4685-aaef-f74c819255a5"
               },
               {
                 "method": "scratchpad.list.reconcile",
-                "requestId": "477fb9e8-7855-493e-9c6d-a0eb7e643adf"
+                "requestId": "8c99905d-2a0a-4ca4-8937-87d30f6b679f"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "52139d3b-e123-4413-83bd-a1c517e9aea1"
+                "requestId": "35bb958a-3e26-4490-9185-21ef2456b83b"
               },
               {
                 "method": "scratchpad.list.query",
-                "requestId": "e764b9ee-6466-40a3-b77a-23ce7781c750"
+                "requestId": "9a6a16e6-c2d0-4a40-9faa-3aceec25946e"
               }
             ],
             "noDefaultSearchOrRegistryCalls": true
@@ -1320,7 +1320,7 @@
       "submitted": 0,
       "chatCreates": 4,
       "browseCreates": 2,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -1329,13 +1329,13 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:45:55.158Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:51:50.780Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
     }
   ],
-  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0",
+  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh",
   "coordinator": {
-    "runId": "51e49643-b6c8-40e5-b53d-bc59b91d6d9d",
-    "inputFingerprint": "f316dc46cdab94fe254a4e826c86821f8386ef9647eb237c04a9c24083e4d7ff",
+    "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
+    "inputFingerprint": "936e74a84f908e6c1476b704f6b45f6e21ebda427414f9966765d3c6df4dc0ce",
     "outputFingerprint": "e543da325d5e87521cad7566335711d0ca222718ce59946e8a0399fb6fa976fd"
   }
 }

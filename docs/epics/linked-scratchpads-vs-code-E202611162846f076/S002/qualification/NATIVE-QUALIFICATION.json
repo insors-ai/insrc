@@ -64,12 +64,12 @@
     {
       "target": "current",
       "scenario": "authoring",
-      "version": "1.146.0",
+      "version": "1.148.0",
       "passed": true,
       "record": "native-current-authoring.json",
-      "sha256": "ddf34d98377806472d8230fbe317b4dea531f1a80b70e1f95006e4a8247fd932",
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0",
-      "runId": "51e49643-b6c8-40e5-b53d-bc59b91d6d9d",
+      "sha256": "19de2be776f37e709feb9a1221a0251371b44e459f23326c67078436d2cd4967",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-Seo5kh",
+      "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
       "activeSources": [
         "scratch-editor-authoring-host.ts",
         "scratch-native-runner.ts",
@@ -84,12 +84,12 @@
     {
       "target": "current",
       "scenario": "native",
-      "version": "1.146.0",
+      "version": "1.148.0",
       "passed": true,
       "record": "native-current-native.json",
-      "sha256": "f2cc51dab093aa988a33324fd4f91d305053d23b09deb295491d3b231d283389",
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8",
-      "runId": "9fc8b5bb-1558-4666-8ae0-1687f5325c68",
+      "sha256": "e5121eedb13fef4331dfb25adf9886fd39ac30bb138aa836f1427a6407ef1d79",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-P60vOZ",
+      "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
       "activeSources": [
         "scratch-editor-native-host.ts",
         "scratch-native-runner.ts",
@@ -102,12 +102,12 @@
     {
       "target": "current",
       "scenario": "lifecycle",
-      "version": "1.146.0",
+      "version": "1.148.0",
       "passed": true,
       "record": "native-current-lifecycle.json",
-      "sha256": "319fe8c2797351ead5884aa49a5e643577470d4f39c2b73115c4f35d0161e326",
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2iQb3V",
-      "runId": "9fc8b5bb-1558-4666-8ae0-1687f5325c68",
+      "sha256": "d1b53a881f84a7730ed511c39d8a8fdbeb766db0629aca715eea736177453f33",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
       "activeSources": [
         "scratch-editor-lifecycle-host.ts",
         "scratch-native-runner.ts",
@@ -175,11 +175,51 @@
     "All selected cases ran with opt-in enabled; no skipped case is counted as proof. Native and lifecycle do not import the authoring-only saved-list check helper; unused overinclusive hashes from those raw records are not treated as loaded sources.",
     "External saved change is verified through real daemon watcher/query freshness; this clean native document is explicitly reloaded before the subsequent edit to respect native save conflict checks.",
     "Private Xvfb, fixed private HOME source, production workers/IPC, workspace registry and Entity counts zero, observed process group cleanup; all full source/profile evidence stays on disk.",
-    "Only Linux was qualified, on supported-floor 1.141.0 and current 1.146.0."
+    "Only Linux was qualified, on supported-floor 1.141.0 and installed current 1.148.0."
   ],
-  "qualificationRevision": 2,
+  "qualificationRevision": 3,
   "coverageCorrections": [
     "First t13 build gate failed for missing real-IPC late reply coverage and pending-validation/ENOSPC delete attempts. This revision adds actual completed wire response holds after Clear and real deletion, and actual row-delete attempts while validation result delivery is held and while recovery retain fails with ENOSPC.",
-    "Expanded authoring passes floor d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 and current 51e49643-b6c8-40e5-b53d-bc59b91d6d9d, each one pass and zero skips. Current prior initialization timeout 17f3e3db-dbac-4259-a640-76b797df03be remains failed and retained. No product timeout or source behavior was changed to make it pass."
-  ]
+    "Expanded authoring passes floor d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 and current 51e49643-b6c8-40e5-b53d-bc59b91d6d9d, each one pass and zero skips. Current prior initialization timeout 17f3e3db-dbac-4259-a640-76b797df03be remains failed and retained. No product timeout or source behavior was changed to make it pass.",
+    "The installed current VS Code changed to 1.148.0 while build validation was running. All three current cases were rerun successfully in 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 (3 pass, zero skip). Version and binary hash are checked again before a case can pass; earlier 1.146.0 passes are superseded and retained."
+  ],
+  "retainedSupersededPasses": [
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-bbgNh5/S002-native-result.json",
+      "sha256": "3292930500540bc3f52a0cbad63ff8123359d2b1ac76b09efb8956518e961176",
+      "version": "1.141.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/S002-native-result.json",
+      "sha256": "61071004b2c1c8d4276bb17ca888831454fb5183f4fe506b682cbbc7a1395196",
+      "version": "1.141.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2Rn5A8/S002-native-result.json",
+      "sha256": "2d7e224a0d5906b9b5760623ca56dd2ed00066017bca9f5737753d862b88b732",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/S002-native-result.json",
+      "sha256": "ddf34d98377806472d8230fbe317b4dea531f1a80b70e1f95006e4a8247fd932",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8/S002-native-result.json",
+      "sha256": "f2cc51dab093aa988a33324fd4f91d305053d23b09deb295491d3b231d283389",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2iQb3V/S002-native-result.json",
+      "sha256": "319fe8c2797351ead5884aa49a5e643577470d4f39c2b73115c4f35d0161e326",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    }
+  ],
+  "currentInstalledVersion": "1.148.0"
 }

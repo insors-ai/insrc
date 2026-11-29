@@ -2,65 +2,65 @@
   "passed": true,
   "target": "current",
   "scenario": "native",
-  "version": "1.146.0",
+  "version": "1.148.0",
   "sourceHashes": {
     "scratch-editor-native-host.ts": "0f9e20218bcc86af21c9383c98ee1ed072ee9295f963d3f4ff77d5a46ccf0b88",
     "scratch-native-runner.ts": "b454cc924677bacbc2bd01c586adfb181575904cbdf9b4b9ce7c1184f38a521a",
     "scratch-native-cdp.ts": "33abecabe9dcbd4b08b9985a7ae5bdd1065e276cfce367cda14431a98d967bdc",
-    "scratch-native-list-models.ts": "f6b1c1ac01d27617e952ed7da4e67ee3279f6d566bd71a5a01c0660b81799a8f",
-    "scratch-saved-list-checks.ts": "feeffa5df35cd9ffc4d68f32d013b33f89a6ac74d37725e9e7776fa6cbe390ef",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
     "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
     "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
   },
   "toolHashes": {
-    "code": "47f63c7657e829cf08ddc44065186dff56bdb254455dcbd310a39a964f7b33dd",
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
     "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
     "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
     "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
   },
   "corpus": [
     {
-      "file": "20261129-185949-native-lifecycle-56757.md",
+      "file": "20261129-192156-native-lifecycle-137783.md",
       "sha256": "0b40d3f3f7f833210e95cb00eaaf90e04b6d40f57f6ea4fd49bcd6b4530cf0de"
     },
     {
-      "file": "20261129-185952-pending-concurrent-native-actions.md",
+      "file": "20261129-192158-pending-concurrent-native-actions.md",
       "sha256": "f7fa668afd1060482936496122eb81ffe74a7601dc198cc01c3eedb37852700a"
     }
   ],
   "results": [
     {
       "passed": true,
-      "vscode": "1.146.0",
+      "vscode": "1.148.0",
       "platform": "linux",
-      "uri": "file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8/home/.insrc/scratches/20261129-185949-native-lifecycle-56757.md",
+      "uri": "file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-P60vOZ/home/.insrc/scratches/20261129-192156-native-lifecycle-137783.md",
       "manualKeyboard": false,
       "proofLifecycle": [
         {
           "phase": "invalidate",
-          "at": 1795958990815
+          "at": 1795960316888
         },
         {
           "phase": "invalidate",
-          "at": 1795958991459
+          "at": 1795960317527
         },
         {
           "phase": "invalidate",
-          "at": 1795958992048
+          "at": 1795960318047
         },
         {
           "phase": "invalidate",
-          "at": 1795958992180
+          "at": 1795960318254
         },
         {
           "phase": "discard",
-          "at": 1795958993367
+          "at": 1795960319425
         },
         {
           "phase": "start",
-          "at": 1795958993374,
+          "at": 1795960319438,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -69,9 +69,9 @@
         },
         {
           "phase": "result",
-          "at": 1795958993382,
+          "at": 1795960319444,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -82,9 +82,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795958993384,
+          "at": 1795960319447,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -95,13 +95,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795958993385
+          "at": 1795960319448
         },
         {
           "phase": "confirm",
-          "at": 1795958993386,
+          "at": 1795960319449,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -112,13 +112,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795958993430
+          "at": 1795960319489
         },
         {
           "phase": "start",
-          "at": 1795958993440,
+          "at": 1795960319504,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -127,9 +127,9 @@
         },
         {
           "phase": "result",
-          "at": 1795958993441,
+          "at": 1795960319505,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -140,9 +140,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795958993444,
+          "at": 1795960319509,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -153,13 +153,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795958993444
+          "at": 1795960319510
         },
         {
           "phase": "confirm",
-          "at": 1795958993445,
+          "at": 1795960319511,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 2,
             "editId": "edit_2",
             "baseVersion": 2,
@@ -170,17 +170,17 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795958993802
+          "at": 1795960319870
         },
         {
           "phase": "discard",
-          "at": 1795958993842
+          "at": 1795960319906
         },
         {
           "phase": "start",
-          "at": 1795958993857,
+          "at": 1795960319921,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 4,
@@ -189,9 +189,9 @@
         },
         {
           "phase": "result",
-          "at": 1795958993859,
+          "at": 1795960319922,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 4,
@@ -202,9 +202,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795958993861,
+          "at": 1795960319925,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 4,
@@ -215,13 +215,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795958993862
+          "at": 1795960319926
         },
         {
           "phase": "confirm",
-          "at": 1795958993863,
+          "at": 1795960319927,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 3,
             "editId": "edit_3",
             "baseVersion": 4,
@@ -232,13 +232,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795958993923
+          "at": 1795960319984
         },
         {
           "phase": "start",
-          "at": 1795958994223,
+          "at": 1795960320284,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 5,
@@ -247,22 +247,9 @@
         },
         {
           "phase": "result",
-          "at": 1795958994224,
+          "at": 1795960320285,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
-            "draftSeq": 4,
-            "editId": "edit_4",
-            "baseVersion": 5,
-            "baseDigest": "6c6863b67821bd394b8894e4950724dc70b7d7d52c2f9fb980fc359a2ffd33c6"
-          },
-          "allowed": true,
-          "requestId": 4
-        },
-        {
-          "phase": "accept",
-          "at": 1795958995303,
-          "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 5,
@@ -272,14 +259,27 @@
           "requestId": 4
         },
         {
+          "phase": "accept",
+          "at": 1795960321371,
+          "identity": {
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "6c6863b67821bd394b8894e4950724dc70b7d7d52c2f9fb980fc359a2ffd33c6"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
           "phase": "discard",
-          "at": 1795958995304
+          "at": 1795960321372
         },
         {
           "phase": "confirm",
-          "at": 1795958995305,
+          "at": 1795960321373,
           "identity": {
-            "paneSessionId": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+            "paneSessionId": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
             "draftSeq": 4,
             "editId": "edit_4",
             "baseVersion": 5,
@@ -298,14 +298,14 @@
         "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
       },
       "pendingActions": {
-        "session": "bd66fb1e-6e52-4288-9608-de2505f1f185",
+        "session": "ab8fbf90-7569-4479-a1a1-28f965d47b40",
         "save": true,
         "undo": true,
         "redo": true,
         "autosave": true,
         "willSave": true,
         "browser": {
-          "lastInputAt": 1795958993922,
+          "lastInputAt": 1795960319983,
           "trustedInputs": 4,
           "allTrusted": true,
           "validates": 4,
@@ -407,20 +407,20 @@
           "actionInputs": [
             {
               "key": "s",
-              "at": 1795958993368,
-              "lastInputAt": 1795958993364,
+              "at": 1795960319426,
+              "lastInputAt": 1795960319423,
               "status": "Waiting for a typing gap…"
             },
             {
               "key": "z",
-              "at": 1795958993431,
-              "lastInputAt": 1795958993429,
+              "at": 1795960319490,
+              "lastInputAt": 1795960319488,
               "status": "Waiting for a typing gap…"
             },
             {
               "key": "Z",
-              "at": 1795958993843,
-              "lastInputAt": 1795958993841,
+              "at": 1795960319907,
+              "lastInputAt": 1795960319905,
               "status": "Waiting for a typing gap…"
             }
           ]
@@ -428,7 +428,7 @@
         "source": "# Pending proofSavedRedoCandidateAutoLatest\n",
         "savedInput": {
           "probe": {
-            "lastInputAt": 1795958993364,
+            "lastInputAt": 1795960319423,
             "trustedInputs": 1,
             "allTrusted": true,
             "validates": 0,
@@ -437,8 +437,8 @@
             "actionInputs": [
               {
                 "key": "s",
-                "at": 1795958993368,
-                "lastInputAt": 1795958993364,
+                "at": 1795960319426,
+                "lastInputAt": 1795960319423,
                 "status": "Waiting for a typing gap…"
               }
             ]
@@ -587,15 +587,15 @@
         "Scratchpad: Scratchpad focus could not be confirmed; retry Undo/Redo in this pane.",
         "Save may contain an earlier document version; pending draft remains recoverable."
       ],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-P60vOZ",
       "intentionalRestartCrash": false,
       "commandTrace": [
-        "2026-11-29 18:59:51.458 [trace] Executing Command 'undo' which has 8 bound.",
-        "2026-11-29 18:59:51.460 [trace] Command 'undo' was handled by 'custom-editor'.",
-        "2026-11-29 18:59:52.040 [trace] Executing Command 'redo' which has 8 bound.",
-        "2026-11-29 18:59:52.042 [trace] Command 'redo' was handled by 'custom-editor'.",
-        "2026-11-29 18:59:53.802 [trace] Executing Command 'undo' which has 8 bound.",
-        "2026-11-29 18:59:53.803 [trace] Command 'undo' was handled by 'custom-editor'."
+        "2026-11-29 19:21:57.526 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-11-29 19:21:57.527 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-11-29 19:21:58.046 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-11-29 19:21:58.048 [trace] Command 'redo' was handled by 'custom-editor'.",
+        "2026-11-29 19:21:59.870 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-11-29 19:21:59.871 [trace] Command 'undo' was handled by 'custom-editor'."
       ],
       "exitCode": 0,
       "timedOut": false,
@@ -603,13 +603,13 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:29:55.414Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
+      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:01.477Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
     }
   ],
-  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8",
+  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-P60vOZ",
   "coordinator": {
-    "runId": "9fc8b5bb-1558-4666-8ae0-1687f5325c68",
-    "inputFingerprint": "8e63c93cbd41aa495e979d0351124216a79f62000ce8fa7cd667491ae4a46ed3",
+    "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
+    "inputFingerprint": "936e74a84f908e6c1476b704f6b45f6e21ebda427414f9966765d3c6df4dc0ce",
     "outputFingerprint": "e543da325d5e87521cad7566335711d0ca222718ce59946e8a0399fb6fa976fd"
   }
 }

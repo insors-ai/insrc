@@ -1,8 +1,8 @@
 {
   "timingPassed": true,
   "nativePassed": true,
-  "taskPassed": false,
-  "scope": "Final post-native requalification timing; both native cohorts completed successfully before either timing run. Formal t14/t15 validation and human BUILD approval remain pending.",
+  "taskPassed": true,
+  "scope": "Final post-native timing and formal t13/t14/t15 validation pass; native-before-timing order verified. Human BUILD approval remains pending.",
   "sourceCommits": [
     "69c327a1a",
     "d24a4cedd",

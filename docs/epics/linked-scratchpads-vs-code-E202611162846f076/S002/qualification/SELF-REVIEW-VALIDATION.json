@@ -1,5 +1,5 @@
 {
-  "pendingTask": "t15",
+  "pendingTask": null,
   "humanBuildApprovalPending": true,
   "checks": [
     {
@@ -120,7 +120,7 @@
         {
           "check": "Concurrent search/update load preserves S001150msmedian render/1500msack and exact-native safety; no LLM workload during measurements. Cold startup progress/time reported separately, not silently folded out.",
           "satisfied": true,
-          "evidence": "Both runs retain 40 trusted baseline and 40 trusted loaded typing samples. Loaded ordinary render medians are 67.5/65.3ms and acknowledgement p95 values are 1150.5/1099.2ms; latest sustained, burst, resumed and Save outcomes also remain below 1500ms. The isolated measurement daemon runs production scratchpad services without providers. Each run separately retains 21 startup histories, with launch-to-ready times approximately 2.58–2.82 seconds."
+          "evidence": "Both runs retain 40 trusted baseline and 40 trusted loaded typing samples. Loaded ordinary render medians are 67.5/65.3ms and acknowledgement p95 values are 1150.5/1099.2ms; latest sustained, burst, resumed and Save outcomes also remain below 1500ms. The isolated measurement daemon runs production scratchpad services without providers. Each run separately retains 21 startup histories, with launch-to-ready times approximately 2.58\u20132.82 seconds."
         },
         {
           "check": "All qualification is fresh for current S002 runtime/source/corpus/native versions, not inherited S001 success. Include ingestion responsiveness under load and retain exact1000/1500msclock boundaries and query mix on both required native hosts.",
@@ -136,6 +136,14 @@
       "reason": "The scoped maintenance and regression assertions are substantive; original both-host native and timing evidence verifies every acceptance check, including the corrected qualification order.",
       "typecheckClean": true,
       "testsPassed": true
+    },
+    {
+      "taskId": "t15",
+      "passed": true,
+      "testsPassed": true,
+      "typecheckClean": true,
+      "source": "FINAL-GATE.json persisted system record recovery after MCP transporttimeout",
+      "reason": "All acceptance checks are supported by committed records, substantive daemon-passed tests and independently checked qualification evidence; t15 changes remain within packaging verification and task accounting."
     }
   ],
   "retainedOrderingRefusal": "T14-ORDER-REFUSAL.json"

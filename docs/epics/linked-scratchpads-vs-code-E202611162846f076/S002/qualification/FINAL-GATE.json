@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "source": "Persisted system BUILD, TASKS build-round and TESTS records produced by the registered insrc_build_step invocation. MCP response timed out after300s; no full verdict response was received.",
+  "transportError": "timed out awaiting tools/call after300s",
+  "fullReturnedCheckDetailsAvailable": false,
+  "taskId": "t15",
+  "persistedTaskRound": {
+    "id": "00mx2apb44009-61ca01db-7fcf-4937-aa3a-d9deeb2eb5de",
+    "actor": {
+      "id": "insrc:build",
+      "kind": "system",
+      "properties": {}
+    },
+    "timestamp": "2026-11-29T20:32:16.516Z",
+    "operation": "update",
+    "outcome": {
+      "result": "pass",
+      "summary": "All acceptance checks are supported by committed records, substantive daemon-passed tests and independently checked qualification evidence; t15 changes remain within packaging verification and task accounting.",
+      "data": {
+        "kind": "build-round",
+        "round": {
+          "testsPassed": true,
+          "typecheckClean": true
+        }
+      }
+    }
+  },
+  "buildRecord": {
+    "path": ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
+    "sha256": "a9bd1bb16558e3db2712c1d37f8c92f933c651caf63111a1d65c56daf6fc42ba",
+    "revision": {
+      "number": 44,
+      "contentHash": "d564cb2932e603114d7150641537d92e474d54258c6fe219be7a807dfe3a7cda",
+      "at": "2026-11-29T20:32:16.140Z",
+      "by": {
+        "id": "insrc:build",
+        "kind": "system",
+        "properties": {}
+      }
+    },
+    "passedTasks": 15
+  },
+  "testRecord": {
+    "path": ".insrc/artifacts/TESTS-2846f076fd5f785f-s2.json",
+    "sha256": "c7b51772ad47e2dd2bda15f27947781a8912f21cddf0dbf268777b4d72f1dea0",
+    "namedTests": 34,
+    "testsPassed": true
+  },
+  "humanBuildApprovalPending": true
+}

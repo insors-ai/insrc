@@ -1,5 +1,5 @@
 {
-  "status": "post-self-review-14-tasks-current-t15-final-validation-pending",
+  "status": "all15task-validations-passed-human-build-approval-pending",
   "packageAudit": {
     "vsix": {
       "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-self-review-fixed.vsix",
@@ -35,13 +35,11 @@
     }
   },
   "accounting": {
-    "currentPassedTasksBeforeT15": 14,
+    "passedTasks": 15,
     "plannedTasks": 15,
+    "passingNamedTests": 34,
     "plannedNamedTests": 34,
-    "pendingRevalidation": [
-      "t15"
-    ],
-    "priorMappingsPassed": true,
+    "allMappingsPassed": true,
     "humanBuildApprovalPending": true
   },
   "runs": [
@@ -345,6 +343,7 @@
     "performance-floor-self-review.json": "a4b7cf7b3109b5c8b2d36fe1c91d62c80c4e70e259946a1e4c902f1a04d1de01",
     "native-floor-native.json": "309db6972c05cd7c6ab902201382d6a8d253fb7e4c2a5276ec480ef008115742",
     "native-floor-lifecycle-self-review.json": "3705b429f359ac4c19861913953fbe7e7d13f392f33563e78090726ad97fb1b2",
+    "FINAL-GATE.json": "e9fbfb649a1f4892fd293c45e695ae9c516cf48090e29faf1c5bc710b2fcb28d",
     "native-current-authoring.json": "22c5122e2303dc5eaf13ced1fd5eaefbad9de170bbc98943be25249b13a7c008",
     "performance-floor-blocked.json": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
     "NATIVE-QUALIFICATION-PRE-SELF-REVIEW.json": "f33efb805c5935022b10e6a7e4c710d82f9fa29aba73f60391ce415c2a5d4277",
@@ -358,9 +357,10 @@
     "native-current-authoring-self-review-failed.json": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
     "POST-MAINTENANCE-QUALIFICATION-PRE-ORDER-FIX.json": "372b9f07df21a72d6d1b476a75369758203491918404208348816945067eca04",
     "NATIVE-OPEN-REPRODUCTION.json": "ac2babeb60884678adbdd84c146ba7c861db064dbddeb1bced3bbbb7e5a1e54a",
-    "SELF-REVIEW-VALIDATION.json": "8bc00df4bdcd6e0938d59e003a34b57dd7380ed1d2bfee3d02d59ac5db73feae",
+    "SELF-REVIEW-VALIDATION.json": "ada25dbdac8c5d2a461d7cb004d24bedb2b5920f060aea3b5dec9e2cbeccc055",
     "native-current-authoring-self-review.json": "c12bdb4cf048e1e531c5b7a84eab3ada5f8f8d2c170d755d877e51af1eeb9ddf",
-    "POST-MAINTENANCE-QUALIFICATION.json": "689315362bf0f01efda0812934f39e5383db4db4fe3cdb5df88bb46162c0dcc3",
+    "T15-ACCOUNTING-REFUSALS.json": "0832a9b0dd179bde99b1ccb87136ef195ad11aabf81ffb591e4bcb5fb01d5a2f",
+    "POST-MAINTENANCE-QUALIFICATION.json": "cfcf49ce7508beb7de2a83a7172cc31e93ad27a2ea130ad96748916406443973",
     "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515",
     "performance-current-self-review.json": "86cdebae76fcf0df11ad983b6b803c9529bf2ed5122b835d1ca5fac6f42896f7"
   },
@@ -402,7 +402,7 @@
       "nativeBeforeTiming": true
     }
   ],
-  "scope": "Three self-review recovery repairs pass t8/t9/t10. Fresh native t13 and correctly ordered post-native timing t14 revalidate. t15 is not preclaimed; this final gate will regenerate its current test/accounting record before human handoff.",
-  "pendingFinalGate": true,
-  "priorFinalGateRecords": "T15-ACCOUNTING-REFUSALS.json"
+  "scope": "All three self-review fixes and all15task validations pass. Current final native/timing/package/source evidence is audited; t15 passed is recovered from system-persisted BUILD/TASKS records after the MCP reply timed out. Human approval is separate.",
+  "priorFinalGateRecords": "T15-ACCOUNTING-REFUSALS.json",
+  "finalGate": "FINAL-GATE.json"
 }

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 41,
-        "contentHash": "644547b679ba03c0d7593d93591e26c6eea66599d18fcbbad1c2e7c3806b2e6b",
-        "at": "2026-11-29T20:10:33.710Z",
+        "number": 42,
+        "contentHash": "b5b5178fc4c3ffd7f9dc8de4f748f01e4d033c508a6fed5dddd6f8e60d83cbbe",
+        "at": "2026-11-29T20:15:52.941Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T20:10:33.525Z",
+    "updatedAt": "2026-11-29T20:15:52.679Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 41
+    "revision": 42
   },
   "body": {
     "tasks": [
@@ -4044,8 +4044,8 @@
       },
       {
         "taskId": "t15",
-        "commit": "b96025cc6",
-        "ranAt": "2026-11-29T18:42:08.907Z",
+        "commit": "0cfb7039b",
+        "ranAt": "2026-11-29T20:15:52.679Z",
         "testsPassed": true,
         "tests": [
           {
@@ -4079,7 +4079,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "Committed S002/qualification/FINAL-AUDIT.json; POST-MAINTENANCE-QUALIFICATION.json; NATIVE-QUALIFICATION.json; NATIVE-OPEN-REPRODUCTION.json. Exact VSIX SHA360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a; main backend assets match audited outputs. Canonical package/client run57effeaf-1617-4f12-90dd-edb4550ff4ca and RPC/store run5121cff7-459a-43d8-a8d3-f43eea6b8bbf pass with no skips; run/cleanup hashes recorded. Final native6cohorts and both performance cohorts audited against current source/runtime/tool/corpus with owned processes disposed. Formal t13 and t14 revalidation PASS; t15 itself is pending this gate, not preclaimed."
+              "evidence": "Committed current FINAL-AUDIT.json and SELF-REVIEW-VALIDATION.json: all14 other task mappings pass; all34planned names accounted for, with t15 final gate explicitly pending rather than preclaimed. Real production VSIX /home/subho/.insrc/qualification/scratchpad-s002/S002-self-review-fixed.vsix SHA1a6abaf20d40dd271ac6f8d07f1c07e7d7a081d64a33bca4cf70c27a639d48dc;122entries, required worker/editor/DTO methods/home scope present, tests/probes absent. Fresh final native6cohorts pass on1.141.0/1.148.0; both entirely new final timing cohorts follow successful native closure, recorded qualificationOrder verified from original journals/prepared timestamps. Current proof/runtime/source/tool/corpus/update hashes match; owned-process cleanup confirmed. Offline backend51passes/frontend35passes, final packaging/browser65passes, no skips. Old/superseded/failed and unresolved first authoring attempt remain retained, not selected as final success. Old daemon UpdateRequired/Retry and source/sc1/derived-cache-only rollback verified. Current generated BUILD/TESTS/task records committed before this gate; its own regenerated t15 result will be committed before human handoff. Targeted suites/full coordinated builds and native qualification, no claim of unrelated full-repository sweep or Windows/macOS coverage."
             }
           }
         ],
@@ -4088,7 +4088,7 @@
             "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1657,
+            "durationMs": 1613,
             "titles": [
               {
                 "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
@@ -4113,7 +4113,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6317,
+            "durationMs": 6145,
             "titles": [
               {
                 "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
@@ -4125,6 +4125,10 @@
               },
               {
                 "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors",
                 "result": "pass"
               },
               {
@@ -4146,7 +4150,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1359,
+            "durationMs": 1332,
             "titles": [
               {
                 "title": "Milkdown lockfile pins one compatible dependency graph",

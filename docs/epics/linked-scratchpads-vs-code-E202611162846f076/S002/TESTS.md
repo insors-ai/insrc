@@ -443,7 +443,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Corrected fina
 
 ## t15
 
-Run at 2026-11-29T18:42:08.907Z on commit `b96025cc6`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+Run at 2026-11-29T20:15:52.679Z on commit `0cfb7039b`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 **integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets**
 
@@ -455,12 +455,12 @@ Run at 2026-11-29T18:42:08.907Z on commit `b96025cc6`. Tests check: **passed**. 
 
 **smoke: Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: Committed S002/qualification/FINAL-AUDIT.json; POST-MAINTENANCE-QUALIFICATION.json; NATIVE-QUALIFICATION.json; NATIVE-OPEN-REPRODUCTION.json. Exact VSIX SHA360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a; main backend assets match audited outputs. Canonical package/client run57effeaf-1617-4f12-90dd-edb4550ff4ca and RPC/store run5121cff7-459a-43d8-a8d3-f43eea6b8bbf pass with no skips; run/cleanup hashes recorded. Final native6cohorts and both performance cohorts audited against current source/runtime/tool/corpus with owned processes disposed. Formal t13 and t14 revalidation PASS; t15 itself is pending this gate, not preclaimed.
+Reported by the builder, not run by the gate: **pass**. Evidence: Committed current FINAL-AUDIT.json and SELF-REVIEW-VALIDATION.json: all14 other task mappings pass; all34planned names accounted for, with t15 final gate explicitly pending rather than preclaimed. Real production VSIX /home/subho/.insrc/qualification/scratchpad-s002/S002-self-review-fixed.vsix SHA1a6abaf20d40dd271ac6f8d07f1c07e7d7a081d64a33bca4cf70c27a639d48dc;122entries, required worker/editor/DTO methods/home scope present, tests/probes absent. Fresh final native6cohorts pass on1.141.0/1.148.0; both entirely new final timing cohorts follow successful native closure, recorded qualificationOrder verified from original journals/prepared timestamps. Current proof/runtime/source/tool/corpus/update hashes match; owned-process cleanup confirmed. Offline backend51passes/frontend35passes, final packaging/browser65passes, no skips. Old/superseded/failed and unresolved first authoring attempt remain retained, not selected as final success. Old daemon UpdateRequired/Retry and source/sc1/derived-cache-only rollback verified. Current generated BUILD/TESTS/task records committed before this gate; its own regenerated t15 result will be committed before human handoff. Targeted suites/full coordinated builds and native qualification, no claim of unrelated full-repository sweep or Windows/macOS coverage.
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.7 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 6 | 6.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.4 s |  |
+| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.6 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.3 s |  |

@@ -133,8 +133,18 @@ interface Context {
 	readonly modelId:   string;
 }
 
-async function call(ctx: Context, args: readonly string[], stdin?: string, env?: NodeJS.ProcessEnv): Promise<ProcessGroupResult> {
-	const r = await serial(() => ctx.run(ctx.bin, args, { timeoutMs: ctx.timeoutMs, cwd: ctx.cwd, ...(stdin !== undefined ? { stdin } : {}), ...(env !== undefined ? { env } : {}) }));
+/** `deadline`, when given, bounds this call's OWN subprocess timeout to
+ *  whatever remains of a shared budget by the time this call actually
+ *  starts running -- not when it was merely enqueued behind this module's
+ *  one-at-a-time serialization. A budget already exhausted by the time the
+ *  serial slot is acquired never spawns at all. */
+async function call(ctx: Context, args: readonly string[], stdin?: string, env?: NodeJS.ProcessEnv, deadline?: number): Promise<ProcessGroupResult> {
+	const r = await serial(() => {
+		if (deadline === undefined) return ctx.run(ctx.bin, args, { timeoutMs: ctx.timeoutMs, cwd: ctx.cwd, ...(stdin !== undefined ? { stdin } : {}), ...(env !== undefined ? { env } : {}) });
+		const remainingMs = deadline - Date.now();
+		if (remainingMs <= 0) return Promise.resolve({ stdout: '', stderr: '', exitCode: -1, timedOut: true, durationMs: 0, spawnError: undefined });
+		return ctx.run(ctx.bin, args, { timeoutMs: Math.min(ctx.timeoutMs, remainingMs), cwd: ctx.cwd, ...(stdin !== undefined ? { stdin } : {}), ...(env !== undefined ? { env } : {}) });
+	});
 	log.info({ family: ctx.family, modelId: ctx.modelId, cli: ctx.kind, args, exitCode: r.exitCode, timedOut: r.timedOut, spawnError: r.spawnError, durationMs: r.durationMs }, 'model check: CLI call');
 	return r;
 }
@@ -420,12 +430,15 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 
 	/** One headless probe, --output-dir'd into its own fresh temp dir (removed
 	 *  in a finally, AFTER the export is read -- never before). `effort`
-	 *  overrides `--thinking`; omitted for the model-liveness probe itself. */
-	const probe = async (effort: string | undefined): Promise<{ readonly run: ProcessGroupResult; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> => {
+	 *  overrides `--thinking`; omitted for the model-liveness probe itself.
+	 *  `deadline`, when given, bounds the underlying subprocess call's own
+	 *  timeout to whatever remains of the shared per-effort budget by the
+	 *  time it actually starts running (see `call`'s own doc comment). */
+	const probe = async (effort: string | undefined, deadline?: number): Promise<{ readonly run: ProcessGroupResult; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> => {
 		const exportDir = mkdtempSync(join(tmpdir(), 'insrc-vibe-check-'));
 		try {
 			const args = ['-p', '--output', 'text', '--output-dir', exportDir, ...(effort !== undefined ? ['--thinking', effort] : [])];
-			const run = await call(ctx, args, PROBE_PROMPT, { ...process.env, VIBE_ACTIVE_MODEL: ctx.modelId });
+			const run = await call(ctx, args, PROBE_PROMPT, { ...process.env, VIBE_ACTIVE_MODEL: ctx.modelId }, deadline);
 			const evidence = await readVibeExportEvidence(exportDir, p => readFile(p, 'utf8'));
 			return { run, evidence };
 		} finally {
@@ -436,7 +449,13 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 	const live = await probe(undefined);
 	const liveDown = unreachable(ctx, live.run);
 	const liveMatches = vibeActiveModelMatches(ctx.modelId, live.evidence.activeModel, registry);
+	// A nonzero exit code is disqualifying on its own -- a liveness subprocess
+	// that exits nonzero never counts as affirmative evidence, even alongside
+	// an export.json that otherwise looks like a finished, error-free run (a
+	// crash AFTER the export was flushed but BEFORE a clean exit is still a
+	// failed run, not a confirmed one).
 	const liveOk = liveDown === undefined
+		&& live.run.exitCode === 0
 		&& live.evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && live.evidence.errorMessage === undefined
 		&& liveMatches;
 	if (!liveOk) {
@@ -447,6 +466,7 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 		// because the run also failed to complete cleanly.
 		const reasons: string[] = [];
 		if (liveDown !== undefined) reasons.push(liveDown);
+		if (liveDown === undefined && live.run.exitCode !== 0) reasons.push(`the vibe CLI's model-liveness run exited ${live.run.exitCode}`);
 		if (live.evidence.outcome !== undefined && live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome})`);
 		if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
 		if (live.evidence.activeModel !== undefined && !liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel}, not ${ctx.modelId}`);
@@ -470,7 +490,7 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 			efforts.push(noUsableRun(effort, 'the shared check deadline was exhausted before this effort could be probed'));
 			continue;
 		}
-		const { run, evidence } = await probe(effort);
+		const { run, evidence } = await probe(effort, deadline);
 		// Case (1), checked first and always wins over case (2): a deterministic
 		// refusal signal, independent of whatever the export otherwise shows.
 		if (vibeThinkingDowngradeWarning(run.stderr, effort)) {
@@ -482,15 +502,22 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the run refused '${effort}': ${evidence.errorMessage ?? evidence.outcome}` });
 			continue;
 		}
-		// Case (2): unreachable, OR a completed run whose outcome is not the
-		// live-confirmed success value 'finished' (including no outcome/error
-		// at all, and a failure-class outcome that names no specific effort).
+		// Case (2): unreachable, a nonzero exit, OR a completed run whose
+		// outcome is not the live-confirmed success value 'finished'
+		// (including no outcome/error at all, and a failure-class outcome
+		// that names no specific effort) -- OR one that DOES claim success
+		// but also carries an export error the effort-naming check above
+		// didn't catch (a generic, effort-agnostic backend error alongside
+		// outcome:'finished' is a contradictory, never-affirmative state).
 		const effortDown = unreachable(ctx, run);
 		if (effortDown !== undefined) { efforts.push(noUsableRun(effort, effortDown)); continue; }
-		if (evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) {
+		if (run.exitCode !== 0) { efforts.push(noUsableRun(effort, `the run exited ${run.exitCode}`)); continue; }
+		if (evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME || evidence.errorMessage !== undefined) {
 			efforts.push(noUsableRun(effort, evidence.outcome === undefined && evidence.errorMessage === undefined
 				? 'the export carried no completion evidence at all'
-				: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
+				: evidence.errorMessage !== undefined
+					? `the export reported an error: ${evidence.errorMessage}`
+					: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
 			continue;
 		}
 		// The model-liveness gate proved vibeActiveModelMatches ONCE, for the
@@ -499,6 +526,15 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 		// must reconfirm against, never inherited from the earlier gate.
 		if (!vibeActiveModelMatches(ctx.modelId, evidence.activeModel, registry)) {
 			efforts.push(noUsableRun(effort, `the run reported active_model ${evidence.activeModel ?? 'none'}, not ${ctx.modelId} -- a model substitution, not a confirmed run of the requested model`));
+			continue;
+		}
+		// Positive (case 3) evidence that only arrives AFTER the shared
+		// deadline has since passed (this probe's own run consumed the rest
+		// of the budget, even though it started before the deadline) is
+		// never accepted -- the deadline bounds the whole phase's RESULTS,
+		// not merely which probes get to start.
+		if (Date.now() >= deadline) {
+			efforts.push(noUsableRun(effort, "the shared check deadline was exhausted before this effort's own result arrived"));
 			continue;
 		}
 		// Case (3), the ONLY path that can ever produce 'recognised-unconfirmed':

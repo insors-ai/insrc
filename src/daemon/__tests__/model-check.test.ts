@@ -709,8 +709,10 @@ async function checkVibeWith(script: readonly VibeCallSpec[], claimedEfforts: re
 
 test("An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget", async () => {
 	// Liveness probe (call 1) returns instantly; the first effort's own probe
-	// (call 2) sleeps past the whole shared budget, so the SECOND effort's own
-	// turn finds the deadline already gone -- never probed at all.
+	// (call 2) sleeps past the whole shared budget. The deadline bounds the
+	// whole phase's RESULTS, not merely which probes get to start: 'high'
+	// itself overran the budget (its own result arrived after the deadline),
+	// so it is ALSO rejected, not merely 'low' (whose turn never starts at all).
 	const result = await checkVibeWith(
 		[{ exportJson: liveExport() }, { exportJson: liveExport(), sleepMs: 40 }],
 		['high', 'low'],
@@ -719,10 +721,20 @@ test("An effort never probed (deadline exhausted before its turn) is classified 
 	assert.equal(result.runs, true);
 	const high = result.efforts.find(e => e.effort === 'high')!;
 	const low = result.efforts.find(e => e.effort === 'low')!;
-	assert.equal(high.verdict, 'recognised-unconfirmed', "the first effort's own probe still ran and completed before the deadline check for the SECOND");
+	assert.equal(high.verdict, 'rejected', "the first effort's own result arrived after the shared deadline had already passed");
+	assert.match(high.evidence, /deadline/i);
 	assert.equal(low.verdict, 'rejected');
 	assert.match(low.evidence, /deadline/i);
 	assert.match(low.evidence, /low/);
+});
+
+test("an effort whose probe starts before the shared deadline but returns a genuinely successful result WELL within budget is still classified 'recognised-unconfirmed' -- the post-probe deadline check does not reject fast, on-time results", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: liveExport() }],
+		['high'],
+		20_000,
+	);
+	assert.equal(result.efforts[0]!.verdict, 'recognised-unconfirmed');
 });
 
 test("An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'", async () => {
@@ -857,6 +869,35 @@ test("The model-liveness gate reports runs:false with an error naming the mismat
 	assert.equal(failedButMatched.runs, false);
 	assert.match(failedButMatched.error ?? '', /infrastructure_failure|not finish/);
 	assert.deepEqual(failedButMatched.efforts, [{ effort: 'high', verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' }]);
+});
+
+test("A model-liveness probe that exits nonzero never counts as affirmative evidence, even alongside an export.json that otherwise looks like a finished, matching, error-free run", async () => {
+	const result = await checkVibeWith([{ exitCode: 2, exportJson: liveExport() }], ['high']);
+	assert.equal(result.runs, false);
+	assert.match(result.error ?? '', /exited 2/);
+	assert.deepEqual(result.efforts, [{ effort: 'high', verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' }]);
+});
+
+test("An effort export reporting outcome:'finished' alongside a generic, effort-agnostic export error is never classified 'recognised-unconfirmed' -- a contradictory export is never affirmative evidence just because its text doesn't happen to name the claimed effort", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', error: 'backend unavailable', config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /backend unavailable/);
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
+	assert.equal(decision.ok, false);
+});
+
+test("An effort probe that exits nonzero never counts as affirmative evidence, even alongside a finished, matching, error-free export", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exitCode: 3, exportJson: liveExport() }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /exited 3/);
 });
 
 // ── checkModel -> approveCheck, end to end (s5/t6) ──────────────────────────

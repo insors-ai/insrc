@@ -26,7 +26,7 @@ import { join } from 'node:path';
 
 import { validateModelCatalog, type FamilyDefinition } from '../model-catalog.js';
 import { buildModelRegistry } from '../model-registry.js';
-import { readVibeExportEvidence, vibeActiveModelMatches, vibeThinkingDowngradeWarning } from '../model-check.js';
+import { PROBE_PROMPT, readVibeExportEvidence, vibeActiveModelMatches, vibeThinkingDowngradeWarning } from '../model-check.js';
 
 const LIVE = process.env['INSRC_LIVE_TESTS'] === '1';
 const skip = LIVE ? false : 'set INSRC_LIVE_TESTS=1 to run against the installed vibe CLI';
@@ -57,6 +57,29 @@ async function dispatch(modelId: string, effort: string | undefined): Promise<{ 
 	}
 }
 
+/** The REAL production launch convention -- `checkVibe`'s own `probe()` (and,
+ *  underneath it, `call()`) never passes `--model`: the model is selected via
+ *  the `VIBE_ACTIVE_MODEL` env var, and the prompt is piped over stdin rather
+ *  than given positionally. `dispatch()` above, using `--model` + a positional
+ *  prompt, is a DIFFERENT launch path -- useful for sweeping every catalog id
+ *  and alias quickly, but it never actually exercises the code path production
+ *  runs. This dispatches the production path itself, so the live sweep proves
+ *  the real checker's own invocation (env-var selection + stdin prompt), not
+ *  just a convenient stand-in for it. */
+async function dispatchProduction(modelId: string, effort: string | undefined): Promise<{ readonly stderr: string; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-t7-live-prod-'));
+	try {
+		const args = ['-p', '--output', 'text', '--output-dir', dir, ...(effort !== undefined ? ['--thinking', effort] : [])];
+		const r = spawnSync('vibe', args, { encoding: 'utf8', timeout: 60_000, input: PROBE_PROMPT, env: { ...process.env, VIBE_ACTIVE_MODEL: modelId } });
+		const stderr = r.stderr ?? '';
+		const evidence = await readVibeExportEvidence(dir, (p) => Promise.resolve(readFileSync(p, 'utf8')));
+		appendFileSync(LOG_PATH, `${JSON.stringify({ modelId, effort, exitCode: r.status, stderr, evidence, launchPath: 'production' })}\n`);
+		return { stderr, evidence };
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
 test('model-check-vibe-live.test.ts: every shipped cli-vibe model id and its retained aliases dispatch successfully with vibeActiveModelMatches confirming the observed active_model; every declared effort runs without a downgrade or backend rejection; tier defaults and the summariser model resolve to a model this sweep confirms', { skip, timeout: 900_000 }, async () => {
 	writeFileSync(LOG_PATH, `# insrc s5/t7 live sweep -- ${new Date().toISOString()}\n`);
 	const file = validateModelCatalog();
@@ -80,13 +103,24 @@ test('model-check-vibe-live.test.ts: every shipped cli-vibe model id and its ret
 			assert.ok(vibeActiveModelMatches(alias, aliased.evidence.activeModel, registry), `${model.id} alias '${alias}': active_model ${aliased.evidence.activeModel}`);
 		}
 
-		// The model's FULL declared efforts list, each its own dispatch.
+		// The model's FULL declared efforts list, each its own dispatch -- via
+		// BOTH launch paths: the `--model` sweep dispatch (quick, used for the
+		// base/alias checks above too) AND the real production launch path
+		// (VIBE_ACTIVE_MODEL + stdin), so a substituted model on an effort turn
+		// is caught under the exact invocation production actually uses, not
+		// just the convenient stand-in.
 		for (const effort of model.efforts) {
 			const probed = await dispatch(model.id, effort);
 			assert.ok(!vibeThinkingDowngradeWarning(probed.stderr, effort), `${model.id}/${effort}: silently downgraded (stderr: ${probed.stderr})`);
 			const namesEffort = (text: string | undefined): boolean => text !== undefined && text.includes(effort);
 			assert.ok(!namesEffort(probed.evidence.outcome) && !namesEffort(probed.evidence.errorMessage), `${model.id}/${effort}: backend rejection naming the effort (${JSON.stringify(probed.evidence)})`);
 			assert.equal(probed.evidence.outcome, 'finished', `${model.id}/${effort}: ${JSON.stringify(probed.evidence)}`);
+			assert.ok(vibeActiveModelMatches(model.id, probed.evidence.activeModel, registry), `${model.id}/${effort}: active_model ${probed.evidence.activeModel} -- a model substitution on this specific effort turn`);
+
+			const prodProbed = await dispatchProduction(model.id, effort);
+			assert.ok(!vibeThinkingDowngradeWarning(prodProbed.stderr, effort), `${model.id}/${effort} (production path): silently downgraded (stderr: ${prodProbed.stderr})`);
+			assert.equal(prodProbed.evidence.outcome, 'finished', `${model.id}/${effort} (production path): ${JSON.stringify(prodProbed.evidence)}`);
+			assert.ok(vibeActiveModelMatches(model.id, prodProbed.evidence.activeModel, registry), `${model.id}/${effort} (production path): active_model ${prodProbed.evidence.activeModel}`);
 		}
 	}
 

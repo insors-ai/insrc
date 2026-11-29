@@ -600,9 +600,28 @@ test('readVibeExportEvidence returns all three fields undefined for a missing, u
 	const notAnObject = async (): Promise<string> => JSON.stringify([1, 2, 3]);
 	assert.deepEqual(await readVibeExportEvidence('/array', notAnObject), {});
 
-	// Fields present but the wrong type are never coerced into a fabricated value.
+	// outcome/activeModel fields present but the wrong type are never coerced
+	// into a fabricated value -- but an `error` field present in neither the
+	// string nor { message } shape is NOT equivalent to no error at all
+	// (review r3, 979e48be8): its mere presence must still surface as a
+	// (placeholder) errorMessage, never silently dropped.
 	const wrongTypes = async (): Promise<string> => JSON.stringify({ outcome: 42, config: { active_model: null }, error: 7 });
-	assert.deepEqual(await readVibeExportEvidence('/wrong-types', wrongTypes), {});
+	assert.deepEqual(await readVibeExportEvidence('/wrong-types', wrongTypes), { errorMessage: 'the export reported an error of an unrecognized shape' });
+
+	// `error: null` and `error` entirely absent are both genuinely "no error".
+	const nullError = async (): Promise<string> => JSON.stringify({ outcome: 'finished', error: null });
+	assert.deepEqual(await readVibeExportEvidence('/null-error', nullError), { outcome: 'finished' });
+});
+
+test("readVibeExportEvidence's stopReason field: a string stop_reason is read, null is absence, and a wrong type is the whole export's own failure to be read", async () => {
+	const withReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 'max_turns' });
+	assert.deepEqual(await readVibeExportEvidence('/with-reason', withReason), { outcome: 'finished', stopReason: 'max_turns' });
+
+	const nullReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: null });
+	assert.deepEqual(await readVibeExportEvidence('/null-reason', nullReason), { outcome: 'finished' });
+
+	const noReasonKey = async (): Promise<string> => JSON.stringify({ outcome: 'finished' });
+	assert.deepEqual(await readVibeExportEvidence('/no-reason-key', noReasonKey), { outcome: 'finished' });
 });
 
 // ── vibeThinkingDowngradeWarning (s5/t3) ────────────────────────────────────
@@ -898,6 +917,39 @@ test("An effort probe that exits nonzero never counts as affirmative evidence, e
 	assert.equal(result.runs, true);
 	assert.equal(result.efforts[0]!.verdict, 'rejected');
 	assert.match(result.efforts[0]!.evidence, /exited 3/);
+});
+
+test("An effort export carrying a non-null stop_reason is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r3, 979e48be8)", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', stop_reason: 'max_turns', config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /stop_reason/);
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
+	assert.equal(decision.ok, false);
+});
+
+test("An effort export carrying an error field present but in a shape readVibeExportEvidence cannot extract a message from (e.g. an empty object) is never classified 'recognised-unconfirmed' -- its mere presence, not its shape, is what disqualifies it (review r3, 979e48be8)", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', error: {}, config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /unrecognized shape/);
+});
+
+test("The model-liveness gate also refuses a non-null stop_reason or an unrecognized-shape error, even with a zero exit and a matching active model (review r3, 979e48be8)", async () => {
+	const stopReasonLive = await checkVibeWith([{ exportJson: { outcome: 'finished', stop_reason: 'max_turns', config: { active_model: vibeModelId } } }], ['high']);
+	assert.equal(stopReasonLive.runs, false);
+	assert.match(stopReasonLive.error ?? '', /stop_reason/);
+
+	_resetModelChecksForTests();
+	const unrecognizedErrorLive = await checkVibeWith([{ exportJson: { outcome: 'finished', error: {}, config: { active_model: vibeModelId } } }], ['high']);
+	assert.equal(unrecognizedErrorLive.runs, false);
+	assert.match(unrecognizedErrorLive.error ?? '', /unrecognized shape/);
 });
 
 // ── checkModel -> approveCheck, end to end (s5/t6) ──────────────────────────

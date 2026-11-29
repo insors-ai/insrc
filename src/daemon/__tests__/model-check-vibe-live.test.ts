@@ -26,7 +26,7 @@ import { join } from 'node:path';
 
 import { validateModelCatalog, type FamilyDefinition } from '../model-catalog.js';
 import { buildModelRegistry } from '../model-registry.js';
-import { PROBE_PROMPT, readVibeExportEvidence, vibeActiveModelMatches, vibeThinkingDowngradeWarning } from '../model-check.js';
+import { PROBE_PROMPT, readVibeExportEvidence, vibeActiveModelMatches, vibeRunSucceeded, vibeThinkingDowngradeWarning } from '../model-check.js';
 
 const LIVE = process.env['INSRC_LIVE_TESTS'] === '1';
 const skip = LIVE ? false : 'set INSRC_LIVE_TESTS=1 to run against the installed vibe CLI';
@@ -43,7 +43,7 @@ const LOG_PATH = join(tmpdir(), 'insrc-vibe-t7-live.log');
  *  stderr warning to show for it; execFileSync's own stderr capture only
  *  fires on a THROWN (nonzero) exit, which would make this exact check a
  *  silent no-op for the one case it most needs to catch. */
-async function dispatch(modelId: string, effort: string | undefined): Promise<{ readonly stderr: string; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> {
+async function dispatch(modelId: string, effort: string | undefined): Promise<{ readonly exitCode: number | null; readonly stderr: string; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> {
 	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-t7-live-'));
 	try {
 		const args = ['-p', 'Reply with the single word OK.', '--model', modelId, '--approval-policy', 'auto-approve', '--output-dir', dir, ...(effort !== undefined ? ['--thinking', effort] : [])];
@@ -51,7 +51,7 @@ async function dispatch(modelId: string, effort: string | undefined): Promise<{ 
 		const stderr = r.stderr ?? '';
 		const evidence = await readVibeExportEvidence(dir, (p) => Promise.resolve(readFileSync(p, 'utf8')));
 		appendFileSync(LOG_PATH, `${JSON.stringify({ modelId, effort, exitCode: r.status, stderr, evidence })}\n`);
-		return { stderr, evidence };
+		return { exitCode: r.status, stderr, evidence };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -66,7 +66,7 @@ async function dispatch(modelId: string, effort: string | undefined): Promise<{ 
  *  runs. This dispatches the production path itself, so the live sweep proves
  *  the real checker's own invocation (env-var selection + stdin prompt), not
  *  just a convenient stand-in for it. */
-async function dispatchProduction(modelId: string, effort: string | undefined): Promise<{ readonly stderr: string; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> {
+async function dispatchProduction(modelId: string, effort: string | undefined): Promise<{ readonly exitCode: number | null; readonly stderr: string; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> {
 	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-t7-live-prod-'));
 	try {
 		const args = ['-p', '--output', 'text', '--output-dir', dir, ...(effort !== undefined ? ['--thinking', effort] : [])];
@@ -74,7 +74,7 @@ async function dispatchProduction(modelId: string, effort: string | undefined): 
 		const stderr = r.stderr ?? '';
 		const evidence = await readVibeExportEvidence(dir, (p) => Promise.resolve(readFileSync(p, 'utf8')));
 		appendFileSync(LOG_PATH, `${JSON.stringify({ modelId, effort, exitCode: r.status, stderr, evidence, launchPath: 'production' })}\n`);
-		return { stderr, evidence };
+		return { exitCode: r.status, stderr, evidence };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -89,17 +89,28 @@ test('model-check-vibe-live.test.ts: every shipped cli-vibe model id and its ret
 
 	const confirmedModelIds = new Set<string>();
 
+	// The ONE affirmative-completion check every dispatch in this sweep must
+	// pass: a zero exit code AND `vibeRunSucceeded` -- the exact shared
+	// predicate `checkVibe` itself uses (review r3, 979e48be8: a nonzero
+	// exit, or a finished-looking export with a non-null stop_reason or an
+	// unrecognized-shape error, must never make this sweep green, the same
+	// way it must never make the real checker admit an effort).
+	const confirmedCompletion = (d: { readonly exitCode: number | null; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }, label: string): void => {
+		assert.equal(d.exitCode, 0, `${label}: exited ${d.exitCode} (${JSON.stringify(d.evidence)})`);
+		assert.ok(vibeRunSucceeded(d.evidence), `${label}: not a confirmed success (${JSON.stringify(d.evidence)})`);
+	};
+
 	for (const model of vibe.models) {
 		// Every model id itself, dispatched once with no effort override.
 		const own = await dispatch(model.id, undefined);
-		assert.equal(own.evidence.outcome, 'finished', `${model.id} (own id): ${JSON.stringify(own.evidence)}`);
+		confirmedCompletion(own, `${model.id} (own id)`);
 		assert.ok(vibeActiveModelMatches(model.id, own.evidence.activeModel, registry), `${model.id} (own id): active_model ${own.evidence.activeModel}`);
 		confirmedModelIds.add(model.id);
 
 		// Every retained alias, dispatched the same way (the s5/t1 rename's own guarantee).
 		for (const alias of model.aliases ?? []) {
 			const aliased = await dispatch(alias, undefined);
-			assert.equal(aliased.evidence.outcome, 'finished', `${model.id} alias '${alias}': ${JSON.stringify(aliased.evidence)}`);
+			confirmedCompletion(aliased, `${model.id} alias '${alias}'`);
 			assert.ok(vibeActiveModelMatches(alias, aliased.evidence.activeModel, registry), `${model.id} alias '${alias}': active_model ${aliased.evidence.activeModel}`);
 		}
 
@@ -114,12 +125,12 @@ test('model-check-vibe-live.test.ts: every shipped cli-vibe model id and its ret
 			assert.ok(!vibeThinkingDowngradeWarning(probed.stderr, effort), `${model.id}/${effort}: silently downgraded (stderr: ${probed.stderr})`);
 			const namesEffort = (text: string | undefined): boolean => text !== undefined && text.includes(effort);
 			assert.ok(!namesEffort(probed.evidence.outcome) && !namesEffort(probed.evidence.errorMessage), `${model.id}/${effort}: backend rejection naming the effort (${JSON.stringify(probed.evidence)})`);
-			assert.equal(probed.evidence.outcome, 'finished', `${model.id}/${effort}: ${JSON.stringify(probed.evidence)}`);
+			confirmedCompletion(probed, `${model.id}/${effort}`);
 			assert.ok(vibeActiveModelMatches(model.id, probed.evidence.activeModel, registry), `${model.id}/${effort}: active_model ${probed.evidence.activeModel} -- a model substitution on this specific effort turn`);
 
 			const prodProbed = await dispatchProduction(model.id, effort);
 			assert.ok(!vibeThinkingDowngradeWarning(prodProbed.stderr, effort), `${model.id}/${effort} (production path): silently downgraded (stderr: ${prodProbed.stderr})`);
-			assert.equal(prodProbed.evidence.outcome, 'finished', `${model.id}/${effort} (production path): ${JSON.stringify(prodProbed.evidence)}`);
+			confirmedCompletion(prodProbed, `${model.id}/${effort} (production path)`);
 			assert.ok(vibeActiveModelMatches(model.id, prodProbed.evidence.activeModel, registry), `${model.id}/${effort} (production path): active_model ${prodProbed.evidence.activeModel}`);
 		}
 	}

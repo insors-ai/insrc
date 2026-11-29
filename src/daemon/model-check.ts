@@ -328,16 +328,24 @@ const VIBE_SUCCESSFUL_OUTCOME = 'finished';
 
 /** One `[[mcp_servers]]`-probe's `export.json` (--output-dir), read via the
  *  injected `readFile` seam: the active model the run actually used, the
- *  run's own outcome string, and an error message when the export itself
- *  names one. A missing file, invalid JSON, a non-object shape, or any field
- *  present but not a string yields that field (or all three) undefined --
- *  never a fabricated value, and never a thrown error for any of these
- *  cases. `error` may be a plain string or an object carrying its own
- *  `message` string; either shape is read, nothing else is. */
+ *  run's own outcome string, its `stop_reason` (live-confirmed: `null` on a
+ *  clean completion, a string otherwise -- the same field production's own
+ *  `readExitEvidence` in `shared/vibe-adapter.ts` reads), and an error
+ *  message when the export itself carries one. A missing file, invalid
+ *  JSON, or a non-object shape yields every field undefined -- never a
+ *  fabricated value, and never a thrown error for any of these cases.
+ *  `error` may be a plain string or an object carrying its own `message`
+ *  string; EITHER shape is read, but review r3 (979e48be8) found a THIRD
+ *  case this used to mishandle: an `error` field present but in neither
+ *  shape (e.g. `{}`, or a non-string/non-object value) was silently
+ *  projected to the same undefined `errorMessage` as no error at all --
+ *  genuine error presence must never be discarded just because its shape
+ *  isn't the one or two this reads a message out of, so that case now
+ *  yields a placeholder `errorMessage` instead, preserving presence. */
 export async function readVibeExportEvidence(
 	exportDir: string,
 	readFile: (path: string) => Promise<string>,
-): Promise<{ readonly activeModel?: string | undefined; readonly outcome?: string | undefined; readonly errorMessage?: string | undefined }> {
+): Promise<{ readonly activeModel?: string | undefined; readonly outcome?: string | undefined; readonly stopReason?: string | undefined; readonly errorMessage?: string | undefined }> {
 	let raw: string;
 	try { raw = await readFile(join(exportDir, 'export.json')); } catch { return {}; }
 	let parsed: unknown;
@@ -346,15 +354,33 @@ export async function readVibeExportEvidence(
 	const outcome = typeof parsed['outcome'] === 'string' ? parsed['outcome'] : undefined;
 	const config = parsed['config'];
 	const activeModel = isRecord(config) && typeof config['active_model'] === 'string' ? config['active_model'] : undefined;
+	const rawStopReason = parsed['stop_reason'];
+	const stopReason = typeof rawStopReason === 'string' ? rawStopReason : undefined;
 	const rawError = parsed['error'];
-	const errorMessage = typeof rawError === 'string'
-		? rawError
-		: isRecord(rawError) && typeof rawError['message'] === 'string' ? rawError['message'] : undefined;
+	const errorPresent = rawError !== undefined && rawError !== null;
+	const errorMessage = !errorPresent
+		? undefined
+		: typeof rawError === 'string'
+			? rawError
+			: isRecord(rawError) && typeof rawError['message'] === 'string'
+				? rawError['message']
+				: 'the export reported an error of an unrecognized shape';
 	return {
 		...(activeModel !== undefined ? { activeModel } : {}),
 		...(outcome !== undefined ? { outcome } : {}),
+		...(stopReason !== undefined ? { stopReason } : {}),
 		...(errorMessage !== undefined ? { errorMessage } : {}),
 	};
+}
+
+/** The ONE success-evidence rule shared by both the model-liveness gate and
+ *  the per-effort case-3 check (and, in the live sweep test, both launch
+ *  paths) -- mirrors vscode-plugin's own `classifyVibeOutcome` exactly:
+ *  outcome:'finished', no `stop_reason`, and no export error. A probe that
+ *  fails this is never treated as a confirmed, affirmative success,
+ *  regardless of which specific field made it fail. */
+export function vibeRunSucceeded(evidence: Awaited<ReturnType<typeof readVibeExportEvidence>>): boolean {
+	return evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && evidence.stopReason === undefined && evidence.errorMessage === undefined;
 }
 
 /** Whether `stderr` carries the installed Vibe CLI's own live-confirmed
@@ -456,7 +482,7 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 	// failed run, not a confirmed one).
 	const liveOk = liveDown === undefined
 		&& live.run.exitCode === 0
-		&& live.evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && live.evidence.errorMessage === undefined
+		&& vibeRunSucceeded(live.evidence)
 		&& liveMatches;
 	if (!liveOk) {
 		// Every applicable reason is collected, regardless of whether the run
@@ -468,6 +494,7 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 		if (liveDown !== undefined) reasons.push(liveDown);
 		if (liveDown === undefined && live.run.exitCode !== 0) reasons.push(`the vibe CLI's model-liveness run exited ${live.run.exitCode}`);
 		if (live.evidence.outcome !== undefined && live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome})`);
+		if (live.evidence.stopReason !== undefined) reasons.push(`the vibe CLI's model-liveness run reported stop_reason '${live.evidence.stopReason}'`);
 		if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
 		if (live.evidence.activeModel !== undefined && !liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel}, not ${ctx.modelId}`);
 		if (reasons.length === 0) reasons.push('the vibe CLI\'s model-liveness run did not finish successfully (outcome: none reported)');
@@ -502,22 +529,24 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the run refused '${effort}': ${evidence.errorMessage ?? evidence.outcome}` });
 			continue;
 		}
-		// Case (2): unreachable, a nonzero exit, OR a completed run whose
-		// outcome is not the live-confirmed success value 'finished'
-		// (including no outcome/error at all, and a failure-class outcome
-		// that names no specific effort) -- OR one that DOES claim success
-		// but also carries an export error the effort-naming check above
-		// didn't catch (a generic, effort-agnostic backend error alongside
-		// outcome:'finished' is a contradictory, never-affirmative state).
+		// Case (2): unreachable, a nonzero exit, OR a completed run that fails
+		// `vibeRunSucceeded` -- the ONE success-evidence rule shared with the
+		// liveness gate (not the live-confirmed outcome 'finished', or an
+		// explicit `stop_reason`, or an export error the effort-naming check
+		// above didn't catch: a generic, effort-agnostic backend error, or a
+		// non-null stop_reason, alongside outcome:'finished' is a
+		// contradictory, never-affirmative state).
 		const effortDown = unreachable(ctx, run);
 		if (effortDown !== undefined) { efforts.push(noUsableRun(effort, effortDown)); continue; }
 		if (run.exitCode !== 0) { efforts.push(noUsableRun(effort, `the run exited ${run.exitCode}`)); continue; }
-		if (evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME || evidence.errorMessage !== undefined) {
-			efforts.push(noUsableRun(effort, evidence.outcome === undefined && evidence.errorMessage === undefined
+		if (!vibeRunSucceeded(evidence)) {
+			efforts.push(noUsableRun(effort, evidence.outcome === undefined && evidence.errorMessage === undefined && evidence.stopReason === undefined
 				? 'the export carried no completion evidence at all'
 				: evidence.errorMessage !== undefined
 					? `the export reported an error: ${evidence.errorMessage}`
-					: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
+					: evidence.stopReason !== undefined
+						? `the export reported stop_reason '${evidence.stopReason}'`
+						: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
 			continue;
 		}
 		// The model-liveness gate proved vibeActiveModelMatches ONCE, for the

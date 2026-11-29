@@ -858,3 +858,53 @@ test("The model-liveness gate reports runs:false with an error naming the mismat
 	assert.match(failedButMatched.error ?? '', /infrastructure_failure|not finish/);
 	assert.deepEqual(failedButMatched.efforts, [{ effort: 'high', verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' }]);
 });
+
+// ── checkModel -> approveCheck, end to end (s5/t6) ──────────────────────────
+
+test("checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: liveExport(), sleepMs: 40 }],
+		['high', 'low'],
+		20,
+	);
+	const low = result.efforts.find(e => e.effort === 'low')!;
+	assert.equal(low.verdict, 'rejected', 'never actually probed -- the shared deadline was already exhausted by its turn');
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['low'] }, deps());
+	assert.equal(decision.ok, false);
+	if (!decision.ok) {
+		assert.equal(decision.reason, 'invalid-efforts');
+		assert.match(decision.detail, /low was rejected/);
+	}
+});
+
+test("checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { spawnError: 'ENOENT' }],
+		['unreachable'],
+	);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['unreachable'] }, deps());
+	assert.equal(decision.ok, false);
+	if (!decision.ok) {
+		assert.equal(decision.reason, 'invalid-efforts');
+		assert.match(decision.detail, /unreachable was rejected/);
+	}
+});
+
+test("approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows", async () => {
+	const result = await checkVibeWith([{ exportJson: liveExport() }, { exportJson: liveExport(), stdout: 'OK' }], ['high']);
+	assert.equal(result.efforts[0]!.verdict, 'recognised-unconfirmed');
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
+	assert.equal(decision.ok, true);
+	if (decision.ok) assert.equal(decision.restartRequired, true);
+});
+
+test("checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change", async () => {
+	// 'vibe-a' is already a model/alias of cli-vibe in this suite's own FIXTURE
+	// -- the guard must refuse before any CLI call, unaffected by t5's own rewrite.
+	let ran = false;
+	const result = await checkModel({ family: 'cli-vibe', modelId: 'vibe-a', claimedEfforts: ['high'] }, { run: async () => { ran = true; return { exitCode: 0, stdout: '', stderr: '', timedOut: false, durationMs: 1 }; }, registry });
+	assert.ok('recoverable' in result && result.recoverable === false);
+	assert.match((result as { error: string }).error, /already a model or alias of cli-vibe/);
+	assert.equal(ran, false, 'the guard refuses before any CLI call at all');
+});

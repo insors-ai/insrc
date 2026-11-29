@@ -2751,12 +2751,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // 2385b826b93bfd27/s1: one shared update path — the .plabel shows a per-phase glyph (aria-hidden);
       // the phase text is the accessible status: role=status + aria-label + title on #insrc-progress
       // AND the hidden .ptext status node, all set here.
+      // The glyph comes from the PHASE map, never from the resolved label text: a custom label keeps
+      // its phase's icon (waiting-approval labeled 'Review changes' still shows \u23f8), and an unknown
+      // phase falls back to \u27f3 even when its label starts with 'starting'. Phase-less callers
+      // (status events, the plain 'working…' paths) use the current phase when one is active, else the
+      // text fallback below.
+      `var progPhase='';` +
+      `function phaseGlyph(ph){var p=String(ph||'');if(p==='starting')return '\u25b6';if(p.indexOf('waiting')===0)return '\u23f8';if(p==='idle')return '\u25cb';return '\u27f3';}` +
       `function progGlyph(text){var t=String(text||'');if(t.indexOf('starting')===0)return '\u25b6';if(t.indexOf('waiting')===0)return '\u23f8';if(t==='idle')return '\u25cb';return '\u27f3';}` +
       `function updateProgress(glyph,status){if(prog){prog.setAttribute('aria-label',status);prog.setAttribute('title',status);if(progText)progText.textContent=status;if(progLabel)progLabel.textContent=glyph;}}` +
-      `function setProgress(text,startedAt){if(prog){prog.className='progress';updateProgress(progGlyph(text),text);if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
+      `function setProgress(text,startedAt,phase){if(prog){prog.className='progress';if(phase!==undefined)progPhase=String(phase);updateProgress(progPhase?phaseGlyph(progPhase):progGlyph(text),text);if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
       `var viewGen=0,activeProgress=null,pendingTurn=null;` +
-      `function setIdle(){activeProgress=null;pendingTurn=null;if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
-      `function projectProgress(p){activeProgress=p;setRunning(true);setProgress(p.label||({'starting':'starting…','waiting-approval':'waiting for approval…','waiting-choice':'waiting for choice…'}[p.phase]||'working…'),typeof p.startedAt==='number'?p.startedAt:null);}` +
+      `function setIdle(){activeProgress=null;pendingTurn=null;progPhase='';if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
+      `function projectProgress(p){activeProgress=p;setRunning(true);setProgress(p.label||({'starting':'starting…','waiting-approval':'waiting for approval…','waiting-choice':'waiting for choice…'}[p.phase]||'working…'),typeof p.startedAt==='number'?p.startedAt:null,p.phase);}` +
       `function matchesTarget(t){return t.sessionId===cur&&t.viewGeneration===viewGen&&(!activeProgress||!t.turnId||t.turnId===activeProgress.turnId||t.turnId===pendingTurn);}` +
       `function decisionTarget(ev){return viewGen>0?{sessionId:cur,viewGeneration:viewGen,turnId:ev.turnId,requestId:ev.requestId}:undefined;}` +
       // S001 (bugfix): the SINGLE chat-mode control (Manual / Edit Automatically / Auto). Posts

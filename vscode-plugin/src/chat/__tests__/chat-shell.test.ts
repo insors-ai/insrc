@@ -701,6 +701,14 @@ test('chat shell: setProgress/setIdle share one update path — per-phase icon g
   v.msg({ type: 'turn-progress', target: { sessionId: 's1', viewGeneration: 1, turnId: 't1' }, progress: { turnId: 't1', phase: 'mystery', label: 'custom phase text', startedAt: 1000 } });
   assert.equal(label.textContent, '\u27f3');
   checkStatus(); assert.equal(prog.attrs['aria-label'], 'custom phase text');
+  // The glyph comes from the PHASE, never the resolved label: a waiting phase with a custom label
+  // keeps \u23f8, and an unknown phase labeled 'starting cache' still falls back to \u27f3 (not \u25b6).
+  v.msg({ type: 'turn-progress', target: { sessionId: 's1', viewGeneration: 1, turnId: 't1' }, progress: { turnId: 't1', phase: 'waiting-approval', label: 'Review changes', startedAt: 1000 } });
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'Review changes');
+  assert.equal(label.textContent, '\u23f8', 'the waiting phase icon survives a custom label');
+  v.msg({ type: 'turn-progress', target: { sessionId: 's1', viewGeneration: 1, turnId: 't1' }, progress: { turnId: 't1', phase: 'mystery-2', label: 'starting cache', startedAt: 1000 } });
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'starting cache');
+  assert.equal(label.textContent, '\u27f3', 'an unknown phase never shows the starting glyph, whatever its label');
   // done returns to idle through the same path; the elapsed timer is cleared.
   v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true } });
   assert.equal(prog.className, 'progress idle');
@@ -1664,7 +1672,7 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 224496, bytes: 224599, sha256: 'a462e10a82977ee9a02562eae2cf2fff8d59b4d27a2133503cced28fd6cf48f9' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
+const CHAT_SHELL_PIN = { chars: 224767, bytes: 224878, sha256: '0975bae74e299780cc26a31a1221759720f41f1ed3b1c06e51c18a4e0f394d58' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

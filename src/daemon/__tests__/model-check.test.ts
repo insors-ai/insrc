@@ -747,6 +747,19 @@ test("An effort never probed (deadline exhausted before its turn) is classified 
 	assert.match(low.evidence, /low/);
 });
 
+test("an effort probe that is still queued behind another concurrent check's own slow call when the shared daemon-wide serial() chain finally reaches it, with the shared deadline ALREADY exhausted by the time it is spawned, is classified 'rejected' with evidence naming the exhausted deadline, not a generic timeout (review r3, 979e48be8: the loop's own pre-check only catches exhaustion at loop-entry, never exhaustion while already queued behind SOMEONE ELSE's concurrent call on the one daemon-wide chain)", async () => {
+	const slow = checkModel(
+		{ family: 'cli-vibe', modelId: 'vibe-race-a', claimedEfforts: ['high'] },
+		{ run: fakeVibeRun([{ exportJson: liveExport('vibe-race-a') }, { exportJson: liveExport('vibe-race-a'), sleepMs: 300 }]), registry, timeoutMs: 10_000 },
+	);
+	const result = await checkVibeWith([{ exportJson: liveExport() }, { exportJson: liveExport() }], ['high'], 5);
+	await slow;
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /deadline/i);
+	assert.doesNotMatch(result.efforts[0]!.evidence, /timed out after \d+ s$/, 'must name the exhausted deadline, not fall back to the generic per-call timeout wording');
+});
+
 test("an effort whose probe starts before the shared deadline but returns a genuinely successful result WELL within budget is still classified 'recognised-unconfirmed' -- the post-probe deadline check does not reject fast, on-time results", async () => {
 	const result = await checkVibeWith(
 		[{ exportJson: liveExport() }, { exportJson: liveExport() }],

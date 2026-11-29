@@ -142,7 +142,7 @@ async function call(ctx: Context, args: readonly string[], stdin?: string, env?:
 	const r = await serial(() => {
 		if (deadline === undefined) return ctx.run(ctx.bin, args, { timeoutMs: ctx.timeoutMs, cwd: ctx.cwd, ...(stdin !== undefined ? { stdin } : {}), ...(env !== undefined ? { env } : {}) });
 		const remainingMs = deadline - Date.now();
-		if (remainingMs <= 0) return Promise.resolve({ stdout: '', stderr: '', exitCode: -1, timedOut: true, durationMs: 0, spawnError: undefined });
+		if (remainingMs <= 0) return Promise.resolve({ stdout: '', stderr: '', exitCode: -1, timedOut: true, durationMs: 0, spawnError: 'the shared check deadline was exhausted while this call was still queued behind this module\'s one-at-a-time serialization, before it could even be spawned' });
 		return ctx.run(ctx.bin, args, { timeoutMs: Math.min(ctx.timeoutMs, remainingMs), cwd: ctx.cwd, ...(stdin !== undefined ? { stdin } : {}), ...(env !== undefined ? { env } : {}) });
 	});
 	log.info({ family: ctx.family, modelId: ctx.modelId, cli: ctx.kind, args, exitCode: r.exitCode, timedOut: r.timedOut, spawnError: r.spawnError, durationMs: r.durationMs }, 'model check: CLI call');

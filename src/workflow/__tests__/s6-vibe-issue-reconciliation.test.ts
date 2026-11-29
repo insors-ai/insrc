@@ -17,25 +17,30 @@ import { join } from 'node:path';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-// NOTE: this test's name is shared across Plan Tasks t1 and t2 (an
-// artifact of the Plan's own test-to-task mapping, which assigned one
-// cross-cutting test name to both). t1's own stated scope explicitly
-// excludes the Ollama/activity-review sub-point ("Does not touch the
-// Ollama/activity-review sub-point of the same record"), so this
-// instance of the test proves t1's HALF of the claim -- that the
-// catalog-coverage annotation names exactly its own sub-point and never
-// pre-empts or disturbs the Ollama one. t2 completes the full two-sided
-// claim once its own annotation lands.
+// NOTE: the Plan assigned this one cross-cutting test name to BOTH Tasks
+// t1 and t2 -- a Plan-authoring artifact. Three validate rounds showed
+// this created an unresolvable conflict for t1 alone (proving "two
+// independent annotations" requires the Ollama one, but t1's own task
+// text said not to touch it). Per the user's explicit "go with option
+// (a)" (2026-11-29), both annotations are authored together here, under
+// t1; t2 becomes a verification-only Task confirming this content, not
+// re-authoring it -- mirroring the established t7 precedent from this
+// Epic's Story s5.
 test("ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/preserve-ollama-routing-claude-streaming-reviews-E20261110738d62b8/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
 	assert.match(text, /### Mistral Vibe catalog-coverage sub-point — RESOLVED/);
 	assert.match(text, /mistral-large-4/);
 	assert.match(text, /cloud-model-catalog\.json:51/);
-	// t1 never pre-empts or fabricates t2's own Ollama/activity-review
-	// deferral annotation -- that lands separately, in t2's own Task,
-	// which stays this record's sole owner of that sub-point.
-	assert.doesNotMatch(text, /DEFERRED/);
+	assert.match(text, /### Ollama\/activity-review sub-point — DEFERRED/);
+	assert.match(text, /review rewrite/i);
+	// Neither annotation's heading text leaks into the other's section.
+	const catalogSection = text.slice(text.indexOf('### Mistral Vibe catalog-coverage'), text.indexOf('### Ollama/activity-review'));
+	const ollamaSection = text.slice(text.indexOf('### Ollama/activity-review'));
+	assert.doesNotMatch(catalogSection, /DEFERRED/);
+	assert.doesNotMatch(ollamaSection, /RESOLVED/);
+	// Neither annotation disturbed the original Reproduction/Root cause
+	// prose describing the Ollama-routing defect.
 	assert.match(text, /The activity-mode review branch spawns Claude directly through the process-group runner\./);
 });
 
@@ -48,6 +53,10 @@ test("The catalog's mistral-large-4 entry and this Epic's own live-dispatch evid
 	assert.ok(entry, 'mistral-large-4 entry missing from the shipped catalog');
 	assert.deepEqual(entry!.efforts, ['low', 'medium', 'high']);
 
+	// The durable evidence is the committed TESTS.md record itself (already
+	// gate-approved during s5's own build), not the ephemeral /tmp log it
+	// cites for narrative detail -- that log is scratch and does not survive
+	// e.g. a machine reboot, so it is never the evidentiary basis here.
 	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S005/TESTS.md');
 	const testsText = readFileSync(testsPath, 'utf8');
 	assert.match(testsText, /All 5 model ids[^.]*dispatched with outcome 'finished'/);

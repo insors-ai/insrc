@@ -29,6 +29,17 @@
           "revision": 4,
           "at": "2026-11-27T12:51:05.308Z",
           "externalId": "7218750245"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-639cd2159a87aedb-s5",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S005/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-11-29T07:56:08.080Z",
+          "externalId": "7252781294"
         }
       ],
       "binding": {

@@ -257,6 +257,9 @@ export class LmdbStoreSchemaVersionMismatch extends LmdbStoreError {
 type AnyDb = Database;
 
 export interface GraphStore {
+	/** Disposable saved-note projection, outside entities and repository search. */
+	scratchpadListRow: AnyDb;
+	scratchpadListMeta: AnyDb;
 	understandingCurrent: AnyDb;
 	understandingAttempt: AnyDb;
 	understandingAudit: AnyDb;
@@ -637,6 +640,8 @@ export async function getGraphStore(): Promise<GraphStore> {
 
 		const store: GraphStore = {
 			root,
+			scratchpadListRow: root.openDB({ name: 'scratchpad_list_row', keyEncoding: 'ordered-binary' }),
+			scratchpadListMeta: root.openDB({ name: 'scratchpad_list_meta', keyEncoding: 'ordered-binary' }),
 			understandingCurrent: root.openDB({ name: 'understanding_current', keyEncoding: 'binary' }),
 			understandingAttempt: root.openDB({ name: 'understanding_attempt', keyEncoding: 'binary' }),
 			understandingAudit: root.openDB({ name: 'understanding_audit', keyEncoding: 'binary' }),

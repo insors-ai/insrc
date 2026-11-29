@@ -118,10 +118,21 @@ export function defaultVibeConfigPath(): string {
 	return join(defaultVibeHome(), 'config.toml');
 }
 
-/** vibe's user config.toml text, or undefined when unreadable. */
+/** vibe's user config.toml text, or undefined when the path is genuinely
+ *  absent (ENOENT). Any OTHER read failure (the path is a directory, a
+ *  permission error, …) is rethrown rather than swallowed into the SAME
+ *  undefined a missing file produces: callers treat `undefined` as "safe to
+ *  register against", which is only true for a genuinely absent config --
+ *  conflating "nothing is there" with "something is there but this read
+ *  could not open it" would let a mutator proceed against a destination
+ *  this function was never actually able to confirm is a plain, readable
+ *  file. */
 function defaultVibeConfigText(): string | undefined {
 	try { return readFileSync(defaultVibeConfigPath(), 'utf8'); }
-	catch { return undefined; }
+	catch (err) {
+		if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+		throw err;
+	}
 }
 
 /** vibe's home dir: $VIBE_HOME, else ~/.vibe. */

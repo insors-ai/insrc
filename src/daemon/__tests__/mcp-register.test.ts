@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -182,6 +182,32 @@ test('an existing vibe config that is not valid TOML at all refuses rather than 
 	assert.equal(byClient(r, 'vibe').action, 'failed');
 	assert.match(byClient(r, 'vibe').note ?? '', /not valid TOML/);
 	assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'malformed existing content never triggers an external mutation attempt');
+});
+
+test('a config.toml path that is actually a directory (any read failure other than ENOENT) fails closed rather than being treated as a genuinely absent config (review round 3 finding)', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'insrc-vibe-eisdir-'));
+	const originalHome = process.env['VIBE_HOME'];
+	process.env['VIBE_HOME'] = dir;
+	try {
+		mkdirSync(join(dir, 'config.toml')); // a directory, not a file, at the real config path
+		// Uses the REAL default vibeConfigText (no injected deps.vibeConfigText
+		// override) so the production readFileSync -> EISDIR path is actually
+		// exercised, not merely a fake standing in for it.
+		const calls: { bin: string; args: string[] }[] = [];
+		const deps: McpRegisterDeps = {
+			run: async (bin, args) => { calls.push({ bin, args: [...args] }); return ok(); },
+			entrypointExists: () => true,
+			steeringBlockText: () => 'x',
+		};
+		const r = await registerMcpClients(ROOT, { vibe: true }, deps);
+		assert.equal(byClient(r, 'vibe').action, 'failed');
+		assert.match(byClient(r, 'vibe').note ?? '', /EISDIR|directory/i);
+		assert.equal(calls.filter(c => isAdd(c.args)).length, 0, 'a non-ENOENT read failure never falls through to the external add');
+	} finally {
+		if (originalHome === undefined) delete process.env['VIBE_HOME'];
+		else process.env['VIBE_HOME'] = originalHome;
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 
 test('vibe add failure → failed carrying the CLI stderr; other clients unaffected', async () => {

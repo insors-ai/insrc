@@ -2287,7 +2287,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           `.outbox__row{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;margin-top:4px;border:1px solid var(--border-lit);border-radius:8px;color:var(--fg);}` +
           `.outbox__place{color:var(--accent);font-weight:600;flex:0 0 auto;min-width:2.2em;}` +
           `.outbox__row--failed .outbox__place,.outbox__row--not-delivered .outbox__place{color:var(--red);}` +
-          `.outbox__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}` +
+          // 2385b826b93bfd27/s1: the queued list is a details/summary disclosure inside the
+          // band (which sits above the input bar); rows are icon + visible preview.
+          `.outbox__panel{margin-top:2px;}` +
+          `.outbox__panel[hidden]{display:none;}` +
+          `.outbox__panel>summary{cursor:pointer;color:var(--muted);font-size:11.5px;padding:2px 0;list-style:none;display:flex;align-items:center;gap:6px;}` +
+          `.outbox__panel>summary::-webkit-details-marker{display:none;}` +
+          `.outbox__panel>summary::before{content:'\\25b8';flex:0 0 auto;}` +
+          `.outbox__panel[open]>summary::before{content:'\\25be';}` +
+          `.outbox__icon{flex:0 0 auto;width:1.2em;text-align:center;}` +
+          `.outbox__preview{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}` +
           `.outbox__err{color:var(--red);flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%;}` +
           `.outbox__files{color:var(--muted);flex:0 0 auto;}` +
           `.outbox__btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:50%;border:1px solid var(--border-lit);color:var(--muted);cursor:pointer;}` +
@@ -2473,38 +2482,52 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const queueOn = deps.queue !== undefined;
     const outboxScript = !queueOn
       ? ''
-      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote');` +
+      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obPanel=document.getElementById('insrc-obpanel'),obPanelSum=document.getElementById('insrc-obpanel-sum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote');` +
         `function obBtn(glyph,label,type,seq){var b=document.createElement('span');b.className='outbox__btn';b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label',label);b.setAttribute('title',label);b.textContent=glyph;` +
         `function go(){vs.postMessage({v:1,payload:{type:type,seq:seq}});}` +
         `b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});return b;}` +
         `function obSpan(cls,text){var x=document.createElement('span');x.className=cls;x.textContent=text;return x;}` +
+        // 2385b826b93bfd27/s1: rows render as state icon + visible preview (the message identifier);
+        // the row list sits in a details/summary panel whose summary carries count + next snippet.
+        `function obInside(el,node){while(node){if(node===el)return true;node=node.parentNode;}return false;}` +
+        `function obSnippet(text,atts){var ls=String(text||'').split('\\n');var f='';for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].trim()!==''){f=ls[i].trim();break;}}if(!f)return atts>0?'\ud83d\udcce'+atts:'(empty)';return f.length>48?f.slice(0,47)+'\u2026':f;}` +
+        `var OB_ICON={queued:'\u25f7',retrying:'\u27f3',processing:'\u27f3',failed:'\u2715','not-delivered':'\u2715'};` +
         `var obCounts=[],obTimer=0;` +
         `function obTick(){var n=Date.now();obCounts.forEach(function(c){var s=Math.max(0,Math.ceil((c.at-n)/1000));c.el.textContent=s>0?'retrying in '+(s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'):'retrying now';});` +
         `if(obCounts.length===0&&obTimer){clearInterval(obTimer);obTimer=0;}}` +
-        `function renderOutbox(v){if(!v||v.sessionId!==cur)return;obCounts=[];var rows=v.rows||[];` +
+        `function renderOutbox(v){if(!v||v.sessionId!==cur)return;var ae=(typeof document!=='undefined'&&document.activeElement)||null;var focusIn=!!(ae&&obList&&(obInside(obList,ae)||ae===obPanel||(obPanel&&obInside(obPanel,ae))));obCounts=[];var rows=v.rows||[];` +
         `var parts=[];var n=v.aheadFromOtherChats||0;if(n>0)parts.push(n+(n===1?' message':' messages')+' from other chats ahead');` +
         `if(v.runningChat)parts.push('running: \u201c'+String(v.runningChat.title)+'\u201d'+(v.runningChat.here?' (this window)':''));` +
         `if(v.blockedBy)parts.push('waiting for '+(v.blockedBy.reason==='selection'?'a choice':'an approval')+' in \u201c'+String(v.blockedBy.chatTitle)+'\u201d');` +
         `if(v.capacity&&rows.some(function(r){return r.state==='queued'||r.state==='retrying'||r.state==='processing';})){parts.push(v.capacity.occupied+' of '+v.capacity.total+' running');}` +
         `if(Array.isArray(v.activeTurns)&&rows.some(function(r){return r.waitReason==='capacity';})){parts.push(v.activeTurns.map(function(t){return t.title;}).join(', '));}` +
         `obSum.textContent=parts.join(' \u00b7 ');obSum.hidden=parts.length===0;` +
+        // Summary policy: count = queued+retrying rows (failed/not-delivered appended as a suffix);
+        // next = first waiting row, else the first row overall so failed-only panels stay discoverable.
+        `var waiting=[],failedN=0;rows.forEach(function(r){if(r.state==='queued'||r.state==='retrying')waiting.push(r);else if(r.state==='failed'||r.state==='not-delivered')failedN++;});` +
+        `var next=waiting.length>0?waiting[0]:(rows.length>0?rows[0]:null);` +
+        `if(obPanel){if(next){var sn=obSnippet(next.text,next.attachments);var ct=(waiting.length>0?waiting.length+' queued':rows.length+' in outbox')+(waiting.length>0&&failedN>0?' \u00b7 '+failedN+' failed':'');obPanelSum.textContent=ct+' \u00b7 next: \u201c'+sn+'\u201d';obPanel.hidden=false;}else{obPanel.hidden=true;}}` +
         `obList.textContent='';` +
         `rows.forEach(function(r){var row=document.createElement('div');row.className='outbox__row outbox__row--'+String(r.state);` +
-        `var text=String(r.text||'');var first=text.split('\\n')[0];` +
-        `row.appendChild(obSpan('outbox__place',typeof r.position==='number'?'#'+r.position:(r.state==='not-delivered'?'not sent':String(r.state))));` +
-        `var t=obSpan('outbox__text',first||(r.attachments>0?'':'(empty)'));t.setAttribute('title',text);row.appendChild(t);` +
-        `if(r.attachments>0)row.appendChild(obSpan('outbox__files','\ud83d\udcce'+r.attachments));` +
+        `var text=String(r.text||'');var place=typeof r.position==='number'?'#'+r.position:(r.state==='not-delivered'?'not sent':String(r.state));var sn=obSnippet(text,r.attachments);` +
+        `row.setAttribute('aria-label',String(r.state)+' message '+place+': '+sn);` +
+        `row.appendChild(obSpan('outbox__place',place));` +
+        `var ic=obSpan('outbox__icon',OB_ICON[r.state]||'\u25cb');ic.setAttribute('aria-hidden','true');row.appendChild(ic);` +
+        `var pv=obSpan('outbox__preview',sn);pv.setAttribute('title',text);row.appendChild(pv);` +
         `if(r.error){var er=obSpan('outbox__err',String(r.error));er.setAttribute('title',String(r.error));row.appendChild(er);}` +
         `var reason=({'same-session':'waiting for this chat’s earlier message','origin-unavailable':'waiting for the sending window','capacity':'waiting for a free chat slot','approval':'waiting for approval','selection':'waiting for a choice'})[r.waitReason];if(reason)row.appendChild(obSpan('outbox__attempt',reason));` +
-        `if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));` +
-        `var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});` +
-        `row.appendChild(obBtn('\u25b6','retry this message now','outbox-retry-now',r.seq));}` +
-        `if(r.state==='queued'||r.state==='retrying'){row.appendChild(obBtn('\u2715','cancel this message','outbox-cancel',r.seq));}` +
-        `else if(r.state==='failed'||r.state==='not-delivered'){row.appendChild(obBtn('\u21bb','send this message again','outbox-resend',r.seq));row.appendChild(obBtn('\u2715','dismiss this message','outbox-dismiss',r.seq));}` +
+        `var lbl=function(a){return a+' message '+place+': '+sn;};if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});row.appendChild(obBtn('\u25b6',lbl('retry now'),'outbox-retry-now',r.seq));}` +
+        `if(r.state==='queued'||r.state==='retrying'){row.appendChild(obBtn('\u2715',lbl('cancel'),'outbox-cancel',r.seq));}` +
+        `else if(r.state==='failed'||r.state==='not-delivered'){row.appendChild(obBtn('\u21bb',lbl('resend'),'outbox-resend',r.seq));row.appendChild(obBtn('\u2715',lbl('dismiss'),'outbox-dismiss',r.seq));}` +
         `obList.appendChild(row);});` +
         `obTick();if(obCounts.length>0&&!obTimer)obTimer=setInterval(obTick,1000);` +
         `if(v.note){obNote.textContent=String(v.note);obNote.hidden=false;}else{obNote.textContent='';obNote.hidden=true;}` +
-        `obBox.hidden=rows.length===0&&parts.length===0&&!v.note;}`;
+        `obBox.hidden=rows.length===0&&parts.length===0&&!v.note;` +
+        // The panel's open attribute is never touched here: first display is collapsed (markup ships
+        // without open) and the user's expansion choice persists across same-session rebuilds. If the
+        // rebuild removed the row that held keyboard focus, focus moves to the summary — or to the
+        // input (directly below the band) when the band itself disappeared.
+        `if(focusIn){if(obBox.hidden){var ib2=document.getElementById('insrc-input');if(ib2&&ib2.focus)ib2.focus();}else if(obPanelSum&&obPanelSum.focus)obPanelSum.focus();}}`;
     const attachScript = !attachOn
       ? ''
       : `var attBar=document.getElementById('insrc-attachments'),attList=document.getElementById('insrc-attlist'),attErr=document.getElementById('insrc-atterr'),attBtn=document.getElementById('insrc-attach');` +
@@ -2720,9 +2743,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function fmtElapsed(ms){var s=Math.floor(ms/1000);var m=Math.floor(s/60);var ss=s%60;return m+':'+(ss<10?'0':'')+ss;}` +
       `function tickElapsed(){if(progElapsed)progElapsed.textContent=fmtElapsed(Math.max(0,Date.now()-progT0));}` +
       `function clearElapsed(){if(progTimer){clearInterval(progTimer);progTimer=null;}if(progElapsed)progElapsed.textContent='';}` +
-      `function setProgress(text,startedAt){if(prog){prog.className='progress';if(progLabel)progLabel.textContent=text;if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
+      // 2385b826b93bfd27/s1: one shared update path — the .plabel shows a per-phase glyph (aria-hidden);
+      // the phase text is the accessible status (role=status aria-label on #insrc-progress).
+      `function progGlyph(text){var t=String(text||'');if(t.indexOf('starting')===0)return '\u25b6';if(t.indexOf('waiting')===0)return '\u23f8';if(t==='idle')return '\u25cb';return '\u27f3';}` +
+      `function updateProgress(glyph,status){if(prog){prog.setAttribute('aria-label',status);if(progLabel)progLabel.textContent=glyph;}}` +
+      `function setProgress(text,startedAt){if(prog){prog.className='progress';updateProgress(progGlyph(text),text);if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
       `var viewGen=0,activeProgress=null,pendingTurn=null;` +
-      `function setIdle(){activeProgress=null;pendingTurn=null;if(prog){prog.className='progress idle';if(progLabel)progLabel.textContent='idle';}clearElapsed();}` +
+      `function setIdle(){activeProgress=null;pendingTurn=null;if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
       `function projectProgress(p){activeProgress=p;setRunning(true);setProgress(p.label||({'starting':'starting…','waiting-approval':'waiting for approval…','waiting-choice':'waiting for choice…'}[p.phase]||'working…'),typeof p.startedAt==='number'?p.startedAt:null);}` +
       `function matchesTarget(t){return t.sessionId===cur&&t.viewGeneration===viewGen&&(!activeProgress||!t.turnId||t.turnId===activeProgress.turnId||t.turnId===pendingTurn);}` +
       `function decisionTarget(ev){return viewGen>0?{sessionId:cur,viewGeneration:viewGen,turnId:ev.turnId,requestId:ev.requestId}:undefined;}` +
@@ -2873,10 +2900,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `<div id="insrc-termwrap"><div id="insrc-term" class="term"></div><button type="button" id="insrc-jump" title="Jump to latest output" aria-label="jump to latest output" hidden>&#8595;</button></div>` +
       // S002 ac3: the single animated progress widget above the input (live-only). Mock: 3 blinking
       // dots + a label + a right-aligned elapsed timer; idle (never hidden) until a turn runs.
-      `<div id="insrc-progress" class="progress idle"><span class="spin"><i></i><i></i><i></i></span><span class="plabel">idle</span><span class="elapsed" id="insrc-elapsed"></span></div>` +
+      // 2385b826b93bfd27/s1: role=status carries the accessible phase text (aria-label, set by
+      // updateProgress); the spin dots, the .plabel glyph and the elapsed timer are decorative.
+`<div id="insrc-progress" class="progress idle" role="status" aria-label="idle"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span><span class="plabel" aria-hidden="true">○</span><span class="elapsed" id="insrc-elapsed" aria-hidden="true"></span></div>` +
       (deps.queue === undefined
         ? ''
-        : `<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><div id="insrc-oblist" class="outbox__list"></div><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
+        : // 2385b826b93bfd27/s1: the queued list is a details/summary panel INSIDE the outbox band,
+        // which sits above the .inputbar — the queued view appears above the chat input.
+`<div id="insrc-outbox" class="outbox" hidden><div id="insrc-obsum" class="outbox__sum" hidden></div><details id="insrc-obpanel" class="outbox__panel" hidden><summary id="insrc-obpanel-sum"></summary><div id="insrc-oblist" class="outbox__list"></div></details><div id="insrc-obnote" class="outbox__note" role="status" hidden></div></div>`) +
       `<div class="inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
       // setRunning: ❯ green Send / ■ red Stop). role=button + tabindex make the span a keyboard-

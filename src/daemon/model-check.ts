@@ -440,17 +440,17 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 		&& live.evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && live.evidence.errorMessage === undefined
 		&& liveMatches;
 	if (!liveOk) {
-		// Every failing condition is reported, not just the first checked --
-		// a model mismatch is never swallowed by a co-occurring outcome/error
-		// failure, since the mismatch is the specific, actionable signal the
-		// acceptance check names.
+		// Every applicable reason is collected, regardless of whether the run
+		// itself was also unreachable -- a timed-out or otherwise-unreachable
+		// probe can still have flushed a readable export.json before being
+		// killed, and a mismatch found in THAT export is never swallowed just
+		// because the run also failed to complete cleanly.
 		const reasons: string[] = [];
 		if (liveDown !== undefined) reasons.push(liveDown);
-		else {
-			if (live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome ?? 'none reported'})`);
-			if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
-			if (!liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
-		}
+		if (live.evidence.outcome !== undefined && live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome})`);
+		if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
+		if (live.evidence.activeModel !== undefined && !liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel}, not ${ctx.modelId}`);
+		if (reasons.length === 0) reasons.push('the vibe CLI\'s model-liveness run did not finish successfully (outcome: none reported)');
 		return notChecked(cliVersion, reasons.join('; '));
 	}
 

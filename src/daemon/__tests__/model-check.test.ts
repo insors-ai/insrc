@@ -825,6 +825,15 @@ test("The model-liveness gate reports runs:false with an error naming the mismat
 	assert.match(both.error ?? '', /some-other-model/);
 	assert.match(both.error ?? '', /infrastructure_failure|not finish/);
 
+	// A TIMED-OUT liveness probe that still flushed a readable export.json
+	// naming a different active_model before being killed: the mismatch is
+	// still reported, never swallowed by the co-occurring timeout reason.
+	_resetModelChecksForTests();
+	const timedOutMismatch = await checkVibeWith([{ timedOut: true, exportJson: liveExport('some-other-model') }], ['high']);
+	assert.equal(timedOutMismatch.runs, false);
+	assert.match(timedOutMismatch.error ?? '', /some-other-model/);
+	assert.match(timedOutMismatch.error ?? '', /could not be reached|timed out/);
+
 	// A failure-class outcome with its own error present: not a clean success.
 	_resetModelChecksForTests();
 	const noOutcome = await checkVibeWith([{ exportJson: { outcome: 'infrastructure_failure', error: 'backend unavailable' } }], ['high']);

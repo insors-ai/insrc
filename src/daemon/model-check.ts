@@ -354,14 +354,23 @@ const VIBE_SUCCESSFUL_OUTCOME = 'finished';
  *  losing a genuine case-1 refusal or a liveness model-mismatch report that
  *  happened to co-occur with the bad stop_reason. The SAME placeholder
  *  pattern already used for an unrecognized-shape `error` is used here
- *  instead: an invalid stop_reason yields a non-undefined PLACEHOLDER
- *  `stopReason` (still disqualifying for `vibeRunSucceeded`, since that only
- *  accepts `stopReason === undefined`), while every OTHER field is read
- *  normally from the same export. */
+ *  instead: an invalid stop_reason yields a non-null/non-undefined
+ *  PLACEHOLDER `stopReason`, while every OTHER field is read normally from
+ *  the same export. Review r5 found a further gap this still had: `null`
+ *  (the field present and explicitly confirmed absent -- the ONLY
+ *  live-confirmed shape of a clean completion) and the field being MISSING
+ *  ENTIRELY were both being coerced to the same undefined `stopReason`,
+ *  letting an export that merely OMITS `stop_reason` pass as confirmed-clean
+ *  even though nothing actually confirmed that. `stopReason` is now
+ *  three-state (`string | null | undefined`): `null` means "present and
+ *  explicitly confirmed absent" (the only value `vibeRunSucceeded` accepts);
+ *  `undefined` means "the field is missing -- never confirmed either way";
+ *  a defined string is an actual reported reason or the unrecognized-shape
+ *  placeholder, same as before. */
 export async function readVibeExportEvidence(
 	exportDir: string,
 	readFile: (path: string) => Promise<string>,
-): Promise<{ readonly activeModel?: string | undefined; readonly outcome?: string | undefined; readonly stopReason?: string | undefined; readonly errorMessage?: string | undefined }> {
+): Promise<{ readonly activeModel?: string | undefined; readonly outcome?: string | undefined; readonly stopReason?: string | null | undefined; readonly errorMessage?: string | undefined }> {
 	let raw: string;
 	try { raw = await readFile(join(exportDir, 'export.json')); } catch { return {}; }
 	let parsed: unknown;
@@ -371,12 +380,13 @@ export async function readVibeExportEvidence(
 	const config = parsed['config'];
 	const activeModel = isRecord(config) && typeof config['active_model'] === 'string' ? config['active_model'] : undefined;
 	const rawStopReason = parsed['stop_reason'];
-	const stopReasonPresent = rawStopReason !== undefined && rawStopReason !== null;
-	const stopReason = !stopReasonPresent
+	const stopReason: string | null | undefined = rawStopReason === undefined
 		? undefined
-		: typeof rawStopReason === 'string'
-			? rawStopReason
-			: 'an unrecognized stop_reason value';
+		: rawStopReason === null
+			? null
+			: typeof rawStopReason === 'string'
+				? rawStopReason
+				: 'an unrecognized stop_reason value';
 	const rawError = parsed['error'];
 	const errorPresent = rawError !== undefined && rawError !== null;
 	const errorMessage = !errorPresent
@@ -397,11 +407,15 @@ export async function readVibeExportEvidence(
 /** The ONE success-evidence rule shared by both the model-liveness gate and
  *  the per-effort case-3 check (and, in the live sweep test, both launch
  *  paths) -- mirrors vscode-plugin's own `classifyVibeOutcome` exactly:
- *  outcome:'finished', no `stop_reason`, and no export error. A probe that
- *  fails this is never treated as a confirmed, affirmative success,
- *  regardless of which specific field made it fail. */
+ *  outcome:'finished', an EXPLICIT `stop_reason: null` (review r5: not
+ *  merely the field's absence -- every real export.json this Story has
+ *  captured carries the key explicitly, so a `stop_reason` that is simply
+ *  MISSING is not the live-confirmed shape, and is never treated the same
+ *  as a confirmed-clean `null`), and no export error. A probe that fails
+ *  this is never treated as a confirmed, affirmative success, regardless of
+ *  which specific field made it fail. */
 export function vibeRunSucceeded(evidence: Awaited<ReturnType<typeof readVibeExportEvidence>>): boolean {
-	return evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && evidence.stopReason === undefined && evidence.errorMessage === undefined;
+	return evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && evidence.stopReason === null && evidence.errorMessage === undefined;
 }
 
 /** Whether `stderr` carries the installed Vibe CLI's own live-confirmed
@@ -515,7 +529,8 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 		if (liveDown !== undefined) reasons.push(liveDown);
 		if (liveDown === undefined && live.run.exitCode !== 0) reasons.push(`the vibe CLI's model-liveness run exited ${live.run.exitCode}`);
 		if (live.evidence.outcome !== undefined && live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) reasons.push(`the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome})`);
-		if (live.evidence.stopReason !== undefined) reasons.push(`the vibe CLI's model-liveness run reported stop_reason '${live.evidence.stopReason}'`);
+		if (live.evidence.stopReason !== undefined && live.evidence.stopReason !== null) reasons.push(`the vibe CLI's model-liveness run reported stop_reason '${live.evidence.stopReason}'`);
+		if (live.evidence.stopReason === undefined && live.evidence.outcome !== undefined) reasons.push('the vibe CLI\'s model-liveness run never confirmed stop_reason was absent (the field was missing, not the live-confirmed explicit null)');
 		if (live.evidence.errorMessage !== undefined) reasons.push(`the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`);
 		if (live.evidence.activeModel !== undefined && !liveMatches) reasons.push(`the vibe CLI ran ${live.evidence.activeModel}, not ${ctx.modelId}`);
 		if (reasons.length === 0) reasons.push('the vibe CLI\'s model-liveness run did not finish successfully (outcome: none reported)');
@@ -565,9 +580,11 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 				? 'the export carried no completion evidence at all'
 				: evidence.errorMessage !== undefined
 					? `the export reported an error: ${evidence.errorMessage}`
-					: evidence.stopReason !== undefined
-						? `the export reported stop_reason '${evidence.stopReason}'`
-						: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
+					: evidence.stopReason === undefined
+						? "the export never confirmed stop_reason was absent (the field was missing, not the live-confirmed explicit null)"
+						: evidence.stopReason !== null
+							? `the export reported stop_reason '${evidence.stopReason}'`
+							: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
 			continue;
 		}
 		// The model-liveness gate proved vibeActiveModelMatches ONCE, for the

@@ -613,13 +613,18 @@ test('readVibeExportEvidence returns all three fields undefined for a missing, u
 	assert.deepEqual(await readVibeExportEvidence('/null-error', nullError), { outcome: 'finished' });
 });
 
-test("readVibeExportEvidence's stopReason field: a string stop_reason is read, null (or the key's absence) is confirmed absence, and a wrong type is a disqualifying placeholder that still preserves every OTHER field", async () => {
+test("readVibeExportEvidence's stopReason field is three-state: a string is read, an explicit null is CONFIRMED absence, the key's outright absence is UNCONFIRMED (review r5), and a wrong type is a disqualifying placeholder that still preserves every OTHER field", async () => {
 	const withReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: 'max_turns' });
 	assert.deepEqual(await readVibeExportEvidence('/with-reason', withReason), { outcome: 'finished', stopReason: 'max_turns' });
 
 	const nullReason = async (): Promise<string> => JSON.stringify({ outcome: 'finished', stop_reason: null });
-	assert.deepEqual(await readVibeExportEvidence('/null-reason', nullReason), { outcome: 'finished' });
+	assert.deepEqual(await readVibeExportEvidence('/null-reason', nullReason), { outcome: 'finished', stopReason: null });
 
+	// Review r5: the field's outright ABSENCE is distinct from an explicit
+	// null -- every real export.json this Story has captured carries the key
+	// explicitly, so a missing key is never confirmed-clean, and must stay
+	// undefined (NOT null) so vibeRunSucceeded's stricter `=== null` check
+	// correctly refuses it.
 	const noReasonKey = async (): Promise<string> => JSON.stringify({ outcome: 'finished' });
 	assert.deepEqual(await readVibeExportEvidence('/no-reason-key', noReasonKey), { outcome: 'finished' });
 
@@ -741,7 +746,11 @@ function fakeVibeRun(script: readonly VibeCallSpec[]): ModelCheckDeps['run'] {
 }
 
 const vibeModelId = 'vibe-new-preview'; // deliberately uncatalogued (checkModel's own entry refuses a listed id/alias)
-const liveExport = (activeModel = vibeModelId): Record<string, unknown> => ({ outcome: 'finished', config: { active_model: activeModel } });
+// Review r5: every real export.json this Story has captured carries an
+// EXPLICIT stop_reason (null on a clean run), so this "genuinely successful"
+// fixture must include it explicitly too -- an omitted key is no longer
+// treated the same as a confirmed-clean null (see vibeRunSucceeded).
+const liveExport = (activeModel = vibeModelId): Record<string, unknown> => ({ outcome: 'finished', stop_reason: null, config: { active_model: activeModel } });
 async function checkVibeWith(script: readonly VibeCallSpec[], claimedEfforts: readonly string[], timeoutMs = 60_000): Promise<ModelCheckResult> {
 	const r = await checkModel({ family: 'cli-vibe', modelId: vibeModelId, claimedEfforts }, { run: fakeVibeRun(script), registry, timeoutMs });
 	assert.ok(!('recoverable' in r), 'not an InvalidParams');
@@ -974,6 +983,24 @@ test("An effort export carrying an error field present but in a shape readVibeEx
 	assert.equal(result.runs, true);
 	assert.equal(result.efforts[0]!.verdict, 'rejected');
 	assert.match(result.efforts[0]!.evidence, /unrecognized shape/);
+});
+
+test("An effort export that OMITS stop_reason entirely (not an explicit null) is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r5, f1e9ca6ba: a missing field is never the same confirmation as the live-confirmed explicit null)", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: { outcome: 'finished', config: { active_model: vibeModelId } } }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts[0]!.verdict, 'rejected');
+	assert.match(result.efforts[0]!.evidence, /never confirmed stop_reason was absent/);
+	const decision = await approveCheck({ checkId: result.checkId, efforts: ['high'] }, deps());
+	assert.equal(decision.ok, false);
+});
+
+test("The model-liveness gate also refuses an export that OMITS stop_reason entirely, even with a zero exit and a matching active model (review r5, f1e9ca6ba)", async () => {
+	const result = await checkVibeWith([{ exportJson: { outcome: 'finished', config: { active_model: vibeModelId } } }], ['high']);
+	assert.equal(result.runs, false);
+	assert.match(result.error ?? '', /never confirmed stop_reason was absent/);
 });
 
 test("An effort export carrying a numeric (neither string nor null) stop_reason is never classified 'recognised-unconfirmed', even with outcome:'finished', a zero exit, and a matching active model (review r4, 236ad2b6a: an invalid-type stop_reason must never be conflated with a confirmed-clean null)", async () => {

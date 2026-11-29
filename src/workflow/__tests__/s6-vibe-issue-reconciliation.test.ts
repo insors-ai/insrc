@@ -106,6 +106,9 @@ test("ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.pro
 });
 
 test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it", () => {
+	const buildPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/BUILD.md');
+	const buildText = readFileSync(buildPath, 'utf8');
+	assert.match(buildText, /insrc:artifact BUILD-/);
 	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md');
 	const testsText = readFileSync(testsPath, 'utf8');
 	// The qualification MECHANISM is tested and passes (fake-binary

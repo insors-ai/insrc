@@ -224,10 +224,11 @@ test('the VibeReadOnlyUnavailableError path when probes exhaust the retry bound 
 	// startTurn's mode:'read-only' branch is not yet wired to this suite's result
 	// (that wiring is s2/t4-t5) -- it still carries its pre-existing s1 placeholder,
 	// which already throws VibeReadOnlyUnavailableError regardless of qualification.
-	// No denial wording is configured for this adapter either, so startTurn's own
-	// short-circuit (review r5 finding 3) fires before any cache lookup at all.
+	// The shipped denial-wording default is now always in effect (review r6: no
+	// longer an env var with no default), so this adapter proceeds past that
+	// short-circuit into the s1 placeholder's own "no qualified capability yet" throw.
 	const adapter = createVibeAdapter({ cwd: realDir(), processGroup: 'adapter-owned' });
-	assert.throws(() => adapter.startTurn({ prompt: 'x', outputMode: 'json', session: { kind: 'new' }, mode: 'read-only' }), /INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured/);
+	assert.throws(() => adapter.startTurn({ prompt: 'x', outputMode: 'json', session: { kind: 'new' }, mode: 'read-only' }), /no qualified capability yet/);
 });
 
 // -- Review response: code-review of e8105ad49, 5 findings ----------------------------------
@@ -476,16 +477,17 @@ test("a DIFFERENT generic failure wording (\"operation timed out\") not covered 
 	assert.match(result.reason ?? '', /structural denial probe: file_system\.read_file was not observed as a denied call/);
 });
 
-test('with NO denial wording configured at all (the real production default), qualification short-circuits before ever spawning a probe, even though the fixture would otherwise show a genuinely well-formed denial (review r4 finding 1 fail-closed default; review r5 finding 3 short-circuit)', async () => {
+test('with NO ~/.insrc/config.json at all (a fresh install), the shipped live-confirmed default lets qualification proceed and spawn a probe -- a fresh install needs zero configuration (bugfix: review r6, config not env, with a working default)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
 	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
 	let spawnInvoked = false;
 	const deps: VibeAdapterDeps = {
-		command: 'vibe-no-wording-configured',
+		command: 'vibe-no-config-file',
 		resolveCommandPath: (cmd) => cmd,
 		identityStatSync: () => ({ size: 1, mtimeMs: 1 }),
-		// No structuralDenialWordingForTests at all, and INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING
-		// is not set in this test run -- this is the real, unconfigured production default.
+		// A config path that does not exist -- simulates a fresh install with no
+		// ~/.insrc/config.json at all. No structuralDenialWordingForTests either.
+		vibeConfigPathForTests: join(realDir(), 'no-such-config.json'),
 		spawn: () => {
 			spawnInvoked = true;
 			const { child, stdout, emitter } = fakeChild();
@@ -496,11 +498,9 @@ test('with NO denial wording configured at all (the real production default), qu
 		readFile: async () => exportJson(required),
 		rm: async () => undefined,
 	};
-	assert.equal(process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'], undefined, 'this test assumes the real production default: nothing configured');
 	const result = await qualifyReadOnlyCapability(baseContext(realDir()), deps, 1);
-	assert.equal(result.status, 'unavailable', 'with no verified denial wording configured, qualification must fail closed by design, never guess');
-	assert.match(result.reason ?? '', /INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured/);
-	assert.equal(spawnInvoked, false, 'review r5 finding 3: no probe should even be attempted when the denial wording is unconfigured');
+	assert.equal(result.status, 'qualified', 'the shipped default wording must let a fresh install qualify without any configuration');
+	assert.equal(spawnInvoked, true, 'the probe must actually run under the default -- qualification is no longer dead-on-arrival for a default install');
 });
 
 test('a transient qualification failure (e.g. a missing export on one run) is never cached durably -- a LATER, separate call starts a fresh run and can still succeed (review r3 finding 2)', async () => {
@@ -585,39 +585,41 @@ test('changing or removing the configured denial wording invalidates a prior qua
 	assert.equal(afterChange.status, 'unavailable', 'a changed wording must never reuse a qualification proven under a different one');
 	assert.equal(createVibeAdapter(context, changedWordingDeps).readOnly.status, 'unavailable', "the adapter's own snapshot must not see the stale entry under the new wording either");
 
-	// Removing the wording entirely (unconfigured) must also never reuse the original entry.
-	const removedWordingDeps: VibeAdapterDeps = { ...deps, structuralDenialWordingForTests: undefined };
+	// Removing the wording entirely (an explicit empty override -- the deliberate way to
+	// configure "no wording" against the shipped default) must also never reuse the
+	// original entry.
+	const emptyWordingConfig = join(realDir(), 'empty-wording-config.json');
+	writeFileSync(emptyWordingConfig, JSON.stringify({ vibe: { enabledToolsDenialWording: '' } }));
+	const removedWordingDeps: VibeAdapterDeps = { ...deps, structuralDenialWordingForTests: undefined, vibeConfigPathForTests: emptyWordingConfig };
 	assert.equal(createVibeAdapter(context, removedWordingDeps).readOnly.status, 'unavailable', 'removing the wording entirely must not reuse the original qualification either');
 });
 
 test('an invalid denial-wording pattern surfaces as a reasoned unavailable result, never a raw thrown SyntaxError (review r5 finding 2)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
 	const context = baseContext(realDir());
-	// An actually-malformed regex source (unbalanced group) -- the real env var is a plain
-	// string, so this is exactly the shape a typo'd configuration would take.
-	const deps: VibeAdapterDeps = { command: 'vibe-invalid-wording' };
-	const originalEnv = process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'];
-	process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'] = '(unterminated[';
-	try {
-		const result = await qualifyReadOnlyCapability(context, deps, 1);
-		assert.equal(result.status, 'unavailable');
-		assert.match(result.reason ?? '', /INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not a valid pattern/);
-		assert.doesNotThrow(() => createVibeAdapter(context, deps), 'construction must also never let the raw SyntaxError escape');
-		assert.equal(createVibeAdapter(context, deps).readOnly.status, 'unavailable');
-	} finally {
-		if (originalEnv === undefined) delete process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'];
-		else process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'] = originalEnv;
-	}
+	// An actually-malformed regex source (unbalanced group) -- the real config value is a
+	// plain string, so this is exactly the shape a typo'd configuration would take.
+	const invalidWordingConfig = join(realDir(), 'invalid-wording-config.json');
+	writeFileSync(invalidWordingConfig, JSON.stringify({ vibe: { enabledToolsDenialWording: '(unterminated[' } }));
+	const deps: VibeAdapterDeps = { command: 'vibe-invalid-wording', vibeConfigPathForTests: invalidWordingConfig };
+	const result = await qualifyReadOnlyCapability(context, deps, 1);
+	assert.equal(result.status, 'unavailable');
+	assert.match(result.reason ?? '', /vibe\.enabledToolsDenialWording is not a valid pattern/);
+	assert.doesNotThrow(() => createVibeAdapter(context, deps), 'construction must also never let the raw SyntaxError escape');
+	assert.equal(createVibeAdapter(context, deps).readOnly.status, 'unavailable');
 });
 
-test('missing denial configuration short-circuits before launching ANY probe (not just the first), and names the setting in the reason, for both qualifyReadOnlyCapability and adapter construction (review r5 finding 3)', async () => {
+test('an explicitly-empty denial-wording configuration short-circuits before launching ANY probe (not just the first), and names the setting in the reason, for both qualifyReadOnlyCapability and adapter construction (review r5 finding 3)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
 	const context = baseContext(realDir());
+	const emptyWordingConfig = join(realDir(), 'empty-wording-config.json');
+	writeFileSync(emptyWordingConfig, JSON.stringify({ vibe: { enabledToolsDenialWording: '' } }));
 	let spawnInvoked = false;
 	const deps: VibeAdapterDeps = {
 		command: 'vibe-no-wording-short-circuit',
 		resolveCommandPath: (cmd) => cmd,
 		identityStatSync: () => ({ size: 1, mtimeMs: 1 }),
+		vibeConfigPathForTests: emptyWordingConfig,
 		spawn: () => { spawnInvoked = true; throw new Error('must not spawn when denial wording is unconfigured'); },
 		mkdtemp: async () => realDir(),
 		readFile: async () => { throw new Error('must not reach a readFile either'); },
@@ -625,7 +627,7 @@ test('missing denial configuration short-circuits before launching ANY probe (no
 	};
 	const result = await qualifyReadOnlyCapability(context, deps, 3);
 	assert.equal(result.status, 'unavailable');
-	assert.match(result.reason ?? '', /INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING/);
+	assert.match(result.reason ?? '', /vibe\.enabledToolsDenialWording/);
 	assert.equal(spawnInvoked, false);
 	assert.equal(createVibeAdapter(context, deps).readOnly.status, 'unavailable', "construction's own snapshot short-circuits identically, never spawning");
 	assert.equal(spawnInvoked, false, 'construction must not have spawned anything either');

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 
 import { CliProvider } from '../cli-provider.js';
 import { UnqualifiedCapabilityPolicyError } from '../../../shared/types.js';
@@ -72,21 +72,13 @@ function descriptorFor(cwd: string, command: string): string {
 }
 
 // readOnlySessionOnce (cli-provider.ts) has no per-call deps override for the denial
-// wording -- it only ever reads INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING (review r5 finding
-// 3's short-circuit refuses instantly, with no spawn, when it's unset), so this whole file
-// configures it once for its own tests and restores the prior value afterward. None of these
-// fixtures ever show a denial attempt, so the exact pattern is irrelevant -- only that
-// *something* is configured.
+// wording -- it only ever reads vibe.enabledToolsDenialWording from ~/.insrc/config.json
+// (review r5 finding 3's short-circuit refuses instantly, with no spawn, when it
+// resolves to nothing configured). The shipped default (same value as below) is now
+// live-confirmed and always present absent an explicit override, so this file no
+// longer needs to configure anything itself -- none of these fixtures ever show a
+// denial attempt, so the exact pattern is irrelevant, only that one is in effect.
 const DENIAL_WORDING_ENV_VALUE = 'denied|not enabled';
-let originalDenialWordingEnv: string | undefined;
-before(() => {
-	originalDenialWordingEnv = process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'];
-	process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'] = DENIAL_WORDING_ENV_VALUE;
-});
-after(() => {
-	if (originalDenialWordingEnv === undefined) delete process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'];
-	else process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'] = originalDenialWordingEnv;
-});
 
 /** The actual Map key the module now uses (review r5 finding 1): the pure stable descriptor
  *  plus the effective denial-wording fingerprint. */

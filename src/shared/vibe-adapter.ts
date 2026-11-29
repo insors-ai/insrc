@@ -25,14 +25,18 @@
 
 import { execFileSync, spawn as nodeSpawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdtemp as mkdtempAsync, readFile as readFileAsync, rm as rmAsync } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve as resolvePathFrom } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 
+import { getLogger } from './logger.js';
+import { PATHS } from './paths.js';
 import { killProcessGroup } from './process-group.js';
 import { onUtf8Data } from './utf8-stream.js';
+
+const log = getLogger('vibe-adapter');
 
 export interface VibeAdapterContext {
 	readonly cwd: string;
@@ -262,9 +266,13 @@ export interface VibeAdapterDeps {
 	 *  above (a DIFFERENT shape than the directory-check `statSync` above it). */
 	readonly identityStatSync?: ((path: string) => { readonly size: number; readonly mtimeMs: number }) | undefined;
 	/** Test-only: overrides the live-confirmed `--enabled-tools` denial-wording pattern
-	 *  (production reads `INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING` instead -- see
-	 *  `structuralDenialWording`). */
+	 *  (production reads `vibe.enabledToolsDenialWording` from `~/.insrc/config.json`
+	 *  instead, with a live-confirmed default -- see `structuralDenialWording`). */
 	readonly structuralDenialWordingForTests?: RegExp | undefined;
+	/** Test-only: overrides the `~/.insrc/config.json` path `readVibeEnabledToolsDenialWording`
+	 *  reads, so a test can simulate a missing file, an explicitly-empty override, or an
+	 *  invalid pattern via a real temp file -- without touching the real config or process.env. */
+	readonly vibeConfigPathForTests?: string | undefined;
 }
 
 function record(value: unknown): Record<string, unknown> | undefined {
@@ -563,13 +571,44 @@ interface DenialWordingResult {
 	readonly error?: string | undefined;
 }
 
-/** `'invalid'` (review r5 finding 2): a malformed `INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING`
+/** Live-confirmed (2026-11-29) against the installed vibe 3.1.4 binary's own denial
+ *  wording for a tool call blocked by `--enabled-tools` filtering ("Tool call denied:
+ *  ...", "...needs approval, which a headless run cannot give") -- the shipped default
+ *  for `vibe.enabledToolsDenialWording`, so a fresh install needs zero configuration
+ *  for read-only qualification to function. An operator overrides it in
+ *  `~/.insrc/config.json` only if an installed vibe version's wording differs. */
+const VIBE_ENABLED_TOOLS_DENIAL_WORDING_DEFAULT = 'denied|not enabled';
+
+/** Reads `vibe.enabledToolsDenialWording` from `~/.insrc/config.json` directly (the
+ *  same raw-read convention `readCommonApprovalMode` in `shared/common-approval.ts`
+ *  uses -- `src/shared` never imports the `src/config` catalog module). The key's
+ *  outright ABSENCE (no file, no key, or `undefined`) resolves to the live-confirmed
+ *  default; an explicit empty string is a deliberate override to "nothing configured"
+ *  and returns `undefined` so `structuralDenialWording` still fails closed for it,
+ *  exactly as it always has. */
+function readVibeEnabledToolsDenialWording(configPath: string = PATHS.config): string | undefined {
+	if (!existsSync(configPath)) return VIBE_ENABLED_TOOLS_DENIAL_WORDING_DEFAULT;
+	let value: unknown;
+	try {
+		const parsed = JSON.parse(readFileSync(configPath, 'utf8')) as { vibe?: { enabledToolsDenialWording?: unknown } | undefined };
+		value = parsed.vibe?.enabledToolsDenialWording;
+	} catch (err) {
+		log.warn({ configPath, err: (err as Error).message }, 'config.json cannot be read; vibe.enabledToolsDenialWording falls back to the live-confirmed default');
+		return VIBE_ENABLED_TOOLS_DENIAL_WORDING_DEFAULT;
+	}
+	if (value === undefined) return VIBE_ENABLED_TOOLS_DENIAL_WORDING_DEFAULT;
+	if (typeof value === 'string') return value.length > 0 ? value : undefined;
+	log.warn({ value }, 'vibe.enabledToolsDenialWording has an unexpected value; falling back to the live-confirmed default');
+	return VIBE_ENABLED_TOOLS_DENIAL_WORDING_DEFAULT;
+}
+
+/** `'invalid'` (review r5 finding 2): a malformed `vibe.enabledToolsDenialWording`
  *  must surface as a reasoned `'unavailable'` capability, never a raw thrown `SyntaxError`
  *  from `new RegExp(...)` escaping qualification's own fail-closed contract. */
 function structuralDenialWording(deps: VibeAdapterDeps): DenialWordingResult {
 	if (deps.structuralDenialWordingForTests !== undefined) return { status: 'configured', wording: deps.structuralDenialWordingForTests };
-	const configured = process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'];
-	if (configured === undefined || configured.length === 0) return { status: 'unconfigured' };
+	const configured = readVibeEnabledToolsDenialWording(deps.vibeConfigPathForTests);
+	if (configured === undefined) return { status: 'unconfigured' };
 	try {
 		return { status: 'configured', wording: new RegExp(configured, 'i') };
 	} catch (error) {
@@ -584,8 +623,8 @@ function structuralDenialWording(deps: VibeAdapterDeps): DenialWordingResult {
  *  finding 3's own "include the setting name in the reason" ask). */
 function denialWordingUnavailable(denial: DenialWordingResult): ReadOnlyCapability {
 	const reason = denial.status === 'invalid'
-		? `structural denial probe: INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not a valid pattern: ${denial.error}`
-		: 'structural denial probe: INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured -- qualification cannot confirm a policy denial without it';
+		? `structural denial probe: vibe.enabledToolsDenialWording is not a valid pattern: ${denial.error}`
+		: 'structural denial probe: vibe.enabledToolsDenialWording is explicitly empty -- qualification cannot confirm a policy denial without it';
 	return { status: 'unavailable', allowedTools: [], reason, provenAgainst: undefined };
 }
 

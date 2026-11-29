@@ -68,8 +68,10 @@ test('stableDescriptorHash changes when the binary content identity, pinned env 
 });
 
 test('createVibeAdapter still exists and read-only requests without a qualified capability refuse before dispatch (unaffected by this Task)', () => {
-	// No denial wording is configured for this adapter, so startTurn's own
-	// short-circuit (review r5 finding 3) fires before any cache lookup at all.
+	// The shipped denial-wording default is always in effect absent an explicit
+	// override (review r6: config, not env, with a working default), so this
+	// adapter proceeds past that short-circuit into the s1 placeholder's own
+	// "no qualified capability yet" throw.
 	const adapter = createVibeAdapter({ cwd: process.cwd(), processGroup: 'adapter-owned' });
-	assert.throws(() => adapter.startTurn(readOnlyRequest()), /INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured/);
+	assert.throws(() => adapter.startTurn(readOnlyRequest()), /no qualified capability yet/);
 });

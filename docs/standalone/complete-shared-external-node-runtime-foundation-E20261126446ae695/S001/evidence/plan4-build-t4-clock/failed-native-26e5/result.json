@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-runtime-foundation",
+  "target": {
+    "os": "darwin",
+    "arch": "arm64",
+    "baseline": "macos27.2.1-utm-arm64"
+  },
+  "platformRelease": "27.2.0",
+  "orchestrator": {
+    "executable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "version": "v22.22.1"
+  },
+  "root": "/Users/insrc/i26-9WxA6L/q/iq-clbYUZ",
+  "home": "/Users/insrc/i26-9WxA6L/q/iq-clbYUZ/haVEFSN",
+  "profile": "slow-vm",
+  "timeBudgets": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 7200000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  },
+  "startedAt": "2026-11-29T12:13:25.226Z",
+  "releaseEnablement": false,
+  "status": "fail",
+  "runId": "d86ae6eb-ccce-4a15-b9f6-c13bde5fe536",
+  "sourceCommit": "26e5c13fdfebe738f4ac5e5b4d0a416c779eb888",
+  "sourceDigests": {
+    "inputFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+    "outputFingerprint": "83dc74759e454863de1ce9226d1083d9de0012394dafbe8271d60dd8a785f8d1",
+    "qualifier": "7f37fc0a827bb875bb587326a14753514de91f398415bbb56868e96d0f50d31e"
+  },
+  "error": {
+    "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+    "code": "ERR_ASSERTION"
+  },
+  "finalActorCleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "homeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/Users/insrc/i26-9WxA6L/q/iq-clbYUZ/haVEFSN",
+    "actorDisposition": "original-scope-confirmed-closed"
+  },
+  "finishedAt": "2026-11-29T12:34:23.463Z"
+}

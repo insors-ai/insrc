@@ -191,17 +191,19 @@ export class ControllerStore {
       throw new InstallerError('path-invalid', 'Runtime publication requires its exact owned stage');
     }
     const before = lstatSync(stage.directory);
-    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.verificationMs);
-    const verification = signal ? AbortSignal.any([deadline, signal]) : deadline;
+    // Protection and namespace durability perform thousands of writes. They use
+    // the acquisition/work allowance; each verifier retains its own read bound.
+    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.networkMs);
+    const operation = signal ? AbortSignal.any([deadline, signal]) : deadline;
     let publicationAttempted = false;
-    const held = () => { assertRuntimeStage(stage, this); verification.throwIfAborted(); };
+    const held = () => { assertRuntimeStage(stage, this); operation.throwIfAborted(); };
     try {
-      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, verification, 'source-stage'), verification);
+      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, operation, 'source-stage'), operation);
       const { protectRuntimeDescendants } = await import('./runtime-protection.js');
-      await closedRuntimeOperation(protectRuntimeDescendants(stage.directory, held), verification);
-      await closedRuntimeOperation(flushDirectoryTree(stage.directory, verification), verification);
-      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, verification, 'permission-transition'), verification);
-      assertRuntimeStage(stage, this); verification.throwIfAborted();
+      await closedRuntimeOperation(protectRuntimeDescendants(stage.directory, held), operation);
+      await closedRuntimeOperation(flushDirectoryTree(stage.directory, operation), operation);
+      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, operation, 'permission-transition'), operation);
+      assertRuntimeStage(stage, this); operation.throwIfAborted();
       const after = lstatSync(stage.directory);
       if (before.dev !== after.dev || before.ino !== after.ino) throw new InstallerError('runtime-invalid', 'Runtime candidate root changed');
       const destination = runtimeStorePaths(this.location.home, stage.identity).root;
@@ -215,7 +217,7 @@ export class ControllerStore {
       if (process.platform !== 'win32' && (lstatSync(stage.directory).mode & 0o7777) !== 0o700) throw new InstallerError('runtime-invalid', 'Runtime candidate root must remain0700');
       publicationAttempted = true;
       controlBinding().publishDirectory(this.#handle, stage.directory, destination);
-      await this.#finishRuntime(destination, stage.identity, verification, stage.workDirectory, held);
+      await this.#finishRuntime(destination, stage.identity, operation, stage.workDirectory, held);
       return destination;
     } catch (cause) {
       if (publicationAttempted && (cause as NodeJS.ErrnoException | undefined)?.code !== 'candidate-exists') {

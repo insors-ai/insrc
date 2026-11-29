@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: runtime publication gives durable protection its work budget while reads and cancellation stay bounded
+not ok 1 - runtime publication gives durable protection its work budget while reads and cancellation stay bounded
+  ---
+  duration_ms: 25313.479916
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/runtime-install.test.ts:1:2183'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    new DOMException (node:internal/per_context/domexception:76:18)
+    advance (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/runtime-install.test.ts:55:88)
+    Proxy.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/runtime-install.test.ts:65:73)
+    async mode (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/runtime-protection.ts:20:13)
+    async visit (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/runtime-protection.ts:43:24)
+    async visit (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/runtime-protection.ts:40:47)
+    async protectRuntimeDescendants (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/runtime-protection.ts:45:3)
+    async closedRuntimeOperation (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/runtime-acquire.ts:36:16)
+    async ControllerStore.publishRuntime (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/controller-store.ts:201:7)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/runtime-install.test.ts:84:22)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25723.574542

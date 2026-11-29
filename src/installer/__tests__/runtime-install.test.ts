@@ -17,6 +17,7 @@ import { stageRuntime, discardRuntimeStage } from '../runtime-acquire.js';
 import { ensurePrivateRuntime } from '../runtime-install.js';
 import { InstallerError } from '../contracts.js';
 import { verifyRuntimeEntry } from '../runtime-store.js';
+import { RUNTIME_LIMITS } from '../runtime-metadata.js';
 import { officialInputs } from './_runtime-profile-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
@@ -40,6 +41,59 @@ async function transport(): Promise<DownloadTransport> {
   };
 }
 const noNetwork: DownloadTransport = async () => { throw Error('network must not be reached'); };
+
+test('runtime publication gives durable protection its work budget while reads and cancellation stay bounded', { skip: process.platform === 'win32' ? 'Windows native qualification is deferred' : false }, async t => {
+  for (const expireWork of [false, true]) {
+    const f = await setup(), open = io.open; let store: ControllerStore | undefined;
+    try {
+      store = ControllerStore.acquire(f.location);
+      const stage = await stageRuntime(store, identity, { transport: await transport() });
+      let now = 0, advanced = false, phase: 'protection' | 'read' = 'protection';
+      const clocks: { expiresAt: number; controller: AbortController }[] = [];
+      const advance = (elapsed: number) => {
+        now += elapsed;
+        for (const clock of clocks) if (clock.expiresAt <= now) clock.controller.abort(new DOMException('Simulated elapsed operation budget', 'TimeoutError'));
+      };
+      t.mock.method(AbortSignal, 'timeout', (delay: number) => {
+        const controller = new AbortController(); clocks.push({ expiresAt: now + delay, controller }); return controller.signal;
+      });
+      t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
+        const handle = await open(...args);
+        return new Proxy(handle, { get(file, key) {
+          if (key === 'chmod') return async (mode: number) => {
+            await file.chmod(mode);
+            if (phase === 'protection' && !advanced) { advanced = true; advance((expireWork ? RUNTIME_LIMITS.networkMs : RUNTIME_LIMITS.verificationMs) + 1); }
+          };
+          if (key === 'read') return async (...input: unknown[]) => {
+            const value: unknown = await Reflect.apply(file.read, file, input);
+            if (phase === 'read' && !advanced) { advanced = true; advance(RUNTIME_LIMITS.verificationMs + 1); }
+            return value;
+          };
+          const value: unknown = Reflect.get(file, key); return typeof value === 'function' ? value.bind(file) : value;
+        } });
+      }); syncBuiltinESMExports();
+      const destination = runtimeStorePaths(f.home, identity).root;
+      if (expireWork) {
+        await assert.rejects(store.publishRuntime(stage), { name: 'TimeoutError' });
+        assert.equal(advanced, true, 'the deadline expires during an actual protected-inode write');
+        assert.equal(fs.existsSync(destination), false, 'expired work never reaches native publication');
+        assert.equal(fs.existsSync(stage.directory), true, 'the closed partial stage remains owned');
+        t.mock.restoreAll(); syncBuiltinESMExports();
+        await discardRuntimeStage(stage, store); assert.equal(fs.existsSync(stage.workDirectory), false);
+      } else {
+        assert.equal(await store.publishRuntime(stage), destination);
+        assert.equal(advanced, true, 'actual protection outlives the shorter read-only allowance');
+        assert.equal(fs.lstatSync(destination).mode & 0o7777, 0o500);
+        phase = 'read'; advanced = false;
+        await assert.rejects(verifyRuntimeEntry(destination, identity), { name: 'TimeoutError' });
+        assert.equal(advanced, true, 'a later read still expires at its separate verification bound');
+      }
+    } catch (cause) {
+      if ((cause as { code?: unknown } | undefined)?.code === 'resource-close-uncertain') f.capture.retain(cause);
+      throw cause;
+    } finally { t.mock.restoreAll(); syncBuiltinESMExports(); store?.close(); await f.clean(); }
+  }
+});
 
 test('runtime publication uses the native exclusive lock durable namespace and verified offline reuse', async t => {
   const f = await setup(); let store: ControllerStore | undefined;

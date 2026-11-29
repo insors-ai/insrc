@@ -1,0 +1,134 @@
+{
+  "status": "fail",
+  "stage": "fresh-native-foundation",
+  "sourceCommit": "26e5c13fdfebe738f4ac5e5b4d0a416c779eb888",
+  "root": "/Users/insrc/i26-9WxA6L/src",
+  "ops": "/Users/insrc/i26-9WxA6L/ops",
+  "startedAt": "2026-11-29T12:12:29.967Z",
+  "runtime": {
+    "executable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "version": "v22.22.1",
+    "headers": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/include/node"
+  },
+  "uid": 501,
+  "profile": "slow-vm",
+  "timeBudgets": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 7200000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  },
+  "containing": {
+    "jobMs": 21600000,
+    "preflightMs": 2400000,
+    "setupAndDrainMs": 300000,
+    "diagnosticsMs": 480000,
+    "nativeMs": 18420000,
+    "supervisorMs": 18900000
+  },
+  "dependencyPreparation": {
+    "kind": "APFS-clone-development-dependencies",
+    "from": "/Users/insrc/insrc-budget-2fca011a6",
+    "to": "/Users/insrc/i26-9WxA6L/src",
+    "exactManifestComparison": [
+      {
+        "path": "package.json",
+        "present": true,
+        "sha256": "b70080f6fb2208d11c54783ee22beeb55c512965eefd14e25bbb3b481bff65de"
+      },
+      {
+        "path": "package-lock.json",
+        "present": true,
+        "sha256": "764252e82220821e14635f4dc7c0cef6b312a552c7a6dede7d0992a978a1315d"
+      },
+      {
+        "path": ".npmrc",
+        "present": true,
+        "sha256": "e3e79d09e7f2541621c4ca7c11e5973d94c180cf559bb1c0d5026abdf18b6f17"
+      },
+      {
+        "path": "packages/project-memory/package.json",
+        "present": true,
+        "sha256": "1de88937c22edca18b8b9d76a4479a7353c71be6c925417d40a135542afa232d"
+      },
+      {
+        "path": "packages/project-memory/package-lock.json",
+        "present": false
+      }
+    ],
+    "qualificationHomeInjection": false,
+    "oldRootMutated": false
+  },
+  "retiredVmActorClosure": {
+    "vmUuid": "E9BAC3AF-0AA7-482E-B675-0786A751640B",
+    "stoppedObservedBeforeStart": true,
+    "currentBootSession": "FC77F421-DD44-47A3-9B1F-3B97E03FEC39",
+    "oldAttemptsPreserved": true
+  },
+  "buildRunId": "f2ea7408-697a-4845-9763-e5af70e3e862",
+  "buildWorkspace": "/Users/insrc/i26-9WxA6L/src/.insrc/tmp/test-harness/runs/f2ea7408-697a-4845-9763-e5af70e3e862",
+  "inputFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+  "prepared": {
+    "runId": "f2ea7408-697a-4845-9763-e5af70e3e862",
+    "canonicalRoot": "/Users/insrc/i26-9WxA6L/src",
+    "runtimeExecutable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-11-29T12:13:20.951Z",
+    "inputFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+    "outputFingerprint": "83dc74759e454863de1ce9226d1083d9de0012394dafbe8271d60dd8a785f8d1",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-mcp.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/installer/native/control.node"
+    ]
+  },
+  "buildCleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "nativeHeadroom": {
+    "remainingMs": 21548580,
+    "requiredMs": 18900000
+  },
+  "nativeStartedAt": "2026-11-29T12:13:21.388Z",
+  "error": {
+    "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+    "code": "ERR_ASSERTION",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at Object.<anonymous> (file:///Users/insrc/i26-9WxA6L/src/scripts/qualify-runtime-foundation.mjs:132:22)\n    at expectedException (node:assert:576:17)\n    at expectsError (node:assert:701:21)\n    at Function.rejects (node:assert:767:3)\n    at async file:///Users/insrc/i26-9WxA6L/src/scripts/qualify-runtime-foundation.mjs:131:18\n    at async withRun (file:///Users/insrc/i26-9WxA6L/src/scripts/test-harness/process.mjs:194:17)"
+  },
+  "finishedAt": "2026-11-29T12:34:23.466Z"
+}

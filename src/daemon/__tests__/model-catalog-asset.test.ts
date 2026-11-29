@@ -142,7 +142,7 @@ test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-
 		['mistral-large-4-0', ['mistral-large-4-0-3'], 'Mistral Large 4', ['low', 'medium', 'high']],
 		['mistral-medium-latest', ['mistral-vibe-cli-latest', 'mistral-medium-3.5'], 'Mistral Medium 3.5 (Vibe default)', ['off', 'high']],
 		['zai-glm-5-3', ['glm-5-3'], 'GLM 5.3 (Mistral-hosted)', ['low', 'high', 'max']],
-		['zai-glm-5-3-flash', ['glm-5-3-flash'], 'GLM 5.3 Flash (Mistral-hosted)', ['low', 'high', 'max']],
+		['zai-glm-5-3-flash', [], 'GLM 5.3 Flash (Mistral-hosted)', ['low', 'high', 'max']],
 	]);
 	// Retired or runtime-unverifiable ids must not come back silently.
 	const names = new Set(vibe.models.flatMap(m => [m.id, ...(m.aliases ?? [])]));

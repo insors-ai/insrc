@@ -25,6 +25,10 @@ export interface AuditEntry {
 }
 
 export const RPC_AUDIT: Readonly<Record<string, AuditEntry>> = {
+	'scratchpad.list.capabilities': { kind: 'read-only', evidence: 'scratchpad-list-rpc.ts returns closed protocol capabilities without source mutation' },
+	'scratchpad.list.query': { kind: 'daemon-store', evidence: 'scratchpad-list-rpc.ts queries the private saved-note cache and may await derived-cache freshness; never modifies source or registers home as a repo' },
+	'scratchpad.list.reconcile': { kind: 'daemon-store', evidence: 'scratchpad-list-rpc.ts refreshes only derived private rows under daemon ownership; source reads are guarded and read-only' },
+	'scratchpad.list.cancel': { kind: 'read-only', evidence: 'scratchpad-list-rpc.ts cancels only a connection-owned read job; no source mutation' },
 	"access.revoke": {"kind": "read-only", "evidence": "handler-runtime.ts binds this compatibility endpoint to backend-offline refusal; no repository or daemon store work executes"} ,
 	"access.revokePrefix": {"kind": "read-only", "evidence": "handler-runtime.ts binds this compatibility endpoint to backend-offline refusal; no repository or daemon store work executes"} ,
 	"access.snapshot": {"kind": "read-only", "evidence": "handler-runtime.ts binds this compatibility endpoint to backend-offline refusal; no repository or daemon store work executes"} ,

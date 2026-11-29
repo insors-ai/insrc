@@ -14,6 +14,7 @@ import { ConnectionExecutionError } from '../shared/step-context.js';
  */
 
 import { createUnderstandingRoutes } from './understanding-rpc.js';
+import { createScratchpadListRoutes, type ScratchpadListServices } from './scratchpad-list-rpc.js';
 import { connectionManagementHandlers } from './connection-management-rpc.js';
 import type { UnderstandingService } from '../understanding/service.js';
 import { localIdentityDeps, resolveLearner } from '../understanding/identity.js';
@@ -150,6 +151,7 @@ export interface RuntimeIndexer {
 }
 
 export interface HandlerRuntimeDeps {
+ readonly scratchpadList?: ScratchpadListServices | undefined;
  readonly reviewThreads?:(()=>NonNullable<DaemonStatus['threads']>)|undefined;
   readonly progressRuntime?: (() => Promise<ProgressRuntime<AllTaskDetails>>) | undefined;
  readonly stepCallHandler?: StreamHandler | undefined;
@@ -1899,6 +1901,7 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 	const progressRoutes = createProgressRoutes(deps.progressRuntime ?? (async () => { throw new Error('progress-unavailable'); }));
 	Object.assign(rpcHandlers, progressRoutes.rpc);
 	Object.assign(streamHandlers, progressRoutes.streams);
+	Object.assign(rpcHandlers, createScratchpadListRoutes(deps.scratchpadList));
 	// Every other file-modifying call goes through the repo gate too (the approval family is gated inside its handlers above).
 	gateHandlers(rpcHandlers as never, 'rpc', registeredRepos, SELF_GATED_METHODS);
 	// tools.call validates its existing structural envelope before applying the repo gate.

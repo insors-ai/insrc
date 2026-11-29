@@ -28,6 +28,7 @@ interface ReconcilerDeps {
   readonly watch?: ScratchpadWatch | undefined;
   /** Internal test seam. Production always uses the worker-only normalizer. */
   readonly project?: ((source: ScratchSavedSource) => Promise<ScratchpadProjection>) | undefined;
+  readonly onActivity?: ((busy: boolean, queued: number) => void) | undefined;
 }
 function sameFingerprint(a: Fingerprint | undefined, b: ScratchReadStat): boolean {
   return !!a && !!b.identity && b.isFile && !b.isSymbolicLink && b.size === a.size
@@ -71,8 +72,10 @@ export class ScratchpadReconciler {
   private serial<T>(action: () => Promise<T>): Promise<T> {
     const run = this.tail.catch(() => undefined).then(async () => {
       this.alive();
+      this.deps.onActivity?.(true, this.pending.size);
       try { const result = await withBackgroundHold(action); this.failed = false; return result; }
       catch (e) { this.failed = true; throw e; }
+      finally { this.deps.onActivity?.(false, this.pending.size); }
     });
     this.tail = run; return run;
   }
@@ -259,7 +262,7 @@ export class ScratchpadReconciler {
 
 /** Fixed daemon-owned root, never supplied by IPC. Worker bootstrap must call
  * startDaemonWorker before this factory opens GraphStore during start(). */
-export function createSavedScratchpadIndex(): ScratchpadReconciler {
+export function createSavedScratchpadIndex(onActivity?: ReconcilerDeps['onActivity']): ScratchpadReconciler {
   if (isMainThread) throw new Error('Saved-note ingestion requires a daemon worker');
-  return new ScratchpadReconciler({ root: join(PATHS.insrc, 'scratches') });
+  return new ScratchpadReconciler({ root: join(PATHS.insrc, 'scratches'), onActivity });
 }

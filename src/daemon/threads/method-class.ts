@@ -26,6 +26,10 @@ export interface MethodClassRegistry {
 
 /** [method, class, stream] for every served method. */
 const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
+	['scratchpad.list.capabilities', 'session', false],
+	['scratchpad.list.query', 'session', false],
+	['scratchpad.list.reconcile', 'session', false],
+	['scratchpad.list.cancel', 'session', false],
 	['progress.origin.open', 'session', false],
 	['progress.origin.bind', 'session', false],
 	['progress.origin.revoke', 'session', false],
@@ -376,6 +380,7 @@ export function inDaemonTarget(method: string, view: InDaemonRouteView): { reado
 
 /** Served on the main thread, which owns their state and pushes it to every worker (Story 5d393a4b): the IDE's tool settings. */
 export const MAIN_THREAD_STATE_METHODS: ReadonlySet<string> = new Set([
+	'scratchpad.list.capabilities', 'scratchpad.list.query', 'scratchpad.list.reconcile', 'scratchpad.list.cancel',
 	'tools.config.set', 'progress.origin.open', 'progress.origin.bind', 'progress.origin.revoke',
 	'progress.attach', 'progress.read', 'progress.detach', 'progress.control', 'progress.subscribe',
 ]);

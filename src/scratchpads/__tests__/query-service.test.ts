@@ -110,3 +110,23 @@ test('cancel-before-run does not dispatch a reader and queued cancellation relea
     await close(t, service); assert.equal((await one).code, 'QueryCancelled'); assert.equal((await two).code, 'QueryCancelled');
   } finally { await close(t, service); }
 });
+
+test('freshness preparation shares the admission deadline and never starts or recycles a reader after timeout', async t => {
+  const { service, executors } = setup(t);
+  let finish!: () => void;
+  const preparation = new Promise<void>(resolve => { finish = resolve; });
+  try {
+    const work = observe(service.query(context('freshness'), request('freshness'), () => preparation));
+    await flush();
+    assert.equal(executors[0].calls.length + executors[1].calls.length, 0);
+    t.mock.timers.tick(5000); await flush();
+    assert.equal((await work).code, 'QueryTimedOut');
+    t.mock.timers.tick(500); await flush();
+    assert.equal(executors[0].recycled + executors[1].recycled, 0);
+    const next = observe(service.query(context('next'), request('next'))); await flush();
+    const call = executors[0].calls[0]!; call.resolve(result(call)); await flush();
+    assert.equal((await next).code, '');
+    finish(); await flush();
+    assert.equal(executors[0].calls.length + executors[1].calls.length, 1);
+  } finally { finish(); await close(t, service); }
+});

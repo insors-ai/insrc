@@ -71,8 +71,9 @@ export class Supervisor {
 	async start(spec: WorkerSpec): Promise<StartedWorker> {
 		const { services, router } = this.opts;
 		const track: OnWorkerCreated = (worker, reclaimed): void => {
+			const ownedThreadId = worker.threadId;
 			this.created.add(worker);
-			worker.once('exit', () => this.created.delete(worker));
+			worker.once('exit', () => { this.created.delete(worker); services.board.forget(ownedThreadId); });
 			spec.created?.(worker, reclaimed);
 		};
 		const extra = spec.extra?.();

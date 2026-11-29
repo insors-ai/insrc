@@ -553,6 +553,7 @@ async function main(): Promise<void> {
 			attachedClients: () => server.attachedClients(),
 			understandingService: () => understandingService,
 			progressRuntime: getProgressRuntime,
+			scratchpadList: { index: scratchpadIndex, queries: scratchpadQueries.service },
 			// With daemon threads the session purge reaches the chat pool and todos bus through a nested call (s3).
 			...(router !== undefined ? { nestedCall: (method: string, params: unknown) => inDaemon.request(method, params) } : {}),
 		});

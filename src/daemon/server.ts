@@ -7,6 +7,7 @@ import type { TrustedRpcContext } from './request-context.js';
 import { RequestLifetime } from './request-context.js';
 import { rmSync } from 'node:fs';
 import type { AttachedClient, IpcRequest, IpcResponse, IpcStreamMessage } from '../shared/types.js';
+import { StructuredIpcError, type SerializedIpcError } from '../shared/ipc-error.js';
 import { PATHS } from '../shared/paths.js';
 import { getLogger } from '../shared/logger.js';
 import { LmdbStoreLocksLostError, recordStoreFailureIfLockError } from '../db/graph/store.js';
@@ -95,7 +96,7 @@ export function directDispatch(handlers: RpcHandlers, streamHandlers: StreamHand
       try { running = Promise.resolve(handler(request.params, context)); } catch (err) { running = Promise.reject(err); }
       void running.then(
 				result => finish({ kind: 'reply', requestId, result: privateReply ? privateFailureResult(result) : result }),
-				err => finish({ kind: 'reply', requestId, error: failureMessage(err, method, request.trustedContext) }),
+				err => finish({ kind: 'reply', requestId, ...failureEnvelope(err, method, request.trustedContext) }),
       ).catch(() => { /* Delivery failure cannot strand internal completion. */ });
       return () => lifetime?.abort();
     }
@@ -177,6 +178,12 @@ export function failureMessage(err: unknown, method: string, context?: TrustedRp
     return `${named.name}: ${named.message}`;
   }
   return err instanceof Error ? err.message : String(err);
+}
+
+function failureEnvelope(err: unknown, method: string, context?: TrustedRpcContext): Pick<ReplyEnvelope, 'error' | 'structuredError'> {
+  const error = failureMessage(err, method, context);
+  const privateReply = !!context?.connectionSession || context?.connectionExecution?.mode === 'session-memory' || currentStepContext()?.connectionExecution?.mode === 'session-memory';
+  return { error, ...(!privateReply && err instanceof StructuredIpcError ? { structuredError: err.detail } : {}) };
 }
 
 export class IpcServer {
@@ -408,7 +415,7 @@ export class IpcServer {
       if (ended || !this.inflight.has(socket)) return;
       if (envelope.kind === 'reply') {
         end();
-        const written = this.send(socket, envelope.error !== undefined ? { id: request.id, error: envelope.error } : { id: request.id, result: envelope.result });
+        const written = this.send(socket, envelope.error !== undefined ? { id: request.id, error: envelope.structuredError ?? envelope.error } : { id: request.id, result: envelope.result });
         if (finishUpdate !== undefined) void written.then(ok => finishUpdate?.(ok && envelope.error === undefined));
         return;
       }
@@ -431,7 +438,7 @@ export class IpcServer {
       ...(lifetime ? { lifetime } : {}),
     }, deliver); }
     catch (error) {
-			try { deliver({ kind: 'reply', requestId, error: failureMessage(error, request.method, this.connectionContext(conn)) }); }
+			try { deliver({ kind: 'reply', requestId, ...failureEnvelope(error, request.method, this.connectionContext(conn)) }); }
       finally { lifetime?.complete(); }
     }
     // Remember it until it ends or its socket closes (unless it was answered already).
@@ -440,7 +447,7 @@ export class IpcServer {
     return settled;
   }
 
-  private send(socket: Socket, response: IpcResponse): Promise<boolean> {
+  private send(socket: Socket, response: IpcResponse<string | SerializedIpcError>): Promise<boolean> {
     try {
       return this.writeLine(socket, JSON.stringify(response) + '\n');
     } catch { return Promise.resolve(false); }

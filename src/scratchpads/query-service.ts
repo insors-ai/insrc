@@ -31,6 +31,8 @@ interface Job {
   readonly drained: Promise<void>;
   readonly releaseDrain: () => void;
   readonly expiresAt: number;
+  readonly prepare: (() => Promise<void>) | undefined;
+  readerStarted: boolean;
   deadline?: ReturnType<typeof setTimeout> | undefined;
   grace?: ReturnType<typeof setTimeout> | undefined;
   slot?: Slot | undefined;
@@ -50,7 +52,7 @@ export class ScratchpadQueryService {
     this.slots = executors.map(executor => ({ executor }));
   }
 
-  query(connection: Connection, input: unknown): Promise<ScratchpadListResult> {
+  query(connection: Connection, input: unknown, prepare?: (() => Promise<void>) | undefined): Promise<ScratchpadListResult> {
     const request = parseScratchpadListQuery(input);
     if (!request || !connection.connectionIdentity || !connection.daemonEpoch) return Promise.reject(new ScratchpadQueryError('InvalidParams'));
     if (this.closing) return Promise.reject(new ScratchpadQueryError('IndexUnavailable'));
@@ -72,7 +74,7 @@ export class ScratchpadQueryService {
     return new Promise<ScratchpadListResult>((resolve, reject) => {
       let releaseDrain!: () => void;
       const drained = new Promise<void>(done => { releaseDrain = done; });
-      const job: Job = { owner: authority, request, cancel: new Int32Array(new SharedArrayBuffer(4)), resolve, reject, drained, releaseDrain, expiresAt: performance.now() + SCRATCHPAD_QUERY_DEADLINE_MS, terminal: false, released: false };
+      const job: Job = { owner: authority, request, cancel: new Int32Array(new SharedArrayBuffer(4)), resolve, reject, drained, releaseDrain, expiresAt: performance.now() + SCRATCHPAD_QUERY_DEADLINE_MS, prepare, readerStarted: false, terminal: false, released: false };
       job.deadline = setTimeout(() => this.cancelJob(job, 'QueryTimedOut'), SCRATCHPAD_QUERY_DEADLINE_MS);
       authority.queued = job; this.queue.push(job); this.jobs.add(job);
       try { connection.registerDrain?.(job.drained); }
@@ -100,7 +102,7 @@ export class ScratchpadQueryService {
   private cancelJob(job: Job, code: ScratchpadListErrorCode): void {
     if (job.terminal) return;
     this.settle(job, undefined, code); Atomics.store(job.cancel, 0, 1);
-    if (!job.slot) { this.release(job); return; }
+    if (!job.slot || !job.readerStarted) { this.release(job); return; }
     job.grace = setTimeout(() => {
       if (job.released || !job.slot) return;
       const slot = job.slot;
@@ -125,8 +127,11 @@ export class ScratchpadQueryService {
       if (index < 0) return;
       const job = this.queue.splice(index, 1)[0]!;
       job.owner.queued = undefined; job.owner.active = job; job.slot = slot; slot.job = job;
-      void Promise.resolve().then(() => {
+      void Promise.resolve().then(async () => {
         if (job.terminal) throw new ScratchpadQueryError('QueryCancelled');
+        if (job.prepare) await job.prepare();
+        if (job.terminal) throw new ScratchpadQueryError('QueryCancelled');
+        job.readerStarted = true;
         return slot.executor.run(job.request, job.cancel.buffer as SharedArrayBuffer);
       }).then(
         result => {

@@ -22,6 +22,7 @@ import type { MessagePort } from 'node:worker_threads';
 
 import { getLogger } from '../../shared/logger.js';
 import type { RequestLifetime, TrustedRpcContext } from '../request-context.js';
+import type { SerializedIpcError } from '../../shared/ipc-error.js';
 
 const log = getLogger('thread-channel');
 
@@ -73,7 +74,7 @@ export function wireRequest(request: LocalRequestEnvelope, opts: { readonly ack?
 		} } : {}),
 	};
 }
-export interface ReplyEnvelope { readonly kind: 'reply'; readonly requestId: string; readonly result?: unknown; readonly error?: string | undefined; }
+export interface ReplyEnvelope { readonly kind: 'reply'; readonly requestId: string; readonly result?: unknown; readonly error?: string | undefined; readonly structuredError?: SerializedIpcError | undefined; }
 export interface FrameEnvelope { readonly kind: 'frame'; readonly requestId: string; readonly frame: unknown; }
 export interface CompletionEnvelope { readonly kind: 'complete'; readonly requestId: string; }
 export interface CancelEnvelope { readonly kind: 'cancel'; readonly requestId: string; }

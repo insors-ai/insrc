@@ -1,12 +1,15 @@
 /** A dedicated read executor: it cannot invoke ingestion or source mutations. */
-import { parentPort, workerData, type MessagePort } from 'node:worker_threads';
+import { parentPort, workerData, threadId, type MessagePort } from 'node:worker_threads';
 import { startDaemonWorker, type DaemonWorkerInit } from './worker-entry.js';
 import { withBackgroundHold } from '../../shared/locks/maintenance-lock.js';
 import { queryScratchpads, ScratchpadQueryError } from '../../scratchpads/query.js';
 import { openScratchpadSnapshot } from '../../scratchpads/store.js';
+import { StatusBoardClient } from './status-board.js';
 
 const init = workerData as DaemonWorkerInit & { readonly queryPort: MessagePort; readonly testStallBeforeReady?: boolean };
-startDaemonWorker(init);
+const board = new StatusBoardClient(startDaemonWorker(init));
+const publish = (active: boolean) => board.publish({ threadId, cls: 'session', role: 'scratchpad-query', busy: active, queued: 0, ...(active ? { method: 'scratchpad.list.query', since: Date.now() } : {}) });
+publish(false);
 const testHooks = process.env['INSRC_TEST_HOOKS'] === '1';
 let stallNextRead = false;
 let pauseNextRead = false, pauseNextReply = false;
@@ -24,6 +27,7 @@ init.queryPort.on('message', (request: { id: string; input: unknown; cancel: Sha
   void (async () => {
     if (busy) { init.queryPort.postMessage({ id: request.id, code: 'Busy' }); return; }
     busy = true;
+    publish(true);
     try {
       if (!(request.cancel instanceof SharedArrayBuffer) || request.cancel.byteLength !== 4) throw new ScratchpadQueryError('InvalidParams');
       const cancelled = new Int32Array(request.cancel);
@@ -47,7 +51,7 @@ init.queryPort.on('message', (request: { id: string; input: unknown; cancel: Sha
       init.queryPort.postMessage({ id: request.id, result });
     } catch (error) {
       init.queryPort.postMessage({ id: request.id, code: error instanceof ScratchpadQueryError ? error.code : 'IndexUnavailable' });
-    } finally { busy = false; if (testHooks) parentPort!.postMessage({ op: 'test.reply-sent', id: request.id }); }
+    } finally { busy = false; publish(false); if (testHooks) parentPort!.postMessage({ op: 'test.reply-sent', id: request.id }); }
   })();
 });
 if (testHooks && init.testStallBeforeReady) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);

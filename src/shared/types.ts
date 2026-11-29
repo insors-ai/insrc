@@ -1037,10 +1037,10 @@ export interface IpcRequest {
   client?: { readonly label: string; readonly pid: number } | undefined;
 }
 
-export interface IpcResponse {
+export interface IpcResponse<ErrorPayload = string> {
   id:     number;
   result?: unknown;
-  error?:  string;
+  error?:  ErrorPayload;
 }
 
 // ---------------------------------------------------------------------------
@@ -1224,7 +1224,7 @@ export interface DaemonStatus {
 }
 
 /** What a daemon worker thread is for (`ThreadView.role`). */
-export type ThreadRole = 'admin' | 'code-indexing' | 'document-summary' | 'session' | 'unattributed' | 'shared-state' | 'code-review' | 'design-review';
+export type ThreadRole = 'admin' | 'code-indexing' | 'document-summary' | 'session' | 'unattributed' | 'shared-state' | 'code-review' | 'design-review' | 'scratchpad-index' | 'scratchpad-query';
 
 /** One daemon worker thread in `DaemonStatus.threads` and the debug-status answer. */
 export interface ThreadView {

@@ -1834,6 +1834,10 @@ test('chat shell: the stable wrapper survives the short/long threshold with expa
   assert.ok(!pinCollapsed(v), 'still expanded before the restore');
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'short', turnId: 't1', lastRowIndex: 0 } });
   assert.ok(pinCollapsed(v), 'a same-identity session restore collapses the existing wrapper');
+  // the toggle still works after that restore (no stale disclosure state)
+  const chev2 = pinToggles(v)[0]!.children.find((c) => (' ' + c.className + ' ').includes(' insrc-collapse__chevron '))!;
+  fire(pinOf(v), 'keydown', { key: 'Enter', target: chev2, preventDefault: () => {} });
+  assert.ok(!pinCollapsed(v), 'the chevron toggles again after a same-identity restore');
   // session switch resets the expansion (a fresh, higher viewGeneration so the switch is accepted)
   v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 3, transcript: [], mode: 'manual', pin: { text: 'other', turnId: 't2', lastRowIndex: 1 } });
   assert.ok(pinCollapsed(v), 'expansion resets on session switch (collapsed again)');
@@ -1864,7 +1868,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 231018, bytes: 231129, sha256: 'f16f56dd33a9fc92ec0f698b2c334899417273cc37603bdad7794d529e83e430' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
+const CHAT_SHELL_PIN = { chars: 231173, bytes: 231284, sha256: '59b99ede1c82bf1ad39108a2727396a3df271007e995969e860a44b394843811' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

@@ -9036,6 +9036,14 @@ test('chat host: latestAssistantPin joins one turnId group (fragments interleave
     { role: 'assistant', text: 'part2', at: 't3', turnId: 't1' },
   ];
   assert.deepEqual(latestAssistantPin(t3), { text: 'part1part2', at: 't3', turnId: 't1', lastRowIndex: 3 });
+  // mixed provenance: a STAMPED info notice inside a legacy trailing run is always excluded
+  const mixed: TranscriptEntry[] = [
+    { role: 'user', text: 'q', at: 't0' },
+    { role: 'assistant', text: 'answer', at: 't1' },
+    { role: 'assistant', text: 'stamped notice', at: 't2', info: true },
+    { role: 'assistant', text: 'tail', at: 't3' },
+  ];
+  assert.deepEqual(latestAssistantPin(mixed), { text: 'tail', at: 't3', lastRowIndex: 3 }, 'the legacy run stops at a stamped info row');
   // no assistant row at all -> null
   assert.equal(latestAssistantPin([{ role: 'user', text: 'q', at: 't' }]), null);
   assert.equal(latestAssistantPin([]), null);

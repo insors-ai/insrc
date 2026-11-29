@@ -952,7 +952,7 @@ test('upsertServer refuses against an EMPTY plain inline array (mcp_servers = []
   assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
 });
 
-test('upsertServer refuses rather than appending a conflicting [[mcp_servers]] header when mcp_servers is already defined as a dotted sub-table with no array-of-tables header to attach to (ISSUE-0b3114f87754959b repro case 1)', () => {
+test('upsertServer refuses rather than appending a conflicting [[mcp_servers]] header when mcp_servers is already defined as a dotted sub-table HEADER with no array-of-tables header to attach to (ISSUE-0b3114f87754959b repro case 1)', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, '[mcp_servers."a#b"]\nfoo = "bar"\n');
   const access = createVibeConfigAccess(path, nodeVibeConfigFs);
@@ -960,7 +960,43 @@ test('upsertServer refuses rather than appending a conflicting [[mcp_servers]] h
   const originalText = readFileSync(path, 'utf8');
   const result = access.upsertServer({ name: 'insrc', command: 'node' });
   assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than redefining mcp_servers as an array when a dotted sub-table already defines it as a plain table, which smol-toml itself rejects as a duplicate key');
-  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched, still valid TOML');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML, byte-preserved');
+});
+
+test('upsertServer ALSO refuses when mcp_servers is defined via a dotted-key PREAMBLE ASSIGNMENT (mcp_servers."a#b".foo = "bar", no header at all) with no array-of-tables header to attach to -- code review P1: the original fix only checked table HEADERS, missing this assignment form', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, 'mcp_servers."a#b".foo = "bar"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  assert.equal(access.declaresServer('insrc'), false);
+  const originalText = readFileSync(path, 'utf8');
+  assert.doesNotThrow(() => parseToml(originalText), 'the original file is valid TOML before any edit is attempted');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than redefining mcp_servers as an array when a dotted-key preamble assignment already defines it as a plain table');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched, byte-preserved on refusal');
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML');
+});
+
+test("upsertServer ADDS a genuine insrc registration (not just removes/reads one) when the ONLY apparent 'insrc' text in the file is fake, embedded inside an unrelated entry's own multi-line string value (ISSUE-0b3114f87754959b repro case 3, registration direction -- code review P2: the prior citations only covered the removal/cleanup direction)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "docs"',
+    'notes = """',
+    'fake section below, never real TOML:',
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    '"""',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  assert.equal(access.declaresServer('insrc'), false, 'the fake embedded text never counts as a real insrc registration');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.equal(result.kind, 'written', 'a genuine insrc entry is actually added, not skipped as already-registered');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /fake section below, never real TOML:\n\[\[mcp_servers\]\]\nname = "insrc"\n"""/, 'the unrelated entry\'s own multi-line string, including its fake-looking embedded text, survives byte for byte');
+  assert.deepEqual(access.entries, [{ name: 'docs' }, { name: 'insrc', command: 'node' }], 'exactly one real insrc entry now exists, alongside the untouched docs entry');
+  assert.doesNotThrow(() => parseToml(finalText), 'the resulting file is valid TOML');
 });
 
 test('a dotted sub-table header immediately after a REAL [[mcp_servers]] array entry is still the standard TOML sub-table-of-the-last-element form, not a conflict -- upsertServer on a DIFFERENT name still writes normally', () => {

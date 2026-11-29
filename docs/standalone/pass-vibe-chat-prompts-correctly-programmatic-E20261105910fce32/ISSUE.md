@@ -25,11 +25,30 @@ Make Vibe chat receive the complete prompt through its supported programmatic in
 
 ### CLOSED
 
-This Story closes this issue, citing Epic `unify-vibe-one-plain-cli-adapter`'s Story s3 own TESTS record (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md`), which reports all five named live-verification cases this issue's Fix intent lists as passing against the installed binary with no backend-path regression:
+**Correction (code review P2, 2026-11-30):** the two cases below are integration tests
+against a FAKE spawner (`depsFor`/`spawner.calls` in `cli-adapter.test.ts`) that assert on
+the constructed argv shape (bare `-p`, no `--prompt=` flag, prompt never positional) -- they
+are NOT, by themselves, verification against the real installed vibe binary, and the
+original wording here overstated them as such.
 
-- new turn and resumed turn: `pass | vibe: multiline option-like prompt text never leaks into argv in new or resumed turns`
+This Story closes this issue, citing Epic `unify-vibe-one-plain-cli-adapter`'s Story s3's own
+TESTS record (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md`),
+which reports the two named argv-contract cases this issue's Fix intent lists as passing
+(fake-spawner integration tests, not live-binary runs):
+
+- new turn and resumed turn, multiline and option-like-text prompts: `pass | vibe: multiline option-like prompt text never leaks into argv in new or resumed turns`
 - title generation: `pass | vibe: title generation uses the same stdin prompt transport`
-- multiline prompt: covered by the same "multiline option-like prompt text never leaks into argv" case above
-- option-like-text prompt: covered by the same case above
 
-Both rows cite `vscode-plugin/src/chat/__tests__/cli-adapter.test.ts` and report `pass`. s3's own BUILD record confirms the Vibe chat mapper now routes the complete prompt through the shared adapter's stdin-based programmatic input contract this issue's Fix intent required, with backend Vibe prompt transport left compatible (s3's own BUILD/TESTS record shows no regression in `src/agent/providers/cli-provider.ts`'s own existing stdin path).
+Both rows cite `vscode-plugin/src/chat/__tests__/cli-adapter.test.ts` and report `pass`,
+proving the mapper constructs the correct stdin-based argv. s3's own BUILD record confirms
+backend Vibe prompt transport is left compatible (no regression in
+`src/agent/providers/cli-provider.ts`'s own existing stdin path).
+
+**Live confirmation added (2026-11-30, this Story):** separately from the argv-contract
+tests above, the actual stdin-based transport contract was run against the real installed
+vibe 3.1.5 binary directly: `echo "What is 2+2? Answer in one word." | vibe -p --output text`
+answers `"Four."` (no "No prompt provided" error), and piping the exact multiline,
+option-like-text prompt from this issue's own root cause
+(`--help\nsecond line with "quotes", $HOME and = signs`, with a trailing instruction) through
+stdin with bare `-p` also answers correctly, with no misinterpretation as a CLI flag. This is
+the live-binary evidence the argv-contract tests alone do not provide.

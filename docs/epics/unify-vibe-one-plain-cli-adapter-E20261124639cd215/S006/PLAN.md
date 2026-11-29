@@ -8,7 +8,7 @@
 **LLD run:** `wf-1795798519800-peqwfl`
 **LLD effective hash:** `67d59677de6a...`
 
-This Story closes the loop on five existing Vibe-integration issue records: each gets a targeted prose annotation (closed, reopened or deferred) that cites the specific build/test evidence from the Epic Story that actually owns the fix, plus one correctly-typed HLD amendment that formalizes a shape change s2's design already made. No application code changes; the work is reading real artifacts (TESTS.md records, shipped source, the catalog) and writing evidence-grounded prose into existing ISSUE.md files, verified case by case against exactly what each record cites.
+This Story closes the loop on five existing Vibe-integration issue records: each gets a targeted prose annotation (closed, reopened or deferred) that cites the specific build/test evidence from the Epic Story that actually owns the fix, plus one correctly-typed HLD amendment that formalizes a shape change s2's design already made. The work is mostly reading real artifacts (TESTS.md records, shipped source, the catalog) and writing evidence-grounded prose into existing ISSUE.md files, verified case by case against exactly what each record cites -- correction (code review, 2026-11-30): this is no longer "no application code changes." Re-verifying the evidence surfaced two genuine, separate defects, fixed directly as part of this Story: `src/shared/vibe-adapter.ts`'s qualification bypass-absence check wrongly flagged a completed call to vibe's own built-in `search_tool_functions` (which only looks up tool definitions, never executes one), and `src/shared/vibe-config-access.ts`'s `upsertServer` could still corrupt a config whose `mcp_servers` key is already defined via a dotted sub-table header or an equivalent dotted-key preamble assignment, with no `[[mcp_servers]]` array header for a later entry to attach to.
 
 ## Contents
 
@@ -57,7 +57,14 @@ Annotate ISSUE-738d62b848fd173f's versioned-model catalog-coverage sub-point as 
 
 ### 2.2 TASK-639cd2159a87aedb-s6-t2 — Defer ISSUE-738d62b848fd173f's Ollama/activity-review sub-point
 
-In the SAME ISSUE-738d62b848fd173f record (after t1's edit), annotate the Ollama activity-mode preflight / activity-mode review sub-point as deferred, pending the review rewrite -- the activity-mode review machinery it depends on does not exist in src/.
+**Correction (user-authorized, 2026-11-29 -- see t1's own corrected scope above):** the Plan
+originally assigned this Task its own edit of the SAME ISSUE record t1 touches, using one
+cross-cutting test name shared with t1 -- unsatisfiable for t1 alone unless both sub-point
+annotations land together under t1. Both are now authored together under t1 in the same
+commit (mirroring Story s5's own t7 precedent); t2 is VERIFICATION-ONLY, confirming the
+Ollama/activity-review sub-point's annotation (deferred, pending the review rewrite -- the
+activity-mode review machinery it depends on does not exist in `src/`) is present, correctly
+worded, and independent of t1's catalog-coverage annotation -- it does not re-author it.
 
 **Acceptance checks:**
 - ac3: the deferral names the review rewrite as the explicit blocking dependency, never a vague 'future work' note

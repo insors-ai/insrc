@@ -39,45 +39,71 @@ Epic Story s4 (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S0
 (`createVibeConfigAccess`, `src/shared/vibe-config-access.ts`), which this issue's fix intent
 asked for. Each of the three original reproduction cases is covered:
 
+**Scope note on "the daemon" (code review P2, 2026-11-30):** for GLOBAL registration, the
+daemon (`src/daemon/mcp-register.ts`) uses the shared parser (`createVibeConfigAccess` /
+`vibeConfigDeclaresServer`) only as a PRECHECK to decide whether to skip or proceed; the
+actual write, when it proceeds, delegates to the external `vibe mcp add` CLI command, not to
+this module -- so nothing below proves that external command's own TOML handling for these
+inputs, only that the shared parser's precheck reads them correctly (avoiding both a wrongly
+skipped registration and a wrongly duplicated one). The VS Code plugin's OWN project-scoped
+writer (`vscode-plugin/src/hosts/toml-mcp-writer.ts`) calls `upsertServer`/`removeServer`
+directly, so for THAT path the citations below are full read-AND-write evidence, not just a
+precheck.
+
 1. **A dotted sub-table header with no `[[mcp_servers]]` array-of-tables entry** (the
-   original repro's exact `[mcp_servers."a#b"]` form): live-verified this was NOT actually
-   resolved by s4 alone -- `createVibeConfigAccess(...).upsertServer({name:'insrc', ...})`
-   against a file holding only `[mcp_servers."a#b"]\nfoo = "bar"\n` appended a new
-   `[[mcp_servers]]` header unconditionally, producing a file smol-toml itself rejects
-   ("trying to redefine an already defined table or value") -- s4's own tracked `ac1` test
-   exercises a DIFFERENT quoted-header shape (`[["mcp_servers"]]`, the array-of-tables form
-   itself quoted) and never caught this. Fixed directly as part of this Task (t6):
-   `locateSection` in `src/shared/vibe-config-access.ts` now refuses (file left untouched,
-   still valid) when `mcp_servers` is already defined via a dotted sub-table and no real
-   `[[mcp_servers]]` header exists to attach to -- mirroring this module's own existing
-   inline-array refusal. Live-verified after the fix: the same repro now refuses cleanly
-   and the original file is untouched. New test:
-   `src/shared/__tests__/vibe-config-access.test.ts`'s `"upsertServer refuses rather than
+   original repro's exact `[mcp_servers."a#b"]` form, PLUS the equivalent dotted-key
+   preamble assignment `mcp_servers."a#b".foo = "bar"` with no header at all -- code review
+   P1 found the first fix only checked table headers, missing this assignment form): live-
+   verified this was NOT actually resolved by s4 alone -- `createVibeConfigAccess(...).
+   upsertServer({name:'insrc', ...})` against either form appended a new `[[mcp_servers]]`
+   header unconditionally, producing a file smol-toml itself rejects ("trying to redefine an
+   already defined table or value") -- s4's own tracked `ac1` test exercises a DIFFERENT
+   quoted-header shape (`[["mcp_servers"]]`, the array-of-tables form itself quoted) and
+   never caught either. Fixed directly as part of this Task (t6): `locateSection` AND
+   `preambleDefinesMcpServers` in `src/shared/vibe-config-access.ts` now refuse (file left
+   untouched, still valid) when `mcp_servers` is already defined via either dotted form and
+   no real `[[mcp_servers]]` header exists to attach to -- mirroring this module's own
+   existing inline-array refusal. Live-verified after the fix: both repro forms now refuse
+   cleanly and the original file is untouched. New tests in
+   `src/shared/__tests__/vibe-config-access.test.ts`: `"upsertServer refuses rather than
    appending a conflicting [[mcp_servers]] header when mcp_servers is already defined as a
-   dotted sub-table with no array-of-tables header to attach to (ISSUE-0b3114f87754959b
-   repro case 1)"`, plus a sibling test confirming the LEGITIMATE coexistence case (a dotted
-   sub-table immediately after a real `[[mcp_servers]]` entry, TOML's own standard
+   dotted sub-table HEADER with no array-of-tables header to attach to (ISSUE-0b3114f87754959b
+   repro case 1)"`, `"upsertServer ALSO refuses when mcp_servers is defined via a dotted-key
+   PREAMBLE ASSIGNMENT ..."`, plus a sibling test confirming the LEGITIMATE coexistence case
+   (a dotted sub-table immediately after a real `[[mcp_servers]]` entry, TOML's own standard
    sub-table-of-the-last-element form) still writes normally.
 2. **An inline entry whose name merely starts with "insrc" (the original repro's literal
    example, `name = "insrc'docs"`) is correctly recognized as a DIFFERENT server, not a
-   false-positive match for "insrc"**: live-verified directly against the real parser
-   (`createVibeConfigAccess('/x/config.toml', ...).declaresServer('insrc')` on
+   false-positive match for "insrc"**: live-verified directly against the real parser's READ
+   path (`createVibeConfigAccess('/x/config.toml', ...).declaresServer('insrc')` on
    `mcp_servers = [{ name = "insrc'docs", command = "docs" }]` resolves `false`, and
    `entries` recovers the exact literal name `insrc'docs`, embedded apostrophe included --
-   2026-11-30). s4's own tracked `ac1` test covers TOML inline tables generally; this repro
-   case's own exact example had no dedicated test, so one was added directly to this Story's
-   test file: `src/shared/__tests__/vibe-config-access.test.ts`'s `"an inline mcp_servers
-   entry whose name is a DIFFERENT string that merely starts with 'insrc' ... is never
-   mistaken for the plain insrc server"`.
+   2026-11-30) -- this proves the daemon's registration PRECHECK correctly treats
+   `insrc'docs` as a different server (so it does not wrongly skip adding plain `insrc`), and
+   (via `upsertServer`) proves the VS Code plugin's own write path end-to-end. It does NOT by
+   itself prove the daemon's external `vibe mcp add` call succeeds for this input -- that is
+   the real `vibe` CLI's own TOML handling, outside this module, and unverified here. s4's own
+   tracked `ac1` test covers TOML inline tables generally; this repro case's own exact example
+   had no dedicated test, so one was added directly to this Story's test file:
+   `src/shared/__tests__/vibe-config-access.test.ts`'s `"an inline mcp_servers entry whose
+   name is a DIFFERENT string that merely starts with 'insrc' ... is never mistaken for the
+   plain insrc server"`.
 3. **Section-like text inside an unrelated multi-line string left alone, not treated as a
    real section or registration**: s4's own tracked `ac1` test exercises an ordinary
    (non-fake-syntax) multiline string value, not this repro case's specific "fake section/
-   registration text" scenario; the exact scenario is covered by
+   registration text" scenario. The REMOVAL/cleanup direction is covered by
    `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer ignores a
    'name = "insrc"' line inside a multiline string value"` and `"...ignores a fake
-   [[table]] line inside a multiline string when finding chunk boundaries"`, which directly
-   confirm text that only looks like TOML syntax inside a string value is never parsed as a
-   real header or key (same caveat as (2): real passing code in this Story's test files, not
-   itself in S004/TESTS.md's named ledger).
+   [[table]] line inside a multiline string when finding chunk boundaries"`. Code review P2
+   found those two citations alone do not establish the REGISTRATION direction this repro
+   case actually describes ("insrc is added"), so a dedicated test was added for it:
+   `src/shared/__tests__/vibe-config-access.test.ts`'s `"upsertServer ADDS a genuine insrc
+   registration (not just removes/reads one) when the ONLY apparent 'insrc' text in the file
+   is fake, embedded inside an unrelated entry's own multi-line string value ..."`, which
+   proves `upsertServer` (the VS Code plugin's own write path) correctly adds a real entry
+   and leaves the fake embedded text untouched. As with (2), this does not itself prove the
+   daemon's external `vibe mcp add` call for this input; the daemon's own precheck correctly
+   not treating the fake text as a registration is proven by the same read-path evidence
+   case (2) cites.
 
 Closed on this evidence (Story s6, t6).

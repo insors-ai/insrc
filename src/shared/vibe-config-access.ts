@@ -215,11 +215,18 @@ interface TomlSection {
   readonly body: string[];
 }
 
-/** Whether the file defines a top-level `mcp_servers` key OUTSIDE any
- *  `[[mcp_servers]]` header -- i.e. as a plain inline array, even an EMPTY
- *  one (`mcp_servers = []`). Such a key can only appear in the lines
- *  BEFORE the first table header in the whole file (TOML has no other
- *  concept of "unowned top-level" once any header has begun; every
+/** Whether the file defines the top-level `mcp_servers` key OUTSIDE any
+ *  `[[mcp_servers]]` header -- as a plain inline array, even an EMPTY one
+ *  (`mcp_servers = []`), OR via a dotted-key assignment whose first segment
+ *  is `mcp_servers` (`mcp_servers."a#b".foo = "bar"`, segments
+ *  `['mcp_servers','a#b','foo']`) -- review P1 finding: the original check
+ *  only matched a BARE one-segment `mcp_servers` key, missing this dotted
+ *  preamble-assignment form, which implicitly defines `mcp_servers` as a
+ *  plain table exactly like the header form `[mcp_servers."a#b"]` does (live-
+ *  confirmed: appending `[[mcp_servers]]` after either form produces TOML
+ *  smol-toml itself rejects as a duplicate key). Such a key can only appear
+ *  in the lines BEFORE the first table header in the whole file (TOML has
+ *  no other concept of "unowned top-level" once any header has begun; every
  *  subsequent bare `key = value` line belongs to whichever table most
  *  recently opened). An empty inline array has ZERO real entries and so
  *  can slip past locateSection's own total-entry-count cross-check (0
@@ -233,7 +240,7 @@ function preambleDefinesMcpServers(lines: readonly string[], sections: readonly 
   while (i < boundary) {
     const key = lineKeySegments(lines[i]!);
     if (key === undefined) { i += 1; continue; }
-    if (key.segments.length === 1 && key.segments[0] === 'mcp_servers') return true;
+    if (key.segments[0] === 'mcp_servers') return true;
     i = valueEndLineIndex(lines, i, key.valueStart) + 1;
   }
   return false;

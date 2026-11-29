@@ -18,6 +18,13 @@ import { listAmendments } from '../amendments/store.js';
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
+/** Collapses whitespace runs (including line wraps) to a single space, so an
+ *  assertion against prose survives later re-wrapping edits that otherwise
+ *  shift exactly where a `\n` falls mid-sentence. */
+function normalize(text: string): string {
+	return text.replace(/\s+/g, ' ');
+}
+
 // NOTE: the Plan assigned this one cross-cutting test name to BOTH Tasks
 // t1 and t2 -- a Plan-authoring artifact. Three validate rounds showed
 // this created an unresolvable conflict for t1 alone (proving "two
@@ -71,15 +78,21 @@ test("ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as t
 	assert.match(text, /blocking dependency on work not yet re-established/i);
 });
 
-test("ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked", () => {
+test("ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/pass-vibe-chat-prompts-correctly-programmatic-E20261105910fce32/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
 	assert.match(text, /### CLOSED/);
 	assert.match(text, /S003\/TESTS\.md/);
 	assert.match(text, /new turn and resumed turn/);
 	assert.match(text, /title generation/);
-	assert.match(text, /multiline prompt/);
-	assert.match(text, /option-like-text prompt/);
+	// Correction: no longer claims these are live-binary verification -- they are a fake
+	// spawner's argv-contract tests.
+	assert.match(text, /integration tests\n\s*against a FAKE spawner/);
+	assert.match(text, /are NOT, by themselves, verification against the real installed vibe binary/);
+	// The gap is filled with real, separately-labeled live-binary evidence.
+	assert.match(text, /Live confirmation added \(2026-11-30, this Story\)/);
+	assert.match(text, /echo "What is 2\+2\? Answer in one word\."/);
+	assert.match(text, /answers `"Four\."`/);
 });
 
 test("s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it", () => {
@@ -126,25 +139,35 @@ test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified
 	assert.match(testsText, /"effectiveConfigFingerprint": "6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86"/);
 });
 
-test("ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers", () => {
+test("ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/read-vibe-configs-real-toml-parser-E202611090b3114f8/ISSUE.md');
-	const text = readFileSync(path, 'utf8');
-	assert.match(text, /### CLOSED/);
-	assert.match(text, /S004\/TESTS\.md/);
+	const raw = readFileSync(path, 'utf8');
+	const text = normalize(raw);
+	assert.match(raw, /### CLOSED/);
+	assert.match(raw, /S004\/TESTS\.md/);
 	// All three original reproduction cases are named and distinctly addressed.
 	assert.match(text, /A dotted sub-table header with no `\[\[mcp_servers\]\]` array-of-tables entry/);
-	assert.match(text, /An inline entry whose name merely starts with "insrc" \(the original repro's literal\n\s*example, `name = "insrc'docs"`\)/);
+	assert.match(text, /An inline entry whose name merely starts with "insrc" \(the original repro's literal example, `name = "insrc'docs"`\)/);
 	assert.match(text, /Section-like text inside an unrelated multi-line string left alone/);
 	// Case 1 was NOT actually resolved by s4 alone -- live-verified and fixed directly as
-	// part of this Task (t6), with a dedicated refusal + test, not an s4 citation.
-	assert.match(text, /live-verified this was NOT actually\n\s*resolved by s4 alone/);
-	assert.match(text, /upsertServer refuses rather than\n\s*appending a conflicting \[\[mcp_servers\]\] header when mcp_servers is already defined as a\n\s*dotted sub-table with no array-of-tables header to attach to \(ISSUE-0b3114f87754959b\n\s*repro case 1\)/);
+	// part of this Task (t6), with a dedicated refusal + test, not an s4 citation. Code
+	// review P1: the fix covers BOTH the dotted header form and the dotted preamble
+	// ASSIGNMENT form.
+	assert.match(text, /live-\s*verified this was NOT actually resolved by s4 alone/);
+	assert.match(text, /upsertServer refuses rather than appending a conflicting \[\[mcp_servers\]\] header when mcp_servers is already defined as a dotted sub-table HEADER with no array-of-tables header to attach to \(ISSUE-0b3114f87754959b repro case 1\)/);
+	assert.match(text, /upsertServer ALSO refuses when mcp_servers is defined via a dotted-key PREAMBLE ASSIGNMENT/);
 	// Case 2's citation: a live-verified probe plus a new dedicated test (this repro case's
 	// own exact example had no prior test).
-	assert.match(text, /declaresServer\('insrc'\)` on\n\s*`mcp_servers = \[\{ name = "insrc'docs", command = "docs" \}\]` resolves `false`,/);
-	assert.match(text, /an inline mcp_servers\n\s*entry whose name is a DIFFERENT string that merely starts with 'insrc' \.\.\. is never\n\s*mistaken for the plain insrc server/);
-	// Case 3's supplementary citation (real code, honestly noted as untracked in S004/TESTS.md's own ledger).
-	assert.match(text, /removeVibeProjectServer ignores a\n\s*'name = "insrc"' line inside a multiline string value/);
+	assert.match(text, /declaresServer\('insrc'\)` on `mcp_servers = \[\{ name = "insrc'docs", command = "docs" \}\]` resolves `false`,/);
+	assert.match(text, /an inline mcp_servers entry whose name is a DIFFERENT string that merely starts with 'insrc' \.\.\. is never mistaken for the plain insrc server/);
+	// Case 3's citations: the removal direction (real code, honestly noted as untracked in
+	// S004/TESTS.md's own ledger) plus a new dedicated test for the REGISTRATION direction
+	// (code review P2: the removal citations alone don't establish registration).
+	assert.match(text, /removeVibeProjectServer ignores a 'name = "insrc"' line inside a multiline string value/);
+	assert.match(text, /upsertServer ADDS a genuine insrc registration \(not just removes\/reads one\)/);
+	// Code review P2: the daemon-vs-plugin registration-path scope note.
+	assert.match(text, /for GLOBAL registration, the daemon .* uses the shared parser .* only as a PRECHECK/);
+	assert.match(text, /the actual write, when it proceeds, delegates to the external `vibe mcp add` CLI command/);
 });
 
 test("s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it", () => {

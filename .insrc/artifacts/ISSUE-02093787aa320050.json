@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795982146945-2yfn50",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T19:55:49.893Z",
+    "epicCreatedAt": "2026-11-29T19:55:49.893Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 2947,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "02093787aa320050",
+    "epicSlug": "pinned-response-widget-appends-instead-replacing",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "894b743a131a28d2c5f9fec84577023618d27c887f8cf2e58dbbc37de7aaf992",
+        "at": "2026-11-29T19:55:49.899Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T19:56:22.001Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "02093787aa320050",
+      "slug": "EPIC-02093787aa320050"
+    }
+  },
+  "body": {
+    "title": "Pinned response widget appends instead of replacing when the last assistant row lacks provenance (latestAssistantPin legacy fallback ignores turnId boundaries)",
+    "reproduction": "Build a transcript where the last assistant row is unstamped (legacy, no turnId) and the previous assistant row is stamped with a different turnId: [{assistant, \"ANSWER-2\", turnId: \"t2\"}, {assistant, \"TAIL\"}] — latestAssistantPin returns text \"ANSWER-2TAIL\" (the previous response appended). Same with two all-legacy rows from different turns: \"LEGACY-1LEGACY-2\". When the last row IS stamped, the per-turnId join replaces correctly — that is the observed \"sometimes replaces\" trigger. On restore, session-restored posts this joined text as the pin, so the pinned widget shows both responses concatenated instead of only the latest. Live webview pin replacement was verified correct across 10 shell scenarios (updatePinned rebuilds on identity change), so the defect is host-side.",
+    "rootCause": "latestAssistantPin in vscode-plugin/src/chat/chat-panel.ts: the legacy fallback (lastRow.turnId === undefined) walks back over consecutive non-info assistant rows stopping only at non-assistant or info rows — it never stops at a row that carries a turnId, so it joins rows from different turns into one pin. The stamped path correctly joins only rows with the last row's turnId.",
+    "fixIntent": "In the legacy fallback, stop the trailing run at any row with a defined turnId (provenance boundary): `if (prev.role !== 'assistant' || prev.info === true || prev.turnId !== undefined) break;`. Result: the pin is always the last response group only — never an accumulation across turns. All-legacy consecutive unstamped rows (one response split into fragments) still join as one response, so the existing legacy fixture test keeps passing. Add regression tests: (1) mixed provenance (stamped prev + unstamped tail) -> pin text is the tail only; (2) unstamped tail after stamped row does not include the stamped row's text. Run chat-panel.test.ts + typecheck."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+    }
+  ]
+}

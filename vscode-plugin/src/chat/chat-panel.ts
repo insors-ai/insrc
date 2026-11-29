@@ -187,11 +187,14 @@ export function latestAssistantPin(transcript: readonly TranscriptEntry[]): Assi
   if (lastRow.turnId === undefined) {
     // Legacy fallback: trailing consecutive assistant run. Stamped info rows are ALWAYS excluded
     // (the guarantee applies to stamped rows): the run stops at a stamped notice, and the join
-    // skips info rows. Unstamped legacy notices have no provenance and may be selected (disclosed).
+    // skips info rows. The run ALSO stops at any row carrying a turnId (ISSUE-02093787aa320050):
+    // a stamped row belongs to a different response, so joining it would APPEND the previous
+    // response into the pin instead of showing only the latest one. Unstamped legacy notices
+    // have no provenance and may be selected (disclosed).
     let first = last;
     while (first > 0) {
       const prev = transcript[first - 1]!;
-      if (prev.role !== 'assistant' || prev.info === true) break;
+      if (prev.role !== 'assistant' || prev.info === true || prev.turnId !== undefined) break;
       first--;
     }
     const parts: string[] = [];

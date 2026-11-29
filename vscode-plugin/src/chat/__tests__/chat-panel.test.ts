@@ -9067,6 +9067,34 @@ test('chat host: latestAssistantPin legacy fallback — rows without provenance 
   assert.deepEqual(latestAssistantPin(single), { text: 'answer', at: 't2', lastRowIndex: 2 });
 });
 
+// ISSUE-02093787aa320050/s1: the pin must always REPLACE, never append across responses —
+// the legacy fallback stops at any row carrying a turnId (provenance boundary).
+test('chat host: latestAssistantPin legacy fallback never joins across a stamped row — the pin is the last response group only (no append)', () => {
+  // Mixed provenance: a stamped previous response, then an unstamped tail -> the tail only.
+  const mixedTurns: TranscriptEntry[] = [
+    { role: 'user', text: 'q1', at: 't0' },
+    { role: 'assistant', text: 'ANSWER-1', at: 't1', turnId: 't1' },
+    { role: 'user', text: 'q2', at: 't2' },
+    { role: 'assistant', text: 'ANSWER-2', at: 't3', turnId: 't2' },
+    { role: 'assistant', text: 'UNSTAMPED-TAIL', at: 't4' },
+  ];
+  assert.deepEqual(latestAssistantPin(mixedTurns), { text: 'UNSTAMPED-TAIL', at: 't4', lastRowIndex: 4 }, 'the stamped ANSWER-2 is NOT appended to the pin');
+  // Same shape, but the tail is itself a fragment pair of unstamped rows: they join as ONE response.
+  const frag: TranscriptEntry[] = [
+    { role: 'assistant', text: 'ANSWER-2', at: 't3', turnId: 't2' },
+    { role: 'assistant', text: 'part-a', at: 't4' },
+    { role: 'assistant', text: 'part-b', at: 't5' },
+  ];
+  assert.deepEqual(latestAssistantPin(frag), { text: 'part-apart-b', at: 't5', lastRowIndex: 2 }, 'unstamped fragments of the last response still join; the stamped earlier turn does not');
+  // Stamped last row path unchanged: joins only that turnId (replace semantics).
+  const stamped: TranscriptEntry[] = [
+    { role: 'assistant', text: 'old', at: 't1', turnId: 't1' },
+    { role: 'assistant', text: 'new-1', at: 't2', turnId: 't2' },
+    { role: 'assistant', text: 'new-2', at: 't3', turnId: 't2' },
+  ];
+  assert.deepEqual(latestAssistantPin(stamped), { text: 'new-1new-2', at: 't3', turnId: 't2', lastRowIndex: 2 });
+});
+
 // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response host contract — assistant rows are
 // stamped with their turnId (informational notices with info:true), and session-restored carries
 // the additive `pin` (latestAssistantPin over the FULL transcript, with lastRowIndex).

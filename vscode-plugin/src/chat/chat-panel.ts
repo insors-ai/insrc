@@ -2600,6 +2600,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       outboxScript +
       // S005: history-dropdown wiring (same one nonce'd script).
       `var cur='';var curProv='';` +
+      // Story 37ba4df2d254b5ee/s1: session-local prompt history. promptHist holds the submitted
+      // prompts of the active session; histPos===promptHist.length is idle, histPos<length is
+      // recalling (the composer shows promptHist[histPos]).
+      `var promptHist=[],histPos=0;` +
       `const hs=document.getElementById('insrc-history');` +
       // Story e0821209d94791d0/s1: the new-chat chrome button left of .histchip posts the same new-chat.
       `const nc=document.getElementById('insrc-newchat');` +
@@ -2770,7 +2774,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // the reconciliation map for the fresh replay.
       // Story E20261012ddc4ede1:S001: the posted rows are a window of the transcript starting at
       // absolute index firstIndex (0 when absent); each row is keyed and stamped by its absolute index.
-      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;cur=m.sessionId||'';t.textContent='';reg.resetKeys();` +
+      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;cur=m.sessionId||'';if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
       `var _rows=m.transcript||[],_first=typeof m.firstIndex==='number'?m.firstIndex:0,_total=typeof m.total==='number'?m.total:_first+_rows.length;` +
       `started=_total>0;` +
       `pager.reset(cur,_first,_total);` +
@@ -2805,7 +2809,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `if(e>s){box.value=box.value.slice(0,s)+v+box.value.slice(e);box.selectionStart=box.selectionEnd=s+v.length;}` +
         `else if(s>=box.value.length&&box.value!==''){while(box.value.charCodeAt(box.value.length-1)===10)box.value=box.value.slice(0,-1);while(v.charCodeAt(0)===10)v=v.slice(1);box.value=box.value+'\\n'+v;box.selectionStart=box.selectionEnd=box.value.length;}` +
         `else{box.value=box.value.slice(0,s)+v+box.value.slice(s);box.selectionStart=box.selectionEnd=s+v.length;}` +
-        `box.focus();}` : '') +
+        `box.focus();histPos=promptHist.length;}` : '') +
       `});` +
       `const box=document.getElementById('insrc-input');` +
       // S002 ac2: submit converges on ONE path (Enter and the leading '>' prompt control); it
@@ -2815,13 +2819,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // With attachments on, a blank box still submits when chips are shown.
       // Epic E20261014613abdb3 Story S002: with the queue, a sent message waits in the outbox until it
       // starts, so the turn is marked running only when the host says so ('turn-running').
-      `function doSubmit(){if(!box.value.trim()${attachOn ? '&&attCount===0' : ''})return;started=true;vs.postMessage({v:1,payload:{type:'submit-turn',text:box.value}});box.value='';${queueOn ? '' : `setRunning(true);setProgress('working\\u2026');`}}` +
+      `function doSubmit(){if(!box.value.trim()${attachOn ? '&&attCount===0' : ''})return;started=true;vs.postMessage({v:1,payload:{type:'submit-turn',text:box.value}});var _pt=box.value;box.value='';if(_pt.trim()&&promptHist[promptHist.length-1]!==_pt)promptHist.push(_pt);histPos=promptHist.length;${queueOn ? '' : `setRunning(true);setProgress('working\\u2026');`}}` +
       // Enter sends. Ctrl or Cmd with it adds a line, which a textarea does not do by itself (execCommand keeps
       // the undo stack and scrolls to the caret). Shift or Alt is left to the browser, and so is an Enter that
       // confirms an input-method composition.
-      `box.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;` +
-      `if(e.ctrlKey||e.metaKey){e.preventDefault();if(!(document.execCommand&&document.execCommand('insertText',false,'\\n')))box.setRangeText('\\n',box.selectionStart,box.selectionEnd,'end');return;}` +
+      `box.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;` +
+      // Story 37ba4df2d254b5ee/s1: prompt-history recall. Only UNMODIFIED arrows are intercepted:
+      // while recalling (histPos<promptHist.length) they keep navigating the filled box; in idle,
+      // ArrowUp enters recall only from an empty box; ArrowDown past the newest empties the box.
+      `if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){if(histPos<promptHist.length){e.preventDefault();if(e.key==='ArrowUp')histPos=Math.max(0,histPos-1);else histPos=Math.min(promptHist.length,histPos+1);if(histPos===promptHist.length)box.value='';else{box.value=promptHist[histPos];box.selectionStart=box.selectionEnd=box.value.length;}return;}if(e.key==='ArrowUp'&&box.value===''&&promptHist.length>0){e.preventDefault();histPos=promptHist.length-1;box.value=promptHist[histPos];box.selectionStart=box.selectionEnd=box.value.length;return;}}` +
+      `if(e.key!=='Enter')return;` +
+      `if(e.ctrlKey||e.metaKey){e.preventDefault();histPos=promptHist.length;if(!(document.execCommand&&document.execCommand('insertText',false,'\\n')))box.setRangeText('\\n',box.selectionStart,box.selectionEnd,'end');return;}` +
       `if(e.shiftKey||e.altKey)return;e.preventDefault();doSubmit();});` +
+      // Story 37ba4df2d254b5ee/s1: any real edit (typing, paste, cut) exits recall. Programmatic
+      // writes that fire no input event (insert-into-input below, the setRangeText fallback above)
+      // reset histPos themselves.
+      `box.addEventListener('input',function(){histPos=promptHist.length;});` +
       `document.getElementById('insrc-jump').addEventListener('click',function(){box.focus();});` +
       pasteScript +
       `if(sendBtn)sendBtn.addEventListener('click',function(){if(running){var turnId=pendingTurn||(activeProgress&&activeProgress.turnId),target=turnId?{sessionId:cur,turnId:turnId,viewGeneration:viewGen}:undefined;if(target||viewGen===0)vs.postMessage({v:1,payload:{type:'cancel-turn',target:target}});if(!target&&viewGen===0){setRunning(false);setIdle();}}else{doSubmit();}});` +

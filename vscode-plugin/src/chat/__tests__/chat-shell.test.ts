@@ -1350,3 +1350,106 @@ test('picker opens in the real webview script and recovers catalog over the host
     channel.dispose();
   }
 });
+
+// Story 37ba4df2d254b5ee/s1: session-local prompt history (ArrowUp/ArrowDown recall in the empty prompt).
+
+/** Press a key in the composer; returns true when the handler preventDefault-ed it. */
+function pressKey(box: Composer, k: string, modifiers: Record<string, unknown> = {}): boolean {
+  let prevented = false;
+  fire(box, 'keydown', { key: k, preventDefault: () => { prevented = true; }, ...modifiers });
+  return prevented;
+}
+/** Type `text` into the box and submit it with Enter. */
+function submitPrompt(box: Composer, text: string): void {
+  box.value = text;
+  box.selectionStart = box.selectionEnd = text.length;
+  assert.equal(pressKey(box, 'Enter'), true, 'Enter submits');
+  assert.equal(box.value, '', 'submit clears the box');
+}
+
+test('37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)', () => {
+  const v = runShell({ queue: true });
+  const box = composer(v, '');
+  submitPrompt(box, 'first prompt');
+  submitPrompt(box, 'second prompt');
+  submitPrompt(box, 'second prompt'); // consecutive duplicate: stored once
+  submitPrompt(box, 'third');
+  assert.deepEqual(ofType(v, 'submit-turn').map((m) => m['text']), ['first prompt', 'second prompt', 'second prompt', 'third']);
+  // Empty history edge is covered by the session reset below; here navigate continuously.
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'third'); assert.equal(box.selectionStart, 'third'.length, 'caret at end');
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'second prompt');
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'first prompt', 'clamps at the oldest, no wrap');
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'first prompt', 'still clamped');
+  assert.equal(pressKey(box, 'ArrowDown'), true); assert.equal(box.value, 'second prompt');
+  assert.equal(pressKey(box, 'ArrowDown'), true); assert.equal(box.value, 'third');
+  assert.equal(pressKey(box, 'ArrowDown'), true); assert.equal(box.value, '', 'past the newest empties the box back to idle');
+  assert.equal(pressKey(box, 'ArrowDown'), false, 'idle ArrowDown is default (not prevented)');
+  // Nothing about history is posted to the host.
+  assert.equal(v.sent.filter((m) => JSON.stringify(m).includes('promptHist')).length, 0);
+});
+
+test('37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall', () => {
+  const v = runShell({ queue: true, hostDeps: { scratchpads: { enabled: true } } });
+  const box = composer(v, '');
+  submitPrompt(box, 'alpha');
+  submitPrompt(box, 'beta');
+  // Non-empty idle box: ArrowUp is default caret movement, not recall.
+  box.value = 'draft';
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'ArrowUp in a non-empty idle box is not intercepted');
+  assert.equal(box.value, 'draft');
+  // Enter recall from the empty box, then a real edit exits recall.
+  box.value = '';
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'beta');
+  assert.equal(pressKey(box, 'Shift'), false, 'modifier-only key does not fire input and must not exit recall');
+  assert.equal(pressKey(box, 'ArrowDown'), true, 'still recalling after a modifier-only key'); assert.equal(box.value, '');
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'beta');
+  fire(box, 'input', {}); // real edit
+  box.value = 'beta!';
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'after an edit the box is user-authored: no recall until emptied');
+  // Modified arrows are never intercepted, even while recalling.
+  box.value = '';
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'beta');
+  assert.equal(pressKey(box, 'ArrowUp', { shiftKey: true }), false, 'shift+ArrowUp keeps selection behavior');
+  assert.equal(pressKey(box, 'ArrowUp', { ctrlKey: true }), false, 'ctrl+ArrowUp keeps word-jump behavior');
+  assert.equal(pressKey(box, 'ArrowDown', { metaKey: true }), false);
+  assert.equal(box.value, 'beta', 'recall state survived the modified arrows');
+  // IME composition skips recall: back in idle first (a real clear fires input).
+  fire(box, 'input', {});
+  box.value = '';
+  fire(box, 'keydown', { key: 'ArrowUp', isComposing: true, preventDefault: () => { throw new Error('must not preventDefault during IME'); } });
+  assert.equal(box.value, '', 'IME-composed ArrowUp neither recalls nor is prevented');
+  // Programmatic insertion (scratchpad Send-to-chat) splices as before AND exits recall explicitly
+  // (it fires no input event): the next ArrowUp in the now non-empty box is default again.
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'beta');
+  v.msg({ type: 'insert-into-input', text: '!' });
+  assert.equal(box.value, 'beta\n!', 'insert appends with one separating newline at the end, as before');
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'the programmatic insertion exited recall: no navigation in a non-empty box');
+  // Re-entering from empty works again afterwards.
+  box.value = '';
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'beta');
+});
+
+test('37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing', () => {
+  const v = runShell({ queue: true });
+  const box = composer(v, '');
+  submitPrompt(box, 'old session prompt');
+  // Switch while a recalled prompt is visible: the history-derived text must not survive.
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'old session prompt');
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 1, transcript: [], firstIndex: 0, total: 0 });
+  assert.equal(box.value, '', 'recalling composer cleared on session switch');
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'history was reset: ArrowUp in the empty box does nothing');
+  // Stale restore (older viewGeneration) changes nothing.
+  submitPrompt(box, 'new session prompt');
+  v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 1, transcript: [], firstIndex: 0, total: 0 });
+  assert.equal(pressKey(box, 'ArrowUp'), true); assert.equal(box.value, 'new session prompt', 'new session history intact after a stale restore');
+  assert.equal(pressKey(box, 'ArrowDown'), true); assert.equal(box.value, '');
+  // Accepted same-session restore with an authored (non-recalled) draft: draft preserved, history reset.
+  submitPrompt(box, 'p1');
+  submitPrompt(box, 'p2');
+  box.value = 'my draft';
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], firstIndex: 0, total: 0 });
+  assert.equal(box.value, 'my draft', 'authored draft survives an accepted restore (pre-existing behavior)');
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'idle non-empty box: no recall');
+  box.value = '';
+  assert.equal(pressKey(box, 'ArrowUp'), false, 'history was reset by the accepted restore');
+});

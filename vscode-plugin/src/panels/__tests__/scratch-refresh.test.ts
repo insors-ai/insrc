@@ -60,6 +60,16 @@ test('save during reconciliation never opens an older fence and disposal prevent
   refresh.dispose(); completes[1]!(); await Promise.all([first, second]); assert.equal(browse, 0); assert.equal(menu, 0);
 });
 
+test('degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation', async () => {
+  const deps = dependencies(), token = deps.fence.begin(), point = await deps.list.reconcile({ requestId: 'confirmation' });
+  assert.equal(deps.fence.commit(token, { ...point, status: 'degraded' }), false);
+  assert.equal(deps.fence.capture(), undefined);
+  assert.equal(deps.fence.commit(token, { ...point, status: 'indexing' }), false);
+  assert.equal(deps.fence.capture(), undefined);
+  assert.equal(deps.fence.commit(token, point), true);
+  assert.notEqual(deps.fence.capture(), undefined);
+});
+
 
 test('scratch refresh does not lose a request queued at completion of the prior pass', async () => {
   let menu = 0;

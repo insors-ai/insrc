@@ -90,6 +90,9 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
       error = forceError ? `${forceError} Scratchpad listing is unavailable; retry.` : `scratchpads unavailable: ${String(err)}`;
     }
     if (revision !== listRevision || deps.chat.disposed() || target && (target.disposed() || deps.chat.capture?.() !== target)) return;
+    try { await (target ? target.ready() : deps.chat.ready()); }
+    catch { log.warn('Scratchpad menu delivery skipped because the chat did not become ready.'); return; }
+    if (revision !== listRevision || deps.chat.disposed() || target && (target.disposed() || deps.chat.capture?.() !== target)) return;
     try { deps.chat.post({ type: 'scratch-list', entries, ...(error !== undefined ? { error } : {}) }); }
     catch (failure) { log.warn(`Scratchpad list could not be delivered: ${String(failure)}`); }
   };

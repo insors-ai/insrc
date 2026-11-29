@@ -20,7 +20,7 @@ export function createScratchListFence() {
     begin() { blocked = true; return ++revision; },
     capture: (): number | undefined => blocked ? undefined : revision,
     commit(token: number, point: ScratchpadListReconcileResult): boolean {
-      if (token !== revision || point.status === 'indexing') return false;
+      if (token !== revision || point.status !== 'ready') return false;
       if (floor && floor.indexEpoch !== point.indexEpoch) retiredEpoch = floor.indexEpoch;
       floor = point; blocked = false; return true;
     },

@@ -52,7 +52,7 @@ test('menu list ignores older rejection and a replaced chat target without affec
   const store = fakeStore(), chat = fakeChat(), panels = fakePanels(), list = fakeScratchList(store);
   const reads: { resolve(value: Awaited<ReturnType<typeof list.query>>): void; reject(error: Error): void }[] = [];
   const original = list.query; list.query = () => new Promise((resolve, reject) => { reads.push({ resolve, reject }); });
-  let target = createScratchChatTarget(async () => true); chat.capture = () => target;
+  let target = createScratchChatTarget(async () => true); target.markReady(); chat.capture = () => target;
   const host = createScratchHost({ list, store, panels, chat, promptTitle: async () => undefined });
   const older = host.refreshList(), newer = host.refreshList();
   reads[1]!.resolve(await original({ protocolVersion: 1, requestId: 'newer', surface: 'menu', limit: 10 })); await newer;
@@ -64,6 +64,16 @@ test('menu list ignores older rejection and a replaced chat target without affec
   host.onMessage({ type: 'scratch-open', id: 'pad.md' }); host.onMessage({ type: 'send-to-chat', text: 'Explicit selection' }); await flush();
   assert.ok(panels.calls.includes('openDocument:pad.md')); assert.ok(chat.posted.some(message => message.type === 'insert-into-input'));
   target.dispose();
+});
+
+test('menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime', async () => {
+  const store = fakeStore(), chat = fakeChat(); let target = createScratchChatTarget(async () => true);
+  chat.capture = () => target;
+  const host = makeHost(store, fakePanels(), chat, []), waiting = host.refreshList();
+  await flush(); assert.equal(chat.posted.length, 0);
+  target.markReady(); await waiting; assert.equal(chat.posted.length, 1);
+  target = createScratchChatTarget(async () => true); const closing = host.refreshList(); await flush();
+  target.dispose(); await closing; assert.equal(chat.posted.length, 1);
 });
 
 test('scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness', async () => {

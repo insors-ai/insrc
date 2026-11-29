@@ -1,6 +1,6 @@
 /** Exhaustive literal scan of one pinned private generation. No source I/O,
  * graph/entity search, embeddings or LLM work occurs in this path. */
-import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { setTimeout as yieldTurn } from 'node:timers/promises';
 import { parseScratchpadListQuery, parseScratchpadListResult, type ScratchpadListResult, type ScratchpadListErrorCode } from '../shared/scratchpad-list.js';
 import { foldScratchpadText, scratchpadCard, type ScratchpadProjection } from './projection.js';
 import { openScratchpadSnapshot, SCRATCHPAD_ISSUES, type ScratchpadSnapshot, type ScratchpadIndexMeta } from './store.js';
@@ -56,7 +56,10 @@ export async function queryScratchpads(input: unknown, options: QueryOptions = {
           }
         }
       }
-      if (batchRows >= 16 || batchBytes >= 2097152) { await yieldTurn(); cancelled(); batchRows = 0; batchBytes = 0; }
+      // A timer gives other processes actual CPU time; an immediate-only scan
+      // can remain continuously runnable alongside full-document validation.
+      // Keep the same complete pinned scan and cancellation boundaries.
+      if (batchRows >= 16 || batchBytes >= 2097152) { await yieldTurn(2); cancelled(); batchRows = 0; batchBytes = 0; }
     }
     cancelled();
     if (totalNotes !== meta.totalNotes || unavailableCount !== meta.unavailableCount

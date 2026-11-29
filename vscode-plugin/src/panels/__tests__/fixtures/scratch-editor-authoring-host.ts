@@ -1,4 +1,5 @@
 import { fakeScratchList } from '../../../chat/__tests__/fake-scratch-list.js';
+import { createScratchListFence } from '../../../chat/scratch-list-client.js';
 /** Isolated native authoring qualification, using production host/renderer UI. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -61,7 +62,7 @@ export async function run() {
     return{setHtml:html=>{panel.webview.html=html;},postMessage:m=>{chatPosts.push(m);void panel.webview.postMessage(m);},onMessage:fn=>{panel.webview.onDidReceiveMessage(fn);},onDidDispose:fn=>{panel.onDidDispose(fn);},reveal:opts=>panel.reveal(undefined,opts?.preserveFocus),dispose:()=>panel.dispose()};
   }});
   const scratchHost=createScratchHost({list:menuList,store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:async()=>undefined,refresh:()=>refresh.request(),logger:{warn:m=>warnings.push(m)}});
-  const refresh=createScratchRefresh({browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
+  const refresh=createScratchRefresh({list:fakeScratchList(store),fence:createScratchListFence(),invalidate:()=>{},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
   const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(ok=>ok?refresh.request():undefined);});
   const open=async(id:string)=>{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;};
   const act=(css:string,options:Parameters<typeof nativeBrowserAction>[2]={})=>nativeBrowserAction(port,css,options);

@@ -1,7 +1,7 @@
 /** One consumer owns one persistent daemon connection. No local corpus fallback. */
 import { randomUUID } from 'node:crypto';
 import { openIpcLane, IpcLaneError, type IpcLaneOptions, type PersistentIpcLane } from '../../../src/shared/ipc-client.js';
-import { SCRATCHPAD_LIST_METHODS as methods, parseScratchpadListCapabilities, parseScratchpadListQuery, parseScratchpadListResult, parseScratchpadListReconcile, parseScratchpadListReconcileResult, parseScratchpadListCancel, parseScratchpadListCancelResult, parseScratchpadListError, type ScratchpadListReadModel, type ScratchpadListErrorCode } from '../../../src/shared/scratchpad-list.js';
+import { SCRATCHPAD_LIST_METHODS as methods, parseScratchpadListCapabilities, parseScratchpadListQuery, parseScratchpadListResult, parseScratchpadListReconcile, parseScratchpadListReconcileResult, parseScratchpadListCancel, parseScratchpadListCancelResult, parseScratchpadListError, type ScratchpadListReadModel, type ScratchpadListErrorCode, type ScratchpadListResult, type ScratchpadListReconcileResult } from '../../../src/shared/scratchpad-list.js';
 export type { ScratchpadListReadModel } from '../../../src/shared/scratchpad-list.js';
 
 export class ScratchListError extends Error {
@@ -12,7 +12,33 @@ export class ScratchListError extends Error {
 }
 export const scratchListRequestId = (): string => randomUUID();
 export interface ScratchListClient extends ScratchpadListReadModel { invalidate(): void; dispose(): void }
-export function createScratchListClient(deps: { openLane?: ((options: IpcLaneOptions) => PersistentIpcLane) | undefined } = {}): ScratchListClient {
+/** Shared by this window's consumers: no old saved generation may cross a
+ * source mutation, including when its reconciliation fails. */
+export function createScratchListFence() {
+  let revision = 0, blocked = false, floor: ScratchpadListReconcileResult | undefined, retiredEpoch: string | undefined;
+  return {
+    begin() { blocked = true; return ++revision; },
+    capture: (): number | undefined => blocked ? undefined : revision,
+    commit(token: number, point: ScratchpadListReconcileResult): boolean {
+      if (token !== revision || point.status === 'indexing') return false;
+      if (floor && floor.indexEpoch !== point.indexEpoch) retiredEpoch = floor.indexEpoch;
+      floor = point; blocked = false; return true;
+    },
+    accepts(token: number | undefined, value: ScratchpadListResult): boolean {
+      if (blocked || token !== revision) return false;
+      if (!floor) return true;
+      if (value.indexEpoch !== floor.indexEpoch) {
+        // Completed inventory after restart is authoritative. Fence every
+        // response captured before it, including the other consumer's reads.
+        if (value.indexEpoch === retiredEpoch || !value.complete) return false;
+        retiredEpoch = floor.indexEpoch; floor = value; revision++; return true;
+      }
+      return value.generation >= floor.generation;
+    },
+  };
+}
+export type ScratchListFence = ReturnType<typeof createScratchListFence>;
+export function createScratchListClient(deps: { openLane?: ((options: IpcLaneOptions) => PersistentIpcLane) | undefined; fence?: ScratchListFence | undefined } = {}): ScratchListClient {
   let lane: PersistentIpcLane | undefined, lifetime = 0, revision = 0, stopped = false;
   let handshake: ReturnType<ScratchpadListReadModel['capabilities']> | undefined;
   let epoch: string | undefined, generation = -1;
@@ -70,6 +96,8 @@ export function createScratchListClient(deps: { openLane?: ((options: IpcLaneOpt
     capabilities, cancel,
     async query(input) {
       const request = parseScratchpadListQuery(input); if (!request) throw new ScratchListError('InvalidParams');
+      const fenceToken = deps.fence?.capture();
+      if (deps.fence && fenceToken === undefined) throw new ScratchListError('Unavailable');
       if (active?.requestId === request.requestId) throw new ScratchListError('InvalidParams');
       const previous = active; if (previous) void cancel({ protocolVersion: 1, requestId: previous.requestId }).catch(() => undefined);
       const socket = connection(), token = lifetime, own = ++revision;
@@ -78,7 +106,9 @@ export function createScratchListClient(deps: { openLane?: ((options: IpcLaneOpt
         await capabilities(); current(socket, token); if (own !== revision) throw new ScratchListError('Stale');
         const value = await socket.rpc(methods.query, request); current(socket, token); if (own !== revision) throw new ScratchListError('Stale');
         const result = parseScratchpadListResult(value, request); if (!result) throw new ScratchListError('Unavailable');
-        validateGeneration(result.indexEpoch, result.generation); return result;
+        validateGeneration(result.indexEpoch, result.generation);
+        if (deps.fence && !deps.fence.accepts(fenceToken, result)) throw new ScratchListError('Unavailable');
+        return result;
       } catch (error) { return unavailable(error); }
       finally { if (active?.revision === own) active = undefined; }
     },

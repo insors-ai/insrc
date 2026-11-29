@@ -93,6 +93,18 @@ test('scratch creation uses the shared refresh boundary without suppressing open
   assert.equal(refreshed, 1); assert.ok(panels.calls.includes('openDocument:New pad.md')); assert.ok(warnings.some(message => message.includes('refresh')));
 });
 
+test('create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable', async () => {
+  const store = fakeStore(), list = fakeScratchList(store), panels = fakePanels(), chat = fakeChat(), changes: unknown[] = [];
+  list.query = async () => { throw new Error('index unavailable'); };
+  panels.openDocument = async () => { throw new Error('renderer failed'); };
+  const host = createScratchHost({ store, list, panels, chat, promptTitle: async () => 'New pad', refresh: async change => { changes.push(change); throw new Error('reconcile failed'); } });
+  host.onMessage({ type: 'scratch-new' }); await flush();
+  assert.deepEqual(changes, [{ ref: { repo: 'insrc:scratchpads:home', stableId: 'New pad.md' } }]);
+  assert.ok(store.calls.includes('create:New pad'));
+  const pushed = chat.posted.find(message => message.type === 'scratch-list');
+  assert.ok(pushed?.type === 'scratch-list'); assert.match(pushed.error ?? '', /Created New pad.md, but it could not be opened/); assert.match(pushed.error ?? '', /listing is unavailable/);
+});
+
 
 test('scratch host distinguishes created but open failed from create failure and catches all intent boundaries', async () => {
   const store = fakeStore(), panels = fakePanels(), chat = fakeChat(), warnings: string[] = [];

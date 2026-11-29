@@ -16,6 +16,8 @@ import type { HostToWebview, WebviewToHost } from './protocol.js';
 import { capUtf8, type ScratchPanels } from '../panels/scratch-panels.js';
 import type { ScratchChatTarget } from './scratch-chat-target.js';
 import { scratchListRequestId, type ScratchpadListReadModel } from './scratch-list-client.js';
+import { HOME_SCRATCHPAD_SCOPE } from './scratch-identity.js';
+import type { ScratchListMutation } from '../panels/scratch-refresh.js';
 
 /** The six scratchpad webview->host intents the chat channel routes here. */
 export const SCRATCH_INTENT_TYPES: ReadonlySet<string> = new Set([
@@ -46,7 +48,7 @@ export interface ScratchChatSeam {
 
 export interface ScratchHostDeps {
   readonly list: ScratchpadListReadModel;
-  readonly refresh?: () => Promise<void>;
+  readonly refresh?: (change?: ScratchListMutation) => Promise<void>;
   readonly store: ScratchStore;
   readonly panels: ScratchPanels;
   readonly chat: ScratchChatSeam;
@@ -83,9 +85,9 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
     try {
       const result = await deps.list.query({ protocolVersion: 1, requestId: scratchListRequestId(), surface: 'menu', limit: 10 });
       entries = result.entries.slice(0, SCRATCH_MENU_LIMIT).map(card => ({ id: card.ref.stableId, name: card.titleDisplay, mtime: card.mtime, size: card.size }));
-      if (result.status !== 'ready') error = `Saved-note index ${result.status}; results are incomplete. Retry.`;
+      if (result.status !== 'ready') error ??= `Saved-note index ${result.status}; results are incomplete. Retry.`;
     } catch (err) {
-      error = `scratchpads unavailable: ${String(err)}`;
+      error = forceError ? `${forceError} Scratchpad listing is unavailable; retry.` : `scratchpads unavailable: ${String(err)}`;
     }
     if (revision !== listRevision || deps.chat.disposed() || target && (target.disposed() || deps.chat.capture?.() !== target)) return;
     try { deps.chat.post({ type: 'scratch-list', entries, ...(error !== undefined ? { error } : {}) }); }
@@ -134,7 +136,7 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
           let entry: ScratchEntry;
           try { entry = await deps.store.createScratch(title.trim()); }
           catch (failure) { log.warn(`Scratchpad create failed: ${String(failure)}`); await sendScratchList(`create failed: ${String(failure)}`); return; }
-          try { await (deps.refresh ? deps.refresh() : deps.panels.refreshBrowse()); }
+          try { await (deps.refresh ? deps.refresh({ ref: { repo: HOME_SCRATCHPAD_SCOPE, stableId: entry.id } }) : deps.panels.refreshBrowse()); }
           catch (failure) { log.warn(`Scratchpad refresh failed after create: ${String(failure)}`); }
           try { await deps.panels.openDocument(entry.id); }
           catch (failure) { log.warn(`Created ${entry.id}, but opening failed: ${String(failure)}`); await sendScratchList(`Created ${entry.id}, but it could not be opened: ${String(failure)}`); return; }

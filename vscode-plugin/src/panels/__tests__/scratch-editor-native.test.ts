@@ -53,6 +53,7 @@ async function harness() {
   const groups = [{ viewColumn: 1, tabs: [{ input: activeTab.input as CustomTab | TextTab, get isDirty() { return doc.isDirty; } }] }];
   const closedTabs: string[] = []; let closeRefused = false, closeGate: ReturnType<typeof deferred> | undefined;
   let deletionMode: 'ok' | 'pending' | 'wrong-version' = 'ok', refreshed = 0, failRefresh = false;
+  const refreshChanges: import('../scratch-refresh.js').ScratchListMutation[] = [];
   const panel = { viewColumn: 1, get active() { return active; }, visible: true, title: 'Scratchpad', reveal: () => { active = true; }, dispose: () => { paneAttached = false; disposed.fire(); }, onDidDispose: disposed.listen,
     webview: { html: '', options: {}, cspSource: "'self' https://*.vscode-cdn.net", asWebviewUri: (_u: Uri) => ({ toString: () => 'https://file.vscode-resource.vscode-cdn.net/editor.js' }), onDidReceiveMessage: incoming.listen,
       postMessage: async (m: ScratchHostToEditor) => { if (m.type === dropped) return false; messages.push(m); if (m.type === 'flush-request') { flushRequests.push({requestId:m.requestId,paneSessionId:m.paneSessionId,sequence:rendererSequence}); setImmediate(answerFlush); } if (m.type === 'apply-ack') setImmediate(answerFlush); if (m.type === 'document-state' && !initializedSessions.has(m.paneSessionId)) { initializedSessions.add(m.paneSessionId); if (!holdInit) setImmediate(() => incoming.fire({ type: 'editor-initialized', paneSessionId: m.paneSessionId, success: initSuccess, message: initSuccess ? '' : 'fixture renderer failed' })); } if (m.type === 'delete-prepare') setImmediate(() => incoming.fire({ type: 'delete-ready', paneSessionId: m.paneSessionId, requestId: m.requestId, docVersion: doc.version - (deletionMode === 'wrong-version' ? 1 : 0), draftSeq: messages.filter(message => message.type === 'apply-ack').at(-1)?.draftSeq ?? 0, clean: deletionMode !== 'pending' })); if (m.type === 'focus-request') setImmediate(() => incoming.fire({ type: 'focus-ready', paneSessionId: m.paneSessionId, requestId: m.requestId, docVersion: m.docVersion + (focusMode === 'wrong-version' ? 1 : 0), draftSeq: m.draftSeq, focused: focusMode !== 'denied' })); return true; } } };
@@ -80,7 +81,7 @@ async function harness() {
   await writeFile(join(dir, 'out', 'scratch-editor', 'validator.js'), '/* trusted fixture asset */');
   await writeFile(join(dir, 'out', 'scratch-validation-host-worker.js'), await scratchHostWorkerBytes());
   const preference = new ScratchLockPreference({get:<T>()=>persistedPreference as T,update:async(_key,value)=>{preferenceWrites.push(value as boolean);persistedPreference=value as boolean;const pending=preferenceGate;preferenceGate=undefined;if(pending)await pending.promise;}});
-  const host = registerScratchEditor({ richEditor: () => richEditor, refresh: async () => { refreshed++; if (failRefresh) throw new Error('refresh unavailable'); }, api, store, extensionPath: dir, recovery, sendSelection: (text, assertCurrent) => sendSelection(text, assertCurrent), preference, warn: m => warnings.push(m) });
+  const host = registerScratchEditor({ richEditor: () => richEditor, refresh: async change => { refreshChanges.push(change); refreshed++; if (failRefresh) throw new Error('refresh unavailable'); }, api, store, extensionPath: dir, recovery, sendSelection: (text, assertCurrent) => sendSelection(text, assertCurrent), preference, warn: m => warnings.push(m) });
   const open = async (rendererSessionId?: string) => { await provider.resolveCustomTextEditor(doc as unknown as VSCode.TextDocument, panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }); paneAttached = true; const id = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!; incoming.fire({ type: 'editor-ready', paneSessionId: id, ...(rendererSessionId ? {rendererSessionId} : {}) }); await until(() => messages.some(m => m.type === 'document-state')); return id; };
   return { dir, host, doc, panel, provider: () => provider, api, changed, willSave, closed, incoming, disposed, messages, warnings, commands, recovery, uri, entry, resolved, open,
     send: (id: string, m: object) => { const draft = m as {type?:string;draftSeq?:number}; if (draft.type === 'draft') rendererSequence = Math.max(rendererSequence,draft.draftSeq ?? 0); incoming.fire({ ...m, paneSessionId: id }); },
@@ -88,7 +89,7 @@ async function harness() {
     block: () => { gate = deferred(); return gate; },
     blockValidation: () => { validateGate = deferred(); return validateGate; }, get validating() { return validating; },
     closedTabs, groups, store,
-    get refreshed() { return refreshed; },
+    get refreshed() { return refreshed; }, refreshChanges,
     fallbackNotices, setFallbackChoice: (choice: string) => { fallbackChoice = choice; },
     setInitialization: (success: boolean, hold = false) => { initSuccess = success; holdInit = hold; },
     setRichEditor: (enabled: boolean) => { richEditor = enabled; },
@@ -283,6 +284,7 @@ test('scratch native deletion closes only exact URI tabs across groups before gu
   await assert.rejects(readFile(h.resolved.filePath), { code: 'ENOENT' });
   assert.deepEqual(h.closedTabs, [h.uri.toString(), h.uri.toString()]);
   assert.equal(h.groups[2]?.tabs.length, 1); assert.equal(h.refreshed, 1);
+  assert.deepEqual(h.refreshChanges, [{ ref: h.resolved.ref, deleted: true }]);
   assert.ok(h.warnings.some(message => message.includes('list refresh failed')));
 }));
 
@@ -300,6 +302,7 @@ test('scratch native deletion cancels dirty pending recovery unconfirmed panes a
       result = h.host.deleteDocument(h.entry.id); await new Promise(r => setTimeout(r, 25)); assert.equal(h.closedTabs.length, 0); gate.resolve();
     } else result = h.host.deleteDocument(h.entry.id);
     assert.equal(await result, 'cancelled', state);
+    assert.equal(h.refreshed, 0, 'Cancelled source deletion cannot reconcile or change the current list');
     assert.equal(await readFile(h.resolved.filePath, 'utf8'), '# Before\n'); assert.equal(h.closedTabs.length, 0, state);
     if (state === 'renderer-pending' || state === 'wrong-version' || state === 'close-cancelled') assert.ok(h.messages.some(m => m.type === 'delete-release'));
   });

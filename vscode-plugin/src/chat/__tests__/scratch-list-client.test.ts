@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInProcessGroup } from '../../../../src/shared/process-group.js';
 import { build } from 'esbuild';
-import { createScratchListClient, ScratchListError } from '../scratch-list-client.js';
+import { createScratchListClient, createScratchListFence, ScratchListError } from '../scratch-list-client.js';
 import { openIpcLane, type PersistentIpcLane, type IpcLaneFailure } from '../../../../src/shared/ipc-client.js';
 import { SCRATCHPAD_LIST_CAPABILITIES as caps, type ScratchpadListQueryRequest, type ScratchpadListResult } from '../../../../src/shared/scratchpad-list.js';
 const epoch = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -29,6 +29,27 @@ class Lane implements PersistentIpcLane {
   onClose(listener: (reason: IpcLaneFailure) => void) { this.closes.add(listener); return () => this.closes.delete(listener); }
   dispose() { if (this.isClosed) return; this.isClosed = true; for (const listener of this.closes) listener('closed'); this.closes.clear(); }
 }
+
+test('shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers', async () => {
+  const fence = createScratchListFence(), lane = new Lane(), otherLane = new Lane();
+  const browse = createScratchListClient({ fence, openLane: () => lane }), menu = createScratchListClient({ fence, openLane: () => otherLane });
+  try {
+    const before = browse.query(request('before-delete')), stale = assert.rejects(before, code('Stale')); await flush();
+    const token = fence.begin(); browse.invalidate(); menu.invalidate();
+    lane.reads[0]!.resolve(result('before-delete')); await stale;
+    await assert.rejects(browse.query(request('failed-refresh')), code('Unavailable'));
+    await assert.rejects(menu.query({ protocolVersion: 1, requestId: 'failed-menu', surface: 'menu', limit: 10 }), code('Unavailable'));
+    assert.equal(otherLane.calls.length, 0, 'Failed reconciliation cannot quietly query an older generation');
+    assert.equal(fence.commit(token, { protocolVersion: 1, requestId: 'reconciled-delete', indexEpoch: epoch, generation: 7, status: 'ready' }), true);
+    const older = browse.query(request('old-generation')), rejected = assert.rejects(older, code('Unavailable')); await flush();
+    lane.reads.at(-1)!.resolve({ ...result('old-generation', 6), entries: [{ ref: { repo: 'insrc:scratchpads:home', stableId: 'deleted.md' }, titleDisplay: 'Deleted note', titleTruncated: false, previewText: '', previewTruncated: false, mtime: 1, size: 1, sourceDigest: 'a'.repeat(64) }], totalMatches: 1, totalNotes: 1 }); await rejected;
+    const fresh = menu.query({ protocolVersion: 1, requestId: 'fresh-menu', surface: 'menu', limit: 10 }); await flush(); otherLane.reads[0]!.resolve(result('fresh-menu', 7)); assert.equal((await fresh).entries.length, 0);
+    const restart = browse.query(request('restart')); await flush(); lane.reads.at(-1)!.resolve(result('restart', 0, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'));
+    // This existing socket cannot change daemon epoch; only a reconnected lane
+    // may reset it. No saved generation is accepted by guessing a restart.
+    await assert.rejects(restart, code('Unavailable'));
+  } finally { browse.dispose(); menu.dispose(); }
+});
 
 test('list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes', async () => {
   const lane = new Lane(), client = createScratchListClient({ openLane: () => lane });

@@ -110,8 +110,8 @@ export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
     try {
       const result = await deps.list.query({ protocolVersion: 1, requestId, surface: 'panel', limit: 20 });
       entries = result.entries.map(card => ({ id: card.ref.stableId, name: card.titleDisplay, mtime: card.mtime, size: card.size }));
-      if (result.status !== 'ready') error = `Saved-note index ${result.status}; results are incomplete. Retry.`;
-    } catch (failure) { error = `scratchpads unavailable: ${String(failure)}`; }
+      if (result.status !== 'ready') error ??= `Saved-note index ${result.status}; results are incomplete. Retry.`;
+    } catch (failure) { error = forceError ? `${forceError} Scratchpad listing is unavailable; retry.` : `scratchpads unavailable: ${String(failure)}`; }
     if (browseRequest === requestId) browseRequest = undefined;
     if (disposed || browse !== handle || revision !== browseRevision) return;
     handle.setHtml(shellHtml('insrc scratchpads', browseHtml(entries, error) + `<style>${BROWSE_STYLE}</style>`, deps.genNonce?.() ?? makeNonce(), browseBootstrap()));

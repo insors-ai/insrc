@@ -25,7 +25,7 @@ export interface ScratchNativeDeps {
   readonly store: ScratchStore;
   readonly warn: (message: string) => void;
   readonly richEditor?: (() => boolean) | undefined;
-  readonly refresh?: () => Promise<void>;
+  readonly refresh?: (change: import('./scratch-refresh.js').ScratchListMutation) => Promise<void>;
   readonly sendSelection?: (text: string, assertCurrent: () => void) => Promise<void>;
 }
 type LockRequest = Extract<ScratchEditorToHost,{type:'lock'}>;
@@ -414,7 +414,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
           try { await openDocument(id); } catch { warn('Scratchpad deletion failed and its file could not be reopened.'); }
           throw failure;
         }
-        try { await deps.refresh?.(); } catch { warn('Scratchpad deleted, but list refresh failed.'); } return 'deleted';
+        try { await deps.refresh?.({ ref: resolved.ref, deleted: true }); } catch { warn('Scratchpad deleted, but list refresh failed.'); } return 'deleted';
       } finally {
         deleting.delete(key);
         if (entry) for (const pane of entry.panes.values()) if (!pane.disposed) {

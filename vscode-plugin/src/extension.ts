@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, readdirSync, watch as fsWatch } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
 
 import * as vscode from 'vscode';
 
@@ -60,11 +60,12 @@ import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './m
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
 import { createScratchStore } from './chat/scratch-store.js';
-import { createScratchListClient } from './chat/scratch-list-client.js';
+import { createScratchListClient, createScratchListFence } from './chat/scratch-list-client.js';
 import { createScratchHost, SCRATCH_INTENT_TYPES, type ScratchChatSeam } from './chat/scratch-host.js';
 import { createScratchChatTarget } from './chat/scratch-chat-target.js';
 import { createScratchPanels } from './panels/scratch-panels.js';
 import { createScratchRefresh } from './panels/scratch-refresh.js';
+import type { ScratchListMutation } from './panels/scratch-refresh.js';
 import { registerScratchEditor } from './panels/scratch-editor-native.js';
 import { ScratchRecoveryStore } from './panels/scratch-editor-recovery.js';
 import { ScratchLockPreference } from './panels/scratch-editor-lock.js';
@@ -657,11 +658,11 @@ export function activate(context: vscode.ExtensionContext): void {
     // stores; the host router + panels controller are wired after chatHost below.
     const scratchStore = createScratchStore({ root: join(PATHS.insrc, 'scratches'), logger: panelLog });
     let sendScratchSelection: (text: string, assertCurrent: () => void) => Promise<void> = async () => { throw new Error('Chat is not initialized; retry Send.'); };
-    let refreshScratchpads = async (): Promise<void> => {};
+    let refreshScratchpads = async (_change?: ScratchListMutation): Promise<void> => {};
     const scratchEditor = registerScratchEditor({
       api: vscode, extensionPath: context.extensionPath, store: scratchStore,
       sendSelection: (text, assertCurrent) => sendScratchSelection(text, assertCurrent),
-      refresh: () => refreshScratchpads(),
+      refresh: change => refreshScratchpads(change),
       richEditor: () => vscode.workspace.getConfiguration().get<boolean>('insrc.scratchpads.richEditor') !== false,
       recovery: new ScratchRecoveryStore(join(context.globalStorageUri.fsPath, 'scratchpad-recovery')),
       preference: new ScratchLockPreference(context.globalState),
@@ -1043,8 +1044,9 @@ export function activate(context: vscode.ExtensionContext): void {
         chatChannel?.postMessage({ v: 1, payload: msg });
       },
     };
-    const scratchMenuList = createScratchListClient(), scratchBrowseList = createScratchListClient();
-    context.subscriptions.push(scratchMenuList, scratchBrowseList);
+    const scratchListFence = createScratchListFence();
+    const scratchMenuList = createScratchListClient({ fence: scratchListFence }), scratchBrowseList = createScratchListClient({ fence: scratchListFence }), scratchControlList = createScratchListClient();
+    context.subscriptions.push(scratchMenuList, scratchBrowseList, scratchControlList);
     const scratchPanels = createScratchPanels({
       list: scratchBrowseList,
       panels: scratchPanelFactory, store: scratchStore, editor: scratchEditor,
@@ -1056,18 +1058,18 @@ export function activate(context: vscode.ExtensionContext): void {
     // every message unchanged. scratch-new's title comes from the injected input boundary.
     const scratchHost = createScratchHost({
       list: scratchMenuList,
-      refresh: () => refreshScratchpads(),
+      refresh: change => refreshScratchpads(change),
       store: scratchStore,
       panels: scratchPanels,
       chat: chatSeam,
       promptTitle: () => Promise.resolve(vscode.window.showInputBox({ prompt: 'Name the new scratchpad' })),
       logger: panelLog,
     });
-    const scratchRefresh = createScratchRefresh({ browse: () => scratchPanels.refreshBrowse(), menu: () => scratchHost.refreshList(), warn: message => panelLog.warn(message) });
-    refreshScratchpads = () => scratchRefresh.request();
+    const scratchRefresh = createScratchRefresh({ list: scratchControlList, fence: scratchListFence, invalidate: () => { scratchMenuList.invalidate(); scratchBrowseList.invalidate(); }, browse: () => scratchPanels.refreshBrowse(), menu: () => scratchHost.refreshList(), warn: message => panelLog.warn(message) });
+    refreshScratchpads = change => scratchRefresh.request(change);
     context.subscriptions.push({ dispose: () => scratchRefresh.dispose() });
     context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(document => {
-      void scratchEditor.accepts(document.uri).then(accepted => { if (accepted) return refreshScratchpads(); }).catch(failure => panelLog.warn(`Scratchpad save refresh failed: ${String(failure)}`));
+      void scratchEditor.accepts(document.uri).then(async accepted => { if (accepted) { const saved = await scratchStore.resolveScratch(basename(document.uri.fsPath)); return refreshScratchpads({ ref: saved.ref }); } }).catch(failure => panelLog.warn(`Scratchpad save refresh failed: ${String(failure)}`));
     }));
     sendScratchSelection = (text, assertCurrent) => scratchHost.sendSelectionToChat(text, assertCurrent);
     scratchOnMessage = (msg: WebviewToHost): void => scratchHost.onMessage(msg);

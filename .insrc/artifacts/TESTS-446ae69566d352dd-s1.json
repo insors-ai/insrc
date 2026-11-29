@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 36,
-        "contentHash": "954bc57da8669adc3e00993c63ee976aea75a561efe9a00b76bbdb705ae39334",
-        "at": "2026-11-29T11:58:14.968Z",
+        "number": 37,
+        "contentHash": "1d9b42821a5ae26777f3aa4e172aa478ef581dfb5d5301ff281f44adb30ffaee",
+        "at": "2026-11-29T13:16:58.887Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-29T11:58:14.942Z",
+    "updatedAt": "2026-11-29T13:16:58.838Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 36
+    "revision": 37
   },
   "body": {
     "tasks": [
@@ -748,8 +748,8 @@
       },
       {
         "taskId": "t4",
-        "commit": "50245f18a",
-        "ranAt": "2026-11-28T11:55:19.408Z",
+        "commit": "7959b71ad",
+        "ranAt": "2026-11-29T13:16:58.838Z",
         "testsPassed": true,
         "tests": [
           {
@@ -765,6 +765,11 @@
               {
                 "file": "src/installer/__tests__/runtime-install.test.ts",
                 "title": "runtime publication never overwrites an incomplete destination and retains its stage",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/runtime-install.test.ts",
+                "title": "runtime publication gives durable protection its work budget while reads and cancellation stay bounded",
                 "result": "pass"
               }
             ],
@@ -896,8 +901,12 @@
             "file": "src/installer/__tests__/runtime-install.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 481407,
+            "durationMs": 502133,
             "titles": [
+              {
+                "title": "runtime publication gives durable protection its work budget while reads and cancellation stay bounded",
+                "result": "pass"
+              },
               {
                 "title": "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
                 "result": "pass"

@@ -1,0 +1,36 @@
+{
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "saved": {
+    "typecheckCommand": null,
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "desired": {
+    "typecheckCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+    "testCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:runtime\\spublicat.*|runtime\\sinstall\\s.*|runtime\\sroot-onl.*|runtime\\scanonica.*)$",
+    "resultFormat": "tap"
+  },
+  "applied": [
+    "typecheckCommand",
+    "testCommand",
+    "resultFormat"
+  ],
+  "selectorProof": {
+    "mappedTitles": [
+      "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
+      "runtime publication never overwrites an incomplete destination and retains its stage",
+      "runtime publication gives durable protection its work budget while reads and cancellation stay bounded",
+      "runtime install rejects old unsealed and mixed canonical layouts without repair or network",
+      "runtime publication rejects stale original owners and forged or tampered stages",
+      "runtime publication verifies staged bytes and cannot publish a modified executable",
+      "runtime publication stage is distinct from running Node and the loaded native library",
+      "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+      "runtime publication retains verifier close uncertainty and refuses later discard",
+      "runtime publication retains a root sealed before failing final durability and never reports success",
+      "runtime publication retains postpublication root close uncertainty until its captured descriptor closes",
+      "runtime canonical stat failures are actionable coded errors and never trigger download or mutation"
+    ],
+    "candidateTitles": 12,
+    "commandLength": 311
+  }
+}

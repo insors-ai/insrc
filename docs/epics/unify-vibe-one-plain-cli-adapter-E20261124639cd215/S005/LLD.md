@@ -287,6 +287,8 @@ Keep the catalog's id as 'mistral-vibe-cli-latest'; add a literal exception insi
 
 - `q5259eadf` — testFramework is inferred as 'vitest' from repository convention; no convention.detect analyzeBundle was run to confirm it.
   - **resolved**: Confirm with convention.detect — Pure diligence check with no design impact either way; verifying against the real repo convention before planning framework-specific tests is strictly better than an unverified assumption. _(2026-11-29T05:48:45.838Z)_
+- `q47d6ae62` — approveCheck (model-check.ts:435-457, the sc4 contract of Epic ce99b72065d03b1b) blocks approval only on a literal 'rejected' verdict; this round routes every no-usable-run effort through that exact value, closing the admission gap within the existing contract. No further widening of EffortVerdict is proposed.
+  - **resolved**: Centralized verdict normalization — A single shared decision point assigning 'rejected' for every no-usable-run case is more maintainable and less error-prone than duplicating the mapping at each exit path, with no contract change either way. _(2026-11-29T05:49:40.023Z)_
 
 ## Citations
 

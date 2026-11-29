@@ -1,6 +1,6 @@
 /** Explicit link policy for closed dev fixtures. Never follows/chmods targets. */
 import { lstat, readdir, readlink } from 'node:fs/promises';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { ownedRuntimeHome } from './_owned-runtime-home.js';
 
 export async function allowDevFixtureLinks(capture: Awaited<ReturnType<typeof ownedRuntimeHome>>): Promise<void> {
@@ -24,6 +24,12 @@ export async function allowDevFixtureLinks(capture: Awaited<ReturnType<typeof ow
       // Declare both names only; common cleanup still waits for original actors
       // and rejects an absent/replaced member or any third/external alias.
       capture.allowFixtureHardlinkPair(path, join(dirname(dirname(dirname(path))), '@esbuild', `${process.platform}-${process.arch}`, 'bin', 'esbuild'));
+    } else if (process.platform !== 'win32' && before.isFile() && before.nlink > 1
+      && /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/build\/Release\/[^/]+\.(?:node|a)$/.test(relative(capture.root, path).replaceAll('\\', '/'))) {
+      // Closed node-gyp fixtures can retain a Release/obj.target output pair.
+      // The existing declaration verifies both captured names, one inode and
+      // exactly two links; no third/external alias or inode chmod is permitted.
+      capture.allowFixtureHardlinkPair(path, join(dirname(path), 'obj.target', basename(path)));
     } else if (before.isDirectory()) {
       for (const name of await readdir(path)) await visit(join(path, name), depth + 1);
     }

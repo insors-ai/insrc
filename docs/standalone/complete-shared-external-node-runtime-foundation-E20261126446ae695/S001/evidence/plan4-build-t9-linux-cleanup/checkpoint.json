@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-29T20:15:46.266386+00:00",
+  "task": "446ae69566d352dd/s1/t9",
+  "admission": "TASK-446ae69566d352dd-s1-t9 re-admitted through insrc_build_step after failed T10 Linux cleanup",
+  "baselineSourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "sourceWorkingTreeSha256": {
+    "src/installer/__tests__/_dev-fixture-links.ts": "bb438e78d4a9507441bdb595253a1cbd34d94e3e8f9a6fad4ca34076b3a799be",
+    "src/installer/__tests__/owned-runtime-home.test.ts": "5158a1b0a7be3fdb3c8c1a3e31eb501d1893cbae69f9454437a381f6316fca06"
+  },
+  "expectedRedRun": "eaa15fba-1246-46b1-be80-fb2b1591a1e3",
+  "focusedGreenRun": "267ed14e-7c60-49a0-a717-ff9507046f44",
+  "focusedGreenCases": 2,
+  "surroundingRequired": true,
+  "newCurrentFullRegressionRequired": true,
+  "nativeQualificationRequiredAfterT9": true,
+  "finalStoryBuildApproved": false,
+  "failedLinuxHomePreserved": "/home/insrctest/i29-k5fi9haj/q/iq-9xb5Ta/hjzmbO2",
+  "oldHostAndVMUncertainRootsUntouched": true,
+  "hostDaemonTouched": false,
+  "hostOllamaTouched": false
+}

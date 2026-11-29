@@ -1,0 +1,162 @@
+{
+  "observedAt": "2026-11-29T20:09:27.781128+00:00",
+  "readOnlyMetadataAudit": true,
+  "root": "/home/insrctest/i29-k5fi9haj/q/iq-9xb5Ta/hjzmbO2",
+  "originalRoot": {
+    "dev": 41,
+    "ino": 774237,
+    "uid": 501
+  },
+  "entries": 156105,
+  "directories": 14735,
+  "symlinks": 34,
+  "unsafe": [],
+  "multiplyLinked": [
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-java/build/Release/tree_sitter_java_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878077
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-java/build/Release/obj.target/tree_sitter_java_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878077
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-c-sharp/build/Release/tree_sitter_c_sharp_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877979
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-c-sharp/build/Release/obj.target/tree_sitter_c_sharp_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877979
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter/build/Release/tree_sitter_runtime_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877928
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter/build/Release/tree_sitter.a",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877878
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter/build/Release/obj.target/tree_sitter_runtime_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877928
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter/build/Release/obj.target/tree_sitter.a",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877878
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-typescript/build/Release/tree_sitter_typescript_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878189
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-typescript/build/Release/obj.target/tree_sitter_typescript_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878189
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-typescript/node_modules/tree-sitter-javascript/build/Release/tree_sitter_javascript_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878237
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-typescript/node_modules/tree-sitter-javascript/build/Release/obj.target/tree_sitter_javascript_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878237
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-kotlin/build/Release/tree_sitter_kotlin_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878124
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-kotlin/build/Release/obj.target/tree_sitter_kotlin_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878124
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-cpp/build/Release/tree_sitter_cpp_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878030
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/tree-sitter-cpp/build/Release/obj.target/tree_sitter_cpp_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 878030
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/msgpackr-extract/build/Release/extract.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877834
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/msgpackr-extract/build/Release/obj.target/extract.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877834
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/fs-ext/build/Release/fs_ext.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877805
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/fs-ext/build/Release/obj.target/fs_ext.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877805
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/esbuild/bin/esbuild",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 823793
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/@esbuild/linux-arm64/bin/esbuild",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 823793
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/@derekstride/tree-sitter-sql/build/Release/tree_sitter_sql_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877781
+    },
+    {
+      "path": "dev/checkouts/d6561829-c61e-4ffa-96fe-5d36fce1fbe1/node_modules/@derekstride/tree-sitter-sql/build/Release/obj.target/tree_sitter_sql_binding.node",
+      "nlink": 2,
+      "dev": 41,
+      "ino": 877781
+    }
+  ],
+  "special": [],
+  "action": "read metadata only; no adoption, chmod, unlink or cleanup attempted"
+}

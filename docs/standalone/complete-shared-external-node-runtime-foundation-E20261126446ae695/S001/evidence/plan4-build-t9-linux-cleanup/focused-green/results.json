@@ -1,0 +1,47 @@
+{
+  "runId": "267ed14e-7c60-49a0-a717-ff9507046f44",
+  "runtime": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 2400000,
+    "fileMs": 2400000,
+    "runMs": 3600000,
+    "cleanupMs": 30000
+  },
+  "selectedFiles": [
+    "src/installer/__tests__/owned-runtime-home.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+      "childId": "9a14a1c6-2c54-47ca-9943-b7aa34e7323b",
+      "log": ".insrc/tmp/test-harness/runs/267ed14e-7c60-49a0-a717-ff9507046f44/0-src_installer___tests___owned-runtime-home.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/267ed14e-7c60-49a0-a717-ff9507046f44/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/267ed14e-7c60-49a0-a717-ff9507046f44/cleanup.json",
+  "incomplete": false
+}

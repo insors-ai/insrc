@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FileHandle } from 'node:fs/promises';
 import { chmod, link, lstat, mkdir, open, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { once } from 'node:events';
 import { allowDevFixtureLinks } from './_dev-fixture-links.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
@@ -230,4 +230,76 @@ test('owned runtime cleanup retains a declared internal pair when original resou
   assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
   assert.equal((await lstat(first)).nlink, 2); assert.equal((await lstat(second)).mode & 0o777, 0o400);
   t.diagnostic(`Retained original-resource failure pair: ${home.root}`);
+});
+
+test('owned runtime cleanup disposes declared node-gyp output pairs only after original actor and resource closure', { skip: process.platform === 'win32' }, async t => {
+  const home = await ownedRuntimeHome('insrc-gyp-');
+  const outputs = [
+    'node_modules/fs-ext/build/Release/fs_ext.node',
+    'node_modules/@derekstride/tree-sitter-sql/build/Release/tree_sitter_sql_binding.node',
+    'node_modules/tree-sitter-typescript/node_modules/tree-sitter-javascript/build/Release/tree_sitter_javascript_binding.node',
+    'node_modules/tree-sitter/build/Release/tree_sitter.a',
+  ].map(path => join(home.root, path));
+  let handle: FileHandle | undefined, close: (() => void) | undefined;
+  try {
+    for (const first of outputs) {
+      const second = join(dirname(first), 'obj.target', basename(first));
+      await mkdir(dirname(second), { recursive: true, mode: 0o700 });
+      await writeFile(first, 'private node-gyp build output', { mode: 0o400 }); await link(first, second);
+    }
+    await allowDevFixtureLinks(home);
+    const firstOutput = outputs[0]; assert.ok(firstOutput);
+    handle = await open(firstOutput); const before = await handle.stat();
+    const child = home.trackChild(spawnFixture(process.execPath,
+      ['-e', "process.stdout.write('ready');setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'pipe'] }));
+    await once(child.stdout!, 'data');
+    home.trackResource(new Promise<void>(resolve => { close = resolve; }));
+    await chmod(home.root, 0o500); const disposal = home.cleanup();
+    let ended = false; void disposal.then(() => { ended = true; }, () => {});
+    await new Promise(resolve => setTimeout(resolve, 30));
+    assert.equal(ended, false); assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+    assert.equal((await handle.stat()).mode, before.mode); assert.equal((await handle.stat()).nlink, 2);
+    for (const first of outputs) {
+      assert.equal((await lstat(first)).nlink, 2);
+      assert.equal((await lstat(join(dirname(first), 'obj.target', basename(first)))).ino, (await lstat(first)).ino);
+    }
+    await handle.close(); handle = undefined; close!(); await disposal;
+    assert.notEqual(child.exitCode === null && child.signalCode === null, true);
+    await assert.rejects(lstat(home.root), { code: 'ENOENT' });
+  } catch (cause) { t.diagnostic(`Node-gyp fixture retained on failure: ${home.root}`); throw cause; }
+  finally { try { await handle?.close(); close?.(); } finally { await home.cleanup(); } }
+});
+
+test('dev fixture node-gyp discovery retains external aliases mismatched companions and unrelated pairs before chmod', { skip: process.platform === 'win32' }, async t => {
+  for (const mode of ['third-external', 'mismatched-companion', 'unrelated-shape']) {
+    const home = await ownedRuntimeHome('insrc-gyp-');
+    const first = join(home.root, 'node_modules/native-fixture/build', mode === 'unrelated-shape' ? 'Debug' : 'Release', 'binding.node');
+    const second = join(dirname(first), 'obj.target/binding.node');
+    await mkdir(dirname(second), { recursive: true, mode: 0o700 });
+    await writeFile(first, 'retain original', { mode: 0o400 }); await link(first, second);
+    let outside: string | undefined, external: Awaited<ReturnType<typeof ownedRuntimeHome>> | undefined;
+    if (mode === 'third-external') {
+      external = await ownedRuntimeHome('insrc-gyp-external-'); outside = join(external.root, 'third');
+      await link(first, outside); await chmod(external.root, 0o500);
+    } else if (mode === 'mismatched-companion') {
+      await rename(second, join(home.root, 'original-alias'));
+      await writeFile(second, 'retain replacement', { mode: 0o400 });
+    }
+    await chmod(home.root, 0o500);
+    if (mode === 'unrelated-shape') await allowDevFixtureLinks(home);
+    else await assert.rejects(allowDevFixtureLinks(home), { code: 'fixture-cleanup-uncertain' });
+    await assert.rejects(home.cleanup(), { code: 'fixture-cleanup-uncertain' });
+    assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+    assert.equal((await lstat(first)).mode & 0o777, 0o400);
+    assert.equal((await lstat(first)).nlink, mode === 'third-external' ? 3 : 2);
+    assert.equal(await readFile(first, 'utf8'), 'retain original');
+    if (mode === 'mismatched-companion') assert.equal(await readFile(second, 'utf8'), 'retain replacement');
+    if (outside && external) {
+      assert.equal((await lstat(outside)).mode & 0o777, 0o400);
+      assert.equal((await lstat(external.root)).mode & 0o777, 0o500);
+      await assert.rejects(external.cleanup(), { code: 'fixture-cleanup-uncertain' });
+      t.diagnostic(`Retained external node-gyp alias: ${external.root}`);
+    }
+    t.diagnostic(`Retained ${mode} node-gyp fixture: ${home.root}`);
+  }
 });

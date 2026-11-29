@@ -29,3 +29,37 @@ The Vibe config writers in the plugin and the daemon decide what a config holds 
 - **[[c3]]** `code` `src/shared/toml-inline-list.ts`
 - **[[c4]]** `analyze-bundle` `insrc_analyze_step: vscode-plugin/src/hosts/toml-mcp-writer.ts, callers and tests of the Vibe TOML config writers`
 - **[[c5]]** `prior-artifact` `docs/standalone/keep-vibe-configs-valid-when-registering-E20261109b9024260/S001/CR.md`
+
+## Reconciliation (Epic `unify-vibe-one-plain-cli-adapter`, Story s6)
+
+### CLOSED
+
+Epic Story s4 (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md`,
+22 pass, 0 fail) replaced both writers' heuristic line-based parsing with a real TOML parse
+(`createVibeConfigAccess`, `src/shared/vibe-config-access.ts`), which this issue's fix intent
+asked for. Each of the three original reproduction cases is covered:
+
+1. **Quoted/dotted table headers never mistaken for `mcp_servers`, no array-of-tables entry
+   required** (the original repro's `[mcp_servers."a#b"]` form): s4's own tracked named test
+   `"declaresServer/entries answering correctly against configs with quoted table names,
+   inline tables, multiline strings and comments"` (S004/TESTS.md, t2 --
+   `vibe-config-access.test.ts`'s `ac1`) exercises quoted table names directly. Since the fix
+   replaced the heuristic matcher with a real TOML grammar parse, it resolves the whole class
+   this reproduction case named, not only its one literal spelling.
+2. **An inline entry (`mcp_servers = [{ name = "insrc", ... }]`) correctly recognized as
+   already registered**: s4's own tracked `ac1` test above covers TOML inline tables
+   generally; the specific `mcp_servers` inline-array-literal form is additionally exercised
+   by `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer deletes a config
+   whose only content was an inline insrc entry with a quoted name key"` (real code in this
+   Story's own test file, not itself named in S004/TESTS.md's per-Task ledger, but passing
+   against the same real-TOML `createVibeConfigAccess` path).
+3. **Section-like text inside an unrelated multi-line string left alone, not treated as a
+   real section or registration**: s4's own tracked `ac1` test above covers multiline strings
+   directly; `src/daemon/__tests__/mcp-register.test.ts`'s `"removeVibeProjectServer ignores a
+   'name = "insrc"' line inside a multiline string value"` and `"...ignores a fake
+   [[table]] line inside a multiline string when finding chunk boundaries"` additionally
+   confirm text that only looks like TOML syntax inside a string value is never parsed as a
+   real header or key (same caveat as (2): real passing code in this Story's test files, not
+   itself in S004/TESTS.md's named ledger).
+
+Closed on this evidence (Story s6, t6).

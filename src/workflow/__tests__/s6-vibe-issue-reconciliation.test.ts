@@ -124,3 +124,30 @@ test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified
 	assert.match(testsText, /"stableDescriptorHash": "ee41f104306eb3a428f06d9f188c92367f47d24d766e8aa0e5190ec38633e768"/);
 	assert.match(testsText, /"effectiveConfigFingerprint": "6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86"/);
 });
+
+test("ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers", () => {
+	const path = join(REPO_ROOT, 'docs/standalone/read-vibe-configs-real-toml-parser-E202611090b3114f8/ISSUE.md');
+	const text = readFileSync(path, 'utf8');
+	assert.match(text, /### CLOSED/);
+	assert.match(text, /S004\/TESTS\.md/);
+	// All three original reproduction cases are named and distinctly addressed.
+	assert.match(text, /Quoted\/dotted table headers never mistaken for `mcp_servers`, no array-of-tables entry\n\s*required/);
+	assert.match(text, /An inline entry \(`mcp_servers = \[\{ name = "insrc", \.\.\. \}\]`\) correctly recognized as\n\s*already registered/);
+	assert.match(text, /Section-like text inside an unrelated multi-line string left alone/);
+	// Case 1/3's primary citation is s4's own TRACKED named test (S004/TESTS.md, t2).
+	assert.match(text, /declaresServer\/entries answering correctly against configs with quoted table names,\n\s*inline tables, multiline strings and comments/);
+	// Cases 2/3's supplementary citation (real code, honestly noted as untracked in S004/TESTS.md's own ledger).
+	assert.match(text, /removeVibeProjectServer deletes a config\n\s*whose only content was an inline insrc entry with a quoted name key/);
+	assert.match(text, /removeVibeProjectServer ignores a\n\s*'name = "insrc"' line inside a multiline string value/);
+	assert.match(text, /not itself named in S004\/TESTS\.md's per-Task ledger/);
+});
+
+test("s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it", () => {
+	const buildPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/BUILD.md');
+	const buildText = readFileSync(buildPath, 'utf8');
+	assert.match(buildText, /insrc:artifact BUILD-/);
+	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md');
+	const testsText = readFileSync(testsPath, 'utf8');
+	assert.match(testsText, /22 pass, 0 fail, 0 skipped, 0 not found/);
+	assert.match(testsText, /declaresServer\/entries answering correctly against configs with quoted table names, inline tables, multiline strings and comments/);
+});

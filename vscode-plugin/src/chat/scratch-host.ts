@@ -57,6 +57,7 @@ export interface ScratchHostDeps {
 }
 
 export interface ScratchHost {
+  invalidateList(): void;
   refreshList(): Promise<void>;
   /** Explicit rich-editor selection route. Throws on stale source/delivery. */
   sendSelectionToChat(text: string, assertCurrent: () => void): Promise<void>;
@@ -169,5 +170,5 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
     }
   };
 
-  return { refreshList: () => sendScratchList(), onMessage, sendSelectionToChat: (text, assertCurrent) => sendToChat(text, assertCurrent) };
+  return { invalidateList: () => { listRevision++; }, refreshList: () => sendScratchList(), onMessage, sendSelectionToChat: (text, assertCurrent) => sendToChat(text, assertCurrent) };
 }

@@ -1065,7 +1065,7 @@ export function activate(context: vscode.ExtensionContext): void {
       promptTitle: () => Promise.resolve(vscode.window.showInputBox({ prompt: 'Name the new scratchpad' })),
       logger: panelLog,
     });
-    const scratchRefresh = createScratchRefresh({ list: scratchControlList, fence: scratchListFence, invalidate: () => { scratchMenuList.invalidate(); scratchBrowseList.invalidate(); }, browse: () => scratchPanels.refreshBrowse(), menu: () => scratchHost.refreshList(), warn: message => panelLog.warn(message) });
+    const scratchRefresh = createScratchRefresh({ list: scratchControlList, fence: scratchListFence, invalidate: () => { scratchMenuList.invalidate(); scratchBrowseList.invalidate(); scratchHost.invalidateList(); }, browse: () => scratchPanels.refreshBrowse(), menu: () => scratchHost.refreshList(), warn: message => panelLog.warn(message) });
     refreshScratchpads = change => scratchRefresh.request(change);
     context.subscriptions.push({ dispose: () => scratchRefresh.dispose() });
     context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(document => {

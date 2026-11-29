@@ -76,6 +76,14 @@ test('menu refresh waits for the exact chat ready handshake and drops a closed u
   target.dispose(); await closing; assert.equal(chat.posted.length, 1);
 });
 
+test('mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh', async () => {
+  const store = fakeStore(), chat = fakeChat(), target = createScratchChatTarget(async () => true); chat.capture = () => target;
+  const host = makeHost(store, fakePanels(), chat, []), waiting = host.refreshList(); await flush();
+  assert.equal(chat.posted.length, 0); host.invalidateList(); target.markReady(); await waiting;
+  assert.equal(chat.posted.length, 0, 'A pre-mutation result cannot cross readiness while reconciliation is pending');
+  await host.refreshList(); assert.equal(chat.posted.length, 1); target.dispose();
+});
+
 test('scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness', async () => {
   const chat = fakeChat(), posted: HostToWebview[] = []; let opens = 0, checks = 0;
   const target = createScratchChatTarget(async message => { posted.push(message); return true; });

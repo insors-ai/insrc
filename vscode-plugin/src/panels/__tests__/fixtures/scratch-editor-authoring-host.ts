@@ -1,3 +1,4 @@
+import { createScratchListClient } from '../../../chat/scratch-list-client.js';
 /** Isolated native authoring qualification, using production host/renderer UI. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -45,7 +46,8 @@ export async function run() {
   const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','authoring');
   checks['probeAssets']=probeAssets.evidence;
   const native=registerScratchEditor({api,store,recovery,extensionPath:probeAssets.extensionPath,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:()=>refresh.request()});
-  const panels=createScratchPanels({store,editor:native,panels:({viewType,title})=>{
+  const browseList=createScratchListClient(),menuList=createScratchListClient();
+  const panels=createScratchPanels({list:browseList,store,editor:native,panels:({viewType,title})=>{
     browsePanel=vscode.window.createWebviewPanel(viewType,title,vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});browseCreates++;const panel=browsePanel;
     return{setHtml:html=>{panel.webview.html=html;},reveal:preserve=>panel.reveal(undefined,preserve),onDidDispose:fn=>{panel.onDidDispose(fn);},onMessage:fn=>{panel.webview.onDidReceiveMessage(m=>{browseIncoming.push(m);fn(m);});},postMessage:m=>panel.webview.postMessage(m),dispose:()=>panel.dispose()};
   },logger:{warn:m=>warnings.push(m)}});
@@ -56,7 +58,7 @@ export async function run() {
     panel.webview.onDidReceiveMessage((m:any)=>{chatIncoming.push(m);if(m?.payload?.type==='ready'&&!holdChatReady)target.markReady();if(m?.payload)scratchHost.onMessage(m.payload);});
     return{setHtml:html=>{panel.webview.html=html;},postMessage:m=>{chatPosts.push(m);void panel.webview.postMessage(m);},onMessage:fn=>{panel.webview.onDidReceiveMessage(fn);},onDidDispose:fn=>{panel.onDidDispose(fn);},reveal:opts=>panel.reveal(undefined,opts?.preserveFocus),dispose:()=>panel.dispose()};
   }});
-  const scratchHost=createScratchHost({store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:async()=>undefined,refresh:()=>refresh.request(),logger:{warn:m=>warnings.push(m)}});
+  const scratchHost=createScratchHost({list:menuList,store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:async()=>undefined,refresh:()=>refresh.request(),logger:{warn:m=>warnings.push(m)}});
   const refresh=createScratchRefresh({browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
   const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(ok=>ok?refresh.request():undefined);});
   const open=async(id:string)=>{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;};
@@ -196,7 +198,7 @@ export async function run() {
     completed=true;await evidence(true);
   } catch(error){await evidence(false,{error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,activeTextEditor:vscode.window.activeTextEditor?.document.uri.toString(),activeGroup:{column:vscode.window.tabGroups.activeTabGroup.viewColumn,input:vscode.window.tabGroups.activeTabGroup.activeTab?.input},nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {
-    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();await native.dispose();proof.dispose();
+    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();browseList.dispose();menuList.dispose();await native.dispose();proof.dispose();
     if(completed)for(const item of await store.listScratches()){const path=await store.resolveScratch(item.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(path.filePath));await vscode.window.showTextDocument(doc);await vscode.commands.executeCommand('workbench.action.files.revert');}
     for(const{panel}of documents.values())panel.dispose();
   }

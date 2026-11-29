@@ -4,10 +4,12 @@ import { makeNonce } from './html.js';
 import { shellHtml } from './shell.js';
 import type { PanelFactory, PanelHandle } from './types.js';
 import type { ScratchEntry, ScratchStore } from '../chat/scratch-store.js';
+import { scratchListRequestId, type ScratchpadListReadModel } from '../chat/scratch-list-client.js';
 
 export const SCRATCHPADS_VIEW_TYPE = 'insrc.scratchpads';
 export type ScratchPanelHandle = PanelHandle;
 export interface ScratchPanelsDeps {
+  readonly list: ScratchpadListReadModel;
   readonly panels: PanelFactory;
   readonly store: ScratchStore;
   /** Native service owns exact-URI operations and shared post-delete refresh. */
@@ -97,9 +99,20 @@ const browseBootstrap = (): string =>
 export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
   const log = deps.logger ?? { warn: () => {} };
   let browse: ScratchPanelHandle | undefined, disposed = false, browseRevision = 0;
+  let browseRequest: string | undefined;
+  const cancelBrowse = () => {
+    const requestId = browseRequest; browseRequest = undefined;
+    if (requestId) void deps.list.cancel({ protocolVersion: 1, requestId }).catch(() => undefined);
+  };
   async function render(handle: ScratchPanelHandle, forceError?: string): Promise<void> {
     const revision = ++browseRevision; let entries: readonly ScratchEntry[] = [], error = forceError;
-    try { entries = await deps.store.listScratches(); } catch (failure) { error = `scratchpads unavailable: ${String(failure)}`; }
+    const requestId = scratchListRequestId(); browseRequest = requestId;
+    try {
+      const result = await deps.list.query({ protocolVersion: 1, requestId, surface: 'panel', limit: 20 });
+      entries = result.entries.map(card => ({ id: card.ref.stableId, name: card.titleDisplay, mtime: card.mtime, size: card.size }));
+      if (result.status !== 'ready') error = `Saved-note index ${result.status}; results are incomplete. Retry.`;
+    } catch (failure) { error = `scratchpads unavailable: ${String(failure)}`; }
+    if (browseRequest === requestId) browseRequest = undefined;
     if (disposed || browse !== handle || revision !== browseRevision) return;
     handle.setHtml(shellHtml('insrc scratchpads', browseHtml(entries, error) + `<style>${BROWSE_STYLE}</style>`, deps.genNonce?.() ?? makeNonce(), browseBootstrap()));
   }
@@ -122,7 +135,7 @@ export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
       if (!browse) {
         try {
           const panel = deps.panels({ viewType: SCRATCHPADS_VIEW_TYPE, title: 'insrc scratchpads' }); browse = panel;
-          panel.onDidDispose(() => { if (browse === panel) { browse = undefined; browseRevision++; } });
+          panel.onDidDispose(() => { if (browse === panel) { browse = undefined; browseRevision++; cancelBrowse(); } });
           panel.onMessage(value => {
             const envelope = value as { v?: unknown; payload?: { type?: unknown; id?: unknown } } | null;
             if (!envelope || envelope.v !== 1 || !envelope.payload || typeof envelope.payload !== 'object') return;
@@ -135,6 +148,6 @@ export function createScratchPanels(deps: ScratchPanelsDeps): ScratchPanels {
       const handle = browse; handle.reveal(true); await render(handle); return handle;
     },
     refreshBrowse: async () => { if (browse && !disposed) await render(browse); },
-    dispose: () => { disposed = true; browseRevision++; browse = undefined; },
+    dispose: () => { disposed = true; browseRevision++; browse = undefined; cancelBrowse(); },
   };
 }

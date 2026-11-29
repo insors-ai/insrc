@@ -15,6 +15,7 @@ import type { ScratchEntry, ScratchStore } from './scratch-store.js';
 import type { HostToWebview, WebviewToHost } from './protocol.js';
 import { capUtf8, type ScratchPanels } from '../panels/scratch-panels.js';
 import type { ScratchChatTarget } from './scratch-chat-target.js';
+import { scratchListRequestId, type ScratchpadListReadModel } from './scratch-list-client.js';
 
 /** The six scratchpad webview->host intents the chat channel routes here. */
 export const SCRATCH_INTENT_TYPES: ReadonlySet<string> = new Set([
@@ -44,6 +45,7 @@ export interface ScratchChatSeam {
 }
 
 export interface ScratchHostDeps {
+  readonly list: ScratchpadListReadModel;
   readonly refresh?: () => Promise<void>;
   readonly store: ScratchStore;
   readonly panels: ScratchPanels;
@@ -66,6 +68,7 @@ export const SCRATCH_MENU_LIMIT = 5;
 
 export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
   const log = deps.logger ?? { warn: () => {} };
+  let listRevision = 0;
 
   /**
    * Answer scratch-open-menu with the recent top-5; a store failure carries the error
@@ -74,13 +77,17 @@ export function createScratchHost(deps: ScratchHostDeps): ScratchHost {
    * would look healthy and hide the failure.
    */
   const sendScratchList = async (forceError?: string | undefined): Promise<void> => {
+    const revision = ++listRevision, target = deps.chat.capture?.();
     let entries: readonly ScratchEntry[] = [];
     let error: string | undefined = forceError;
     try {
-      entries = await deps.store.listScratches(SCRATCH_MENU_LIMIT);
+      const result = await deps.list.query({ protocolVersion: 1, requestId: scratchListRequestId(), surface: 'menu', limit: 10 });
+      entries = result.entries.slice(0, SCRATCH_MENU_LIMIT).map(card => ({ id: card.ref.stableId, name: card.titleDisplay, mtime: card.mtime, size: card.size }));
+      if (result.status !== 'ready') error = `Saved-note index ${result.status}; results are incomplete. Retry.`;
     } catch (err) {
       error = `scratchpads unavailable: ${String(err)}`;
     }
+    if (revision !== listRevision || deps.chat.disposed() || target && (target.disposed() || deps.chat.capture?.() !== target)) return;
     try { deps.chat.post({ type: 'scratch-list', entries, ...(error !== undefined ? { error } : {}) }); }
     catch (failure) { log.warn(`Scratchpad list could not be delivered: ${String(failure)}`); }
   };

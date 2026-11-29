@@ -1,3 +1,4 @@
+import { fakeScratchList } from './fake-scratch-list.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createScratchHost, SCRATCH_INTENT_TYPES } from '../scratch-host.js';
@@ -18,7 +19,25 @@ const fakePanels = (): ScratchPanels & { calls: string[] } => {
 };
 const fakeChat = (): ScratchChatSeam & { posted: HostToWebview[] } => { const posted: HostToWebview[] = []; return { posted, open: () => {}, ready: async () => {}, disposed: () => false, post: message => { posted.push(message); } }; };
 const flush = async () => { for (let turn = 0; turn < 40; turn++) await Promise.resolve(); };
-const makeHost = (store: ReturnType<typeof fakeStore>, panels: ReturnType<typeof fakePanels>, chat: ReturnType<typeof fakeChat>, warnings: string[]) => createScratchHost({ store, panels, chat, promptTitle: async () => undefined, logger: { warn: message => warnings.push(message) } });
+const makeHost = (store: ReturnType<typeof fakeStore>, panels: ReturnType<typeof fakePanels>, chat: ReturnType<typeof fakeChat>, warnings: string[]) => createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => undefined, logger: { warn: message => warnings.push(message) } });
+
+test('menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send', async () => {
+  const store = fakeStore(), chat = fakeChat(), panels = fakePanels(), list = fakeScratchList(store);
+  const reads: { resolve(value: Awaited<ReturnType<typeof list.query>>): void; reject(error: Error): void }[] = [];
+  const original = list.query; list.query = () => new Promise((resolve, reject) => { reads.push({ resolve, reject }); });
+  let target = createScratchChatTarget(async () => true); chat.capture = () => target;
+  const host = createScratchHost({ list, store, panels, chat, promptTitle: async () => undefined });
+  const older = host.refreshList(), newer = host.refreshList();
+  reads[1]!.resolve(await original({ protocolVersion: 1, requestId: 'newer', surface: 'menu', limit: 10 })); await newer;
+  reads[0]!.reject(new Error('old unavailable')); await older;
+  assert.equal(chat.posted.length, 1); assert.equal(chat.posted[0]!.type, 'scratch-list');
+  const closed = host.refreshList(); target.dispose(); target = createScratchChatTarget(async () => true);
+  reads[2]!.resolve(await original({ protocolVersion: 1, requestId: 'closed', surface: 'menu', limit: 10 })); await closed;
+  assert.equal(chat.posted.length, 1);
+  host.onMessage({ type: 'scratch-open', id: 'pad.md' }); host.onMessage({ type: 'send-to-chat', text: 'Explicit selection' }); await flush();
+  assert.ok(panels.calls.includes('openDocument:pad.md')); assert.ok(chat.posted.some(message => message.type === 'insert-into-input'));
+  target.dispose();
+});
 
 test('scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness', async () => {
   const chat = fakeChat(), posted: HostToWebview[] = []; let opens = 0, checks = 0;
@@ -69,7 +88,7 @@ test('scratch checked selection readiness timeout is bounded and disposed target
 
 test('scratch creation uses the shared refresh boundary without suppressing opening when refresh fails', async () => {
   const panels = fakePanels(), chat = fakeChat(), warnings: string[] = []; let refreshed = 0;
-  const host = createScratchHost({ store: fakeStore(), panels, chat, promptTitle: async () => 'New pad', refresh: async () => { refreshed++; throw new Error('refresh refused'); }, logger: { warn: message => warnings.push(message) } });
+  const host = createScratchHost({ list: fakeScratchList(fakeStore()), store: fakeStore(), panels, chat, promptTitle: async () => 'New pad', refresh: async () => { refreshed++; throw new Error('refresh refused'); }, logger: { warn: message => warnings.push(message) } });
   host.onMessage({ type: 'scratch-new' }); await flush();
   assert.equal(refreshed, 1); assert.ok(panels.calls.includes('openDocument:New pad.md')); assert.ok(warnings.some(message => message.includes('refresh')));
 });
@@ -78,7 +97,7 @@ test('scratch creation uses the shared refresh boundary without suppressing open
 test('scratch host distinguishes created but open failed from create failure and catches all intent boundaries', async () => {
   const store = fakeStore(), panels = fakePanels(), chat = fakeChat(), warnings: string[] = [];
   panels.openDocument = async () => { throw new Error('renderer failed'); };
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => 'New', logger: { warn: message => warnings.push(message) } });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => 'New', logger: { warn: message => warnings.push(message) } });
   host.onMessage({ type: 'scratch-new' }); await flush();
   assert.ok(store.calls.includes('create:New'));
   const created = chat.posted.find(message => message.type === 'scratch-list');

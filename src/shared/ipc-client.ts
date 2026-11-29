@@ -308,6 +308,8 @@ export interface PersistentIpcLane {
 }
 export interface IpcLaneOptions {
  readonly connect?:(()=>Socket)|undefined;
+ /** Versioned clients may opt in to bounded structured errors. Defaults stay redacted. */
+ readonly remoteError?:((value:unknown)=>Error|undefined)|undefined;
  /** Injectable counter boundary for overflow tests; never accepted from an IPC/webview payload. */
  readonly firstRequestId?:number|undefined;
 }
@@ -339,7 +341,7 @@ function laneRequestJson(value:unknown):string {
  visit(value,0);return JSON.stringify(value);
 }
 /** JSON.parse alone silently accepts duplicate object fields. Reject them at every nesting level. */
-function laneReplyJson(text:string):IpcResponse {
+function laneReplyJson(text:string,structured=false):IpcResponse<unknown> {
  const stack:{object:boolean;key:boolean;keys:Set<string>}[]=[];let nodes=0;
  for(let i=0;i<text.length;i++){
   const c=text[i];
@@ -358,15 +360,20 @@ function laneReplyJson(text:string):IpcResponse {
   }
  }
  if(stack.length)throw new Error();
- const v=JSON.parse(text) as IpcResponse;
+ const v=JSON.parse(text) as IpcResponse<unknown>;
+ const e=v?.error;
+ const structuredError=structured&&e!==null&&typeof e==='object'&&!Array.isArray(e)
+  &&Object.keys(e).length===2&&Object.hasOwn(e,'code')&&Object.hasOwn(e,'message')
+  &&typeof (e as Record<string,unknown>).code==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test((e as {code:string}).code)
+  &&typeof (e as Record<string,unknown>).message==='string'&&Buffer.byteLength((e as {message:string}).message)<=1024;
  if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isSafeInteger(v.id)||v.id<1
   ||Object.keys(v).some(k=>!['id','result','error'].includes(k))||Object.hasOwn(v,'result')===Object.hasOwn(v,'error')
-  ||Object.hasOwn(v,'error')&&typeof v.error!=='string')throw new Error();
+  ||Object.hasOwn(v,'error')&&typeof v.error!=='string'&&!structuredError)throw new Error();
  return v;
 }
 interface LanePending {
  readonly id:number;frame:string;readonly bytes:number;written:boolean;
- readonly resolve:(value:unknown)=>void;readonly reject:(error:IpcLaneError)=>void;
+ readonly resolve:(value:unknown)=>void;readonly reject:(error:Error)=>void;
  timer:ReturnType<typeof setTimeout>|undefined;
  readonly signal:AbortSignal|undefined;abort:(()=>void)|undefined;
 }
@@ -378,7 +385,7 @@ export function openIpcLane(options:IpcLaneOptions={}):PersistentIpcLane {
  try{socket=(options.connect??connectToDaemon)();}catch{throw new IpcLaneError('disconnected',false);}
  const pending=new Map<number,LanePending>(),abandoned=new Set<number>(),listeners=new Set<(reason:IpcLaneFailure)=>void>();
  let closed=false,connected=false,backpressure=false,inFlightBytes=0,partial=Buffer.alloc(8192),partialBytes=0,closeReason:IpcLaneFailure='closed';
- const finish=(p:LanePending,error?:IpcLaneError,value?:unknown):void=>{
+ const finish=(p:LanePending,error?:Error,value?:unknown):void=>{
   if(pending.get(p.id)!==p)return;
   pending.delete(p.id);inFlightBytes-=p.bytes;p.frame='';if(p.timer)clearTimeout(p.timer);if(p.abort)p.signal?.removeEventListener('abort',p.abort);
   if(error)p.reject(error);else p.resolve(value);
@@ -419,12 +426,12 @@ export function openIpcLane(options:IpcLaneOptions={}):PersistentIpcLane {
     if(needed>partial.length){const grown=Buffer.alloc(Math.min(IPC_LANE_LIMITS.frameBytes,Math.max(needed,partial.length*2)));partial.copy(grown,0,0,partialBytes);partial=grown;}
     chunk.copy(partial,partialBytes,offset,stop);partialBytes=needed;offset=stop+(end<0?0:1);
     if(end<0)break;
-    const reply=laneReplyJson(new TextDecoder('utf-8',{fatal:true}).decode(partial.subarray(0,partialBytes)));partialBytes=0;
+    const reply=laneReplyJson(new TextDecoder('utf-8',{fatal:true}).decode(partial.subarray(0,partialBytes)),!!options.remoteError);partialBytes=0;
     if(partial.length>65536)partial=Buffer.alloc(8192);
     const p=pending.get(reply.id);
     if(!p){if(abandoned.delete(reply.id))continue;throw new Error();}
     if(!p.written)throw new Error();
-    if(Object.hasOwn(reply,'error'))finish(p,new IpcLaneError('remote-error',true));else finish(p,undefined,reply.result);
+    if(Object.hasOwn(reply,'error'))finish(p,options.remoteError?.(reply.error)??new IpcLaneError('remote-error',true));else finish(p,undefined,reply.result);
    }
   }catch{close('invalid-response');}
  };

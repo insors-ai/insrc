@@ -60,6 +60,7 @@ import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './m
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
 import { createScratchStore } from './chat/scratch-store.js';
+import { createScratchListClient } from './chat/scratch-list-client.js';
 import { createScratchHost, SCRATCH_INTENT_TYPES, type ScratchChatSeam } from './chat/scratch-host.js';
 import { createScratchChatTarget } from './chat/scratch-chat-target.js';
 import { createScratchPanels } from './panels/scratch-panels.js';
@@ -1042,7 +1043,10 @@ export function activate(context: vscode.ExtensionContext): void {
         chatChannel?.postMessage({ v: 1, payload: msg });
       },
     };
+    const scratchMenuList = createScratchListClient(), scratchBrowseList = createScratchListClient();
+    context.subscriptions.push(scratchMenuList, scratchBrowseList);
     const scratchPanels = createScratchPanels({
+      list: scratchBrowseList,
       panels: scratchPanelFactory, store: scratchStore, editor: scratchEditor,
       logger: panelLog, genNonce: makeNonce,
     });
@@ -1051,6 +1055,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // adapter (webviewPanelChannel above) routes them here while the chat host still receives
     // every message unchanged. scratch-new's title comes from the injected input boundary.
     const scratchHost = createScratchHost({
+      list: scratchMenuList,
       refresh: () => refreshScratchpads(),
       store: scratchStore,
       panels: scratchPanels,

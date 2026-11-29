@@ -14,6 +14,19 @@ class FakeSocket extends EventEmitter {
 const laneFor=(s:FakeSocket,firstRequestId?:number)=>openIpcLane({connect:()=>s as unknown as Socket,...(firstRequestId!==undefined?{firstRequestId}:{})});
 const error=(code:string,written:boolean)=>(e:unknown)=>e instanceof IpcLaneError&&e.code===code&&e.written===written&&e.message==='The daemon connection request could not be completed.';
 
+test('versioned lane structured errors require explicit opt-in preserve default redaction and reject oversized or open error shapes', async()=>{
+ const wire={code:'Busy',message:'PRIVATE_CANARY'};
+ const ordinary=new FakeSocket(),legacy=laneFor(ordinary);
+ const rejected=assert.rejects(legacy.rpc('scratchpad.list.query'),error('invalid-response',true));ordinary.emit('connect');ordinary.emit('data',Buffer.from(JSON.stringify({id:1,error:wire})+'\n'));await rejected;assert.equal(legacy.isClosed,true);
+ const configured=new FakeSocket(),lane=openIpcLane({connect:()=>configured as unknown as Socket,remoteError:value=>new Error((value as {code:string}).code)});
+ const domain=assert.rejects(lane.rpc('scratchpad.list.query'),e=>e instanceof Error&&e.message==='Busy'&&!e.message.includes('PRIVATE_CANARY'));configured.emit('connect');configured.emit('data',Buffer.from(JSON.stringify({id:1,error:wire})+'\n'));await domain;assert.equal(lane.isClosed,false);lane.dispose();
+ for(const invalid of [{...wire,extra:true},{...wire,message:'x'.repeat(1025)}]){
+  const socket=new FakeSocket();let decoded=false;
+  const guarded=openIpcLane({connect:()=>socket as unknown as Socket,remoteError:()=>{decoded=true;return new Error('unsafe');}});
+  const pending=assert.rejects(guarded.rpc('scratchpad.list.query'),error('invalid-response',true));socket.emit('connect');socket.emit('data',Buffer.from(JSON.stringify({id:1,error:invalid})+'\n'));await pending;assert.equal(decoded,false);assert.equal(guarded.isClosed,true);
+ }
+});
+
 async function fixture(handler:(socket:Socket)=>void){
  const sockets=new Set<Socket>();const server=createServer(s=>{sockets.add(s);s.on('error',()=>{});s.on('close',()=>sockets.delete(s));handler(s);});
  server.listen(0,'127.0.0.1');await once(server,'listening');const address=server.address();assert.ok(address&&typeof address==='object');

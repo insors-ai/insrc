@@ -1,3 +1,4 @@
+import { fakeScratchList } from './fake-scratch-list.js';
 /**
  * Story E20260925edb76e2e:S003 / t4 + t5 — extension wiring source-scan.
  *
@@ -488,7 +489,7 @@ test('extension-chat-wiring.test.ts: scratch-new title acquisition end-to-end �
   const panels = fakePanels(store);
   const chat = fakeChat();
   let promptAnswer: string | undefined = undefined;
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => promptAnswer, logger: { warn: () => {} } });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => promptAnswer, logger: { warn: () => {} } });
   // Cancelled prompt: no create, and the UNCHANGED list is re-sent.
   host.onMessage({ type: 'scratch-new' });
   await flush();
@@ -528,7 +529,7 @@ test('extension-chat-wiring.test.ts: scratch-new with a FAILING create still re-
   const store = fakeStore();
   const panels = fakePanels(store);
   const chat = fakeChat();
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => 'Broken Pad', logger: { warn: () => {} } });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => 'Broken Pad', logger: { warn: () => {} } });
   store.failCreate = true; // createScratch rejects; the subsequent listScratches succeeds
   host.onMessage({ type: 'scratch-new' });
   await flush();
@@ -554,7 +555,7 @@ test('extension-chat-wiring.test.ts: ISSUE-3183af2a defect 1 — a FAILING brows
   const panels = fakePanels(store);
   const chat = fakeChat();
   const warns: string[] = [];
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => 'My Pad', logger: { warn: (m) => { warns.push(m); } } });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => 'My Pad', logger: { warn: (m) => { warns.push(m); } } });
   // refreshBrowse rejects: the create still opens its document — opening is the point of the intent.
   const origRefresh = panels.refreshBrowse;
   panels.refreshBrowse = async () => { panels.calls.push('refreshBrowse'); throw new Error('browse refresh exploded'); };
@@ -581,7 +582,7 @@ test('extension-chat-wiring.test.ts: scratch-delete with a FAILING delete still 
   const store = fakeStore();
   const panels = fakePanels(store);
   const chat = fakeChat();
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => undefined, logger: { warn: () => {} } });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => undefined, logger: { warn: () => {} } });
   store.failDelete = true; // deleteScratch rejects; the subsequent listScratches succeeds
   host.onMessage({ type: 'scratch-delete', id: '20260113-090000-late.md' });
   await flush();
@@ -613,7 +614,7 @@ test('extension-chat-wiring.test.ts: scratch-list error field renders the unavai
   const store = fakeStore();
   const panels = fakePanels(store);
   const chat = fakeChat();
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => undefined });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => undefined });
   // Store failure: the scratch-list push carries entries: [] + the unavailable error field.
   store.failList = true;
   host.onMessage({ type: 'scratch-open-menu' });
@@ -676,6 +677,7 @@ test('extension-chat-wiring.test.ts: scratch-list error field renders the unavai
     const menu = v.el('insrc-scratchmenu');
     const renderStore = fakeStore();
     const renderHost = createScratchHost({
+      list: fakeScratchList(renderStore),
       store: renderStore,
       panels: fakePanels(),
       chat: {
@@ -725,7 +727,7 @@ test('extension-chat-wiring.test.ts: scratch-list error field renders the unavai
       made.push(h);
       return h;
     };
-    const panels = createScratchPanels({ editor: { openDocument: async () => {}, deleteDocument: async () => 'cancelled' }, panels: factory, store: fakeStore(), logger, genNonce: () => 'n' });
+    const panels = createScratchPanels({ editor: { openDocument: async () => {}, deleteDocument: async () => 'cancelled' }, panels: factory, list: fakeScratchList(fakeStore()), store: fakeStore(), logger, genNonce: () => 'n' });
     const first = await panels.openBrowse();
     assert.ok(first !== undefined, 'the first browse opens');
     assert.equal(made.length, 1);
@@ -747,7 +749,7 @@ test('extension-chat-wiring.test.ts: send-to-chat reveals the chat panel, awaits
   const store = fakeStore();
   const panels = fakePanels(store);
   const chat = fakeChat();
-  const host = createScratchHost({ store, panels, chat, promptTitle: async () => undefined });
+  const host = createScratchHost({ list: fakeScratchList(store), store, panels, chat, promptTitle: async () => undefined });
   // Reveal + ready ordering: with a gated ready, open() is called BEFORE ready() resolves,
   // and nothing is posted until the handshake fires.
   chat.gateReady = true;

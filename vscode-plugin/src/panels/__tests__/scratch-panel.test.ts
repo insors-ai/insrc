@@ -1,3 +1,4 @@
+import { fakeScratchList } from '../../chat/__tests__/fake-scratch-list.js';
 /** Browse and native-document delegation regressions after retirement of the
  * independent document webview. Guarded storage remains tested separately. */
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ function harness() {
   const fake = fakeScratchFs(), store = createScratchStore({ root: '/scratch', fs: fake.fs });
   const panels: Panel[] = [], opened: string[] = [], deleted: string[] = [], warnings: string[] = [];
   let failOpen = false, failDelete = false, failFactory = false;
-  const controller = createScratchPanels({ store, panels: options => { assert.equal(options.viewType, SCRATCHPADS_VIEW_TYPE); if (failFactory) throw new Error('busy'); const panel = new Panel(); panels.push(panel); return panel; }, genNonce: () => 'N', logger: { warn: message => warnings.push(message) }, editor: {
+  const controller = createScratchPanels({ list: fakeScratchList(store), store, panels: options => { assert.equal(options.viewType, SCRATCHPADS_VIEW_TYPE); if (failFactory) throw new Error('busy'); const panel = new Panel(); panels.push(panel); return panel; }, genNonce: () => 'N', logger: { warn: message => warnings.push(message) }, editor: {
     openDocument: async id => { if (failOpen) throw new Error('renderer failed'); opened.push(id); },
     deleteDocument: async id => { if (failDelete) throw new Error('close refused'); deleted.push(id); await store.deleteScratch(id); await controller.refreshBrowse(); return 'deleted'; },
   } });

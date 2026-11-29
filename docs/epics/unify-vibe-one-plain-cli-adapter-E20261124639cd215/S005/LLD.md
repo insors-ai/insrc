@@ -291,6 +291,8 @@ Keep the catalog's id as 'mistral-vibe-cli-latest'; add a literal exception insi
   - **resolved**: Centralized verdict normalization — A single shared decision point assigning 'rejected' for every no-usable-run case is more maintainable and less error-prone than duplicating the mapping at each exit path, with no contract change either way. _(2026-11-29T05:49:40.023Z)_
 - `q9869c842` — ApprovedProfile's cliVersion/decidedAt fields cannot identify which check-procedure version produced a profile; this Story's stronger admission guarantee is prospective only. A procedure-provenance field is a back-flow candidate for the owning Epic (ce99b72065d03b1b), not something s5 invents.
   - **resolved**: Proceed with prospective guarantee — Matches what the approved LLD already states explicitly; provenance is an accepted limitation of the other Epic's own ApprovedProfile shape, not something s5 has a mandate to invent. _(2026-11-29T05:50:17.593Z)_
+- `q7f46f2cf` — A staleness-comparison UI for legacy approvals belongs to the settings-consuming story per this Story's own boundary text, not to s5.
+  - **resolved**: Defer comparison UI — Matches the approved LLD's own stated boundary text exactly; no expansion of s5's scope is warranted. _(2026-11-29T05:50:42.581Z)_
 
 ## Citations
 

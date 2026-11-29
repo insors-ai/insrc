@@ -76,6 +76,13 @@
         "choice": "Proceed with prospective guarantee",
         "rationale": "Matches what the approved LLD already states explicitly; provenance is an accepted limitation of the other Epic's own ApprovedProfile shape, not something s5 has a mandate to invent.",
         "resolvedAt": "2026-11-29T05:50:17.593Z"
+      },
+      "q7f46f2cf": {
+        "question": "A staleness-comparison UI for legacy approvals belongs to the settings-consuming story per this Story's own boundary text, not to s5.",
+        "status": "resolved",
+        "choice": "Defer comparison UI",
+        "rationale": "Matches the approved LLD's own stated boundary text exactly; no expansion of s5's scope is warranted.",
+        "resolvedAt": "2026-11-29T05:50:42.581Z"
       }
     }
   },

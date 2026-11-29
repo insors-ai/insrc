@@ -443,7 +443,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Corrected fina
 
 ## t15
 
-Run at 2026-11-29T20:15:52.679Z on commit `0cfb7039b`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+Run at 2026-11-29T20:21:00.285Z on commit `582828468`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 **integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets**
 

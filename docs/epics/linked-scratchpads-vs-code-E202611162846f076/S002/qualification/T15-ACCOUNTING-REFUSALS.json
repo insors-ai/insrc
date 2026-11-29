@@ -1,0 +1,67 @@
+{
+  "status": "Historical completed attempts before durable-test-checkpoint commit",
+  "attempts": [
+    {
+      "passed": false,
+      "reason": "Validation evidence is substantive, but current generated t15 accounting remains uncommitted, so the committed-record handoff requirement is not yet complete.",
+      "checks": [
+        {
+          "check": "All15task acceptance/test mappings and ac1-ac4 have current passing evidence; no skipped required native/perf cases. Typechecks/build/package checks and isolated process/store cleanup pass.",
+          "satisfied": true,
+          "evidence": "TESTS records contain 15 tasks and 34 named tests; LLD maps ac1-ac4. The daemon reports passing typecheck and substantive packaging/socket tests. Retained native/performance evidence shows passing mandatory cohorts and confirmed process cleanup."
+        },
+        {
+          "check": "Old/newdaemon compatibility visibly unavailable where necessary; source bytes and original sc1 unchanged, derived-cache rebuild/rollback documented with no destructive downgrade. Regenerated visuals remain aligned to implementation.",
+          "satisfied": true,
+          "evidence": "Socket tests assert UpdateRequired, Retry, malformed-response rejection and recovery. Source-preservation tests and LLD rollout steps document additive methods and private-cache-only rollback. Companion sources describe the implemented ownership and query/delete flow; rendering was not reverified."
+        },
+        {
+          "check": "BUILD summary begins 'Epic impact:' and names S001; human BUILD approval remains separate. Do not markcomplete while mandatory checks fail; no removed-review endpoint calls or deprecated-fork release gate.",
+          "satisfied": true,
+          "evidence": "BUILD summary begins 'Epic impact: S001'. BUILD lifecycle remains draft with no signoffs, and qualification records explicitly retain separate human approval. Task changes add no removed-review calls or deprecated-fork gate."
+        },
+        {
+          "check": "Commit current generated BUILD/TESTS/qualification records and companion files before human handoff so tracker attachments reference committed content. Cross-check runtime/evidence hashes; never manually patch lifecycle/ledger approval data.",
+          "satisfied": false,
+          "evidence": "HEAD 0cfb7039b commits the preceding checkpoint, but current TESTS JSON, its log, and S002/TESTS.md remain modified. Their t15 result at 2026-11-29T20:15:52.679Z replaces older evidence and is uncommitted. FINAL-GATE.json also retains the earlier result. The promised post-gate commit has not occurred; runtime and qualification hashes checked do match."
+        },
+        {
+          "check": "Audit all34named tests after t14maintenance, including its new unit/integration cases and fresh affected t13 qualification. Match source/runtime/tool/corpus hashes and owned-process cleanup; historical32-test totals or pre-change native passes are not final evidence.",
+          "satisfied": true,
+          "evidence": "Counted 34 names and confirmed mapped cases exist in current test sources. Six fresh native records match retained originals and fixture hashes. Both final timing records match current source/runtime/tool and corpus hashes; recomputed query/paint p95 values match the audit. Cleanup receipts confirm owned-process closure."
+        }
+      ]
+    },
+    {
+      "passed": false,
+      "reason": "The validation evidence is substantive, but current generated t15 accounting remains uncommitted, leaving the committed-record handoff requirement incomplete.",
+      "checks": [
+        {
+          "check": "All15task acceptance/test mappings and ac1-ac4 have current passing evidence; no skipped required native/perf cases. Typechecks/build/package checks and isolated process/store cleanup pass.",
+          "satisfied": true,
+          "evidence": "TESTS contains all 15 task mappings and 34 planned names; LLD maps ac1-ac4. Daemon checks pass. Retained results confirm 51 backend, 35 frontend and 65 packaging/browser passes without skips; native/performance coordinators pass with confirmed cleanup."
+        },
+        {
+          "check": "Old/newdaemon compatibility visibly unavailable where necessary; source bytes and original sc1 unchanged, derived-cache rebuild/rollback documented with no destructive downgrade. Regenerated visuals remain aligned to implementation.",
+          "satisfied": true,
+          "evidence": "Socket tests exercise UpdateRequired, Retry, malformed replies and recovery. Source-preservation tests pass. LLD rollout documents additive methods and private-cache-only rollback. Companion diagram sources align with implemented ownership and query/delete flows; rendering was not reverified."
+        },
+        {
+          "check": "BUILD summary begins 'Epic impact:' and names S001; human BUILD approval remains separate. Do not markcomplete while mandatory checks fail; no removed-review endpoint calls or deprecated-fork release gate.",
+          "satisfied": true,
+          "evidence": "BUILD summary begins 'Epic impact: S001'. Lifecycle remains draft with no signoffs, and t15 remains failed pending validation. Task changes introduce neither removed-review calls nor a deprecated-fork gate."
+        },
+        {
+          "check": "Commit current generated BUILD/TESTS/qualification records and companion files before human handoff so tracker attachments reference committed content. Cross-check runtime/evidence hashes; never manually patch lifecycle/ledger approval data.",
+          "satisfied": false,
+          "evidence": "HEAD 582828468 commits the preceding checkpoint, but current TESTS JSON, its log and S002/TESTS.md remain modified. The uncommitted t15 result is dated 2026-11-29T20:21:00.285Z; committed records retain 20:15:52.679Z. FINAL-GATE.json also retains the preceding failed verdict. Checked runtime and qualification hashes match, but current handoff accounting is not committed."
+        },
+        {
+          "check": "Audit all34named tests after t14maintenance, including its new unit/integration cases and fresh affected t13 qualification. Match source/runtime/tool/corpus hashes and owned-process cleanup; historical32-test totals or pre-change native passes are not final evidence.",
+          "satisfied": true,
+          "evidence": "All 34 names match PLAN and mapped cases exist in current sources. Inspected t14 proof/readiness assertions and fresh six-cohort native evidence. Retained originals, fixture/runtime/tool hashes and both 1,020-note corpus hashes match. Recomputed timing p95 values match both audits; cleanup receipts confirm closure."
+        }
+      ]
+    }
+  ]
+}

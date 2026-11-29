@@ -376,7 +376,6 @@
     "Targeted story suites, full backend compile and extension typecheck/package; not a claim that unrelated repository tests passed",
     "Human BUILD approval remains separate; no removed automated review endpoint used"
   ],
-  "finalGate": "FINAL-GATE.json",
   "priorAudit": "FINAL-AUDIT-PRE-SELF-REVIEW.json",
   "selfReviewFixEvidence": "SELF-REVIEW-FIX-QUALIFICATION.json",
   "postFixPackagingRun": {
@@ -403,5 +402,7 @@
       "nativeBeforeTiming": true
     }
   ],
-  "scope": "Three self-review recovery repairs pass t8/t9/t10. Fresh native t13 and correctly ordered post-native timing t14 revalidate. t15 is not preclaimed; this final gate will regenerate its current test/accounting record before human handoff."
+  "scope": "Three self-review recovery repairs pass t8/t9/t10. Fresh native t13 and correctly ordered post-native timing t14 revalidate. t15 is not preclaimed; this final gate will regenerate its current test/accounting record before human handoff.",
+  "pendingFinalGate": true,
+  "priorFinalGateRecords": "T15-ACCOUNTING-REFUSALS.json"
 }

@@ -13,6 +13,7 @@ import { SCRATCH_NOTE_BYTES, SCRATCH_MESSAGE_BYTES } from '../../scratch-editor-
 import { nativeBrowserAction } from './scratch-native-cdp.js';
 import { fullBoundScratchSource } from './scratch-list-performance-data.js';
 import { scratchIdleProbeAssets } from './scratch-idle-native-assets.js';
+import { scratchProofProbe } from './scratch-proof-probe.js';
 
 export function activate() {}
 export async function run() {
@@ -27,11 +28,17 @@ export async function run() {
   await writeFile(editorPath,prefix+editor);
   const probe={...assets.evidence,observedEditor:createHash('sha256').update(prefix+editor).digest('hex'),observationOnly:true};
   const warnings:string[]=[],store=createScratchStore({root:process.env['INSRC_NATIVE_SAVED_SOURCE']??join(root,'scratches')}),recovery=new ScratchRecoveryStore(join(root,'recovery'));
-  const host=registerScratchEditor({api:vscode,extensionPath:assets.extensionPath,store,recovery,preference:new ScratchLockPreference({get:<T>()=>false as T,update:async()=>{}}),warn:m=>warnings.push(m)});
+  const proof=scratchProofProbe(()=>performance.now());
+  const hostTimings:{phase:string;at:number;elapsedMs?:number;draftSeq?:number}[]=[];
+  const retain=recovery.retain.bind(recovery);
+  recovery.retain=async(...args)=>{const began=performance.now();try{return await retain(...args);}finally{hostTimings.push({phase:'recovery-retain',at:began,elapsedMs:performance.now()-began,draftSeq:args[1].draftSeq});}};
+  const workspaceApi=new Proxy(vscode.workspace,{get(target,key){if(key==='applyEdit')return async(...args:Parameters<typeof target.applyEdit>)=>{const began=performance.now();try{return await target.applyEdit(...args);}finally{hostTimings.push({phase:'canonical-apply',at:began,elapsedMs:performance.now()-began});}};return Reflect.get(target,key,target);}});
+  const api=new Proxy(vscode,{get(target,key){return key==='workspace'?workspaceApi:Reflect.get(target,key,target);}});
+  const host=registerScratchEditor({api,extensionPath:assets.extensionPath,store,recovery,preference:new ScratchLockPreference({get:<T>()=>false as T,update:async()=>{}}),warn:m=>warnings.push(m)});
   const header='# Performance\n\n',unit='Readable scratchpad text with words and spaces. ';
   const source=fullBoundScratchSource();
   assert.equal(Buffer.byteLength(source),bytes);
-  let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,warnings,probe},doc:vscode.TextDocument|undefined;
+  let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,warnings,probe,hostProof:proof.events,hostTimings,hostClock:'extension-host performance.now; compare local phase durations only, never subtract renderer timestamps'},doc:vscode.TextDocument|undefined;
   const selector='.scratch-pane .ProseMirror';
   const inspect=()=>nativeBrowserAction(port,selector,{timeoutMs:60000,expression:'return {samples:window.__scratchPerf.samples,worker:window.__scratchPerfWorker};'});
   const until=async(check:()=>Promise<boolean>,label:string)=>{const end=Date.now()+30000;while(Date.now()<end){if(await check())return;await new Promise(r=>setTimeout(r,20));}throw new Error(label);};
@@ -74,5 +81,5 @@ export async function run() {
     result={...result,...captured,passed:budgetMet,budgetMet,groups,medianRenderMs,p95AckMs,targets:{medianRenderMs:150,p95AckMs:1500},noteSizeRetained:true,noInitializationWrite:true,method:'Trusted native beforeinput to first ProseMirror DOM mutation requestAnimationFrame; same renderer clock to exact host apply-ack. Ordinary and latest-burst clocks include 300ms gap. All superseded edits retained with null acknowledgements; explicit action clock starts at trusted Save keydown.'};
     await writeFile(join(root,'performance.json'),JSON.stringify(result,null,2));assert.ok(budgetMet,`Performance budget failed: median render ${medianRenderMs.toFixed(1)}ms; p95 ack ${p95AckMs.toFixed(1)}ms`);
   } catch(error) {try{await persist();}catch{/* Preserve original failure if renderer is unavailable. */}result={...result,error:String(error),stack:error instanceof Error?error.stack:undefined};await writeFile(join(root,'performance.json'),JSON.stringify(result,null,2));throw error;}
-  finally {await host.dispose();if(doc?.isDirty){await vscode.window.showTextDocument(doc,{preview:false});await vscode.commands.executeCommand('workbench.action.files.revert');}}
+  finally {await host.dispose();proof.dispose();if(doc?.isDirty){await vscode.window.showTextDocument(doc,{preview:false});await vscode.commands.executeCommand('workbench.action.files.revert');}}
 }

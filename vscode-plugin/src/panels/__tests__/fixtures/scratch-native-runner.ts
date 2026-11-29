@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { scratchHostWorkerBytes } from './scratch-host-worker-bundle.js';
 import { startScratchOwnedProcess } from './scratch-owned-process.js';
@@ -18,6 +19,7 @@ export async function nativeScratchRun(fixture: string, options: { workspace?: b
   const { bundleScratchEditor } = await import('../../../../esbuild.mjs'); await bundleScratchEditor(join(out, 'scratch-editor'));
   await writeFile(join(extension, 'package.json'), JSON.stringify({ name: 'scratch-lifecycle-fixture', publisher: 'insrc-test', version: '0.0.1', engines: { vscode: '^1.141.0' }, main: './out/fixture.cjs', activationEvents: ['*'], contributes: { customEditors: [{ viewType: 'insrc.scratchpad.editor', displayName: 'Scratchpad qualification', selector: [{ filenamePattern: '*.md' }], priority: 'option' }] } }));
   return { root, async dispose(options: { retainFiles?: boolean } = {}) { if (!options.retainFiles) await rm(root, { recursive: true, force: true }); }, async launch(role: string, extraEnv: NodeJS.ProcessEnv = {}) {
+    const runtimeAssets = Object.fromEntries(await Promise.all(['fixture.cjs', 'scratch-validation-host-worker.js', 'scratch-editor/editor.js', 'scratch-editor/editor.css', 'scratch-editor/validator.js'].map(async name => [name, createHash('sha256').update(await readFile(join(out, name))).digest('hex')])));
     const data = join(root, role, 'profile'); await mkdir(join(data, 'User'), { recursive: true });
     await writeFile(join(data, 'User', 'settings.json'), JSON.stringify({ 'chat.disableAIFeatures': extraEnv['INSRC_NATIVE_NO_AI']==='1', 'security.workspace.trust.enabled': false, 'workbench.startupEditor': 'none', 'update.mode': 'none', 'extensions.autoUpdate': false, 'telemetry.telemetryLevel': 'off', 'files.simpleDialog.enable': true, 'files.hotExit': 'onExitAndWindowClose' }));
     const port = await new Promise<number>((resolve, reject) => { const server = createServer(); server.once('error', reject); server.listen(0, '127.0.0.1', () => { const addr = server.address(); if (!addr || typeof addr === 'string') { server.close(); reject(new Error('No debug port')); return; } server.close(() => resolve(addr.port)); }); });
@@ -56,6 +58,6 @@ exit 0
     const evidence = JSON.parse(await readFile(join(root, `${role}.json`), 'utf8').catch(() => JSON.stringify({ passed: false, error: 'No native evidence' })));
     const trace: string[] = [];
     for (const stamp of await readdir(join(data, 'logs')).catch(() => [])) { const text = await readFile(join(data, 'logs', stamp, 'window1', 'renderer.log'), 'utf8').catch(() => ''); trace.push(...text.split('\n').filter(line => /Command 'undo'|Command 'redo'/.test(line))); }
-    return { ...evidence, retainedRoot: root, beforeIdleKill, intentionalRestartCrash: restartRequested && result.aborted === true, commandTrace: trace, exitCode: result.exitCode, timedOut: result.timedOut, ...('disposal' in result?{disposal:result.disposal,evidenceError:result.evidenceError}:{}), output: (result.stdout + result.stderr).slice(-4000) };
+    return { ...evidence, runtimeAssets, retainedRoot: root, beforeIdleKill, intentionalRestartCrash: restartRequested && result.aborted === true, commandTrace: trace, exitCode: result.exitCode, timedOut: result.timedOut, ...('disposal' in result?{disposal:result.disposal,evidenceError:result.evidenceError}:{}), output: (result.stdout + result.stderr).slice(-4000) };
   } };
 }

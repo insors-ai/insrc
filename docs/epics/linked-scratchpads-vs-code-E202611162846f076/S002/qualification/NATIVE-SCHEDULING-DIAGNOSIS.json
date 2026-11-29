@@ -1,0 +1,300 @@
+{
+  "task": "s2/t14",
+  "phase": "diagnosis before cache maintenance",
+  "passed": true,
+  "retainedRecord": "/home/subho/.insrc/q/s2/insrc-scratch-host-6ZEIz2/S002-performance-result.json",
+  "sha256": "e0b87ae62df673640d0730bf5777c21ea055a0c85f777f0054e51ae946ae6308",
+  "coordinator": {
+    "runId": "01d16210-07a5-4a7b-b9d9-8a304b79a966",
+    "inputFingerprint": "f5280194a97f8ef567bcabd2afe998ebed9917af2e0da6666864315a6ad56cc6",
+    "outputFingerprint": "62eded5a1e8d013ee8ee0aebcdbc02fe3d3a6914087e2c903b9d29ae01dd8885"
+  },
+  "search": {
+    "passed": true,
+    "queryP95Ms": 375.95621200000096,
+    "paintP95Ms": 565.7000000011176,
+    "coldP95Ms": 420.09690500000033,
+    "warmCount": 80,
+    "coldCount": 20,
+    "method": "nearest rank: sorted index ceil(.95*N)-1; cold and superseded outcomes remain separate raw evidence"
+  },
+  "typing": {
+    "baselineResult": {
+      "medianRenderMs": 64.75000000093132,
+      "ordinaryAckP95Ms": 1105,
+      "groups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1095.1000000014901
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1091.300000000745
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1336.9000000003725
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 838.1999999992549
+        }
+      ],
+      "hostValidationLocalClockDurations": [
+        {
+          "draftSeq": 1,
+          "elapsedMs": 646.3369580000003
+        },
+        {
+          "draftSeq": 2,
+          "elapsedMs": 297.4463939999996
+        },
+        {
+          "draftSeq": 3,
+          "elapsedMs": 296.8397269999996
+        },
+        {
+          "draftSeq": 4,
+          "elapsedMs": 336.1738290000003
+        },
+        {
+          "draftSeq": 5,
+          "elapsedMs": 311.3692970000002
+        },
+        {
+          "draftSeq": 6,
+          "elapsedMs": 312.1256709999998
+        },
+        {
+          "draftSeq": 7,
+          "elapsedMs": 318.418932999999
+        },
+        {
+          "draftSeq": 8,
+          "elapsedMs": 315.3189880000009
+        },
+        {
+          "draftSeq": 9,
+          "elapsedMs": 342.6535760000006
+        },
+        {
+          "draftSeq": 10,
+          "elapsedMs": 329.7238159999997
+        },
+        {
+          "draftSeq": 11,
+          "elapsedMs": 321.8498209999998
+        },
+        {
+          "draftSeq": 12,
+          "elapsedMs": 329.1740859999991
+        },
+        {
+          "draftSeq": 13,
+          "elapsedMs": 314.076602000001
+        },
+        {
+          "draftSeq": 14,
+          "elapsedMs": 333.20010900000125
+        },
+        {
+          "draftSeq": 15,
+          "elapsedMs": 317.9778640000004
+        },
+        {
+          "draftSeq": 16,
+          "elapsedMs": 335.51872300000105
+        },
+        {
+          "draftSeq": 17,
+          "elapsedMs": 319.53801999999996
+        },
+        {
+          "draftSeq": 18,
+          "elapsedMs": 330.42227300000013
+        },
+        {
+          "draftSeq": 19,
+          "elapsedMs": 311.9878659999995
+        },
+        {
+          "draftSeq": 20,
+          "elapsedMs": 365.4393110000019
+        },
+        {
+          "draftSeq": 32,
+          "elapsedMs": 335.6340170000003
+        },
+        {
+          "draftSeq": 37,
+          "elapsedMs": 346.0195840000015
+        },
+        {
+          "draftSeq": 38,
+          "elapsedMs": 323.30478199999925
+        },
+        {
+          "draftSeq": 39,
+          "elapsedMs": 321.22062300000107
+        },
+        {
+          "draftSeq": 40,
+          "elapsedMs": 313.38285499999984
+        }
+      ],
+      "hostClock": "extension-host performance.now; compare local phase durations only, never subtract renderer timestamps"
+    },
+    "typingResult": {
+      "medianRenderMs": 66.20000000018626,
+      "ordinaryAckP95Ms": 1155.9000000003725,
+      "groups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1155.800000000745
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1143
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1374.9000000003725
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 873.5
+        }
+      ],
+      "hostValidationLocalClockDurations": [
+        {
+          "draftSeq": 1,
+          "elapsedMs": 731.5893310000001
+        },
+        {
+          "draftSeq": 2,
+          "elapsedMs": 373.3286450000005
+        },
+        {
+          "draftSeq": 3,
+          "elapsedMs": 356.5662110000003
+        },
+        {
+          "draftSeq": 4,
+          "elapsedMs": 304.1127779999997
+        },
+        {
+          "draftSeq": 5,
+          "elapsedMs": 304.15596800000003
+        },
+        {
+          "draftSeq": 6,
+          "elapsedMs": 332.23162199999933
+        },
+        {
+          "draftSeq": 7,
+          "elapsedMs": 316.745445999999
+        },
+        {
+          "draftSeq": 8,
+          "elapsedMs": 318.6726439999984
+        },
+        {
+          "draftSeq": 9,
+          "elapsedMs": 333.7333389999985
+        },
+        {
+          "draftSeq": 10,
+          "elapsedMs": 305.69998399999895
+        },
+        {
+          "draftSeq": 11,
+          "elapsedMs": 353.42214500000046
+        },
+        {
+          "draftSeq": 12,
+          "elapsedMs": 320.1371020000006
+        },
+        {
+          "draftSeq": 13,
+          "elapsedMs": 325.92322200000126
+        },
+        {
+          "draftSeq": 14,
+          "elapsedMs": 322.4405880000013
+        },
+        {
+          "draftSeq": 15,
+          "elapsedMs": 313.2998200000002
+        },
+        {
+          "draftSeq": 16,
+          "elapsedMs": 320.5332180000005
+        },
+        {
+          "draftSeq": 17,
+          "elapsedMs": 310.588839
+        },
+        {
+          "draftSeq": 18,
+          "elapsedMs": 326.4280489999983
+        },
+        {
+          "draftSeq": 19,
+          "elapsedMs": 332.615894999999
+        },
+        {
+          "draftSeq": 20,
+          "elapsedMs": 337.73046800000157
+        },
+        {
+          "draftSeq": 32,
+          "elapsedMs": 325.96759400000155
+        },
+        {
+          "draftSeq": 37,
+          "elapsedMs": 333.33984800000326
+        },
+        {
+          "draftSeq": 38,
+          "elapsedMs": 338.9004410000016
+        },
+        {
+          "draftSeq": 39,
+          "elapsedMs": 361.96977100000004
+        },
+        {
+          "draftSeq": 40,
+          "elapsedMs": 326.53069900000264
+        }
+      ],
+      "hostClock": "extension-host performance.now; compare local phase durations only, never subtract renderer timestamps"
+    }
+  },
+  "limits": "All original clocks/bounds/workloads retained; this passing diagnostic run does not erase prior timing failures and is not final post-maintenance qualification.",
+  "otherAttempts": [
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-m9U9KV/S002-native-result.json",
+      "sha256": "89a2f2557eff8e7c9c67da8cee6245520207cbbc02bd5a58d3527120db93e38a",
+      "reason": "Native authoring bootstrap failed on upstream eager pino transport initialization before scratchpad scenarios; not a pass."
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-tnKCRF/S002-performance-result.json",
+      "sha256": "a431bcf731b088d7447a8316707a509d3d119011cff27df825cdfcd5fea25ffd",
+      "reason": "Profiling wrapper enumerated a proposed VSCode API getter. Corrected with existing proxy pattern; failed attempt retained."
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1"
+    ],
+    "findings": "S001 owns native editor/canonical/recovery/action lifetimes and sc1. Approved S002LLD5/PLAN2 permit narrow validation cache/scheduling and exact readiness maintenance; independent checks,300msidle,1MiBsource/2MiBbridge and150msrender/1500msack remain. Existing source, workers, fixtures and historical failures were inspected before code changes. No ownership/protocol/undo redesign.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/PLAN.md"
+    ]
+  }
+}

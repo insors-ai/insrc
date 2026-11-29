@@ -17,7 +17,7 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
     t.diagnostic(`Retained ${target} ${scenario} evidence: ${h.root}`);
     let daemon: Awaited<ReturnType<typeof startNativeSavedDaemon>> | undefined, display: Awaited<ReturnType<typeof startNativeScratchDisplay>> | undefined, error: unknown;
     const results: any[] = [];
-    const files = [fixture, 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-native-list-models.ts', 'scratch-saved-list-checks.ts', 'scratch-list-native-services.ts', 'scratch-owned-process.ts'];
+    const files = [fixture, 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-native-list-models.ts', 'scratch-saved-list-checks.ts', 'scratch-list-native-services.ts', 'scratch-owned-process.ts', 'scratch-proof-probe.ts', 'scratch-idle-native-assets.ts'];
     const sourceHashes = Object.fromEntries(await Promise.all(files.map(async file => [file, await digest(fileURLToPath(new URL(`./fixtures/${file}`, import.meta.url)))])));
     const toolHashes = { code: await digest(binary), node: await digest(process.execPath), xvfb: await digest('/home/subho/.insrc/native-tools/root/usr/bin/Xvfb'), xclip: await digest('/home/subho/.insrc/native-tools/root/usr/bin/xclip') };
     const { participantContext } = await import(new URL('../../../../scripts/test-harness/context.mjs', import.meta.url).href);

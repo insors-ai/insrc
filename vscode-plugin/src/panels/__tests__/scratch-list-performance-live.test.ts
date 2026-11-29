@@ -19,7 +19,7 @@ test('full saved-corpus native query paint and concurrent full-bound typing qual
   t.diagnostic(`Retained ${target} full qualification: ${h.root}`);
   const sourceBase = join(h.root, 'corpus'), corpus = await createSavedPerformanceCorpus(sourceBase), cold: any[] = [], warm: any[] = [], startup: any[] = [];
   const load: any[] = [], updates: any[] = [], health: any[] = [], outcomes: any[] = [];
-  const sourceFiles = ['scratch-list-performance-host.ts', 'scratch-list-performance-data.ts', 'scratch-editor-performance-host.ts', 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-list-native-services.ts', 'scratch-native-list-models.ts', 'scratch-owned-process.ts'];
+  const sourceFiles = ['scratch-list-performance-host.ts', 'scratch-list-performance-data.ts', 'scratch-editor-performance-host.ts', 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-list-native-services.ts', 'scratch-native-list-models.ts', 'scratch-owned-process.ts', 'scratch-proof-probe.ts', 'scratch-idle-native-assets.ts'];
   const sourceHashes = Object.fromEntries(await Promise.all(sourceFiles.map(async file => [file, await digest(fileURLToPath(new URL(`./fixtures/${file}`, import.meta.url)))])));
   const toolHashes = { code: await digest(binary), node: await digest(process.execPath), xvfb: await digest('/home/subho/.insrc/native-tools/root/usr/bin/Xvfb'), xclip: await digest('/home/subho/.insrc/native-tools/root/usr/bin/xclip') };
   const qualificationSourceHash=await digest(fileURLToPath(import.meta.url));

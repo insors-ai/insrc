@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5194741b-baa2-4ee7-811e-e6de1b027a4d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.956Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Rename the cli-vibe mid-tier model's canonical id and retain both old forms as aliases",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#383",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "51839219687f2abbd83569b1453f1c7038d40d85c836da887456da03cd8df20e",
+        "at": "2026-11-29T07:52:05.956Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.957Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rename the cli-vibe mid-tier model's canonical id and retain both old forms as aliases",
+    "summary": "In cloud-model-catalog.json, rename the cli-vibe family's mid-tier model entry's id from 'mistral-vibe-cli-latest' to 'mistral-medium-latest', adding 'mistral-vibe-cli-latest' and the existing 'mistral-medium-3.5' as declared aliases; update tierDefaults.mid.model to the renamed id.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "validateModelCatalog loads the renamed catalog without throwing",
+      "tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'",
+      "resolveName matches both 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model",
+      "a deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "validateModelCatalog loads the renamed catalog without throwing; tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'"
+      },
+      {
+        "level": "unit",
+        "name": "resolveName matches BOTH 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model"
+      },
+      {
+        "level": "unit",
+        "name": "A deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError (regression guard for an inconsistent rename edit)"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

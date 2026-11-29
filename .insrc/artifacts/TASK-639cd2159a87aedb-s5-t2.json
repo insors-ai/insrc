@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d3959ef3-3197-4299-a9f2-63d366192f3a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.959Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Add readVibeExportEvidence",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#384",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e43f97143f8866984640c0871499d7c21c23923abc31d08777af421cbcc3cb22",
+        "at": "2026-11-29T07:52:05.959Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.960Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add readVibeExportEvidence",
+    "summary": "New function reading exportDir/export.json's activeModel/outcome/errorMessage fields via an injected readFile seam, returning all-undefined on any missing/unreadable/unparseable file rather than throwing. The actual --output-dir flag addition to the probe call site is t5's own responsibility (the probe loop it rewrites), not this Task's.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "readVibeExportEvidence returns the three export.json fields for a well-formed file",
+      "a missing, unreadable or unparseable export.json yields all three fields undefined, never a thrown error"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json"
+      },
+      {
+        "level": "unit",
+        "name": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a4bd3361-ceea-4c03-b84b-a41fd5166c80",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.463Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Markdown fidelity admission and source preservation",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#336",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "ce92c126d702afe03e211a8472174ac325e7216c53ebdfcd9fac6f8cad42ec1c",
+        "at": "2026-11-27T19:02:27.463Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.464Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Markdown fidelity admission and source preservation",
+    "summary": "Opening/parsing/selecting/locking produces zero edits; retain original source bytes. Implement parse/serialize/parse semantic checks and raw fingerprints for front matter, HTML/comments, code/diagram fences and literal custom links. Unknown constructs require verified exact opaque preservation or refuse mutation with original/draft intact. Use corpus fixtures to distinguish intentional supported edits from unrelated loss; minimal diff alone is insufficient.",
+    "size": "L",
+    "order": 3,
+    "acceptanceChecks": [
+      "Opening/parsing/selecting/locking produces zero edits; retain original source bytes.",
+      "Implement parse/serialize/parse semantic checks and raw fingerprints for front matter, HTML/comments, code/diagram fences and literal custom links. Unknown constructs require verified exact opaque preservation or refuse mutation with original/draft intact.",
+      "Use corpus fixtures to distinguish intentional supported edits from unrelated loss; minimal diff alone is insufficient."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Markdown corpus: zero writes on open, supported edit preservation and unsafe-edit refusal"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

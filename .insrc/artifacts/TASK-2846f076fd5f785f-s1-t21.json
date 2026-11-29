@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1d10d72c-b160-4b0f-96af-c35e13612355",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T09:00:58.898Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Requalify idle scheduling, resumed typing and native recovery",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t20",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#368",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "77963716641cff8299ae250b48793382933347874e5b34e666512ed1d19e135f",
+        "at": "2026-11-28T09:00:58.899Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:00:58.904Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Requalify idle scheduling, resumed typing and native recovery",
+    "summary": "Add deterministic timer/race coverage for continuous typing, resumed input during long validation, stale session/epoch/sequence/base, explicit captured action flush, pending-vs-refusal, cache invalidation, worker timeout/disposal and bounded queue behavior. Run actual packaged browser codec parity/CSP and full fidelity corpus; prove input renders before full checks and while validators are busy. Preserve every original supported/refused syntax outcome. On private-display supported-floor/current real VS Code hosts, re-run affected save/undo/revert/autosave, multipane/cross-window, real rich authoring/Send/delete/refresh, and process interruption before idle/validation/result/ack. Missing/failed required evidence blocks completion; prior t1–t14 passes remain historical rather than proof of changed behavior. Retain detailed evidence per scenario and refresh affected existing task test mappings without erasing failures. Hand off original full-bound latency qualification to final t15; no reduced note bound or changed clock counts as passing.",
+    "size": "L",
+    "order": 20,
+    "acceptanceChecks": [
+      "Add deterministic timer/race coverage for continuous typing, resumed input during long validation, stale session/epoch/sequence/base, explicit captured action flush, pending-vs-refusal, cache invalidation, worker timeout/disposal and bounded queue behavior.",
+      "Run actual packaged browser codec parity/CSP and full fidelity corpus; prove input renders before full checks and while validators are busy. Preserve every original supported/refused syntax outcome.",
+      "On private-display supported-floor/current real VS Code hosts, re-run affected save/undo/revert/autosave, multipane/cross-window, real rich authoring/Send/delete/refresh, and process interruption before idle/validation/result/ack. Missing/failed required evidence blocks completion; prior t1–t14 passes remain historical rather than proof of changed behavior.",
+      "Retain detailed evidence per scenario and refresh affected existing task test mappings without erasing failures. Hand off original full-bound latency qualification to final t15; no reduced note bound or changed clock counts as passing."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Packaged idle admission corpus CSP and affected scratch editor regressions"
+      },
+      {
+        "level": "live",
+        "name": "Supported-floor/current idle lifecycle authoring and pre-validation interrupted recovery"
+      }
+    ],
+    "planTaskId": "t21"
+  },
+  "citations": []
+}

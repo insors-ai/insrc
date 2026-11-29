@@ -139,7 +139,7 @@ test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-
 	assert.deepEqual(vibe.models.map(m => [m.id, m.aliases ?? [], m.displayName, m.efforts]), [
 		['mistral-large-4', [], 'Mistral Large 4 (versioned id)', ['low', 'medium', 'high']],
 		['mistral-large-4-0', ['mistral-large-4-0-3'], 'Mistral Large 4', ['low', 'medium', 'high']],
-		['mistral-vibe-cli-latest', ['mistral-medium-3.5'], 'Mistral Medium 3.5 (Vibe default)', ['off', 'high']],
+		['mistral-medium-latest', ['mistral-vibe-cli-latest', 'mistral-medium-3.5'], 'Mistral Medium 3.5 (Vibe default)', ['off', 'high']],
 		['zai-glm-5-3', ['glm-5-3'], 'GLM 5.3 (Mistral-hosted)', ['low', 'high', 'max']],
 		['zai-glm-5-3-flash', ['glm-5-3-flash'], 'GLM 5.3 Flash (Mistral-hosted)', ['low', 'high', 'max']],
 	]);
@@ -150,13 +150,13 @@ test("model-catalog-asset.test.ts: the shipped cli-vibe family pins the runtime-
 	}
 	assert.deepEqual(vibe.tierDefaults, {
 		core: { model: 'mistral-large-4-0' },
-		mid: { model: 'mistral-vibe-cli-latest' },
+		mid: { model: 'mistral-medium-latest' },
 		cheap: { model: 'zai-glm-5-3-flash' },
 	});
 	assert.equal(vibe.summariserModel, 'zai-glm-5-3-flash');
 	const registry = buildModelRegistry(validateModelCatalog(), []);
 	assert.equal(registry.tierDefault('cli-vibe', 'core').model, 'mistral-large-4-0');
-	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'mistral-vibe-cli-latest');
+	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'mistral-medium-latest');
 	assert.equal(registry.tierDefault('cli-vibe', 'cheap').model, 'zai-glm-5-3-flash');
 	assert.equal(registry.summariserModel('cli-vibe').id, 'zai-glm-5-3-flash');
 });

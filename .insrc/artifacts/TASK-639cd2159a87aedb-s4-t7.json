@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3c7ac304-b144-464a-8033-17d903420c6a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.999Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Rewire removeVibeProjectServer onto createVibeConfigAccess",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#379",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b5d1a8a742f69d11e685f075e3af1443fd9077e8011f6727ba9e609b6c49c17d",
+        "at": "2026-11-28T15:51:30.999Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:31.001Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rewire removeVibeProjectServer onto createVibeConfigAccess",
+    "summary": "Found during this Story's own critique: the LLD's boundary names the daemon's registration checks AND cleanup (removeVibeProjectServer, mcp-register.ts:259-324) as in scope for rewiring onto sc4, and it is a second, independent moveInlineListToTables consumer beyond createTomlMcpConfigWriter. Replace its hand-written removal logic with createVibeConfigAccess(vibeProjectConfigPath(repoPath), vibeFs).removeServer, preserving its existing 'absent' | 'removed' return shape and its own deps.removeVibeProjectConfig/writeVibeProjectConfig seams (this path is per-repo, distinct from defaultVibeConfigPath(), and is not lock-protected by t6 -- only one writer, the daemon itself, ever touches a given repo's project config).",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "removeVibeProjectServer's existing 'absent'/'removed' behavior (including the empty-result-removes-the-file case) is preserved end to end through the new real-TOML path",
+      "removeVibeProjectServer no longer calls moveInlineListToTables"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "removeVibeProjectServer preserves its absent/removed return shape (incl. empty-result-removes-the-file) through the new real-TOML path"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

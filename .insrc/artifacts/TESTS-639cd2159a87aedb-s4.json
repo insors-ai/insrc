@@ -1,0 +1,2078 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 40,
+        "contentHash": "e75d59a39a92cc0c348bd09f8d25607bba263e8639480217535241e8b0fda3e5",
+        "at": "2026-11-28T19:23:24.208Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "createdAt": "2026-11-28T15:59:16.637Z",
+    "updatedAt": "2026-11-28T19:23:23.929Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter",
+    "revision": 40
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "2b5712227",
+        "ranAt": "2026-11-28T15:59:16.637Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "defaultVibeConfigPath() returning the same string from every call site",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/mcp-register.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 700,
+            "titles": [
+              {
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              },
+              {
+                "title": "unselected clients are always emitted as skipped, never omitted",
+                "result": "pass"
+              },
+              {
+                "title": "{claude:true} registers claude (mcp add --scope user); codex is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "{agents:true} maps to the codex client (agents flag → codex, --scope omitted)",
+                "result": "pass"
+              },
+              {
+                "title": "{vibe:true} registers vibe via `vibe mcp add insrc --transport stdio`; no `mcp list` is spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe already present in config.toml [[mcp_servers]] → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe add failure → failed carrying the CLI stderr; other clients unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: creates AGENTS.md with the marked steering block when absent, idempotent on second call",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: replaces only the marked span on re-registration (future release updates content in place), preserves surrounding user content",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: malformed markers (open without close) are a guarded no-op — file untouched, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients with {vibe:true} also upserts the AGENTS.md steering block (in-memory seam), and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "vibeConfigHasServer: matches an [[mcp_servers]] name line only, not other tables or values",
+                "result": "pass"
+              },
+              {
+                "title": "an existing `insrc` entry in `mcp list` → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "an `insrc` substring only inside a path (not a line-start name) does NOT count as registered",
+                "result": "pass"
+              },
+              {
+                "title": "an indeterminate `mcp list` (non-zero exit) → failed, and deliberately does NOT add",
+                "result": "pass"
+              },
+              {
+                "title": "a missing CLI binary (ENOENT spawn) → failed with a not-found note, no throw",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero `mcp add` exit → failed carrying the CLI stderr",
+                "result": "pass"
+              },
+              {
+                "title": "per-client isolation: claude add fails, codex still registers independently",
+                "result": "pass"
+              },
+              {
+                "title": "mixed idempotency: claude already present, codex absent → unchanged + registered",
+                "result": "pass"
+              },
+              {
+                "title": "a missing out/bin/insrc-mcp.js → failed for each selected client, no subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients never rejects even if the injected run throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: per-client availability + registration from the same pre-checks registration uses; never throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: an unreachable CLI resolves available:false, registered:false; a vibe without config text is registered:false",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath registers in the USER-GLOBAL config via `vibe mcp add`, never writes the repo's .vibe/config.toml",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy project-layer insrc entry is removed; the file is deleted when nothing else remains",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy insrc chunk is removed while other servers and settings are preserved",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: legacy cleanup runs even when the user-global entry already exists (action unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a project config without an insrc entry is left untouched",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a cleanup failure never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: an unfixable project config (mcp_servers not a list) never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe without repoPath keeps the user-global `vibe mcp add` path (unchanged behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients reads the USER-GLOBAL config for vibe; a project-layer entry no longer counts (ISSUE-767aef145a1b22ef)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps later [[mcp_servers]] tables when a single-table section follows the removed entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not mistake a `name = \"insrc\"` field inside a later table for the server entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a real insrc entry even when a later table also carries `name = \"insrc\"`",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's own [mcp_servers.env] sub-table with it, leaving a preceding server intact",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated table between the entry and its sub-table",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted root table whose name merely contains a dot",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's sub-table when its first component is quoted",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted table name containing #",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a `name = \"insrc\"` line inside a multiline string value",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer byte-preserves multiline strings in kept entries while dropping a genuine insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a fake [[table]] line inside a multiline string when finding chunk boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer treats quotes inside comments as plain text",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not close a multiline basic string at an escaped quote before a fence run",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a line-continuation backslash inside a multiline basic string",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an indented [[mcp_servers]] element inside the removed chunk, sub-tables included",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "03be7cd24",
+        "ranAt": "2026-11-28T16:04:31.972Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "declaresServer/entries answering correctly against configs with quoted table names, inline tables, multiline strings and comments (carried from prior rounds)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/vibe-config-access.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 517,
+            "titles": [
+              {
+                "title": "ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments",
+                "result": "pass"
+              },
+              {
+                "title": "a missing file reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "malformed (unparseable) TOML reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "a file with no mcp_servers table reads as no entries",
+                "result": "pass"
+              },
+              {
+                "title": "entries re-reads the file on every access, reflecting whatever is currently on disk",
+                "result": "pass"
+              },
+              {
+                "title": "a server entry with a non-string command/args (invalid data) omits those fields rather than fabricating them",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "0730271e7",
+        "ranAt": "2026-11-28T16:19:32.650Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "A paused-but-alive holder (live pid) is never reclaimed regardless of lock age",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "A paused-but-alive holder (live pid) is never reclaimed regardless of lock age",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A genuinely dead holder (process.kill throws ESRCH) is reclaimed via unlink-then-exclusive-create",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "A genuinely dead holder (process.kill throws ESRCH) is reclaimed via unlink-then-exclusive-create",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Two simulated reclaimers racing the post-unlink exclusive-create: the loser refuses busy, never retries a steal in the same attempt",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "the post-unlink exclusive-create on the main lock itself losing (e.g. a fresh acquirer winning the brief remove-to-create gap) refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "Two simulated reclaimers racing the post-unlink exclusive-create: the loser refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "a reclaimer never deletes a successor's freshly-created lock when the dead holder's content changed between the liveness check and the reclaim",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "end to end: two SEQUENTIAL real reclaim attempts against the same dead holder -- only the first succeeds, the second refuses, never both",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "release() refusing to unlink when the lock's token no longer matches what was written at acquisition",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "release() refusing to unlink when the lock's token no longer matches what was written at acquisition",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Lock-file creation creating its parent directory first when absent",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "Lock-file creation creating its parent directory first when absent",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/vibe-config-access.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 532,
+            "titles": [
+              {
+                "title": "ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments",
+                "result": "pass"
+              },
+              {
+                "title": "a missing file reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "malformed (unparseable) TOML reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "a file with no mcp_servers table reads as no entries",
+                "result": "pass"
+              },
+              {
+                "title": "entries re-reads the file on every access, reflecting whatever is currently on disk",
+                "result": "pass"
+              },
+              {
+                "title": "a server entry with a non-string command/args (invalid data) omits those fields rather than fabricating them",
+                "result": "pass"
+              },
+              {
+                "title": "A paused-but-alive holder (live pid) is never reclaimed regardless of lock age",
+                "result": "pass"
+              },
+              {
+                "title": "A genuinely dead holder (process.kill throws ESRCH) is reclaimed via unlink-then-exclusive-create",
+                "result": "pass"
+              },
+              {
+                "title": "Two simulated reclaimers racing the post-unlink exclusive-create: the loser refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "title": "the post-unlink exclusive-create on the main lock itself losing (e.g. a fresh acquirer winning the brief remove-to-create gap) refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "title": "a reclaimer never deletes a successor's freshly-created lock when the dead holder's content changed between the liveness check and the reclaim",
+                "result": "pass"
+              },
+              {
+                "title": "end to end: two SEQUENTIAL real reclaim attempts against the same dead holder -- only the first succeeds, the second refuses, never both",
+                "result": "pass"
+              },
+              {
+                "title": "release() refusing to unlink when the lock's token no longer matches what was written at acquisition",
+                "result": "pass"
+              },
+              {
+                "title": "Lock-file creation creating its parent directory first when absent",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "657caed9e",
+        "ranAt": "2026-11-28T17:24:56.477Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "ac2: command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "an incoming property outside name/command/args is read by nothing and never errors",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "an incoming property outside name/command/args is read by nothing and never errors",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/vibe-config-access.test.ts",
+                "title": "upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/vibe-config-access.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 622,
+            "titles": [
+              {
+                "title": "ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments",
+                "result": "pass"
+              },
+              {
+                "title": "a missing file reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "malformed (unparseable) TOML reads as no entries, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "a file with no mcp_servers table reads as no entries",
+                "result": "pass"
+              },
+              {
+                "title": "entries re-reads the file on every access, reflecting whatever is currently on disk",
+                "result": "pass"
+              },
+              {
+                "title": "a server entry with a non-string command/args (invalid data) omits those fields rather than fabricating them",
+                "result": "pass"
+              },
+              {
+                "title": "A paused-but-alive holder (live pid) is never reclaimed regardless of lock age",
+                "result": "pass"
+              },
+              {
+                "title": "A genuinely dead holder (process.kill throws ESRCH) is reclaimed via unlink-then-exclusive-create",
+                "result": "pass"
+              },
+              {
+                "title": "Two simulated reclaimers racing the post-unlink exclusive-create: the loser refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "title": "the post-unlink exclusive-create on the main lock itself losing (e.g. a fresh acquirer winning the brief remove-to-create gap) refuses busy, never retries a steal in the same attempt",
+                "result": "pass"
+              },
+              {
+                "title": "a reclaimer never deletes a successor's freshly-created lock when the dead holder's content changed between the liveness check and the reclaim",
+                "result": "pass"
+              },
+              {
+                "title": "end to end: two SEQUENTIAL real reclaim attempts against the same dead holder -- only the first succeeds, the second refuses, never both",
+                "result": "pass"
+              },
+              {
+                "title": "release() refusing to unlink when the lock's token no longer matches what was written at acquisition",
+                "result": "pass"
+              },
+              {
+                "title": "Lock-file creation creating its parent directory first when absent",
+                "result": "pass"
+              },
+              {
+                "title": "ac2: command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases",
+                "result": "pass"
+              },
+              {
+                "title": "an incoming property outside name/command/args is read by nothing and never errors",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome",
+                "result": "pass"
+              },
+              {
+                "title": "removeServer: absent (no matching entry), written (removes an existing entry, preserving unrelated content byte-for-byte)",
+                "result": "pass"
+              },
+              {
+                "title": "a quoted table header immediately after the edited entry is recognized as its own section, not swallowed into the replaced span",
+                "result": "pass"
+              },
+              {
+                "title": "a destination that is no longer a plain regular file immediately before the rename is refused, never overwritten",
+                "result": "pass"
+              },
+              {
+                "title": "an unrelated top-level table literally named with a dot inside quotes is never mistaken for a dotted sub-table of mcp_servers",
+                "result": "pass"
+              },
+              {
+                "title": "a genuine dotted sub-table of the removed mcp_servers entry IS absorbed with it",
+                "result": "pass"
+              },
+              {
+                "title": "a command/args value containing control characters (newline, tab, backslash, quote) is escaped into valid TOML, round-tripping back to the exact original string",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer touches only the managed fields' own lines within an EXISTING section, leaving unrelated settings/comments in that same section untouched",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer setting a field that was previously a MULTI-LINE array replaces every one of that value's own lines, never leaving an orphaned continuation line behind",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer clearing a field that was previously a MULTI-LINE array drops every one of that value's own lines",
+                "result": "pass"
+              },
+              {
+                "title": "a managed field written as an ESCAPED quoted key (decoding to the same name) is recognized in place, never left as a stale duplicate alongside a freshly inserted one",
+                "result": "pass"
+              },
+              {
+                "title": "a line that merely LOOKS like a managed key, inside an unrelated multi-line (triple-quoted) string value, is never mistaken for a real key line",
+                "result": "pass"
+              },
+              {
+                "title": "a file with no trailing newline keeps having none after a real edit",
+                "result": "pass"
+              },
+              {
+                "title": "a line that looks like a TOML header, sitting inside a MANAGED field's own multi-line string value, is never mistaken for a real section header",
+                "result": "pass"
+              },
+              {
+                "title": "a server-name text match inside an UNRELATED entry's own multi-line string value is never mistaken for that entry's real name, so the actual target entry gets edited instead",
+                "result": "pass"
+              },
+              {
+                "title": "a line that merely LOOKS like a managed key, inside an UNRELATED DOTTED key's own multi-line string value, is never mistaken for a real key line",
+                "result": "pass"
+              },
+              {
+                "title": "a quoted key containing a literal '=' never misplaces where that line's OWN value scan starts",
+                "result": "pass"
+              },
+              {
+                "title": "a managed field written with TOML's 8-digit \\U unicode escape (decoding to the same name) is recognized in place, not left as a stale duplicate",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer on a GENUINELY MISSING file (never created at all, not merely empty) creates it rather than always refusing",
+                "result": "pass"
+              },
+              {
+                "title": "a multi-line string ending with literal quote characters right before its closing delimiter (valid TOML, up to 2 extra) still closes at its REAL end, not at the first three quotes seen",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer creating a brand-new file refuses rather than renaming over something that concurrently appeared there (e.g. a dangling symlink, which reads as undefined too but is not \"still absent\")",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer changing ONE field never rewrites -- and so never drops a trailing comment from -- another UNCHANGED field on the same entry",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer refuses rather than appending a duplicate [[mcp_servers]] header when mcp_servers is already defined as a plain inline array this module cannot safely extend",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer refuses against an EMPTY plain inline array (mcp_servers = []) too, not just a nonempty one, since appending a header would still redefine the same top-level key",
+                "result": "pass"
+              },
+              {
+                "title": "upsertServer clearing a field (explicit undefined) removes only that field's own line, leaving the rest of the section untouched",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "24eea4f48",
+        "ranAt": "2026-11-28T17:33:37.809Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "createTomlMcpConfigWriter accepting an injected VibeConfigFs fixture distinct from its HostFileSystem parameter",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts",
+                "title": "createTomlMcpConfigWriter accepts an injected VibeConfigFs fixture distinct from its HostFileSystem parameter",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "writeInsrcServer/removeInsrcServer never-clobber behavior preserved through the new real-TOML path",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts",
+                "title": "toml writeInsrcServer/removeInsrcServer never-clobber behavior (preserves unrelated content, idempotent) is preserved through the new real-TOML path",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 524,
+            "titles": [
+              {
+                "title": "writeInsrcServer sets mcpServers.insrc preserving every other key/server; idempotent; creates {} when absent",
+                "result": "pass"
+              },
+              {
+                "title": "writeInsrcServer throws HostFileAccessError (no write) when mcpServers is present-but-non-object (never clobber)",
+                "result": "pass"
+              },
+              {
+                "title": "removeInsrcServer deletes only the insrc key (other servers intact) and is a no-op when absent",
+                "result": "pass"
+              },
+              {
+                "title": "SteeringWriter.upsert: no-markers→append; markers→replace; malformed/duplicate→untouched; idempotent; remove deletes/absent no-op",
+                "result": "pass"
+              },
+              {
+                "title": "SteeringWriter.remove deletes the marker block (restoring prior content) and is a no-op when no markers exist",
+                "result": "pass"
+              },
+              {
+                "title": "both writers leave the file byte-unchanged when HostFileSystem.write throws (no partial write)",
+                "result": "pass"
+              },
+              {
+                "title": "composeMcpEntry(path) = { command:/bin/bash, args:[path] } and returns undefined for an undefined/empty target (no cloud/env/argv)",
+                "result": "pass"
+              },
+              {
+                "title": "createTomlMcpConfigWriter accepts an injected VibeConfigFs fixture distinct from its HostFileSystem parameter",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer/removeInsrcServer never-clobber behavior (preserves unrelated content, idempotent) is preserved through the new real-TOML path",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer creates the [[mcp_servers]] insrc section in an absent file",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer replaces an existing insrc section (new args), keeping the header line, and is idempotent",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer refuses duplicate insrc sections (never guesses) and leaves the file unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "toml removeInsrcServer drops the insrc section and its [mcp_servers.auth] sub-table, preserving everything else",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer refuses rather than guesses when mcp_servers is already written as a plain inline array (empty or not) -- a representation the shared VibeConfigAccess cannot safely extend",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer escapes quotes/backslashes in the launch path (TOML basic string)",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer surfaces vibeFs write failures as HostFileAccessError with no partial write",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "a1c09716c",
+        "ranAt": "2026-11-28T17:39:41.880Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/mcp-register.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 742,
+            "titles": [
+              {
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              },
+              {
+                "title": "unselected clients are always emitted as skipped, never omitted",
+                "result": "pass"
+              },
+              {
+                "title": "{claude:true} registers claude (mcp add --scope user); codex is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "{agents:true} maps to the codex client (agents flag → codex, --scope omitted)",
+                "result": "pass"
+              },
+              {
+                "title": "{vibe:true} registers vibe via `vibe mcp add insrc --transport stdio`; no `mcp list` is spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe already present in config.toml [[mcp_servers]] → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe add failure → failed carrying the CLI stderr; other clients unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: creates AGENTS.md with the marked steering block when absent, idempotent on second call",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: replaces only the marked span on re-registration (future release updates content in place), preserves surrounding user content",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: malformed markers (open without close) are a guarded no-op — file untouched, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients with {vibe:true} also upserts the AGENTS.md steering block (in-memory seam), and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "vibeConfigHasServer: matches an [[mcp_servers]] name line only, not other tables or values",
+                "result": "pass"
+              },
+              {
+                "title": "an existing `insrc` entry in `mcp list` → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "an `insrc` substring only inside a path (not a line-start name) does NOT count as registered",
+                "result": "pass"
+              },
+              {
+                "title": "an indeterminate `mcp list` (non-zero exit) → failed, and deliberately does NOT add",
+                "result": "pass"
+              },
+              {
+                "title": "a missing CLI binary (ENOENT spawn) → failed with a not-found note, no throw",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero `mcp add` exit → failed carrying the CLI stderr",
+                "result": "pass"
+              },
+              {
+                "title": "per-client isolation: claude add fails, codex still registers independently",
+                "result": "pass"
+              },
+              {
+                "title": "mixed idempotency: claude already present, codex absent → unchanged + registered",
+                "result": "pass"
+              },
+              {
+                "title": "a missing out/bin/insrc-mcp.js → failed for each selected client, no subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients never rejects even if the injected run throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: per-client availability + registration from the same pre-checks registration uses; never throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: an unreachable CLI resolves available:false, registered:false; a vibe without config text is registered:false",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath registers in the USER-GLOBAL config via `vibe mcp add`, never writes the repo's .vibe/config.toml",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy project-layer insrc entry is removed; the file is deleted when nothing else remains",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy insrc chunk is removed while other servers and settings are preserved",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: legacy cleanup runs even when the user-global entry already exists (action unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a project config without an insrc entry is left untouched",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a cleanup failure never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: an unfixable project config (mcp_servers not a list) never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe without repoPath keeps the user-global `vibe mcp add` path (unchanged behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients reads the USER-GLOBAL config for vibe; a project-layer entry no longer counts (ISSUE-767aef145a1b22ef)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps later [[mcp_servers]] tables when a single-table section follows the removed entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not mistake a `name = \"insrc\"` field inside a later table for the server entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a real insrc entry even when a later table also carries `name = \"insrc\"`",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's own [mcp_servers.env] sub-table with it, leaving a preceding server intact",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated table between the entry and its sub-table",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted root table whose name merely contains a dot",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's sub-table when its first component is quoted",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted table name containing #",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a `name = \"insrc\"` line inside a multiline string value",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer byte-preserves multiline strings in kept entries while dropping a genuine insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a fake [[table]] line inside a multiline string when finding chunk boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer treats quotes inside comments as plain text",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not close a multiline basic string at an escaped quote before a fence run",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a line-continuation backslash inside a multiline basic string",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an indented [[mcp_servers]] element inside the removed chunk, sub-tables included",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "3daa55e29",
+        "ranAt": "2026-11-28T18:38:39.452Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "removeVibeProjectServer preserves its absent/removed return shape (incl. empty-result-removes-the-file) through the new real-TOML path",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/mcp-register.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 725,
+            "titles": [
+              {
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              },
+              {
+                "title": "unselected clients are always emitted as skipped, never omitted",
+                "result": "pass"
+              },
+              {
+                "title": "{claude:true} registers claude (mcp add --scope user); codex is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "{agents:true} maps to the codex client (agents flag → codex, --scope omitted)",
+                "result": "pass"
+              },
+              {
+                "title": "{vibe:true} registers vibe via `vibe mcp add insrc --transport stdio`; no `mcp list` is spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe already present in config.toml [[mcp_servers]] → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe add failure → failed carrying the CLI stderr; other clients unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: creates AGENTS.md with the marked steering block when absent, idempotent on second call",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: replaces only the marked span on re-registration (future release updates content in place), preserves surrounding user content",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: malformed markers (open without close) are a guarded no-op — file untouched, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients with {vibe:true} also upserts the AGENTS.md steering block (in-memory seam), and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "vibeConfigHasServer: matches an [[mcp_servers]] name line only, not other tables or values",
+                "result": "pass"
+              },
+              {
+                "title": "an existing `insrc` entry in `mcp list` → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "an `insrc` substring only inside a path (not a line-start name) does NOT count as registered",
+                "result": "pass"
+              },
+              {
+                "title": "an indeterminate `mcp list` (non-zero exit) → failed, and deliberately does NOT add",
+                "result": "pass"
+              },
+              {
+                "title": "a missing CLI binary (ENOENT spawn) → failed with a not-found note, no throw",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero `mcp add` exit → failed carrying the CLI stderr",
+                "result": "pass"
+              },
+              {
+                "title": "per-client isolation: claude add fails, codex still registers independently",
+                "result": "pass"
+              },
+              {
+                "title": "mixed idempotency: claude already present, codex absent → unchanged + registered",
+                "result": "pass"
+              },
+              {
+                "title": "a missing out/bin/insrc-mcp.js → failed for each selected client, no subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients never rejects even if the injected run throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: per-client availability + registration from the same pre-checks registration uses; never throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: an unreachable CLI resolves available:false, registered:false; a vibe without config text is registered:false",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath registers in the USER-GLOBAL config via `vibe mcp add`, never writes the repo's .vibe/config.toml",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy project-layer insrc entry is removed; the file is deleted when nothing else remains",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy insrc chunk is removed while other servers and settings are preserved",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: legacy cleanup runs even when the user-global entry already exists (action unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a project config without an insrc entry is left untouched",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a cleanup failure never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: an unfixable project config (mcp_servers not a list) never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe without repoPath keeps the user-global `vibe mcp add` path (unchanged behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients reads the USER-GLOBAL config for vibe; a project-layer entry no longer counts (ISSUE-767aef145a1b22ef)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps later [[mcp_servers]] tables when a single-table section follows the removed entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not mistake a `name = \"insrc\"` field inside a later table for the server entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a real insrc entry even when a later table also carries `name = \"insrc\"`",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's own [mcp_servers.env] sub-table with it, leaving a preceding server intact",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated table between the entry and its sub-table",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops its own non-consecutive sub-table even when a PRECEDING, surviving entry also exists (the sub-table must not be mistaken for belonging to that earlier entry)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never mistakes a fake `name = \"insrc\"` line INSIDE another entry's own multi-line string value for that entry actually being the target -- its own unrelated sub-table must survive",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes an UNRELATED entry's own sub-table merely because it is byte-identical to the removed entry's own CONSECUTIVE sub-table (VibeConfigAccess already drops that one itself; this module must never re-target it by text content alone)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes PART of an EARLIER entry's own larger sub-table merely because its text happens to contain the same prefix as the removed entry's own non-consecutive one",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never lets a sub-table's removal span swallow an UNRELATED quoted table (containing '#') that the span-boundary scan failed to recognize as a header in its own right",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops EVERY entry named \"insrc\" when a config genuinely holds more than one (VibeConfigAccess itself would refuse the ambiguity; this one specific case is still handled directly, matching the superseded removal's own behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes the file when removing every duplicate insrc entry leaves nothing",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never matches a sub-table-removal span against TEXT THAT MERELY LOOKS IDENTICAL sitting inside an earlier entry's own multi-line string value, even when a real, later sub-table with that exact same text genuinely exists",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted root table whose name merely contains a dot",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's sub-table when its first component is quoted",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted table name containing #",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a `name = \"insrc\"` line inside a multiline string value",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer byte-preserves multiline strings in kept entries while dropping a genuine insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a fake [[table]] line inside a multiline string when finding chunk boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer treats quotes inside comments as plain text",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not close a multiline basic string at an escaped quote before a fence run",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a line-continuation backslash inside a multiline basic string",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an indented [[mcp_servers]] element inside the removed chunk, sub-tables included",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "7a79763c4",
+        "ranAt": "2026-11-28T19:13:33.875Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "no production or test file under src/ or vscode-plugin/src/ references moveInlineListToTables, TomlInlineListError, or toml-inline-list.ts",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "no production or test file references the superseded inline-TOML-list helper's own module path or either of its exported symbols",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/mcp-register.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 666,
+            "titles": [
+              {
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              },
+              {
+                "title": "unselected clients are always emitted as skipped, never omitted",
+                "result": "pass"
+              },
+              {
+                "title": "{claude:true} registers claude (mcp add --scope user); codex is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "{agents:true} maps to the codex client (agents flag → codex, --scope omitted)",
+                "result": "pass"
+              },
+              {
+                "title": "{vibe:true} registers vibe via `vibe mcp add insrc --transport stdio`; no `mcp list` is spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe already present in config.toml [[mcp_servers]] → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe add failure → failed carrying the CLI stderr; other clients unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: creates AGENTS.md with the marked steering block when absent, idempotent on second call",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: replaces only the marked span on re-registration (future release updates content in place), preserves surrounding user content",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: malformed markers (open without close) are a guarded no-op — file untouched, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients with {vibe:true} also upserts the AGENTS.md steering block (in-memory seam), and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "vibeConfigHasServer: matches an [[mcp_servers]] name line only, not other tables or values",
+                "result": "pass"
+              },
+              {
+                "title": "an existing `insrc` entry in `mcp list` → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "an `insrc` substring only inside a path (not a line-start name) does NOT count as registered",
+                "result": "pass"
+              },
+              {
+                "title": "an indeterminate `mcp list` (non-zero exit) → failed, and deliberately does NOT add",
+                "result": "pass"
+              },
+              {
+                "title": "a missing CLI binary (ENOENT spawn) → failed with a not-found note, no throw",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero `mcp add` exit → failed carrying the CLI stderr",
+                "result": "pass"
+              },
+              {
+                "title": "per-client isolation: claude add fails, codex still registers independently",
+                "result": "pass"
+              },
+              {
+                "title": "mixed idempotency: claude already present, codex absent → unchanged + registered",
+                "result": "pass"
+              },
+              {
+                "title": "a missing out/bin/insrc-mcp.js → failed for each selected client, no subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients never rejects even if the injected run throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: per-client availability + registration from the same pre-checks registration uses; never throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: an unreachable CLI resolves available:false, registered:false; a vibe without config text is registered:false",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath registers in the USER-GLOBAL config via `vibe mcp add`, never writes the repo's .vibe/config.toml",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy project-layer insrc entry is removed; the file is deleted when nothing else remains",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy insrc chunk is removed while other servers and settings are preserved",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: legacy cleanup runs even when the user-global entry already exists (action unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a project config without an insrc entry is left untouched",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a cleanup failure never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: an unfixable project config (mcp_servers not a list) never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe without repoPath keeps the user-global `vibe mcp add` path (unchanged behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients reads the USER-GLOBAL config for vibe; a project-layer entry no longer counts (ISSUE-767aef145a1b22ef)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps later [[mcp_servers]] tables when a single-table section follows the removed entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not mistake a `name = \"insrc\"` field inside a later table for the server entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a real insrc entry even when a later table also carries `name = \"insrc\"`",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's own [mcp_servers.env] sub-table with it, leaving a preceding server intact",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated table between the entry and its sub-table",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops its own non-consecutive sub-table even when a PRECEDING, surviving entry also exists (the sub-table must not be mistaken for belonging to that earlier entry)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never mistakes a fake `name = \"insrc\"` line INSIDE another entry's own multi-line string value for that entry actually being the target -- its own unrelated sub-table must survive",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes an UNRELATED entry's own sub-table merely because it is byte-identical to the removed entry's own CONSECUTIVE sub-table (VibeConfigAccess already drops that one itself; this module must never re-target it by text content alone)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes PART of an EARLIER entry's own larger sub-table merely because its text happens to contain the same prefix as the removed entry's own non-consecutive one",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never lets a sub-table's removal span swallow an UNRELATED quoted table (containing '#') that the span-boundary scan failed to recognize as a header in its own right",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops EVERY entry named \"insrc\" when a config genuinely holds more than one (VibeConfigAccess itself would refuse the ambiguity; this one specific case is still handled directly, matching the superseded removal's own behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes the file when removing every duplicate insrc entry leaves nothing",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never matches a sub-table-removal span against TEXT THAT MERELY LOOKS IDENTICAL sitting inside an earlier entry's own multi-line string value, even when a real, later sub-table with that exact same text genuinely exists",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted root table whose name merely contains a dot",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's sub-table when its first component is quoted",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted table name containing #",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a `name = \"insrc\"` line inside a multiline string value",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer byte-preserves multiline strings in kept entries while dropping a genuine insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a fake [[table]] line inside a multiline string when finding chunk boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer treats quotes inside comments as plain text",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not close a multiline basic string at an escaped quote before a fence run",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a line-continuation backslash inside a multiline basic string",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an indented [[mcp_servers]] element inside the removed chunk, sub-tables included",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure",
+                "result": "pass"
+              },
+              {
+                "title": "no production or test file references the superseded inline-TOML-list helper's own module path or either of its exported symbols",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "80a321ad9",
+        "ranAt": "2026-11-28T19:23:23.929Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "registerOne's full vibe branch against a real temp-file config.toml, confirming the lock is held across the precheck and the simulated external add, then released",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "registerOne's full vibe branch against a real temp-file config.toml, confirming the lock is held across the precheck and the simulated external add, then released",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same path, confirming no lost update",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/mcp-register.test.ts",
+                "title": "a real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same real temp-file path: a concurrent upsert attempted WHILE registerOne holds the lock is refused as busy (never a lost update), and the SAME upsert retried after registerOne releases succeeds and leaves both entries intact",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "createTomlMcpConfigWriter with its default production VibeConfigFs against a real temp-file config on a freshly-created parent directory",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts",
+                "title": "createTomlMcpConfigWriter with its default production VibeConfigFs against a real temp-file config on a freshly-created parent directory",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/mcp-register.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 663,
+            "titles": [
+              {
+                "title": "defaultVibeConfigPath() returns the same string from every call site",
+                "result": "pass"
+              },
+              {
+                "title": "unselected clients are always emitted as skipped, never omitted",
+                "result": "pass"
+              },
+              {
+                "title": "{claude:true} registers claude (mcp add --scope user); codex is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "{agents:true} maps to the codex client (agents flag → codex, --scope omitted)",
+                "result": "pass"
+              },
+              {
+                "title": "{vibe:true} registers vibe via `vibe mcp add insrc --transport stdio`; no `mcp list` is spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe already present in config.toml [[mcp_servers]] → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "vibe add failure → failed carrying the CLI stderr; other clients unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add",
+                "result": "pass"
+              },
+              {
+                "title": "registerOne's full vibe branch against a real temp-file config.toml, confirming the lock is held across the precheck and the simulated external add, then released",
+                "result": "pass"
+              },
+              {
+                "title": "a real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same real temp-file path: a concurrent upsert attempted WHILE registerOne holds the lock is refused as busy (never a lost update), and the SAME upsert retried after registerOne releases succeeds and leaves both entries intact",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: creates AGENTS.md with the marked steering block when absent, idempotent on second call",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: replaces only the marked span on re-registration (future release updates content in place), preserves surrounding user content",
+                "result": "pass"
+              },
+              {
+                "title": "upsertVibeAgentsSteering: malformed markers (open without close) are a guarded no-op — file untouched, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients with {vibe:true} also upserts the AGENTS.md steering block (in-memory seam), and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "vibeConfigHasServer: matches an [[mcp_servers]] name line only, not other tables or values",
+                "result": "pass"
+              },
+              {
+                "title": "an existing `insrc` entry in `mcp list` → unchanged, no add spawned",
+                "result": "pass"
+              },
+              {
+                "title": "an `insrc` substring only inside a path (not a line-start name) does NOT count as registered",
+                "result": "pass"
+              },
+              {
+                "title": "an indeterminate `mcp list` (non-zero exit) → failed, and deliberately does NOT add",
+                "result": "pass"
+              },
+              {
+                "title": "a missing CLI binary (ENOENT spawn) → failed with a not-found note, no throw",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero `mcp add` exit → failed carrying the CLI stderr",
+                "result": "pass"
+              },
+              {
+                "title": "per-client isolation: claude add fails, codex still registers independently",
+                "result": "pass"
+              },
+              {
+                "title": "mixed idempotency: claude already present, codex absent → unchanged + registered",
+                "result": "pass"
+              },
+              {
+                "title": "a missing out/bin/insrc-mcp.js → failed for each selected client, no subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "registerMcpClients never rejects even if the injected run throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: per-client availability + registration from the same pre-checks registration uses; never throws",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients: an unreachable CLI resolves available:false, registered:false; a vibe without config text is registered:false",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath registers in the USER-GLOBAL config via `vibe mcp add`, never writes the repo's .vibe/config.toml",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy project-layer insrc entry is removed; the file is deleted when nothing else remains",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a legacy insrc chunk is removed while other servers and settings are preserved",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: legacy cleanup runs even when the user-global entry already exists (action unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a project config without an insrc entry is left untouched",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: a cleanup failure never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe + repoPath: an unfixable project config (mcp_servers not a list) never fails the registration",
+                "result": "pass"
+              },
+              {
+                "title": "vibe without repoPath keeps the user-global `vibe mcp add` path (unchanged behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "probeMcpClients reads the USER-GLOBAL config for vibe; a project-layer entry no longer counts (ISSUE-767aef145a1b22ef)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer on a real temp dir: deletes a config that held only the insrc entry; preserves one with more content",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer moves an inline mcp_servers list to tables and drops only the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes a config whose only content was an inline insrc entry with a quoted name key",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a config holding both forms (empty inline list + insrc table) entirely",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated single-table section that follows the insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps later [[mcp_servers]] tables when a single-table section follows the removed entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not mistake a `name = \"insrc\"` field inside a later table for the server entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops a real insrc entry even when a later table also carries `name = \"insrc\"`",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's own [mcp_servers.env] sub-table with it, leaving a preceding server intact",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an unrelated table between the entry and its sub-table",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops its own non-consecutive sub-table even when a PRECEDING, surviving entry also exists (the sub-table must not be mistaken for belonging to that earlier entry)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never mistakes a fake `name = \"insrc\"` line INSIDE another entry's own multi-line string value for that entry actually being the target -- its own unrelated sub-table must survive",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes an UNRELATED entry's own sub-table merely because it is byte-identical to the removed entry's own CONSECUTIVE sub-table (VibeConfigAccess already drops that one itself; this module must never re-target it by text content alone)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never removes PART of an EARLIER entry's own larger sub-table merely because its text happens to contain the same prefix as the removed entry's own non-consecutive one",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never lets a sub-table's removal span swallow an UNRELATED quoted table (containing '#') that the span-boundary scan failed to recognize as a header in its own right",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops EVERY entry named \"insrc\" when a config genuinely holds more than one (VibeConfigAccess itself would refuse the ambiguity; this one specific case is still handled directly, matching the superseded removal's own behavior)",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer deletes the file when removing every duplicate insrc entry leaves nothing",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer never matches a sub-table-removal span against TEXT THAT MERELY LOOKS IDENTICAL sitting inside an earlier entry's own multi-line string value, even when a real, later sub-table with that exact same text genuinely exists",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps sub-table-free unrelated tables after a mixed chunk",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted root table whose name merely contains a dot",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer drops the entry's sub-table when its first component is quoted",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps a quoted table name containing #",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a `name = \"insrc\"` line inside a multiline string value",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer byte-preserves multiline strings in kept entries while dropping a genuine insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a fake [[table]] line inside a multiline string when finding chunk boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer treats quotes inside comments as plain text",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer does not close a multiline basic string at an escaped quote before a fence run",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer ignores a line-continuation backslash inside a multiline basic string",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer keeps an indented [[mcp_servers]] element inside the removed chunk, sub-tables included",
+                "result": "pass"
+              },
+              {
+                "title": "removeVibeProjectServer leaves a config it cannot normalize untouched and reports the failure",
+                "result": "pass"
+              },
+              {
+                "title": "no production or test file references the superseded inline-TOML-list helper's own module path or either of its exported symbols",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 466,
+            "titles": [
+              {
+                "title": "writeInsrcServer sets mcpServers.insrc preserving every other key/server; idempotent; creates {} when absent",
+                "result": "pass"
+              },
+              {
+                "title": "writeInsrcServer throws HostFileAccessError (no write) when mcpServers is present-but-non-object (never clobber)",
+                "result": "pass"
+              },
+              {
+                "title": "removeInsrcServer deletes only the insrc key (other servers intact) and is a no-op when absent",
+                "result": "pass"
+              },
+              {
+                "title": "SteeringWriter.upsert: no-markers→append; markers→replace; malformed/duplicate→untouched; idempotent; remove deletes/absent no-op",
+                "result": "pass"
+              },
+              {
+                "title": "SteeringWriter.remove deletes the marker block (restoring prior content) and is a no-op when no markers exist",
+                "result": "pass"
+              },
+              {
+                "title": "both writers leave the file byte-unchanged when HostFileSystem.write throws (no partial write)",
+                "result": "pass"
+              },
+              {
+                "title": "composeMcpEntry(path) = { command:/bin/bash, args:[path] } and returns undefined for an undefined/empty target (no cloud/env/argv)",
+                "result": "pass"
+              },
+              {
+                "title": "createTomlMcpConfigWriter accepts an injected VibeConfigFs fixture distinct from its HostFileSystem parameter",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer/removeInsrcServer never-clobber behavior (preserves unrelated content, idempotent) is preserved through the new real-TOML path",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer creates the [[mcp_servers]] insrc section in an absent file",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer replaces an existing insrc section (new args), keeping the header line, and is idempotent",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer refuses duplicate insrc sections (never guesses) and leaves the file unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "toml removeInsrcServer drops the insrc section and its [mcp_servers.auth] sub-table, preserving everything else",
+                "result": "pass"
+              },
+              {
+                "title": "toml writeInsrcServer refuses rather than guesses when mcp_servers is already written as a plain inline array (empty or not) -- a representation the shared VibeConfigAccess cannot safely extend",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer escapes quotes/backslashes in the launch path (TOML basic string)",
+                "result": "pass"
+              },
+              {
+                "title": "toml writer surfaces vibeFs write failures as HostFileAccessError with no partial write",
+                "result": "pass"
+              },
+              {
+                "title": "createTomlMcpConfigWriter with its default production VibeConfigFs against a real temp-file config on a freshly-created parent directory",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

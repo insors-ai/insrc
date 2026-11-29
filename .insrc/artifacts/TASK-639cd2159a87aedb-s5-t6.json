@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-171ae66c-64bc-47ca-b0a8-af93f0c1750c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.968Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Prove approveCheck structurally refuses a never-attempted or probe-failed effort",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#388",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "30f96c83269af218930a859c34872be77b1be357d7c040c3f031264a4e73428e",
+        "at": "2026-11-29T07:52:05.968Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.969Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove approveCheck structurally refuses a never-attempted or probe-failed effort",
+    "summary": "Integration test exercising checkModel->approveCheck end to end: a never-probed effort (budget exhaustion) and a probe-failure effort (unreachable/malformed export) both return verdict 'rejected' from checkModel and are both refused by approveCheck's existing, unchanged invalid-efforts rule; confirm approveCheck still accepts a genuinely-completed, model-confirmed 'recognised-unconfirmed' effort and that the existing invalid-params guard for an already-listed modelId is unaffected.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck refuses to approve it (invalid-efforts)",
+      "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused",
+      "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run",
+      "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation"
+      },
+      {
+        "level": "integration",
+        "name": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck"
+      },
+      {
+        "level": "integration",
+        "name": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows"
+      },
+      {
+        "level": "integration",
+        "name": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

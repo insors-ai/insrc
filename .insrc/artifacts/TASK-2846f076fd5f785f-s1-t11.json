@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8ebf39f7-594c-4c77-b443-caee50baebaa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.607Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Switch all consumers and retire the legacy document channel",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#344",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "77a1d15907909ce5abd6465887acb6158c3a1e7b87275e189c679771b1c95ea2",
+        "at": "2026-11-27T19:02:27.607Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.609Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Switch all consumers and retire the legacy document channel",
+    "summary": "Atomically wire open/new/async delete/refreshList in panels, scratch host and activation; creation versus open failures are reported separately. richEditor defaults true, off explicitly opens same file in text editor; preserve browse UI, capUtf8, six chat intents, names and guarded store APIs. Remove textarea renderer/bootstrap, old save/saved/dirty/readiness/content protocol, onDocMessage/replySaved/generation/showingId/invalidateId and obsolete callback/test consumers together; migrate fakes/type shims.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "Atomically wire open/new/async delete/refreshList in panels, scratch host and activation; creation versus open failures are reported separately.",
+      "richEditor defaults true, off explicitly opens same file in text editor; preserve browse UI, capUtf8, six chat intents, names and guarded store APIs.",
+      "Remove textarea renderer/bootstrap, old save/saved/dirty/readiness/content protocol, onDocMessage/replySaved/generation/showingId/invalidateId and obsolete callback/test consumers together; migrate fakes/type shims."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Atomic legacy channel removal and six chat intents"
+      },
+      {
+        "level": "unit",
+        "name": "Store/panel/host and creation/open error regressions"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-903df026-c90e-4610-88b0-d00c3d1c85a3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T09:00:58.875Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Run independent host admission in a bounded background executor",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t18",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#366",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "84ff939a98422f2eeca4dc53f6a3ec9a000eb37006500dbfc8c2f99d4953878a",
+        "at": "2026-11-28T09:00:58.875Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:00:58.881Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Run independent host admission in a bounded background executor",
+    "summary": "Move host semantic/raw-syntax admission to its independent owned executor and retain every existing fidelity assertion. Parse each unique input once per job and share semantic/inventory products; do not remove checks for speed. Reuse only fully verified immutable bases keyed by exact source/version/digest and codec/executor epoch; invalidate on external changes, reload and executor replacement. Keep bounded memory and one running plus latest queued work. After asynchronous validation recheck exact live source/version/digest immediately before the one minimal WorkspaceEdit. Superseded validation cannot start apply; already accepted apply may complete without overwriting newer visible drafts. Worker errors/timeouts retain recovery and reject barriers visibly.",
+    "size": "M",
+    "order": 18,
+    "acceptanceChecks": [
+      "Move host semantic/raw-syntax admission to its independent owned executor and retain every existing fidelity assertion. Parse each unique input once per job and share semantic/inventory products; do not remove checks for speed.",
+      "Reuse only fully verified immutable bases keyed by exact source/version/digest and codec/executor epoch; invalidate on external changes, reload and executor replacement. Keep bounded memory and one running plus latest queued work.",
+      "After asynchronous validation recheck exact live source/version/digest immediately before the one minimal WorkspaceEdit. Superseded validation cannot start apply; already accepted apply may complete without overwriting newer visible drafts. Worker errors/timeouts retain recovery and reject barriers visibly."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Independent background host admission verified-base cache and stale apply recheck"
+      },
+      {
+        "level": "integration",
+        "name": "Host executor fidelity corpus parity and failure recovery"
+      }
+    ],
+    "planTaskId": "t19"
+  },
+  "citations": []
+}

@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fbd90ab1-8029-4151-809d-f7fb75e8c63e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.993Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Rewire createTomlMcpConfigWriter onto createVibeConfigAccess",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#377",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "41321578978aca3b4f017ec0cc203ea3ba040579ae79db38746e9bf99e8c4a7b",
+        "at": "2026-11-28T15:51:30.994Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:30.995Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rewire createTomlMcpConfigWriter onto createVibeConfigAccess",
+    "summary": "Replace the entire line-based regex implementation (HEADER_RE/parseSections/moveInlineListToTables) with thin calls to createVibeConfigAccess(path, vibeFs ?? defaultPluginVibeConfigFs).upsertServer/removeServer; add the optional vibeFs?: VibeConfigFs parameter (defaulting to the production node:fs-backed plugin adapter) for fixture injection.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "createTomlMcpConfigWriter's writeInsrcServer/removeInsrcServer behavior (never-clobber, preserves unrelated content) is preserved end to end through the new real-TOML path",
+      "createTomlMcpConfigWriter accepts an injected VibeConfigFs fixture distinct from its HostFileSystem parameter"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "createTomlMcpConfigWriter accepting an injected VibeConfigFs fixture distinct from its HostFileSystem parameter"
+      },
+      {
+        "level": "unit",
+        "name": "writeInsrcServer/removeInsrcServer never-clobber behavior preserved through the new real-TOML path"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -60,10 +60,8 @@
     "tracker": {
       "adapter": "github",
       "epicStatus": "closed",
-      "storyStatus": {
-        "s1": "closed"
-      },
-      "lastSyncedAt": "2026-11-28T05:12:00Z"
+      "storyStatus": {},
+      "lastSyncedAt": "2026-11-29T07:56:38.417Z"
     }
   },
   "body": {

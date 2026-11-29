@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4f638737-bd43-4ff9-ac35-4fd3bd2868e2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.965Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Rewrite checkVibe's probe loop, model-liveness gate and per-claimed-effort classification",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#387",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6fcfc74ee64b85d375d99afef14a8ce004a3a20e10445faba013d4b5c0dc98d9",
+        "at": "2026-11-29T07:52:05.965Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.967Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rewrite checkVibe's probe loop, model-liveness gate and per-claimed-effort classification",
+    "summary": "Extend the probe call to pass --output-dir so export.json is actually produced, then replace the current single env-var-pinned probe with: a model-liveness gate requiring readVibeExportEvidence to report a success-class outcome with no error AND vibeActiveModelMatches true (else every claimed effort reports 'rejected' via the existing notChecked-style wording, no effort probes run); then classify each claimed effort by the revised ordered table -- case (1) deterministic refusal (vibeThinkingDowngradeWarning, or export outcome/error naming the effort) -> 'rejected'; case (2) no usable run for this effort (deadline exhausted before its turn, or unreachable/timeout/malformed export with no completion evidence) -> 'rejected' via one centralized verdict-normalization point, evidence naming which condition applied; case (3) a run that completed with the model confirmed and no refusal signal but no effective-thinking evidence -> 'recognised-unconfirmed', the only case producing that verdict.",
+    "size": "L",
+    "order": 5,
+    "acceptanceChecks": [
+      "a claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1), independent of the no-usable-run path (case 2)",
+      "an effort never probed because the shared deadline is exhausted before its turn is classified 'rejected' with evidence naming the exhausted budget",
+      "an effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+      "a claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed', and only this case produces that verdict",
+      "the model-liveness probe reports runs:false with an error naming the mismatch when export.json's active_model does not match (directly or via alias) the requested id",
+      "every claimed effort is reported via the existing notChecked-style wording with verdict 'rejected' when the model-liveness gate itself fails"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget"
+      },
+      {
+        "level": "unit",
+        "name": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'"
+      },
+      {
+        "level": "unit",
+        "name": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict"
+      },
+      {
+        "level": "unit",
+        "name": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)"
+      },
+      {
+        "level": "unit",
+        "name": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

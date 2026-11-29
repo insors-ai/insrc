@@ -27,7 +27,7 @@
     "storyTitle": "Vibe configuration files are read with a real TOML parse and edited surgically",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 4,
         "contentHash": "318db864360a6d23a9b8d7c7b2ea738486238e0c6c2033d3ada9ca6e0382b6f9",

@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1ed652cd-79d1-48b8-8134-fff880a98027",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.465Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Serialize versioned minimal TextDocument edits",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#337",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d2e9ba1bcbdd67c2a9340880cf2f06ce3a45037ac3e109f87d119f44e75a9d40",
+        "at": "2026-11-27T19:02:27.466Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.468Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Serialize versioned minimal TextDocument edits",
+    "summary": "Implement one per-document queue shared across panes, one awaited apply at a time and minimal contiguous WorkspaceEdit. Every local change reports latest draft even while apply pending; coalesce superseded snapshots, validate accepted base/identified parents and match self-origin change events. Reject stale/cross-session/conflicting duplicate messages; suppress echo; old ack never overwrites newer typing, external unmatched change freezes mutation and retains competing text.",
+    "size": "L",
+    "order": 4,
+    "acceptanceChecks": [
+      "Implement one per-document queue shared across panes, one awaited apply at a time and minimal contiguous WorkspaceEdit.",
+      "Every local change reports latest draft even while apply pending; coalesce superseded snapshots, validate accepted base/identified parents and match self-origin change events.",
+      "Reject stale/cross-session/conflicting duplicate messages; suppress echo; old ack never overwrites newer typing, external unmatched change freezes mutation and retains competing text."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Delayed apply/coalesced descendant/stale duplicate/self-echo queue matrix"
+      },
+      {
+        "level": "integration",
+        "name": "Renderer older-ack/newer-draft preservation"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

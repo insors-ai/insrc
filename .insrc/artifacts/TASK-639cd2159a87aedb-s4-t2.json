@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a1b5b454-7ab7-499e-b84a-76c7bba4480e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.981Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "VibeConfigAccess read side: real-TOML parse for understanding",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#374",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "df3ec60f4de244ae7507418ce77b9d75adc4e8e981bd378bcad60476abd5f458",
+        "at": "2026-11-28T15:51:30.982Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:30.983Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "VibeConfigAccess read side: real-TOML parse for understanding",
+    "summary": "New shared module exporting VibeConfigEntry/VibeConfigEditOutcome types and createVibeConfigAccess(path, fs)'s read-only declaresServer/entries, parsing with smol-toml (already a dependency) rather than line-based heuristics.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "ac1: declaresServer/entries answer correctly against configs with quoted table names, inline tables, multiline strings and comments"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "declaresServer/entries answering correctly against configs with quoted table names, inline tables, multiline strings and comments (carried from prior rounds)"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

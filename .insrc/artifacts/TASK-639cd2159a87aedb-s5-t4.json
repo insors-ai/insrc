@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7587cb17-f2fb-4bad-935d-6c7403268b34",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.962Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Add vibeActiveModelMatches",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#386",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4cf5cb95fc458de8f035d7f48ac4a37e24538501bfc67858c5e4aa92a8862602",
+        "at": "2026-11-29T07:52:05.963Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.964Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add vibeActiveModelMatches",
+    "summary": "New function comparing a requested id/alias against export.json's observed active_model via the daemon's own ModelRegistry.resolveName-based lookup (direct match or resolved-canonical-id match).",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "returns true on direct id equality",
+      "returns true when the requested id resolves (alias or canonical) to the same model the observed active_model also resolves to",
+      "returns false for a genuine model substitution the catalog does not declare as an alias",
+      "passes for the exact shipped mistral-vibe-cli-latest/mistral-medium-latest pair now that t1's rename makes the canonical ids agree"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing"
+      },
+      {
+        "level": "unit",
+        "name": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ac59609a-c606-464c-a85f-09699550c6f6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.472Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build the single-pane renderer and remembered lock controls",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#339",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "2aef7b55c2aed683591b50a244adf3807f81f7d0f09430f29e46e3d86de1dcf0",
+        "at": "2026-11-27T19:02:27.472Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.473Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build the single-pane renderer and remembered lock controls",
+    "summary": "Create proposed Milkdown webview with explicit setReadonly, initial locked preference, pane-local toggle and remembered future-pane mode. Independent accessible Send-only selection tooltip remains usable locked; selection-only transactions emit no edits and hide mutation tools while locked. Renderer uses the new bridge and preserves newer draft on old ack; initialization/unsupported-size errors preserve source and offer explicit same-file text fallback.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Create proposed Milkdown webview with explicit setReadonly, initial locked preference, pane-local toggle and remembered future-pane mode.",
+      "Independent accessible Send-only selection tooltip remains usable locked; selection-only transactions emit no edits and hide mutation tools while locked.",
+      "Renderer uses the new bridge and preserves newer draft on old ack; initialization/unsupported-size errors preserve source and offer explicit same-file text fallback."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Actual Crepe remembered lock and locked-mode selection Send tooltip"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

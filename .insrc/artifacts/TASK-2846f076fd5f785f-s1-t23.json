@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2740962d-664e-498d-bd96-971e4161c4fc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T14:34:19.934Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Join concurrent independent validation before exact-current native apply",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t22",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#371",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e15b990c9085d97c008240893ae10def72874c3c7b7fdd325c3cec3487bab8a1",
+        "at": "2026-11-28T14:34:19.934Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T14:34:19.941Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Join concurrent independent validation before exact-current native apply",
+    "summary": "Extend the existing typed ScratchObservationOptions with required prepare(sequence, base) callback; keep activate/deactivate/refresh/expedite and existing ScratchActionFlush ownership. After the same300ms trailing gap start configured work and one closed identity-only validate-draft intent; no max-wait/full validation during continuous typing. Explicit captured actions expedite both exact checks. Runtime-validate the closed intent fields paneSessionId,draftSeq,editId,baseVersion,baseDigest under current message bounds. Resolve only matching immutable durably staged bytes; a bounded latest intent may await matching persistence. Reject absent, mismatched, superseded, cross-pane or disposed identities. Never accept another payload or grant application authority through preparation. Prepare independent host verification concurrently, outside the staging/canonical-apply lane. Per document retain at most one active/latest queued host job and one prepared exact-current result; staging/receipts and other pane input must not block behind a full check. Coalesce/settle replaced jobs and waiters without unbounded workers, snapshots or stuck promises. Native mutation requires the current configured-success apply:true authorization joined with its exact successful independent host proof plus unchanged native source/version/digest immediately before WorkspaceEdit. Either result may arrive first; neither alone applies. Missing prepared proof starts/joins that same bounded check, never bypasses host admission. Stale/error/refused peer results cannot freeze newer input or initiate older not-yet-accepted apply. Preserve captured Save/Send/Undo/Redo/lock barriers, no silent recapture, native Save one-second best-effort behavior and reentrancy, lock uncertainty/cancellation/preference rollback, guarded deletion, recovery clearing only after attached delivery, accepted-apply completion, no echo/history duplication and click-only bounded composer insertion. Ship private bridge/worker changes atomically; old/unknown protocol cannot weaken admission. Exercise both completion orders, delayed persistence, result/authorization arrival permutations, supersession/native conflict, stale session/epoch/seq/edit/base, rejected peer, timeout/disposal and many panes. Controlled barriers in actual packaged executors prove real concurrency and no canonical edit until both successes/current guards; deterministic timing proves ordinary gap and captured expedite behavior.",
+    "size": "L",
+    "order": 22,
+    "acceptanceChecks": [
+      "Extend the existing typed ScratchObservationOptions with required prepare(sequence, base) callback; keep activate/deactivate/refresh/expedite and existing ScratchActionFlush ownership. After the same300ms trailing gap start configured work and one closed identity-only validate-draft intent; no max-wait/full validation during continuous typing. Explicit captured actions expedite both exact checks.",
+      "Runtime-validate the closed intent fields paneSessionId,draftSeq,editId,baseVersion,baseDigest under current message bounds. Resolve only matching immutable durably staged bytes; a bounded latest intent may await matching persistence. Reject absent, mismatched, superseded, cross-pane or disposed identities. Never accept another payload or grant application authority through preparation.",
+      "Prepare independent host verification concurrently, outside the staging/canonical-apply lane. Per document retain at most one active/latest queued host job and one prepared exact-current result; staging/receipts and other pane input must not block behind a full check. Coalesce/settle replaced jobs and waiters without unbounded workers, snapshots or stuck promises.",
+      "Native mutation requires the current configured-success apply:true authorization joined with its exact successful independent host proof plus unchanged native source/version/digest immediately before WorkspaceEdit. Either result may arrive first; neither alone applies. Missing prepared proof starts/joins that same bounded check, never bypasses host admission. Stale/error/refused peer results cannot freeze newer input or initiate older not-yet-accepted apply.",
+      "Preserve captured Save/Send/Undo/Redo/lock barriers, no silent recapture, native Save one-second best-effort behavior and reentrancy, lock uncertainty/cancellation/preference rollback, guarded deletion, recovery clearing only after attached delivery, accepted-apply completion, no echo/history duplication and click-only bounded composer insertion. Ship private bridge/worker changes atomically; old/unknown protocol cannot weaken admission.",
+      "Exercise both completion orders, delayed persistence, result/authorization arrival permutations, supersession/native conflict, stale session/epoch/seq/edit/base, rejected peer, timeout/disposal and many panes. Controlled barriers in actual packaged executors prove real concurrency and no canonical edit until both successes/current guards; deterministic timing proves ordinary gap and captured expedite behavior."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Concurrent exact-stage validation intent and current-only join race matrix"
+      },
+      {
+        "level": "integration",
+        "name": "Actual independent validation overlap and captured action barriers"
+      }
+    ],
+    "planTaskId": "t23"
+  },
+  "citations": []
+}

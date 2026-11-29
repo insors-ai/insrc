@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "446730e54ef17542757dbaa1880773288cfe6be7a5bd0dd597d02784c0bab884",
+        "at": "2026-11-28T17:28:42.228Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b7c115d891582ab8",
+    "storyId": "s1",
+    "createdAt": "2026-11-28T17:28:41.961Z",
+    "updatedAt": "2026-11-28T17:28:41.961Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-28T16:23:27.605Z",
+    "epicSlug": "fix-scratchpad-reopening-readiness-across-editor",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "cd26b465a",
+        "ranAt": "2026-11-28T17:28:41.961Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5937,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

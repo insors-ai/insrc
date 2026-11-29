@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-29328b3a-a70c-4185-89ad-00e5f5b9fa9d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.460Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Package pinned Milkdown browser assets",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#335",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "56e52a281cc964887cfc14fefd840e15cf9d22d9fb9ee7f9fbac082ee021ceb1",
+        "at": "2026-11-27T19:02:27.460Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.462Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Package pinned Milkdown browser assets",
+    "summary": "Pin compatible 7.23.0 library packages and lock a deduplicated graph; no AI or remote asset/provider calls. Add distinct browser JS/CSS esbuild output alongside existing Node/CJS bundles; include local assets in VSIX and enforce CSP.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Pin compatible 7.23.0 library packages and lock a deduplicated graph; no AI or remote asset/provider calls.",
+      "Add distinct browser JS/CSS esbuild output alongside existing Node/CJS bundles; include local assets in VSIX and enforce CSP."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Pinned Milkdown browser JS/CSS, local CSP and VSIX assets"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

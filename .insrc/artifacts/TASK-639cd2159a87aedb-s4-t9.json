@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5c05d7c4-6a68-47f4-8eb1-333ad4d08fc9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:31.009Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Integration coverage: real-file race, fresh-parent registration, residual-window documentation",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#381",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "88881a416b2af3401bfeced8c25603b3be87e3952a59f8c54b5970d77606ff55",
+        "at": "2026-11-28T15:51:31.009Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:31.011Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integration coverage: real-file race, fresh-parent registration, residual-window documentation",
+    "summary": "Integration tests against a real temp-file config.toml: registerOne's full vibe branch held across precheck+add then released; a real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same path confirming no lost update; createTomlMcpConfigWriter's default production VibeConfigFs against a real temp-file config on a freshly-created parent directory; removeVibeProjectServer against a real temp-file project config. Document the residual check-to-rename window and the content-only comparison guarantee (inode/mode identity across an external byte-identical replacement is out of scope) alongside the sc4 contract.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "ac4: registerOne's vibe branch exercised end to end against a real temp-file config with no remaining unlocked write path",
+      "ac3: a real-file race between registerOne's lock-wrapped registration and the plugin's writer confirms no lost update",
+      "a freshly-created (non-existent) parent directory registration succeeds via createTomlMcpConfigWriter's default production VibeConfigFs",
+      "the residual check-to-rename window and content-only comparison guarantee are documented alongside sc4"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "registerOne's full vibe branch against a real temp-file config.toml, confirming the lock is held across the precheck and the simulated external add, then released"
+      },
+      {
+        "level": "integration",
+        "name": "A real-file race between registerOne's lock-wrapped registration and the plugin's own upsertServer against the same path, confirming no lost update"
+      },
+      {
+        "level": "integration",
+        "name": "createTomlMcpConfigWriter with its default production VibeConfigFs against a real temp-file config on a freshly-created parent directory"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

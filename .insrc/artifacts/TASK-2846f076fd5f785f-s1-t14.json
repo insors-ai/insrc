@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3f04cd9f-2bca-4a6b-a106-dd45f029f5c1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.620Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify real rich authoring, Send and note actions",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t13",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#347",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e41036e19755d8c0eda29ddd6a5f8543fc2c2c8b105cb59bf63bb4bee07c1257",
+        "at": "2026-11-27T19:02:27.620Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.623Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify real rich authoring, Send and note actions",
+    "summary": "Exercise actual editor interaction and chat routing after lifecycle qualification.",
+    "size": "M",
+    "order": 14,
+    "acceptanceChecks": [
+      "On supported-floor/current real VS Code hosts, exercise image paste/drop, URL paste and workspace link/image pickers under production CSP/offline operation.",
+      "Verify remembered lock across new panes, locked/editable accessible selection Send, exact selected text/focus capture, size cap and chat closed/ready/disposed paths; selection never inserts and Send never submits.",
+      "Exercise dirty/pending/recovery deletion cancellation, clean close/unlink failure, unrelated-tab isolation and menu/browse refresh with disposed UI. Record missing/failed required qualification as blocking."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Real paste/drop/pickers and locked/editable Send with closed/ready/disposed chat"
+      },
+      {
+        "level": "live",
+        "name": "Deletion and menu/browse refresh across groups"
+      }
+    ],
+    "planTaskId": "t14"
+  },
+  "citations": []
+}

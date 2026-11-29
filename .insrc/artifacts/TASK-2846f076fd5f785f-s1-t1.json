@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8c071b07-bbf7-4860-8cb7-d5265e908bc0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.456Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Stable scratchpad identity and validated editor protocol",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#334",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e3799090f9ee8d638e75a7d4629f28f31dc7995a1d0d42512225c6b04be0994e",
+        "at": "2026-11-27T19:02:27.456Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.459Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Stable scratchpad identity and validated editor protocol",
+    "summary": "Add shared sc1 home/basename identity and read-only store resolver without s7 metadata or workspace inference. Define closed runtime-validated session/sequence/base-version/digest/edit-parent, receipt/ack/conflict/command/asset unions; ordinary messages capped at 2 MiB and notes at 1 MiB UTF-8.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Add shared sc1 home/basename identity and read-only store resolver without s7 metadata or workspace inference.",
+      "Define closed runtime-validated session/sequence/base-version/digest/edit-parent, receipt/ack/conflict/command/asset unions; ordinary messages capped at 2 MiB and notes at 1 MiB UTF-8."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Stable home/basename identity, refused paths and closed protocol bounds"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

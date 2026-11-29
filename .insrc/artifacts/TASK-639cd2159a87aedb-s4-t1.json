@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-001973ef-c9fe-4e4d-9057-6cfdc9433bf4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.977Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Expose defaultVibeConfigPath()",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#373",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9f0c5d9b9a519a53c17ea6ba7cf448c90f92264865ed8e9dbd871a2bd0fffd3e",
+        "at": "2026-11-28T15:51:30.978Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:30.980Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Expose defaultVibeConfigPath()",
+    "summary": "Add defaultVibeConfigPath() to mcp-register.ts, exposing the path defaultVibeConfigText/defaultVibeHome already compute inline, so registerOne and the new lock primitive agree on one path.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "defaultVibeConfigPath() returns the same string every call, matching defaultVibeHome's own existing path computation",
+      "registerOne is updated to call it instead of recomputing the path inline"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "defaultVibeConfigPath() returning the same string from every call site"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0fab7552-43a0-401a-96e2-460273f58356",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:31.004Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Delete the superseded line-based TOML helper",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#380",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "44df9b7719d15c938e91572a27f59afbe03a21b6143e64ac460e08cdfc3d25d9",
+        "at": "2026-11-28T15:51:31.004Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:31.007Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Delete the superseded line-based TOML helper",
+    "summary": "Delete src/shared/toml-inline-list.ts and its test, now that both consumers (createTomlMcpConfigWriter and removeVibeProjectServer) are rewired; update every remaining reference (commands.test.ts's allowedShared list).",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "src/shared/toml-inline-list.ts and its test no longer exist",
+      "no production or test file references moveInlineListToTables/TomlInlineListError"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "no production or test file under src/ or vscode-plugin/src/ references moveInlineListToTables, TomlInlineListError, or toml-inline-list.ts"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

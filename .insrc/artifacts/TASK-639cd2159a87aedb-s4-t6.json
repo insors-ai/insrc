@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-27093ac8-99db-432e-8f86-33e9560ea5ae",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.996Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Lock registerOne's vibe-branch precheck + external vibe mcp add call",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#378",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "f195880e74ebabc4d7634bf8fd8587b70cb48fe1b6206e6f92f65132eab9880a",
+        "at": "2026-11-28T15:51:30.996Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:30.998Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Lock registerOne's vibe-branch precheck + external vibe mcp add call",
+    "summary": "Wrap the existing precheck (vibeConfigText + vibeConfigHasServer) and the external `vibe mcp add` subprocess call in acquireVibeConfigLock(defaultVibeConfigPath(), fs), releasing in a finally regardless of the subprocess outcome; report action:'failed' with a busy reason when the lock cannot be acquired, without attempting the precheck or the add.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "ac3: registerOne's vibe branch holds the lock across its precheck and the external add, releasing it in a finally regardless of the subprocess's own outcome",
+      "ac3: registerOne reports busy/failed cleanly when the lock cannot be acquired, without attempting the precheck or the external add",
+      "the existing parse-failure vs. genuinely-absent-config distinction in registerOne's outer try/catch is preserved unchanged (c1)"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "registerOne's vibe branch acquiring the lock before its precheck and the external add call, and releasing it in a finally regardless of the subprocess outcome"
+      },
+      {
+        "level": "unit",
+        "name": "registerOne reporting busy/failed when the lock cannot be acquired, without attempting the precheck or the external add"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bf1a6271-2341-47b2-b153-a6a7d4e62f23",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T14:34:19.949Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Requalify concurrent proof lifecycle and affected native editor behavior",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t23",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#372",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "bc9d451b2191d20d3f371e3c0f52c597e395bfbba18053694d05d8a1dad2b7dc",
+        "at": "2026-11-28T18:58:19.549Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T14:34:19.956Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Requalify concurrent proof lifecycle and affected native editor behavior",
+    "summary": "Rerun full supported/refused Markdown corpus and actual packaged configured/host worker parity/CSP qualification with every prior fidelity assertion; verify no input-thread full checks, one serialization, continuous typing and resumed render during either busy executor. Prove concurrency and canonical proof adoption use actual production execution, not only mocked allowed results. Rerun affected deterministic scheduler, state, protocol, recovery, queue, source/candidate cache, captured action, native Save/lock/preference, authoring/Send/delete/refresh and activation regressions. Missing, skipped, false-positive or unexercised required cases block acceptance. On private-display supported-floor/current real VSCode hosts repeat native Save/Undo/Redo/revert/autosave, multipane/cross-window conflict, rich paste/drop/pickers, locked/editable explicit Send with chat readiness/disposal, guarded delete/refresh and six interrupted-process/fresh-host recovery phases. Exercise pending concurrent proof/canonical adoption where those phases changed; no active user desktop automation or skipped required coverage. Refresh current evidence associations for affected existing task named tests, preserving historical successes and failures. Retain version, source, process, probe and proof-lifecycle evidence per scenario; distinguish builder-reported live results from daemon-run tests. Update relevant generated design artifacts if implementation changes ordering/ownership. Hand off full-bound latency and final production VSIX/task/ac1-ac4 acceptance to existing t15 using approved LLD9 acknowledgement ceiling1500ms and unchanged150ms median render. Keep t24's passed functional requalification/history; do not lower note/message bounds,change clocks,drop slow/missing samples,label receipt as ack or weaken checks.",
+    "size": "L",
+    "order": 23,
+    "acceptanceChecks": [
+      "Rerun full supported/refused Markdown corpus and actual packaged configured/host worker parity/CSP qualification with every prior fidelity assertion; verify no input-thread full checks, one serialization, continuous typing and resumed render during either busy executor. Prove concurrency and canonical proof adoption use actual production execution, not only mocked allowed results.",
+      "Rerun affected deterministic scheduler, state, protocol, recovery, queue, source/candidate cache, captured action, native Save/lock/preference, authoring/Send/delete/refresh and activation regressions. Missing, skipped, false-positive or unexercised required cases block acceptance.",
+      "On private-display supported-floor/current real VSCode hosts repeat native Save/Undo/Redo/revert/autosave, multipane/cross-window conflict, rich paste/drop/pickers, locked/editable explicit Send with chat readiness/disposal, guarded delete/refresh and six interrupted-process/fresh-host recovery phases. Exercise pending concurrent proof/canonical adoption where those phases changed; no active user desktop automation or skipped required coverage.",
+      "Refresh current evidence associations for affected existing task named tests, preserving historical successes and failures. Retain version, source, process, probe and proof-lifecycle evidence per scenario; distinguish builder-reported live results from daemon-run tests. Update relevant generated design artifacts if implementation changes ordering/ownership.",
+      "Hand off full-bound latency and final production VSIX/task/ac1-ac4 acceptance to existing t15 using approved LLD9 acknowledgement ceiling1500ms and unchanged150ms median render. Keep t24's passed functional requalification/history; do not lower note/message bounds,change clocks,drop slow/missing samples,label receipt as ack or weaken checks."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Packaged concurrent validation fidelity CSP and affected editor regressions"
+      },
+      {
+        "level": "live",
+        "name": "Supported-floor/current concurrent validation native lifecycle authoring and interrupted recovery"
+      }
+    ],
+    "planTaskId": "t24"
+  },
+  "citations": []
+}

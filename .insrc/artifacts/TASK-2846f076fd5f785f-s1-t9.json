@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-707f4672-ac93-452c-bc7f-fd5ca124e31d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.599Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Support portable image and workspace link authoring",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#342",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "017d53cc3648af0c62b0321e3e2e7e6e3fa6377904cea24c8cced4a29eaefd0d",
+        "at": "2026-11-27T19:02:27.600Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.601Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Support portable image and workspace link authoring",
+    "summary": "Override Crepe inline/block upload for paste/drop and host-chosen image insertion; validate asset root/type, 10 MiB image bound and exclusive names. Persist relative Markdown paths; display through proxyDomURL/asWebviewUri only, never save blob:/vscode-webview: URLs. Provide workspace link/image pickers and URL-as-link paste in the same pane; failed/cancelled upload inserts no broken reference or remote call.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Override Crepe inline/block upload for paste/drop and host-chosen image insertion; validate asset root/type, 10 MiB image bound and exclusive names.",
+      "Persist relative Markdown paths; display through proxyDomURL/asWebviewUri only, never save blob:/vscode-webview: URLs.",
+      "Provide workspace link/image pickers and URL-as-link paste in the same pane; failed/cancelled upload inserts no broken reference or remote call."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Asset root/type/size/exclusive names and upload failures"
+      },
+      {
+        "level": "integration",
+        "name": "Crepe image callbacks preserve relative Markdown URLs"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

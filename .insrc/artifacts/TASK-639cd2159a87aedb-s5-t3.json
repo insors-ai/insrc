@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fb4cf914-ead3-42dd-bb91-7da5144fea5e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.960Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Add vibeThinkingDowngradeWarning",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#385",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1342870e4eaa221f86a0ab5c3ec847d0f80907a18a20aa4b9ac23923ff455539",
+        "at": "2026-11-29T07:52:05.961Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.961Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add vibeThinkingDowngradeWarning",
+    "summary": "New function detecting the installed CLI's own live-confirmed silent-downgrade stderr wording naming a specific claimed effort value.",
+    "size": "S",
+    "order": 3,
+    "acceptanceChecks": [
+      "returns true when stderr contains the live-confirmed downgrade wording naming the exact claimed effort",
+      "returns false for unrelated stderr content or a different effort's downgrade wording"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort"
+      },
+      {
+        "level": "unit",
+        "name": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

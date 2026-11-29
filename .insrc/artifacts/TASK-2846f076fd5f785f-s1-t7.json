@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-252ba4d3-36c4-4485-9dea-29470930d2ad",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.475Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Bind the custom editor to native document lifecycle",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#340",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "fee9e8ec4510693ea484b7d9b8ed7e452e9d6d060578d74feec78cd0d2b7cd2e",
+        "at": "2026-11-27T19:02:27.475Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.594Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Bind the custom editor to native document lifecycle",
+    "summary": "Register scoped insrc.scratchpad.editor with CustomTextEditorProvider and inject host APIs through activation; reject unrelated or refused URIs. Remove library history plugin array before creation and rebind keys/actions to correct-document host undo/redo after draining. Standard Save drains; onWillSave is best effort only; autosave may save earlier canonical state while pending text remains recoverable. Broadcast host/undo/external changes without secondary history or echo. Dispose listeners/sessions cleanly and support multiple groups; no private native editor APIs or native-save O_NOFOLLOW claim.",
+    "size": "L",
+    "order": 7,
+    "acceptanceChecks": [
+      "Register scoped insrc.scratchpad.editor with CustomTextEditorProvider and inject host APIs through activation; reject unrelated or refused URIs.",
+      "Remove library history plugin array before creation and rebind keys/actions to correct-document host undo/redo after draining.",
+      "Standard Save drains; onWillSave is best effort only; autosave may save earlier canonical state while pending text remains recoverable. Broadcast host/undo/external changes without secondary history or echo.",
+      "Dispose listeners/sessions cleanly and support multiple groups; no private native editor APIs or native-save O_NOFOLLOW claim."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Correct-target save/undo/redo drain and provider disposal"
+      },
+      {
+        "level": "live",
+        "name": "Native TextDocument undo/save/autosave and host change propagation"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

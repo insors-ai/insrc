@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-31bf12a0-ac18-42a2-a32a-420b0cb52050",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.611Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove browser behavior and Markdown preservation",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#345",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "bfc517731ddad33bca78bf20fe7072e7464350b18ac3a816f5dae107ff12ce52",
+        "at": "2026-11-27T19:02:27.611Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.613Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove browser behavior and Markdown preservation",
+    "summary": "Run real packaged-browser tests with local CSP, editable/locked selection and keyboard Send focus, asset callbacks, update/ack ordering and no initialization write. Run full Markdown corpus including Unicode/CRLF/unknown syntax, supported edit preservation and unsafe-edit refusal. Keep original/draft on failure. Run scoped host/store/panel/wiring regressions, strict typecheck and legacy-channel absence checks; actual library behavior cannot be proven by fake DOM alone.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "Run real packaged-browser tests with local CSP, editable/locked selection and keyboard Send focus, asset callbacks, update/ack ordering and no initialization write.",
+      "Run full Markdown corpus including Unicode/CRLF/unknown syntax, supported edit preservation and unsafe-edit refusal. Keep original/draft on failure.",
+      "Run scoped host/store/panel/wiring regressions, strict typecheck and legacy-channel absence checks; actual library behavior cannot be proven by fake DOM alone."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Packaged-browser Markdown corpus, lock/Send/assets and bridge race matrix"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

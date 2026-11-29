@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "9ad37d8169f60d3bcdbe060483ab589e335e346a068b9e3e3402db1e55d5975e",
+        "at": "2026-11-28T17:30:45.452Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T19:02:15.264Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-20e27555-56e9-45fc-936b-4cba958b5379",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T17:11:43.881Z",
+    "epicCreatedAt": "2026-11-28T16:23:27.605Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b7c115d891582ab8",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "fix-scratchpad-reopening-readiness-across-editor",
+    "updatedAt": "2026-11-28T17:28:41.961Z"
+  },
+  "body": {
+    "focus": "Diagnose and repair the approved ISSUE-b7c115d891582ab8 existing scratchpad reopen/readiness contract across editor groups; preserve safety and native behavior, add deterministic and supported-floor/current native validation.",
+    "producesLld": false,
+    "commit": "cd26b465a",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Diagnosed the native failure: awaitEditor froze column1 while the exact document pane was initialized and active in column2. Reused existing targetActive identity guard for readiness, pinning one pane session and preserving initialization, disposal, timeout and explicit fallback. Removed test-only Proxy instrumentation that violated read-only tabGroups.close identity, and await actual split-pane initialization before the clean-delete assertion. Two new regression cases failed against prior code (30pass/2fail) and all32 now pass; host/browser production typechecks passed. Fresh private Linux X11 VSCode1.141.0 and1.146.0 each passed native actions, all15lifecycle/interruption/recovery scenarios, and authoring including12reopen cycles. Actual configured/host proof observations retained. Evidence and source equality: docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/VALIDATION.json and /tmp/.insrc/scratchpad-reopen-qualification.json. Original S001 t24 and full-bound t15 still require fresh gate runs; this does not claim their completion.",
+    "testRecord": {
+      "md": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-authoring-host.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T17:28:41.961Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T17:28:41.961Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-native.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T17:28:41.961Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/VALIDATION.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T17:28:41.961Z"
+      }
+    ]
+  },
+  "citations": []
+}

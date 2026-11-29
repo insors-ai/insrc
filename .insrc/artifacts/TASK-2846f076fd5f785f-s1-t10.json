@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b97b89b4-97b5-4546-aefd-50ef0e3a6028",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.603Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Coordinate safe deletion and list refresh",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#343",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "1d4c0776d9b45515265abcaf5915445298e16ead7bbefb6cc6181d1202bce442",
+        "at": "2026-11-27T19:02:27.603Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.605Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Coordinate safe deletion and list refresh",
+    "summary": "Both browse/chat deletion use one async exact-URI operation: serialize/drain, inspect all groups, cancel dirty/pending/recovery, await clean targeted close and recheck/revalidate before guarded unlink. Close cancellation leaves file; unlink failure attempts reopen and reports failure; never close unrelated tabs or promise cross-window exclusion. One scoped disposable save listener coalesces browse/menu refresh, catches failures independently and never opens closed UI; creation/deletion refresh same boundary.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "Both browse/chat deletion use one async exact-URI operation: serialize/drain, inspect all groups, cancel dirty/pending/recovery, await clean targeted close and recheck/revalidate before guarded unlink.",
+      "Close cancellation leaves file; unlink failure attempts reopen and reports failure; never close unrelated tabs or promise cross-window exclusion.",
+      "One scoped disposable save listener coalesces browse/menu refresh, catches failures independently and never opens closed UI; creation/deletion refresh same boundary."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Exact-URI delete dirty/pending/cancel/close/unlink matrix and independent refresh failures"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

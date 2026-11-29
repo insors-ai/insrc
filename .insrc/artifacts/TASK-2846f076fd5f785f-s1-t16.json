@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5b9b9a53-734c-4e44-813f-37c5ef9b9bf9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T09:00:58.840Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Factor and qualify the exact configured codec for background execution",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#363",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "62370d4fab7b494ed13921bb77dfebe51dce52cf0fb402acad6d07bb01ac6457",
+        "at": "2026-11-28T09:00:58.840Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:00:58.845Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Factor and qualify the exact configured codec for background execution",
+    "summary": "Extract the actual live configured Milkdown schema/serializer and equivalent actual-document intent fingerprint into a worker-compatible boundary; preserve all comparator semantics, including only the established heading-id exception. Expected intent comes from the immutable editor document, never from parsing the candidate itself. Package fixed local single-bundle pane codec and host grammar executor entrypoints. Browser loading uses trusted bundled bytes and blob/data-compatible worker loading with minimal worker-src; retain connect-src none, no eval/document-controlled code, no AI/remote calls. Workers have no file/chat/command authority. Before changing observation, prove exact live/worker parse/serialize/intent parity across supported/refusal corpus and packaged CSP startup/disposal. Worker failure retains source/draft and blocks admission; unavailable parity/CSP evidence blocks dependent work.",
+    "size": "M",
+    "order": 15,
+    "acceptanceChecks": [
+      "Extract the actual live configured Milkdown schema/serializer and equivalent actual-document intent fingerprint into a worker-compatible boundary; preserve all comparator semantics, including only the established heading-id exception. Expected intent comes from the immutable editor document, never from parsing the candidate itself.",
+      "Package fixed local single-bundle pane codec and host grammar executor entrypoints. Browser loading uses trusted bundled bytes and blob/data-compatible worker loading with minimal worker-src; retain connect-src none, no eval/document-controlled code, no AI/remote calls. Workers have no file/chat/command authority.",
+      "Before changing observation, prove exact live/worker parse/serialize/intent parity across supported/refusal corpus and packaged CSP startup/disposal. Worker failure retains source/draft and blocks admission; unavailable parity/CSP evidence blocks dependent work.",
+      "Qualify startup, timeout, cancellation/disposal and exact executor-epoch rejection; bound ownership to one active plus latest queued job and separate bounded base/candidate transfers. Fixed code only; do not retain an unbounded cache or block input while an obsolete worker finishes."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Live configured-codec versus background-worker parity and packaged CSP lifecycle"
+      },
+      {
+        "level": "unit",
+        "name": "Bounded worker startup timeout cancellation epoch and data-transfer contract"
+      }
+    ],
+    "planTaskId": "t16"
+  },
+  "citations": []
+}

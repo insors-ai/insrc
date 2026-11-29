@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-25fa78fe-d6c5-42df-9704-9de2dadcf483",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T07:52:05.971Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Live-verify the whole shipped cli-vibe family against the installed binary",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s5-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#389",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "90410e23fdb594229b28312c9a249c93439294dd65e740426e6983ca24dc8121",
+        "at": "2026-11-29T07:52:05.971Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:05.972Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live-verify the whole shipped cli-vibe family against the installed binary",
+    "summary": "Gated behind INSRC_LIVE_TESTS=1: every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases) and its full declared efforts list dispatches successfully with vibeActiveModelMatches confirming the observed active_model; the tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms, including the renamed mid-tier default.",
+    "size": "S",
+    "order": 7,
+    "acceptanceChecks": [
+      "every shipped cli-vibe model id dispatches successfully with vibeActiveModelMatches confirming the observed active_model",
+      "every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection",
+      "the tier defaults and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default"
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases 'mistral-vibe-cli-latest'/'mistral-medium-3.5') dispatches successfully with vibeActiveModelMatches confirming the observed active_model"
+      },
+      {
+        "level": "live",
+        "name": "Every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection"
+      },
+      {
+        "level": "live",
+        "name": "The tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

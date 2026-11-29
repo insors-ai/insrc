@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-de1f4a72-1e10-4cec-8d77-13f8a34082ea",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:51:30.990Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "envelope": {
+      "description": "VibeConfigAccess write side: upsertServer/removeServer surgical edits",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-639cd2159a87aedb-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#376",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "3eeefd20364ef66760427eef3edf7631fcd9148c8528ad3ccd4f1f5e4b98b997",
+        "at": "2026-11-28T15:51:30.990Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T15:51:30.992Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "VibeConfigAccess write side: upsertServer/removeServer surgical edits",
+    "summary": "Byte-preserving surgical edit engine over the parsed structure (unrelated servers/settings/comments survive verbatim): 'unchanged' | 'written' | 'refused' outcomes, the corrected three-case field-merge rule (key omitted retains, key present with a defined value sets, key present but explicit undefined clears; any incoming property outside name/command/args is never read), the lstat+re-read check immediately before the atomic rename (content-only comparison; the residual check-to-rename window documented as an accepted, bounded limit), using acquireVibeConfigLock/release internally for its own held-lock window.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "ac2: command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases, never clearing a caller-supplied value",
+      "upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome",
+      "an incoming property outside name/command/args is read by nothing and never errors"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "command/args retain (key absent) vs set (key present, defined) vs clear (key present, explicit undefined) as three distinct, correctly-ordered cases"
+      },
+      {
+        "level": "unit",
+        "name": "an incoming property outside name/command/args is read by nothing and never errors"
+      },
+      {
+        "level": "unit",
+        "name": "upsertServer/removeServer hold acquireVibeConfigLock for their own edit window and release it regardless of outcome"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

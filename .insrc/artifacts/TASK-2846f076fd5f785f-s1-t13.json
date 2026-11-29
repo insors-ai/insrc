@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-93aec6a6-b1d4-4d4e-822d-6a4fa27612ea",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.616Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify VS Code document lifecycle and recovery",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#346",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "479662e6c7beb76dac5e690baccdf43b359b314b6edd96d1250d3c298e9ea6e0",
+        "at": "2026-11-27T19:02:27.616Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.618Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify VS Code document lifecycle and recovery",
+    "summary": "Run required real host tests at supported floor 1.141.0 and current 1.146.0 where available, recording exact versions and unavailable coverage. Cover edit/save/dirty/undo/redo/revert/autosave, external edits and second-window conflicts, multiple groups, close/reload during delayed receipt/apply/ack, and bounded recovery without false saved state. Record failures and unavailable required host coverage as blocking, not skipped-success; retain all drafts/source on fault probes.",
+    "size": "L",
+    "order": 13,
+    "acceptanceChecks": [
+      "Run required real host tests at supported floor 1.141.0 and current 1.146.0 where available, recording exact versions and unavailable coverage.",
+      "Cover edit/save/dirty/undo/redo/revert/autosave, external edits and second-window conflicts, multiple groups, close/reload during delayed receipt/apply/ack, and bounded recovery without false saved state.",
+      "Record failures and unavailable required host coverage as blocking, not skipped-success; retain all drafts/source on fault probes."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Supported-floor/current host save/revert/undo/autosave/external-edit multipane and cross-window matrix"
+      },
+      {
+        "level": "live",
+        "name": "Close/reload with delayed receipt/apply/ack retains drafts"
+      }
+    ],
+    "planTaskId": "t13"
+  },
+  "citations": []
+}

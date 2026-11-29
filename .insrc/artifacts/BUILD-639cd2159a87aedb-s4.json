@@ -1,0 +1,188 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 40,
+        "contentHash": "916510bf6afe4ab96b9d1d5483484fdd51fa7a7f725264867545782fc5127c83",
+        "at": "2026-11-28T19:25:02.943Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 40,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T05:39:34.131Z",
+        "override": {
+          "reason": "Automated code review is globally disabled (insrc_code_review_step errors immediately, \"being rewritten\"), so this tracked Story's BUILD can never get a CR sibling record and is permanently stuck notPending in insrc_present's review-pane list. Four rounds of a real external code review were nonetheless run manually against the final commits (see /tmp/.insrc/review-packet-639cd2159a87aedb-s4.md), finding and fixing 10 real bugs. User explicitly authorized approving past the missing CR: \"build approved, the missing CR can be ignored. approve with override.\""
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-3ebffa2c-5080-4310-b1e1-0a70d69171ff",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T15:59:16.637Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s4",
+    "revision": 40,
+    "updatedAt": "2026-11-28T19:23:23.929Z",
+    "authoredBy": "controller",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": false
+      },
+      {
+        "id": "t8",
+        "passed": true
+      },
+      {
+        "id": "t9",
+        "passed": true
+      }
+    ],
+    "summary": "Three real-filesystem integration tests: registerOne's vibe branch holding its lock across precheck+add against a real temp config.toml; a real-file race where the plugin's upsertServer is refused while the lock is held and succeeds with no lost update on retry; and createTomlMcpConfigWriter's default production VibeConfigFs creating a fresh parent directory for a real temp file. The residual check-to-rename window and content-only comparison guarantee were already documented alongside sc4 (LLD 9.1 + the commit() doc comment in vibe-config-access.ts) — confirmed, no new doc needed.",
+    "testRecord": {
+      "md": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/mcp-register.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/mcp-register.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/vibe-config-access.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/vibe-config-access.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/__tests__/adapter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/__tests__/commands.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/__tests__/fakes.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/__tests__/writers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/toml-mcp-writer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/toml-inline-list.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/toml-inline-list.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/db/__tests__/fixtures/session-source-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-28T19:23:23.929Z"
+      }
+    ],
+    "commit": "80a321ad9"
+  },
+  "citations": []
+}

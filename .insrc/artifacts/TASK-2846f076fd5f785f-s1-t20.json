@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0d929828-3e2d-4494-a16e-9695ec2b3419",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T09:00:58.886Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Flush captured generations for explicit and native lifecycle actions",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t19",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#367",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "f229ff9edeee7462679b26a3f03bc554a2dabe5d1a08053c5dfd02a71fb94d15",
+        "at": "2026-11-28T09:00:58.887Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:00:58.892Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Flush captured generations for explicit and native lifecycle actions",
+    "summary": "Save/Send/Undo/Redo explicitly cancel idle delay and flush their captured immutable generation through validation and canonical acknowledgement before acting. Later typing cannot silently extend or replace capture; Send preserves exact captured selection and inserts once without submission. Lock blocks new editing immediately, completes captured validation/application while still permitted, then commits lock; refusal/failure retains draft and shows actual state. Do not leave a partially locked pane silently losing edits. Native Save requests bounded renderer flush without command-queue reentrancy/deadlock; onWillSave remains best effort, can save earlier canonical text with pending recovery, and never reports local-only text saved. Dispose/close cancels waiters safely and pending deletion cancels. Preserve all existing same-pane authoring, remembered lock, scoped activation, asset/CSP, browse/create/delete/refresh and text-fallback behavior; no legacy document channels or sibling feature additions.",
+    "size": "L",
+    "order": 19,
+    "acceptanceChecks": [
+      "Save/Send/Undo/Redo explicitly cancel idle delay and flush their captured immutable generation through validation and canonical acknowledgement before acting. Later typing cannot silently extend or replace capture; Send preserves exact captured selection and inserts once without submission.",
+      "Lock blocks new editing immediately, completes captured validation/application while still permitted, then commits lock; refusal/failure retains draft and shows actual state. Do not leave a partially locked pane silently losing edits.",
+      "Native Save requests bounded renderer flush without command-queue reentrancy/deadlock; onWillSave remains best effort, can save earlier canonical text with pending recovery, and never reports local-only text saved. Dispose/close cancels waiters safely and pending deletion cancels.",
+      "Preserve all existing same-pane authoring, remembered lock, scoped activation, asset/CSP, browse/create/delete/refresh and text-fallback behavior; no legacy document channels or sibling feature additions."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Captured Save Send Undo Redo lock barriers and native Save reentrancy"
+      },
+      {
+        "level": "integration",
+        "name": "Later typing retained through action flush failure and pane disposal"
+      }
+    ],
+    "planTaskId": "t20"
+  },
+  "citations": []
+}

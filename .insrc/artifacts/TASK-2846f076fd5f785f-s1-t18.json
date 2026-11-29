@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-451fd012-6ca1-462a-9f3c-eef39e9f0bda",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T09:00:58.863Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Move full-document checks off the typing path",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t17",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#365",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e401124fe7468132e2188fc7b49ca58c8541398c440500338a1d46b83f4c3942",
+        "at": "2026-11-28T09:00:58.863Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T09:00:58.869Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Move full-document checks off the typing path",
+    "summary": "Replace synchronous appendTransaction admission with immediate immutable intent capture and at most one serialization for bounded recovery staging. No full grammar/round-trip/inventory checks run in input dispatch; initialization/host echoes/selection do not stage or reset timer. Use a 300ms trailing-edge content-edit gap, no periodic max-wait validation during continuous typing. Dispatch latest immutable candidate to the pane codec executor with exact pane/session/epoch/sequence/base/configured-codec identity. Bound each executor to one active plus latest queued job; newer typing invalidates results without blocking rendering. Discard stale/failed results, schedule newest after its own gap and cancel timers/jobs/waiters on disposal while retaining recovery. Measure serialization/intent capture as well as validation; moving checks must actually improve full-bound render responsiveness, not merely reschedule the same renderer-thread freeze.",
+    "size": "M",
+    "order": 17,
+    "acceptanceChecks": [
+      "Replace synchronous appendTransaction admission with immediate immutable intent capture and at most one serialization for bounded recovery staging. No full grammar/round-trip/inventory checks run in input dispatch; initialization/host echoes/selection do not stage or reset timer.",
+      "Use a 300ms trailing-edge content-edit gap, no periodic max-wait validation during continuous typing. Dispatch latest immutable candidate to the pane codec executor with exact pane/session/epoch/sequence/base/configured-codec identity.",
+      "Bound each executor to one active plus latest queued job; newer typing invalidates results without blocking rendering. Discard stale/failed results, schedule newest after its own gap and cancel timers/jobs/waiters on disposal while retaining recovery.",
+      "Measure serialization/intent capture as well as validation; moving checks must actually improve full-bound render responsiveness, not merely reschedule the same renderer-thread freeze."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Trailing-gap scheduler continuous typing supersession and disposal"
+      },
+      {
+        "level": "integration",
+        "name": "Actual Milkdown immediate render and resumed typing during delayed validation"
+      }
+    ],
+    "planTaskId": "t18"
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-58937b19-2bfc-4343-b1fb-32a7875f3cb3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.595Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Route explicit selection Send into the chat composer",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#341",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "02b6e9ad8e498d95246cbf517e82a6deb391ee6a1eff99e88f94af7bec215861",
+        "at": "2026-11-27T19:02:27.596Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.598Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Route explicit selection Send into the chat composer",
+    "summary": "Click/keyboard activation captures immutable pane/session/draft-sequence/document-version and exact plain selected text with paragraph boundaries before focus changes. Drain captured sequence, validate compatible source, cap at 65,536 UTF-8 bytes including ellipsis and use reveal/ready/disposed/insert route once without submission. Selection alone does nothing; incompatible stale source retains snapshot and reports retry, never silently recaptures.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Click/keyboard activation captures immutable pane/session/draft-sequence/document-version and exact plain selected text with paragraph boundaries before focus changes.",
+      "Drain captured sequence, validate compatible source, cap at 65,536 UTF-8 bytes including ellipsis and use reveal/ready/disposed/insert route once without submission.",
+      "Selection alone does nothing; incompatible stale source retains snapshot and reports retry, never silently recaptures."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Exact captured selection, UTF-8 cap, stale source and chat readiness/disposal"
+      },
+      {
+        "level": "integration",
+        "name": "Pointer/keyboard Send selection preservation and no submission"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

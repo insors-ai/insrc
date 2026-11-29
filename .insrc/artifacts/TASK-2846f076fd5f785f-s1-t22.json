@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-beffa914-7feb-43dc-9d3f-1e7731b2e38f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-28T14:34:19.918Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Adopt fully checked candidate proofs on exact canonical confirmation",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t21",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#370",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9cf20cfe47cbaf7d72b630a4dc56793e1810af88b64c84276a3e1e89c71f464b",
+        "at": "2026-11-28T14:34:19.918Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-28T14:34:19.926Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Adopt fully checked candidate proofs on exact canonical confirmation",
+    "summary": "Reuse the existing job/verifier and fixed worker/client boundaries. Retain only executor-local deeply immutable fully checked source/inventory proofs, at most one current base and one bounded candidate handoff, never AST, live editor objects, cross-executor proof or native apply permission. Every existing source/candidate semantic, serialization/roundtrip, raw fingerprint, protected-span, EOL, size and actual-intent assertion remains. Bind candidate handoff to its successful job and exact generation/base identity within the same worker epoch and codec version. Only actual canonical confirmation of accepted provenance, exact source bytes, version and digest atomically replaces the previous base. Do not infer confirmation from a receipt, prepared result, renderer boolean, matching digest alone or predicted version. Reconcile matching own native change and document-state-before-apply-ack ordering without prematurely losing a valid handoff. Preserve accepted older apply/newer staged typing behavior; proof adoption never authorizes the newer draft or changes its visible text. Unrelated change, wrong bytes/version/digest/provenance, supersession before accepted apply, failed/refused/timed-out check, invalidation token, codec/epoch change, closure or reload invalidates reuse and falls back to complete source verification. Active obsolete jobs cannot repopulate cleared proof state. Qualify real configured and independent host executors: parse/cache instrumentation proves next-base source reuse, fresh candidate/intent/protected-span checking and cold fallback. Cover forged/replayed/cross-pane identities, both change/ack orders, cancellation/disposal and bounded retained memory; all original syntax outcomes remain.",
+    "size": "L",
+    "order": 21,
+    "acceptanceChecks": [
+      "Reuse the existing job/verifier and fixed worker/client boundaries. Retain only executor-local deeply immutable fully checked source/inventory proofs, at most one current base and one bounded candidate handoff, never AST, live editor objects, cross-executor proof or native apply permission. Every existing source/candidate semantic, serialization/roundtrip, raw fingerprint, protected-span, EOL, size and actual-intent assertion remains.",
+      "Bind candidate handoff to its successful job and exact generation/base identity within the same worker epoch and codec version. Only actual canonical confirmation of accepted provenance, exact source bytes, version and digest atomically replaces the previous base. Do not infer confirmation from a receipt, prepared result, renderer boolean, matching digest alone or predicted version.",
+      "Reconcile matching own native change and document-state-before-apply-ack ordering without prematurely losing a valid handoff. Preserve accepted older apply/newer staged typing behavior; proof adoption never authorizes the newer draft or changes its visible text.",
+      "Unrelated change, wrong bytes/version/digest/provenance, supersession before accepted apply, failed/refused/timed-out check, invalidation token, codec/epoch change, closure or reload invalidates reuse and falls back to complete source verification. Active obsolete jobs cannot repopulate cleared proof state.",
+      "Qualify real configured and independent host executors: parse/cache instrumentation proves next-base source reuse, fresh candidate/intent/protected-span checking and cold fallback. Cover forged/replayed/cross-pane identities, both change/ack orders, cancellation/disposal and bounded retained memory; all original syntax outcomes remain."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Exact canonical candidate proof adoption invalidation and bounded lifetime"
+      },
+      {
+        "level": "integration",
+        "name": "Real configured and host worker candidate reuse preserves every fidelity check"
+      }
+    ],
+    "planTaskId": "t22"
+  },
+  "citations": []
+}

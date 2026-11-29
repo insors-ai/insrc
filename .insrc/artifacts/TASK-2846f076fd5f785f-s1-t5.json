@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e7de4ef4-4f29-4c76-b5bb-05a857f9705e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.469Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Persist pending drafts and handle editor recovery",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#338",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "4891e6e546b65dedfef7ca07002987bb77f7db8a467b6b0ca02b668841d75dd9",
+        "at": "2026-11-27T19:02:27.469Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.470Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Persist pending drafts and handle editor recovery",
+    "summary": "Persist bounded latest received/unapplied per-document draft before receipt; clear only committed or explicitly discarded. Dispose must not cancel accepted safe edit or delete recovery; reopening/reload exposes recovery without automatic overwrite. Storage/apply/receipt failures remain visible and never falsely claim saved state; no s7 lifecycle metadata.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Persist bounded latest received/unapplied per-document draft before receipt; clear only committed or explicitly discarded.",
+      "Dispose must not cancel accepted safe edit or delete recovery; reopening/reload exposes recovery without automatic overwrite.",
+      "Storage/apply/receipt failures remain visible and never falsely claim saved state; no s7 lifecycle metadata."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Recovery persisted before receipt, failure/dispose/clear rules"
+      },
+      {
+        "level": "integration",
+        "name": "Reload recovery preserves draft and canonical source"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

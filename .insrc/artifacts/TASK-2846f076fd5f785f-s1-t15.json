@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-231082c2-bfa4-4cf9-a2f3-6b5ca2506f31",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-27T19:02:27.625Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Record performance, packaging and final acceptance evidence",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t14",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t21",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s1-t24",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#348",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "47c1ee41c95318094a41e8f8527184e30eccb00e097fa2fde6e9f8d7fe310d7c",
+        "at": "2026-11-28T18:58:19.688Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T19:02:27.630Z"
+      }
+    },
+    "revision": 4
+  },
+  "body": {
+    "title": "Record performance, packaging and final acceptance evidence",
+    "summary": "At full1MiB UTF-8 note and2MiB bridge bounds, qualify <=150ms median keystroke-to-render and <=1500ms ordinary p95 canonical host acknowledgement on both supported-floor/current reference hosts, per approved LLD9 and explicit user acceptance. Preserve original1000ms failure history; any revised-budget failure still blocks validation. No reduced bounds, weakened checks or changed clocks. Verify production VSIX includes browser JS/CSS and retains Node/CJS activation/uninstall packaging; no remote assets/AI calls or accidental Markdown-wide takeover. Map actual evidence to ac1-ac4 and every task; preserve failures/unavailable tests honestly, do not mark BUILD valid until mandatory checks pass; update relevant design visuals if implementation changes interactions. Retain20ordinary+12sustained+5burst+2resumed+1explicitSave trusted inputs per supported-floor/current host (80total), including cold first jobs and every slow/missing/superseded sample. Latest sustained/burst/resumed canonical acknowledgement must be <=1500ms from its final content edit including300msidle. Separately report superseded edits and explicit action flush timing. Recompute revised-budget verdict from existing unchanged measurements and retain raw original1000ms budgetMet:false flags.",
+    "size": "M",
+    "order": 24,
+    "acceptanceChecks": [
+      "At full1MiB UTF-8 note and2MiB bridge bounds, qualify <=150ms median keystroke-to-render and <=1500ms ordinary p95 canonical host acknowledgement on both supported-floor/current reference hosts, per approved LLD9 and explicit user acceptance. Preserve original1000ms failure history; any revised-budget failure still blocks validation. No reduced bounds, weakened checks or changed clocks.",
+      "Verify production VSIX includes browser JS/CSS and retains Node/CJS activation/uninstall packaging; no remote assets/AI calls or accidental Markdown-wide takeover.",
+      "Map actual evidence to ac1-ac4 and every task; preserve failures/unavailable tests honestly, do not mark BUILD valid until mandatory checks pass; update relevant design visuals if implementation changes interactions.",
+      "Retain20ordinary+12sustained+5burst+2resumed+1explicitSave trusted inputs per supported-floor/current host (80total), including cold first jobs and every slow/missing/superseded sample. Latest sustained/burst/resumed canonical acknowledgement must be <=1500ms from its final content edit including300msidle. Separately report superseded edits and explicit action flush timing. Recompute revised-budget verdict from existing unchanged measurements and retain raw original1000ms budgetMet:false flags."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Recorded-host 1 MiB render/ack performance and bounds"
+      },
+      {
+        "level": "integration",
+        "name": "Production VSIX browser/CJS packaging and ac1-ac4 evidence completeness"
+      }
+    ],
+    "planTaskId": "t15"
+  },
+  "citations": []
+}

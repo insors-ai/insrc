@@ -30,3 +30,13 @@ Deliver Vibe streaming review in the same change. Preserve the read-only review 
 - **[[c6]]** `code` `src/shared/vibe-session.ts:382`
 - **[[c7]]** `code` `src/agent/providers/cli-provider.ts:642`
 - **[[c8]]** `doc` `https://docs.mistral.ai/vibe/code/cli/configuration`
+
+## Reconciliation (Epic `unify-vibe-one-plain-cli-adapter`, Story s6)
+
+### Mistral Vibe catalog-coverage sub-point — RESOLVED
+
+The shared Vibe model catalog now carries the exact Mistral Large 4 entry this issue's reproduction named missing: `{ "id": "mistral-large-4", "displayName": "Mistral Large 4 (versioned id)", "efforts": ["low", "medium", "high"] }` (`src/assets/models/cloud-model-catalog.json:51`). This Epic's Story s5 live-dispatched this exact model id, with its full declared efforts list, against the installed Vibe 3.1.4 binary: `docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S005/TESTS.md` (t7) reports "All 5 model ids ... dispatched with outcome 'finished' and vibeActiveModelMatches true" and "every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection" — `mistral-large-4` is one of the catalog's 5 top-level model ids this sweep covers. This resolution is independent of s5's own BUILD status for its unrelated catalog change (the mid-tier id rename from `mistral-vibe-cli-latest` to `mistral-medium-latest`), which does not touch the `mistral-large-4` entry.
+
+### Ollama/activity-review sub-point — DEFERRED
+
+The Ollama activity-mode preflight defect and activity-mode review sub-point this record also describes is DEFERRED, pending the review rewrite: the activity-mode review machinery this sub-point depends on (the independent streaming review entry point named in this record's own Root cause section) does not currently exist in `src/` — it was removed while review functionality is being rewritten (see `docs/standalone/remove-design-code-review-implementations-while-E20261116dae67bfc/S001/BUILD.md`). This is a blocking dependency on work this Epic does not implement, not a vague "future work" note; it is annotated independently of the catalog-coverage resolution above, which already stands on its own evidence.

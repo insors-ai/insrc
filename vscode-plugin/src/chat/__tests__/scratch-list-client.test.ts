@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { createConnection, createServer, type Socket } from 'node:net';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { runInProcessGroup } from '../../../../src/shared/process-group.js';
+import { build } from 'esbuild';
 import { createScratchListClient, ScratchListError } from '../scratch-list-client.js';
 import { openIpcLane, type PersistentIpcLane, type IpcLaneFailure } from '../../../../src/shared/ipc-client.js';
 import { SCRATCHPAD_LIST_CAPABILITIES as caps, type ScratchpadListQueryRequest, type ScratchpadListResult } from '../../../../src/shared/scratchpad-list.js';
@@ -112,4 +116,17 @@ test('production list consumers require injected daemon model and contain no loc
   }
   const activation = readFileSync(new URL('../../extension.ts', import.meta.url), 'utf8');
   assert.match(activation, /list: scratchBrowseList/); assert.match(activation, /list: scratchMenuList/);
+  const native = readFileSync(new URL('../../panels/__tests__/fixtures/scratch-editor-authoring-host.ts', import.meta.url), 'utf8');
+  assert.match(native, /browseList=fakeScratchList\(store\),menuList=fakeScratchList\(store\)/);
+  assert.doesNotMatch(native, /createScratchListClient/);
+});
+
+test('list adapter passes host and webview production typechecks and the private native fixture bundles', async () => {
+  const compiler = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+  for (const config of ['tsconfig.json', 'tsconfig.webview.json']) {
+    const result = await runInProcessGroup(process.execPath, [compiler, '-p', fileURLToPath(new URL(`../../../${config}`, import.meta.url)), '--noEmit'], { timeoutMs: 120000 });
+    assert.equal(result.timedOut, false); assert.equal(result.exitCode, 0, result.stdout + result.stderr);
+  }
+  const bundle = await build({ entryPoints: [fileURLToPath(new URL('../../panels/__tests__/fixtures/scratch-editor-authoring-host.ts', import.meta.url))], bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['vscode'], write: false, logLevel: 'silent' });
+  assert.equal(bundle.outputFiles.length, 1);
 });

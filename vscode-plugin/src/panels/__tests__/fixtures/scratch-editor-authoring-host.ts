@@ -1,4 +1,4 @@
-import { createScratchListClient } from '../../../chat/scratch-list-client.js';
+import { fakeScratchList } from '../../../chat/__tests__/fake-scratch-list.js';
 /** Isolated native authoring qualification, using production host/renderer UI. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -46,7 +46,9 @@ export async function run() {
   const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','authoring');
   checks['probeAssets']=probeAssets.evidence;
   const native=registerScratchEditor({api,store,recovery,extensionPath:probeAssets.extensionPath,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:()=>refresh.request()});
-  const browseList=createScratchListClient(),menuList=createScratchListClient();
+  // S001 native lifecycle fixture: its explicit test model uses only this
+  // fixture's private source. Real-daemon S002 qualification has its own owner.
+  const browseList=fakeScratchList(store),menuList=fakeScratchList(store);
   const panels=createScratchPanels({list:browseList,store,editor:native,panels:({viewType,title})=>{
     browsePanel=vscode.window.createWebviewPanel(viewType,title,vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});browseCreates++;const panel=browsePanel;
     return{setHtml:html=>{panel.webview.html=html;},reveal:preserve=>panel.reveal(undefined,preserve),onDidDispose:fn=>{panel.onDidDispose(fn);},onMessage:fn=>{panel.webview.onDidReceiveMessage(m=>{browseIncoming.push(m);fn(m);});},postMessage:m=>panel.webview.postMessage(m),dispose:()=>panel.dispose()};
@@ -198,7 +200,7 @@ export async function run() {
     completed=true;await evidence(true);
   } catch(error){await evidence(false,{error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,activeTextEditor:vscode.window.activeTextEditor?.document.uri.toString(),activeGroup:{column:vscode.window.tabGroups.activeTabGroup.viewColumn,input:vscode.window.tabGroups.activeTabGroup.activeTab?.input},nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {
-    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();browseList.dispose();menuList.dispose();await native.dispose();proof.dispose();
+    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();await native.dispose();proof.dispose();
     if(completed)for(const item of await store.listScratches()){const path=await store.resolveScratch(item.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(path.filePath));await vscode.window.showTextDocument(doc);await vscode.commands.executeCommand('workbench.action.files.revert');}
     for(const{panel}of documents.values())panel.dispose();
   }

@@ -61,3 +61,11 @@ test("The catalog's mistral-large-4 entry and this Epic's own live-dispatch evid
 	const testsText = readFileSync(testsPath, 'utf8');
 	assert.match(testsText, /All 5 model ids[^.]*dispatched with outcome 'finished'/);
 });
+
+test("ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note", () => {
+	const path = join(REPO_ROOT, 'docs/standalone/support-activity-supervised-reviews-through-mistral-E2026110430962d0f/ISSUE.md');
+	const text = readFileSync(path, 'utf8');
+	assert.match(text, /### DEFERRED/);
+	assert.match(text, /pending the review rewrite/i);
+	assert.match(text, /blocking dependency on work not yet re-established/i);
+});

@@ -21,3 +21,9 @@ Implement native Vibe activity-supervised reviews for both existing review consu
 - **[[c3]]** `code` `src/shared/review-activity.ts:39`
 - **[[c4]]** `doc` `docs/plans/main-sync-conflicts.md:512`
 - **[[c5]]** `stakeholder` `User request in this session: log an issue for Vibe activity-review support to be implemented; core/mid use Mistral Large 4 high effort.`
+
+## Reconciliation (Epic `unify-vibe-one-plain-cli-adapter`, Story s6)
+
+### DEFERRED
+
+Native Vibe activity-supervised review support is DEFERRED, pending the review rewrite: it is new capability work predicated on the activity-review protocol (`ReviewActivityStream`, the activity runner) this Epic does not implement, and that protocol's own review machinery was removed from `src/` while review functionality is being rewritten (see `docs/standalone/remove-design-code-review-implementations-while-E20261116dae67bfc/S001/BUILD.md`). This is a blocking dependency on work not yet re-established, not a vague "future work" note — the same reason, and the same explicit dependency, as ISSUE-738d62b848fd173f's own Ollama/activity-review sub-point deferral.

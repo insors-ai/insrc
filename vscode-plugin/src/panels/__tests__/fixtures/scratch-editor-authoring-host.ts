@@ -1,5 +1,5 @@
-import { fakeScratchList } from '../../../chat/__tests__/fake-scratch-list.js';
-import { createScratchListFence } from '../../../chat/scratch-list-client.js';
+import { nativeScratchListModels } from './scratch-native-list-models.js';
+import { savedListNativeChecks } from './scratch-saved-list-checks.js';
 /** Isolated native authoring qualification, using production host/renderer UI. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -35,7 +35,9 @@ export async function run() {
   let stored:boolean|undefined, holdChatReady=false, submitted=0, chatCreates=0, browseCreates=0, completed=false;
   let chatPanel:vscode.WebviewPanel|undefined, browsePanel:vscode.WebviewPanel|undefined, chatTarget:ReturnType<typeof createScratchChatTarget>|undefined;
   let clipboard:ChildProcess|undefined;
-  const store=createScratchStore({root:join(root,'scratches')}), recovery=new ScratchRecoveryStore(join(root,'recovery'));
+  const savedQualification=process.env['INSRC_NATIVE_SAVED_DAEMON']==='1',sourceRoot=savedQualification?process.env['INSRC_NATIVE_SAVED_SOURCE']!:join(root,'scratches');
+  assert.ok(sourceRoot);if(savedQualification)assert.equal(sourceRoot,join(process.env['HOME']!,'.insrc','scratches'));
+  const store=createScratchStore({root:sourceRoot}), recovery=new ScratchRecoveryStore(join(root,'recovery'));
   const windowApi=new Proxy(vscode.window,{get(target,key){if(key!=='registerCustomEditorProvider')return Reflect.get(target,key,target);return(viewType:string,provider:vscode.CustomTextEditorProvider,options:unknown)=>target.registerCustomEditorProvider(viewType,{resolveCustomTextEditor:async(doc,panel,token)=>{
     const webview=new Proxy(panel.webview,{get(target,key){if(key==='postMessage')return async(m:ScratchHostToEditor)=>{frames.push(m);return await target.postMessage(m);};if(key==='onDidReceiveMessage')return(fn:(m:unknown)=>unknown)=>target.onDidReceiveMessage(m=>{incoming.push(m);return fn(m);});const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;},set(target,key,value){return Reflect.set(target,key,value,target);}});
     const wrapped=new Proxy(panel,{get(target,key){if(key==='webview')return webview;const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;}});
@@ -46,10 +48,9 @@ export async function run() {
   const api=new Proxy(vscode,{get(target,key){return key==='window'?windowApi:key==='workspace'?workspaceApi:Reflect.get(target,key,target);}});
   const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','authoring');
   checks['probeAssets']=probeAssets.evidence;
-  const native=registerScratchEditor({api,store,recovery,extensionPath:probeAssets.extensionPath,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:()=>refresh.request()});
-  // S001 native lifecycle fixture: its explicit test model uses only this
-  // fixture's private source. Real-daemon S002 qualification has its own owner.
-  const browseList=fakeScratchList(store),menuList=fakeScratchList(store);
+  const native=registerScratchEditor({api,store,recovery,extensionPath:probeAssets.extensionPath,preference:new ScratchLockPreference({get:<T>()=>stored as T|undefined,update:async(_key,value)=>{stored=value as boolean;}}),warn:m=>warnings.push(m),sendSelection:(text,assertCurrent)=>scratchHost.sendSelectionToChat(text,assertCurrent),refresh:change=>refresh.request(change)});
+  const models=nativeScratchListModels(store,savedQualification),browseList=models.browse,menuList=models.menu;
+  let titlePrompt=async():Promise<string|undefined>=>undefined;
   const panels=createScratchPanels({list:browseList,store,editor:native,refresh:()=>refresh.request(),panels:({viewType,title})=>{
     browsePanel=vscode.window.createWebviewPanel(viewType,title,vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});browseCreates++;const panel=browsePanel;
     return{setHtml:html=>{panel.webview.html=html;},reveal:preserve=>panel.reveal(undefined,preserve),onDidDispose:fn=>{panel.onDidDispose(fn);},onMessage:fn=>{panel.webview.onDidReceiveMessage(m=>{browseIncoming.push(m);fn(m);});},postMessage:m=>panel.webview.postMessage(m),dispose:()=>panel.dispose()};
@@ -61,9 +62,9 @@ export async function run() {
     panel.webview.onDidReceiveMessage((m:any)=>{chatIncoming.push(m);if(m?.payload?.type==='ready'&&!holdChatReady)target.markReady();if(m?.payload)scratchHost.onMessage(m.payload);});
     return{setHtml:html=>{panel.webview.html=html;},postMessage:m=>{chatPosts.push(m);void panel.webview.postMessage(m);},onMessage:fn=>{panel.webview.onDidReceiveMessage(fn);},onDidDispose:fn=>{panel.onDidDispose(fn);},reveal:opts=>panel.reveal(undefined,opts?.preserveFocus),dispose:()=>panel.dispose()};
   }});
-  const scratchHost=createScratchHost({list:menuList,store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:async()=>undefined,refresh:()=>refresh.request(),logger:{warn:m=>warnings.push(m)}});
-  const refresh=createScratchRefresh({list:fakeScratchList(store),fence:createScratchListFence(),invalidate:()=>{scratchHost.invalidateList();panels.invalidateBrowse();},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
-  const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(ok=>ok?refresh.request():undefined);});
+  const scratchHost=createScratchHost({list:menuList,store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:()=>titlePrompt(),refresh:change=>refresh.request(change),logger:{warn:m=>warnings.push(m)}});
+  const refresh=createScratchRefresh({list:models.control,fence:models.fence,invalidate:()=>{models.browse.invalidate();models.menu.invalidate();scratchHost.invalidateList();panels.invalidateBrowse();},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
+  const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(async ok=>{if(ok){const saved=await store.resolveScratch(basename(doc.uri.fsPath));await refresh.request({ref:saved.ref});}}).catch(error=>warnings.push(String(error)));});
   const open=async(id:string)=>{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;};
   const act=(css:string,options:Parameters<typeof nativeBrowserAction>[2]={})=>nativeBrowserAction(port,css,options);
   const clipboardData=async(type:string,bytes:Buffer)=>{clipboard?.kill();clipboard=spawn(process.env['INSRC_XCLIP_BIN']!,['-quiet','-selection','clipboard','-t',type],{stdio:['pipe','ignore','pipe']});let failure='';clipboard.stderr?.on('data',b=>{failure+=String(b);});clipboard.stdin!.end(bytes);await new Promise(r=>setTimeout(r,100));assert.equal(clipboard.exitCode,null,failure);};
@@ -126,9 +127,9 @@ export async function run() {
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'s',ctrl:true}]});
     await until(()=>incoming.filter(m=>m.type==='save'&&linkPane.includes(m.paneSessionId)).length===textboxSaveCount+1&&!linkDoc.isDirty,'Textbox Save still routes through the document barrier');
     assert.equal(await readFile(linkPath.filePath,'utf8'),linkBefore);
-    const assetsBeforeTextboxPaste=(await readdir(join(root,'scratches','assets'))).length;
+    const assetsBeforeTextboxPaste=(await readdir(join(sourceRoot,'assets'))).length;
     await clipboardData('image/png',png);await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'v',ctrl:true}]});await new Promise(r=>setTimeout(r,500));
-    assert.equal(linkDoc.getText(),linkBefore,'Textbox image paste cannot mutate Markdown');assert.equal((await readdir(join(root,'scratches','assets'))).length,assetsBeforeTextboxPaste);
+    assert.equal(linkDoc.getText(),linkBefore,'Textbox image paste cannot mutate Markdown');assert.equal((await readdir(join(sourceRoot,'assets'))).length,assetsBeforeTextboxPaste);
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Escape'}]});assert.equal(linkDoc.getText(),linkBefore);
     await openLink();await pasteLink();await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Enter'}]});await until(()=>linkDoc.getText().includes('[Before](https://new.test)'),'Only explicit link confirmation edits the source');
     checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true,textboxSaveUsesDocumentBarrier:true};
@@ -151,15 +152,15 @@ export async function run() {
     }finally{recovery.retain=originalRetain;}
 
     pane=await open(note.id);
-    const assets=await readdir(join(root,'scratches','assets'));assert.ok(assets.length>=3);let exactImages=0;for(const file of assets){const bytes=await readFile(join(root,'scratches','assets',file));assert.deepEqual(bytes.subarray(0,8),png.subarray(0,8));if(bytes.equals(png))exactImages++;}assert.ok(exactImages>=2,'Picked and dropped files retain original bytes');
+    const assets=await readdir(join(sourceRoot,'assets'));assert.ok(assets.length>=3);let exactImages=0;for(const file of assets){const bytes=await readFile(join(sourceRoot,'assets',file));assert.deepEqual(bytes.subarray(0,8),png.subarray(0,8));if(bytes.equals(png))exactImages++;}assert.ok(exactImages>=2,'Picked and dropped files retain original bytes');
     const trustedEvents=await act(pane,{expression:'return window.__scratchNativeEvents;'});assert.ok(trustedEvents.some((e:any)=>e.type==='paste'&&e.trusted&&e.files===1));assert.ok(trustedEvents.some((e:any)=>e.type==='drop'&&e.trusted&&e.files===1));checks['trustedNativeEvents']=trustedEvents;
     assert.doesNotMatch(doc.getText(),/blob:|vscode-webview:|vscode-resource:/);checks['realPasteDropAndPickers']={assetCount:assets.length,portable:true,workspaceLink:true,urlPaste:true};
-    const beforeFailure=doc.getText(),beforeFailureAssets=(await readdir(join(root,'scratches','assets'))).length;
+    const beforeFailure=doc.getText(),beforeFailureAssets=(await readdir(join(sourceRoot,'assets'))).length;
     const beforeCancel=frames.length;await act(`${pane} [aria-label="Insert workspace image"]`,{click:true});await act('.quick-input-widget .quick-input-box input',{keys:[{key:'Escape'}]});
     await until(()=>frames.slice(beforeCancel).some(f=>f.type==='asset-result'&&f.href===''),'Real picker cancellation');assert.equal(doc.getText(),beforeFailure);
     const invalidImage=join(workspace,'invalid.png');await writeFile(invalidImage,'not image bytes');const errors=frames.filter(f=>f.type==='action-error').length;await pick(pane,'Insert workspace image',invalidImage);
-    await until(()=>frames.filter(f=>f.type==='action-error').length>errors,'Actual picked invalid image is refused');assert.equal(doc.getText(),beforeFailure);assert.equal((await readdir(join(root,'scratches','assets'))).length,beforeFailureAssets);checks['realPickerCancelAndInvalidImageNoMutation']=true;
-    assert.equal(await doc.save(),true);await until(()=>chatPosts.some(m=>m?.payload?.type==='scratch-list'),'Native save refreshed real menu');
+    await until(()=>frames.filter(f=>f.type==='action-error').length>errors,'Actual picked invalid image is refused');assert.equal(doc.getText(),beforeFailure);assert.equal((await readdir(join(sourceRoot,'assets'))).length,beforeFailureAssets);checks['realPickerCancelAndInvalidImageNoMutation']=true;
+    chatHost.open();await until(()=>!!chatTarget&&!chatTarget.disposed(),'Live chat opened for native save refresh');await chatTarget!.ready();const menuBeforeSave=chatPosts.filter(m=>m?.payload?.type==='scratch-list').length;assert.equal(await doc.save(),true);await until(()=>chatPosts.filter(m=>m?.payload?.type==='scratch-list').length>menuBeforeSave,'Native save refreshed real menu');
     await until(async()=>await act(pane,{expression:"const images=[...document.querySelectorAll('.scratch-owned-image img')];return images.length>0&&images.every(i=>i.complete&&i.naturalWidth===1);"}),'Native image bytes render successfully');
     const policy=await act(pane,{expression:"return {csp:document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')?.content,rawInputs:document.querySelectorAll('.image-edit input').length,resizeControls:document.querySelectorAll('.image-resize-handle').length,images:[...document.querySelectorAll('.scratch-owned-image img')].map(i=>({src:i.src,width:i.naturalWidth}))};"});assert.match(policy.csp,/connect-src 'none'/);assert.equal(policy.rawInputs,0);assert.equal(policy.resizeControls,0);assert.ok(policy.images.every((i:any)=>i.src.startsWith('https://')&&i.src.includes('.vscode-cdn.net/')));checks['productionCspLocalImages']=policy;
     // A real large DOM selection exercises the host cap before composer insertion.
@@ -191,17 +192,18 @@ export async function run() {
     await open(recovered.id);assert.equal(await native.deleteDocument(recovered.id),'cancelled');assert.equal(await readFile(recoveredPath.filePath,'utf8'),'# Recovery\n');assert.equal((await recovery.list(recoveredUri.toString()))[0]?.draft.markdown,'# Retained recovery\n');checks['recoveryDeleteCancelled']=true;
     // Real filesystem failure after clean close; no injected delete result.
     const failed=await store.createScratch('Unlink failure','# Unlink stays\n'),failedPath=await store.resolveScratch(failed.id),failedUri=vscode.Uri.file(failedPath.filePath);await open(failed.id);
-    await chmod(join(root,'scratches'),0o500);
-    try{await assert.rejects(native.deleteDocument(failed.id),/EACCES|permission denied/);}finally{await chmod(join(root,'scratches'),0o700);}
+    await chmod(sourceRoot,0o500);
+    try{await assert.rejects(native.deleteDocument(failed.id),/EACCES|permission denied/);}finally{await chmod(sourceRoot,0o700);}
     assert.equal(await readFile(failedPath.filePath,'utf8'),'# Unlink stays\n');assert.ok([...documents.values()].some(p=>p.uri===failedUri.toString()));checks['unlinkFailureReopenedSameFile']=true;
     const creates={chat:chatCreates,browse:browseCreates};chatPanel?.dispose();browsePanel?.dispose();await until(()=>!chatPanel,'Closed real chat');
     assert.equal(await dirtyDoc.save(),true);await refresh.request();assert.deepEqual({chat:chatCreates,browse:browseCreates},creates);assert.equal(chatPanel,undefined);checks['saveRefreshWithDisposedUiNoReopen']=true;
     const lastPane=await open(failed.id);await act(`${lastPane} [aria-label="Lock scratchpad"]`,{click:true});await until(()=>stored===true,'Locked preference remembered');
     const locked=await store.createScratch('Remembered locked mode','# Locked new pane\n');const lockedPane=await open(locked.id);assert.equal(await act(`${lockedPane} .ProseMirror`,{expression:"return el.getAttribute('contenteditable');"}),'false');checks['rememberedMode']={editableNewPane:true,lockedNewPane:true};
+    if(savedQualification){const integration:Record<string,unknown>={};checks['savedDaemonIntegration']=integration;await savedListNativeChecks({store,panels,refresh,chatHost,open,act,setTitlePrompt:prompt=>{titlePrompt=prompt;},calls:models.calls,checks:integration});}
     completed=true;await evidence(true);
   } catch(error){await evidence(false,{error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,activeTextEditor:vscode.window.activeTextEditor?.document.uri.toString(),activeGroup:{column:vscode.window.tabGroups.activeTabGroup.viewColumn,input:vscode.window.tabGroups.activeTabGroup.activeTab?.input},nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {
-    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();await native.dispose();proof.dispose();
+    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();models.dispose();await native.dispose();proof.dispose();
     if(completed)for(const item of await store.listScratches()){const path=await store.resolveScratch(item.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(path.filePath));await vscode.window.showTextDocument(doc);await vscode.commands.executeCommand('workbench.action.files.revert');}
     for(const{panel}of documents.values())panel.dispose();
   }

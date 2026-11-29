@@ -16,7 +16,7 @@ export function activate() {}
 async function until(predicate: () => boolean, message: string, attempts = 600): Promise<void> { for (let i = 0; i < attempts && !predicate(); i++) await new Promise(r => setTimeout(r, 50)); assert.ok(predicate(), message); }
 export async function run(): Promise<void> {
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!;
-  const evidencePath = join(root, 'evidence.json');
+  const evidencePath = join(root, process.env['INSRC_NATIVE_ROLE']?`${process.env['INSRC_NATIVE_ROLE']}.json`:'evidence.json');
   const proof=scratchProofProbe();
   const warnings: string[] = [], frames: ScratchHostToEditor[] = [], commands: string[] = [], incomingTypes: string[] = [];
   const manual = process.env['INSRC_NATIVE_MANUAL_FOCUS'] === '1';
@@ -40,7 +40,7 @@ export async function run(): Promise<void> {
   const windowApi = new Proxy(vscode.window, { get(target, key) { return key === 'registerCustomEditorProvider' ? override.registerCustomEditorProvider : Reflect.get(target, key, target); } });
   const commandApi = new Proxy(vscode.commands, { get(target, key) { if (key === 'executeCommand') return async (name: string, ...args: unknown[]) => { commands.push(`start:${name}`); const result = await vscode.commands.executeCommand(name, ...args); commands.push(`end:${name}`); return result; }; return Reflect.get(target, key, target); } });
   const api = new Proxy(vscode, { get(target, key) { return key === 'window' ? windowApi : key === 'commands' ? commandApi : Reflect.get(target, key, target); } });
-  const store = createScratchStore({ root: join(root, 'scratches') });
+  const store = createScratchStore({ root: process.env['INSRC_NATIVE_SAVED_DAEMON']==='1'?process.env['INSRC_NATIVE_SAVED_SOURCE']!:join(root, 'scratches') });
   const note = await store.createScratch(`Native lifecycle ${process.pid}`,  '# Native baseline\n');
   const resolved = await store.resolveScratch(note.id), uri = vscode.Uri.file(resolved.filePath);
   const probeAssets=await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,'observe','native-actions');

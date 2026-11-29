@@ -138,7 +138,11 @@ test('production list consumers require injected daemon model and contain no loc
   const activation = readFileSync(new URL('../../extension.ts', import.meta.url), 'utf8');
   assert.match(activation, /list: scratchBrowseList/); assert.match(activation, /list: scratchMenuList/);
   const native = readFileSync(new URL('../../panels/__tests__/fixtures/scratch-editor-authoring-host.ts', import.meta.url), 'utf8');
-  assert.match(native, /browseList=fakeScratchList\(store\),menuList=fakeScratchList\(store\)/);
+  assert.match(native,/nativeScratchListModels\(store,savedQualification\)/);
+  const models=readFileSync(new URL('../../panels/__tests__/fixtures/scratch-native-list-models.ts',import.meta.url),'utf8');
+  assert.match(models,/if \(!savedQualification\) return.*fakeScratchList/);
+  assert.match(models,/S002 qualification requires its owned daemon socket/);
+  assert.match(models,/return createScratchListClient/);
   assert.doesNotMatch(native, /createScratchListClient/);
 });
 

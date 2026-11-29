@@ -23,7 +23,7 @@ export async function run() {
   const checks: Record<string, unknown> = {}, warnings: string[] = [];
   let completed = false;
   const evidence = (passed: boolean, extra = {}) => { completed = passed; return writeFile(join(root, `${role}.json`), JSON.stringify({ passed, vscode: vscode.version, platform: process.platform, node: process.version, role, privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', display: process.env['DISPLAY'], proofLifecycle:proof.events, checks, warnings, ...extra }, null, 2)); };
-  const store = createScratchStore({ root: join(root, 'scratches') });
+  const store = createScratchStore({ root: process.env['INSRC_NATIVE_SAVED_DAEMON']==='1'?process.env['INSRC_NATIVE_SAVED_SOURCE']!:join(root, 'scratches') });
   const recovery = new ScratchRecoveryStore(join(root, 'recovery'));
   const panes = new Map<string, { panel: vscode.WebviewPanel; session: string }>();
   const frames: ScratchHostToEditor[] = [], deliveredFrames: ScratchHostToEditor[] = [];

@@ -308,6 +308,14 @@ async function checkClaude(ctx: Context, claimed: readonly EffortLevel[]): Promi
 
 // ── the Vibe procedure ──────────────────────────────────────────────────────
 
+/** The only run-level `outcome` value the installed vibe binary writes for a
+ *  genuinely successful completion (the same live-confirmed convention
+ *  vscode-plugin's own VIBE_SUCCESSFUL_OUTCOME / classifyVibeOutcome use,
+ *  independently defined here since this module cannot import across the
+ *  daemon/plugin boundary) -- every other value ('infrastructure_failure',
+ *  'deadline', or one this codebase hasn't seen yet) is never assumed safe. */
+const VIBE_SUCCESSFUL_OUTCOME = 'finished';
+
 /** One `[[mcp_servers]]`-probe's `export.json` (--output-dir), read via the
  *  injected `readFile` seam: the active model the run actually used, the
  *  run's own outcome string, and an error message when the export itself
@@ -428,23 +436,36 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 	const live = await probe(undefined);
 	const liveDown = unreachable(ctx, live.run);
 	const liveOk = liveDown === undefined
-		&& live.evidence.outcome !== undefined && live.evidence.errorMessage === undefined
+		&& live.evidence.outcome === VIBE_SUCCESSFUL_OUTCOME && live.evidence.errorMessage === undefined
 		&& vibeActiveModelMatches(ctx.modelId, live.evidence.activeModel, registry);
 	if (!liveOk) {
 		const error = liveDown ?? (live.evidence.errorMessage !== undefined
 			? `the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`
-			: `the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
+			: live.evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME
+				? `the vibe CLI's model-liveness run did not finish successfully (outcome: ${live.evidence.outcome ?? 'none reported'})`
+				: `the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
 		return notChecked(cliVersion, error);
 	}
+
+	// Case (2)'s one centralized verdict-normalization point: EVERY no-usable-
+	// run condition (deadline exhaustion, unreachable/timeout, or a completed
+	// probe whose outcome isn't the live-confirmed success value) routes
+	// through this single constructor, reusing checkClaude's/notChecked's own
+	// 'no affirmative basis' meaning for 'rejected' -- never a separately
+	// invented wording per condition.
+	const noUsableRun = (effort: string, reason: string): EffortCheck =>
+		({ effort, verdict: 'rejected', evidence: `rejected: no usable run for '${effort}' -- ${reason}` });
 
 	const deadline = Date.now() + ctx.timeoutMs;
 	const efforts: EffortCheck[] = [];
 	for (const effort of claimed) {
 		if (Date.now() >= deadline) {
-			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the shared check deadline was exhausted before '${effort}' could be probed` });
+			efforts.push(noUsableRun(effort, 'the shared check deadline was exhausted before this effort could be probed'));
 			continue;
 		}
 		const { run, evidence } = await probe(effort);
+		// Case (1), checked first and always wins over case (2): a deterministic
+		// refusal signal, independent of whatever the export otherwise shows.
 		if (vibeThinkingDowngradeWarning(run.stderr, effort)) {
 			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the CLI silently downgraded '${effort}' (no thinking level was actually sent): ${run.stderr.trim().slice(0, 300)}` });
 			continue;
@@ -454,11 +475,22 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry
 			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the run refused '${effort}': ${evidence.errorMessage ?? evidence.outcome}` });
 			continue;
 		}
+		// Case (2): unreachable, OR a completed run whose outcome is not the
+		// live-confirmed success value 'finished' (including no outcome/error
+		// at all, and a failure-class outcome that names no specific effort).
 		const effortDown = unreachable(ctx, run);
-		if (effortDown !== undefined || (evidence.outcome === undefined && evidence.errorMessage === undefined)) {
-			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: no usable run for '${effort}' (${effortDown ?? 'the export carried no completion evidence'})` });
+		if (effortDown !== undefined) { efforts.push(noUsableRun(effort, effortDown)); continue; }
+		if (evidence.outcome !== VIBE_SUCCESSFUL_OUTCOME) {
+			efforts.push(noUsableRun(effort, evidence.outcome === undefined && evidence.errorMessage === undefined
+				? 'the export carried no completion evidence at all'
+				: `the export's own outcome (${evidence.outcome ?? 'none'}) was not a confirmed success`));
 			continue;
 		}
+		// Case (3), the ONLY path that can ever produce 'recognised-unconfirmed':
+		// the probe genuinely completed with the live-confirmed success outcome,
+		// the model was positively confirmed live (the gate above already
+		// proved vibeActiveModelMatches for this ctx.modelId), and neither
+		// refusal signal fired for this specific effort.
 		efforts.push({ effort, verdict: 'recognised-unconfirmed', evidence: `the model ran and was confirmed, but '${effort}'s effective application is unverifiable; only your approval admits it` });
 	}
 	return { cliVersion, runs: true, efforts };

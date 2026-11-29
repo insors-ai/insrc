@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-09c9d5c3-1b87-40c3-9133-bdcfc98009e9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.008Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Add capability-negotiating VSCode list adapter",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#400",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0bf024a8a5e2121f01387fda0da1e2b2d8946b9f5ee611cec3b7660ec50e2877",
+        "at": "2026-11-29T08:57:18.008Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.010Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add capability-negotiating VSCode list adapter",
+    "summary": "Add proposed vscode-plugin/src/chat/scratch-list-client.ts over existing daemon gateway; inject list adapter into activation, host and panels without changing native editor service.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Capabilities handshake and closed response validation; old/disconnected/malformed daemon shows update/retry, never fallback disk scan or no-match success; reconnection resets epoch/lifetime/request state.",
+      "Adapter owns cancellation IDs within live connection, supersedes prior reads and ignores stale replies; no direct DB/file corpus reads. Existing create/open and explicit bounded Send remain usable as specified.",
+      "Update all analyzer/grep-confirmed host/panel/activation and browser/native fixture injection callsites to the new adapter contract; typecheck remains clean throughout the change, no required test skips or hidden production local-list fallback."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "List client negotiates capability validates responses and rejects stale epoch request and panel lifetimes"
+      },
+      {
+        "level": "integration",
+        "name": "Old unavailable malformed and reconnected daemon paths remain visible without local-scan fallback"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

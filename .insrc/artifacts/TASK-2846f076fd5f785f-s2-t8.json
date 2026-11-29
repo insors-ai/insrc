@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-82ec5c59-7776-4b67-a303-5e4a1baa47e8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.003Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Expose versioned daemon list IPC and lifecycle integration",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#399",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3ce6bcc6c4e0acadca7ac65ab766ba79cb31568000f4a5ef13a313253be7fe21",
+        "at": "2026-11-29T08:57:18.004Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.006Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Expose versioned daemon list IPC and lifecycle integration",
+    "summary": "Register proposed scratchpad.list.capabilities/query/reconcile/cancel handlers with trusted IPC request context and daemon startup/disposal/worker classification.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Real temporary-socket tests validate exact DTOs, same-connection cancel,ready/indexing/degraded states, status/count/epoch consistency, bounded encoding and explicit MethodNotFound/UnsupportedVersion behavior.",
+      "Connect fixed daemon home source, private stores and health once; no per-request construction/watcher leak, note/query payload logging or default-search/registry expansion. Backend build ships worker entrypoint."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Real daemon socket protocol1capabilities query reconcile and same-connection cancel enforce closed contracts"
+      },
+      {
+        "level": "integration",
+        "name": "Daemon startup shutdown health and worker packaging preserve private index boundaries and no source-body logging"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-022dc8a7-52c3-4583-972c-624baecb52f1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.984Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Define closed protocol1DTOs and preserve sc1 identity",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#391",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "742196f5c330d0f74df86ee3fe1d86346a5ea7ca471ad11c11b353930558642f",
+        "at": "2026-11-29T08:57:17.984Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.986Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Define closed protocol1DTOs and preserve sc1 identity",
+    "summary": "Add proposed src/shared/scratchpad-list.ts for exact capability/query/reconcile/cancel/result/error/card DTOs and validators; factor canonical sc1 type with compatible plugin re-export.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "Strict closed validation covers method shapes, surface10/20, ids/scopes/query/refs/counts/status/generation/epoch and2MiBresponse cap; malformed data never becomes empty success.",
+      "Keep HOME_SCRATCHPAD_SCOPE+validated basename semantics; no workspace inference, tags implementation, path input or backend import of plugin/vscode."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Protocol1 closed DTO validation rejects malformed scope ids limits epochs counts and encoded bounds"
+      },
+      {
+        "level": "integration",
+        "name": "Shared sc1 type and plugin re-export preserve existing home/basename identity without backend plugin imports"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

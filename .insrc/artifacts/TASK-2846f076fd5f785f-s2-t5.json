@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ce727618-6170-4024-b8f7-1af027ed0139",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.994Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Reconcile saved sources and watch for changes safely",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#396",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f47f2774a21d3b3e3dfe1260be1e45b982f0956b7e42289235a13cbfb92142e",
+        "at": "2026-11-29T08:57:17.994Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.996Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Reconcile saved sources and watch for changes safely",
+    "summary": "Add proposed src/scratchpads/reconcile.ts for watcher-before-crawl, serial coalesced per-id ingestion, explicit health and bounded refresh.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "100msevent debounce, latest mutation token and cancellation prevent stale read resurrection; authoritative initial inventory removes missing rows before ready.",
+      "10secondperiodic inventory/stat reconciliation plus expired-freshness query check; unchanged strong identities skip body reads. Root replacement/watch loss/error/oversize invalidates prior searchable content, reports degraded counts and retries.",
+      "Reconcile optional inventory or1..20refs publishes awaited generation for same-window create/save/delete; no full-corpus body parse per render and no source mutation.",
+      "Use asynchronous guarded I/O and existing daemon worker lifecycle for derived normalization; no synchronous full-corpus parsing/normalization on main IPC thread. Serial per-id ingestion stays bounded and daemon responds to unrelated IPC during large initial/changed corpus."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Watcher ingestion tokens coalesce changes and reject stale read resurrection"
+      },
+      {
+        "level": "integration",
+        "name": "Cold inventory missed events root replacement unreadable records and10second reconciliation converge with explicit health"
+      },
+      {
+        "level": "integration",
+        "name": "Serial ingestion normalization stays off main IPC thread and unchanged fingerprints skip body reads"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

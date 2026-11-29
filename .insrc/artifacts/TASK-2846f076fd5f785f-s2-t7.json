@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bb233319-80de-4073-8a7c-8e42eeac7ba4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.000Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Own query scheduling cancellation and worker lifecycle",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#398",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e418b85d1dd550e2e919e782daee53418e83a23fbcd799294b21e28e0d876de8",
+        "at": "2026-11-29T08:57:18.000Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.002Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Own query scheduling cancellation and worker lifecycle",
+    "summary": "Add proposed src/scratchpads/query-service.ts/query-worker.ts, using existing daemon worker ownership/channel/health conventions.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Main thread owns trusted(connection,requestId), one active/one latest queued per client, twoexecutors/32queuedglobal and one terminal outcome. Excess returns Busy; duplicate/outside-owner cancel is refused or returnsfalse as specified.",
+      "5seconddeadline and cancellation checks; worker acknowledges and closes reader.500mscancel grace terminates/recreates only stuck read worker; disconnect/supersession/late result cannot deliver a cancelled success.",
+      "Epoch/request/worker recreation are bounded, guards/locks declared before store access, all listeners/timers/workers/readers settle on daemon shutdown."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Connection-owned query scheduler enforces2active32queued and one terminal outcome"
+      },
+      {
+        "level": "integration",
+        "name": "Cancel disconnect timeout worker crash and late reply races release readers and isolate other clients"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

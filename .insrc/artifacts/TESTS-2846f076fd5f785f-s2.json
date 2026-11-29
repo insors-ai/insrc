@@ -1,0 +1,3701 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 30,
+        "contentHash": "637e45635d1cb92ca8d91820eaa03d65cec4be75a498c4b3dcd094715bf0ad1a",
+        "at": "2026-11-29T14:49:24.930Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "createdAt": "2026-11-29T09:09:17.212Z",
+    "updatedAt": "2026-11-29T14:49:24.774Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "epicSlug": "linked-scratchpads-vs-code",
+    "revision": 30
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "d50b91f02",
+        "ranAt": "2026-11-29T09:09:17.212Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Protocol1 closed DTO validation rejects malformed scope ids limits epochs counts and encoded bounds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list protocol accepts exact capabilities and rejects extra or inconsistent declarations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list protocol rejects malformed query scope ids limits and Unicode bounds",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list protocol binds reconcile refs to safe unique home identities and cancel to a closed token",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list responses reject malformed epochs counts incomplete states and cross-request data",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list presentation validators enforce Unicode byte and title flags without accepting raw note payloads",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-list.test.ts",
+                "title": "scratch list encoded bound includes JSON escape expansion and errors remain closed and bounded",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Shared sc1 type and plugin re-export preserve existing home/basename identity without backend plugin imports",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/scratchpad-identity.test.ts",
+                "title": "shared scratch identity and plugin compatibility export preserve the existing home scope and basename type",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/scratchpad-identity.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 445,
+            "titles": [
+              {
+                "title": "shared scratch identity and plugin compatibility export preserve the existing home scope and basename type",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/scratchpad-list.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 569,
+            "titles": [
+              {
+                "title": "scratch list protocol accepts exact capabilities and rejects extra or inconsistent declarations",
+                "result": "pass"
+              },
+              {
+                "title": "scratch list protocol rejects malformed query scope ids limits and Unicode bounds",
+                "result": "pass"
+              },
+              {
+                "title": "scratch list protocol binds reconcile refs to safe unique home identities and cancel to a closed token",
+                "result": "pass"
+              },
+              {
+                "title": "scratch list responses reject malformed epochs counts incomplete states and cross-request data",
+                "result": "pass"
+              },
+              {
+                "title": "scratch list presentation validators enforce Unicode byte and title flags without accepting raw note payloads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch list encoded bound includes JSON escape expansion and errors remain closed and bounded",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 585,
+            "titles": [
+              {
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "e09e72bc9",
+        "ranAt": "2026-11-29T09:18:12.528Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Guarded saved-note reader refuses unsafe paths types symlinks invalid UTF8 oversize and changed identities",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/scratchpad-files.test.ts",
+                "title": "saved scratch reader preserves full bounded UTF8 bytes BOM EOL and digest without writes",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-files.test.ts",
+                "title": "saved scratch reader refuses unsafe identities root and file types symlinks invalid UTF8 and oversized streams",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-files.test.ts",
+                "title": "saved scratch reader rejects changed inode size timestamps and root identity after opening and closes its descriptor",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/scratchpad-files.test.ts",
+                "title": "saved scratch inventory distinguishes absent root permissions unsafe root and disappearing entries",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Shared reader extraction preserves existing ScratchStore guards injection seams and unchanged source bytes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/scratchpad-files.test.ts",
+                "title": "real shared scratch reader and extension store preserve bytes identities and no-follow refusal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/scratchpad-files.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 512,
+            "titles": [
+              {
+                "title": "saved scratch reader preserves full bounded UTF8 bytes BOM EOL and digest without writes",
+                "result": "pass"
+              },
+              {
+                "title": "saved scratch reader refuses unsafe identities root and file types symlinks invalid UTF8 and oversized streams",
+                "result": "pass"
+              },
+              {
+                "title": "saved scratch reader rejects changed inode size timestamps and root identity after opening and closes its descriptor",
+                "result": "pass"
+              },
+              {
+                "title": "saved scratch inventory distinguishes absent root permissions unsafe root and disappearing entries",
+                "result": "pass"
+              },
+              {
+                "title": "real shared scratch reader and extension store preserve bytes identities and no-follow refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 521,
+            "titles": [
+              {
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "a9e64410a",
+        "ranAt": "2026-11-29T09:31:17.534Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Semantic projection preserves full title/body and deterministic H1 preview Unicode and EOL rules",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/projection.test.ts",
+                "title": "scratch semantic projection handles leading ATX Setext BOM fences fallback and physical preview lines",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/projection.test.ts",
+                "title": "scratch semantic projection retains complete one MiB text and refuses unsupported or unverified input",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Card presentation applies128character title and16KiBsafe preview prefix with exact flags without changing full-text matches",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/projection.test.ts",
+                "title": "scratch card title boundary counts Unicode characters and includes ellipsis without changing semantic text",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/projection.test.ts",
+                "title": "scratch card preserves three physical lines with bounded UTF8 prefix and explicit truncation while full text stays searchable",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-card.test.ts",
+                "title": "scratch card Chromium renderer clamps wrapped preview to three visible lines and keeps source markup inert",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/scratchpads/__tests__/projection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 570,
+            "titles": [
+              {
+                "title": "scratch semantic projection handles leading ATX Setext BOM fences fallback and physical preview lines",
+                "result": "pass"
+              },
+              {
+                "title": "scratch semantic projection retains complete one MiB text and refuses unsupported or unverified input",
+                "result": "pass"
+              },
+              {
+                "title": "scratch card title boundary counts Unicode characters and includes ellipsis without changing semantic text",
+                "result": "pass"
+              },
+              {
+                "title": "scratch card preserves three physical lines with bounded UTF8 prefix and explicit truncation while full text stays searchable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-card.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1104,
+            "titles": [
+              {
+                "title": "scratch card Chromium renderer clamps wrapped preview to three visible lines and keeps source markup inert",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "e95a67278",
+        "ranAt": "2026-11-29T09:41:35.276Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Private LMDB row and generation publication is atomic across restart crash and disk failure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private cache injected ENOSPC after row writes aborts rows metadata and freshness together",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Derived schema recovery backup compaction and isolated store lifecycle leave source and unrelated tables intact",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "derived schema and corrupt row recovery clear only private namespaces and preserve source recovery and graph data",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private namespaces participate in GraphStore capacity backup compaction health and close reopen lifecycle",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private cache refuses reads publication and rebuild after GraphStore reports lock loss",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/scratchpads/__tests__/store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 865,
+            "titles": [
+              {
+                "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness",
+                "result": "pass"
+              },
+              {
+                "title": "private cache injected ENOSPC after row writes aborts rows metadata and freshness together",
+                "result": "pass"
+              },
+              {
+                "title": "private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication",
+                "result": "pass"
+              },
+              {
+                "title": "derived schema and corrupt row recovery clear only private namespaces and preserve source recovery and graph data",
+                "result": "pass"
+              },
+              {
+                "title": "private namespaces participate in GraphStore capacity backup compaction health and close reopen lifecycle",
+                "result": "pass"
+              },
+              {
+                "title": "private cache refuses reads publication and rebuild after GraphStore reports lock loss",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "483dd9596",
+        "ranAt": "2026-11-29T10:03:14.414Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Watcher ingestion tokens coalesce changes and reject stale read resurrection",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "watch tokens debounce coalesce delete during parsing and disposal without resurrecting stale source",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "publication rechecks ingestion mutation token inside transaction before changing rows or generation",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "disposal cancels an active stale normalization before any publication and drains owned work",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Cold inventory missed events root replacement unreadable records and10second reconciliation converge with explicit health",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "cold authoritative inventory removes missing persisted rows and skips unchanged strong fingerprints",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "missed events converge on ten second inventory and expired query freshness without rereading unchanged bodies",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "root replacement watcher loss unreadable unsafe UTF8 and oversize sources produce explicit degraded health and recover",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "changed-ref reconcile awaits create save delete generations and refuses freshness after a failed write until recovery",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "successful root and watcher replacement commit unavailable rows before rebuilding searchable content",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Serial ingestion normalization stays off main IPC thread and unchanged fingerprints skip body reads",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/ingest-worker.test.ts",
+                "title": "daemon-owned worker serially ingests twenty full-bound notes while main socket remains responsive and unchanged bodies are skipped",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/reconcile.test.ts",
+                "title": "cold authoritative inventory removes missing persisted rows and skips unchanged strong fingerprints",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+                "title": "production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1894,
+            "titles": [
+              {
+                "title": "production supervised saved-note worker keeps IPC responsive during cold and changed full-bound corpora and restarts with a fresh epoch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/ingest-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1237,
+            "titles": [
+              {
+                "title": "daemon-owned worker serially ingests twenty full-bound notes while main socket remains responsive and unchanged bodies are skipped",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/reconcile.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 11058,
+            "titles": [
+              {
+                "title": "watch tokens debounce coalesce delete during parsing and disposal without resurrecting stale source",
+                "result": "pass"
+              },
+              {
+                "title": "cold authoritative inventory removes missing persisted rows and skips unchanged strong fingerprints",
+                "result": "pass"
+              },
+              {
+                "title": "missed events converge on ten second inventory and expired query freshness without rereading unchanged bodies",
+                "result": "pass"
+              },
+              {
+                "title": "root replacement watcher loss unreadable unsafe UTF8 and oversize sources produce explicit degraded health and recover",
+                "result": "pass"
+              },
+              {
+                "title": "publication rechecks ingestion mutation token inside transaction before changing rows or generation",
+                "result": "pass"
+              },
+              {
+                "title": "changed-ref reconcile awaits create save delete generations and refuses freshness after a failed write until recovery",
+                "result": "pass"
+              },
+              {
+                "title": "disposal cancels an active stale normalization before any publication and drains owned work",
+                "result": "pass"
+              },
+              {
+                "title": "successful root and watcher replacement commit unavailable rows before rebuilding searchable content",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "b4e4861a2",
+        "ranAt": "2026-11-29T14:39:09.456Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Complete saved-corpus literal matching and title-first ranking precede10or20result cap",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Pinned generation counts unavailable states and full1MiBtail matches remain correct with closed reader cleanup",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "scan pins rows metadata and counts to one generation while a writer publishes replacements",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "cancellation and iterator failures close readers and never silently return an incomplete successful scan",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "asynchronous cancellation is observed between bounded scan batches with the pinned iterator released",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/scratchpads/__tests__/query.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 553,
+            "titles": [
+              {
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              },
+              {
+                "title": "query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss",
+                "result": "pass"
+              },
+              {
+                "title": "full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts",
+                "result": "pass"
+              },
+              {
+                "title": "scan pins rows metadata and counts to one generation while a writer publishes replacements",
+                "result": "pass"
+              },
+              {
+                "title": "cancellation and iterator failures close readers and never silently return an incomplete successful scan",
+                "result": "pass"
+              },
+              {
+                "title": "asynchronous cancellation is observed between bounded scan batches with the pinned iterator released",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "fd2811c1c",
+        "ranAt": "2026-11-29T10:41:45.996Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Connection-owned query scheduler enforces2active32queued and one terminal outcome",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "scheduler keeps one active and only the newest queued request per connection and refuses outstanding id reuse",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "result-before-cancel wins once while malformed replies and worker failures remain explicit errors",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Cancel disconnect timeout worker crash and late reply races release readers and isolate other clients",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "result-before-cancel wins once while malformed replies and worker failures remain explicit errors",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+                "title": "production read workers cancel and reclaim stalled startup and pinned scans without stopping ingestion or other clients",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+                "title": "production cooperative cancel disconnect timeout and late success close real pinned readers before request drain without recycling healthy workers",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7868,
+            "titles": [
+              {
+                "title": "production read workers cancel and reclaim stalled startup and pinned scans without stopping ingestion or other clients",
+                "result": "pass"
+              },
+              {
+                "title": "production cooperative cancel disconnect timeout and late success close real pinned readers before request drain without recycling healthy workers",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/query-service.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 658,
+            "titles": [
+              {
+                "title": "scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals",
+                "result": "pass"
+              },
+              {
+                "title": "scheduler keeps one active and only the newest queued request per connection and refuses outstanding id reuse",
+                "result": "pass"
+              },
+              {
+                "title": "five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace",
+                "result": "pass"
+              },
+              {
+                "title": "disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "result-before-cancel wins once while malformed replies and worker failures remain explicit errors",
+                "result": "pass"
+              },
+              {
+                "title": "cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "f4bebd6c1",
+        "ranAt": "2026-11-29T11:11:57.022Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Real daemon socket protocol1capabilities query reconcile and same-connection cancel enforce closed contracts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "structured errors retain private-session masking without exposing error detail",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query-service.test.ts",
+                "title": "freshness preparation shares the admission deadline and never starts or recycles a reader after timeout",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Daemon startup shutdown health and worker packaging preserve private index boundaries and no source-body logging",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "compiled private worker assets ship and RPC read paths contain no note or query logging",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "private list methods are main-owned registry entries and daemon-store audit never requires home repo registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1822,
+            "titles": [
+              {
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "compiled private worker assets ship and RPC read paths contain no note or query logging",
+                "result": "pass"
+              },
+              {
+                "title": "private list methods are main-owned registry entries and daemon-store audit never requires home repo registration",
+                "result": "pass"
+              },
+              {
+                "title": "structured errors retain private-session masking without exposing error detail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/query-service.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 617,
+            "titles": [
+              {
+                "title": "scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals",
+                "result": "pass"
+              },
+              {
+                "title": "scheduler keeps one active and only the newest queued request per connection and refuses outstanding id reuse",
+                "result": "pass"
+              },
+              {
+                "title": "five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace",
+                "result": "pass"
+              },
+              {
+                "title": "disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "result-before-cancel wins once while malformed replies and worker failures remain explicit errors",
+                "result": "pass"
+              },
+              {
+                "title": "cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately",
+                "result": "pass"
+              },
+              {
+                "title": "freshness preparation shares the admission deadline and never starts or recycles a reader after timeout",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "733c23561",
+        "ranAt": "2026-11-29T11:29:59.113Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "List client negotiates capability validates responses and rejects stale epoch request and panel lifetimes",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/ipc-lane.test.ts",
+                "title": "versioned lane structured errors require explicit opt-in preserve default redaction and reject oversized or open error shapes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Old unavailable malformed and reconnected daemon paths remain visible without local-scan fallback",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "production list consumers require injected daemon model and contain no local list or database fallback",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/ipc-lane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 685,
+            "titles": [
+              {
+                "title": "versioned lane structured errors require explicit opt-in preserve default redaction and reject oversized or open error shapes",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: actual persistent socket framing, multiplexing, write-outcome, overflow, timeout/cancel/close and one-shot compatibility",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: real late canceled reply cannot resolve another request or close a healthy lane",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: queued cancellation backpressure capacity and timeout preserve exact write truth",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: malformed duplicate unsolicited UTF8 and oversized frames reject safely",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: disconnects remote errors serialization and ID exhaustion never leak or evict unknown requests",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S5-TRANSPORT-TS: aggregate byte pressure refuses before write and teardown retains no owned listeners",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 472,
+            "titles": [
+              {
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route refuses disposed replacement stale source and rejected delivery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection readiness timeout is bounded and disposed targets cannot post",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation uses the shared refresh boundary without suppressing opening when refresh fails",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6906,
+            "titles": [
+              {
+                "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
+                "result": "pass"
+              },
+              {
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "production list consumers require injected daemon model and contain no local list or database fallback",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "7396595f7",
+        "ranAt": "2026-11-29T12:09:09.134Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Mutation reconciliation precedes current menu and browse refresh without stale delete resurrection",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "changed refs coalesce before committed reconciliation and both consumers while failed deletion remains fenced until retry",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "save during reconciliation never opens an older fence and disposal prevents either consumer from reopening",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "scratch refresh does not lose a request queued at completion of the prior pass",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Create save confirmed-delete cancellation and refresh-failure paths preserve native drafts source and query",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 534,
+            "titles": [
+              {
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route refuses disposed replacement stale source and rejected delivery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection readiness timeout is bounded and disposed targets cannot post",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation uses the shared refresh boundary without suppressing opening when refresh fails",
+                "result": "pass"
+              },
+              {
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6528,
+            "titles": [
+              {
+                "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
+                "result": "pass"
+              },
+              {
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "production list consumers require injected daemon model and contain no local list or database fallback",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6468,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart drains accepted native work before its new canonical snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1709,
+            "titles": [
+              {
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 567,
+            "titles": [
+              {
+                "title": "persistent browse mounts once waits for ready and preserves current search on data refresh without reopening closed UI",
+                "result": "pass"
+              },
+              {
+                "title": "browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched",
+                "result": "pass"
+              },
+              {
+                "title": "closed browse bridge rejects traversal extra fields oversized queries stale sessions generations and invisible action ids",
+                "result": "pass"
+              },
+              {
+                "title": "newer query clear and replaced browse lifetimes fence old responses and disposal cancels the owned reader",
+                "result": "pass"
+              },
+              {
+                "title": "browse errors remain explicit without empty success and action failures keep source while reporting inline",
+                "result": "pass"
+              },
+              {
+                "title": "confirmed deletion completion cannot cancel or replace a newer current-query read",
+                "result": "pass"
+              },
+              {
+                "title": "list count presentation distinguishes complete saved no-notes no-matches partial and degraded states",
+                "result": "pass"
+              },
+              {
+                "title": "twenty worst-case escaped card prefixes and maximum ids stay within the complete two MiB display envelope",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation cancels the owned read and fences a held response before current-query refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch composer cap retains complete Unicode code points including the ellipsis budget",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 550,
+            "titles": [
+              {
+                "title": "scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI",
+                "result": "pass"
+              },
+              {
+                "title": "scratch refresh retains a save arriving during refresh and disposal stops the next consumer",
+                "result": "pass"
+              },
+              {
+                "title": "changed refs coalesce before committed reconciliation and both consumers while failed deletion remains fenced until retry",
+                "result": "pass"
+              },
+              {
+                "title": "save during reconciliation never opens an older fence and disposal prevents either consumer from reopening",
+                "result": "pass"
+              },
+              {
+                "title": "degraded or indexing acknowledgement cannot release mutation suppression before authoritative ready confirmation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch refresh does not lose a request queued at completion of the prior pass",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "eca1ef67f",
+        "ranAt": "2026-11-29T12:00:51.246Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Recent menu has10saved entries with New Browse error and lifetime-safe refresh",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+                "title": "saved recent menu keeps New Browse during loading empty and error caps ten inert rows and supports keyboard opening and explicit Retry",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Menu preserves native open and six scratch intents plus click-only bounded Send",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+                "title": "extension-chat-wiring.test.ts: scratch-list error field renders the unavailable row and a later success recovers; host switch cases for all six webview->host messages and both host->webview pushes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10201,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "submit-turn posts each TurnEvent INCREMENTALLY (deltas observable before done)",
+                "result": "pass"
+              },
+              {
+                "title": "single-in-flight: a second submit waits for the first, which reports to its end — no interleave; the first is not killed (H1/M2)",
+                "result": "pass"
+              },
+              {
+                "title": "new-chat mid-stream stops the prior turn (no cross-session post) (M3)",
+                "result": "pass"
+              },
+              {
+                "title": "malformed submit-turn (non-string text) is a no-op, no unhandled rejection (M4)",
+                "result": "pass"
+              },
+              {
+                "title": "an errored turn persists its transcript rows (L3)",
+                "result": "pass"
+              },
+              {
+                "title": "empty/whitespace submit-turn is a no-op (no run)",
+                "result": "pass"
+              },
+              {
+                "title": "a terminal error TurnEvent is posted inline; unknown-provider is surfaced, not thrown",
+                "result": "pass"
+              },
+              {
+                "title": "onDidDispose cancels the active turn and stops posting further",
+                "result": "pass"
+              },
+              {
+                "title": "unknown / edit-* / docs-* inbound messages are accepted-but-ignored no-ops",
+                "result": "pass"
+              },
+              {
+                "title": "no provider installed: open posts an error notice (no crash)",
+                "result": "pass"
+              },
+              {
+                "title": "rendered shell: one nonce'd inline script + strict CSP + sc1 style + no remote origin",
+                "result": "pass"
+              },
+              {
+                "title": "rendered shell mints a FRESH nonce per render",
+                "result": "pass"
+              },
+              {
+                "title": "S004 rendered shell: non-delta turn-events route through the marker mapper (sc1 class, not the bare bracket)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 integration: a status->tool-call(mcp)->status->file-edit->done turn posts a marker per event and persists status+done rows (ac1/ac2, k8)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): a tool-result event persists a STRUCTURED role:tool-result row (command+output), never a marker",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (ux polish): a turn with NO tool-result events persists a byte-identical transcript (no tool-result rows)",
+                "result": "pass"
+              },
+              {
+                "title": "S005 shell: run-config controls (provider·model popup + effort gauge) + history-dropdown; one script + CSP intact",
+                "result": "pass"
+              },
+              {
+                "title": "c760757cc9077508/s1: the webview seeds reg.setRunIdentity from the run-config attrs and re-seeds on every run-config message",
+                "result": "pass"
+              },
+              {
+                "title": "S005 shell: empty providers.available -> disabled selector",
+                "result": "pass"
+              },
+              {
+                "title": "S005 open() posts a history-list",
+                "result": "pass"
+              },
+              {
+                "title": "open()/close leaves NO empty session in history — the chat opens a draft, persisted only on first turn",
+                "result": "pass"
+              },
+              {
+                "title": "LLM titling: the first turn swaps the truncated-prompt title for the LLM-derived name (+ refreshes history)",
+                "result": "pass"
+              },
+              {
+                "title": "LLM titling: a failed/empty derivation keeps the truncated-prompt fallback",
+                "result": "pass"
+              },
+              {
+                "title": "LLM titling: with no deriveTitle injected, the truncated-prompt fallback is kept (no built-in CLI call)",
+                "result": "pass"
+              },
+              {
+                "title": "S005 new-chat: valid provider creates a fixed-provider session + re-posts history; non-available is a no-op",
+                "result": "pass"
+              },
+              {
+                "title": "S005 open-chat: restores a prior transcript; a missing id is a no-op + refreshes history",
+                "result": "pass"
+              },
+              {
+                "title": "c760757cc9077508/s1: the restore path posts run-config BEFORE session-restored, so replayed assistant rows compose the restored session’s identity",
+                "result": "pass"
+              },
+              {
+                "title": "S005 ac3 native resume: turn 2 carries resume from turn 1 done.sessionId; only the new prompt is sent",
+                "result": "pass"
+              },
+              {
+                "title": "switching a chat mid-stream keeps its in-flight turn",
+                "result": "pass"
+              },
+              {
+                "title": "S005 a first-turn error still refreshes the history dropdown (title label)",
+                "result": "pass"
+              },
+              {
+                "title": "A to B to A restores progress and rejects cross-session terminal and stale actions",
+                "result": "pass"
+              },
+              {
+                "title": "two same-repo turns retain separate progress, decisions and verified Stop",
+                "result": "pass"
+              },
+              {
+                "title": "S008 integration: a turn persists each marker row with cssClass === markerFor(ev).cssClass (ac2); assistant rows carry none",
+                "result": "pass"
+              },
+              {
+                "title": "S008 integration: open-chat restore posts marker rows carrying their cssClass (ac1)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 shell: session-restored replay routes through the sc1 registry (keyed, single-sourced, carries the stored class); CSP/one-script/textContent intact",
+                "result": "pass"
+              },
+              {
+                "title": "a pre-spawn Stop requires the selected pending run identity",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent edits invalidate unsafe rollback baselines",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: an added section is pushed as a diff row with a sid and posted as transcript-row with its row index; an update and a withdraw are pushed as rows that name that sid, and no earlier row is changed",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: a check is requested after every tool-result and file-edit event and once more at the end of the turn, and the session is saved after late rows",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: overflow and unreadable push one marker row each and post it as transcript-row",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: with no snapshot, or with the editor view, no diff state is made and the rows and messages are those of today",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: the restored window and an older page carry each section's latest version at its first row's place",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: while the diff state is open the file-edit marker and the successful edit result write no row, and a failed edit pushes and posts the path marker then the error row",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: an edit whose path has no section after its check gets its path marker, posted as transcript-row, for a claude result, for a codex applied file-edit and at the end of the turn; an edit whose path has a section gets none",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: a background check writes only to its originating chat",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: the Stop control, a newer turn's start, a sink error and closing the panel each end the open diff state and settle its held paths",
+                "result": "pass"
+              },
+              {
+                "title": "diff sections: a followed turn writes and posts its rows as today and asks for no check, also while the governor still holds a snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "S006 integration: set-edit-mode updates + persists session.editMode (a draft persists it on its first turn)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: changing the model or effort of a draft does not write it to history; the first turn persists the run config",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: the history-list feed leaves out stored chats with no message (they stay in the store)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: without editGovernance the host behaves as before (no transcript-row; file-edit marker still renders)",
+                "result": "pass"
+              },
+              {
+                "title": "S006 shell: edit-mode toggle + diff renderer live inside the ONE nonce'd script; CSP/textContent invariants intact",
+                "result": "pass"
+              },
+              {
+                "title": "S001 ac1: submit-turn posts a live user-row (the prompt appears during the turn, not only on reload)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 lc1: two identical prompts yield two distinct-keyed live user-rows",
+                "result": "pass"
+              },
+              {
+                "title": "S002 ac2: a cancel-turn message cancels the in-flight turn (cancelActive -> provider.cancel)",
+                "result": "pass"
+              },
+              {
+                "title": "S002: a cancel-turn with no active turn is an idempotent no-op (no throw)",
+                "result": "pass"
+              },
+              {
+                "title": "S002 (ux-polish) ac1/ac2/t3: the leading \">\" prompt (#insrc-prompt) is the send/stop control; the trailing #insrc-send button is retired",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (74bc0120) ac5: the session dropdown cap doubles to 36ch; the rest of the chip is untouched",
+                "result": "pass"
+              },
+              {
+                "title": "run-config controls: the statusbar runctl group carries the run button, gauge, popups and catalog",
+                "result": "pass"
+              },
+              {
+                "title": "run-config popup bootstrap: catalog parse + button wiring posts new-chat / set-run-config; run-config echo branch present",
+                "result": "pass"
+              },
+              {
+                "title": "regression: the history trigger still opens/new-chats, and session-restored still clears + replays",
+                "result": "pass"
+              },
+              {
+                "title": "both message bubbles span the full row (100%) and the assistant carries no magenta left rail; wrapper stays 100%",
+                "result": "pass"
+              },
+              {
+                "title": "S002 ac1: the fixed-region layout holds — #insrc-term is the only scroll region; header + input stay flex:0",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): the <body> carries no surface class — so .insrc-term-<surface>{display:block} cannot override body{display:flex} and collapse the flex-fill",
+                "result": "pass"
+              },
+              {
+                "title": "S002 ac1/k1: all pre-existing element ids remain; one inline script; no innerHTML/remote origin",
+                "result": "pass"
+              },
+              {
+                "title": "S002: an empty submit is a host no-op (no turn starts)",
+                "result": "pass"
+              },
+              {
+                "title": "S002 ac3: renderShell embeds a single #insrc-progress widget above the input, not hidden and starting idle",
+                "result": "pass"
+              },
+              {
+                "title": "S002 ac3/lc1: status events are never persisted to the durable transcript (host skip unchanged)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 t1: renderShell embeds the role-tone + markdown/JSON widget + caption CSS (inline, CSP-safe)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): renderShell has the SINGLE merged mode control + wires the approval seams",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (fidelity) ac1: the input is a FLUSH 2-line prompt — #insrc-input has no box chrome, rows=2 kept, ❯ top-aligned",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (fidelity) ac2: the placeholder gains the interrupt hint",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-6ae99f6e: the header holds ONLY the chat triggers (active + session); the provider + mode selects live in the footer status bar",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 UX (now Story 546198e11c24c1e3/s1): both chrome dropdowns render the provider icon — rows carry the real SVG, the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "UI: the #insrc-history session dropdown carries a leading history/clock glyph so its purpose reads",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-095906bac5bbacaf: every image source the shell DECLARES is permitted by its own CSP (a declared-but-blocked icon must fail)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (fidelity) ac4 (regression): the S002 send/stop control + mode/provider switching are unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "edits mode: a new chat runs in Auto",
+                "result": "pass"
+              },
+              {
+                "title": "edits mode: a request for a disabled or invalid mode is dropped and the next turn runs in Auto",
+                "result": "pass"
+              },
+              {
+                "title": "edits mode: a chat saved as manual opens and runs in Auto, and its saved choice is kept",
+                "result": "pass"
+              },
+              {
+                "title": "edits mode: a chat saved as edit-auto opens and runs in Auto, and its saved choice is kept",
+                "result": "pass"
+              },
+              {
+                "title": "S004 t7: permission-decision is relayed to the live turn adapter.decide with (turnId, requestId, decision)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 t7: permission-decision with no active turn is a safe no-op (never throws)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 adopt(channel) wires + posts theme/session-restored/history-list (restored panel shows history)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 adopt() supersedes an already-live channel (prior disposed; single active channel)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 adopt() with no agentic CLI posts the same error a fresh open does",
+                "result": "pass"
+              },
+              {
+                "title": "S001 the webview posts a ready handshake AFTER attaching its message listener (initial load + every reload)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 a ready message (re)posts theme + active session + history — a reloaded webview repopulates",
+                "result": "pass"
+              },
+              {
+                "title": "S001 ready before any open-time delivery still populates history (models the dropped initial post)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): approving a permission-denied request re-runs the blocked action with the tool pre-allowed, resuming the session",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): denying a permission-denied request does NOT re-run (the turn stays denied)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): Approve on a tool-gate WITH a command re-runs naming the EXACT command (not the vague nudge) + pre-allows the tool",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): Approve on a tool-gate WITHOUT a command falls back to the tool-name phrasing (+ allowedTools)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): Approve on a dir-block does NOT re-run/grant — it posts an informational message; argv/allowlist untouched",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix) + S003 (ux polish): Deny drops both a tool-gate and a dir-block — no re-run; posts ONLY the rejected outcome chip",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): an in-turn request is relayed to adapter.decide (codex/in-turn relay); an id the host does not hold still falls through",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac2: approving a tool-gate WITH a command re-runs with [toolName] but posts ZERO user-row echoes (suppressEcho)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac2: a NORMAL user turn still posts its user-row echo (suppressEcho gates ONLY the synthetic grant re-run)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac2: the tool-name FALLBACK grant (no command) also suppresses the echo + records the approved outcome",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac3: a dir-block Approve records an approved outcome (even though it does NOT re-run)",
+                "result": "pass"
+              },
+              {
+                "title": "S003 ac4: after an approve, the persisted transcript carries the outcome row and NO approval-request (the pending card never replays)",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): set-permission-mode persists onto the active (saved) session",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): the mode FOLLOWS the session — opening a chat adopts its persisted mode",
+                "result": "pass"
+              },
+              {
+                "title": "S001 (bugfix): the webview sets the mode control from a restored session",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): renderShell wires the selection decision sink + routes selection turn-events (approval path intact)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): a selection-decision records the outcome (chosen LABELS) AND continues the run via a synthesized user turn",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): a selection-decision for an unknown/stale requestId is a safe no-op (no outcome, no run)",
+                "result": "pass"
+              },
+              {
+                "title": "S004 (ux polish): a selection-decision with an empty/invalid selected list is dropped (no outcome, no run)",
+                "result": "pass"
+              },
+              {
+                "title": "a message sent while the previous CLI process is still alive after its answer waits, shows 'Waiting for the previous turn to finish', and starts only after that process exits",
+                "result": "pass"
+              },
+              {
+                "title": "with a short timeout, the still-running holder is stopped and the new turn starts after its exit is confirmed",
+                "result": "pass"
+              },
+              {
+                "title": "Stop ends the running process at once and the waiting message then runs; with the queue every message runs, in order, one answer each",
+                "result": "pass"
+              },
+              {
+                "title": "a lock failure other than a dropped wait is logged and shown, never a silent no-op",
+                "result": "pass"
+              },
+              {
+                "title": "a turn whose adapter fails to start releases the session lease (the next turn does not wait)",
+                "result": "pass"
+              },
+              {
+                "title": "a turn records its cursor on the session as lines are handled and clears it at the terminal event",
+                "result": "pass"
+              },
+              {
+                "title": "after a reload (a new host over the same store) a session with a live cursor is followed from the saved offset, only new events are posted and appended, and the cursor is cleared at the end",
+                "result": "pass"
+              },
+              {
+                "title": "a cursor whose generation is gone (rolled over twice) is cleared without resuming",
+                "result": "pass"
+              },
+              {
+                "title": "a second live window that is not the cursor's owner does not follow it; once the owner host is gone it takes over",
+                "result": "pass"
+              },
+              {
+                "title": "switching chats keeps the session-file reader and stores output in its own chat",
+                "result": "pass"
+              },
+              {
+                "title": "Stop ends a resumed turn's process through the handle resume() hands over",
+                "result": "pass"
+              },
+              {
+                "title": "closing the panel mid-turn leaves a session-file turn running with its cursor saved",
+                "result": "pass"
+              },
+              {
+                "title": "a failing store save or a failing process stop never becomes an unhandled rejection",
+                "result": "pass"
+              },
+              {
+                "title": "a save failing at the end of a turn is logged; the turn still ends cleanly and the history is refreshed",
+                "result": "pass"
+              },
+              {
+                "title": "a save failing while the derived title is stored is logged, never an unhandled rejection, and the history is still refreshed",
+                "result": "pass"
+              },
+              {
+                "title": "a failing save of a selection or permission outcome is logged and the run still continues",
+                "result": "pass"
+              },
+              {
+                "title": "a failing edit-governor call is logged, never an unhandled rejection",
+                "result": "pass"
+              },
+              {
+                "title": "three requests in one turn: only the first card is posted (with '1 of 3')",
+                "result": "pass"
+              },
+              {
+                "title": "a turn followed after reload routes its approval-requests through the queue and its end ends the batch",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6 round-trip: a delivered batch is not restored after a reload — the removal is persisted and resolved decisions are filtered from restored batches, so the follow-up never re-runs",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR6: reload in the removal->spawn window keeps the full actionable record — a turn-ended decision persists the unresolved record (command included) BEFORE the batch removal is persisted; a reloaded host re-enters the requests as cards, never blindly re-runs",
+                "result": "pass"
+              },
+              {
+                "title": "Stop with requests queued records each as rejected and clears the queue",
+                "result": "pass"
+              },
+              {
+                "title": "outcome rows: one role:'permission-outcome' row per decision, in decision order, and no approval-request rows (restore shows only chips)",
+                "result": "pass"
+              },
+              {
+                "title": "the second card is posted only after the first is decided; a decision on a waiting card's id does nothing",
+                "result": "pass"
+              },
+              {
+                "title": "live-turn provider with two requests: decide() is called for the first before the second card is posted; no follow-up turn is started",
+                "result": "pass"
+              },
+              {
+                "title": "an in-turn request that carries a toolName is relayed with decide(), not batched (routing by resolution)",
+                "result": "pass"
+              },
+              {
+                "title": "approving all three starts exactly one follow-up turn, after the last decision and the turn's end, with allowedTools = all three tools and a prompt naming the three approved actions",
+                "result": "pass"
+              },
+              {
+                "title": "no approval ever supersedes a running follow-up: turns.start is called once per batch",
+                "result": "pass"
+              },
+              {
+                "title": "deny: a denied request gets a rejected chip, the next request is still asked, and the follow-up names it as denied; all denied -> no follow-up and an informational message",
+                "result": "pass"
+              },
+              {
+                "title": "a follow-up that is refused again forms the next batch and its follow-up carries the previous batch's grants",
+                "result": "pass"
+              },
+              {
+                "title": "a user-typed message while requests are queued records each as rejected, clears the queue, resets the grant chain and runs as a normal turn",
+                "result": "pass"
+              },
+              {
+                "title": "a live provider with a queued in-turn request, then the user types a message: decide(turnId, requestId, 'deny') is called before the new turn starts, and the request gets a rejected chip",
+                "result": "pass"
+              },
+              {
+                "title": "a request joining the queue while the head is shown updates the shown card in place (one card per requestId)",
+                "result": "pass"
+              },
+              {
+                "title": "reloading the webview while requests are queued re-posts the head card, and deciding it continues the queue",
+                "result": "pass"
+              },
+              {
+                "title": "live rows carry rowIndex from all five writers: assistant, marker and tool-result events, the user-row, a permission outcome and a selection outcome are each posted with the absolute index of the row already written; status and approval-request carry none",
+                "result": "pass"
+              },
+              {
+                "title": "write-then-post order: when each live row is posted, the transcript already holds it at that index",
+                "result": "pass"
+              },
+              {
+                "title": "a followed turn keeps writing to its chat after a switch and only posts rows while shown",
+                "result": "pass"
+              },
+              {
+                "title": "load-older for the active session answers one transcript-page whose rows end just before `before`; repeated requests walk back to index 0",
+                "result": "pass"
+              },
+              {
+                "title": "load-older for another session id, or with a malformed before or sessionId, posts nothing",
+                "result": "pass"
+              },
+              {
+                "title": "session-restored carries firstIndex 0 and total while the whole transcript is still sent",
+                "result": "pass"
+              },
+              {
+                "title": "the shell embeds the pager: line() appends through it, session-restored replays with absolute keys through its reset, transcript-page goes to prepend, live rows are stamped and trimmed, and the provider lock settles from total",
+                "result": "pass"
+              },
+              {
+                "title": "the shell is still one nonce'd inline script, with no direct scrollTop write outside the pager, no innerHTML outside the guarded markdown path and no remote origin",
+                "result": "pass"
+              },
+              {
+                "title": "opening a 1,000-row session posts session-restored with at most 200 rows, firstIndex at a turn start, total 1,000 and the session's mode; a short session is posted whole with firstIndex 0",
+                "result": "pass"
+              },
+              {
+                "title": "ready, new-chat and open-chat post the same windowed session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "a ready after older pages were requested posts the latest window again, with the approval head after it",
+                "result": "pass"
+              },
+              {
+                "title": "the stored session is unchanged by paging: after restores and page loads the saved transcript equals the original rows",
+                "result": "pass"
+              },
+              {
+                "title": "the chat panel run over the file store: a turn's saves append only that turn's rows, a restored session shows the same rows, and a failing save is logged without breaking the turn",
+                "result": "pass"
+              },
+              {
+                "title": "host: attach-image and pick-attachments add to the active session's pending list and post attachments-pending; remove-attachment removes one; errors are posted as one sentence and the list is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "host: ready, new-chat and open-chat post each session's own pending list; an unknown or foreign attachment id in remove or open does nothing; open-attachment opens the resolved path of a row's or a pending attachment",
+                "result": "pass"
+              },
+              {
+                "title": "host without the attachments seams: the shell has no attach button or chip row and the four messages are ignored",
+                "result": "pass"
+              },
+              {
+                "title": "host: an attach-image whose base64 length implies more than the limit is refused without decoding and without calling the store",
+                "result": "pass"
+              },
+              {
+                "title": "host: a dismissed dialog posts nothing, and a pick over the limit keeps the first ten and posts one error sentence",
+                "result": "pass"
+              },
+              {
+                "title": "host: a submit stores the user's text with the attachments on the row, echoes them on user-row, sends a prompt that ends with the attached-files block of absolute paths, passes readDirs, and clears the pending list",
+                "result": "pass"
+              },
+              {
+                "title": "host: a submit with blank text and an attachment runs a turn and names the chat from the attachment; with blank text and none it is a no-op",
+                "result": "pass"
+              },
+              {
+                "title": "host: a submit waits for an attachment still being written, and the message carries every chip in order",
+                "result": "pass"
+              },
+              {
+                "title": "host: a later turn of a session with an attachment still passes readDirs, a session with none passes none, and a grant re-run keeps it",
+                "result": "pass"
+              },
+              {
+                "title": "host: a grant re-run and a selection continuation leave the pending list untouched and attach nothing",
+                "result": "pass"
+              },
+              {
+                "title": "host: a submit with blank text and an attachment supersedes queued approvals",
+                "result": "pass"
+              },
+              {
+                "title": "host: with the queue, a submit with blank text and an attachment leaves the waiting cards as they are, waits, and runs once they are decided",
+                "result": "pass"
+              },
+              {
+                "title": "host: a chat switch while a submit waits drops the submit and keeps the chips on their session, and a second submit runs after the first",
+                "result": "pass"
+              },
+              {
+                "title": "chat host: a run turn begins a presenter turn just before it starts, passes the documents a tool call declares and no tool result, and ends it once when the run is over, also for a turn that failed, was stopped or was superseded; a message refused before any run begins none; a presenter that throws does not disturb the turn",
+                "result": "pass"
+              },
+              {
+                "title": "chat host: a followed turn begins a presenter turn on its first event, not when the follow is asked for, passes its declared documents and ends it when the follow ended; a ready message during a run turn begins nothing and reads nothing, and the run turn opens only a document it declares",
+                "result": "pass"
+              },
+              {
+                "title": "chat host: a turn followed by a second message still passes its declared documents to the presenter, which opens the document it presents, once",
+                "result": "pass"
+              },
+              {
+                "title": "chat host: submitExternal in a window without a queue answers unavailable with a note and keeps nothing",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host passes a tool-call's declared documents to the presenter and nothing else, and ends the turn without opening anything",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host shows a line for a not-pending name and for an unreadable pending list from the presenter's outcome",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host feeds the declaration from both a followed live turn and a hosted run",
+                "result": "pass"
+              },
+              {
+                "title": "the chat opens a declared pending document even when the insrc_present tool call itself failed",
+                "result": "pass"
+              },
+              {
+                "title": "runCatalogView: maps cliKind→provider, keeps only installed providers, drops rejected models, picks the first alias",
+                "result": "pass"
+              },
+              {
+                "title": "new-chat with model/effort: the draft carries them and the next turn request includes them",
+                "result": "pass"
+              },
+              {
+                "title": "set-run-config: updates the session for subsequent turns and echoes run-config; invalid shapes are no-ops",
+                "result": "pass"
+              },
+              {
+                "title": "a started chat refuses a provider change (host backstop); an unstarted draft allows it",
+                "result": "pass"
+              },
+              {
+                "title": "providerIcon: the OFFICIAL vendor mark per provider (path data from media/providers/*.svg), fill=currentColor, empty for unknown ids",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: turn start -> working; terminal with no pending requests -> done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: mid-turn approval-request -> waiting-input; terminal with pending card stays waiting-input; decision -> done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: resolving the last request while the turn is still unfinished (liveTurn kept, e.g. after observation failure) does NOT mark done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: an error terminal is a failure exit -> done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: two pending requests keep waiting-input until BOTH are decided; selection-request also waits",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: Stop (cancel-turn) is a failure exit -> done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t2: an adapter failure (onError, not onTerminal) is a failure exit -> done",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t3: active-list is posted on open and on every status change; the timer recomputes it (purge)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4: selecting an active-chat entry (open-chat { chatId }) opens that chat exactly like the history dropdown",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the observer reconciles a detached chat with a dead owner — ingests requests (waiting-input), then terminal -> done, clears cursor, persists checkpoint",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5 integration: observer ingests a REAL session-output file — a split select marker resolves to one persisted request with prompt+options, then done -> waiting-input kept",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the observer resumes from the PERSISTED checkpoint across passes — a split marker consumed up to the checkpoint offset resolves via the restored decoder buffer+seq (request id sel-<turn>-5)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the decoder-captured native session id survives a budget-limited pass — a checkpoint that consumed codex thread.started before completing restores it into the resume, and the completing pass persists nativeSessionId even when the terminal line carries none",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a budget boundary between tool_use and tool_result keeps the command/edit-path correlation — the checkpoint carries toolCommands/editPaths and the resumed pass restores them into the decoder",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: an idle budget-aborted observer pass (no onDecoderState callback) does not drop the checkpoint’s decoder fields",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the observer recovers a segment lost through a REAL rollover (stale cursor at a discarded generation -> SegmentGone -> oldestRetainedGeneration/recoverTurn replay from the archived generation -> done)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a FAILED final transition save leaves liveTurn AND status intact (one atomic write), so the next observer pass retries instead of skipping a working session with no liveTurn",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a checkpoint of ANOTHER turn is ignored — the observer re-anchors to the turn start, so a split marker at the liveTurn cursor still resolves (waiting-input, not a silent done)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the observer reconciles an ORPHANED turn (ownerHostPid 0, e.g. left by a detach in this window) — it is not skipped as this host's own",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: the observer budget watchdog ends a pass even when the followed process is idle (no events), and later ticks still run (no overlap)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: switching chats persists the unresolved request; reopening restores it by its original requestId (card re-posted), and deciding it runs the follow-up and marks the persisted outcome",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: a RESTORED request whose stdin is dead (decide reports undelivered) is delivered as a follow-up run and marked approved — never a silent no-op",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: a LIVE turn whose decide() reports UNDELIVERED (dead stdin) falls back to a follow-up run — decide was actually consulted and the follow-up starts exactly once (never a silent no-op)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR1: an ASYNC stdin failure after the original turn ended and the user switched chats resolves to the ORIGINATING chat — never the selected one",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR1-R2: repeated request IDs across chats/turns keep separate delivery ownership — a late failure for A’s turn never starts B’s continuation",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR1-R2b: the one-shot follow-up guard is per conversation+request — a repeated request id in ANOTHER chat still gets its own follow-up, never a silent no-op",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR1-R3: a LATER turn in the SAME conversation reusing a request id gets its own follow-up and its own record — the earlier turn’s resolution is not inherited",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR3-R3: live-unwritable WITH a known native handle — the host stops and verifies the original process, then the continuation resumes that native session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR3-R4a: an ASYNC stdin failure while the original is alive takes the same live-unwritable recovery — original stopped+verified, continuation resumes the native handle",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR3-R4b: a process that ignores SIGTERM+SIGKILL (stop not verified) makes recovery record delivery-failed and launch nothing",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR3-R5: an async delivery failure for chat A’s turn, fired while chat B is selected and running, stops ONLY A’s original process — never the selected chat’s turn — and the continuation resumes A’s native handle",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR3-R5 fail-closed: when no per-turn handle exists for the originating turn of another chat, recovery records delivery-failed and never stops the selected chat as a substitute",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/MR1-R4: restored turn-ended records with a repeated id — approve/deny updates only its OWN record, across reload",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t8/MR4-R3: a legacy bare call id in the persisted checkpoint dedups only its OWN turn (observer replay) — a later NEW turn reusing the id still presents",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t8: the observer dispatches a DETACHED chat's insrc_present to the presenter, deduped by declarationId across passes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t8/MR4: a declaration the OBSERVER dispatched is NOT re-presented when the follow reader replays the same tool call on reattach — one panel per declaration across readers",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a terminal seen in a budget-limited pass rewinds the checkpoint INCLUDING the decoder seq/buffer — a marker split ACROSS the terminal completes on the retry with a stable requestId",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a fully drained segment whose process is VERIFIED DEAD completes via the death gate even without a terminal event (no synthetic observation failure blocks it)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: an unterminated trailing line after the terminal — flushed when the writer is DEAD (no turn-end marker, no endTurn call), held while it lives and ingested when completed",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: recoverTurn failure falls back to the liveTurn cursor PAIRED with the lifecycle decoder state — a mid-marker offset is not resumed with an empty decoder",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: an observer-completed detached chat persists its transcript rows AND the native session id — reopening shows the output and the next turn can resume",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: when recoverTurn cannot re-anchor (turn retained nowhere), the observer falls back to the ADVANCED live cursor and must NOT truncate the transcript to a turn-start length — persisted rows are kept, not deleted",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: fresh-host reload restores a snapshot-only request (no pendingRequests record) AND posts its actionable card after session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/LLD-s7: multi-select restoration after LiveTurn cleared — reattaching re-posts the actionable selection card with prompt AND multi preserved",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: an abandoned follow-up (decided undelivered, then the turn is stopped before the follow-up spawns) records delivery-failed — never approved",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6: a follow-up stalled behind a still-blocked original turn is recorded delivery-failed by the stall timer — never left approved indefinitely",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/LLD-s7: the native session id is captured from the first turn’s output BEFORE any done and persisted across a reload; the dead-stdin recovery (no preceding done) resumes THAT native session in the follow-up run",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t6/LLD-s7: live-unwritable with NO recoverable native handle records session-lost — no continuation starts a fresh session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4: host round trip — the open-chat { chatId } the shell posts (webview->host) is answered session-restored for that exact chat (the shell script execution itself is covered end-to-end in chat-shell.test.ts)",
+                "result": "pass"
+              },
+              {
+                "title": "history reopen from disk preserves each provider model effort and next-turn request after reload",
+                "result": "pass"
+              },
+              {
+                "title": "catalog reconciliation drops incompatible effort on model, provider and history changes",
+                "result": "pass"
+              },
+              {
+                "title": "unavailable catalog preserves restored selection and blocks unsupported edits and dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "catalog refresh coalesces requests, retains good data and rejects disposed generation results",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-7dc5ecde2730fb17: an open panel keeps both repeating timers without holding the process open, and dispose clears them",
+                "result": "pass"
+              },
+              {
+                "title": "host: scratchpad messages with valid payloads are accepted without throwing and post nothing; non-string id/text is dropped with a warning",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts: #insrc-scratch sibling button with class attachbtn + inline SVG + title exists next to #insrc-attach (ac2, ac5)",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts: #insrc-scratchmenu .popup.chatmenu renders the icon-only New/Browse action strip on top (top-right) then recent items from a scratch-list push, incl. empty-state hint and error row (ac2)",
+                "result": "pass"
+              },
+              {
+                "title": "saved recent menu keeps New Browse during loading empty and error caps ten inert rows and supports keyboard opening and explicit Retry",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts: bootstrap click on #insrc-scratch posts {type:'scratch-open-menu'} (ac2)",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts: host insert-into-input handler inserts into #insrc-input (:2784) per the deterministic rule — caret mid-draft in a non-empty draft, and an active range selection replaced — existing content preserved, focuses it, no submit-turn/cancel-turn posted (ac4)",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts: insert-into-input append guarantees exactly ONE separating newline at the draft/text boundary — draft ending in \\n, text starting with \\n, or both (t4 multi-newline MED)",
+                "result": "pass"
+              },
+              {
+                "title": "chat-panel.test.ts + scratch-panel.test.ts: every button in the new UI is icon-only with a title attribute — no visible text content on buttons (ac5)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3ca1368b1f4cccd ac2: opening the run popup with an already-ready catalog does not fire a catalog refresh",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3ca1368b1f4cccd ac1: duplicate run-config and run-catalog echoes do not rebuild an open popup or the button label",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3ca1368b1f4cccd ac3: picking a different provider posts new-chat AND closes the popup (no open popup left for the host echo to rebuild)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3ca1368b1f4cccd ac4: a genuine run-config change re-renders the open popup and the button label exactly once",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 783,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts gates the chat command on insrc.chat.enabled (config read)",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts constructs createChatPanelHost with the real injected vscode seams + memento store",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host + protocol + store modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes the chat command + the insrc.chat.enabled config (default on)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: package.json contributes insrc.chat.diffView (string enum chat|editor, default chat)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: extension.ts reads insrc.chat.diffView (full dotted key) + injects editGovernance seams",
+                "result": "pass"
+              },
+              {
+                "title": "chat wiring: the governance deps carry relPath and no computeDiff, and git is run with the given environment",
+                "result": "pass"
+              },
+              {
+                "title": "S006: the edit-governor module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: package.json contributes insrc.chat.lockGroup (boolean, default true, machine scope)",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: extension.ts wires thin seams into createChatGroupLock and attaches it in the one panel adapter",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: the module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "S007: package.json contributes the insrc.chat.docsReview command",
+                "result": "pass"
+              },
+              {
+                "title": "S007: extension.ts wires the docs-review host inside the chat gate over the shared client",
+                "result": "pass"
+              },
+              {
+                "title": "S007: the docs-review host + client modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the chat opens from an editor/title icon, NOT an Activity Bar container",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the real insrc icon SVGs exist, are non-empty, and ship in the .vsix",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: extension.ts opens the chat as an editor-tab panel + gates the icon, docs-review intact",
+                "result": "pass"
+              },
+              {
+                "title": "the extension passes a file-backed lock registry and the turnLockTimeoutMs setting",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes insrc.chat.turnLockTimeoutMs (number, default 600000, minimum 1000)",
+                "result": "pass"
+              },
+              {
+                "title": "the extension builds a session output on ~/.insrc/chat-output, passes it to the provider registry, and wires onEvict and the start-up sweep",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts runs the migration before it builds the file store over join(PATHS.insrc, 'chat-sessions') with the session cap and the onEvict, and the output sweep keeps the store's ids and the migration's kept ids",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the store is built on ~/.insrc/chat-attachments, the picker and opener are injected, onEvict removes a session's attachments and the start-up sweep uses the same keep set",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: without a queue the chat command, the chat-ready context, the chat tab serializer and the review host's notifyChat are not set up, and with a queue they are",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: package.json lists insrc.chat.open in menus.commandPalette only when insrc.chat.ready",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: a restored chat tab gets the chat's current title, since VS Code keeps the title a tab was saved with",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the repo-config panel probes mcp.status WITH the selected repo path, so the project-layer .vibe/config.toml counts for vibe",
+                "result": "pass"
+              },
+              {
+                "title": "extension scratch wiring binds native editor browse host and one scoped save refresh",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new title acquisition end-to-end — prompt cancelled -> no create + unchanged list; prompt answered -> create + list refresh + document open",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new with a FAILING create still re-sends the list but WITH the error field (the menu must not look healthy after a failed create)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: ISSUE-3183af2a defect 1 — a FAILING browse refresh does NOT skip opening the new document; a failed open is logged, not silent",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-delete with a FAILING delete still re-sends the list but WITH the delete error field; the panels are still closed/refreshed; a later successful delete clears it (t7 delete-failure surfacing)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-list error field renders the unavailable row and a later success recovers; host switch cases for all six webview->host messages and both host->webview pushes",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: send-to-chat reveals the chat panel, awaits the ready handshake, then pushes insert-into-input capped at 65,536 UTF-8 bytes; disposed chat drops silently",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 455,
+            "titles": [
+              {
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route refuses disposed replacement stale source and rejected delivery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection readiness timeout is bounded and disposed targets cannot post",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation uses the shared refresh boundary without suppressing opening when refresh fails",
+                "result": "pass"
+              },
+              {
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2993,
+            "titles": [
+              {
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch refused draft stays recovery-only after the older edit acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference preserves its committed default when persistence and restoration fail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t12",
+        "commit": "a40c2cb14",
+        "ranAt": "2026-11-29T12:30:50.718Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "List search debounce clear request races and refresh preserve query caret and focus",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "persistent browse mounts once waits for ready and preserves current search on data refresh without reopening closed UI",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "newer query clear and replaced browse lifetimes fence old responses and disposal cancels the owned reader",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "mutation invalidation cancels the owned read and fences a held response before current-query refresh",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "confirmed deletion completion cannot cancel or replace a newer current-query read",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Production browser cards cap20show128character titles3preview lines and safe keyboard delete/open",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Untrusted note query and error text remains inert under nonce CSP with distinct count and failure states",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "closed browse bridge rejects traversal extra fields oversized queries stale sessions generations and invisible action ids",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "list count presentation distinguishes complete saved no-notes no-matches partial and degraded states",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "browse errors remain explicit without empty success and action failures keep source while reporting inline",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+                "title": "twenty worst-case escaped card prefixes and maximum ids stay within the complete two MiB display envelope",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6728,
+            "titles": [
+              {
+                "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
+                "result": "pass"
+              },
+              {
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "production list consumers require injected daemon model and contain no local list or database fallback",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1705,
+            "titles": [
+              {
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 316,
+            "titles": [
+              {
+                "title": "persistent browse mounts once waits for ready and preserves current search on data refresh without reopening closed UI",
+                "result": "pass"
+              },
+              {
+                "title": "browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched",
+                "result": "pass"
+              },
+              {
+                "title": "closed browse bridge rejects traversal extra fields oversized queries stale sessions generations and invisible action ids",
+                "result": "pass"
+              },
+              {
+                "title": "newer query clear and replaced browse lifetimes fence old responses and disposal cancels the owned reader",
+                "result": "pass"
+              },
+              {
+                "title": "browse errors remain explicit without empty success and action failures keep source while reporting inline",
+                "result": "pass"
+              },
+              {
+                "title": "confirmed deletion completion cannot cancel or replace a newer current-query read",
+                "result": "pass"
+              },
+              {
+                "title": "list count presentation distinguishes complete saved no-notes no-matches partial and degraded states",
+                "result": "pass"
+              },
+              {
+                "title": "twenty worst-case escaped card prefixes and maximum ids stay within the complete two MiB display envelope",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation cancels the owned read and fences a held response before current-query refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch composer cap retains complete Unicode code points including the ellipsis budget",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t13",
+        "commit": "54e570bae",
+        "ranAt": "2026-11-29T13:54:23.655Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Real floor and current VSCode plus temporary daemon prove saved search menu native open and safe delete",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json revision3 and native-{floor,current}-authoring.json. Floor expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 passes (1 test, zero skipped). Current 1.148.0 full run 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 passes all3 cases, zero skipped. Checks include lateReplyAfterClear/lateReplyAfterMutation using actual completed IPC responses, current input/focus, real source mutations and no deleted-row resurrection."
+            }
+          },
+          {
+            "name": "Fresh S001 authoring lifecycle draft recovery lock Send and textbox shortcut regressions pass through S002 integration",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-{floor,current}-{authoring,native,lifecycle}.json and NATIVE-QUALIFICATION.json. Floor native/lifecycle 5c5b889d-a50d-4927-aa45-ddb10d7deffd and expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 pass. All installed-current 1.148.0 cases pass in6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1. Each lifecycle has15 actual passing roles. Authoring explicitly asserts pendingValidationDeleteCancelled, failedRecoveryDeleteCancelled, native textbox Undo/Redo/Ctrl+S, click-only Send, clipboard, dirty/recovered cancellation and exact-URI clean deletion. Active source hashes/corpus/tool hashes and owned-process cleanup match retained originals. Only Linux was qualified. Original failed runs and superseded1.146.0 passes remain retained."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t14",
+        "commit": "33be1cdd2",
+        "ranAt": "2026-11-29T14:49:24.774Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; floor20cold/80warm pass but final current-version cohort for this runtime not completed, so both-host acceptance remains incomplete."
+            }
+          },
+          {
+            "name": "Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json; run7811e8f9-8bca-4b32-a4e8-0adbfee437b5 retained /home/subho/.insrc/q/s2/insrc-scratch-host-25Hcua: latest sustained ack1581.1ms >1500ms."
+            }
+          }
+        ],
+        "files": [],
+        "note": "no test files to run; reported as failed by the builder: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained; Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets"
+      }
+    ]
+  },
+  "citations": []
+}

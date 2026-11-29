@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-29642f02-ab78-4b13-981a-678f3542e2ce",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.017Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Switch recent chat menu to ten saved notes",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#402",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0ec5531c0938de03f4bc0cc71a464b96babd9a085bdfad187694adfa90699027",
+        "at": "2026-11-29T08:57:18.017Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.019Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Switch recent chat menu to ten saved notes",
+    "summary": "Update scratch host/chat protocol/menu mapping to query saved recency(limit10,no search) and show bounded card titles through compatible fields.",
+    "size": "S",
+    "order": 11,
+    "acceptanceChecks": [
+      "Tenrecents mtime/id order; New/Browse always present on empty/loading/error; independent request/lifetime guards prevent old success replacing new error/refresh.",
+      "Preserve six scratch intents, exact native open and click-only capped Send; never use list-panel search for menu query."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Recent menu has10saved entries with New Browse error and lifetime-safe refresh"
+      },
+      {
+        "level": "integration",
+        "name": "Menu preserves native open and six scratch intents plus click-only bounded Send"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

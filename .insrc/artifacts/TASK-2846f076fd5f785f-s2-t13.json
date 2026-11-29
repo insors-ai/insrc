@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-776bb4a6-f711-4f9e-b9bb-54202229959f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.026Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Requalify production UI with real daemon and native editors",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#404",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "55967b8b29f10ae58d3584784807fd98688bc2f968bb45ede95d324ac49fd5b0",
+        "at": "2026-11-29T08:57:18.026Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.028Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Requalify production UI with real daemon and native editors",
+    "summary": "Extend production browser and native authoring/lifecycle fixtures with temporary real daemon projection and saved corpus; run supported-floor/current VSCode serially.",
+    "size": "M",
+    "order": 13,
+    "acceptanceChecks": [
+      "Real create/save/external-change/search/clear/card-open/delete paths and shared menu refresh prove complete saved projection while dirty live note differs. Browse query/focus remains stable through mutations and late replies.",
+      "Real pending validation/ENOSPC-recovery/dirty/recovered-draft delete cancellation preserves all bytes; clean delete closes exact tabs and refreshes without resurrection. Preserve lock,clipboard authoring,Send and textboxUndo/Redo/Ctrl+S.",
+      "Both required native versions produce non-skipped passing evidence with source/tool/corpus hashes and owned-process cleanup; report platform limits and retain all failed attempts."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Real floor and current VSCode plus temporary daemon prove saved search menu native open and safe delete"
+      },
+      {
+        "level": "live",
+        "name": "Fresh S001 authoring lifecycle draft recovery lock Send and textbox shortcut regressions pass through S002 integration"
+      }
+    ],
+    "planTaskId": "t13"
+  },
+  "citations": []
+}

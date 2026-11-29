@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-eaff56a0-b5c3-4aa4-a709-f687012207f8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.992Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Persist private LMDB rows and atomic generations",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#395",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fb5425c88f8257af419929ec55a562a3032ad105b3db7b4060aa2fa901fb78d5",
+        "at": "2026-11-29T08:57:17.992Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.993Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Persist private LMDB rows and atomic generations",
+    "summary": "Add proposed src/scratchpads/store.ts and private named databases under existing GraphStore lifecycle; store schema/source fingerprint/health/epoch/generation and derived rows only.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Atomic row/meta publication and invalidation; startup schema/rebuild removes only private derived data. Disk-full/corrupt-cache failures do not advance freshness or alter original files/recovery/unrelated DBs.",
+      "Integrate named-DB/schema/backup/compaction/reader/store-health lifecycle. Isolated tests use private HOME/stores; no repo registry rows, Entity/Lance/general search exposure or frontend DB access."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Private LMDB row and generation publication is atomic across restart crash and disk failure"
+      },
+      {
+        "level": "integration",
+        "name": "Derived schema recovery backup compaction and isolated store lifecycle leave source and unrelated tables intact"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

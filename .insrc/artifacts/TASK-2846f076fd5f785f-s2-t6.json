@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0bd5cfb2-5c92-4fcc-bbc5-19ea0873d3ea",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.997Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement complete literal scan and deterministic ranking",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#397",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5cdc365832f42d37968fdc5b8446381e9ee13418a14d45fa652f3332ea2df81e",
+        "at": "2026-11-29T08:57:17.997Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.999Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement complete literal scan and deterministic ranking",
+    "summary": "Add proposed src/scratchpads/query.ts scanning one pinned epoch/generation with top20and count accumulation, no whole-corpus resident copy.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "NFKC/lowercase <=16literal terms all match title or body; all-title tier precedes body tier, then mtime desc/stableId asc. Empty query recency; scan all indexed notes before10/20cap.",
+      "Counts and completeness reflect ready/degraded inventory accurately; results match omitted display suffixes and1MiBtail. Query exposes no semantic/regex/LLM/embedding work.",
+      "Pinned reader/iterator closes on success/failure/cancel; bounded batches check cancellation. No mixed generations or silently dropped rows."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Complete saved-corpus literal matching and title-first ranking precede10or20result cap"
+      },
+      {
+        "level": "integration",
+        "name": "Pinned generation counts unavailable states and full1MiBtail matches remain correct with closed reader cleanup"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

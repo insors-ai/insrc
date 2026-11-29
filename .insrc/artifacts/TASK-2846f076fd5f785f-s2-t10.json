@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f3e3b362-f68e-477d-8d4b-e4c55107b61f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.012Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Reconcile mutations before shared menu/list refresh",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#401",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "da9b91b28fcaeae297e4db3d35d12db1b37eae54654396c95aad617b57d6addd",
+        "at": "2026-11-29T08:57:18.012Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.015Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Reconcile mutations before shared menu/list refresh",
+    "summary": "Update scratch refresh and activation seams so create/native-save/confirmed-delete await changed-ref reconciliation before refreshing current browse query and recent menu.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "Preserve S001 native delete/open exact-URI behavior; pending/dirty/conflicted/recovered drafts cancel deletion, with no daemon unlink,auto-save or recovery discard.",
+      "Known-deleted id cannot reappear after failed refresh or stale reply; generation-scoped suppression clears only on authoritative confirmation. Cancelled deletion preserves source,row,query and focus.",
+      "Coalesce concurrent saves/refresh, respect ready/disposed/recreated panel lifetimes and distinguish created-but-open-failed or deleted-but-refresh-failed outcomes."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Mutation reconciliation precedes current menu and browse refresh without stale delete resurrection"
+      },
+      {
+        "level": "integration",
+        "name": "Create save confirmed-delete cancellation and refresh-failure paths preserve native drafts source and query"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-65708764-cc9f-4862-9b1b-6ac0500d8519",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:18.021Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Build persistent searchable twenty-card list UI",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#403",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e17a39e6ebe5860d3b523eef45a29174b1ae02ee942301a28cf20255f877b781",
+        "at": "2026-11-29T08:57:18.022Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:18.024Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build persistent searchable twenty-card list UI",
+    "summary": "Update scratch-panels browse shell/bridge to incremental validated data updates with accessible search, count/status and cards matching approved mock.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "150mstrailing search and immediate clear; current query/request/lifetime guards, retained input/caret/focus during refresh. Whole-corpus query before20cardcap, exact/degraded count wording and distinct loading/empty/no-match/error/deleting/cancelled states.",
+      "Title128including ellipsis,3visible preview lines with preserved line breaks and explicit truncation,mtime; cards keyboard-open S001 editor. Separate Delete button never bubbles into open; confirmed deletion refills current query.",
+      "All untrusted strings are inert escaped/textContent under local nonce CSP. No native-editor find,auto-chat insertion,remote assets,AI,archive/metadata/tag scope."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "List search debounce clear request races and refresh preserve query caret and focus"
+      },
+      {
+        "level": "integration",
+        "name": "Production browser cards cap20show128character titles3preview lines and safe keyboard delete/open"
+      },
+      {
+        "level": "integration",
+        "name": "Untrusted note query and error text remains inert under nonce CSP with distinct count and failure states"
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

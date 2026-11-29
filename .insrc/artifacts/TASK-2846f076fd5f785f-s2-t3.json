@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d2461d44-95ee-4d09-b56b-568639c4c933",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.989Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement full semantic projection and bounded card presentation",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#394",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0eb6821be661886693d03795dfe24b358273101c5572ce5a4dd8decc3c332112",
+        "at": "2026-11-29T08:57:17.989Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.990Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement full semantic projection and bounded card presentation",
+    "summary": "Add proposed src/scratchpads/projection.ts: deterministic saved title/body/preview normalization and separate card mapping.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Leading ATX/Setext H1 with BOM/blank/fence handling; exact filename fallback and physical first3body-lines semantics are deterministic and leave source untouched.",
+      "Store complete title/full normalized body through1MiB;titleDisplay128Unicode codepoints including ellipsis;previewText16KiBsafe prefix with flags and3visible-line clamp; never search clipped presentation or8192-char excerpts."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Semantic projection preserves full title/body and deterministic H1 preview Unicode and EOL rules"
+      },
+      {
+        "level": "unit",
+        "name": "Card presentation applies128character title and16KiBsafe preview prefix with exact flags without changing full-text matches"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

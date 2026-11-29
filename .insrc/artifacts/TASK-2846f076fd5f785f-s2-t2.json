@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c9ac2a43-4049-43e4-b268-6689863864d7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:57:17.987Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Share guarded saved-note reads without weakening ScratchStore",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#393",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d3d2a16ff6248aff5342496c70dc7e30862a1307712fb02ddccdfe7754eb74c0",
+        "at": "2026-11-29T08:57:17.987Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:57:17.988Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Share guarded saved-note reads without weakening ScratchStore",
+    "summary": "Factor existing no-follow saved-source identity/read rules into a shared injected boundary usable by daemon ingestion and existing extension ScratchStore; preserve native mutation ownership.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Fixed home root and immediate supported .md children; refuse root/file symlinks, traversal, directories, special files, invalid UTF8 and changed-during-read identity.",
+      "Read at most1MiB+1byte;oversize explicit, absent root empty and permission failure distinct. Retain existing injected FS fake tests and byte-identical source; no opening/rewrite/enrollment side effects."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Guarded saved-note reader refuses unsafe paths types symlinks invalid UTF8 oversize and changed identities"
+      },
+      {
+        "level": "integration",
+        "name": "Shared reader extraction preserves existing ScratchStore guards injection seams and unchanged source bytes"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "ffb896c4feff588a03438b2cbdfaeb39243bd08475cc0ff09870a6901850a678",
+        "at": "2026-11-29T08:32:30.114Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:54:34.269Z",
+        "override": {
+          "reason": "Automated code review endpoints are unavailable (being rewritten); BUILD approved on explicit in-chat user approval after insrc_present of BUILD-37ba4df2d254b5ee-s1. Gate evidence: rev 4 s1 passed:true on d7aea2b24, TESTS.md 10 pass/0 fail/0 not found, root+plugin tsc clean, judge scopeRespected true. Review packet: /tmp/.insrc/review-packet-37ba4df2d254b5ee-s1.md."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-95314157-0b6d-4f73-b0c6-20e35b461564",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:19:17.824Z",
+    "epicCreatedAt": "2026-11-29T05:48:35.386Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "37ba4df2d254b5ee",
+    "storyId": "s1",
+    "revision": 4,
+    "updatedAt": "2026-11-29T08:31:09.055Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "One module, one file, one obvious approach: the chat webview shell in vscode-plugin/src/chat/chat-panel.ts owns prompt input; prompt history is a webview-local array captured in doSubmit plus arrow-key recall in the box keydown handler. No host protocol change, no storage. small: standalone design.story (LLD) → build.",
+    "epicSlug": "add-session-local-prompt-history-arrowup"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Retry 4, commit d7aea2b24: the shell script text and CHAT_SHELL_PIN now move in the SAME commit (the script carries an in-script note naming the pin; pin recomputed to chars 223780 / bytes 223871 / sha256 ece03568… in that commit). All 8 LLD test-strategy subjects map to executed gate cases. chat-shell.test.ts 49/49, chat-theme 12/12, root+plugin tsc clean.",
+    "testRecord": {
+      "md": "docs/standalone/add-session-local-prompt-history-arrowup-E2026112937ba4df2/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T08:31:09.055Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-29T08:31:09.055Z"
+      }
+    ],
+    "commit": "d7aea2b24"
+  },
+  "citations": []
+}

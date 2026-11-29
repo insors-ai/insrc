@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795942500269-ayfo5s",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T08:55:42.043Z",
+    "epicCreatedAt": "2026-11-29T08:55:42.043Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 41773,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "19b0c5da9957ac92",
+    "epicSlug": "add-session-local-prompt-history-arrowup",
+    "standalone": true,
+    "kind": "change",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1257f169657fbf7b95d7a5b9733cdbbbd8d941241f9694f97a6955654fd727a4",
+        "at": "2026-11-29T08:55:42.055Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T08:56:55.014Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "19b0c5da9957ac92",
+      "slug": "EPIC-19b0c5da9957ac92"
+    },
+    "tracker": {
+      "adapter": "github",
+      "labelsCreated": [
+        "epic:add-session-local-prompt-history-arrowup"
+      ],
+      "issueRef": "insors-ai/insrc#392",
+      "epicStatus": "closed",
+      "storyStatus": {
+        "s1": "closed"
+      },
+      "lastSyncedAt": "2026-11-29T08:58:41Z"
+    }
+  },
+  "body": {
+    "title": "Add session-local prompt history with ArrowUp/ArrowDown recall in the chat prompt",
+    "reproduction": "User request: the chat panel should capture and be able to show prompt history. Up/down arrows in the empty chat prompt should navigate the history; the history should be local to a session.",
+    "rootCause": "The chat webview composer (#insrc-input) had no history at all: Enter submits via doSubmit and clears the box, and the box keydown handler dealt with Enter only — arrow keys did nothing in the empty prompt. There was no stored record of previously submitted prompts anywhere in the webview.",
+    "fixIntent": "The chat webview now keeps an in-memory, per-session prompt history: each submitted non-empty prompt is captured in order (consecutive duplicates skipped); with an empty prompt, ArrowUp recalls the most recent prompt and repeated unmodified arrows keep navigating older/newer entries (clamped, caret at end), and ArrowDown past the newest returns to an empty prompt. While a recalled prompt is shown unedited, arrows keep navigating; any real edit (typing/paste via the input event, or the scratchpad Send-to-chat and Ctrl+Enter insertions) ends recall. Switching chat sessions resets the history and clears the prompt box only when it held a recalled prompt — a separately typed draft is preserved. History is local to the session in the webview: it is not shared across sessions and not persisted to disk. Implemented and build-approved (BUILD-37ba4df2d254b5ee-s1 rev 4, commit d7aea2b24): gate tests 10 pass / 0 fail, root and plugin tsc clean."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2822",
+      "quotedText": "function doSubmit(){...vs.postMessage({v:1,payload:{type:\"submit-turn\",text:box.value}});var _pt=box.value;box.value=\"\";if(_pt.trim()&&promptHist[promptHist.length-1]!==_pt)promptHist.push(_pt);histPos=promptHist.length;...}"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2827-2837",
+      "quotedText": "box.addEventListener(\"keydown\",e=>{...if((e.key===\"ArrowUp\"||e.key===\"ArrowDown\")&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){...}} ... box.addEventListener(\"input\",function(){histPos=promptHist.length;});"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2777",
+      "quotedText": "else if(m.type===\"session-restored\"){...cur=m.sessionId||\"\";if(histPos<promptHist.length&&box)box.value=\"\";promptHist=[];histPos=0;...}"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts",
+      "quotedText": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)"
+    }
+  ]
+}

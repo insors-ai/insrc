@@ -30,7 +30,7 @@
     "triageRationale": "One module, one file, one obvious approach: the chat webview shell in vscode-plugin/src/chat/chat-panel.ts owns prompt input; prompt history is a webview-local array captured in doSubmit plus arrow-key recall in the box keydown handler. No host protocol change, no storage. small: standalone design.story (LLD) → build.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "5b1e8ae512eee2bdbafa14a16f65bb1bf822d0905ef71d7a39c94d8759cafdbc",

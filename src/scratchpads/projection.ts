@@ -63,7 +63,7 @@ function previewPrefix(text: string): { previewText: string; previewTruncated: b
 }
 
 /** UI applies the three-visible-line clamp; this mapping preserves line breaks. */
-export function scratchpadCard(row: ScratchpadProjection): ScratchpadListCard {
+export function scratchpadCard(row: Pick<ScratchpadProjection, 'ref' | 'title' | 'previewLines' | 'mtime' | 'size' | 'sourceDigest'>): ScratchpadListCard {
   return {
     ref: { ...row.ref }, ...displayTitle(row.title), ...previewPrefix(row.previewLines.join('\n')),
     mtime: row.mtime, size: row.size, sourceDigest: row.sourceDigest,

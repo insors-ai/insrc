@@ -2196,8 +2196,9 @@ test('S002 ac3: renderShell embeds a single #insrc-progress widget above the inp
   host.open();
   const html = fc.html();
   assert.equal((html.match(/id="insrc-progress"/g) ?? []).length, 1, 'exactly one progress widget');
-  assert.match(html, /<div id="insrc-progress" class="progress idle" role="status" aria-label="idle">/, 'not hidden: it starts idle with the accessible status');
-  assert.match(html, /<span class="plabel" aria-hidden="true">○<\/span>/, 'with the idle glyph (decorative; the status text rides the aria-label)');
+  assert.match(html, /<div id="insrc-progress" class="progress idle" role="status" aria-label="idle" title="idle">/, 'not hidden: it starts idle with the accessible status (aria-label + title)');
+  assert.match(html, /<span class="plabel" aria-hidden="true">○<\/span>/, 'with the idle glyph (decorative; the status text rides the aria-label, the title and the hidden .ptext node)');
+  assert.match(html, /<span class="ptext" id="insrc-ptext">idle<\/span>/, 'with the hidden status text node');
   assert.doesNotMatch(html, /#insrc-progress\[hidden\]/, 'the [hidden] rule is gone');
   assert.doesNotMatch(html, /prog\.hidden/, 'no script path sets the widget hidden');
   // It sits above the input bar.

@@ -95,7 +95,8 @@ export function runShell(opts: { attach?: boolean | undefined; queue?: boolean |
       e = dress(bodyStub(id === 'insrc-input' ? 'textarea' : 'div', id));
       // The progress widget's label is one stable element, so the test can read what the page set on it.
       const label = id === 'insrc-progress' ? dress(bodyStub('span')) : undefined;
-      e['querySelector'] = (sel: string) => (label !== undefined && sel === '.plabel' ? label : dress(bodyStub('span')));
+      const ptext = id === 'insrc-progress' ? dress(bodyStub('span')) : undefined;
+      e['querySelector'] = (sel: string) => (label !== undefined && sel === '.plabel' ? label : ptext !== undefined && sel === '.ptext' ? ptext : dress(bodyStub('span')));
       if (id === 'insrc-catalog' && opts.catalog !== undefined) e.setAttribute('data-catalog', JSON.stringify(opts.catalog));
       byId.set(id, e);
     }
@@ -592,7 +593,7 @@ test('chat shell: the outbox band is present only with the queue, and the queue 
   const rowsEl = v.el('insrc-oblist').children;
   assert.equal(rowsEl.length, 2);
   const texts = (n: BodyStub): string[] => n.children.map((c) => c.textContent);
-  assert.deepEqual(texts(rowsEl[0]!), ['#2', '\u25f7', 'add a test', '\u2715']);
+  assert.deepEqual(texts(rowsEl[0]!), ['#2', '\u25f7', 'add a test', '\ud83d\udcce2', '\u2715'], 'icon, preview and the attachment-count chip are all kept');
   assert.deepEqual(texts(rowsEl[1]!), ['failed', '\u2715', 'refactor', 'stopped by the user', '\u21bb', '\u2715']);
   assert.equal(rowsEl[0]!.children[2]!.attrs['title'], 'add a test\nwith detail', 'the full text in the tooltip');
   assert.equal(v.el('insrc-obpanel-sum').textContent, '1 queued \u00b7 1 failed \u00b7 next: \u201cadd a test\u201d');
@@ -671,33 +672,40 @@ test('chat shell: setProgress/setIdle share one update path — per-phase icon g
   v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual' });
   const prog = v.el('insrc-progress') as BodyStub & { className?: string; attrs: Record<string, string>; querySelector(s: string): BodyStub };
   const label = prog.querySelector('.plabel');
-  // The markup declares the semantics: role=status + the idle label; glyph/spin/elapsed decorative.
-  assert.ok(v.html.includes('id="insrc-progress" class="progress idle" role="status" aria-label="idle"'), 'role=status with the idle label in the markup');
+  const ptext = prog.querySelector('.ptext');
+  // The markup declares the semantics: role=status + the idle label + title + the hidden status node;
+  // glyph/spin/elapsed decorative.
+  assert.ok(v.html.includes('id="insrc-progress" class="progress idle" role="status" aria-label="idle" title="idle"'), 'role=status with the idle label and tooltip in the markup');
+  assert.ok(v.html.includes('<span class="ptext" id="insrc-ptext">idle</span>'), 'the hidden status text node is in the markup');
+  const checkStatus = (): void => {
+    assert.equal(prog.attrs['title'], prog.attrs['aria-label'], 'the tooltip carries the status');
+    assert.equal(ptext.textContent, prog.attrs['aria-label'], 'the hidden status node carries the status');
+  };
   assert.ok(/class="plabel" aria-hidden="true"/.test(v.html), 'the glyph label is aria-hidden');
   assert.ok(/class="spin" aria-hidden="true"/.test(v.html), 'the spin dots are aria-hidden');
   assert.ok(/id="insrc-elapsed" aria-hidden="true"/.test(v.html), 'the per-second elapsed timer is aria-hidden');
   // Idle after restore goes through the shared path: ○ glyph, 'idle' status.
   assert.equal(prog.className, 'progress idle');
   assert.equal(label.textContent, '\u25cb');
-  assert.equal(prog.attrs['aria-label'], 'idle');
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'idle');
   // Running: ⟳ glyph, the phase text as the accessible status.
   v.msg({ type: 'turn-running', sessionId: 's1' });
   assert.equal(prog.className, 'progress');
   assert.equal(label.textContent, '\u27f3');
-  assert.equal(prog.attrs['aria-label'], 'working\u2026');
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'working\u2026');
   // A waiting phase maps to ⏸ with its label as the status.
   v.msg({ type: 'turn-progress', target: { sessionId: 's1', viewGeneration: 1, turnId: 't1' }, progress: { turnId: 't1', phase: 'waiting-approval', startedAt: 1000 } });
   assert.equal(label.textContent, '\u23f8');
-  assert.equal(prog.attrs['aria-label'], 'waiting for approval\u2026');
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'waiting for approval\u2026');
   // An unknown phase falls back to ⟳ with the raw custom label as the status — never blank.
   v.msg({ type: 'turn-progress', target: { sessionId: 's1', viewGeneration: 1, turnId: 't1' }, progress: { turnId: 't1', phase: 'mystery', label: 'custom phase text', startedAt: 1000 } });
   assert.equal(label.textContent, '\u27f3');
-  assert.equal(prog.attrs['aria-label'], 'custom phase text');
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'custom phase text');
   // done returns to idle through the same path; the elapsed timer is cleared.
   v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true } });
   assert.equal(prog.className, 'progress idle');
   assert.equal(label.textContent, '\u25cb');
-  assert.equal(prog.attrs['aria-label'], 'idle');
+  checkStatus(); assert.equal(prog.attrs['aria-label'], 'idle');
   assert.equal(v.el('insrc-elapsed').textContent, '');
 });
 
@@ -770,6 +778,17 @@ test('chat shell: outbox rows render a state icon + visible preview identifier, 
   const input = v.el('insrc-input') as BodyStub & { focusedWith?: unknown };
   v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [], aheadFromOtherChats: 0 } });
   assert.equal(input.focusedWith, 'scroll', 'focus moved to the input when the band hid');
+  // The focused row is removed while only context remains: the panel hides (a hidden panel has no
+  // focusable summary), so focus falls back to the input below the still-visible band.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 6, position: 1, state: 'queued', text: 'gamma prompt', attachments: 0 }], aheadFromOtherChats: 0 } });
+  v.doc['activeElement'] = v.el('insrc-oblist').children[0];
+  sum.focusedWith = undefined;
+  input.focusedWith = undefined;
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [], aheadFromOtherChats: 2 } });
+  assert.equal((v.el('insrc-obpanel') as BodyStub & { hidden?: boolean }).hidden, true, 'the panel hid: no rows');
+  assert.equal((v.el('insrc-outbox') as BodyStub & { hidden?: boolean }).hidden, false, 'the band stays: context remains');
+  assert.equal(sum.focusedWith, undefined, 'the hidden summary is not focused');
+  assert.equal(input.focusedWith, 'scroll', 'focus moved to the input when the panel hid');
 });
 
 // 2385b826b93bfd27/s1: the summary/row snippet policy — blank-line skip, attachment/empty
@@ -1645,7 +1664,7 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 224141, bytes: 224244, sha256: 'fda68da05bb2005637b8ca0758506c8fa16b224a9bfab3ec46978f3c32ab93f0' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
+const CHAT_SHELL_PIN = { chars: 224496, bytes: 224599, sha256: 'a462e10a82977ee9a02562eae2cf2fff8d59b4d27a2133503cced28fd6cf48f9' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

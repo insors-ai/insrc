@@ -28,8 +28,8 @@ import { fakeAttachmentFs } from './fake-attachment-fs.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-/** The shell with every optional part on (the attachment controls add rules too). */
-function shellHtml(): string {
+/** The shell with every optional part on (the attachment controls add rules too); the queue adds the outbox band. */
+function shellHtml(queue = false): string {
   let html = '';
   const channel: ChatPanelChannel = { setHtml: (h) => { html = h; }, postMessage: () => {}, onMessage: () => {}, onDidDispose: () => {}, reveal: () => {}, dispose: () => {} };
   const adapter: StreamAdapter = { async *run(): AsyncIterable<TurnEvent> {}, cancel: () => {}, decide: () => {}, capabilities: { resume: true } };
@@ -41,6 +41,10 @@ function shellHtml(): string {
     cwd: () => '/repo',
     genNonce: () => 'N',
     attachments: { store: createAttachmentStore({ root: '/att', fs: fakeAttachmentFs().fs }), pickFiles: async () => [], open: () => {} },
+    // The inert queue worker of chat-shell.test.ts's runShell, so the outbox band renders.
+    ...(queue
+      ? { queue: () => ({ submit: () => ({ ok: false as const, reason: 'unavailable' as const, note: '' }), onChange: () => ({ dispose: () => {} }), liveSessionIds: () => new Set<string>(), running: () => false, act: () => ({ ok: true as const }), dispose: () => {} }) }
+      : {}),
   }).open();
   return html;
 }
@@ -387,6 +391,8 @@ test("chat theme: every selector and element id of the shell and the row rendere
     '.insrc-permoutcome__badge.insrc-approval__btn--approve',
     '.insrc-permoutcome__badge.insrc-approval__btn--deny',
     '.insrc-select__confirm--disabled:hover',
+    // 2385b826b93bfd27/s1: the progress widget's hidden status text node (.ptext).
+    '#insrc-progress .ptext',
     // The progress widget's idle state (always visible; its [hidden] rule left the fixture).
     '#insrc-progress.idle .spin i',
     '#insrc-progress.idle .spin i:nth-child(2)',
@@ -492,6 +498,36 @@ test("chat theme: every selector and element id of the shell and the row rendere
   // The element ids, in document order.
   const markup = html.slice(html.indexOf('<body')).split('<script')[0]!;
   assert.deepEqual([...new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))], before.ids);
+  // With the queue on, the shell adds exactly the outbox band's ids and selectors
+  // (2385b826b93bfd27/s1: the details/summary panel, the icon/preview/files rows, the state icons).
+  const OB_IDS = ['insrc-outbox', 'insrc-obsum', 'insrc-obpanel', 'insrc-obpanel-sum', 'insrc-oblist', 'insrc-obnote'];
+  const qhtml = shellHtml(true);
+  const qnow = selectors(ownStyle(qhtml));
+  assert.deepEqual([...qnow].filter((sel) => !now.has(sel)).sort(), [
+    '.outbox',
+    '.outbox[hidden],.outbox__note[hidden],.outbox__sum[hidden]',
+    '.outbox__btn',
+    '.outbox__btn:hover,.outbox__btn:focus-visible',
+    '.outbox__err',
+    '.outbox__files',
+    '.outbox__icon',
+    '.outbox__note',
+    '.outbox__panel',
+    '.outbox__panel>summary',
+    '.outbox__panel>summary::-webkit-details-marker',
+    '.outbox__panel>summary::before',
+    '.outbox__panel[hidden]',
+    '.outbox__panel[open]>summary::before',
+    '.outbox__place',
+    '.outbox__preview',
+    '.outbox__row',
+    '.outbox__row--failed .outbox__place,.outbox__row--not-delivered .outbox__place',
+    '.outbox__sum',
+  ], 'the queue-on shell adds exactly the outbox selectors');
+  const qmarkup = qhtml.slice(qhtml.indexOf('<body')).split('<script')[0]!;
+  const qids = [...new Set([...qmarkup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))];
+  assert.deepEqual(qids.filter((id) => !OB_IDS.includes(id)), before.ids, 'the queue-on shell adds only the outbox ids');
+  assert.deepEqual(qids.filter((id) => OB_IDS.includes(id)), OB_IDS, 'the outbox band ids, in document order');
   assert.match(html, /<body class="insrc-term">/, 'the body carries no theme class of its own; VS Code adds the theme kind');
   // Still three style blocks (token sheet, chat layout, shared shell sheet) and one script, under the same policy.
   assert.equal(styleBlocks(html).length, before.styleBlocks);

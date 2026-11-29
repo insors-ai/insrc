@@ -2236,11 +2236,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `#insrc-prompt:hover{filter:brightness(1.15);}#insrc-prompt:focus-visible{color:var(--fg-strong);}#insrc-prompt.stop{color:var(--red);font-size:13px;}` +
       // S002 ac3: the SINGLE animated progress bar above the input (mock .progress; live-only, never
       // persisted): 3 blinking dots + a label + a right-aligned tabular elapsed timer.
-      `#insrc-progress{display:flex;align-items:center;gap:10px;padding:7px 14px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--muted);font-size:12px;flex:0 0 auto;}` +
+      `#insrc-progress{position:relative;display:flex;align-items:center;gap:10px;padding:7px 14px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--muted);font-size:12px;flex:0 0 auto;}` +
       `#insrc-progress .spin{display:inline-flex;gap:4px;flex:0 0 auto;}` +
       `#insrc-progress .spin i{width:6px;height:6px;border-radius:50%;background:var(--progress);opacity:.35;animation:insrc-blink 1.1s infinite;}` +
       `#insrc-progress .spin i:nth-child(2){animation-delay:.18s;}#insrc-progress .spin i:nth-child(3){animation-delay:.36s;}` +
       `#insrc-progress .elapsed{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;}` +
+      // 2385b826b93bfd27/s1: the hidden status text node (.ptext) — visually clipped, carried as text.
+      `#insrc-progress .ptext{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}` +
       `@keyframes insrc-blink{0%,100%{opacity:.30;transform:translateY(0);}40%{opacity:1;transform:translateY(-2px);}}` +
       // ISSUE (always visible): the idle state when no turn runs: the same three dots, breathing slowly (a longer,
       // gentler cycle than the working blink, no vertical movement).
@@ -2514,6 +2516,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `row.appendChild(obSpan('outbox__place',place));` +
         `var ic=obSpan('outbox__icon',OB_ICON[r.state]||'\u25cb');ic.setAttribute('aria-hidden','true');row.appendChild(ic);` +
         `var pv=obSpan('outbox__preview',sn);pv.setAttribute('title',text);row.appendChild(pv);` +
+        `if(r.attachments>0)row.appendChild(obSpan('outbox__files','\\ud83d\\udcce'+r.attachments));` +
         `if(r.error){var er=obSpan('outbox__err',String(r.error));er.setAttribute('title',String(r.error));row.appendChild(er);}` +
         `var reason=({'same-session':'waiting for this chat’s earlier message','origin-unavailable':'waiting for the sending window','capacity':'waiting for a free chat slot','approval':'waiting for approval','selection':'waiting for a choice'})[r.waitReason];if(reason)row.appendChild(obSpan('outbox__attempt',reason));` +
         `var lbl=function(a){return a+' message '+place+': '+sn;};if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});row.appendChild(obBtn('\u25b6',lbl('retry now'),'outbox-retry-now',r.seq));}` +
@@ -2526,8 +2529,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // The panel's open attribute is never touched here: first display is collapsed (markup ships
         // without open) and the user's expansion choice persists across same-session rebuilds. If the
         // rebuild removed the row that held keyboard focus, focus moves to the summary — or to the
-        // input (directly below the band) when the band itself disappeared.
-        `if(focusIn){if(obBox.hidden){var ib2=document.getElementById('insrc-input');if(ib2&&ib2.focus)ib2.focus();}else if(obPanelSum&&obPanelSum.focus)obPanelSum.focus();}}`;
+        // input (directly below the band) when the band disappeared or the panel hid (a hidden
+        // panel has no focusable summary).
+        `if(focusIn){var ib2=document.getElementById('insrc-input');if(obBox.hidden||(obPanel&&obPanel.hidden)){if(ib2&&ib2.focus)ib2.focus();}else if(obPanelSum&&obPanelSum.focus)obPanelSum.focus();}}`;
     const attachScript = !attachOn
       ? ''
       : `var attBar=document.getElementById('insrc-attachments'),attList=document.getElementById('insrc-attlist'),attErr=document.getElementById('insrc-atterr'),attBtn=document.getElementById('insrc-attach');` +
@@ -2736,6 +2740,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // written to the transcript (the host status-skip stays as-is, k4).
       `const prog=document.getElementById('insrc-progress');` +
       `const progLabel=prog?prog.querySelector('.plabel'):null;` +
+      `const progText=prog?prog.querySelector('.ptext'):null;` +
       `const progElapsed=document.getElementById('insrc-elapsed');` +
       // S001 (bugfix): the mock's live elapsed timer (m:ss). Starts on the first setProgress of a turn,
       // ticks each second, and is cleared when the widget hides (done/error/cancel).
@@ -2744,9 +2749,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function tickElapsed(){if(progElapsed)progElapsed.textContent=fmtElapsed(Math.max(0,Date.now()-progT0));}` +
       `function clearElapsed(){if(progTimer){clearInterval(progTimer);progTimer=null;}if(progElapsed)progElapsed.textContent='';}` +
       // 2385b826b93bfd27/s1: one shared update path — the .plabel shows a per-phase glyph (aria-hidden);
-      // the phase text is the accessible status (role=status aria-label on #insrc-progress).
+      // the phase text is the accessible status: role=status + aria-label + title on #insrc-progress
+      // AND the hidden .ptext status node, all set here.
       `function progGlyph(text){var t=String(text||'');if(t.indexOf('starting')===0)return '\u25b6';if(t.indexOf('waiting')===0)return '\u23f8';if(t==='idle')return '\u25cb';return '\u27f3';}` +
-      `function updateProgress(glyph,status){if(prog){prog.setAttribute('aria-label',status);if(progLabel)progLabel.textContent=glyph;}}` +
+      `function updateProgress(glyph,status){if(prog){prog.setAttribute('aria-label',status);prog.setAttribute('title',status);if(progText)progText.textContent=status;if(progLabel)progLabel.textContent=glyph;}}` +
       `function setProgress(text,startedAt){if(prog){prog.className='progress';updateProgress(progGlyph(text),text);if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
       `var viewGen=0,activeProgress=null,pendingTurn=null;` +
       `function setIdle(){activeProgress=null;pendingTurn=null;if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
@@ -2900,9 +2906,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `<div id="insrc-termwrap"><div id="insrc-term" class="term"></div><button type="button" id="insrc-jump" title="Jump to latest output" aria-label="jump to latest output" hidden>&#8595;</button></div>` +
       // S002 ac3: the single animated progress widget above the input (live-only). Mock: 3 blinking
       // dots + a label + a right-aligned elapsed timer; idle (never hidden) until a turn runs.
-      // 2385b826b93bfd27/s1: role=status carries the accessible phase text (aria-label, set by
-      // updateProgress); the spin dots, the .plabel glyph and the elapsed timer are decorative.
-`<div id="insrc-progress" class="progress idle" role="status" aria-label="idle"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span><span class="plabel" aria-hidden="true">○</span><span class="elapsed" id="insrc-elapsed" aria-hidden="true"></span></div>` +
+      // 2385b826b93bfd27/s1: role=status carries the accessible phase text — aria-label + title on the
+      // widget, set by updateProgress, plus the hidden .ptext status node; the spin dots, the .plabel
+      // glyph and the elapsed timer are decorative.
+`<div id="insrc-progress" class="progress idle" role="status" aria-label="idle" title="idle"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span><span class="plabel" aria-hidden="true">○</span><span class="ptext" id="insrc-ptext">idle</span><span class="elapsed" id="insrc-elapsed" aria-hidden="true"></span></div>` +
       (deps.queue === undefined
         ? ''
         : // 2385b826b93bfd27/s1: the queued list is a details/summary panel INSIDE the outbox band,

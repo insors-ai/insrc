@@ -27,6 +27,21 @@ Determine, by investigating vibe's actual session/start agentConfig surface, whe
 
 ## Reconciliation (Epic `unify-vibe-one-plain-cli-adapter`, Story s6)
 
-### STAYS OPEN
+### CLOSED (superseding the 2026-11-29 "stays open" reconciliation below)
+
+As first reconciled below, s2's own live qualification run on 2026-11-29 resolved
+`status:'unavailable'` -- genuine, structurally-proven, not a defect in the qualification
+suite itself. Investigating that specific blocker found three real, narrower defects in
+vibe-adapter.ts's read-only launch profile and qualification check (tracked and fixed
+separately: `ISSUE-9583f52fe5a2248f` for the `--enabled-tools` naming + missing
+`--auto-approve`, commit `fb6842103`; the `search_tool_functions` bypass-absence exemption,
+commit `f93450a99`). With both fixed, a fresh live run against the real installed vibe 3.1.5
+binary on 2026-11-30 (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md`'s
+Addendum) resolved `status:'qualified'`, `allowedTools: ['insrc_analyze', 'insrc_analyze_step']`,
+reproduced twice. This issue's originally-reported symptom -- the insrc analyze tools cannot be
+called in a read-only Vibe session -- is now resolved end-to-end in this environment. Closed on
+that live-qualified evidence.
+
+### Prior reconciliation (2026-11-29) — superseded, kept for history
 
 Per this Story's own error-path design ("s2's live qualification suite fails to qualify the read-only mode... ISSUE-d3e72fe73ee775a2 stays open, citing the specific qualification failure reason"), this issue is NOT closed. Story s2 correctly built and unit/integration-tested the adapter-owned qualification MECHANISM — `ReadOnlyCapability.status: 'qualified' | 'unavailable'`, never caller-supplied, bound to a `provenAgainst` record now shaped `{ stableDescriptorHash, effectiveConfigFingerprint }` (`src/shared/vibe-adapter.ts:118`), not the HLD's original, now-superseded `{ binaryVersion, effectivePolicy }` shape. But s2's own LIVE qualification run against the real installed binary (`docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md`) resolved `status:'unavailable'`, reason: *"allow-side probe: insrc_analyze and/or insrc_analyze_step did not show a confirmed completed call (attempt 2/2)"* — the insrc MCP connector was not registered in the model's own callable toolset in that live run, even though `config.enabled_tools` correctly listed the two connector tools. s2's own build accepts this as a genuine, structurally-proven "stays unavailable" outcome (not a code defect in the qualification suite itself), but it means THIS issue's own originally-reported symptom — the insrc analyze tools cannot be called in a read-only Vibe session — has not actually been resolved end-to-end in this environment; it is now blocked on the MCP connector's own registration/visibility, a different specific cause than the approval-gate cause this issue originally diagnosed. Left open, citing this specific current blocker, rather than closed on the mechanism's correctness alone.

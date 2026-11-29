@@ -88,24 +88,25 @@ test("s3's TESTS record exists and reports the five named prompt-transport cases
 	assert.match(testsText, /\| pass \| vibe: title generation uses the same stdin prompt transport \|/);
 });
 
-test("ISSUE-d3e72fe73ee775a2 stays open (not closed), citing s2's own LIVE qualification result against the real installed binary, since that run resolved status:'unavailable', not 'qualified' -- the mechanism's own current field names (stableDescriptorHash, effectiveConfigFingerprint) are named for context, never as proof of a live-qualified result", () => {
+test("ISSUE-d3e72fe73ee775a2 is CLOSED, citing s2's own re-qualification against the real installed binary after the --enabled-tools naming, --auto-approve, and search_tool_functions bypass-absence fixes landed -- the prior 'stays open' reconciliation is kept for history, not deleted", () => {
 	const path = join(REPO_ROOT, 'docs/standalone/vibe-s-read-only-session-cannot-E20261124d3e72fe7/ISSUE.md');
 	const text = readFileSync(path, 'utf8');
-	assert.match(text, /### STAYS OPEN/);
-	assert.doesNotMatch(text, /### CLOSED/);
-	assert.match(text, /stableDescriptorHash, effectiveConfigFingerprint/);
-	assert.match(text, /resolved `status:'unavailable'`/);
-	assert.match(text, /allow-side probe: insrc_analyze and\/or insrc_analyze_step did not show a confirmed completed call/);
+	assert.match(text, /### CLOSED \(superseding the 2026-11-29 "stays open" reconciliation below\)/);
+	assert.match(text, /### Prior reconciliation \(2026-11-29\) — superseded, kept for history/);
+	assert.match(text, /resolved `status:'qualified'`, `allowedTools: \['insrc_analyze', 'insrc_analyze_step'\]`/);
+	assert.match(text, /ISSUE-9583f52fe5a2248f/);
 });
 
-test("s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it -- this check's OWN premise does not hold: s2's real live run resolved 'unavailable', which is exactly why the issue stays open rather than closing", () => {
+test("s2's BUILD record exists and its Addendum shows sc3's ReadOnlyCapability.status is now 'qualified' against the real installed binary, after the fixes landed", () => {
 	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md');
 	const testsText = readFileSync(testsPath, 'utf8');
 	// The qualification MECHANISM is tested and passes (fake-binary
 	// integration coverage)...
 	assert.match(testsText, /\| pass \| readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability \|/);
-	// ...but the REAL, live-against-the-installed-binary result is
-	// 'unavailable', not 'qualified' -- confirmed directly against the
-	// committed record, not assumed from the integration test's fake input.
-	assert.match(testsText, /resolved status:'unavailable', reason 'allow-side probe/);
+	// ...and the Addendum records the REAL, live-against-the-installed-binary
+	// result is now 'qualified', not 'unavailable' -- confirmed directly
+	// against the committed record, not assumed.
+	assert.match(testsText, /## Addendum \(2026-11-30\) — the 'unavailable' result above is now superseded/);
+	assert.match(testsText, /"status": "qualified"/);
+	assert.match(testsText, /"allowedTools": \["insrc_analyze", "insrc_analyze_step"\]/);
 });

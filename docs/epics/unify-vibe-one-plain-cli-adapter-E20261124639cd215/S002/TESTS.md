@@ -110,6 +110,45 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Same live run'
 
 Reported by the builder, not run by the gate: **pass**. Evidence: Direct verification against a real captured export.json from an earlier live probe this session (vibe_version 3.1.4, 116 config keys): effectiveConfigFingerprintFrom's own logic (JSON.stringify({vibeVersion, config}) then sha256) produced a real, non-trivial 64-char hex fingerprint. The qualify run above did not reach this step itself since the allow-side check failed first, but the fingerprint-extraction logic itself is independently proven against real export.json content.
 
+## Addendum (2026-11-30) — the 'unavailable' result above is now superseded
+
+The `status:'unavailable'` result recorded above traced to three separate defects, since
+fixed (Epic `unify-vibe-one-plain-cli-adapter`, Story s6 investigation):
+
+1. `buildArgv`'s `--enabled-tools` values used a `connector_insrc_*` prefix that matches no
+   real vibe tool name (vibe matches an MCP tool's own display name `{server}_{tool}` --
+   `insrc_insrc_analyze` / `insrc_insrc_analyze_step`, since the server is registered as
+   `insrc`); `connector_` is reserved for plugin connectors (ISSUE-9583f52fe5a2248f, commit
+   `fb6842103`).
+2. With the name corrected, vibe's default headless approval policy still denied every call,
+   including the two now-correctly-named ones, since the read-only branch passed no approval
+   flag at all; fixed by adding `--auto-approve` in the same commit, which does not widen the
+   read-only guarantee since `--enabled-tools` already disables every other tool regardless
+   of approval policy (live-verified).
+3. Vibe's own built-in `search_tool_functions` (tool-definition lookup, never executes one)
+   is always reachable regardless of `--enabled-tools`, and the probe model reliably calls it
+   to resolve `insrc_analyze` by name; a completed call to it was wrongly treated as an
+   out-of-allowlist capability bypass (commit `f93450a99`).
+
+With all three fixed, a fresh live run against the real installed vibe 3.1.5 binary in this
+repo (`qualifyReadOnlyCapability(context, {command:'vibe'}, 2)`, 2026-11-30) resolved:
+
+```json
+{
+  "status": "qualified",
+  "allowedTools": ["insrc_analyze", "insrc_analyze_step"],
+  "provenAgainst": {
+    "stableDescriptorHash": "ee41f104306eb3a428f06d9f188c92367f47d24d766e8aa0e5190ec38633e768",
+    "effectiveConfigFingerprint": "6d6dbd74a396024fac1caee428e0f220d51b7e90f25bbda3e44985f67bf0ab86"
+  }
+}
+```
+
+Reproduced twice (consistent). The mechanism's own correctness (fail-closed behavior,
+`provenAgainst` shape, caching) was never in question -- this addendum records that the
+mechanism now also resolves `'qualified'` end-to-end in this environment, which is what
+ISSUE-d3e72fe73ee775a2 cites to close (Story s6, t5).
+
 **Files run**
 
 | File | Exit code | Titles | Time | Note |

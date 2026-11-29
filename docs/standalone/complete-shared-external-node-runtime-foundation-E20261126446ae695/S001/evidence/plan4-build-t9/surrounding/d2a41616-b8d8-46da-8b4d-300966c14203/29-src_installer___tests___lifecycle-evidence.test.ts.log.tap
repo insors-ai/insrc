@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: lifecycle decoding rejects wrong and stale identities while allowing exact duplicate and immediate requests
+ok 1 - lifecycle decoding rejects wrong and stale identities while allowing exact duplicate and immediate requests
+  ---
+  duration_ms: 1.929542
+  type: 'test'
+  ...
+# Subtest: shutdown acknowledgement is distinct from exact operation instance and nonce completion
+ok 2 - shutdown acknowledgement is distinct from exact operation instance and nonce completion
+  ---
+  duration_ms: 0.166084
+  type: 'test'
+  ...
+# Subtest: admission and migration receipt decoding reject altered identity purpose digest path and exit shape
+ok 3 - admission and migration receipt decoding reject altered identity purpose digest path and exit shape
+  ---
+  duration_ms: 0.817042
+  type: 'test'
+  ...
+# Subtest: platform endpoint and receipt paths bind Unix and Windows installation identities
+ok 4 - platform endpoint and receipt paths bind Unix and Windows installation identities
+  ---
+  duration_ms: 0.793334
+  type: 'test'
+  ...
+# Subtest: ready evidence binds selected release endpoint session nonce inventory and ready state
+ok 5 - ready evidence binds selected release endpoint session nonce inventory and ready state
+  ---
+  duration_ms: 0.644291
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217.380125

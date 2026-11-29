@@ -1,0 +1,42 @@
+{
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "saved": {
+    "typecheckCommand": null,
+    "testCommand": null,
+    "resultFormat": null
+  },
+  "desired": {
+    "typecheckCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+    "testCommand": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:bundle\\sdescriptor2\\sand\\sinstalled\\sreceipt.*|dev\\sreceipt2\\sand\\srecipe\\sreject\\slegacy\\sem.*|dev\\scandidate\\sopening\\sreuses\\sthe\\sbundle\\s.*|terminal\\sconsent\\sbinds\\sexact\\sdependency\\s.*|explicit-install-retry-completes-cleanup.*|upgrade-retry-never-enters-install-clean.*|ready\\scommit\\sand\\slock\\srelease\\sprecede\\ssa.*|cancel\\sinstall\\sfailure\\sand\\spost\\sinstall\\s.*|owned\\sruntime\\scleanup\\sdisposes\\sthe\\sdecla.*|owned\\sruntime\\scleanup\\sretains\\sa\\sdeclared.*)$",
+    "resultFormat": "tap"
+  },
+  "titles": [
+    "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+    "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+    "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+    "terminal consent binds exact dependency offer and never installs coding CLIs",
+    "explicit-install-retry-completes-cleanup-before-fresh-install",
+    "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+    "ready commit and lock release precede same terminal installed TUI",
+    "cancel install failure and post install TUI error preserve correct outcome",
+    "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
+    "owned runtime cleanup retains a declared internal pair when original resource closure fails"
+  ],
+  "selectorProof": {
+    "mappedTitles": 10,
+    "candidateTitles": 49,
+    "selectedTitles": [
+      "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+      "cancel install failure and post install TUI error preserve correct outcome",
+      "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+      "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+      "explicit-install-retry-completes-cleanup-before-fresh-install",
+      "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
+      "owned runtime cleanup retains a declared internal pair when original resource closure fails",
+      "ready commit and lock release precede same terminal installed TUI",
+      "terminal consent binds exact dependency offer and never installs coding CLIs",
+      "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release"
+    ],
+    "wholeCommandLength": 703
+  }
+}

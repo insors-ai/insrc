@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: live launch admission requires ordered one-use barriers and an exact current session
+ok 1 - live launch admission requires ordered one-use barriers and an exact current session
+  ---
+  duration_ms: 611.694459
+  type: 'test'
+  ...
+# Subtest: delayed spawn and pre-lease actors cannot launch from durable admission after manager exit
+ok 2 - delayed spawn and pre-lease actors cannot launch from durable admission after manager exit
+  ---
+  duration_ms: 781.231791
+  type: 'test'
+  ...
+# Subtest: manager loss after lease but before final grant denies stores and releases only at child exit
+ok 3 - manager loss after lease but before final grant denies stores and releases only at child exit
+  ---
+  duration_ms: 702.127625
+  type: 'test'
+  ...
+# Subtest: final admitted child survives manager loss without inheriting its controller lock
+ok 4 - final admitted child survives manager loss without inheriting its controller lock
+  ---
+  duration_ms: 716.579708
+  type: 'test'
+  ...
+# Subtest: replaced durable admission revision and cancellation revoke later live barriers
+ok 5 - replaced durable admission revision and cancellation revoke later live barriers
+  ---
+  duration_ms: 1512.45075
+  type: 'test'
+  ...
+# Subtest: invalid capability oversized frames and client cancellation cannot consume live admission
+ok 6 - invalid capability oversized frames and client cancellation cannot consume live admission
+  ---
+  duration_ms: 270.432666
+  type: 'test'
+  ...
+# Subtest: final store grant requires the actual retained lease for the selected installation
+ok 7 - final store grant requires the actual retained lease for the selected installation
+  ---
+  duration_ms: 494.999
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5314.938875

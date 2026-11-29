@@ -1,0 +1,517 @@
+{
+  "runId": "d2a41616-b8d8-46da-8b4d-300966c14203",
+  "sourceCommit": "a6e69e03f94301921e0b7613d5eb1bc53e8b6552",
+  "records": [
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/results.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/results.json",
+      "encoding": "identity",
+      "uncompressedSha256": "d62a21d5a9b2d4adc74dd5f752a022e098ef6bad32ee128dcbb748af94f3c08c",
+      "uncompressedBytes": 56031
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/prepared.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/prepared.json",
+      "encoding": "identity",
+      "uncompressedSha256": "17365a074bad23f9cf6669b4f097daa888a7061b3d51282bab1c5e992b11c5ad",
+      "uncompressedBytes": 822
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/cleanup.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/cleanup.json",
+      "encoding": "identity",
+      "uncompressedSha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+      "uncompressedBytes": 160
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-admissions.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/child-admissions.jsonl",
+      "encoding": "identity",
+      "uncompressedSha256": "439d6f229b6598ff5ec90e931ae86495231f8a0ec1ee9d1687e2997da8f790a0",
+      "uncompressedBytes": 7448
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "encoding": "identity",
+      "uncompressedSha256": "f6921f07243804ee570b235d400ad93a6f7daede9eeea7460938ebb018289265",
+      "uncompressedBytes": 29531
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-disposals.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/child-disposals.jsonl",
+      "encoding": "identity",
+      "uncompressedSha256": "e0eaa4dc433c7fdf010e5179a41b818efc6f6741469e567a41d48825651047b3",
+      "uncompressedBytes": 8740
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/0-scripts___tests___forbidden-spawn-scan.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/0-scripts___tests___forbidden-spawn-scan.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "53ebcb0f3acdc2205372a8effa30ed35ba2bd12a088431f160af8477639468a3",
+      "uncompressedBytes": 1799
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/1-scripts___tests___qualification-containment.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/1-scripts___tests___qualification-containment.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "9f6c0f371b2f81b0ced67bda71246c20a872c3345e64a7fd1fd2eda41b7648ac",
+      "uncompressedBytes": 1002
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/2-src_installer___tests___application-payload.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/2-src_installer___tests___application-payload.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "cadac8da13b8be908c95b13a92ec14b2c74078b80a55b56c3cf2e7d98b90b873",
+      "uncompressedBytes": 910
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/3-src_installer___tests___bootstrap-control.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/3-src_installer___tests___bootstrap-control.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "003324068cba85236f845019c7a260415ef776c3bb542974d7ea88aa587b8f2f",
+      "uncompressedBytes": 1117
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/4-src_installer___tests___bootstrap.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/4-src_installer___tests___bootstrap.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "03667626f303babd702754f740ac72fd86c3f487072943a6aadbfe69b497cd07",
+      "uncompressedBytes": 3682
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/5-src_installer___tests___bridge-protocol.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/5-src_installer___tests___bridge-protocol.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "7c8d8a6e2d8a5155b6122b1caab85f38c7007fede2aa00c0be537d3486e7d4b5",
+      "uncompressedBytes": 543
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/6-src_installer___tests___bundle-recovery.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/6-src_installer___tests___bundle-recovery.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "f60b33e14d474a69ca7c9fd8d95646e58aa22056294c94b406733e33f792493f",
+      "uncompressedBytes": 804
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/7-src_installer___tests___bundle.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/7-src_installer___tests___bundle.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "2d1fd1cfe95317b40a30a887fe7d8681551beb05ae93545a60e94fb251d8d6ce",
+      "uncompressedBytes": 1967
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/8-src_installer___tests___contracts.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/8-src_installer___tests___contracts.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "2b220d1372f765266d7d46f9b85c788b45bc8a54d3416bfa4b9e52183e5e8c06",
+      "uncompressedBytes": 1232
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/9-src_installer___tests___controller-store.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/9-src_installer___tests___controller-store.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "932a464befecb961eb85a8295b23955e2d7c58a9e9ab792d20d8c6075106f004",
+      "uncompressedBytes": 1645
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/10-src_installer___tests___daemon-data-lease.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/10-src_installer___tests___daemon-data-lease.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "13f8dfd25f972b2de95eb0f1675927cd74bd1afbe6a1636d370acb5566791d6b",
+      "uncompressedBytes": 1079
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/11-src_installer___tests___dependencies.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/11-src_installer___tests___dependencies.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "07915da1cb04c8cd74050f470cd4201616bec64fcabbff0a9a765fe2847bbd0a",
+      "uncompressedBytes": 1936
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/12-src_installer___tests___dependency-integration.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/12-src_installer___tests___dependency-integration.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "6607bd83f0e7570e6fca1d9cd45bfdb1b8045d5de6aea14a8160028ec98cc740",
+      "uncompressedBytes": 1466
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/13-src_installer___tests___dependency-policy.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/13-src_installer___tests___dependency-policy.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "209659e2e21a88d324e92b1e2ea90c02027345c00deab1e3118210599c6ae13c",
+      "uncompressedBytes": 562
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/14-src_installer___tests___dev-complete-payload.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/14-src_installer___tests___dev-complete-payload.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "45ad3af19aa9257d95cd0145785fb756276e65144697be761f7f0214b8cf9c78",
+      "uncompressedBytes": 915
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/15-src_installer___tests___dev-git.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/15-src_installer___tests___dev-git.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "3f53bcbfd041987af991f16da039fd8b174f38d334d23fa2d9a14b3df0a56a0c",
+      "uncompressedBytes": 2048
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/16-src_installer___tests___dev-manager.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/16-src_installer___tests___dev-manager.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "a55c4a3d74485dea03f9f4ba4a5407fc07dd4617b556f87453173fd2f408dd26",
+      "uncompressedBytes": 1657
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/17-src_installer___tests___dev-metadata.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/17-src_installer___tests___dev-metadata.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "5673ab7a57704ea382e6b4af48671d1735f0b5d272524479bad9049864ce1262",
+      "uncompressedBytes": 1500
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "430b8d2c8f558eaeaa6eabd78e58424e0387ac03742f669062f05b92dce2cfa2",
+      "uncompressedBytes": 408
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/19-src_installer___tests___dev-payload.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/19-src_installer___tests___dev-payload.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "f867353bb5a35bb3002ca8cdcc7080e089333f770d20bd44acf677435bc43e12",
+      "uncompressedBytes": 1065
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/20-src_installer___tests___dev-recovery.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/20-src_installer___tests___dev-recovery.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "1fd88790b563c59451be654520a0e548cdd4bdddc328f2cd7b2e890e48ed7d4d",
+      "uncompressedBytes": 992
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/21-src_installer___tests___dev-runtime.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/21-src_installer___tests___dev-runtime.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "9bd2266d921dcd4f94736cbe165ea3579300f21bf539fd4dade54e7f26aea59b",
+      "uncompressedBytes": 404
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/22-src_installer___tests___dev-toolchain.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/22-src_installer___tests___dev-toolchain.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "1bcca7ffe1dca03769b637c80a7ff7d395e4c93858d47a5b2de925a8b7f52be0",
+      "uncompressedBytes": 1250
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/23-src_installer___tests___dev-worker.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/23-src_installer___tests___dev-worker.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "63392346b7ebaf8664e99cecad19927a2c648781fa77a5f2d29f3c01f5dd37a6",
+      "uncompressedBytes": 1851
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/24-src_installer___tests___fixture-allocation.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/24-src_installer___tests___fixture-allocation.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "2361320537e63d66ddf7f18ca67516cc5893da78f3653fc6e53dfd5af3562dba",
+      "uncompressedBytes": 1726
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/25-src_installer___tests___foundation-payload.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/25-src_installer___tests___foundation-payload.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "8adaa05f48248b60af8884a6e14b4b8a7a04c54a1c47d73b7151deb35250de4f",
+      "uncompressedBytes": 1226
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/26-src_installer___tests___install-retry.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/26-src_installer___tests___install-retry.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "24ea74cf2f9c7b991359056ab550fddb095beffe8288e491ae532db52d33ff9f",
+      "uncompressedBytes": 1854
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/27-src_installer___tests___installed-dev.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/27-src_installer___tests___installed-dev.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "8b24bade5fccf69eff7bd83ff3769bad948dd1fa86d444b87a1f2acf2c65a7e4",
+      "uncompressedBytes": 757
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/28-src_installer___tests___installed-status.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/28-src_installer___tests___installed-status.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "8dedf3f2777a17d0a8a504609f0215bf2a3b640f9c81a9f4adee48d126609bed",
+      "uncompressedBytes": 386
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/29-src_installer___tests___lifecycle-evidence.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/29-src_installer___tests___lifecycle-evidence.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "4d0c9641c7b7a836bba61e6d0d0dc1d40fe7a740a33b7297a2e56963da4dce19",
+      "uncompressedBytes": 1394
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/30-src_installer___tests___live-admission.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/30-src_installer___tests___live-admission.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "fb9cd337ae4497ba24374859b3fced4ad964b036af05e626cc3ceee2ba4fd720",
+      "uncompressedBytes": 1824
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/31-src_installer___tests___location.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/31-src_installer___tests___location.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "ab6df4c16d478dcb0512fc3626f054996c49a4b5e0fb1f1d61bc135e95ab442d",
+      "uncompressedBytes": 993
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/32-src_installer___tests___manager.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/32-src_installer___tests___manager.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "a56acaa7f4b614a6d6a61bade470fe6d51bc314581800ca16d65fb8ba9fee6bf",
+      "uncompressedBytes": 3390
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/33-src_installer___tests___official-runtime-input.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/33-src_installer___tests___official-runtime-input.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "b1e390efacce4ab015c6aa65e0d0a643bd8b28bd3e84429d3707dd6a83aa869a",
+      "uncompressedBytes": 892
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/34-src_installer___tests___ollama-archive-matrix.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/34-src_installer___tests___ollama-archive-matrix.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "3d335e028c41ad0cfae640d12331dc51c8c793b91a734cb58b9239f942895d09",
+      "uncompressedBytes": 926
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/35-src_installer___tests___ollama-archive.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/35-src_installer___tests___ollama-archive.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "2d88151a8ce4a860e570a3c0a30530ac14e50932212529bf155caec92dcde28e",
+      "uncompressedBytes": 743
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/36-src_installer___tests___ollama-catalog.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/36-src_installer___tests___ollama-catalog.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "0179213a08f89d1c80438f996e6b8cc4bef5c5c7f7ffe6f9ee554afe2167b9f8",
+      "uncompressedBytes": 546
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/37-src_installer___tests___ollama-prepare.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/37-src_installer___tests___ollama-prepare.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "00c45478d8f1370a16b8a536ff3d30d1ac1f0c491b6caa81ecf045d1bf22b559",
+      "uncompressedBytes": 1131
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/38-src_installer___tests___ollama-production-worker.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/38-src_installer___tests___ollama-production-worker.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "c10ac805199ab1ba7a8f70743926619ef65cf12792502cc41be3cf2b93d0a127",
+      "uncompressedBytes": 819
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/39-src_installer___tests___ollama-qualification.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/39-src_installer___tests___ollama-qualification.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "f06f92944c1e3dfb9de205fd9e2192fc3bd67f56c9382258a8eed19fe7eb7353",
+      "uncompressedBytes": 559
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/40-src_installer___tests___ollama-read-sentinel.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/40-src_installer___tests___ollama-read-sentinel.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "eed2269fa2afbbcae2d4950b8d5b814e3cb71b8e5ed93f50c6cc3ad5bc2a9451",
+      "uncompressedBytes": 333
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/41-src_installer___tests___ollama-recovery.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/41-src_installer___tests___ollama-recovery.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "7fcc3b24621ad0caf06276e95da6e2c4f1ecf939134cc1ec9fa83d629013b411",
+      "uncompressedBytes": 4145
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/42-src_installer___tests___ollama-service-snapshot.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/42-src_installer___tests___ollama-service-snapshot.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "eb22348a6ba6d9a75cd931eb2e2cec00282db1344ba816414f3fa7d87384f38f",
+      "uncompressedBytes": 733
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/43-src_installer___tests___ollama-service.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/43-src_installer___tests___ollama-service.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "ec445ee5ada918f30a1e25341a48b634ceeeafe4b8e340a7499a8145da6e648e",
+      "uncompressedBytes": 2618
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/44-src_installer___tests___ollama-signals.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/44-src_installer___tests___ollama-signals.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "742f1a2d7947e5988a77f47b80d083bf76bb8dc7e50cf56779c4ad4ce0e88c54",
+      "uncompressedBytes": 356
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/45-src_installer___tests___ollama-tar.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/45-src_installer___tests___ollama-tar.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "a742fd4f7e0b04d770702ced6f93833ba33eb2c9fcdf86a6b48847a6bfaab76d",
+      "uncompressedBytes": 762
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/46-src_installer___tests___ollama-validation.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/46-src_installer___tests___ollama-validation.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "1cebe73dceb3468ccde3070d86f2c1c0295b9155280d186009e2d6b7fa301c44",
+      "uncompressedBytes": 965
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/47-src_installer___tests___ollama-zip-boundaries.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/47-src_installer___tests___ollama-zip-boundaries.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "4d1e5d5a3b636df705511360d42f74787409b4f0264c7b5e6028e93e502b2a28",
+      "uncompressedBytes": 1355
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/48-src_installer___tests___operation-control.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/48-src_installer___tests___operation-control.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "80a0dbf3f338973498c285cafa21254177635deb617c0109fd2c981f719954e8",
+      "uncompressedBytes": 559
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/49-src_installer___tests___owned-runtime-home.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/49-src_installer___tests___owned-runtime-home.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "056d75dad1dda08c526b6573a4847bf84a82a7a33353e969e2eed4f0a5e3c270",
+      "uncompressedBytes": 5608
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/50-src_installer___tests___payload-source-links.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/50-src_installer___tests___payload-source-links.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "2df8b199f60d89baf26c939938d6dfa62c1c2ca052453b7168476b6822a16b3c",
+      "uncompressedBytes": 1143
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/51-src_installer___tests___production-deadlines.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/51-src_installer___tests___production-deadlines.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "c3a3cbdbad6ce93b0c8d0132c52fdae136d52944a12d128ee2dd48bd3671578a",
+      "uncompressedBytes": 625
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/52-src_installer___tests___production-peers.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/52-src_installer___tests___production-peers.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "b1f0843a9b5ca7ba947e44082688e9466853ccb8e2fde21aa623b964acf48b12",
+      "uncompressedBytes": 815
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/53-src_installer___tests___publisher.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/53-src_installer___tests___publisher.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "80dacd667bba1ff73f5e22b8dae32dc651226bffcf21f5835faa4f33bbaba3a9",
+      "uncompressedBytes": 2840
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/54-src_installer___tests___qualification-installed.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/54-src_installer___tests___qualification-installed.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "8e00b5d53ef5c101c89dff7f8487e42319fc2e4b6d2b6573980c483756dc99fe",
+      "uncompressedBytes": 336
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/55-src_installer___tests___qualification-manager.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/55-src_installer___tests___qualification-manager.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "14364be829a604256efe8285e0a31a4e786aae9eaf48b748032fd7df106eeda1",
+      "uncompressedBytes": 308
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/56-src_installer___tests___qualification-runtime.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/56-src_installer___tests___qualification-runtime.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "55b6fe9e12ac4806054f6dd94d22cdf18f7fdab597a4e6a2739366db2d0a4179",
+      "uncompressedBytes": 780
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/57-src_installer___tests___qualification-scopes.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/57-src_installer___tests___qualification-scopes.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "9ef9319d5a90f5b41d35b9cce38b28a724df0d4ab66bdaf394021100cc8c04d8",
+      "uncompressedBytes": 690
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "6f9c3c433f7e07be56f37677fc6f3534a2729c3075e91b6a3dfbdcf180a0089f",
+      "uncompressedBytes": 906
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/59-src_installer___tests___qualification-worker.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/59-src_installer___tests___qualification-worker.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "4464dc048b5ad67613fa26084019c101f020b314b1911627ecc7a357c47393fa",
+      "uncompressedBytes": 731
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/60-src_installer___tests___runtime-acquire.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/60-src_installer___tests___runtime-acquire.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "583f109ffc3b70f78d6b53a9d345c3fe4e900914391a70be9907158153c9f34f",
+      "uncompressedBytes": 3597
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/61-src_installer___tests___runtime-install.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/61-src_installer___tests___runtime-install.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "256e7e376764187f65fe182e424f5bc2ca6319bc3b67d80a3a14436686f9fef2",
+      "uncompressedBytes": 2946
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/62-src_installer___tests___runtime-policy.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/62-src_installer___tests___runtime-policy.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "96bc0668afeb42784832f77475177dadab5dd96e707d11bf59299feea9d97f9b",
+      "uncompressedBytes": 1127
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/63-src_installer___tests___runtime-store.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/63-src_installer___tests___runtime-store.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "0f4b43c84bcb33217e96ac0150ebd3a47202147c95b790cff91a68f2580e3f49",
+      "uncompressedBytes": 2413
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/64-src_installer___tests___terminal-abort.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/64-src_installer___tests___terminal-abort.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "74ac308b934db18964df2f447ee64dc095ffc3bd9603bceb694a4b7f1865340a",
+      "uncompressedBytes": 521
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/65-src_installer___tests___terminal-install.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/65-src_installer___tests___terminal-install.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "eae906382285333c77b56362976d859e959a0c3436b89b576cc4b79f22c1982d",
+      "uncompressedBytes": 3183
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/66-src_shared___tests___installation-home.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/66-src_shared___tests___installation-home.test.ts.log.tap",
+      "encoding": "identity",
+      "uncompressedSha256": "e0fbfe65d1664f08b3cf0e4cd4c4a02c7f6a71576fa70c8c4379bdd538089d9e",
+      "uncompressedBytes": 342
+    }
+  ]
+}

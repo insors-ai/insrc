@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 35,
-        "contentHash": "e1033c83ceb8b5d19ca57101454c97ae0f6320e1171a131dc6ef6658e62171ee",
-        "at": "2026-11-28T18:52:29.356Z",
+        "number": 36,
+        "contentHash": "954bc57da8669adc3e00993c63ee976aea75a561efe9a00b76bbdb705ae39334",
+        "at": "2026-11-29T11:58:14.968Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-28T18:52:29.333Z",
+    "updatedAt": "2026-11-29T11:58:14.942Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 35
+    "revision": 36
   },
   "body": {
     "tasks": [
@@ -2203,64 +2203,99 @@
       },
       {
         "taskId": "t9",
-        "commit": "888dfe714",
-        "ranAt": "2026-11-27T10:09:12.054Z",
+        "commit": "a6e69e03f",
+        "ranAt": "2026-11-29T11:58:14.942Z",
         "testsPassed": true,
         "tests": [
           {
             "name": "descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
-            "files": [],
-            "reported": {
-              "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
-            }
+            "cases": [
+              {
+                "file": "src/installer/__tests__/bundle.test.ts",
+                "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/dev-metadata.test.ts",
+                "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+                "result": "pass"
+              }
+            ],
+            "files": []
           },
           {
             "name": "legacy-embedded-runtime-formats-rejected-without-adoption",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
-            "files": [],
-            "reported": {
-              "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
-            }
+            "cases": [
+              {
+                "file": "src/installer/__tests__/bundle.test.ts",
+                "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/dev-metadata.test.ts",
+                "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+                "result": "pass"
+              }
+            ],
+            "files": []
           },
           {
             "name": "verified-runtime-and-control-reuse-offline-across-bundle-and-dev",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
-            "files": [],
-            "reported": {
-              "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
-            }
+            "cases": [
+              {
+                "file": "src/installer/__tests__/dev-runtime.test.ts",
+                "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+                "result": "pass"
+              }
+            ],
+            "files": []
           },
           {
             "name": "S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
-            "files": [],
-            "reported": {
-              "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
-            }
+            "cases": [
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "terminal consent binds exact dependency offer and never installs coding CLIs",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              }
+            ],
+            "files": []
           },
           {
             "name": "terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved",
             "level": "smoke",
             "source": "mapping",
-            "cases": [],
-            "files": [],
-            "reported": {
-              "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
-            }
+            "cases": [
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "ready commit and lock release precede same terminal installed TUI",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/terminal-install.test.ts",
+                "title": "cancel install failure and post install TUI error preserve correct outcome",
+                "result": "pass"
+              }
+            ],
+            "files": []
           },
           {
             "name": "final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression",
@@ -2270,12 +2305,135 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json"
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/full-scoped-regression.json; original 67-file owned coordinator run d2a41616-b8d8-46da-8b4d-300966c14203 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate."
+            }
+          },
+          {
+            "name": "shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+                "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+                "title": "owned runtime cleanup retains a declared internal pair when original resource closure fails",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "review-dispositions-and-current-evidence-reconcile-all32LLDsubjects-without-historical-rerun-claims",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass."
             }
           }
         ],
-        "files": [],
-        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+        "files": [
+          {
+            "file": "src/installer/__tests__/bundle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 281,
+            "titles": [
+              {
+                "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/dev-metadata.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 258,
+            "titles": [
+              {
+                "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/dev-runtime.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 66064,
+            "titles": [
+              {
+                "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/install-retry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 591,
+            "titles": [
+              {
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 204,
+            "titles": [
+              {
+                "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
+                "result": "pass"
+              },
+              {
+                "title": "owned runtime cleanup retains a declared internal pair when original resource closure fails",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/terminal-install.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 153978,
+            "titles": [
+              {
+                "title": "ready commit and lock release precede same terminal installed TUI",
+                "result": "pass"
+              },
+              {
+                "title": "cancel install failure and post install TUI error preserve correct outcome",
+                "result": "pass"
+              },
+              {
+                "title": "terminal consent binds exact dependency offer and never installs coding CLIs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
       },
       {
         "taskId": "t10",

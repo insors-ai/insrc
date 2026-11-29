@@ -1,7 +1,7 @@
 {
-  "status": "source-route-audit-complete-execution-pending",
+  "status": "source-route-audit-and-current-full-regression-reconciled-native-T10-pending",
   "scope": "111-file creation/copy/publication AST inventory plus explicit helpers and child-program routes; bounded to installer and named build/test/publisher/qualifier boundaries",
-  "sourceBase": "756176a8556f20f4b0c2acf9def4039fc3af65d5 plus seven-file post-full-regression correction; final committed full sweep pending",
+  "sourceBase": "a6e69e03f94301921e0b7613d5eb1bc53e8b6552",
   "notProof": [
     "AST names/imports alone",
     "historical tests or native reports as current execution",
@@ -22,7 +22,7 @@
       "sha256": "411c0f6e2808dbef1090bee0f20c8be92e0a5b9de3450a45231cb4d43cedfa91",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -30,7 +30,7 @@
       "sha256": "072fee4a282f790b1626264db427ca4bbbbca74f16d9b2dfea6ed2229c8315f4",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -38,7 +38,7 @@
       "sha256": "264818d2b2ae644f07ba3806c7e41da9754f4cc6ac5f73e04bc8113d97a732ed",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -46,7 +46,7 @@
       "sha256": "6943d1b2ba020cab3b7deab52068e3116f55d87b9b2cb783ab8e4cb586f06c4c",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 3
     },
     {
@@ -54,7 +54,7 @@
       "sha256": "907b18fd5276fd5f4a6f79146f038c71e5dc48b91d10ea8e39591f2c33a43c53",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 4
     },
     {
@@ -62,7 +62,7 @@
       "sha256": "4aeeb325938cd0eaf0075b7626bdece10bef4eb63bcab434eb1ba890d6102b25",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Original fresh root captures child/resource closure. Complete nofollow preflight precedes directory-only chmod. Explicit disjoint two-name same-inode/nlink2 pairs require both original names inside root; unlink expects2 then1. Unknown/missing/replaced/third/external aliases retain. No file chmod or old-root adoption.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 4
     },
     {
@@ -70,7 +70,7 @@
       "sha256": "fee01dea84e9933db5dca32adc75961be857c27f310a9a899378564e43e35fc0",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -78,7 +78,7 @@
       "sha256": "f28201590237fe620bfc27b1d9bd21a2aa60c231efd0bd1e33e54da0eb818c74",
       "group": "shared-original-owner-helper",
       "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 9
     },
     {
@@ -86,7 +86,7 @@
       "sha256": "fabc356f2f1b4456ec2e6577914d5f40c2e66439e6fe921f3056754a2806ca8f",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -94,71 +94,79 @@
       "sha256": "5ee4c62ec8e75529d897369ebdb140e29fe075d03b598a0c9c7246b26d038394",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 11
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 11,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/bootstrap.test.ts",
       "sha256": "04e6213d2656281abfd3141ba622aed04ffe90e5d5161ff77117df327003af42",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 53
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 53,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/4-src_installer___tests___bootstrap.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/bundle-recovery.test.ts",
       "sha256": "432cd0aaefca0b4a80980f775bd6bce39bf0703beba6a64a910ce5f06e182226",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 12
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 12,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/6-src_installer___tests___bundle-recovery.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/bundle.test.ts",
       "sha256": "d55a76b8d3e032df2aa23963238cd99aa49c46f534d696f6436c9a3345fe1d6e",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 35
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 35,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/7-src_installer___tests___bundle.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/controller-store.test.ts",
       "sha256": "cf1586bfc4b120b059b9ff20efd9aef473e79121ea82719f88c0c237814e686d",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 18
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 18,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/9-src_installer___tests___controller-store.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/daemon-data-lease.test.ts",
       "sha256": "48a491eb9d10ff5d2ae2c2e677d527d47669b6c8f3078fc7e58220f9b398c891",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 10
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 10,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/10-src_installer___tests___daemon-data-lease.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dependencies.test.ts",
       "sha256": "7c303abc9928deb43b69201e0e145622846c18c5e2fdc366fae4479562d256dd",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 22
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 22,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/11-src_installer___tests___dependencies.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dependency-integration.test.ts",
       "sha256": "bbdf8792cbde83884dc6bab0d9dacaebcd1d081c27df8be03dbce813182f0091",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 17
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 17,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/12-src_installer___tests___dependency-integration.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-complete-payload-fixture.mjs",
       "sha256": "f5c46263ced9bb8cdd7e457570be7f1fef7b13d3c522bd1abe603f098c66992b",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 3
     },
     {
@@ -166,15 +174,16 @@
       "sha256": "81d5af050a5bad44333666cce9043912f4676c164b26a03940cf5818674db8c7",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 5
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 5,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/14-src_installer___tests___dev-complete-payload.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-git-fixture.mjs",
       "sha256": "878983f2044cfc6dc68cdb2318f0b2d0995ae0089ed10d0df35313fdde2a6930",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 8
     },
     {
@@ -182,15 +191,16 @@
       "sha256": "ed93c65e62fa3c265dbb67eb840d08ea4630d3426764a3fadfbafb8edbbee3b9",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 9
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 9,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/15-src_installer___tests___dev-git.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-manager-fixture.mjs",
       "sha256": "cf3da7e3354c17f10ca36197a95ba401e4c0edd4bf1e5d4ac1bc8db58e47f058",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 7
     },
     {
@@ -198,7 +208,7 @@
       "sha256": "1e9877c476765a251559a1735b9ef655fb14bc822167e61c496203d18c5ba18e",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -206,23 +216,25 @@
       "sha256": "213acb232b531f983fe66ad959dcbf0d8a1bb16e63fa323fe4c031581bb3d8a0",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 10
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 10,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/16-src_installer___tests___dev-manager.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
       "sha256": "c7414d1dab0c4b5a1cd8f309e7adfb5c4b77ff088bd5606e66717c28f194bbf1",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 5
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 5,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-payload-fixture.mjs",
       "sha256": "a785b1f02ce21bfbfd2fe38f66be54dd67844aac2bc22674cac52e73346bf7b9",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 3
     },
     {
@@ -230,15 +242,16 @@
       "sha256": "36e840850fbc9c5d533a258eb37f9bffbc1c037520185e9985d66b59c0384048",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 3
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 3,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/19-src_installer___tests___dev-payload.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-recovery-fixture.mjs",
       "sha256": "55b225ef7d1c3f4c776c6c332a40e7a72e4fd19113d971582b2df01cc545e403",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 14
     },
     {
@@ -246,31 +259,34 @@
       "sha256": "7cfe0630fb83f5d03e47f596d4995fd37c2dfb16425884a470ab7feb275fa9c7",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/20-src_installer___tests___dev-recovery.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-runtime.test.ts",
       "sha256": "ca1f7da7ea2a38646bdd5376213156eb2c8f9cde0813cf36862c137de29a4230",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 3
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 3,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/21-src_installer___tests___dev-runtime.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-toolchain.test.ts",
       "sha256": "38791b403b7ab75975536ec33d0f836abad926676a14113a2f0484e7bdf0f011",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 14
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 14,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/dev-worker-fixture.mjs",
       "sha256": "8bcc472aa6b887c32628b3f76f53c72c24892b66efeb17a58b70d07794bc1cff",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 5
     },
     {
@@ -278,23 +294,25 @@
       "sha256": "32d3891626482b3a56d69a0bb0fb8af1b665db30bcf9c59467a524fa9402bec3",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 19
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 19,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/23-src_installer___tests___dev-worker.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/fixture-allocation.test.ts",
       "sha256": "fd49b36903788ac9fa5d2bc5a95d0001727f4e36b76c2acf9cbae00fb9c2f164",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 11
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 11,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/24-src_installer___tests___fixture-allocation.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/foundation-payload-fixture.mjs",
       "sha256": "0bdcc20cb2691ec9321f88c0785c16267a07cd09ee647112f175ade56a5a7029",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -302,15 +320,16 @@
       "sha256": "93904d6ec4281ddad0aa9e29b7af1454201283d0be93d959aeecb715af0929db",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 10
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 10,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/25-src_installer___tests___foundation-payload.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/install-retry-death-fixture.mjs",
       "sha256": "f1d76ee356d82bba3b5f69b574e46cdaf182dfcbd1648463e6912620b565e1f3",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -318,15 +337,16 @@
       "sha256": "566247a3b863a9eb6b98f47a7b2d3e739db9fcdfe228df19213c0ae876ba1499",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 23
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 23,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/26-src_installer___tests___install-retry.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/installed-dev-fixture.mjs",
       "sha256": "76f442d7d36aa93eab7c58c54015c991fe59bfb7a78bd55e44b62f186ccaae8f",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 7
     },
     {
@@ -334,23 +354,25 @@
       "sha256": "dc29fd51465410665029bd866cfe600b01d8f224c3c294e823a132817c4dba5b",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/27-src_installer___tests___installed-dev.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/installed-status.test.ts",
       "sha256": "93eb1caf9bb383628a5c188748fd4a9e23b3507ce50d186b5ec2c922053aefba",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/28-src_installer___tests___installed-status.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/live-admission-fixture.mjs",
       "sha256": "acb57da7ae6dd7864a3cb9ae0228ee5ef4e0d55c48e5b8c29f994bb9c3da6c9b",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -358,23 +380,25 @@
       "sha256": "debb1c9ccc5573e4060cbc0056c1f762c7c1a939589a9a0b1d4fd5b77b8413a6",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 14
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 14,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/30-src_installer___tests___live-admission.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/location.test.ts",
       "sha256": "abed894c732cdfa154c0dee555edfc091ebbf8dcdcb90e90cd6af55044923bb1",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/31-src_installer___tests___location.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/manager-death-fixture.mjs",
       "sha256": "475a22ed8a4cbabf219a107d09fefb8481275408c0fdf925eb4982140d0eeffc",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -382,47 +406,52 @@
       "sha256": "6010cdd38404b0dfb190c11cab883ccfbdd8ae9066672048d64b8d954014508c",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 27
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 27,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/32-src_installer___tests___manager.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/official-runtime-input.test.ts",
       "sha256": "23bf7012631985eedda6c2cce01e8dce9a135d59635c256e584ecd6ff3106683",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 6
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 6,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/33-src_installer___tests___official-runtime-input.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-archive-matrix.test.ts",
       "sha256": "d4131e2c40d07f6de5b06e47d314f30bbbe42fa7f6d6e5b5796883391638cd79",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/34-src_installer___tests___ollama-archive-matrix.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-archive.test.ts",
       "sha256": "2e46c4bdb5d04e5337d5973bd2e883fdb98815ddc2d4ac2f292c1fba1dc70f15",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 8
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 8,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/35-src_installer___tests___ollama-archive.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-catalog.test.ts",
       "sha256": "0170096d7d968e6713f9cefd2ad24a3bf9150fe073b12bd82f3b618ef079d224",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/36-src_installer___tests___ollama-catalog.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-close-uncertain-fixture.mjs",
       "sha256": "a83a1d8cef92f0be4b5bc62b4d15dbad7f290c869e40c8e3f790fd18bdf52f59",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -430,55 +459,61 @@
       "sha256": "265d48d2eb7749e6d4a155dd83be55a81d5a4c52cbb3f46475605aa1a9fd99bd",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 19
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 19,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/37-src_installer___tests___ollama-prepare.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-production-worker.test.ts",
       "sha256": "b0ecf8a3c396b86dc8485ca06edc8d60a79bc13f85f5cfdc0617aa23c43e42e7",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Negative hardlink test declares its original internal pair once, removes/relinks alias only as admitted test mutation, then delegates final disposal to common owner. Any unexpected original worker close is captured/waited and root explicitly retained; no bespoke final unlink.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 8
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 8,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/38-src_installer___tests___ollama-production-worker.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-read-sentinel.test.ts",
       "sha256": "a9cecaef25db9c3ee7a20a3aa1baa2f4cee3177c517717b228e20406b73d09c7",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/40-src_installer___tests___ollama-read-sentinel.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-recovery.test.ts",
       "sha256": "956ee9637c3048332f95b678e1e9fcad00c7890e7523891aca301bd349917411",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 43
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 43,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/41-src_installer___tests___ollama-recovery.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
       "sha256": "1ed8231999ca707a83301f021ecdd981e8029d4e64689f75819feac993c400b4",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 6
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 6,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/42-src_installer___tests___ollama-service-snapshot.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-service.test.ts",
       "sha256": "e8198c3c83ae022496840bee48ce0515727afa73aa40fbaf136d91e0179aec70",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 30
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 30,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/43-src_installer___tests___ollama-service.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-signal-fixture.mjs",
       "sha256": "c43eada25a6bfbb2058749c014833689e57a6d09e9cd458c53115d763ffb67b1",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -486,39 +521,43 @@
       "sha256": "3650c128d28396fd11d773994de5c17be4402fec18733aab33b89fcbfb3e07f8",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/44-src_installer___tests___ollama-signals.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-tar.test.ts",
       "sha256": "86175efeb37ce4e80e5d1801cdd6b03b6163402d308ea86230ec3bac5087e447",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 8
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 8,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/45-src_installer___tests___ollama-tar.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-validation.test.ts",
       "sha256": "c69105f1376206d709e4e9708814e3e7ba45e0e27d80fe5e492dc3f290468936",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 10
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 10,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/46-src_installer___tests___ollama-validation.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/ollama-zip-boundaries.test.ts",
       "sha256": "89f99c63b8058e11a44731648a2a5247ffb06be0990cdf340cb161fcbf505749",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 6
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 6,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/47-src_installer___tests___ollama-zip-boundaries.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/operation-control-fixture.mjs",
       "sha256": "7640f434239fa17f9d4c901cb86d26f0bec21d4b52873dd4003db6f0f1e2edf2",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -526,47 +565,52 @@
       "sha256": "1a0bd9b01d642e66c7429e749c03212add6462e069089520f0a0ad570b8359d1",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/48-src_installer___tests___operation-control.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/owned-runtime-home.test.ts",
       "sha256": "594b559941ff07b5230ecda17fd855055f3370eb17d35196984e566e63ab35f6",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 49
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 49,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/payload-source-links.test.ts",
       "sha256": "0f6b45f0b9d6f2235440a35487ba509442cee00a5f26f8220159696a65392954",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 12
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 12,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/50-src_installer___tests___payload-source-links.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/production-deadlines.test.ts",
       "sha256": "a418811653bc9beb652fcca20822efb7ff5ecb5d8765c3feb5b281afc115f78a",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/51-src_installer___tests___production-deadlines.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/production-peers.test.ts",
       "sha256": "399af6326f25317d279b102d576f0e516566ee79e82694b8dd28613e1b11a570",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 11
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 11,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/52-src_installer___tests___production-peers.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/publisher-bundle-fixture.mjs",
       "sha256": "b307f7ef8563bee08b7fe8fac69a9c7735c95a95d0d6daebf857b8a86749f8a0",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -574,31 +618,34 @@
       "sha256": "9f455ce73f82d17cce02809fbaed3ca5d091cf5b94ad787a76306710a72b5119",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 31
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 31,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/53-src_installer___tests___publisher.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-installed.test.ts",
       "sha256": "5e12372e7717cf0ad5e9450a8ea991ae01f5968b53ddd7b7008465a9fb19e51b",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/54-src_installer___tests___qualification-installed.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-manager.test.ts",
       "sha256": "80f8c54dcb9bec34cedd2f8ffc2d72119b7a86d5a1a6c34ed7ea8a0aa10cf5e9",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 4
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 4,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/55-src_installer___tests___qualification-manager.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-runtime-fixture.mjs",
       "sha256": "c64dbb462442b863aa31bc66e09aaec35fe93cfd5e78a9c09468bcb8ac340642",
       "group": "parent-owned-child-program",
       "sourceDisposition": "Receives parent-created home/stage; original parent retains child and completion/group proof. No child-provided path grants teardown. Intentional descriptor-close/death actors have explicit parent close barriers.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -606,79 +653,88 @@
       "sha256": "75f0a749bee37bf6377d744c56108564d3e4f2d944c86d1e6efe3977486f1dd1",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 7
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 7,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/56-src_installer___tests___qualification-runtime.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-scopes.test.ts",
       "sha256": "ebb25cc0f37423c1613007b590dd66c40425c3ab7aae2f4b26e654b9c1c0022b",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 7
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 7,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/57-src_installer___tests___qualification-scopes.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
       "sha256": "98c7919bf82a9258ef2f543b41766136ba00ff2c0bf53c87c643008803d7104d",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 5
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 5,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/qualification-worker.test.ts",
       "sha256": "16e1efb0e5c459b07f9552b052a64c0decb67210341bec25ce786b135da55a7c",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 9
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 9,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/59-src_installer___tests___qualification-worker.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/runtime-acquire.test.ts",
       "sha256": "ffa7075876a7dbb1cd7648fca88edaf5ab01e519cfb3ff2564bbe8cc3eed6e46",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 39
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 39,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/runtime-install.test.ts",
       "sha256": "8968d41884421348166af6a895818c57f0d789de56f281bd230a9181404e3f01",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 42
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 42,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/61-src_installer___tests___runtime-install.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/runtime-store.test.ts",
       "sha256": "4ad6a9e79750a592d242bdc8585c7bd88338bb921c5e22582da8414c55408d60",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 16
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 16,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/63-src_installer___tests___runtime-store.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/terminal-abort.test.ts",
       "sha256": "1f30c356c3c076ef53f0db3de650118c745fd96dffedcaa09ae43b6fe90a4368",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 2
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 2,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/64-src_installer___tests___terminal-abort.test.ts.log.tap"
     },
     {
       "file": "src/installer/__tests__/terminal-install.test.ts",
       "sha256": "73a709f2df057d2c61f978295a780473ed11389b11398aed770fe7494f0cb4f0",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 34
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 34,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/65-src_installer___tests___terminal-install.test.ts.log.tap"
     },
     {
       "file": "src/installer/bootstrap-foundation.ts",
       "sha256": "00a6f9aa51374f10bf29568141d480194c69868f69ed9280eb6f1e20441d8a3d",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -686,7 +742,7 @@
       "sha256": "6e074b66e4fefebfffe41a2192eb6a577578b8edfec508a47b2fb3f08eb71ddd",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -694,7 +750,7 @@
       "sha256": "f95b51643ac8e5b664e556e09d01227d47a7b3d234d709d24fa98561cd50ece7",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 5
     },
     {
@@ -702,7 +758,7 @@
       "sha256": "96296be9c312992848d0e3f6df167c6afc29e669e149fb5a1228bb0a147242bf",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 6
     },
     {
@@ -710,7 +766,7 @@
       "sha256": "4d6adb1f84449b6212b1f0187a61c73ce32a1308cf14fd8575ef60032a6d620c",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 11
     },
     {
@@ -718,7 +774,7 @@
       "sha256": "79fd982aaf671025e4208739574d90abda438a39fa66d0d3099c7e80c089fb22",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -726,7 +782,7 @@
       "sha256": "1c9b35672013631229977d32286164322a1ddce965f5eb42bc6931c59912cc2d",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -734,7 +790,7 @@
       "sha256": "64d6d1386e9b2fe8b4991ed4dafbfab580619a8a7a9407b7d1d98ef667872280",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 8
     },
     {
@@ -742,7 +798,7 @@
       "sha256": "9d91eea051e90391cc759d41730df465a47cb079157cbe26114f6a13b1756868",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -750,7 +806,7 @@
       "sha256": "78cd89e839a653d41641f97e6bd16735a13969dc8c244684d162f1341cbc14a1",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 4
     },
     {
@@ -758,7 +814,7 @@
       "sha256": "f9a015d498147dac442f130ff3df76d08df4c5d995e795215c8247dc7d6e94b4",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -766,7 +822,7 @@
       "sha256": "01ec24b175d48cbddceaf03de5cd91d56c8091dc6ef4ef590fc2688ea063da97",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 4
     },
     {
@@ -774,7 +830,7 @@
       "sha256": "f90f720ad8b094ccea223eee74dd0d63afce7a3da8d05f98a859f3ddcb836b3f",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -782,7 +838,7 @@
       "sha256": "90ffd4168f9f9534e21987fad7a5c311aa43f0090dffc41841c5b5547bb01fcb",
       "group": "product-controller-stage-and-runtime-contract",
       "sourceDisposition": "Product acquisition/publication/delivery paths use original controller and operation/stage proof, not fixture deletion authority; T1-T8 source boundaries and new full regression carry validation.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -790,7 +846,7 @@
       "sha256": "0d46bad0399824ac74c8c4ae8d696182b98e6d42a49486f216f2259b0f05f39d",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 3
     },
     {
@@ -798,15 +854,16 @@
       "sha256": "c830cb5c813fdd6733509b7547bb3cb8b5e0b3f46b3bcdc3c6bf3e32dab877db",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
-      "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 8
+      "executionDisposition": "whole-test-file-passed-current-scoped-regression",
+      "discoveryCallSites": 8,
+      "currentEvidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/1-scripts___tests___qualification-containment.test.ts.log.tap"
     },
     {
       "file": "scripts/__tests__/test-harness-commands.test.ts",
       "sha256": "08dbfdfbb3ba93424108fdc2af2c7b31669e7b43dc74fb99f7796f84c33d8ceb",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -814,7 +871,7 @@
       "sha256": "b072b1bbe70d294f8408a02ef082592976091b9bbaa9bf77f031d088a76387bd",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 13
     },
     {
@@ -822,7 +879,7 @@
       "sha256": "8e34e7ff48040ce3a7d3872faa95174d6fa21dd5a475ef3f406b87e7a82d664b",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 3
     },
     {
@@ -830,7 +887,7 @@
       "sha256": "0ed77fc8ee2281d2df37c36f2e847152fd3dc919625723b1ed76e03503f21717",
       "group": "ordinary-scratch-outside-protected-runtime-ownership",
       "sourceDisposition": "Local archive/payload/metadata/controller fixture has no copied/published Node home of its own. Where privateRuntimeTest is used, its alternate SDK is independently captured and awaited.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 11
     },
     {
@@ -838,7 +895,7 @@
       "sha256": "6c2471f49aa07d98720a64e275fb479a0f04d5cad17031a8d68abdfc7ec852fb",
       "group": "publisher-or-generated-output-boundary",
       "sourceDisposition": "Qualifier uses captured inner home and original scope; publisher runtime deliberately survives candidate cleanup. Generated-output cleanup is not global runtime deletion.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -846,7 +903,7 @@
       "sha256": "9b01b9bd06373b970b6c5aa844f94e1cfdde63f944f081b88553e5611516b009",
       "group": "publisher-or-generated-output-boundary",
       "sourceDisposition": "Qualifier uses captured inner home and original scope; publisher runtime deliberately survives candidate cleanup. Generated-output cleanup is not global runtime deletion.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -854,7 +911,7 @@
       "sha256": "2c8996e5dc2d9076f1ad4f92b2531d02d59bb9cf10b03304f3dd1a5da8ab87ed",
       "group": "publisher-or-generated-output-boundary",
       "sourceDisposition": "Qualifier uses captured inner home and original scope; publisher runtime deliberately survives candidate cleanup. Generated-output cleanup is not global runtime deletion.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 14
     },
     {
@@ -862,7 +919,7 @@
       "sha256": "7f37fc0a827bb875bb587326a14753514de91f398415bbb56868e96d0f50d31e",
       "group": "native-qualifier-captured-home",
       "sourceDisposition": "Qualifier uses captured inner home and original scope; publisher runtime deliberately survives candidate cleanup. Generated-output cleanup is not global runtime deletion.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-audited-current-native-execution-pending-T10",
       "discoveryCallSites": 15
     },
     {
@@ -870,7 +927,7 @@
       "sha256": "dfbf78ff50826cb67cd7e8fcef0bf5b544aa22bf01f87bf75f4cabb1a982be52",
       "group": "publisher-or-generated-output-boundary",
       "sourceDisposition": "Qualifier uses captured inner home and original scope; publisher runtime deliberately survives candidate cleanup. Generated-output cleanup is not global runtime deletion.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 7
     },
     {
@@ -878,7 +935,7 @@
       "sha256": "736fac7fd1f0ee410456b5f90c0b07c7be5fd4dca03e1c04fc410f7ebe406e11",
       "group": "original-actor-coordinator",
       "sourceDisposition": "Original process handles, pre-spawn admission and positive group/resource closure; uncertain admission/evidence retains lease. Scratch metadata is not a sealed-runtime teardown escape.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 5
     },
     {
@@ -886,7 +943,7 @@
       "sha256": "c2bc4e83593dd0c4e933545e66c50fdf52a4de6489c3b404312a58d1ae29960e",
       "group": "original-actor-coordinator",
       "sourceDisposition": "Original process handles, pre-spawn admission and positive group/resource closure; uncertain admission/evidence retains lease. Scratch metadata is not a sealed-runtime teardown escape.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 1
     },
     {
@@ -894,7 +951,7 @@
       "sha256": "16892f8c23833e4866ab78fdb52ecb2709b829e704cc23b7178fc7d7cb7ee3da",
       "group": "original-actor-coordinator",
       "sourceDisposition": "Original process handles, pre-spawn admission and positive group/resource closure; uncertain admission/evidence retains lease. Scratch metadata is not a sealed-runtime teardown escape.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -902,7 +959,7 @@
       "sha256": "b6fc08870e39789c2174774a68bd006b3534223c576f4f79579a673c1872c661",
       "group": "original-actor-coordinator",
       "sourceDisposition": "Original process handles, pre-spawn admission and positive group/resource closure; uncertain admission/evidence retains lease. Scratch metadata is not a sealed-runtime teardown escape.",
-      "executionDisposition": "pending-current-full-scoped-regression",
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim",
       "discoveryCallSites": 2
     },
     {
@@ -910,106 +967,116 @@
       "sha256": "e88f8b67ce3cc4836a82ad588e56938df5e6bb87c6922e7aa995d04ecb703145",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "scripts/test-harness/process.mjs",
       "sha256": "b62456190cf94ed4a8b44ac3c64c0804897948d51e6be29dc3800a0b7f533a91",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/_dev-fixture-links.ts",
       "sha256": "971c5db9a1a71beb67a1a4177b5b48ee9ad71ae717b80f799e0533a9b5d816ea",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Read-only known fixture-link declarations plus POSIX esbuild shim/exact host-platform binary pair. Common original owner waits for actual actor/resource closure and validates pair identity/cardinality before disposal; no declaration-time unlink/chmod.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/_flush-fixture.mjs",
       "sha256": "b8830a4c60849e710a4d8d349d63b4d1d04847fbdbd402fc2c9d511b3bd6ae46",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/_official-runtime-input.ts",
       "sha256": "c2535a9b411776efbfeedc015cf74bd0c4ff309c9160d33df5909183c864dbb1",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/_runtime-profile-fixture.ts",
       "sha256": "00e04441f26df0251684edf012a51e1139423959f9693cea4e17306af0f01bf5",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/control-fixture.mjs",
       "sha256": "445e673e128d53ea843eb9c5f30dae7f5f8066577ce0c03f37876e4dc8ca5398",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/daemon-data-lease-fixture.mjs",
       "sha256": "a01ac003238742738596323c4614146341e03f3e4539cde0cbc544421fc778f7",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/dev-source-fixture.mjs",
       "sha256": "b980d554980b7690620b94352b30234072daf068f0934e5f24ccf6908a22b7b8",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/dev-toolchain-fixture.mjs",
       "sha256": "fce9eed05b0bb77396df410684d5a93dea8fe10f5c2addaf02ca03dd473b6c1c",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/ollama-inspect-fixture.mjs",
       "sha256": "df9aa60ff6828e5187e214e69a9f4afcfcd23e41f5b00fb4b62367a0802e8042",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/ollama-process-fixture.mjs",
       "sha256": "3e40ca4469eb394c9976eae725628d8219683beed557acd99127d2130ba5943e",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/ollama-service-worker-fixture.mjs",
       "sha256": "1a4792ee984fbac3d7a17950718c9dcdd74484a95e1110363336d97a6536e2c2",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/qualification-worker-fixture.mjs",
       "sha256": "cccfdfa4ceb728a9a7e8f120dee67ecc9c7aa6acbf3e1864a3189b119a914afd",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     },
     {
       "file": "src/installer/__tests__/terminal-daemon-fixture.mjs",
       "sha256": "adfa5aca4cf9daac27eff0c8a9dcfe1431c94e5c2b8c602651bf98c680e51deb",
       "group": "supplemental-helper-or-parent-owned-child-program",
       "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
-      "executionDisposition": "pending-current-full-scoped-regression"
+      "executionDisposition": "source-route-audited-current-regression-passed-no-per-file-runtime-coverage-claim"
     }
   ],
-  "unclassified": []
+  "unclassified": [],
+  "currentRegression": {
+    "runId": "d2a41616-b8d8-46da-8b4d-300966c14203",
+    "tests": 341,
+    "pass": 341,
+    "fail": 0,
+    "skipped": 0,
+    "evidence": "full-scoped-regression.json",
+    "perFileOrLineExecutionCoverageClaimed": false,
+    "nativeQualificationClaimed": false
+  }
 }

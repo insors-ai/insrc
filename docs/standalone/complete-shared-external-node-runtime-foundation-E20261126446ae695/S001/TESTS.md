@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 179 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
+**Totals:** 191 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -526,33 +526,68 @@ Run at 2026-11-28T18:52:29.333Z on commit `ff532f849`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-11-27T10:09:12.054Z on commit `888dfe714`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 6 reported by the builder and not run by the gate.
-
-the gate ran no test: every named test of this Task was reported by the builder
+Run at 2026-11-29T11:58:14.942Z on commit `a6e69e03f`. Tests check: **passed**. 12 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **smoke: descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1 | `src/installer/__tests__/bundle.test.ts` |
+| pass | dev receipt2 and recipe reject legacy embedded formats without changing public manifest1 | `src/installer/__tests__/dev-metadata.test.ts` |
 
 **smoke: legacy-embedded-runtime-formats-rejected-without-adoption**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1 | `src/installer/__tests__/bundle.test.ts` |
+| pass | dev receipt2 and recipe reject legacy embedded formats without changing public manifest1 | `src/installer/__tests__/dev-metadata.test.ts` |
 
 **smoke: verified-runtime-and-control-reuse-offline-across-bundle-and-dev**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process | `src/installer/__tests__/dev-runtime.test.ts` |
 
 **smoke: S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | terminal consent binds exact dependency offer and never installs coding CLIs | `src/installer/__tests__/terminal-install.test.ts` |
+| pass | explicit-install-retry-completes-cleanup-before-fresh-install | `src/installer/__tests__/install-retry.test.ts` |
+| pass | upgrade-retry-never-enters-install-cleanup-or-changes-selected-release | `src/installer/__tests__/install-retry.test.ts` |
 
 **smoke: terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | ready commit and lock release precede same terminal installed TUI | `src/installer/__tests__/terminal-install.test.ts` |
+| pass | cancel install failure and post install TUI error preserve correct outcome | `src/installer/__tests__/terminal-install.test.ts` |
 
 **smoke: final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/t9.md#current-source-final-scoped-regression-and-independent-post-run-audit-pass; canonicalRoot=/private/tmp/.insrc/installer-validation-f607312b8; run=71b814b1-1d39-422d-9ccd-aa5108d3b5f0; source=a27375313b4518d0520c8f5c51ee9bdd80b3da5f; 57files/275PASS/0fail-cancel-skip-todo/incomplete=false; 66 matching closed groups, inner+outer strict confirmed cleanup; readonly post-run exact-coverage/fingerprint/closure audit PASS without rebuild; registered-repo input fingerprint equals isolated tested input a1f8d6dd56a77b5ae8555c6884f2df498ebc97cb99ed274dd9e50afb805577d6; original output not claimed tested; exact raw logs archived .insrc/tmp/runtime-foundation-t9-final-71b814b1.tar.gz SHA256 5212707abaa0542004770c5483109bf68a320e7bf29d93c84eb812806ec7f756; machine summary .insrc/tmp/runtime-foundation-t9-final-71b814b1.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/full-scoped-regression.json; original 67-file owned coordinator run d2a41616-b8d8-46da-8b4d-300966c14203 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate.
+
+**integration: shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure | `src/installer/__tests__/owned-runtime-home.test.ts` |
+| pass | owned runtime cleanup retains a declared internal pair when original resource closure fails | `src/installer/__tests__/owned-runtime-home.test.ts` |
+
+**smoke: review-dispositions-and-current-evidence-reconcile-all32LLDsubjects-without-historical-rerun-claims**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/installer/__tests__/bundle.test.ts` | 0 | 1 | 0.3 s |  |
+| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.3 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 66.1 s |  |
+| `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.6 s |  |
+| `src/installer/__tests__/owned-runtime-home.test.ts` | 0 | 2 | 0.2 s |  |
+| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 154 s |  |
 
 ## t10
 

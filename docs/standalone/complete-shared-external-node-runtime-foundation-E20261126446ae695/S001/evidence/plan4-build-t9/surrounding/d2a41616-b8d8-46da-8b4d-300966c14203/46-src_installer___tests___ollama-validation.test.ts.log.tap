@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: inspection-and-reconciliation-share-three-second-bound-without-payload-hashing
+ok 1 - inspection-and-reconciliation-share-three-second-bound-without-payload-hashing
+  ---
+  duration_ms: 71187.773458
+  type: 'test'
+  ...
+# Subtest: same-size-installed-content-change-does-not-trigger-digest-reverification
+ok 2 - same-size-installed-content-change-does-not-trigger-digest-reverification
+  ---
+  duration_ms: 72116.215709
+  type: 'test'
+  ...
+# Subtest: receipt-closure-and-layout-errors-block-reuse-without-content-rehash
+ok 3 - receipt-closure-and-layout-errors-block-reuse-without-content-rehash
+  ---
+  duration_ms: 354141.715708
+  type: 'test'
+  ...
+# Subtest: archive-digest-mismatch-still-rejects-live-acquisition
+ok 4 - archive-digest-mismatch-still-rejects-live-acquisition
+  ---
+  duration_ms: 45013.94
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 542744.750958

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: dependency-policy-and-offer-bind-exact-target-home-destination-and-side-effects
+ok 1 - dependency-policy-and-offer-bind-exact-target-home-destination-and-side-effects
+  ---
+  duration_ms: 16.779417
+  type: 'test'
+  ...
+# Subtest: private-context-preserves-public-wire-shapes-and-rejects-unowned-install
+ok 2 - private-context-preserves-public-wire-shapes-and-rejects-unowned-install
+  ---
+  duration_ms: 1.5105
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 277.163958

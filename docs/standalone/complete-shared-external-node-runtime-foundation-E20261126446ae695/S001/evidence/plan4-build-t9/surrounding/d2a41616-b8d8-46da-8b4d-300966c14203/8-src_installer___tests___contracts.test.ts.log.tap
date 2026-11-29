@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: strict installer schemas reject invalid target runtime entrypoint hook and bridge records
+ok 1 - strict installer schemas reject invalid target runtime entrypoint hook and bridge records
+  ---
+  duration_ms: 3.310292
+  type: 'test'
+  ...
+# Subtest: install is rejected even with a forged source/bootstrap marker
+ok 2 - install is rejected even with a forged source/bootstrap marker
+  ---
+  duration_ms: 0.145625
+  type: 'test'
+  ...
+# Subtest: foundation reports and snapshots validate identity without inventing readiness
+ok 3 - foundation reports and snapshots validate identity without inventing readiness
+  ---
+  duration_ms: 1.3895
+  type: 'test'
+  ...
+# Subtest: terminal launch preserves explicit home and successful handoff contract
+ok 4 - terminal launch preserves explicit home and successful handoff contract
+  ---
+  duration_ms: 0.591417
+  type: 'test'
+  ...
+# Subtest: terminal invocation binds actual arguments to metadata and Windows drive aliases
+ok 5 - terminal invocation binds actual arguments to metadata and Windows drive aliases
+  ---
+  duration_ms: 0.605583
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225.569125

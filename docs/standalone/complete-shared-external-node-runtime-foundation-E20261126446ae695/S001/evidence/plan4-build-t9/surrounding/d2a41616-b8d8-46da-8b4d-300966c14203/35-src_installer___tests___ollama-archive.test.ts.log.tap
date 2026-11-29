@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: qualified-zip-app-layout-requires-correct-executable-and-library-closure
+ok 1 - qualified-zip-app-layout-requires-correct-executable-and-library-closure
+  ---
+  duration_ms: 111.04325
+  type: 'test'
+  ...
+# Subtest: internal-archive-links-materialize-only-qualified-contained-files
+ok 2 - internal-archive-links-materialize-only-qualified-contained-files
+  ---
+  duration_ms: 40.638208
+  type: 'test'
+  ...
+# Subtest: zip-and-layout-escapes-collisions-and-abort-preserve-existing-bytes
+ok 3 - zip-and-layout-escapes-collisions-and-abort-preserve-existing-bytes
+  ---
+  duration_ms: 49.146917
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 504.485584

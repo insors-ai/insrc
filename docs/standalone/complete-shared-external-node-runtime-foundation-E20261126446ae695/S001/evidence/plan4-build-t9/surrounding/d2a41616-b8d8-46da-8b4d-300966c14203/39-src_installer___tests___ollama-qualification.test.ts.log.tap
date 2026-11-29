@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: native-evidence-validator-rejects-wrong-platform-glibc-digest-and-translated-observations
+ok 1 - native-evidence-validator-rejects-wrong-platform-glibc-digest-and-translated-observations
+  ---
+  duration_ms: 3.182625
+  type: 'test'
+  ...
+# Subtest: native-evidence-validator-rejects-raw-response-inconsistency
+ok 2 - native-evidence-validator-rejects-raw-response-inconsistency
+  ---
+  duration_ms: 0.546041
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 267.637333

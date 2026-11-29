@@ -247,6 +247,24 @@ test('model-catalog.test.ts: a renamed model id that retains its old id and exis
 	assert.equal(registry.tierDefault('cli-vibe', 'mid').model, 'vibe-big-renamed');
 });
 
+test("model-catalog.test.ts: resolveName (exercised via validateFamily's own internal tierDefaults resolution, not ModelRegistry's separate nameMatches helper) matches BOTH real retained alias strings 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' of the renamed model", () => {
+	const x = valid();
+	const vibeFamily = x.families[4];
+	vibeFamily.models[0] = { id: 'mistral-medium-latest', aliases: ['mistral-vibe-cli-latest', 'mistral-medium-3.5'], efforts: ['off', 'high'] };
+	// tierDefaults.mid names the model by its FIRST retained alias; tierDefaults.core
+	// (unused by this family's other fixtures) is repurposed to name it by the
+	// SECOND retained alias -- resolveName (validateFamily's own
+	// `resolveName(models, d['model'])` call, model-catalog.ts:241) must resolve
+	// BOTH, or validation itself would refuse with 'is not a model or alias of cli-vibe'.
+	vibeFamily.tierDefaults.mid = { model: 'mistral-vibe-cli-latest' };
+	vibeFamily.tierDefaults.core = { model: 'mistral-medium-3.5' };
+	useAsset(JSON.stringify(x));
+	const file = validateModelCatalog();
+	const vibe = file.families.find(f => f.id === 'cli-vibe')!;
+	assert.deepEqual(vibe.tierDefaults?.mid, { model: 'mistral-vibe-cli-latest' });
+	assert.deepEqual(vibe.tierDefaults?.core, { model: 'mistral-medium-3.5' });
+});
+
 test('model-catalog.test.ts: an inconsistently-renamed tierDefaults.mid (updated id but a stale reference left behind) refuses with ModelCatalogValidationError (s5/t1 regression guard)', () => {
 	assertRefused(
 		'cli-vibe tierDefaults.mid left pointing at a pre-rename id no longer declared anywhere',

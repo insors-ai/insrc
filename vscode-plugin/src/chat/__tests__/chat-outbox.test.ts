@@ -107,3 +107,33 @@ test('a retrying row carries attempt and nextAttemptAt', () => {
   assert.equal(plain?.attempt, undefined, 'a message never retried carries neither');
   assert.equal(plain?.nextAttemptAt, undefined);
 });
+
+// Epic ccaff8742f67c4ff/s1: this chat's own processing message is exposed as `running` (the current
+// prompt for the progress bar) — and is NOT also named as another chat's runningChat.
+test("outbox projection: the chat's own processing message is running (text + attachment count), absent otherwise, on both projectors", () => {
+  const ref = { id: 'a', name: 'a.png', kind: 'image' as const, size: 1, path: '/a' };
+  const rows = [
+    row('mine', 'processing', 'current prompt', { attachments: [ref] }),
+    row('mine', 'queued', 'waiting one'),
+  ];
+  const view = projectOutbox(rows, 'mine', { titleOf });
+  assert.deepEqual(view.running, { text: 'current prompt', attachments: 1 });
+  assert.equal(view.runningChat, undefined, 'the running chat is this one, not another');
+  // A different chat sees the same queue: no own running, the other chat is named instead.
+  const other = projectOutbox(rows, 'other', { titleOf });
+  assert.equal(other.running, undefined);
+  assert.deepEqual(other.runningChat, { title: 'my chat', here: false });
+  // Nothing processing at all: no running anywhere.
+  const idle = projectOutbox([row('mine', 'queued', 'waiting one')], 'mine', { titleOf });
+  assert.equal(idle.running, undefined);
+
+  // The session-snapshot projector carries the same field (its rows keep the processing row).
+  const lease = { sessionId: 'mine', seq: rows[0]!.seq, epoch: rows[0]!.key, pid: 1, windowKey: 'w-A', heartbeatAt: 200 };
+  const snapshot: SessionQueueSnapshot = { at: 200, rows, leases: [lease], presence: [{ pid: 1, windowKey: 'w-A', heartbeatAt: 200 }] };
+  const sv = projectSessionOutbox(snapshot, 'mine', { titleOf });
+  assert.deepEqual(sv.running, { text: 'current prompt', attachments: 1 });
+  assert.equal(sv.rows.some((r) => r.state === 'processing'), true, 'the processing row stays in the session view rows');
+  assert.equal(projectSessionOutbox(snapshot, 'other', { titleOf }).running, undefined);
+  const idleSnap: SessionQueueSnapshot = { at: 200, rows: [rows[1]!], leases: [], presence: [] };
+  assert.equal(projectSessionOutbox(idleSnap, 'mine', { titleOf }).running, undefined);
+});

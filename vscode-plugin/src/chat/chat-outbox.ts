@@ -34,6 +34,8 @@ export interface LegacyOutboxView {
   readonly aheadFromOtherChats: number;
   /** Another chat whose message is being processed; `here` when this window runs it. */
   readonly runningChat?: { readonly title: string; readonly here: boolean } | undefined;
+  /** This chat's message being processed right now (the current prompt, shown in the progress bar); absent when none runs. Epic ccaff8742f67c4ff/s1. */
+  readonly running?: { readonly text: string; readonly attachments: number } | undefined;
   /** That chat's message waits on a card, so the queue waits for it. */
   readonly blockedBy?: { readonly chatTitle: string; readonly reason: 'approval' | 'selection' } | undefined;
   /** A one-off sentence, e.g. why an action was refused. */
@@ -43,6 +45,8 @@ export interface LegacyOutboxView {
 export interface SessionOutboxView {
   readonly sessionId: string;
   readonly rows: readonly OutboxRow[];
+  /** This chat's message being processed right now (the current prompt, shown in the progress bar); absent when none runs. Epic ccaff8742f67c4ff/s1. */
+  readonly running?: { readonly text: string; readonly attachments: number } | undefined;
   readonly activeTurns: readonly { readonly sessionId: string; readonly title: string; readonly waitingOn?: QueuedMessage['waitingOn'] }[];
   readonly capacity: { readonly occupied: number; readonly total: number };
   readonly note?: string | undefined;
@@ -89,11 +93,15 @@ export function projectOutbox(rows: readonly QueuedMessage[], sessionId: string,
 
   const running = rows.find((m) => m.state === 'processing');
   const other = running !== undefined && running.sessionId !== sessionId ? running : undefined;
+  // Epic ccaff8742f67c4ff/s1: this chat's own processing message is the current prompt — exposed
+  // as `running` (the progress bar shows it), not as a `runningChat` of another chat.
+  const mine = running !== undefined && running.sessionId === sessionId ? running : undefined;
   const title = other === undefined ? undefined : (ctx.titleOf(other.sessionId) ?? UNTITLED);
   return {
     sessionId,
     rows: out,
     aheadFromOtherChats: ahead,
+    ...(mine !== undefined ? { running: { text: mine.text, attachments: mine.attachments.length } } : {}),
     ...(other !== undefined && title !== undefined ? { runningChat: { title, here: ctx.here?.(other) === true } } : {}),
     ...(other?.waitingOn !== undefined && title !== undefined ? { blockedBy: { chatTitle: title, reason: other.waitingOn } } : {}),
     ...(ctx.note !== undefined ? { note: ctx.note } : {}),
@@ -115,8 +123,12 @@ export function projectSessionOutbox(snapshot: SessionQueueSnapshot, sessionId: 
       ...(row.nextAttemptAt !== undefined ? { nextAttemptAt: row.nextAttemptAt } : {}),
     });
   }
+  // Epic ccaff8742f67c4ff/s1: this chat's own processing row (kept in `rows` here) is also the
+  // current prompt for the progress bar.
+  const mine = snapshot.rows.find((row) => row.sessionId === sessionId && row.state === 'processing');
   return {
     sessionId, rows,
+    ...(mine !== undefined ? { running: { text: mine.text, attachments: mine.attachments.length } } : {}),
     activeTurns: snapshot.leases.map((lease) => ({
       sessionId: lease.sessionId,
       title: ctx.titleOf(lease.sessionId) ?? UNTITLED,

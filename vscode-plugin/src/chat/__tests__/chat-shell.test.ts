@@ -743,9 +743,10 @@ test('chat shell: the outbox queued list is a details/summary panel — collapse
   v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 2, position: 1, state: 'queued', text: 'first queued', attachments: 0 }], aheadFromOtherChats: 0 } });
   assert.equal(panel.open, true, 'expansion preserved across same-session rebuilds');
   assert.equal(sum.textContent, '1 queued \u00b7 next: \u201cfirst queued\u201d');
-  // Failed-only: still discoverable from the collapsed summary.
+  // Failed-only: still discoverable from the collapsed summary — but with NO next snippet
+  // (ccaff8742f67c4ff/s1: "next" is queued-only; a failed row is not queued).
   v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 1, state: 'failed', text: 'only failed', attachments: 0 }], aheadFromOtherChats: 0 } });
-  assert.equal(sum.textContent, '1 in outbox \u00b7 next: \u201conly failed\u201d');
+  assert.equal(sum.textContent, '1 in outbox');
   // No rows but context: the panel hides, the band shows the context line.
   v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [], aheadFromOtherChats: 2 } });
   assert.equal(panel.hidden, true);
@@ -774,6 +775,46 @@ test('chat shell: the outbox queued list is a details/summary panel — collapse
   v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 3, transcript: [] });
   v.msg({ type: 'outbox', view: { sessionId: 's2', rows: [{ seq: 5, position: 1, state: 'queued', text: 'b message', attachments: 0 }], aheadFromOtherChats: 0 } });
   assert.equal(panel.open, true, 'same-session refresh preserves the expansion choice');
+});
+
+// ccaff8742f67c4ff/s1: the current (processing) prompt shows in the progress bar's .pprompt slot
+// (snippet, full text in the tooltip) and clears on idle/restore; the outbox panel's "next:"
+// snippet appears only when queued (waiting) messages exist.
+test('chat shell: the progress bar shows the current prompt and the outbox next is queued-only', () => {
+  const v = runShell({ queue: true });
+  v.msg({ type: 'session-restored', sessionId: 's1', transcript: [] });
+  const pp = v.el('insrc-pprompt') as BodyStub & { attrs: Record<string, string> };
+  const panel = v.el('insrc-obpanel') as BodyStub & { hidden?: boolean };
+  const sum = v.el('insrc-obpanel-sum');
+  assert.ok(v.html.includes('<span class="pprompt" id="insrc-pprompt"></span>'), 'the prompt slot is in the progress markup');
+  assert.ok(v.html.indexOf('id="insrc-ptext"') < v.html.indexOf('id="insrc-pprompt"') && v.html.indexOf('id="insrc-pprompt"') < v.html.indexOf('id="insrc-elapsed"'), 'the slot sits between the status node and the elapsed timer');
+  // Processing only: the prompt is in the progress bar; the panel shows the count with NO next.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 1, state: 'processing', text: 'current prompt text', attachments: 1, origin: 'typed' }], running: { text: 'current prompt text', attachments: 1 }, aheadFromOtherChats: 0 } });
+  assert.equal(pp.textContent, 'current prompt text');
+  assert.equal(pp.attrs['title'], 'current prompt text', 'the full text rides in the slot tooltip');
+  assert.equal(panel.hidden, false);
+  assert.equal(sum.textContent, '1 in outbox', 'processing-only: the count, no next snippet');
+  // Queued + processing: the prompt stays in the bar; the panel's next is the first QUEUED row.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [
+    { seq: 1, state: 'processing', text: 'current prompt text', attachments: 0, origin: 'typed' },
+    { seq: 2, position: 1, state: 'queued', text: 'queued one', attachments: 0, origin: 'typed' },
+  ], running: { text: 'current prompt text', attachments: 0 }, aheadFromOtherChats: 0 } });
+  assert.equal(pp.textContent, 'current prompt text');
+  assert.equal(sum.textContent, '1 queued · next: “queued one”');
+  // Another chat is the one running (no own running field): the slot clears; the queued next stays.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 2, position: 1, state: 'queued', text: 'queued one', attachments: 0, origin: 'typed' }], runningChat: { title: 'other chat', here: false }, aheadFromOtherChats: 0 } });
+  assert.equal(pp.textContent, '');
+  assert.equal(sum.textContent, '1 queued · next: “queued one”');
+  // A processing row again, then a session switch: the restore clears the slot.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 1, state: 'processing', text: 'x', attachments: 0, origin: 'typed' }], running: { text: 'x', attachments: 0 }, aheadFromOtherChats: 0 } });
+  assert.equal(pp.textContent, 'x');
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [] });
+  assert.equal(pp.textContent, '', 'session-restored clears the progress prompt');
+  // done/error (setIdle) clears it too.
+  v.msg({ type: 'outbox', view: { sessionId: 's2', rows: [{ seq: 3, state: 'processing', text: 'y', attachments: 0, origin: 'typed' }], running: { text: 'y', attachments: 0 }, aheadFromOtherChats: 0 } });
+  assert.equal(pp.textContent, 'y');
+  v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't', ok: true } });
+  assert.equal(pp.textContent, '', 'done (setIdle) clears the progress prompt');
 });
 
 // 2385b826b93bfd27/s1: rows are icon + visible preview with per-row-labeled actions; a rebuild
@@ -1892,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 231345, bytes: 231456, sha256: '3d3864d83c0d7e8628fb3cd646d6af101cabeb727cae59e776acf0092298c64b' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
+const CHAT_SHELL_PIN = { chars: 231666, bytes: 231777, sha256: '62b858b89cadb94be9d6fbfbaef53e3a3df4e009cba24bcf9f2ac3c12fc6afa6' }; // moved by ccaff8742f67c4ff/s1 (current-prompt slot .pprompt in the progress bar; outbox next queued-only)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

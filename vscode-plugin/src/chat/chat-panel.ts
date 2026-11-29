@@ -2329,6 +2329,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `#insrc-progress .spin i{width:6px;height:6px;border-radius:50%;background:var(--progress);opacity:.35;animation:insrc-blink 1.1s infinite;}` +
       `#insrc-progress .spin i:nth-child(2){animation-delay:.18s;}#insrc-progress .spin i:nth-child(3){animation-delay:.36s;}` +
       `#insrc-progress .elapsed{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;}` +
+      // Epic ccaff8742f67c4ff/s1: the current prompt's slot between the indicators and the elapsed
+      // timer — shrinks with an ellipsis; hidden while empty so no stray flex gap remains.
+      `#insrc-progress .pprompt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg);}` +
+      `#insrc-progress .pprompt:empty{display:none;}` +
       // 2385b826b93bfd27/s1: the hidden status text node (.ptext) — visually clipped, carried as text.
       `#insrc-progress .ptext{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}` +
       `@keyframes insrc-blink{0%,100%{opacity:.30;transform:translateY(0);}40%{opacity:1;transform:translateY(-2px);}}` +
@@ -2573,7 +2577,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const queueOn = deps.queue !== undefined;
     const outboxScript = !queueOn
       ? ''
-      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obPanel=document.getElementById('insrc-obpanel'),obPanelSum=document.getElementById('insrc-obpanel-sum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote'),obSession='';` +
+      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obPanel=document.getElementById('insrc-obpanel'),obPanelSum=document.getElementById('insrc-obpanel-sum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote'),obPP=document.getElementById('insrc-pprompt'),obSession='';` +
         `function obBtn(glyph,label,type,seq){var b=document.createElement('span');b.className='outbox__btn';b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label',label);b.setAttribute('title',label);b.textContent=glyph;` +
         `function go(){vs.postMessage({v:1,payload:{type:type,seq:seq}});}` +
         `b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});return b;}` +
@@ -2587,17 +2591,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `function obTick(){var n=Date.now();obCounts.forEach(function(c){var s=Math.max(0,Math.ceil((c.at-n)/1000));c.el.textContent=s>0?'retrying in '+(s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'):'retrying now';});` +
         `if(obCounts.length===0&&obTimer){clearInterval(obTimer);obTimer=0;}}` +
         `function renderOutbox(v){if(!v||v.sessionId!==cur)return;if(obSession&&obSession!==v.sessionId&&obPanel)obPanel.open=false;obSession=v.sessionId;var ae=(typeof document!=='undefined'&&document.activeElement)||null;var focusIn=!!(ae&&obList&&(obInside(obList,ae)||ae===obPanel||(obPanel&&obInside(obPanel,ae))));obCounts=[];var rows=v.rows||[];` +
+        // Epic ccaff8742f67c4ff/s1: the current (processing) prompt goes to the progress bar's .pprompt
+        // slot (snippet, full text in the tooltip) — or clears it when this chat has nothing running.
+        `var run=v.running;if(obPP){if(run){obPP.textContent=obSnippet(run.text,run.attachments);obPP.setAttribute('title',String(run.text||''));}else{obPP.textContent='';obPP.removeAttribute('title');}}` +
         `var parts=[];var n=v.aheadFromOtherChats||0;if(n>0)parts.push(n+(n===1?' message':' messages')+' from other chats ahead');` +
         `if(v.runningChat)parts.push('running: \u201c'+String(v.runningChat.title)+'\u201d'+(v.runningChat.here?' (this window)':''));` +
         `if(v.blockedBy)parts.push('waiting for '+(v.blockedBy.reason==='selection'?'a choice':'an approval')+' in \u201c'+String(v.blockedBy.chatTitle)+'\u201d');` +
         `if(v.capacity&&rows.some(function(r){return r.state==='queued'||r.state==='retrying'||r.state==='processing';})){parts.push(v.capacity.occupied+' of '+v.capacity.total+' running');}` +
         `if(Array.isArray(v.activeTurns)&&rows.some(function(r){return r.waitReason==='capacity';})){parts.push(v.activeTurns.map(function(t){return t.title;}).join(', '));}` +
         `obSum.textContent=parts.join(' \u00b7 ');obSum.hidden=parts.length===0;` +
-        // Summary policy: count = queued+retrying rows (failed/not-delivered appended as a suffix);
-        // next = first waiting row, else the first row overall so failed-only panels stay discoverable.
+        // Summary policy (ccaff8742f67c4ff/s1): the panel shows whenever there are rows (failed-only
+        // panels stay discoverable); count = queued+retrying rows (failed appended as a suffix);
+        // next = the first WAITING row only — the current (processing) prompt lives in the progress
+        // bar's .pprompt slot, never as the panel's "next".
         `var waiting=[],failedN=0;rows.forEach(function(r){if(r.state==='queued'||r.state==='retrying')waiting.push(r);else if(r.state==='failed'||r.state==='not-delivered')failedN++;});` +
-        `var next=waiting.length>0?waiting[0]:(rows.length>0?rows[0]:null);` +
-        `if(obPanel){if(next){var sn=obSnippet(next.text,next.attachments);var ct=(waiting.length>0?waiting.length+' queued':rows.length+' in outbox')+(waiting.length>0&&failedN>0?' \u00b7 '+failedN+' failed':'');obPanelSum.textContent=ct+' \u00b7 next: \u201c'+sn+'\u201d';obPanel.hidden=false;}else{obPanel.hidden=true;}}` +
+        `var next=waiting.length>0?waiting[0]:null;` +
+        `if(obPanel){if(rows.length>0){var ct=(waiting.length>0?waiting.length+' queued':rows.length+' in outbox')+(waiting.length>0&&failedN>0?' \u00b7 '+failedN+' failed':'');obPanelSum.textContent=ct+(next?' \u00b7 next: \u201c'+obSnippet(next.text,next.attachments)+'\u201d':'');obPanel.hidden=false;}else{obPanel.hidden=true;}}` +
         `obList.textContent='';` +
         `rows.forEach(function(r){var row=document.createElement('div');row.className='outbox__row outbox__row--'+String(r.state);` +
         `var text=String(r.text||'');var place=typeof r.position==='number'?'#'+r.position:(r.state==='not-delivered'?'not sent':String(r.state));var sn=obSnippet(text,r.attachments);var full=(text.replace(/\\s+/g,' ').trim())||sn;` +
@@ -2856,7 +2865,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function updateProgress(glyph,status){if(prog){prog.setAttribute('aria-label',status);prog.setAttribute('title',status);if(progText)progText.textContent=status;if(progLabel)progLabel.textContent=glyph;}}` +
       `function setProgress(text,startedAt,phase){if(prog){prog.className='progress';if(phase!==undefined)progPhase=String(phase);updateProgress(progPhase?phaseGlyph(progPhase):progGlyph(text),text);if(startedAt===null){clearElapsed();return;}if(typeof startedAt==='number')progT0=startedAt;else if(!progTimer)progT0=Date.now();tickElapsed();if(!progTimer)progTimer=setInterval(tickElapsed,1000);}}` +
       `var viewGen=0,activeProgress=null,pendingTurn=null;` +
-      `function setIdle(){activeProgress=null;pendingTurn=null;progPhase='';if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
+      // Epic ccaff8742f67c4ff/s1: idle (done/error/restore) also clears the progress bar's current-prompt slot.
+      `function setIdle(){activeProgress=null;pendingTurn=null;progPhase='';if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();var pp=document.getElementById('insrc-pprompt');if(pp){pp.textContent='';pp.removeAttribute('title');}}` +
       `function projectProgress(p){activeProgress=p;setRunning(true);setProgress(p.label||({'starting':'starting…','waiting-approval':'waiting for approval…','waiting-choice':'waiting for choice…'}[p.phase]||'working…'),typeof p.startedAt==='number'?p.startedAt:null,p.phase);}` +
       `function matchesTarget(t){return t.sessionId===cur&&t.viewGeneration===viewGen&&(!activeProgress||!t.turnId||t.turnId===activeProgress.turnId||t.turnId===pendingTurn);}` +
       // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band. ONE response identity for
@@ -3039,7 +3049,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // 2385b826b93bfd27/s1: role=status carries the accessible phase text — aria-label + title on the
       // widget, set by updateProgress, plus the hidden .ptext status node; the spin dots, the .plabel
       // glyph and the elapsed timer are decorative.
-`<div id="insrc-progress" class="progress idle" role="status" aria-label="idle" title="idle"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span><span class="plabel" aria-hidden="true">○</span><span class="ptext" id="insrc-ptext">idle</span><span class="elapsed" id="insrc-elapsed" aria-hidden="true"></span></div>` +
+      // Epic ccaff8742f67c4ff/s1: the .pprompt slot between the status node and the elapsed timer
+      // carries the CURRENT (processing) prompt — set from the outbox view's `running`, cleared on
+      // idle/restore; the outbox panel's "next" snippet stays queued-only.
+`<div id="insrc-progress" class="progress idle" role="status" aria-label="idle" title="idle"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span><span class="plabel" aria-hidden="true">○</span><span class="ptext" id="insrc-ptext">idle</span><span class="pprompt" id="insrc-pprompt"></span><span class="elapsed" id="insrc-elapsed" aria-hidden="true"></span></div>` +
       (deps.queue === undefined
         ? ''
         : // 2385b826b93bfd27/s1: the queued list is a details/summary panel INSIDE the outbox band,

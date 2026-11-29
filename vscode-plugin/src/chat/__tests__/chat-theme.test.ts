@@ -400,6 +400,9 @@ test("chat theme: every selector and element id of the shell and the row rendere
     '.insrc-select__confirm--disabled:hover',
     // 2385b826b93bfd27/s1: the progress widget's hidden status text node (.ptext).
     '#insrc-progress .ptext',
+    // Epic ccaff8742f67c4ff/s1: the progress bar's current-prompt slot (and its empty state).
+    '#insrc-progress .pprompt',
+    '#insrc-progress .pprompt:empty',
     // The progress widget's idle state (always visible; its [hidden] rule left the fixture).
     '#insrc-progress.idle .spin i',
     '#insrc-progress.idle .spin i:nth-child(2)',

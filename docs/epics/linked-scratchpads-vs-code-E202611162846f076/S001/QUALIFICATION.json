@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-29T06:04:32.502538+00:00",
+  "recordedAt": "2026-11-29T06:10:03.325900+00:00",
   "complete": false,
   "tasks": [
     {
@@ -79,9 +79,9 @@
     },
     {
       "id": "t15",
-      "validated": false,
-      "testEvidence": "Final textbox Save refinement: current task gate pending; previous round2 pass retained in preTextboxSaveSnapshot.",
-      "validatedAt": "2026-11-29T05:37:15.734878+00:00"
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-round2-save-t15-gate.json",
+      "validatedAt": "2026-11-29T06:10:03.325900+00:00"
     },
     {
       "id": "t16",
@@ -16285,7 +16285,6 @@
   },
   "decisionRequested": {
     "remaining": [
-      "Current t7/t24/t15 validation",
       "Human BUILD approval; known disabled-review presentation block remains outside these corrections."
     ]
   },
@@ -16298,8 +16297,31 @@
     "task15ChangesCommitted": true,
     "finalBuildApprovalNotRequested": true,
     "lastTask15Gate": {
-      "passed": false,
-      "reason": "Final textbox Save refinement requires current t7/t24/t15 validation."
+      "passed": true,
+      "evidence": "/tmp/.insrc/scratchpad-round2-save-t15-gate.json",
+      "checks": [
+        {
+          "check": "At full1MiB UTF-8 note and2MiB bridge bounds, qualify <=150ms median keystroke-to-render and <=1500ms ordinary p95 canonical host acknowledgement on both supported-floor/current reference hosts, per approved LLD9 and explicit user acceptance. Preserve original1000ms failure history; any revised-budget failure still blocks validation. No reduced bounds, weakened checks or changed clocks.",
+          "satisfied": true,
+          "evidence": "QUALIFICATION.json retains full 1048576/2097152-byte bounds. Final floor/current render medians recompute to 73.75/74.80ms and ordinary p95 acknowledgements to 1135/1135.5ms. Original datasets match the pre-revision commit unchanged, including failed 1000ms flags. LLD revision 9 is approved. The fixture measures beforeinput through render and canonical apply-ack using the same renderer clock."
+        },
+        {
+          "check": "Verify production VSIX includes browser JS/CSS and retains Node/CJS activation/uninstall packaging; no remote assets/AI calls or accidental Markdown-wide takeover.",
+          "satisfied": true,
+          "evidence": "Inspected retained production VSIX; SHA256 matches f73499ffb5bce1992a9174eff1375e0cb13deb416ccc7f223df276841eb6613a. It contains editor.js/editor.css, extension.js, uninstall.js and commonjs package metadata. Association is optional and limited to **/.insrc/scratches/*.md. Daemon-passed packaging cases exercise archive contents, local bundles, excluded AI providers, blocked connections and activation/uninstall metadata."
+        },
+        {
+          "check": "Map actual evidence to ac1-ac4 and every task; preserve failures/unavailable tests honestly, do not mark BUILD valid until mandatory checks pass; update relevant design visuals if implementation changes interactions.",
+          "satisfied": true,
+          "evidence": "QUALIFICATION.json maps ac1-ac4 and t1-t24; TESTS.md and IDLE-VALIDATION-QUALIFICATION.json retain case-level evidence and current native associations. Historical failures and platform limitations remain recorded. BUILD remains draft, complete:false and buildApproved:false. The t15 commit changes evidence, audit assertions and the approved budget only, so it introduces no interaction requiring visual changes. The daemon-passed qualification test checks these records and all 25 current runtime hashes."
+        },
+        {
+          "check": "Retain20ordinary+12sustained+5burst+2resumed+1explicitSave trusted inputs per supported-floor/current host (80total), including cold first jobs and every slow/missing/superseded sample. Latest sustained/burst/resumed canonical acknowledgement must be <=1500ms from its final content edit including300msidle. Separately report superseded edits and explicit action flush timing. Recompute revised-budget verdict from existing unchanged measurements and retain raw original1000ms budgetMet:false flags.",
+          "satisfied": true,
+          "evidence": "Both retained native performance files match rawTextboxSaveQualification samples and report exit 0 without timeout. Each contains the required 20/12/5/2/1 trusted inputs, including cold acknowledgements of 1645.4/1693.8ms and all 16 superseded edits. Latest sustained/burst/resumed acknowledgements are 1078.3/1066.8/1289.8ms on floor and 1084.5/1133/1320.8ms on current, including idle. Explicit Save action timings are separately retained at 730.4/712.3ms. Original unchanged measurements are independently recomputed against 1500ms while preserving budgetMet:false under 1000ms."
+        }
+      ],
+      "reason": "Retained live evidence and the daemon-passed integration checks satisfy all four acceptance checks; t15 changes stay within qualification evidence and its approved budget audit."
     },
     "buildRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
     "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",

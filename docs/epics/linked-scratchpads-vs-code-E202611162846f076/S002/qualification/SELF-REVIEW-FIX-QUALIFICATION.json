@@ -36,9 +36,9 @@
     },
     {
       "target": "floor",
-      "runId": "067d3533-b7c2-40d7-ab95-f9a7d10cec5d",
-      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/067d3533-b7c2-40d7-ab95-f9a7d10cec5d/results.json",
-      "sha256": "37c4b308664499b35d83effc9a42b88a06afd2e8e3add66bbcec018fd4a61761",
+      "runId": "8f3182b9-d325-42c5-8f69-e99f101a6e68",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/8f3182b9-d325-42c5-8f69-e99f101a6e68/results.json",
+      "sha256": "3c8847fe043314910c356f3a7f0a3a7d7c6474943a98a94c677dcf89d7fc32b9",
       "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
     },
     {
@@ -51,9 +51,9 @@
     },
     {
       "target": "current",
-      "runId": "80304817-4e37-4a26-a577-473bb863442f",
-      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/80304817-4e37-4a26-a577-473bb863442f/results.json",
-      "sha256": "a23eab757b1cda2f0dd2db0ba9198e3f6d89bd3341ed8cb0c0abd9a6b9f17f62",
+      "runId": "2e9103ed-1116-485a-9146-c83b2e81c8f2",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/2e9103ed-1116-485a-9146-c83b2e81c8f2/results.json",
+      "sha256": "8737707d72bf8997ae3711f6fe562fd52f956d9290cb9dfd502d05fe3d343f89",
       "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
     }
   ],
@@ -129,6 +129,444 @@
     {
       "target": "floor",
       "version": "1.141.0",
+      "record": "performance-floor-post-native-self-review.json",
+      "sha256": "a14fe0be48214dd990d2ce007c83bfd60a26f1ad7a4819ab64d08e24c2c9b7af",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-Dk9XuC",
+      "runId": "8f3182b9-d325-42c5-8f69-e99f101a6e68",
+      "queryP95Ms": 365.99020499999824,
+      "paintP95Ms": 552.8999999985099,
+      "typingMedianRenderMs": 67.5,
+      "typingOrdinaryAckP95Ms": 1150.5,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1057
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1107.199999999255
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1401.699999999255
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 846.6000000014901
+        }
+      ],
+      "updates": 88,
+      "queries": 163
+    },
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "record": "performance-current-post-native-self-review.json",
+      "sha256": "8613856548fd0619a982d72c1798eb945be94ee1bc1a35ec9d7fbc6564bdf5b4",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-tMVGp1",
+      "runId": "2e9103ed-1116-485a-9146-c83b2e81c8f2",
+      "queryP95Ms": 377.32072999999946,
+      "paintP95Ms": 564.8000000007451,
+      "typingMedianRenderMs": 65.30000000074506,
+      "typingOrdinaryAckP95Ms": 1099.199999999255,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1054.7000000029802
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1044.8999999985099
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1303.9000000022352
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 812.4000000022352
+        }
+      ],
+      "updates": 85,
+      "queries": 146
+    }
+  ],
+  "retainedNativeFailure": {
+    "runId": "80304817-4e37-4a26-a577-473bb863442f",
+    "record": "native-current-authoring-self-review-failed.json",
+    "sha256": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
+    "observed": "Actual dirty edit timed out after host proof succeeded; renderer never sent apply authorization. Source retained. Failure-only renderer diagnostics added; later complete native cohorts retained separately. Root cause not established.",
+    "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-OM331D"
+  },
+  "humanBuildApprovalPending": true,
+  "knownFrameworkBlocker": "src/workflow/pending.ts still requires a CR sibling for a tracked-epic BUILD. Not modified by these story fixes.",
+  "regressionRuns": [
+    {
+      "kind": "before-fix-client-refresh",
+      "runId": "83328436-0d4c-4a62-8e2e-035dbec26fc0",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/83328436-0d4c-4a62-8e2e-035dbec26fc0/results.json",
+      "sha256": "ff41e2764b27b7b43709f444a645a44af703c4b978086bd068fa491d88b454fd",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+          "exitCode": 1,
+          "counts": {
+            "tests": 7,
+            "pass": 5,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+          "exitCode": 1,
+          "counts": {
+            "tests": 7,
+            "pass": 5,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "before-fix-startup",
+      "runId": "61b8817c-cf3d-4993-a499-ba5faf340db4",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/61b8817c-cf3d-4993-a499-ba5faf340db4/results.json",
+      "sha256": "8b8c6fe17191bdcd0d906de23ceb88003371c8a18426aa393651fe5e122847d6",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+          "exitCode": 1,
+          "counts": {
+            "tests": 2,
+            "pass": 1,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "fixed-frontend",
+      "runId": "dd55141b-61a6-4eb4-b117-96336f74b668",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/dd55141b-61a6-4eb4-b117-96336f74b668/results.json",
+      "sha256": "e988e2e3aee10468ed7abd93d1f9a9438126af4859d88addf138aa38ee13666a",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 11,
+            "pass": 11,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "fixed-backend",
+      "runId": "0e491d89-0913-44c9-ae4f-68c7a05828a0",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/0e491d89-0913-44c9-ae4f-68c7a05828a0/results.json",
+      "sha256": "d88f4029dc6c04727624af7e20a8462e89fc43803e8937153b4d70b1dce1609e",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/ingest-worker.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/projection.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/query-service.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/query.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/reconcile.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/scratchpads/__tests__/store.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/shared/__tests__/scratchpad-files.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/shared/__tests__/scratchpad-list.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 6,
+            "pass": 6,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "fixed-package-and-browser",
+      "runId": "fa284c56-4ab9-4615-b248-0f5ed49a12ee",
+      "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/fa284c56-4ab9-4615-b248-0f5ed49a12ee/results.json",
+      "sha256": "67c231f59a25bd70d5d83f80f36637145c54e120efaa6609b1bb2101a0b3ec2d",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+      "incomplete": false,
+      "files": [
+        {
+          "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 39,
+            "pass": 39,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 4,
+            "pass": 4,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "F1",
+      "task": "t9",
+      "commit": "69c327a1a",
+      "behavior": "Changed index epoch retires query/control lane and request lifetime; Retry renegotiates while preserving the shared mutation floor.",
+      "formalTaskValidationPassed": true
+    },
+    {
+      "id": "F2",
+      "task": "t10",
+      "commit": "d24a4cedd",
+      "behavior": "Committed degraded acknowledgement releases only its epoch/generation floor; incomplete healthy-note results remain usable after save/delete/Retry. Indexing, uncommitted failure and stale/pre-delete replies remain fenced.",
+      "formalTaskValidationPassed": true
+    },
+    {
+      "id": "F3",
+      "task": "t8",
+      "commit": "210040411",
+      "behavior": "Failed initial startup retries through one coalesced ingestion owner after disposing failed owner watches/timer/tail; stop prevents replacement after disposal. Real initialization/publication transaction failures recover through control requests on the same worker thread.",
+      "formalTaskValidationPassed": true
+    }
+  ],
+  "supersededPerformance": [
+    {
+      "target": "floor",
+      "version": "1.141.0",
       "record": "performance-floor-self-review.json",
       "sha256": "a4b7cf7b3109b5c8b2d36fe1c91d62c80c4e70e259946a1e4c902f1a04d1de01",
       "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-Pz6ISC",
@@ -191,13 +629,21 @@
       "queries": 156
     }
   ],
-  "retainedNativeFailure": {
-    "runId": "80304817-4e37-4a26-a577-473bb863442f",
-    "record": "native-current-authoring-self-review-failed.json",
-    "sha256": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
-    "observed": "Actual dirty edit timed out after host proof succeeded; renderer never sent apply authorization. Source retained. Failure-only renderer diagnostics added; later complete native cohorts retained separately. Root cause not established.",
-    "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-OM331D"
-  },
-  "humanBuildApprovalPending": true,
-  "knownFrameworkBlocker": "src/workflow/pending.ts still requires a CR sibling for a tracked-epic BUILD. Not modified by these story fixes."
+  "qualificationOrder": [
+    {
+      "target": "floor",
+      "runId": "8f3182b9-d325-42c5-8f69-e99f101a6e68",
+      "requiredNativeClosedAt": "2026-11-29T19:43:45.875Z",
+      "timingPreparedAt": "2026-11-29T20:01:54.875Z",
+      "nativeBeforeTiming": true
+    },
+    {
+      "target": "current",
+      "runId": "2e9103ed-1116-485a-9146-c83b2e81c8f2",
+      "requiredNativeClosedAt": "2026-11-29T19:43:45.875Z",
+      "timingPreparedAt": "2026-11-29T20:05:27.242Z",
+      "nativeBeforeTiming": true
+    }
+  ],
+  "orderingGateRefusalRetained": true
 }

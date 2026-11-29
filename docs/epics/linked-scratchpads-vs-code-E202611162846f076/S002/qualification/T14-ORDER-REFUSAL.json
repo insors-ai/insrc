@@ -1,0 +1,41 @@
+{
+  "passed": false,
+  "reason": "The code and timing evidence are substantive, but final timing proceeded after failed native authoring and was not rerun after successful native requalification, violating the required qualification sequence.",
+  "checks": [
+    {
+      "check": "Preserve S001300msidle latest-only scheduling and full independent configured/host/source checks. An established immutable base may survive ordinary supersession only for one document codec/executor epoch and exact key AND bytes; all candidate handoffs remain pane-specific. Revoked/stale jobs cannot publish a base/candidate or replace accepted handoffs; external base change failure explicit revocation and disposal invalidate appropriately. No new synchronization/undo protocol or optimistic apply.",
+      "satisfied": true,
+      "evidence": "scratch-markdown.ts preserves an established base only through ordinary discard, requires matching key and source bytes, and fences publication with revisions. scratch-validation-engine.ts retains epoch and pane-specific handoff checks. The named candidate tests exercise active supersession, cold refusal/invalidation, foreign executors, mismatched confirmations, revocation and disposal. The daemon reports them passing. The idle scheduler retains its 300ms deadline."
+    },
+    {
+      "check": "Diagnose native reopen with exact requested URI/viewType current active initialized pane and lifecycle snapshots without note text. Correct only reproduced readiness selection or transient pinning, preserving15second deadline retained-file fallback and all stricter Save Undo Redo Send lock deletion and captured-generation guards. No masking retries or timeout increases.",
+      "satisfied": true,
+      "evidence": "NATIVE-OPEN-REPRODUCTION.json retains the before-fix initialization timeout and actual split-pane reproduction. awaitEditor now selects the active pane for the exact URI/viewType and requires initialization; its 15,000ms deadline, disposal failure and retained-file fallback remain. Mutation targetActive checks are unchanged. All three named readiness tests exercise their stated conditions, including refusal of Undo from stale hidden-editor state."
+    },
+    {
+      "check": "Corpus1000savednotes/64MiB plus20full1MiBnotes; fixed20cold+80warm final queries with prescribed query mix. Warm p95<=1000ms including queue; renderer last-keystroke-to-visible p95<=1500ms including150msdebounce/IPC/paint.",
+      "satisfied": true,
+      "evidence": "Both performance-*-self-review.json files match the supplied SHA256 values. Each records exactly 1,000 notes totaling 67,108,864 bytes, twenty 1,048,576-byte notes, 20 cold and 80 warm queries, and the prescribed 20/20/20/10/10 query mix. Recomputed warm query p95 is 375.966/373.140ms and paint p95 is 565.100/560.500ms for floor/current. The fixture clocks include queue/preparation and production debounce through paint."
+    },
+    {
+      "check": "Nearest-rank p95, same-clock boundaries, original raw samples and superseded/missing/cold/fail records retained; errors/timeouts/missing final outcomes block. No reduced corpus/body bounds or pretending cached scan is an inverted index.",
+      "satisfied": true,
+      "evidence": "nearestP95 uses sorted index ceil(.95*N)-1; auditSavedTimings rejects incorrect counts, failed final queries and incorrect mixes. Both retained daemon traces contain all 80 measured warm requests with matching durations. Renderer input/paint timestamps share a clock. Superseded query failures, null acknowledgements for superseded typing, cold samples and historical failed attempts remain recorded. The workload still scans complete saved bodies."
+    },
+    {
+      "check": "Concurrent search/update load preserves S001150msmedian render/1500msack and exact-native safety; no LLM workload during measurements. Cold startup progress/time reported separately, not silently folded out.",
+      "satisfied": true,
+      "evidence": "Raw load records contain 40 trusted typing samples per host, render medians 67.9/68.0ms and ordinary acknowledgement p95 1155.8/1112.3ms. Every latest sustained/burst/resumed/save outcome is below 1500ms. All 90/87 updates converge with matching digest and exact 1MiB size. The isolated measurement fixture disables AI and records no provider calls. Twenty-one startup records per host retain separate elapsed times and progress snapshots."
+    },
+    {
+      "check": "All qualification is fresh for current S002 runtime/source/corpus/native versions, not inherited S001 success. Include ingestion responsiveness under load and retain exact1000/1500msclock boundaries and query mix on both required native hosts.",
+      "satisfied": true,
+      "evidence": "Verified recorded fixture, compiled daemon runtime and declared runtime-source hashes against repository files; they match. Native and timing records share the same editor/validator asset hashes and identify VS Code 1.141.0/1.148.0. Ingestion p95 recomputes to 598.469/586.562ms, with responsive daemon health samples and unchanged 1000/1500ms thresholds."
+    },
+    {
+      "check": "Before a passing t14 result, rerun affected deterministic validation/ownership/native readiness tests and t13 floor/current authoring/basic/lifecycle qualification against changed runtime. Retain historical failed attempts and prior task results; no skipped mandatory cases or claims that pre-maintenance native success qualifies changed workers.",
+      "satisfied": false,
+      "evidence": "Deterministic tests and subsequent complete native cohorts pass, but the task's required native-before-final-timing order was violated. Coordinator 80304817 records current-host native authoring failure ('Actual dirty edit', exit 1, closed 19:36:06Z), then proceeds to final timing, closed 19:39:03Z. Replacement native cohorts f34c26d2/efeaa982 finish afterward at 19:41:31Z/19:43:45Z. POST-MAINTENANCE-QUALIFICATION.json still selects the earlier timing runs; no subsequent final timing is supplied. SELF-REVIEW-FIX-QUALIFICATION.json explicitly leaves the authoring failure's cause unresolved."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "timingPassed": true,
+  "nativePassed": true,
+  "taskPassed": false,
+  "scope": "Numerically passing timing from before final successful native requalification; t14 refused this ordering. Fresh post-native final timing reruns are in progress. Human approval remains pending.",
+  "sourceCommits": [
+    "69c327a1a",
+    "d24a4cedd",
+    "210040411"
+  ],
+  "proof": [
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "record": "performance-floor-self-review.json",
+      "sha256": "a4b7cf7b3109b5c8b2d36fe1c91d62c80c4e70e259946a1e4c902f1a04d1de01",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-Pz6ISC",
+      "runId": "067d3533-b7c2-40d7-ab95-f9a7d10cec5d",
+      "queryP95Ms": 375.96589200000017,
+      "paintP95Ms": 565.1000000014901,
+      "typingMedianRenderMs": 67.90000000037253,
+      "typingOrdinaryAckP95Ms": 1155.800000000745,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1158.5
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1133.5999999977648
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1342.8999999985099
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 875.2999999970198
+        }
+      ],
+      "updates": 90,
+      "queries": 162
+    },
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "record": "performance-current-self-review.json",
+      "sha256": "86cdebae76fcf0df11ad983b6b803c9529bf2ed5122b835d1ca5fac6f42896f7",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-FC0XwB",
+      "runId": "80304817-4e37-4a26-a577-473bb863442f",
+      "queryP95Ms": 373.14037400000234,
+      "paintP95Ms": 560.5,
+      "typingMedianRenderMs": 67.99999999813735,
+      "typingOrdinaryAckP95Ms": 1112.300000000745,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1116.0999999977648
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1100.9000000022352
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1328.7000000029802
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 825
+        }
+      ],
+      "updates": 87,
+      "queries": 156
+    }
+  ],
+  "runtimeSourceHashes": {
+    "vscode-plugin/src/chat/scratch-list-client.ts": "6e2b18c9d79dd705b28277658b2bec5d2ed16ed025bcc15d45c7bc5a086746e5",
+    "vscode-plugin/src/panels/scratch-refresh.ts": "856bf85cc646a866234973f3203a2b3bbd4728a618c45128d7ea5fffe2594830",
+    "src/daemon/threads/scratchpad-index-worker.ts": "314d378698bd54a75c6e0b2ca8fd360891359e779277aa86c0c8d2d966082b9f",
+    "src/scratchpads/reconcile.ts": "98507c633e36f98fe21a7643ef43cf9b6fcdc35b1035f9e686fc2827b01e49eb",
+    "src/scratchpads/query.ts": "b1f55cc18b13222502f7649e1090272aa3843e1eb8553b9094e54673b37b5904",
+    "src/scratchpads/query-service.ts": "e2c179c7fe794f8df2a531a8f5043db8cdffbe3608fdc89bac3bc87148635746",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371"
+  },
+  "audit": "Both exact1000notes/64MiB+20full1MiB,20cold80warm prescribed query mix, nearest-rank p95, trusted40baseline/40load samples, exact source/update/runtime/tool hashes and owned-process cleanup checked.",
+  "priorQualification": "POST-MAINTENANCE-QUALIFICATION-PRE-SELF-REVIEW.json",
+  "orderingRefusal": "t14 gate: prior current-native failure preceded timing; successful final native reruns completed afterward. Both final timing cohorts must follow passing native qualification."
+}

@@ -132,7 +132,7 @@ export async function run() {
       await act(`${failurePane} .ProseMirror`,{click:true,keys:[{key:'End'}],text:' local draft'});
       await until(async()=>{const field=await act(`${failurePane} .scratch-retained-draft`);return !field.hidden&&String(field.value).includes('local draft');},'Native recovery failure exposes full raw Markdown');
       const raw=await act(`${failurePane} .scratch-retained-draft`,{expression:'return {value:el.value,readonly:el.readOnly,visible:!el.hidden};'});
-      assert.equal(raw.readonly,true);assert.equal(raw.visible,true);assert.match(raw.value,/\*\*Markdown\*\*/);assert.ok(raw.value.includes('local draft'));
+      assert.equal(raw.readonly,true);assert.equal(raw.visible,true);const pendingDraft=incoming.findLast(m=>m.type==='draft'&&failurePane.includes(m.paneSessionId));assert.ok(pendingDraft);assert.equal(raw.value,pendingDraft.markdown);assert.match(raw.value,/\*\*Markdown.*\*\*/);assert.ok(raw.value.includes('local draft'));
       assert.equal((await act(`${failurePane} [aria-label="Open this file in the text editor"]`,{expression:'return el.disabled;'})),true);
       await act(`${failurePane} [aria-label="Open this file in the text editor"]`,{click:true});
       assert.equal(failureDoc.getText(),failureSource);assert.equal(await readFile(failurePath.filePath,'utf8'),failureSource);assert.equal((await recovery.list(failureUri.toString())).length,0);

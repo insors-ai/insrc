@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-29T05:55:50.165912+00:00",
+  "recordedAt": "2026-11-29T06:04:32.502538+00:00",
   "complete": false,
   "tasks": [
     {
@@ -127,9 +127,9 @@
     },
     {
       "id": "t24",
-      "validated": false,
-      "testEvidence": "Final textbox Save refinement: current task gate pending; previous round2 pass retained in preTextboxSaveSnapshot.",
-      "validatedAt": "2026-11-29T05:30:15.144465+00:00"
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-round2-save-t24-gate-ledger-proof.json",
+      "validatedAt": "2026-11-29T06:04:32.502538+00:00"
     }
   ],
   "performance": {
@@ -16309,19 +16309,19 @@
   "existingTaskMappingRefresh": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/IDLE-VALIDATION-QUALIFICATION.json",
   "concurrentRequalification": {
     "task": "t24",
-    "formalGatePassed": false,
+    "formalGatePassed": true,
     "functionalEvidence": "/tmp/.insrc/scratchpad-round2-save-functional-qualification.json",
     "nativeSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/CONCURRENT-VALIDATION-NATIVE.json",
     "currentSnapshot": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/ROUND2-SAVE-QUALIFICATION.json",
     "blocker": null,
     "blockerPath": "docs/standalone/fix-scratchpad-reopening-readiness-across-editor-E20261128b7c115d8/ISSUE.md",
     "postGateCorrections": {
-      "source": "Final explicit textbox Save barrier",
-      "nextGate": "Current t7/t24/t15 gates pending."
+      "source": "SR2-01/SR2-02",
+      "nextGate": "t24 passed; final t15/human approval remain separate."
     },
     "resolvedBlocker": "ISSUE-b7c115d891582ab8",
-    "blockerStatus": "Final runtime native qualification passed; current task gates pending.",
-    "gateVerdict": null
+    "blockerStatus": "Current round2 integration gate passed.",
+    "gateVerdict": "/tmp/.insrc/scratchpad-round2-save-t24-gate-ledger-proof.json"
   },
   "previousOpenStoryQualification": {
     "tasks": [

@@ -593,9 +593,13 @@ test('chat shell: the outbox band is present only with the queue, and the queue 
   const rowsEl = v.el('insrc-oblist').children;
   assert.equal(rowsEl.length, 2);
   const texts = (n: BodyStub): string[] => n.children.map((c) => c.textContent);
-  assert.deepEqual(texts(rowsEl[0]!), ['#2', '\u25f7', 'add a test', '\ud83d\udcce2', '\u2715'], 'icon, preview and the attachment-count chip are all kept');
-  assert.deepEqual(texts(rowsEl[1]!), ['failed', '\u2715', 'refactor', 'stopped by the user', '\u21bb', '\u2715']);
-  assert.equal(rowsEl[0]!.children[2]!.attrs['title'], 'add a test\nwith detail', 'the full text in the tooltip');
+  assert.deepEqual(texts(rowsEl[0]!), ['add a test\nwith detail', '#2', '\u25f7', 'add a test', '\ud83d\udcce2', '\u2715'], 'hidden full-text node, place, icon, preview and the attachment-count chip are all kept');
+  assert.deepEqual(texts(rowsEl[1]!), ['refactor', 'failed', '\u2715', 'refactor', 'stopped by the user', '\u21bb', '\u2715']);
+  assert.equal(rowsEl[0]!.children[3]!.attrs['title'], 'add a test\nwith detail', 'the full text in the preview tooltip');
+  assert.equal(rowsEl[0]!.attrs['aria-label'], 'queued message #2: add a test with detail', 'the row accessible name carries the full text, not the snippet');
+  assert.equal(rowsEl[0]!.attrs['title'], 'add a test\nwith detail', 'the row tooltip carries the full text');
+  assert.equal(byClass(rowsEl[0]!, 'outbox__full')[0]!.textContent, 'add a test\nwith detail', 'the hidden full-text node');
+  assert.equal(byClass(rowsEl[0]!, 'outbox__btn')[0]!.attrs['aria-describedby'], 'insrc-obfull-4', 'actions describe themselves with the full-text node');
   assert.equal(v.el('insrc-obpanel-sum').textContent, '1 queued \u00b7 1 failed \u00b7 next: \u201cadd a test\u201d');
   assert.equal((v.el('insrc-obpanel') as BodyStub & { hidden?: boolean }).hidden, false);
 
@@ -633,14 +637,14 @@ test("a retrying row shows 'attempt n of 3', a countdown, a retry-now button and
   });
   const rowEl = v.el('insrc-oblist').children[0]!;
   const texts = rowEl.children.map((c) => c.textContent);
-  assert.deepEqual(texts, ['#1', '\u27f3', 'go', 'API Error: 529 overloaded_error', 'attempt 2 of 3', 'retrying in 1m 5s', '\u25b6', '\u2715']);
+  assert.deepEqual(texts, ['go', '#1', '\u27f3', 'go', 'API Error: 529 overloaded_error', 'attempt 2 of 3', 'retrying in 1m 5s', '\u25b6', '\u2715']);
   // The countdown ticks.
   clock.t += 30_000;
   v.tickIntervals();
-  assert.equal(rowEl.children[5]!.textContent, 'retrying in 35s');
+  assert.equal(rowEl.children[6]!.textContent, 'retrying in 35s');
   clock.t += 40_000;
   v.tickIntervals();
-  assert.equal(rowEl.children[5]!.textContent, 'retrying now');
+  assert.equal(rowEl.children[6]!.textContent, 'retrying now');
   // The buttons are named and post their seq; cancel is still there.
   const [retryNow, cancel] = byClass(rowEl, 'outbox__btn');
   assert.equal(retryNow!.attrs['aria-label'], 'retry now message #1: go');
@@ -750,6 +754,26 @@ test('chat shell: the outbox queued list is a details/summary panel — collapse
   // No rows, no context, no note: the band hides.
   v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [], aheadFromOtherChats: 0 } });
   assert.equal((v.el('insrc-outbox') as BodyStub & { hidden?: boolean }).hidden, true);
+  // Session boundary: expansion is preserved only WITHIN a session. Chat A expanded, an
+  // intervening hidden (other-session) view, then a real switch to chat B — B's first display
+  // is collapsed and the old view is cleared.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 2, position: 1, state: 'queued', text: 'first queued', attachments: 0 }], aheadFromOtherChats: 0 } });
+  panel.open = true;
+  v.msg({ type: 'outbox', view: { sessionId: 'other', rows: [{ seq: 9, position: 1, state: 'queued', text: 'x', attachments: 0 }], aheadFromOtherChats: 0 } });
+  assert.equal(panel.open, true, 'an ignored other-session view does not touch the panel');
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [] });
+  assert.equal(panel.open, false, 'a real session change closes the disclosure');
+  assert.equal(panel.hidden, true, 'and clears the old view');
+  assert.equal(v.el('insrc-oblist').children.length, 0);
+  assert.equal((v.el('insrc-outbox') as BodyStub & { hidden?: boolean }).hidden, true);
+  v.msg({ type: 'outbox', view: { sessionId: 's2', rows: [{ seq: 5, position: 1, state: 'queued', text: 'b message', attachments: 0 }], aheadFromOtherChats: 0 } });
+  assert.equal(panel.hidden, false);
+  assert.ok(!panel.open, 'the new session\u2019s first display is collapsed');
+  // A same-session refresh (viewGeneration bump, same session) still preserves expansion.
+  panel.open = true;
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 3, transcript: [] });
+  v.msg({ type: 'outbox', view: { sessionId: 's2', rows: [{ seq: 5, position: 1, state: 'queued', text: 'b message', attachments: 0 }], aheadFromOtherChats: 0 } });
+  assert.equal(panel.open, true, 'same-session refresh preserves the expansion choice');
 });
 
 // 2385b826b93bfd27/s1: rows are icon + visible preview with per-row-labeled actions; a rebuild
@@ -797,6 +821,13 @@ test('chat shell: outbox rows render a state icon + visible preview identifier, 
   assert.equal((v.el('insrc-outbox') as BodyStub & { hidden?: boolean }).hidden, false, 'the band stays: context remains');
   assert.equal(sum.focusedWith, undefined, 'the hidden summary is not focused');
   assert.equal(input.focusedWith, 'scroll', 'focus moved to the input when the panel hid');
+  // A multiline prompt longer than the preview cap: the accessible name still carries the full text.
+  v.msg({ type: 'outbox', view: { sessionId: 's1', rows: [{ seq: 8, position: 3, state: 'queued', text: 'line one\n' + 'x'.repeat(80) + '\nlast line', attachments: 0 }], aheadFromOtherChats: 0 } });
+  const longRow = v.el('insrc-oblist').children[0]!;
+  assert.equal(longRow.attrs['aria-label'], 'queued message #3: line one ' + 'x'.repeat(80) + ' last line', 'full text, whitespace-collapsed');
+  assert.equal(byClass(longRow, 'outbox__preview')[0]!.textContent, 'line one', 'the visible preview stays the capped snippet');
+  assert.equal(byClass(longRow, 'outbox__full')[0]!.textContent, 'line one\n' + 'x'.repeat(80) + '\nlast line', 'the hidden node keeps the raw full text');
+  assert.equal(byClass(longRow, 'outbox__btn')[0]!.attrs['aria-describedby'], 'insrc-obfull-8');
 });
 
 // 2385b826b93bfd27/s1: the summary/row snippet policy — blank-line skip, attachment/empty
@@ -1672,7 +1703,7 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 224767, bytes: 224878, sha256: '0975bae74e299780cc26a31a1221759720f41f1ed3b1c06e51c18a4e0f394d58' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
+const CHAT_SHELL_PIN = { chars: 225005, bytes: 225116, sha256: 'd0c4db91331ab32ca0eb27bff27c052b88b00cbfda0f78ede3725cccd283151b' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

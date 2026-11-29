@@ -34,7 +34,7 @@ function shellHtml(queue = false): string {
   const channel: ChatPanelChannel = { setHtml: (h) => { html = h; }, postMessage: () => {}, onMessage: () => {}, onDidDispose: () => {}, reveal: () => {}, dispose: () => {} };
   const adapter: StreamAdapter = { async *run(): AsyncIterable<TurnEvent> {}, cancel: () => {}, decide: () => {}, capabilities: { resume: true } };
   const providers: ProviderRegistry = { available: ['claude'], get: () => adapter };
-  createChatPanelHost({
+  const host = createChatPanelHost({
     createPanel: () => channel,
     providers,
     store: createInMemoryChatSessionStore(),
@@ -45,8 +45,11 @@ function shellHtml(queue = false): string {
     ...(queue
       ? { queue: () => ({ submit: () => ({ ok: false as const, reason: 'unavailable' as const, note: '' }), onChange: () => ({ dispose: () => {} }), liveSessionIds: () => new Set<string>(), running: () => false, act: () => ({ ok: true as const }), dispose: () => {} }) }
       : {}),
-  }).open();
-  return html;
+  });
+  host.open();
+  const out = html;
+  host.dispose(); // do not leave the host (timers/listeners) open: a bare run must exit
+  return out;
 }
 const styleBlocks = (html: string): string[] => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]!);
 /**
@@ -510,6 +513,7 @@ test("chat theme: every selector and element id of the shell and the row rendere
     '.outbox__btn:hover,.outbox__btn:focus-visible',
     '.outbox__err',
     '.outbox__files',
+    '.outbox__full',
     '.outbox__icon',
     '.outbox__note',
     '.outbox__panel',
@@ -609,11 +613,13 @@ test('the shell inlines the highlighter source once, holds no script tag in it, 
   // Neither the marked module nor the review pane takes it.
   const { createDocsReviewHost } = await import('../docs-review-panel.js');
   let review = '';
-  createDocsReviewHost({
+  const reviewHost = createDocsReviewHost({
     createPanel: () => ({ setHtml: (h) => { review = h; }, postMessage: () => {}, onMessage: () => {}, onDidDispose: () => {}, reveal: () => {}, dispose: () => {} }),
     client: { async pending() { return []; }, async content() { throw new Error('unused'); }, async decide() { throw new Error('unused'); } },
-  }).open();
+  });
+  reviewHost.open();
   assert.ok(!review.includes(HLJS_SRC), 'the review pane does not carry the highlighter');
+  reviewHost.dispose(); // do not leave the host's timers/listeners open: a bare run must exit
   const marked = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'webview-marked.ts'), 'utf8');
   assert.ok(!marked.includes('hljs'), 'webview-marked.ts is untouched by the highlighter');
 });

@@ -2286,7 +2286,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         : `.outbox{padding:6px 12px;background:var(--bg-inset);border-top:1px solid var(--border-lit);flex:0 0 auto;max-height:30vh;overflow-y:auto;font-size:12px;}` +
           `.outbox[hidden],.outbox__note[hidden],.outbox__sum[hidden]{display:none;}` +
           `.outbox__sum{color:var(--muted);font-size:11.5px;padding-bottom:4px;}` +
-          `.outbox__row{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;margin-top:4px;border:1px solid var(--border-lit);border-radius:8px;color:var(--fg);}` +
+          `.outbox__row{position:relative;display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;margin-top:4px;border:1px solid var(--border-lit);border-radius:8px;color:var(--fg);}` +
+          `.outbox__full{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}` +
           `.outbox__place{color:var(--accent);font-weight:600;flex:0 0 auto;min-width:2.2em;}` +
           `.outbox__row--failed .outbox__place,.outbox__row--not-delivered .outbox__place{color:var(--red);}` +
           // 2385b826b93bfd27/s1: the queued list is a details/summary disclosure inside the
@@ -2484,7 +2485,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const queueOn = deps.queue !== undefined;
     const outboxScript = !queueOn
       ? ''
-      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obPanel=document.getElementById('insrc-obpanel'),obPanelSum=document.getElementById('insrc-obpanel-sum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote');` +
+      : `var obBox=document.getElementById('insrc-outbox'),obSum=document.getElementById('insrc-obsum'),obPanel=document.getElementById('insrc-obpanel'),obPanelSum=document.getElementById('insrc-obpanel-sum'),obList=document.getElementById('insrc-oblist'),obNote=document.getElementById('insrc-obnote'),obSession='';` +
         `function obBtn(glyph,label,type,seq){var b=document.createElement('span');b.className='outbox__btn';b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label',label);b.setAttribute('title',label);b.textContent=glyph;` +
         `function go(){vs.postMessage({v:1,payload:{type:type,seq:seq}});}` +
         `b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});return b;}` +
@@ -2497,7 +2498,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `var obCounts=[],obTimer=0;` +
         `function obTick(){var n=Date.now();obCounts.forEach(function(c){var s=Math.max(0,Math.ceil((c.at-n)/1000));c.el.textContent=s>0?'retrying in '+(s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'):'retrying now';});` +
         `if(obCounts.length===0&&obTimer){clearInterval(obTimer);obTimer=0;}}` +
-        `function renderOutbox(v){if(!v||v.sessionId!==cur)return;var ae=(typeof document!=='undefined'&&document.activeElement)||null;var focusIn=!!(ae&&obList&&(obInside(obList,ae)||ae===obPanel||(obPanel&&obInside(obPanel,ae))));obCounts=[];var rows=v.rows||[];` +
+        `function renderOutbox(v){if(!v||v.sessionId!==cur)return;if(obSession&&obSession!==v.sessionId&&obPanel)obPanel.open=false;obSession=v.sessionId;var ae=(typeof document!=='undefined'&&document.activeElement)||null;var focusIn=!!(ae&&obList&&(obInside(obList,ae)||ae===obPanel||(obPanel&&obInside(obPanel,ae))));obCounts=[];var rows=v.rows||[];` +
         `var parts=[];var n=v.aheadFromOtherChats||0;if(n>0)parts.push(n+(n===1?' message':' messages')+' from other chats ahead');` +
         `if(v.runningChat)parts.push('running: \u201c'+String(v.runningChat.title)+'\u201d'+(v.runningChat.here?' (this window)':''));` +
         `if(v.blockedBy)parts.push('waiting for '+(v.blockedBy.reason==='selection'?'a choice':'an approval')+' in \u201c'+String(v.blockedBy.chatTitle)+'\u201d');` +
@@ -2511,17 +2512,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         `if(obPanel){if(next){var sn=obSnippet(next.text,next.attachments);var ct=(waiting.length>0?waiting.length+' queued':rows.length+' in outbox')+(waiting.length>0&&failedN>0?' \u00b7 '+failedN+' failed':'');obPanelSum.textContent=ct+' \u00b7 next: \u201c'+sn+'\u201d';obPanel.hidden=false;}else{obPanel.hidden=true;}}` +
         `obList.textContent='';` +
         `rows.forEach(function(r){var row=document.createElement('div');row.className='outbox__row outbox__row--'+String(r.state);` +
-        `var text=String(r.text||'');var place=typeof r.position==='number'?'#'+r.position:(r.state==='not-delivered'?'not sent':String(r.state));var sn=obSnippet(text,r.attachments);` +
-        `row.setAttribute('aria-label',String(r.state)+' message '+place+': '+sn);` +
+        `var text=String(r.text||'');var place=typeof r.position==='number'?'#'+r.position:(r.state==='not-delivered'?'not sent':String(r.state));var sn=obSnippet(text,r.attachments);var full=(text.replace(/\\s+/g,' ').trim())||sn;` +
+        // The row's accessible name carries the FULL text (whitespace-collapsed), not the truncated
+        // snippet; the hidden .outbox__full node repeats it for the actions' aria-describedby.
+        `row.setAttribute('aria-label',String(r.state)+' message '+place+': '+full);row.setAttribute('title',text);` +
+        `var fd=obSpan('outbox__full',text);fd.id='insrc-obfull-'+r.seq;row.appendChild(fd);` +
         `row.appendChild(obSpan('outbox__place',place));` +
         `var ic=obSpan('outbox__icon',OB_ICON[r.state]||'\u25cb');ic.setAttribute('aria-hidden','true');row.appendChild(ic);` +
         `var pv=obSpan('outbox__preview',sn);pv.setAttribute('title',text);row.appendChild(pv);` +
         `if(r.attachments>0)row.appendChild(obSpan('outbox__files','\\ud83d\\udcce'+r.attachments));` +
         `if(r.error){var er=obSpan('outbox__err',String(r.error));er.setAttribute('title',String(r.error));row.appendChild(er);}` +
         `var reason=({'same-session':'waiting for this chat’s earlier message','origin-unavailable':'waiting for the sending window','capacity':'waiting for a free chat slot','approval':'waiting for approval','selection':'waiting for a choice'})[r.waitReason];if(reason)row.appendChild(obSpan('outbox__attempt',reason));` +
-        `var lbl=function(a){return a+' message '+place+': '+sn;};if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});row.appendChild(obBtn('\u25b6',lbl('retry now'),'outbox-retry-now',r.seq));}` +
-        `if(r.state==='queued'||r.state==='retrying'){row.appendChild(obBtn('\u2715',lbl('cancel'),'outbox-cancel',r.seq));}` +
-        `else if(r.state==='failed'||r.state==='not-delivered'){row.appendChild(obBtn('\u21bb',lbl('resend'),'outbox-resend',r.seq));row.appendChild(obBtn('\u2715',lbl('dismiss'),'outbox-dismiss',r.seq));}` +
+        `var lbl=function(a){return a+' message '+place+': '+sn;};var mkBtn=function(g,l,t){var b=obBtn(g,l,t,r.seq);b.setAttribute('aria-describedby','insrc-obfull-'+r.seq);return b;};if(r.state==='retrying'){row.appendChild(obSpan('outbox__attempt','attempt '+String(r.attempt||1)+' of 3'));var cd=obSpan('outbox__countdown','');row.appendChild(cd);if(typeof r.nextAttemptAt==='number')obCounts.push({el:cd,at:r.nextAttemptAt});row.appendChild(mkBtn('\u25b6',lbl('retry now'),'outbox-retry-now'));}` +
+        `if(r.state==='queued'||r.state==='retrying'){row.appendChild(mkBtn('\u2715',lbl('cancel'),'outbox-cancel'));}` +
+        `else if(r.state==='failed'||r.state==='not-delivered'){row.appendChild(mkBtn('\u21bb',lbl('resend'),'outbox-resend'));row.appendChild(mkBtn('\u2715',lbl('dismiss'),'outbox-dismiss'));}` +
         `obList.appendChild(row);});` +
         `obTick();if(obCounts.length>0&&!obTimer)obTimer=setInterval(obTick,1000);` +
         `if(v.note){obNote.textContent=String(v.note);obNote.hidden=false;}else{obNote.textContent='';obNote.hidden=true;}` +
@@ -2814,7 +2818,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // the reconciliation map for the fresh replay.
       // Story E20261012ddc4ede1:S001: the posted rows are a window of the transcript starting at
       // absolute index firstIndex (0 when absent); each row is keyed and stamped by its absolute index.
-      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;cur=m.sessionId||'';if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
+      `else if(m.type==='session-restored'){if(typeof m.viewGeneration==='number'){if(m.viewGeneration<=viewGen)return;viewGen=m.viewGeneration;}else if(viewGen>0)return;var _ns=m.sessionId||'';if(_ns!==cur&&typeof obPanel!=='undefined'&&obPanel){obPanel.open=false;obPanel.hidden=true;obList.textContent='';obBox.hidden=true;obSum.textContent='';obSum.hidden=true;obNote.textContent='';obNote.hidden=true;obSession='';}cur=_ns;if(histPos<promptHist.length&&box)box.value='';promptHist=[];histPos=0;t.textContent='';reg.resetKeys();` +
       `var _rows=m.transcript||[],_first=typeof m.firstIndex==='number'?m.firstIndex:0,_total=typeof m.total==='number'?m.total:_first+_rows.length;` +
       `started=_total>0;` +
       `pager.reset(cur,_first,_total);` +

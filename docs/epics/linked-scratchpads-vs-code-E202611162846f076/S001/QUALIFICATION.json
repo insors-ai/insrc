@@ -1,6 +1,6 @@
 {
   "story": "2846f076fd5f785f/s1",
-  "recordedAt": "2026-11-29T05:49:42.896189+00:00",
+  "recordedAt": "2026-11-29T05:55:50.165912+00:00",
   "complete": false,
   "tasks": [
     {
@@ -37,9 +37,9 @@
     },
     {
       "id": "t7",
-      "validated": false,
-      "testEvidence": "Final textbox Save refinement: current task gate pending; previous round2 pass retained in preTextboxSaveSnapshot.",
-      "validatedAt": "2026-11-29T05:21:14.860217+00:00"
+      "validated": true,
+      "testEvidence": "/tmp/.insrc/scratchpad-round2-save-t7-gate.json",
+      "validatedAt": "2026-11-29T05:55:50.165912+00:00"
     },
     {
       "id": "t8",

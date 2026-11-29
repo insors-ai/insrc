@@ -42,9 +42,9 @@
     },
     {
       "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-43484407-86f4-4acc-8b83-7e1435cadb35.log",
-      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-43484407-86f4-4acc-8b83-7e1435cadb35.log.tap",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-43484407-86f4-4acc-8b83-7e1435cadb35.log.tap.gz",
       "sha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
-      "encoding": "identity",
+      "encoding": "gzip",
       "bytes": 61
     },
     {
@@ -63,9 +63,9 @@
     },
     {
       "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-813b2419-9f9d-4ee4-883a-0d26fd44d1c5.log",
-      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-813b2419-9f9d-4ee4-883a-0d26fd44d1c5.log.tap",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-813b2419-9f9d-4ee4-883a-0d26fd44d1c5.log.tap.gz",
       "sha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
-      "encoding": "identity",
+      "encoding": "gzip",
       "bytes": 74
     },
     {

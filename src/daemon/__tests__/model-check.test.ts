@@ -659,3 +659,143 @@ test('vibeActiveModelMatches returns false for a genuine model substitution the 
 	// A requested id the catalog does not list at all, observed against a real model.
 	assert.equal(vibeActiveModelMatches('not-in-catalog', 'mistral-medium-latest', substitutionRegistry), false);
 });
+
+// ── checkVibe's per-effort probe loop (s5/t5) ───────────────────────────────
+// `deps.run` is injected directly as a plain function (checkModel's own Run
+// seam) -- no real subprocess, no FAKE_CLI_CONFIG script. Each scripted call
+// writes its own export.json to the `--output-dir` the real code passes.
+
+interface VibeCallSpec {
+	readonly exitCode?: number;
+	readonly stdout?: string;
+	readonly stderr?: string;
+	readonly timedOut?: boolean;
+	readonly spawnError?: string;
+	readonly sleepMs?: number;
+	/** Written to <output-dir>/export.json; omit for no file at all (ENOENT), null for malformed JSON. */
+	readonly exportJson?: Record<string, unknown> | null;
+}
+
+/** `--version` is answered directly, outside the script, and never consumes
+ *  a script slot. script[0] is the model-liveness probe; script[1+] are the
+ *  per-claimed-effort probes, in claimed order. */
+function fakeVibeRun(script: readonly VibeCallSpec[]): ModelCheckDeps['run'] {
+	let i = 0;
+	return async (_bin: string, args: readonly string[]): Promise<import('../../shared/process-group.js').ProcessGroupResult> => {
+		if (args[0] === '--version') return { exitCode: 0, stdout: 'vibe 3.1.4\n', stderr: '', timedOut: false, durationMs: 1 };
+		const idx = i++;
+		const spec = script[idx] ?? {};
+		if (spec.sleepMs !== undefined) await new Promise(r => setTimeout(r, spec.sleepMs));
+		const outDirIdx = args.indexOf('--output-dir');
+		if (outDirIdx >= 0 && spec.exportJson !== undefined) {
+			const dir = args[outDirIdx + 1] as string;
+			writeFileSync(join(dir, 'export.json'), spec.exportJson === null ? '{ not json' : JSON.stringify(spec.exportJson));
+		}
+		return {
+			exitCode: spec.exitCode ?? 0, stdout: spec.stdout ?? '', stderr: spec.stderr ?? '',
+			timedOut: spec.timedOut ?? false, durationMs: 1,
+			...(spec.spawnError !== undefined ? { spawnError: spec.spawnError } : {}),
+		};
+	};
+}
+
+const vibeModelId = 'vibe-new-preview'; // deliberately uncatalogued (checkModel's own entry refuses a listed id/alias)
+const liveExport = (activeModel = vibeModelId): Record<string, unknown> => ({ outcome: 'finished', config: { active_model: activeModel } });
+async function checkVibeWith(script: readonly VibeCallSpec[], claimedEfforts: readonly string[], timeoutMs = 60_000): Promise<ModelCheckResult> {
+	const r = await checkModel({ family: 'cli-vibe', modelId: vibeModelId, claimedEfforts }, { run: fakeVibeRun(script), registry, timeoutMs });
+	assert.ok(!('recoverable' in r), 'not an InvalidParams');
+	return r as ModelCheckResult;
+}
+
+test("An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget", async () => {
+	// Liveness probe (call 1) returns instantly; the first effort's own probe
+	// (call 2) sleeps past the whole shared budget, so the SECOND effort's own
+	// turn finds the deadline already gone -- never probed at all.
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: liveExport(), sleepMs: 40 }],
+		['high', 'low'],
+		20,
+	);
+	assert.equal(result.runs, true);
+	const high = result.efforts.find(e => e.effort === 'high')!;
+	const low = result.efforts.find(e => e.effort === 'low')!;
+	assert.equal(high.verdict, 'recognised-unconfirmed', "the first effort's own probe still ran and completed before the deadline check for the SECOND");
+	assert.equal(low.verdict, 'rejected');
+	assert.match(low.evidence, /deadline/i);
+	assert.match(low.evidence, /low/);
+});
+
+test("An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'", async () => {
+	const result = await checkVibeWith(
+		[
+			{ exportJson: liveExport() }, // liveness
+			{ spawnError: 'ENOENT' },      // 'unreachable' effort: spawn failure
+			{ exportJson: {} },            // 'malformed' effort: no outcome/error field at all
+		],
+		['unreachable', 'malformed'],
+	);
+	assert.equal(result.runs, true);
+	const unreachableEffort = result.efforts.find(e => e.effort === 'unreachable')!;
+	const malformed = result.efforts.find(e => e.effort === 'malformed')!;
+	assert.equal(unreachableEffort.verdict, 'rejected');
+	assert.match(unreachableEffort.evidence, /no usable run/);
+	assert.equal(malformed.verdict, 'rejected');
+	assert.match(malformed.evidence, /no usable run|no completion evidence/);
+});
+
+test("A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict", async () => {
+	const result = await checkVibeWith(
+		[{ exportJson: liveExport() }, { exportJson: liveExport(), stdout: 'OK' }],
+		['high'],
+	);
+	assert.equal(result.runs, true);
+	assert.equal(result.efforts.length, 1);
+	assert.equal(result.efforts[0]!.verdict, 'recognised-unconfirmed');
+	assert.doesNotMatch(result.efforts[0]!.evidence, /not checked/);
+	// No verdict anywhere in this suite's own named tests is ever 'accepted' --
+	// EffortVerdict's own type excludes it from being produced by checkVibe at all.
+});
+
+test("A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)", async () => {
+	const result = await checkVibeWith(
+		[
+			{ exportJson: liveExport() }, // liveness
+			// A clean, successful-looking export (outcome 'finished', no error) --
+			// WOULD look like case 3 (recognised-unconfirmed) on export evidence
+			// alone. The stderr downgrade warning must still win.
+			{ exportJson: liveExport(), stderr: "Model 'vibe-new-preview': the Mistral client cannot send thinking 'crazy-level', so its requests go without a thinking level (it sends off, low, medium, high, xhigh, max, minimal). Pick another thinking level.\n" },
+			// The export's own error explicitly names the claimed effort.
+			{ exportJson: { outcome: 'infrastructure_failure', error: "reasoning_effort 'xhigh' is not supported for this model" } },
+		],
+		['crazy-level', 'xhigh'],
+	);
+	assert.equal(result.runs, true);
+	const crazy = result.efforts.find(e => e.effort === 'crazy-level')!;
+	const xhigh = result.efforts.find(e => e.effort === 'xhigh')!;
+	assert.equal(crazy.verdict, 'rejected');
+	assert.match(crazy.evidence, /downgrad/i);
+	assert.equal(xhigh.verdict, 'rejected');
+	assert.match(xhigh.evidence, /xhigh/);
+});
+
+test("The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome", async () => {
+	// Mismatch: the observed active_model is a genuinely different model.
+	const mismatch = await checkVibeWith([{ exportJson: liveExport('some-other-model') }], ['high', 'low']);
+	assert.equal(mismatch.runs, false);
+	assert.match(mismatch.error ?? '', /some-other-model/);
+	for (const e of mismatch.efforts) { assert.equal(e.verdict, 'rejected'); assert.equal(e.evidence, 'not checked: the CLI could not be reached'); }
+
+	// A failure-class outcome with its own error present: not a clean success.
+	_resetModelChecksForTests();
+	const noOutcome = await checkVibeWith([{ exportJson: { outcome: 'infrastructure_failure', error: 'backend unavailable' } }], ['high']);
+	assert.equal(noOutcome.runs, false);
+	assert.match(noOutcome.error ?? '', /backend unavailable/);
+	assert.deepEqual(noOutcome.efforts, [{ effort: 'high', verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' }]);
+
+	// No outcome field at all (a malformed/empty export): no success-class
+	// outcome to confirm liveness from, whatever the reason.
+	_resetModelChecksForTests();
+	const empty = await checkVibeWith([{ exportJson: {} }], ['high']);
+	assert.equal(empty.runs, false);
+	assert.deepEqual(empty.efforts, [{ effort: 'high', verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' }]);
+});

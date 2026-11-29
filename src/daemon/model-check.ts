@@ -30,7 +30,8 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -375,12 +376,30 @@ export function vibeActiveModelMatches(requestedId: string, observedActiveModel:
 	return requested !== undefined && observed !== undefined && requested.id === observed.id;
 }
 
-/** vibe exposes no CLI surface listing a model's thinking levels (they live in
- *  the user's config.toml [[models]] entries), so every claimed level is
- *  'recognised-unconfirmed' — the user's approval admits it, exactly as with
- *  claude. One headless probe decides whether the model runs; the model is
- *  pinned through VIBE_ACTIVE_MODEL because vibe has no --model flag. */
-async function checkVibe(ctx: Context, claimed: readonly EffortLevel[]): Promise<Procedure> {
+/** vibe exposes no CLI surface listing a model's thinking levels (they live
+ *  per-model in config.toml), so each claimed effort needs its own probe --
+ *  unlike claude/codex, which classify every claimed effort from ONE shared
+ *  call. A model-liveness gate runs first (one probe, no --thinking
+ *  override): it requires readVibeExportEvidence to report a success-class
+ *  outcome with no error AND vibeActiveModelMatches true against the
+ *  observed active_model; any failure there reports every claimed effort
+ *  'rejected' via the existing notChecked-style wording, and NO effort
+ *  probes run at all. Once live, each claimed effort is probed in turn,
+ *  sharing ONE overall deadline (ctx.timeoutMs, from the liveness probe's
+ *  own completion) across every remaining effort -- an effort whose turn
+ *  comes after the shared budget is exhausted is never probed at all, and is
+ *  classified 'rejected' the same as a probe that genuinely ran and found no
+ *  usable evidence (case 2): neither is distinguishable from "no affirmative
+ *  basis", so both route through ONE centralized verdict-normalization
+ *  point. Case (1), a deterministic refusal (vibeThinkingDowngradeWarning's
+ *  own live-confirmed stderr signal, or the export's own outcome/error
+ *  naming the effort), is checked BEFORE case (2) and always wins -- a
+ *  probe that ran and was unambiguously refused is never miscategorized as
+ *  merely "no evidence". Case (3), 'recognised-unconfirmed', is reserved
+ *  strictly for a probe that completed with the model confirmed and neither
+ *  refusal signal present; it is the ONLY path that produces that verdict,
+ *  never 'accepted'. */
+async function checkVibe(ctx: Context, claimed: readonly EffortLevel[], registry: ModelRegistry): Promise<Procedure> {
 	const notChecked = (cliVersion: string, error: string): Procedure => ({
 		cliVersion, runs: false,
 		efforts: claimed.map(effort => ({ effort, verdict: 'rejected', evidence: 'not checked: the CLI could not be reached' })),
@@ -390,15 +409,58 @@ async function checkVibe(ctx: Context, claimed: readonly EffortLevel[]): Promise
 	const down = unreachable(ctx, version);
 	if (down !== undefined) return notChecked('', down);
 	const cliVersion = version.exitCode === 0 ? version.stdout.trim() : '';
-	const efforts: EffortCheck[] = claimed.map(effort => ({
-		effort,
-		verdict: 'recognised-unconfirmed',
-		evidence: `the vibe CLI lists no thinking levels for ${ctx.modelId} (they are set per model in config.toml); only your approval admits '${effort}'`,
-	}));
-	const run = await call(ctx, ['-p', '--output', 'text'], PROBE_PROMPT, { ...process.env, VIBE_ACTIVE_MODEL: ctx.modelId });
-	const runDown = unreachable(ctx, run);
-	if (runDown !== undefined) return { cliVersion, runs: false, efforts, error: runDown };
-	if (run.exitCode !== 0 || run.stdout.trim().length === 0) return { cliVersion, runs: false, efforts, error: unreadable(ctx, run) };
+
+	/** One headless probe, --output-dir'd into its own fresh temp dir (removed
+	 *  in a finally, AFTER the export is read -- never before). `effort`
+	 *  overrides `--thinking`; omitted for the model-liveness probe itself. */
+	const probe = async (effort: string | undefined): Promise<{ readonly run: ProcessGroupResult; readonly evidence: Awaited<ReturnType<typeof readVibeExportEvidence>> }> => {
+		const exportDir = mkdtempSync(join(tmpdir(), 'insrc-vibe-check-'));
+		try {
+			const args = ['-p', '--output', 'text', '--output-dir', exportDir, ...(effort !== undefined ? ['--thinking', effort] : [])];
+			const run = await call(ctx, args, PROBE_PROMPT, { ...process.env, VIBE_ACTIVE_MODEL: ctx.modelId });
+			const evidence = await readVibeExportEvidence(exportDir, p => readFile(p, 'utf8'));
+			return { run, evidence };
+		} finally {
+			rmSync(exportDir, { recursive: true, force: true });
+		}
+	};
+
+	const live = await probe(undefined);
+	const liveDown = unreachable(ctx, live.run);
+	const liveOk = liveDown === undefined
+		&& live.evidence.outcome !== undefined && live.evidence.errorMessage === undefined
+		&& vibeActiveModelMatches(ctx.modelId, live.evidence.activeModel, registry);
+	if (!liveOk) {
+		const error = liveDown ?? (live.evidence.errorMessage !== undefined
+			? `the vibe CLI's model-liveness run failed: ${live.evidence.errorMessage}`
+			: `the vibe CLI ran ${live.evidence.activeModel ?? 'an unconfirmed model'}, not ${ctx.modelId}`);
+		return notChecked(cliVersion, error);
+	}
+
+	const deadline = Date.now() + ctx.timeoutMs;
+	const efforts: EffortCheck[] = [];
+	for (const effort of claimed) {
+		if (Date.now() >= deadline) {
+			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the shared check deadline was exhausted before '${effort}' could be probed` });
+			continue;
+		}
+		const { run, evidence } = await probe(effort);
+		if (vibeThinkingDowngradeWarning(run.stderr, effort)) {
+			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the CLI silently downgraded '${effort}' (no thinking level was actually sent): ${run.stderr.trim().slice(0, 300)}` });
+			continue;
+		}
+		const namesEffort = (text: string | undefined): boolean => text !== undefined && text.includes(effort);
+		if (namesEffort(evidence.outcome) || namesEffort(evidence.errorMessage)) {
+			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: the run refused '${effort}': ${evidence.errorMessage ?? evidence.outcome}` });
+			continue;
+		}
+		const effortDown = unreachable(ctx, run);
+		if (effortDown !== undefined || (evidence.outcome === undefined && evidence.errorMessage === undefined)) {
+			efforts.push({ effort, verdict: 'rejected', evidence: `rejected: no usable run for '${effort}' (${effortDown ?? 'the export carried no completion evidence'})` });
+			continue;
+		}
+		efforts.push({ effort, verdict: 'recognised-unconfirmed', evidence: `the model ran and was confirmed, but '${effort}'s effective application is unverifiable; only your approval admits it` });
+	}
 	return { cliVersion, runs: true, efforts };
 }
 
@@ -433,7 +495,7 @@ export async function checkModel(params: unknown, deps: ModelCheckDeps = {}): Pr
 		cwd:       deps.cwd ?? tmpdir(),
 	};
 	const outcome = kind === 'codex' ? await checkCodex(ctx, claimed)
-		: kind === 'vibe' ? await checkVibe(ctx, claimed)
+		: kind === 'vibe' ? await checkVibe(ctx, claimed, registry)
 		: await checkClaude(ctx, claimed);
 	const result: ModelCheckResult = {
 		checkId: randomUUID(), family: cliFamily, modelId, runs: outcome.runs,

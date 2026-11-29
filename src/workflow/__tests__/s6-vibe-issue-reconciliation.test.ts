@@ -69,3 +69,21 @@ test("ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as t
 	assert.match(text, /pending the review rewrite/i);
 	assert.match(text, /blocking dependency on work not yet re-established/i);
 });
+
+test("ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked", () => {
+	const path = join(REPO_ROOT, 'docs/standalone/pass-vibe-chat-prompts-correctly-programmatic-E20261105910fce32/ISSUE.md');
+	const text = readFileSync(path, 'utf8');
+	assert.match(text, /### CLOSED/);
+	assert.match(text, /S003\/TESTS\.md/);
+	assert.match(text, /new turn and resumed turn/);
+	assert.match(text, /title generation/);
+	assert.match(text, /multiline prompt/);
+	assert.match(text, /option-like-text prompt/);
+});
+
+test("s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it", () => {
+	const testsPath = join(REPO_ROOT, 'docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md');
+	const testsText = readFileSync(testsPath, 'utf8');
+	assert.match(testsText, /\| pass \| vibe: multiline option-like prompt text never leaks into argv in new or resumed turns \|/);
+	assert.match(testsText, /\| pass \| vibe: title generation uses the same stdin prompt transport \|/);
+});

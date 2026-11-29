@@ -40,6 +40,17 @@
           "revision": 3,
           "at": "2026-11-29T08:46:28.942Z",
           "externalId": "7253322757"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-2846f076fd5f785f-s2",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-11-29T09:03:22.436Z",
+          "externalId": "7253505842"
         }
       ],
       "binding": {

@@ -1,0 +1,785 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1795944817808-5a6g1e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T09:36:16.022Z",
+    "epicCreatedAt": "2026-11-29T09:20:58.161Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 146322,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2385b826b93bfd27",
+    "epicSlug": "icon-ify-chat-progress-outbox-indicators",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1795944817808-5a6g1e",
+    "hldEffectiveHash": "5dff9fb8361eb5cb7101ca98bb3f6d913c39616dfdf1f5cf491002e3b845283b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Icon-ify the chat progress/outbox indicators and make the queued list a collapsed-by-default disclosure with count + next-message snippet",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "One module, one file; rendering-only shell change + tests; UX mock via uxDefinition.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 3,
+        "contentHash": "b8fe6528f93755f2cec92bd535651830a14e3f85dc635c0d6b02aa127389e426",
+        "at": "2026-11-29T09:36:20.175Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T09:39:00.952Z"
+      }
+    },
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "3d44ba3080db3aba0d9acf84a53b870d893db5ae"
+  },
+  "body": {
+    "summary": {
+      "prose": "Rev 3 icon-ifies the chat panel's progress and queued-message indicators and wraps the queued list in a native details/summary disclosure, with the queued view placed ABOVE the chat input: the panel lives inside the existing #insrc-outbox band, which already sits between the progress bar and .inputbar in the .box flex column (chat-panel.ts:2879 before :2880), so top-to-bottom order is transcript → progress widget → queued panel → chat input. The progress widget (#insrc-progress, role=status) shows a per-phase icon glyph in an aria-hidden .plabel with the status exposed as text via the status role (spin dots and per-second elapsed timer aria-hidden); one shared update path serves initial idle, setProgress and setIdle, with precedence custom label > phase map > 'working…' and an unknown-phase fallback (⟳ + raw label). Each outbox row shows an aria-hidden state icon plus a visible truncated first-line preview as its message identifier (full text in title/aria-label), and every action button is labeled per row ('cancel message #2: summarize…'). The panel is collapsed on first display but preserves the user's open choice across same-session refreshes; if a rebuild removes the focused row, focus moves to the summary, or to #insrc-input (directly below the band) when the band disappears. The collapsed summary applies the explicit policy: count = queued+retrying rows (with '· M failed' when failed rows exist, 'N in outbox' when only failed), next = first waiting row by position else the first row overall, snippet = first non-empty line capped ~48 chars with attachment/empty fallbacks. The host OutboxView payload, outbox-* messages and progress phases are consumed unchanged — changes are confined to the chat shell in vscode-plugin/src/chat/chat-panel.ts plus its tests (CHAT_SHELL_PIN and chat-theme-before.json move in the same commit), with the UX mock regenerated showing the panel above the input, plus a browser keyboard/a11y smoke check.",
+      "audience": "product"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Rev 3 adds the placement correction (queued view above the chat input). No HLD shared contracts.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Icon-ify the chat progress/outbox indicators; queued list as a collapsed-by-default disclosure with count + next-message snippet, placed ABOVE the chat input"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "updateProgress (new shared webview-shell helper)",
+          "signature": "function updateProgress(glyph: string, statusText: string): void",
+          "parameters": [
+            {
+              "name": "glyph",
+              "type": "string",
+              "purpose": "decorative glyph for aria-hidden .plabel",
+              "optional": false
+            },
+            {
+              "name": "statusText",
+              "type": "string",
+              "purpose": "accessible status via role=status on #insrc-progress + title",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "single update path for initial idle, setProgress, setIdle so glyph/status never go stale"
+          },
+          "errors": [],
+          "preconditions": [
+            "#insrc-progress exists with role=\"status\" (chat-panel.ts:2876)"
+          ],
+          "postconditions": [
+            ".plabel aria-hidden shows glyph; hidden status node + aria-label carry statusText; #insrc-elapsed aria-hidden"
+          ]
+        },
+        {
+          "name": "setProgress (webview shell, chat-panel.ts:2723)",
+          "signature": "function setProgress(text: string, startedAt: number | null | undefined): void",
+          "parameters": [
+            {
+              "name": "text",
+              "type": "string",
+              "purpose": "phase label → status text; glyph from phase map",
+              "optional": false
+            },
+            {
+              "name": "startedAt",
+              "type": "number | null | undefined",
+              "purpose": "elapsed anchor; null clears",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "running-phase update via updateProgress + elapsed timer"
+          },
+          "errors": [],
+          "preconditions": [
+            "#insrc-progress exists"
+          ],
+          "postconditions": [
+            "class 'progress'; precedence label > phase map > 'working…'; unknown phase → ⟳ + raw label; elapsed aria-hidden"
+          ]
+        },
+        {
+          "name": "setIdle (webview shell, ~chat-panel.ts:2712)",
+          "signature": "function setIdle(): void",
+          "parameters": [],
+          "returns": {
+            "type": "void",
+            "meaning": "return-to-idle via the same updateProgress path (○, 'idle')"
+          },
+          "errors": [],
+          "preconditions": [
+            "#insrc-progress exists"
+          ],
+          "postconditions": [
+            "class 'progress idle'; status 'idle'; elapsed cleared"
+          ]
+        },
+        {
+          "name": "renderOutbox (webview shell, chat-panel.ts:2484)",
+          "signature": "function renderOutbox(v: OutboxView): void",
+          "parameters": [
+            {
+              "name": "v",
+              "type": "OutboxView",
+              "purpose": "host outbox view — UNCHANGED (sessionId, rows[], capacity, runningChat, blockedBy, aheadFromOtherChats, activeTurns, note)",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "rebuilds #insrc-outbox — the band ABOVE .inputbar (chat-panel.ts:2879 < :2880): context line, details panel with count+snippet summary, icon+preview rows with per-row-labeled actions, note, hidden state, focus restoration"
+          },
+          "errors": [
+            {
+              "type": "ignored-view",
+              "condition": "v null/undefined or v.sessionId !== current session — render skipped"
+            }
+          ],
+          "preconditions": [
+            "queueOn shell; hook m.type==='outbox' (chat-panel.ts:2768)"
+          ],
+          "postconditions": [
+            "<details id=insrc-obpanel> wraps #insrc-oblist INSIDE #insrc-outbox → queued panel appears ABOVE the chat input; open not modified on same-session rebuilds (first display collapsed)",
+            "summary #insrc-obpanel-sum: 'N queued · next: <snippet>' (N = queued+retrying; '· M failed' suffix when failed/not-delivered rows exist; 'N in outbox' when only failed; panel hidden when no rows, context line only)",
+            "next = first queued/retrying row by position, else first row overall (failed-only discoverable)",
+            "snippet = first non-empty line, ~48 chars + '…'; attachment-only → '📎 N'; empty → '(empty)'",
+            "row = aria-hidden .outbox__icon + visible .outbox__preview + existing spans; full text in title/aria-label; actions labeled '<action> message #<pos>: <snippet>'",
+            "focus: removed focused row → #insrc-obpanel-sum; band now hidden → #insrc-input; else untouched",
+            "countdown + hidden rules unchanged"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "OutboxView (host->webview payload)",
+        "change": "invariant-change",
+        "details": "Consumed unchanged — rendering-only.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:2484",
+          "vscode-plugin/src/chat/chat-panel.ts:2768"
+        ]
+      },
+      {
+        "entity": "ChatShellDom",
+        "change": "field-add",
+        "details": "PLACEMENT: no reorder — #insrc-outbox stays above .inputbar (:2879 < :2880). Inside it, #insrc-oblist becomes <details id=insrc-obpanel><summary id=insrc-obpanel-sum></summary>…</details>. Rows gain aria-hidden .outbox__icon + visible .outbox__preview; actions gain row-specific labels; #insrc-progress gains role=\"status\", aria-hidden .plabel/.spin/#insrc-elapsed, hidden status node. #insrc-obsum/#insrc-obnote unchanged.",
+        "schemaDiff": "inside #insrc-outbox: <div id=\"insrc-oblist\" class=\"outbox__list\"> → <details id=\"insrc-obpanel\" class=\"outbox__panel\"><summary id=\"insrc-obpanel-sum\"></summary><div id=\"insrc-oblist\" class=\"outbox__list\"></div></details>",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:2879-2880",
+          "vscode-plugin/src/chat/chat-panel.ts:2484-2502",
+          "vscode-plugin/src/chat/chat-panel.ts:2876"
+        ]
+      },
+      {
+        "entity": "ProgressPhase label map",
+        "change": "field-modify",
+        "details": "Labels → glyphs (▶ starting, ⟳ working, ⏸ waiting, ○ idle); precedence label > phase map > 'working…'; unknown → ⟳ + raw label.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:2723",
+          "vscode-plugin/src/chat/chat-panel.ts:2726",
+          "vscode-plugin/src/chat/chat-panel.ts:2764",
+          "vscode-plugin/src/chat/chat-panel.ts:2781"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "renderOutbox with v=null or foreign session",
+          "detection": "guard v.sessionId!==cur (chat-panel.ts:2484)",
+          "response": "early return, no render",
+          "userImpact": "none",
+          "recoverable": true
+        },
+        {
+          "scenario": "rebuild removes the row holding keyboard focus",
+          "detection": "activeElement inside #insrc-obpanel before clearing",
+          "response": "focus #insrc-obpanel-sum after rebuild; band now hidden → #insrc-input (directly below the band); else untouched",
+          "userImpact": "keyboard user never loses their place",
+          "recoverable": true
+        },
+        {
+          "scenario": "user expanded the panel, same-session update arrives",
+          "detection": "renderOutbox rebuild",
+          "response": "open untouched — expansion persists; only first display is collapsed",
+          "userImpact": "queue actions not interrupted",
+          "recoverable": true
+        },
+        {
+          "scenario": "empty outbox (no rows/parts/note)",
+          "detection": "rows.length===0 && parts.length===0 && !v.note (:2502)",
+          "response": "obBox.hidden=true; focus inside → #insrc-input",
+          "userImpact": "band disappears cleanly above the input",
+          "recoverable": true
+        },
+        {
+          "scenario": "retrying rows with nextAttemptAt",
+          "detection": "obCounts",
+          "response": "countdown updates in place; retry-now posts outbox-retry-now with seq",
+          "userImpact": "user can force-retry",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "mixed states: first row failed, a retry waiting",
+          "expected": "count = queued+retrying with '· M failed'; next = first waiting row by position, not the failed first row"
+        },
+        {
+          "input": "failed-only outbox",
+          "expected": "'N in outbox · next: <first row snippet>' — resend/dismiss discoverable from the collapsed summary above the input"
+        },
+        {
+          "input": "no rows, only context parts",
+          "expected": "panel hidden; #insrc-obsum context line only"
+        },
+        {
+          "input": "leading blank lines in next message",
+          "expected": "snippet = first non-empty line"
+        },
+        {
+          "input": "attachment-only / empty prompt",
+          "expected": "'📎 N' / '(empty)'"
+        },
+        {
+          "input": "very long first line",
+          "expected": "~48 chars + '…'; full text in title/aria-label"
+        },
+        {
+          "input": "unknown/custom progress phase or label",
+          "expected": "status = label else phase map else 'working…'; ⟳ glyph for unknown; never blank"
+        },
+        {
+          "input": "per-second elapsed tick",
+          "expected": "#insrc-elapsed aria-hidden — not announced"
+        },
+        {
+          "input": "queueOn=false shell",
+          "expected": "no outbox markup; progress changes still apply"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Queued panel appears ABOVE the chat input — #insrc-outbox (details panel inside) stays before .inputbar in the .box column",
+          "source": "vscode-plugin/src/chat/chat-panel.ts:2879-2880"
+        },
+        {
+          "text": "OutboxView payload and outbox-* message semantics unchanged — rendering-only",
+          "source": "vscode-plugin/src/chat/chat-panel.ts:2768"
+        },
+        {
+          "text": "Icons aria-hidden and paired with real text: visible row preview + title/aria-label; role=status progress text; per-row action labels",
+          "source": "vscode-plugin/src/chat/chat-panel.ts:2478-2502"
+        },
+        {
+          "text": "Panel collapsed on first display; expansion preserved across same-session refreshes; focus restored to summary/input",
+          "source": "vscode-plugin/src/chat/docs-review-panel.ts:2441"
+        },
+        {
+          "text": "CHAT_SHELL_PIN moves in the same commit as the shell change; CSP-safe native details; /* */ comments only in the one-line script",
+          "source": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts:1500-1506"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx on pinned Node 22.22.1; runShell fake-DOM harness in chat-shell.test.ts executes the real shell; theme fixture chat-theme.test.ts + chat-theme-before.json; browser keyboard/a11y smoke reported",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "placement: outbox band with details#insrc-obpanel inside precedes .inputbar — queued view above the chat input",
+          "subjects": [
+            "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "progress widget: shared update path, aria-hidden glyph, role=status text, elapsed aria-hidden, precedence + fallback",
+          "subjects": [
+            "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "panel: collapsed on first display, expansion preserved across refreshes, count+snippet summary incl. mixed/failed-only/context-only",
+          "subjects": [
+            "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "rows: icon + visible preview, per-row action labels, two same-state rows distinguishable, focus restoration, outbox-* posts unchanged",
+          "subjects": [
+            "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "snippet edge cases",
+          "subjects": [
+            "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "shell pin moves with the shell commit",
+          "subjects": [
+            "chat shell: the shell pin (chars/bytes/sha256) matches the updated shell"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "theme fixture: new ids/selectors",
+          "subjects": [
+            "chat theme: shell ids/selectors/style-block fixture matches the updated shell (insrc-obpanel/insrc-obpanel-sum ids, .outbox__panel/.outbox__icon/.outbox__preview selectors)"
+          ],
+          "fixturesNeeded": [
+            "vscode-plugin/src/chat/__tests__/chat-theme-before.json (regenerated)"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "browser keyboard/a11y (native focus restoration, role=status announcements) — reported evidence",
+          "subjects": [
+            "browser smoke: keyboard navigation and accessible names of the progress status and the queued panel (native focus restoration, role=status announcements)"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "placement-above-input",
+          "provingTests": [
+            "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell"
+          ]
+        },
+        {
+          "criterionId": "ac-progress-icon",
+          "provingTests": [
+            "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback"
+          ]
+        },
+        {
+          "criterionId": "ac-queued-icons",
+          "provingTests": [
+            "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row"
+          ]
+        },
+        {
+          "criterionId": "ac-panel-closed-default",
+          "provingTests": [
+            "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy"
+          ]
+        },
+        {
+          "criterionId": "ac-summary-count-snippet",
+          "provingTests": [
+            "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+            "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation"
+          ]
+        },
+        {
+          "criterionId": "rf1-row-identifier",
+          "provingTests": [
+            "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row"
+          ]
+        },
+        {
+          "criterionId": "rf2-focus-expansion",
+          "provingTests": [
+            "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+            "browser smoke: keyboard navigation and accessible names of the progress status and the queued panel (native focus restoration, role=status announcements)"
+          ]
+        },
+        {
+          "criterionId": "rf3-count-next-policy",
+          "provingTests": [
+            "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+            "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation"
+          ]
+        },
+        {
+          "criterionId": "rf4-progress-a11y",
+          "provingTests": [
+            "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+            "browser smoke: keyboard navigation and accessible names of the progress status and the queued panel (native focus restoration, role=status announcements)"
+          ]
+        },
+        {
+          "criterionId": "ac-shell-integrity",
+          "provingTests": [
+            "chat shell: the shell pin (chars/bytes/sha256) matches the updated shell",
+            "chat theme: shell ids/selectors/style-block fixture matches the updated shell (insrc-obpanel/insrc-obpanel-sum ids, .outbox__panel/.outbox__icon/.outbox__preview selectors)"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Text .plabel on progress; outbox rows as text under #insrc-oblist (band already above .inputbar); no disclosure panel; no role=status.",
+      "stateAfter": "Icon glyphs + role=status on progress; icon+preview rows inside a details/summary panel within the outbox band — still above the chat input.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "No persisted state migrates — rendering-only; CHAT_SHELL_PIN and chat-theme-before.json move in the same commit as the shell change. Placement needs no markup move: #insrc-outbox already precedes .inputbar.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Not applicable — webview shell rebuilt from source each start.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Queued panel inside the existing outbox band, above the input (keep DOM order)",
+        "oneLineSummary": "The details/summary panel lives inside #insrc-outbox, which already sits between the progress bar and .inputbar — queued view above the chat input, zero markup moves.",
+        "approach": "Wrap #insrc-oblist in <details id=insrc-obpanel> inside the existing #insrc-outbox band (chat-panel.ts:2879, before .inputbar at :2880). All rev-2 behavior (icons, previews, labels, focus, summary policy) unchanged.",
+        "pros": [
+          "Matches the user's placement exactly",
+          "No DOM reordering — smallest diff, existing above-input test stays green",
+          "Panel is adjacent to the input it queues into"
+        ],
+        "cons": [
+          "None material"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Move the outbox band below the input bar",
+        "oneLineSummary": "Reorder so queued list renders under .inputbar.",
+        "approach": "Move the #insrc-outbox markup after .inputbar.",
+        "pros": [
+          "Groups queue under the composer"
+        ],
+        "cons": [
+          "Explicitly rejected by the user ('above the chat input, not below')",
+          "Breaks the existing above-input assertion; focus fallback target changes"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Contradicts the explicit placement requirement."
+      },
+      {
+        "id": "a3",
+        "name": "Merge the queued panel into the progress bar",
+        "oneLineSummary": "Render queued rows inside #insrc-progress.",
+        "approach": "Absorb oblist into the progress widget.",
+        "pros": [
+          "One band"
+        ],
+        "cons": [
+          "Conflates two widgets (status vs queue); progress is live-only styling, idle state semantics differ; larger behavioral change"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Not asked for; mixes distinct widgets."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "Rev 3 mock of the chat panel's bottom area, top-to-bottom: transcript, then the progress widget (spin dots + per-phase icon glyph, aria-hidden, with the status text exposed via role=status), then the QUEUED PANEL above the chat input (a details/summary, collapsed by default, whose summary reads 'N queued · next: <snippet>'; expanded, each row shows a state icon plus a visible short preview with per-row-labeled actions), then the chat input bar. Design mock, not implementation evidence.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "insrc chat — bottom area with queue ON (rev 3 mock): queued panel sits ABOVE the chat input",
+          "weight": "bolder",
+          "size": "medium",
+          "wrap": true,
+          "description": "Title of the mock; the order below is the actual .box column order (chat-panel.ts:2876-2880): progress, outbox band, input."
+        },
+        {
+          "type": "Container",
+          "description": "Progress widget #insrc-progress, directly under the transcript: animated spin dots (aria-hidden) + per-phase icon glyph in .plabel (aria-hidden); the status text ('working…') is the accessible name via role=status and title; elapsed timer aria-hidden.",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "● ● ●",
+                      "wrap": false,
+                      "description": "Spin dots, aria-hidden, animated while working."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "⟳",
+                      "weight": "bolder",
+                      "wrap": false,
+                      "description": "Per-phase glyph in .plabel, aria-hidden (⟳ working; ▶ starting; ⏸ waiting for approval/choice; ○ idle)."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "working…   0:42",
+                      "isSubtle": true,
+                      "wrap": false,
+                      "description": "Accessible status text 'working…' (role=status) plus the aria-hidden elapsed 0:42."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "QUEUED PANEL — ABOVE the chat input (inside the #insrc-outbox band, which precedes .inputbar). COLLAPSED (default on first display): a single summary line with the queued count and the next message's snippet.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "▸ 2 queued · next: “summarize the auth flow…”",
+              "weight": "bolder",
+              "wrap": true,
+              "description": "summary#insrc-obpanel-sum: marker ▸ (▾ when open), count of queued+retrying rows ('2 queued'; '· 1 failed' appended when failed rows exist; 'N in outbox' when only failed), and the next row's snippet — first non-empty line, ~48 chars + ellipsis, attachment/empty fallbacks."
+            },
+            {
+              "type": "TextBlock",
+              "text": "(rows hidden while collapsed; expansion is remembered across same-session refreshes)",
+              "isSubtle": true,
+              "size": "small",
+              "wrap": true,
+              "description": "Native details hides the list; rebuilds do not force it closed; if a rebuild removes the focused row, focus moves to this summary."
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "EXPANDED state of the same queued panel (still above the input): one row per outbox message — aria-hidden state icon + visible short preview + per-row-labeled actions.",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "description": "Queued row #1.",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "◷",
+                      "weight": "bolder",
+                      "wrap": false,
+                      "description": "aria-hidden .outbox__icon state glyph (◷ queued, ⟳ retrying/processing, ✕ failed/not-delivered)."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "summarize the auth flow…",
+                      "wrap": true,
+                      "description": "Visible .outbox__preview — the row's message identifier; full text in title/aria-label."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "ActionSet",
+                      "actions": [
+                        {
+                          "type": "Action.Submit",
+                          "title": "✕ cancel message #1: summarize the auth flow…",
+                          "description": "Row-specific accessible name; posts outbox-cancel with this row's seq."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "ColumnSet",
+              "description": "Queued row #2 with a different prompt — distinguishable from row 1 without hover.",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "◷",
+                      "weight": "bolder",
+                      "wrap": false,
+                      "description": "Same state glyph — the preview distinguishes the rows."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "list the open PRs…",
+                      "wrap": true,
+                      "description": "Row 2's preview identifier."
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "items": [
+                    {
+                      "type": "ActionSet",
+                      "actions": [
+                        {
+                          "type": "Action.Submit",
+                          "title": "✕ cancel message #2: list the open PRs…",
+                          "description": "Posts outbox-cancel with row 2's seq."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "description": "CHAT INPUT BAR (.inputbar) — BELOW the queued panel, above the attachments/status bars: prompt field + run control.",
+          "items": [
+            {
+              "type": "Input.Text",
+              "id": "insrc-input",
+              "label": "Message",
+              "placeholder": "Ask insrc… (Enter to queue while a turn runs)",
+              "description": "Prompt input directly below the queued panel; focus falls back here if the band disappears while focused."
+            },
+            {
+              "type": "ActionSet",
+              "description": "Input-bar actions unchanged.",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "❯ send",
+                  "description": "Posts submit-turn."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Context line above the panel's summary (e.g. “1 message from other chats ahead · running: ‘board search’”) and the note line stay inside the outbox band, unchanged.",
+          "isSubtle": true,
+          "size": "small",
+          "wrap": true,
+          "description": "#insrc-obsum and #insrc-obnote remain in the band above the input."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone, nothing built yet; rev 3 of the draft LLD.",
+      "storiesCovered": [],
+      "findings": "n/a",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/icon-ify-chat-progress-outbox-indicators-E202611292385b826/S001/ux-mock.html",
+        "title": "UX mock"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2876-2880"
+    },
+    {
+      "id": "c2",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2474-2502"
+    },
+    {
+      "id": "c3",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:2711-2726"
+    },
+    {
+      "id": "c4",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts:2441"
+    },
+    {
+      "id": "c5",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts:544-660"
+    },
+    {
+      "id": "c6",
+      "kind": "file",
+      "ref": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts:1500-1506"
+    }
+  ]
+}

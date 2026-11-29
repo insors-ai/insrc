@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 31,
-        "contentHash": "3a0590d69b5cebe62d2881475085111d5639d0d17d3991f505e1f6b31e121f16",
-        "at": "2026-11-29T16:25:54.578Z",
+        "number": 34,
+        "contentHash": "75e833a3df14521bbd6f8d00bd4f52c040f8714cbacbb64df95ce8e710e38a38",
+        "at": "2026-11-29T18:37:21.105Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T16:25:54.402Z",
+    "updatedAt": "2026-11-29T18:37:20.935Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 31
+    "revision": 34
   },
   "body": {
     "tasks": [
@@ -3633,8 +3633,8 @@
       },
       {
         "taskId": "t13",
-        "commit": "54e570bae",
-        "ranAt": "2026-11-29T13:54:23.655Z",
+        "commit": "14a23ecf4",
+        "ranAt": "2026-11-29T18:24:13.726Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3645,7 +3645,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json revision3 and native-{floor,current}-authoring.json. Floor expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 passes (1 test, zero skipped). Current 1.148.0 full run 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 passes all3 cases, zero skipped. Checks include lateReplyAfterClear/lateReplyAfterMutation using actual completed IPC responses, current input/focus, real source mutations and no deleted-row resurrection."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json: all6fresh final-source floor/current authoring/native/lifecycle cohorts, runs5e6af86b-619d-4adc-a8d2-437292cc035b and470d0375-0edb-4380-9a2e-c16e74909fe7; actual saved-daemon queries and source actions, no skipped mandatory cases."
             }
           },
           {
@@ -3656,7 +3656,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-{floor,current}-{authoring,native,lifecycle}.json and NATIVE-QUALIFICATION.json. Floor native/lifecycle 5c5b889d-a50d-4927-aa45-ddb10d7deffd and expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 pass. All installed-current 1.148.0 cases pass in6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1. Each lifecycle has15 actual passing roles. Authoring explicitly asserts pendingValidationDeleteCancelled, failedRecoveryDeleteCancelled, native textbox Undo/Redo/Ctrl+S, click-only Send, clipboard, dirty/recovered cancellation and exact-URI clean deletion. Active source hashes/corpus/tool hashes and owned-process cleanup match retained originals. Only Linux was qualified. Original failed runs and superseded1.146.0 passes remain retained."
+              "evidence": "Same committed manifest and6rawrecords: real pending/dirty/recovery/ENOSPC delete cancellation, exact clean deletion, native Save/Undo/Redo/autosave and captured-generation barriers, actual clipboard/link input history, lock/explicit Send,15lifecycle roles perversion. New exact active initialized-pane switch check passes;39native-adapter cases including strict Undo rejection pass. All owned processes and daemon workers close."
             }
           }
         ],
@@ -3665,8 +3665,8 @@
       },
       {
         "taskId": "t14",
-        "commit": "b70072620",
-        "ranAt": "2026-11-29T16:25:54.402Z",
+        "commit": "14a23ecf4",
+        "ranAt": "2026-11-29T18:29:06.516Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3711,6 +3711,11 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
                 "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
               }
             ],
             "files": []
@@ -3723,7 +3728,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; runsf0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7 and01012d5d-d518-4868-b64f-0fb7ecb08eaa; both current-source cohorts pass20cold80warm exact prescribed mix."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json."
             }
           },
           {
@@ -3734,7 +3739,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; full trusted40baseline+40loaded native samples on each version,86saved updates each, all digest-converged, latestack<=1500ms, unchanged300msidle, zero registry/entities and owned disposal confirmed. Functional authoring gate still blocked separately."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json."
             }
           }
         ],
@@ -3743,7 +3748,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 439,
+            "durationMs": 422,
             "titles": [
               {
                 "title": "candidate proofs require successful full edits and retain one immutable handoff",
@@ -3780,7 +3785,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6259,
+            "durationMs": 6303,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -3932,6 +3937,137 @@
               },
               {
                 "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t15",
+        "commit": "cb68c35f8",
+        "ranAt": "2026-11-29T18:37:20.935Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "compiled private worker assets ship and RPC read paths contain no note or query logging",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Committed S002/qualification/FINAL-AUDIT.json; POST-MAINTENANCE-QUALIFICATION.json; NATIVE-QUALIFICATION.json; NATIVE-OPEN-REPRODUCTION.json. Exact VSIX SHA360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a; main backend assets match audited outputs. Canonical package/client run57effeaf-1617-4f12-90dd-edb4550ff4ca and RPC/store run5121cff7-459a-43d8-a8d3-f43eea6b8bbf pass with no skips; run/cleanup hashes recorded. Final native6cohorts and both performance cohorts audited against current source/runtime/tool/corpus with owned processes disposed. Formal t13 and t14 revalidation PASS; t15 itself is pending this gate, not preclaimed."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1942,
+            "titles": [
+              {
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "compiled private worker assets ship and RPC read paths contain no note or query logging",
+                "result": "pass"
+              },
+              {
+                "title": "private list methods are main-owned registry entries and daemon-store audit never requires home repo registration",
+                "result": "pass"
+              },
+              {
+                "title": "structured errors retain private-session masking without exposing error detail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7355,
+            "titles": [
+              {
+                "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes",
+                "result": "pass"
+              },
+              {
+                "title": "invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "production list consumers require injected daemon model and contain no local list or database fallback",
+                "result": "pass"
+              },
+              {
+                "title": "list adapter passes host and webview production typechecks and the private native fixture bundles",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1483,
+            "titles": [
+              {
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
                 "result": "pass"
               }
             ],

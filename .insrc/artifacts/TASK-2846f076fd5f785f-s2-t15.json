@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s2",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s2-t13",
@@ -35,7 +35,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#406",
@@ -44,14 +43,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "948992f4d0506d440e6d2c193fa52658b80ad4e313a7a507aaf6cd6b07997fe8",
-        "at": "2026-11-29T08:57:18.036Z",
+        "number": 2,
+        "contentHash": "30151abe8b468507b36061779287fe47d238ad2c970c7aad8ec92a36ee8392bf",
+        "at": "2026-11-29T15:58:40.189Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -69,7 +69,7 @@
         "at": "2026-11-29T08:57:18.038Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Verify packaging migration and complete S002 task accounting",
@@ -80,7 +80,8 @@
       "All15task acceptance/test mappings and ac1-ac4 have current passing evidence; no skipped required native/perf cases. Typechecks/build/package checks and isolated process/store cleanup pass.",
       "Old/newdaemon compatibility visibly unavailable where necessary; source bytes and original sc1 unchanged, derived-cache rebuild/rollback documented with no destructive downgrade. Regenerated visuals remain aligned to implementation.",
       "BUILD summary begins 'Epic impact:' and names S001; human BUILD approval remains separate. Do not markcomplete while mandatory checks fail; no removed-review endpoint calls or deprecated-fork release gate.",
-      "Commit current generated BUILD/TESTS/qualification records and companion files before human handoff so tracker attachments reference committed content. Cross-check runtime/evidence hashes; never manually patch lifecycle/ledger approval data."
+      "Commit current generated BUILD/TESTS/qualification records and companion files before human handoff so tracker attachments reference committed content. Cross-check runtime/evidence hashes; never manually patch lifecycle/ledger approval data.",
+      "Audit all34named tests after t14maintenance, including its new unit/integration cases and fresh affected t13 qualification. Match source/runtime/tool/corpus hashes and owned-process cleanup; historical32-test totals or pre-change native passes are not final evidence."
     ],
     "tests": [
       {

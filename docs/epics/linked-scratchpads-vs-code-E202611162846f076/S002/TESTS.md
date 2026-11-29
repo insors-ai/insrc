@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 115 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+**Totals:** 119 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -387,21 +387,21 @@ Run at 2026-11-29T12:30:50.718Z on commit `a40c2cb14`. Tests check: **passed**. 
 
 ## t13
 
-Run at 2026-11-29T13:54:23.655Z on commit `54e570bae`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T18:24:13.726Z on commit `14a23ecf4`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 
 **live: Real floor and current VSCode plus temporary daemon prove saved search menu native open and safe delete**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json revision3 and native-{floor,current}-authoring.json. Floor expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 passes (1 test, zero skipped). Current 1.148.0 full run 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 passes all3 cases, zero skipped. Checks include lateReplyAfterClear/lateReplyAfterMutation using actual completed IPC responses, current input/focus, real source mutations and no deleted-row resurrection.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json: all6fresh final-source floor/current authoring/native/lifecycle cohorts, runs5e6af86b-619d-4adc-a8d2-437292cc035b and470d0375-0edb-4380-9a2e-c16e74909fe7; actual saved-daemon queries and source actions, no skipped mandatory cases.
 
 **live: Fresh S001 authoring lifecycle draft recovery lock Send and textbox shortcut regressions pass through S002 integration**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-{floor,current}-{authoring,native,lifecycle}.json and NATIVE-QUALIFICATION.json. Floor native/lifecycle 5c5b889d-a50d-4927-aa45-ddb10d7deffd and expanded authoring d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 pass. All installed-current 1.148.0 cases pass in6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1. Each lifecycle has15 actual passing roles. Authoring explicitly asserts pendingValidationDeleteCancelled, failedRecoveryDeleteCancelled, native textbox Undo/Redo/Ctrl+S, click-only Send, clipboard, dirty/recovered cancellation and exact-URI clean deletion. Active source hashes/corpus/tool hashes and owned-process cleanup match retained originals. Only Linux was qualified. Original failed runs and superseded1.146.0 passes remain retained.
+Reported by the builder, not run by the gate: **pass**. Evidence: Same committed manifest and6rawrecords: real pending/dirty/recovery/ENOSPC delete cancellation, exact clean deletion, native Save/Undo/Redo/autosave and captured-generation barriers, actual clipboard/link input history, lock/explicit Send,15lifecycle roles perversion. New exact active initialized-pane switch check passes;39native-adapter cases including strict Undo rejection pass. All owned processes and daemon workers close.
 
 ## t14
 
-Run at 2026-11-29T16:25:54.402Z on commit `b70072620`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T18:29:06.516Z on commit `14a23ecf4`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **unit: Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced**
 
@@ -418,18 +418,43 @@ Run at 2026-11-29T16:25:54.402Z on commit `b70072620`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
 | pass | scratch reopening waits for active exact-document identity and preserves pinned-session disposal | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
+| pass | scratch open readiness ignores stale hidden text-editor state without granting Undo authority | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
 
 **smoke: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; runsf0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7 and01012d5d-d518-4868-b64f-0fb7ecb08eaa; both current-source cohorts pass20cold80warm exact prescribed mix.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json.
 
 **smoke: Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; full trusted40baseline+40loaded native samples on each version,86saved updates each, all digest-converged, latestack<=1500ms, unchanged300msidle, zero registry/entities and owned disposal confirmed. Functional authoring gate still blocked separately.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json; final current-source runs897b45db-ea89-4945-8431-4ee6e9211e2b and470d0375-0edb-4380-9a2e-c16e74909fe7, exact prescribed corpus/mix, original clocks/bounds. Both full native authoring/basic/lifecycle sets are freshly qualified in NATIVE-QUALIFICATION.json and t13 gate passed; controlled red/green pane readiness reproduction retained in NATIVE-OPEN-REPRODUCTION.json.
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` | 0 | 7 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 38 | 6.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.3 s |  |
+
+## t15
+
+Run at 2026-11-29T18:37:20.935Z on commit `cb68c35f8`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+**integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | compiled private worker assets ship and RPC read paths contain no note or query logging | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` |
+| pass | real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
+
+**smoke: Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: Committed S002/qualification/FINAL-AUDIT.json; POST-MAINTENANCE-QUALIFICATION.json; NATIVE-QUALIFICATION.json; NATIVE-OPEN-REPRODUCTION.json. Exact VSIX SHA360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a; main backend assets match audited outputs. Canonical package/client run57effeaf-1617-4f12-90dd-edb4550ff4ca and RPC/store run5121cff7-459a-43d8-a8d3-f43eea6b8bbf pass with no skips; run/cleanup hashes recorded. Final native6cohorts and both performance cohorts audited against current source/runtime/tool/corpus with owned processes disposed. Formal t13 and t14 revalidation PASS; t15 itself is pending this gate, not preclaimed.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.9 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 6 | 7.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.5 s |  |

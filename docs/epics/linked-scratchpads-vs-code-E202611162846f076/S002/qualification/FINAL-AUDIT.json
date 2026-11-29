@@ -2,9 +2,9 @@
   "status": "post-self-review-revalidation-pending",
   "packageAudit": {
     "vsix": {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-final-rVYqpH.vsix",
-      "sha256": "360e14cb9de5c78542af6610c83090b137df9ced2e01dd1b7302fd677c352e5a",
-      "bytes": 2949614,
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/S002-self-review-fixed.vsix",
+      "sha256": "1a6abaf20d40dd271ac6f8d07f1c07e7d7a081d64a33bca4cf70c27a639d48dc",
+      "bytes": 2949897,
       "entries": 122,
       "requiredEntries": [
         "extension/package.json",
@@ -27,50 +27,11 @@
       "qualificationInstrumentationAbsent": true
     },
     "backendAssets": {
-      "out/daemon/index.js": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
-      "out/bin/insrc-mcp.js": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
-      "out/daemon/threads/scratchpad-index-worker.js": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
+      "out/daemon/threads/scratchpad-index-worker.js": "a1024174027b9c3bb8a7a1cdb9d4fcb28872975597fb947d2777d6c0a3737547",
       "out/daemon/threads/scratchpad-query-worker.js": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
+      "out/scratchpads/query.js": "678851befd55a2f51e048ff60277f04c616c2f100e9dbd5e27e942091987b271",
       "out/shared/scratchpad-list.js": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
-      "out/shared/scratchpad-identity.js": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
-      "out/scratchpads/store.js": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337"
-    },
-    "backendAssetAudit": {
-      "out/daemon/index.js": {
-        "expected": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
-        "main": "579724382f6189ec4d4c40e101c3c445f3167603ab67b0d91cf58111288593fa",
-        "matches": true
-      },
-      "out/bin/insrc-mcp.js": {
-        "expected": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
-        "main": "3e41e7b04a14618486b0b78d110b9e7c1e3f29a3390ebbd6736ae796eef3bc05",
-        "matches": true
-      },
-      "out/daemon/threads/scratchpad-index-worker.js": {
-        "expected": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
-        "main": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
-        "matches": true
-      },
-      "out/daemon/threads/scratchpad-query-worker.js": {
-        "expected": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
-        "main": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
-        "matches": true
-      },
-      "out/shared/scratchpad-list.js": {
-        "expected": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
-        "main": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
-        "matches": true
-      },
-      "out/shared/scratchpad-identity.js": {
-        "expected": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
-        "main": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3",
-        "matches": true
-      },
-      "out/scratchpads/store.js": {
-        "expected": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
-        "main": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
-        "matches": true
-      }
+      "out/shared/scratchpad-identity.js": "a4efc9d9e4aa595b62f62f553e48b490b98936cf9408664a4cfd41945c96f9e3"
     }
   },
   "accounting": {
@@ -139,22 +100,34 @@
     }
   ],
   "qualificationRecords": {
+    "POST-MAINTENANCE-QUALIFICATION-PRE-SELF-REVIEW.json": "e8e4f52eec01068147e30ba0e1b602f634e4123ddbd70a36d200929f9a390641",
     "NATIVE-SCHEDULING-DIAGNOSIS.json": "6361d54083770c7ef53ef47645fa566344dd9095e90526cf37c36d9b41f71319",
     "native-current-native.json": "c4c7895b44ad318ec37e3060798b93520968d975e348c16dc0d1a2357528d8de",
-    "NATIVE-QUALIFICATION.json": "f33efb805c5935022b10e6a7e4c710d82f9fa29aba73f60391ce415c2a5d4277",
+    "NATIVE-QUALIFICATION.json": "ebc7104e5ed63bd024db88bbb9f54e930dcbc6acaae44ee3d7d9c0111e62cd85",
     "performance-floor-post-maintenance.json": "c706f8887b8761fbda699d2ae17bc167e2c501d58a1047892d1458db64679b3c",
+    "native-floor-authoring-self-review.json": "7004c3d15f260e75dc2c33ac5cf4d5ac8513dffba54f7929d98d9e47499f9e29",
+    "FINAL-AUDIT-PRE-SELF-REVIEW.json": "087bdc54ccfc7e7b7cf4b71564dc1ccc0d471187ab746ba3f2ca5d4b5d0332a1",
+    "native-current-lifecycle-self-review.json": "c6745e00b4f5b1bd857370980676c0d0ac7c7543a34e756b3a5ed02bee384ebd",
     "native-current-lifecycle.json": "3a2854f07f26a010e012150f426b2d55e3ce43a94f4d22c1a3c8c49aec336b61",
     "native-floor-authoring.json": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
     "PERFORMANCE-BLOCKED.json": "884c2fa770271f3e83d414c37476721ed0ed00c4f5cacb3a6718da1c3f73642c",
+    "performance-floor-self-review.json": "a4b7cf7b3109b5c8b2d36fe1c91d62c80c4e70e259946a1e4c902f1a04d1de01",
     "native-floor-native.json": "309db6972c05cd7c6ab902201382d6a8d253fb7e4c2a5276ec480ef008115742",
-    "FINAL-GATE.json": "1c82604d3ff0a26959b77ca040cdb501a9b046c867e142dccf9f3ad53b010d06",
+    "native-floor-lifecycle-self-review.json": "3705b429f359ac4c19861913953fbe7e7d13f392f33563e78090726ad97fb1b2",
     "native-current-authoring.json": "22c5122e2303dc5eaf13ced1fd5eaefbad9de170bbc98943be25249b13a7c008",
     "performance-floor-blocked.json": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
+    "NATIVE-QUALIFICATION-PRE-SELF-REVIEW.json": "f33efb805c5935022b10e6a7e4c710d82f9fa29aba73f60391ce415c2a5d4277",
+    "FINAL-GATE-PRE-SELF-REVIEW.json": "1c82604d3ff0a26959b77ca040cdb501a9b046c867e142dccf9f3ad53b010d06",
+    "native-current-native-self-review.json": "2ed50691bf5177d3b0b411f2e551dee82770a25f2fd0fcdb4156a6bc05d5c3e6",
     "native-floor-lifecycle.json": "4e33af4dc98ceb471f752aa7f13d1f871ce48adf7646ecf5a4eb907f21cab5d3",
     "performance-current-post-maintenance.json": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
+    "SELF-REVIEW-FIX-QUALIFICATION.json": "ad8cc43566f92ced36da16acda68e511213a272f980ed43895e501282df42781",
+    "native-floor-native-self-review.json": "0be24f863b0dd1fb0de6d909b3869dca8123589250392e422334999f70bb526d",
     "NATIVE-OPEN-REPRODUCTION.json": "ac2babeb60884678adbdd84c146ba7c861db064dbddeb1bced3bbbb7e5a1e54a",
-    "POST-MAINTENANCE-QUALIFICATION.json": "e8e4f52eec01068147e30ba0e1b602f634e4123ddbd70a36d200929f9a390641",
-    "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515"
+    "native-current-authoring-self-review.json": "c12bdb4cf048e1e531c5b7a84eab3ada5f8f8d2c170d755d877e51af1eeb9ddf",
+    "POST-MAINTENANCE-QUALIFICATION.json": "18981662de09cb83511f4f16b39ebf376e7b4090bbd293d4c429c4f7cbfe52d7",
+    "native-floor-reopen-failed.json": "c7babdb9ec2786febd0820a9ace413f83582a387e2444b1f135322ed2628a515",
+    "performance-current-self-review.json": "86cdebae76fcf0df11ad983b6b803c9529bf2ed5122b835d1ca5fac6f42896f7"
   },
   "compatibility": {
     "evidence": "LLD.md rollout steps1-6 and backward compatibility; mapped real persistent socket/compiled worker/store tests",
@@ -170,5 +143,13 @@
   ],
   "finalGate": "FINAL-GATE.json",
   "priorAudit": "FINAL-AUDIT-PRE-SELF-REVIEW.json",
-  "selfReviewFixEvidence": "SELF-REVIEW-FIX-QUALIFICATION.json"
+  "selfReviewFixEvidence": "SELF-REVIEW-FIX-QUALIFICATION.json",
+  "postFixPackagingRun": {
+    "runId": "fa284c56-4ab9-4615-b248-0f5ed49a12ee",
+    "results": "/home/subho/.insrc/scratchpad-s002-fixes/.insrc/tmp/test-harness/runs/fa284c56-4ab9-4615-b248-0f5ed49a12ee/results.json",
+    "sha256": "67c231f59a25bd70d5d83f80f36637145c54e120efaa6609b1bb2101a0b3ec2d",
+    "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "pass": 65,
+    "skipped": 0
+  }
 }

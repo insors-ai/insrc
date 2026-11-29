@@ -193,9 +193,10 @@
   ],
   "retainedNativeFailure": {
     "runId": "80304817-4e37-4a26-a577-473bb863442f",
-    "record": "/home/subho/.insrc/q/s2/insrc-scratch-host-OM331D/S002-native-result.json",
+    "record": "native-current-authoring-self-review-failed.json",
     "sha256": "d42dd0c398ecb13a5ca799e1fe109295d853d8ca42886f87b1632823039108ed",
-    "observed": "Actual dirty edit timed out after host proof succeeded; renderer never sent apply authorization. Source retained. Failure-only renderer diagnostics added; later complete native cohorts retained separately. Root cause not established."
+    "observed": "Actual dirty edit timed out after host proof succeeded; renderer never sent apply authorization. Source retained. Failure-only renderer diagnostics added; later complete native cohorts retained separately. Root cause not established.",
+    "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-OM331D"
   },
   "humanBuildApprovalPending": true,
   "knownFrameworkBlocker": "src/workflow/pending.ts still requires a CR sibling for a tracked-epic BUILD. Not modified by these story fixes."

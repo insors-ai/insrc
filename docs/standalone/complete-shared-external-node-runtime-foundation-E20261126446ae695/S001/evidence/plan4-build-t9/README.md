@@ -53,3 +53,28 @@ Before T9 acceptance: run the full scoped regression
 at a committed source pin, retain direct controller TAP, reconcile current
 cases with all 32 LLD subjects and review/owner decisions, then use the registered
 T9 validation gate. T10 must use that current source on macOS and Linux VMs.
+
+
+The first completed 67-file sweep at `756176a85` observed 332 passing cases and
+four genuine failures, with no skips/cancellations and positive original actor
+closure. Its raw TAP/journals are retained under
+`surrounding/4fb9c24b-838d-4a3d-9c13-262fbcd5fad0/`; it is a failed historical
+snapshot, not current pass evidence. The four causes and exact seven-file
+correction manifest are in `four-failure-correction/`.
+
+After original coordinator closure, the common fixture owner gained explicit
+internal two-name/nlink2 pair disposal with no file chmod; dev fixtures declare
+only the exact esbuild pair. Negative worker links use the same owner. The
+remaining corrections align a short readiness test budget with real durable
+admission, point a source guard at terminal-main, and type a fixture environment.
+All five new pair ownership/closure/refusal cases passed. Filtered coordinator
+`ec514e6d-c8c1-4abb-9a62-bce51d39b92d` passed25selected cases across5files,
+including all4modes of the deadline case, with confirmed original-group cleanup.
+Its input/output fingerprints and raw TAP are retained. Canonical application
+`tsc --noEmit` also passed. The42-file diagnostic comparison introduces none
+against T9's start;25pre-existing test/declaration diagnostics remain, explicitly
+outside a fully type-clean test-tree claim.
+
+The corrected committed source still requires the final full67-file regression,
+direct controller TAP,32-subject/review reconciliation, registered T9 validation
+and T10 current macOS/Linux VM evidence. No retained failed root was cleaned up.

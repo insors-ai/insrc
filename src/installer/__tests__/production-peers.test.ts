@@ -110,7 +110,8 @@ privateRuntimeTest(import.meta.url, 'both-control-entrypoints-use-identical-inst
       await assert.rejects(peers.dependencies!.inspect({ ...base.location, home: join(base.root, 'other-home') }), { code: 'identity-mismatch' });
     }
     assert.equal(requests, 2);
-    for (const name of ['manager-entry.ts', 'terminal-entry.ts']) {
+    // terminal-entry delegates to terminal-main; executable bundle coverage above verifies that entrypoint route.
+    for (const name of ['manager-entry.ts', 'terminal-main.ts']) {
       const source = readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), 'utf8');
       assert.match(source, /productionPeers\(target, location, runtime\)/); assert.doesNotMatch(source, /dependencyPort\(/);
     }

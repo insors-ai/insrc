@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: dev-manager-separates-accepted-source-offer-from-final-artifact-and-publishes-once
+ok 1 - dev-manager-separates-accepted-source-offer-from-final-artifact-and-publishes-once
+  ---
+  duration_ms: 59472.925208
+  type: 'test'
+  ...
+# Subtest: offer-moves-before-acceptance-is-stale-after-acceptance-remains-pinned
+ok 2 - offer-moves-before-acceptance-is-stale-after-acceptance-remains-pinned
+  ---
+  duration_ms: 61025.080042
+  type: 'test'
+  ...
+# Subtest: dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build
+ok 3 - dev-open-verify-and-fresh-manager-reopen-never-fetch-or-build
+  ---
+  duration_ms: 56852.246083
+  type: 'test'
+  ...
+# Subtest: bundle-offer-receipt-and-required-sibling-admission-regressions-preserved
+ok 4 - bundle-offer-receipt-and-required-sibling-admission-regressions-preserved
+  ---
+  duration_ms: 29.783167
+  type: 'test'
+  ...
+# Subtest: manager checkpoint rejects source mutation after durable acceptance
+ok 5 - manager checkpoint rejects source mutation after durable acceptance
+  ---
+  duration_ms: 67.611459
+  type: 'test'
+  ...
+# Subtest: durable legacy dev offer recovery preserves compatibility diagnostics without preparation or shutdown
+ok 6 - durable legacy dev offer recovery preserves compatibility diagnostics without preparation or shutdown
+  ---
+  duration_ms: 105.985708
+  type: 'test'
+  ...
+# Subtest: bundled manager metadata does not start source preparation
+ok 7 - bundled manager metadata does not start source preparation
+  ---
+  duration_ms: 342.942
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185720.792875

@@ -1,0 +1,190 @@
+{
+  "scope": [
+    "src/daemon/tools/__tests__/_proc.ts",
+    "src/installer/__tests__/_manager-fixture.ts",
+    "src/installer/__tests__/_official-runtime-input.ts",
+    "src/installer/__tests__/_ollama-fixture.ts",
+    "src/installer/__tests__/_owned-runtime-home.ts",
+    "src/installer/__tests__/_private-runtime-test.ts",
+    "src/installer/__tests__/_runtime-fixture.ts",
+    "src/installer/__tests__/_runtime-profile-fixture.ts",
+    "src/installer/__tests__/bootstrap.test.ts",
+    "src/installer/__tests__/bundle-recovery.test.ts",
+    "src/installer/__tests__/dependencies.test.ts",
+    "src/installer/__tests__/dependency-integration.test.ts",
+    "src/installer/__tests__/dev-complete-payload.test.ts",
+    "src/installer/__tests__/dev-git.test.ts",
+    "src/installer/__tests__/dev-manager.test.ts",
+    "src/installer/__tests__/dev-parent-integrity.test.ts",
+    "src/installer/__tests__/dev-payload.test.ts",
+    "src/installer/__tests__/dev-recovery.test.ts",
+    "src/installer/__tests__/dev-toolchain.test.ts",
+    "src/installer/__tests__/dev-worker.test.ts",
+    "src/installer/__tests__/fixture-allocation.test.ts",
+    "src/installer/__tests__/foundation-payload.test.ts",
+    "src/installer/__tests__/install-retry.test.ts",
+    "src/installer/__tests__/installed-dev.test.ts",
+    "src/installer/__tests__/live-admission.test.ts",
+    "src/installer/__tests__/manager.test.ts",
+    "src/installer/__tests__/official-runtime-input.test.ts",
+    "src/installer/__tests__/ollama-production-worker.test.ts",
+    "src/installer/__tests__/ollama-recovery.test.ts",
+    "src/installer/__tests__/ollama-validation.test.ts",
+    "src/installer/__tests__/operation-control.test.ts",
+    "src/installer/__tests__/owned-runtime-home.test.ts",
+    "src/installer/__tests__/production-peers.test.ts",
+    "src/installer/__tests__/publisher.test.ts",
+    "src/installer/__tests__/qualification-installed.test.ts",
+    "src/installer/__tests__/qualification-manager.test.ts",
+    "src/installer/__tests__/qualification-runtime.test.ts",
+    "src/installer/__tests__/qualification-scopes.test.ts",
+    "src/installer/__tests__/qualification-worker.test.ts",
+    "src/installer/__tests__/runtime-acquire.test.ts",
+    "src/installer/__tests__/runtime-store.test.ts",
+    "src/installer/__tests__/terminal-install.test.ts"
+  ],
+  "baselineSource": "31998f41d3cd2b9bfd240d2b4cdbe12029ce285c",
+  "currentSource": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "draftOverlays": [
+    "src/installer/__tests__/_owned-runtime-home.ts",
+    "src/installer/__tests__/_dev-fixture-links.ts",
+    "src/installer/__tests__/owned-runtime-home.test.ts",
+    "src/installer/__tests__/ollama-production-worker.test.ts",
+    "src/installer/__tests__/fixture-allocation.test.ts",
+    "src/installer/__tests__/ollama-service.test.ts",
+    "src/installer/__tests__/production-peers.test.ts"
+  ],
+  "sourceFilesEdited": false,
+  "noEmit": true,
+  "baselineDiagnostics": 25,
+  "draftDiagnostics": 25,
+  "introduced": [],
+  "removed": [],
+  "remainingPreexisting": [
+    {
+      "file": "src/daemon/tools/__tests__/_proc.ts",
+      "code": 2304,
+      "message": "Cannot find name 'StopTarget'."
+    },
+    {
+      "file": "src/installer/__tests__/_installed-control-fixture.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/installer-payload.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/installer-payload.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/_ollama-fixture.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module 'yazl'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/node_modules/yazl/index.js' implicitly has an 'any' type.   Try `npm i --save-dev @types/yazl` if it exists or add a new declaration (.d.ts) file containing `declare module 'yazl';`"
+    },
+    {
+      "file": "src/installer/__tests__/_ollama-read-sentinel.ts",
+      "code": 2339,
+      "message": "Property 'once' does not exist on type 'FileHandle'."
+    },
+    {
+      "file": "src/installer/__tests__/_ollama-read-sentinel.ts",
+      "code": 2345,
+      "message": "Argument of type 'CreateReadStreamOptions | undefined' is not assignable to parameter of type '{ start?: number; end?: number; } | undefined'.   Type 'CreateReadStreamOptions' is not assignable to type '{ start?: number; end?: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.     Types of property 'start' are incompatible.       Type 'number | undefined' is not assignable to type 'number'.         Type 'undefined' is not assignable to type 'number'."
+    },
+    {
+      "file": "src/installer/__tests__/_ollama-read-sentinel.ts",
+      "code": 2722,
+      "message": "Cannot invoke an object which is possibly 'undefined'."
+    },
+    {
+      "file": "src/installer/__tests__/bootstrap.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/render-installer-bootstrap.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/render-installer-bootstrap.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/bundle-recovery.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module 'yazl'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/node_modules/yazl/index.js' implicitly has an 'any' type.   Try `npm i --save-dev @types/yazl` if it exists or add a new declaration (.d.ts) file containing `declare module 'yazl';`"
+    },
+    {
+      "file": "src/installer/__tests__/dev-worker.test.ts",
+      "code": 2322,
+      "message": "Type '{ stage: \"accepted\"; coordinatorRunId: `${string}-${string}-${string}-${string}-${string}`; checkoutRelativePath: string; stageRelativePath: string; resultRelativePath: string; schemaVersion: number; ... 4 more ...; sourceOffer: DevSourceOffer; }' is not assignable to type 'DevPreparationRecord'.   Types of property 'schemaVersion' are incompatible.     Type 'number' is not assignable to type '1'."
+    },
+    {
+      "file": "src/installer/__tests__/dev-worker.test.ts",
+      "code": 2345,
+      "message": "Argument of type '{ stage: \"accepted\"; coordinatorRunId: `${string}-${string}-${string}-${string}-${string}`; checkoutRelativePath: string; stageRelativePath: string; resultRelativePath: string; schemaVersion: number; ... 4 more ...; sourceOffer: DevSourceOffer; }' is not assignable to parameter of type 'DevPreparationRecord'.   Types of property 'schemaVersion' are incompatible.     Type 'number' is not assignable to type '1'."
+    },
+    {
+      "file": "src/installer/__tests__/dev-worker.test.ts",
+      "code": 2345,
+      "message": "Argument of type '{ stage: \"accepted\"; coordinatorRunId: `${string}-${string}-${string}-${string}-${string}`; checkoutRelativePath: string; stageRelativePath: string; resultRelativePath: string; schemaVersion: number; ... 4 more ...; sourceOffer: DevSourceOffer; }' is not assignable to parameter of type 'DevPreparationRecord'.   Types of property 'schemaVersion' are incompatible.     Type 'number' is not assignable to type '1'."
+    },
+    {
+      "file": "src/installer/__tests__/manager.test.ts",
+      "code": 2554,
+      "message": "Expected 3 arguments, but got 2."
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/package-installer.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/package-installer.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/ollama-validation.test.ts",
+      "code": 2722,
+      "message": "Cannot invoke an object which is possibly 'undefined'."
+    },
+    {
+      "file": "src/installer/__tests__/production-peers.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/package-installer.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/package-installer.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/package-installer.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/package-installer.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/installer-payload.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/installer-payload.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/sync-client-runtime-assets.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/sync-client-runtime-assets.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "code": 2345,
+      "message": "Argument of type '{ os: \"darwin\" | \"win32\"; baseline: string; arch: string; }' is not assignable to parameter of type 'Pick<Target, \"os\" | \"arch\">'.   Types of property 'arch' are incompatible.     Type 'string' is not assignable to type '\"arm64\" | \"x64\"'."
+    },
+    {
+      "file": "src/installer/__tests__/runtime-acquire.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module 'yazl'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/node_modules/yazl/index.js' implicitly has an 'any' type.   Try `npm i --save-dev @types/yazl` if it exists or add a new declaration (.d.ts) file containing `declare module 'yazl';`"
+    },
+    {
+      "file": "src/installer/__tests__/runtime-store.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/generate-runtime-profiles.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/generate-runtime-profiles.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/runtime-store.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/installer-payload.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/installer-payload.mjs' implicitly has an 'any' type."
+    },
+    {
+      "file": "src/installer/__tests__/terminal-install.test.ts",
+      "code": 2345,
+      "message": "Argument of type 'DependencyDecision' is not assignable to parameter of type 'never'."
+    },
+    {
+      "file": "src/installer/__tests__/terminal-install.test.ts",
+      "code": 18048,
+      "message": "'f.peers.bundle' is possibly 'undefined'."
+    },
+    {
+      "file": "src/installer/__tests__/terminal-install.test.ts",
+      "code": 18048,
+      "message": "'f.peers.bundle' is possibly 'undefined'."
+    }
+  ]
+}

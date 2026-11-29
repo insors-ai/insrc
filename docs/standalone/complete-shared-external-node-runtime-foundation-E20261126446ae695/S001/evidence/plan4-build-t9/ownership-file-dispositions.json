@@ -1,16 +1,20 @@
 {
   "status": "source-route-audit-complete-execution-pending",
   "scope": "111-file creation/copy/publication AST inventory plus explicit helpers and child-program routes; bounded to installer and named build/test/publisher/qualifier boundaries",
-  "sourceBase": "50ccb71fb plus three test-only known-link teardown corrections",
+  "sourceBase": "756176a8556f20f4b0c2acf9def4039fc3af65d5 plus seven-file post-full-regression correction; final committed full sweep pending",
   "notProof": [
     "AST names/imports alone",
     "historical tests or native reports as current execution",
     "unknown or global-root cleanup authority"
   ],
   "sourceCorrections": [
-    "dependencies ancestor alias is declared as known fixture symlink",
-    "Ollama validation deliberately replaced data symlink is declared without following target",
-    "production-worker exact original hardlink identity is checked and its alias unlinked; unknown replacement retains root"
+    "Dependencies ancestor alias and intentional Ollama validation symlink remain explicitly declared.",
+    "Actual esbuild two-member internal hardlink pair declared to shared captured owner; canonical product runtime verification still rejects all hardlinks.",
+    "Worker negative hardlink test shares pair disposal and retains unexpected launches.",
+    "Five meaningful pair closure/cardinality/ownership failure cases added.",
+    "Allocation fixture environment typing made explicit.",
+    "700ms remaining-budget test starts at actual durable admission after real runtime verification.",
+    "Entry factory guard follows terminal-main implementation; executable published-control coverage retained."
   ],
   "rows": [
     {
@@ -55,9 +59,9 @@
     },
     {
       "file": "src/installer/__tests__/_owned-runtime-home.ts",
-      "sha256": "49614f857a675abf1ed61f097129e2a186e17c3e05bce0d09b2943c8b1b4b2cb",
+      "sha256": "4aeeb325938cd0eaf0075b7626bdece10bef4eb63bcab434eb1ba890d6102b25",
       "group": "shared-original-owner-helper",
-      "sourceDisposition": "Shared factory returns original captured authority or explicitly borrowed home; async teardown/error paths use the same owner. Runtime cache and known fixture links have distinct bounded contracts.",
+      "sourceDisposition": "Original fresh root captures child/resource closure. Complete nofollow preflight precedes directory-only chmod. Explicit disjoint two-name same-inode/nlink2 pairs require both original names inside root; unlink expects2 then1. Unknown/missing/replaced/third/external aliases retain. No file chmod or old-root adoption.",
       "executionDisposition": "pending-current-full-scoped-regression",
       "discoveryCallSites": 4
     },
@@ -279,7 +283,7 @@
     },
     {
       "file": "src/installer/__tests__/fixture-allocation.test.ts",
-      "sha256": "4010e62170c41ddf823573e822968756ea88e1d63eca2030a9cc8fafc2d837df",
+      "sha256": "fd49b36903788ac9fa5d2bc5a95d0001727f4e36b76c2acf9cbae00fb9c2f164",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
       "executionDisposition": "pending-current-full-scoped-regression",
@@ -431,9 +435,9 @@
     },
     {
       "file": "src/installer/__tests__/ollama-production-worker.test.ts",
-      "sha256": "c2805ee4954cfcbce97d16819ac8bc89c33cd7e92a3a2ba2eb8b6d7bfe2f0f8b",
+      "sha256": "b0ecf8a3c396b86dc8485ca06edc8d60a79bc13f85f5cfdc0617aa23c43e42e7",
       "group": "captured-direct-or-fixture-owned-consumer",
-      "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
+      "sourceDisposition": "Negative hardlink test declares its original internal pair once, removes/relinks alias only as admitted test mutation, then delegates final disposal to common owner. Any unexpected original worker close is captured/waited and root explicitly retained; no bespoke final unlink.",
       "executionDisposition": "pending-current-full-scoped-regression",
       "discoveryCallSites": 8
     },
@@ -463,7 +467,7 @@
     },
     {
       "file": "src/installer/__tests__/ollama-service.test.ts",
-      "sha256": "be2b0944e0e418276d3d2738dd73421316ef590a4895c95b3601dbc0d689837c",
+      "sha256": "e8198c3c83ae022496840bee48ce0515727afa73aa40fbaf136d91e0179aec70",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
       "executionDisposition": "pending-current-full-scoped-regression",
@@ -527,11 +531,11 @@
     },
     {
       "file": "src/installer/__tests__/owned-runtime-home.test.ts",
-      "sha256": "6a38978357819f07da4c459b36285828b4ba42364125e675d77bf45ef6f1040a",
+      "sha256": "594b559941ff07b5230ecda17fd855055f3370eb17d35196984e566e63ab35f6",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
       "executionDisposition": "pending-current-full-scoped-regression",
-      "discoveryCallSites": 33
+      "discoveryCallSites": 49
     },
     {
       "file": "src/installer/__tests__/payload-source-links.test.ts",
@@ -551,7 +555,7 @@
     },
     {
       "file": "src/installer/__tests__/production-peers.test.ts",
-      "sha256": "7575dbdedb79901c1f07d292d0927346d141624438976629993f85878ddf8eac",
+      "sha256": "399af6326f25317d279b102d576f0e516566ee79e82694b8dd28613e1b11a570",
       "group": "captured-direct-or-fixture-owned-consumer",
       "sourceDisposition": "Creates original captured home or borrows fixture-owned home; final/error/after path awaits owner cleanup after original child/resource closure. Known symlink/hardlink negative cases are explicitly declared/restored; unknown/failed evidence retains.",
       "executionDisposition": "pending-current-full-scoped-regression",
@@ -917,9 +921,9 @@
     },
     {
       "file": "src/installer/__tests__/_dev-fixture-links.ts",
-      "sha256": "c6b71ff67810160a3fd61f8ad0c688d71dbd19efdcffb3d7097a809c38e47507",
+      "sha256": "971c5db9a1a71beb67a1a4177b5b48ee9ad71ae717b80f799e0533a9b5d816ea",
       "group": "supplemental-helper-or-parent-owned-child-program",
-      "sourceDisposition": "Supplement to allocation-name inventory: explicit runtime cache/link/process helper or imported/embedded child program. Its caller owns fresh tooling/home and retains original program/resource closure; this module is not granted global/runtime deletion authority.",
+      "sourceDisposition": "Read-only known fixture-link declarations plus POSIX esbuild shim/exact host-platform binary pair. Common original owner waits for actual actor/resource closure and validates pair identity/cardinality before disposal; no declaration-time unlink/chmod.",
       "executionDisposition": "pending-current-full-scoped-regression"
     },
     {

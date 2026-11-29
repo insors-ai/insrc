@@ -1,0 +1,65 @@
+{
+  "sourceBase": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "runId": "4fb9c24b-838d-4a3d-9c13-262fbcd5fad0",
+  "status": "applied-and-focused-validated-final-committed-full-sweep-pending",
+  "staticChecks": {
+    "targeted4": "targeted-typecheck.json: four missing lstatSync diagnostics removed; no new diagnostics;3baseline limitations",
+    "T9changed42": "all-t9-typecheck.json:25baseline diagnostics,25afterdraft,noneintroduced relative31998f41d; one new allocation environment index error corrected by NodeJS.ProcessEnv annotation"
+  },
+  "files": [
+    {
+      "path": "src/installer/__tests__/_owned-runtime-home.ts",
+      "beforeSha256": "49614f857a675abf1ed61f097129e2a186e17c3e05bce0d09b2943c8b1b4b2cb",
+      "afterSha256": "4aeeb325938cd0eaf0075b7626bdece10bef4eb63bcab434eb1ba890d6102b25"
+    },
+    {
+      "path": "src/installer/__tests__/_dev-fixture-links.ts",
+      "beforeSha256": "c6b71ff67810160a3fd61f8ad0c688d71dbd19efdcffb3d7097a809c38e47507",
+      "afterSha256": "971c5db9a1a71beb67a1a4177b5b48ee9ad71ae717b80f799e0533a9b5d816ea"
+    },
+    {
+      "path": "src/installer/__tests__/owned-runtime-home.test.ts",
+      "beforeSha256": "6a38978357819f07da4c459b36285828b4ba42364125e675d77bf45ef6f1040a",
+      "afterSha256": "594b559941ff07b5230ecda17fd855055f3370eb17d35196984e566e63ab35f6"
+    },
+    {
+      "path": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "beforeSha256": "c2805ee4954cfcbce97d16819ac8bc89c33cd7e92a3a2ba2eb8b6d7bfe2f0f8b",
+      "afterSha256": "b0ecf8a3c396b86dc8485ca06edc8d60a79bc13f85f5cfdc0617aa23c43e42e7"
+    },
+    {
+      "path": "src/installer/__tests__/fixture-allocation.test.ts",
+      "beforeSha256": "4010e62170c41ddf823573e822968756ea88e1d63eca2030a9cc8fafc2d837df",
+      "afterSha256": "fd49b36903788ac9fa5d2bc5a95d0001727f4e36b76c2acf9cbae00fb9c2f164"
+    },
+    {
+      "path": "src/installer/__tests__/ollama-service.test.ts",
+      "beforeSha256": "be2b0944e0e418276d3d2738dd73421316ef590a4895c95b3601dbc0d689837c",
+      "afterSha256": "e8198c3c83ae022496840bee48ce0515727afa73aa40fbaf136d91e0179aec70"
+    },
+    {
+      "path": "src/installer/__tests__/production-peers.test.ts",
+      "beforeSha256": "7575dbdedb79901c1f07d292d0927346d141624438976629993f85878ddf8eac",
+      "afterSha256": "399af6326f25317d279b102d576f0e516566ee79e82694b8dd28613e1b11a570"
+    }
+  ],
+  "workerCorrection": "Existing negative fixture explicitly declares its original two-name pair to common cap, asserts no first-stage launch before removing alias as test mutation, re-links same inode in second-stage callback, then common disposal after original resource closure. Unexpected worker handle closure is captured/waited and whole root retained. Bespoke final lstat/unlink and missing import references removed.",
+  "deadlineCorrection": "Existing 700ms overall readiness test gets its short remaining budget at actual durable-admission callback after runtime verification; asserts admitted phase and actual bounded readiness time. No production timeouts changed.",
+  "consumerGuardCorrection": "Source ownership guard follows terminal-main.ts; actual terminal-entry bundling/dependency reachability and executing canonical/foreign runtime probes remain covered by existing preceding case.",
+  "appliedAfterOriginalCoordinatorClosure": "4fb9c24b-838d-4a3d-9c13-262fbcd5fad0",
+  "focusedValidation": {
+    "runId": "ec514e6d-c8c1-4abb-9a62-bce51d39b92d",
+    "selectedCases": 25,
+    "pass": 25,
+    "fail": 0,
+    "confirmedClosed": true
+  },
+  "applicationTypecheck": "application-typecheck.json",
+  "oldRootsAdoptedOrMutated": false,
+  "savedProposalPatch": {
+    "file": "proposed.patch.gz",
+    "encoding": "gzip",
+    "uncompressedSha256": "4f7068fbc7ceb9fb7ae87abd7f6816c3766a90f04bd22dd598d5e34111b1f182",
+    "reason": "Lossless storage preserves unified-diff context whitespace without treating raw evidence as source whitespace."
+  }
+}

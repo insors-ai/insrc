@@ -67,27 +67,27 @@ privateRuntimeTest(import.meta.url, 'production-worker-dispatch-argv-path-and-sa
 privateRuntimeTest(import.meta.url, 'supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission', async () => {
   const f = await ollamaFixture(); let launched = 0;
   const entry = join(f.root, 'control.mjs'), alias = join(f.root, 'control-alias.mjs');
-  let linked: ReturnType<typeof lstatSync> | undefined;
+  const unexpectedClosures: Promise<void>[] = [];
   try {
     const input = await f.input(), prepared = await prepareOllama(f.location, input.policy, input.offer, f.context(), { recheck: f.recheck, transport: f.transport });
     const paths = servicePaths(join(f.home, prepared.identity.recordRelativePath));
-    writeFileSync(entry, 'throw new Error("unsafe control must not execute");'); linkSync(entry, alias); linked = lstatSync(alias);
-    const options = { workerEntrypoint: entry, recheck: f.recheck, workerStarted: () => { launched++; } };
+    writeFileSync(entry, 'throw new Error("unsafe control must not execute");'); linkSync(entry, alias); f.capture.allowFixtureHardlinkPair(entry, alias);
+    const options = { workerEntrypoint: entry, recheck: f.recheck, workerStarted: (child: ChildProcess) => {
+      launched++; // This source-controlled entry only throws; it never forks.
+      const closed = new Promise<void>(resolve => { child.once('close', () => { resolve(); }); });
+      unexpectedClosures.push(closed); f.capture.trackResource(closed);
+      f.capture.retain('Hardlink rejection unexpectedly launched a worker');
+    } };
     await assert.rejects(startOllamaService(f.location, prepared, f.context(), options), { code: 'dependency-uncertain' });
-    assert.equal(existsSync(paths.admission), false); unlinkSync(alias); linked = undefined;
-    const context = createDependencyOperationContext(f.location, f.target.os, { ...f.context(), progress(stage) { if (stage === 'ollama-service-admitted') { linkSync(entry, alias); linked = lstatSync(alias); } } });
+    assert.equal(existsSync(paths.admission), false); assert.equal(launched, 0); unlinkSync(alias);
+    const context = createDependencyOperationContext(f.location, f.target.os, { ...f.context(), progress(stage) { if (stage === 'ollama-service-admitted') { linkSync(entry, alias); } } });
     await assert.rejects(startOllamaService(f.location, prepared, context, options), { code: 'dependency-uncertain' });
     assert.equal(existsSync(paths.admission), true); assert.equal(JSON.parse(readFileSync(paths.result, 'utf8')).state, 'not-started');
     assert.equal(JSON.parse(readFileSync(paths.diagnostic, 'utf8')).stage, 'pre-spawn'); assert.equal(launched, 0); assert.equal(existsSync(paths.launch), false);
   } finally {
-    if (linked) {
-      try {
-        const current = lstatSync(alias);
-        assert.equal(current.dev, linked.dev); assert.equal(current.ino, linked.ino); assert.equal(current.uid, linked.uid);
-        assert.equal(current.isFile(), true); assert.equal(current.nlink, 2);
-        unlinkSync(alias); // This exact negative-test link; no service was launched.
-      } catch (cause) { f.capture.retain(cause); }
-    }
+    for (const closed of unexpectedClosures) await closed;
+    // Common disposal owns both original names and checks exact link count
+    // after resources close. Unexpected launch retains the entire fixture.
     await f.cleanup();
   }
 });

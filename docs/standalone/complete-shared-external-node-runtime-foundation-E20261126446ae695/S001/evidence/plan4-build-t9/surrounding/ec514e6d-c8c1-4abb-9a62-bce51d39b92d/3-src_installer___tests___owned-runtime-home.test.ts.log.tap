@@ -1,0 +1,119 @@
+TAP version 13
+# Subtest: owned runtime cleanup restores directory write only after positive resource and child closure
+ok 1 - owned runtime cleanup restores directory write only after positive resource and child closure
+  ---
+  duration_ms: 59.486334
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup unlinks only declared fixture links without touching external targets
+ok 2 - owned runtime cleanup unlinks only declared fixture links without touching external targets
+  ---
+  duration_ms: 2.608917
+  type: 'test'
+  ...
+# Subtest: owned runtime capture creates a fresh child under an explicit parent without adopting siblings
+ok 3 - owned runtime capture creates a fresh child under an explicit parent without adopting siblings
+  ---
+  duration_ms: 1.652166
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup unlinks captured fixture sockets only after original child closure
+ok 4 - owned runtime cleanup unlinks captured fixture sockets only after original child closure
+  ---
+  duration_ms: 49.167125
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption
+ok 5 - owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption
+  ---
+  duration_ms: 47.809208
+  type: 'test'
+  ...
+# Retained unknown socket fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-socket-JY2ktg
+# Subtest: owned runtime cleanup retains a root with an undeclared symlink before chmod
+ok 6 - owned runtime cleanup retains a root with an undeclared symlink before chmod
+  ---
+  duration_ms: 0.926667
+  type: 'test'
+  ...
+# Retained uncertainty fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-3zraAl
+# Subtest: owned runtime cleanup refuses replacement roots and never adopts a caller path
+ok 7 - owned runtime cleanup refuses replacement roots and never adopts a caller path
+  ---
+  duration_ms: 1.522458
+  type: 'test'
+  ...
+# Retained replaced roots: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-zZ8l0V; /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-zZ8l0V-retained-original
+# Subtest: owned runtime cleanup retains failed resource closure and explicit uncertainty
+ok 8 - owned runtime cleanup retains failed resource closure and explicit uncertainty
+  ---
+  duration_ms: 1.146209
+  type: 'test'
+  ...
+# Retained failed-resource fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-U7oepM
+# Retained explicit-retain fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-RjDQTB
+# Subtest: owned runtime cleanup is awaited for a partially allocated protected fixture
+ok 9 - owned runtime cleanup is awaited for a partially allocated protected fixture
+  ---
+  duration_ms: 1.180875
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup retains unconfirmed resources after its bounded wait
+ok 10 - owned runtime cleanup retains unconfirmed resources after its bounded wait
+  ---
+  duration_ms: 5001.541792
+  type: 'test'
+  ...
+# Retained unconfirmed fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-05aNwN
+# Subtest: owned runtime cleanup bounds traversal before changing protected directory modes
+ok 11 - owned runtime cleanup bounds traversal before changing protected directory modes
+  ---
+  duration_ms: 9.796
+  type: 'test'
+  ...
+# Retained bounded-tree fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-owned-runtime-9EXA4w
+# Subtest: owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure
+ok 12 - owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure
+  ---
+  duration_ms: 59.477917
+  type: 'test'
+  ...
+# Subtest: owned runtime hardlink declaration rejects external names and duplicate aliases
+ok 13 - owned runtime hardlink declaration rejects external names and duplicate aliases
+  ---
+  duration_ms: 1.855208
+  type: 'test'
+  ...
+# Subtest: owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod
+ok 14 - owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod
+  ---
+  duration_ms: 2.525833
+  type: 'test'
+  ...
+# Retained undeclared hardlink fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-JZsVCe
+# Retained external third alias: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-external-7JLUQ9
+# Retained third-external-link hardlink fixture: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-8c6WI9
+# Subtest: owned runtime cleanup retains missing or replaced declared pair members before chmod
+ok 15 - owned runtime cleanup retains missing or replaced declared pair members before chmod
+  ---
+  duration_ms: 2.3665
+  type: 'test'
+  ...
+# Retained missing pair member: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-ltKqpu
+# Retained replaced pair member: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-JDilmL
+# Subtest: owned runtime cleanup retains a declared internal pair when original resource closure fails
+ok 16 - owned runtime cleanup retains a declared internal pair when original resource closure fails
+  ---
+  duration_ms: 1.003375
+  type: 'test'
+  ...
+# Retained original-resource failure pair: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-pair-7pynZN
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5402.396417

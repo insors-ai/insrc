@@ -3,7 +3,7 @@ import { constants, lstatSync, mkdtempSync, realpathSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { lstat, open, readdir, rmdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 import { stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
 import { InstallerError } from '../contracts.js';
@@ -26,6 +26,8 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
   try { original = lstatSync(root); }
   catch (cause) { throw uncertain(`Original fixture root capture failed; retained ${root}`, cause); }
   const children: ChildProcess[] = [], links = new Set<string>(), sockets = new Map<string, Stats>();
+  type HardlinkPair = { stat: Stats };
+  const hardlinks = new Map<string, HardlinkPair>();
   const resources: { closed: boolean; failure?: unknown; settled: Promise<void> }[] = [];
   let retained: unknown, closing: Promise<void> | undefined;
   const assertOpen = () => { if (closing) throw uncertain('Fixture cleanup already started'); };
@@ -37,6 +39,7 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
     }
   }
   function relativePath(path: string) {
+    path = resolve(path);
     const part = relative(root, path);
     if (!part || isAbsolute(part) || part === '..' || part.startsWith('../') || part.startsWith('..\\')) throw uncertain('Fixture link must be beneath its original root');
     return path;
@@ -55,6 +58,7 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
       if (resources.some(resource => !resource.closed || resource.failure)) throw uncertain(`Fixture resource closure failed; retained ${root}`);
       await assertRoot();
       const directories: { path: string; stat: Stats }[] = [], files: { path: string; stat: Stats }[] = [];
+      const seenHardlinks = new Set<string>();
       let count = 0;
       async function visit(path: string, depth: number): Promise<void> {
         if (++count > 200_000 || depth > 64) throw uncertain('Fixture cleanup tree bound exceeded');
@@ -73,11 +77,17 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
           if (process.platform !== 'win32' && (stat.mode & 0o7022)) throw uncertain('Unsafe fixture directory permissions');
           directories.push({ path, stat });
           for (const name of await readdir(path)) await visit(join(path, name), depth + 1);
+        } else if (stat.isFile() && hardlinks.has(path)) {
+          const pair = hardlinks.get(path)!;
+          if (!same(pair.stat, stat) || !pair.stat.isFile() || stat.nlink !== 2) throw uncertain('Declared fixture hardlink pair changed');
+          seenHardlinks.add(path); files.push({ path, stat });
         } else if (stat.isFile() && stat.nlink === 1) files.push({ path, stat });
         else throw uncertain('Fixture contains a special or multiply linked entry');
       }
       // Complete the nofollow preflight before changing even the root's mode.
-      await visit(root, 0); await assertRoot();
+      await visit(root, 0);
+      if (seenHardlinks.size !== hardlinks.size) throw uncertain('Declared fixture hardlink member is missing or replaced');
+      await assertRoot();
       for (const { path, stat } of directories) {
         const current = await lstat(path);
         if (!same(stat, current)) throw uncertain('Fixture directory changed before write restoration');
@@ -90,10 +100,13 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
         } finally { await closeOwnedFile(handle); }
       }
       await assertRoot();
+      const remainingLinks = new Map<HardlinkPair, number>();
       for (const { path, stat } of files) {
-        const current = await lstat(path);
-        if (!same(stat, current) || (!current.isSymbolicLink() && current.nlink !== 1)) throw uncertain('Fixture file changed before disposal');
-        await unlink(path); // Known symlinks are unlinked; their targets are never opened/chmodded.
+        const current = await lstat(path), pair = hardlinks.get(path);
+        const expectedLinks = pair ? remainingLinks.get(pair) ?? 2 : 1;
+        if (!same(stat, current) || (pair && !current.isFile()) || (!current.isSymbolicLink() && current.nlink !== expectedLinks)) throw uncertain('Fixture file changed before disposal');
+        await unlink(path); // Neither known symlink targets nor linked file inodes are opened/chmodded.
+        if (pair) remainingLinks.set(pair, expectedLinks - 1);
       }
       for (const { path, stat } of directories.reverse()) {
         if (!same(stat, await lstat(path))) throw uncertain('Fixture directory changed before disposal');
@@ -112,6 +125,18 @@ export function captureRuntimeHome(prefix = 'insrc-owned-runtime-', options: { p
       proof.settled = closed.then(() => { proof.closed = true; }, cause => { proof.failure = cause; }); resources.push(proof);
     },
     allowFixtureSymlink(path: string) { assertOpen(); links.add(relativePath(path)); },
+    /** Explicit two-name internal alias, captured by the original fresh owner.
+     * Preflight proves both members and exact cardinality after actor closure;
+     * no linked file inode is chmodded, opened for writing or adopted. */
+    allowFixtureHardlinkPair(first: string, second: string) {
+      assertOpen(); first = relativePath(first); second = relativePath(second);
+      if (first === second || hardlinks.has(first) || hardlinks.has(second)) throw uncertain('Fixture hardlink names must be distinct and captured once');
+      const a = lstatSync(first), b = lstatSync(second);
+      if (!a.isFile() || !b.isFile() || !same(a, b) || a.nlink !== 2 || b.nlink !== 2
+        || a.dev !== original.dev || (process.platform !== 'win32' && a.uid !== original.uid)) throw uncertain('Fixture hardlink pair ownership or cardinality differs');
+      const pair: HardlinkPair = { stat: a };
+      hardlinks.set(first, pair); hardlinks.set(second, pair);
+    },
     /** Called at the private fixture's live ready barrier, with its original
      * registered child handle. Cleanup must positively close that group first. */
     allowFixtureSocket(path: string, child: ChildProcess) {

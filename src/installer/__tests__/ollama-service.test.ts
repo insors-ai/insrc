@@ -307,12 +307,21 @@ serviceTest('retained-service-cancellation-is-explicit-and-total-deadline-bounds
   for (const kind of ['overall', 'owner', 'abort', 'startup']) {
     const f = await fixture(), cancel = new AbortController();
     try {
-      const prepared = kind === 'overall' ? { ...f.prepared, preparationDeadline: performance.now() + 700 } : f.prepared;
-      const started = performance.now(), run = startOllamaService(f.location, prepared, f.context('a'.repeat(64), cancel.signal), { ...f.service, readinessMs: 8000,
+      const prepared = kind === 'overall' ? { ...f.prepared } : f.prepared;
+      const admission: { at: number | undefined } = { at: undefined };
+      const context = createDependencyOperationContext(f.location, f.target.os, { ...f.context('a'.repeat(64), cancel.signal), progress(stage) {
+        if (stage !== 'ollama-service-admitted') return;
+        admission.at = performance.now();
+        // Exercise the remaining overall budget during readiness, after real
+        // runtime verification. Setup I/O must not decide which phase is tested.
+        if (kind === 'overall') prepared.preparationDeadline = admission.at + 700;
+      } });
+      const run = startOllamaService(f.location, prepared, context, { ...f.service, readinessMs: 8000,
         launch: async () => { if (kind === 'owner') f.loseOwner(); if (kind === 'abort') cancel.abort(); if (kind === 'startup') throw new Error('known fixture startup error'); return { started: true }; } });
       if (kind === 'overall') {
         const report = await run; assert.equal(report.ollama, 'unavailable'); assert.ok(report.blockers.some(text => text.includes('Overall preparation deadline expired')));
-        assert.ok(performance.now() - started < 4000, 'overall deadline must end well before the eight-second readiness window');
+        assert.ok(admission.at !== undefined, 'the readiness deadline case must reach durable service admission');
+        assert.ok(performance.now() - admission.at < 4000, 'overall deadline must end well before the eight-second readiness window');
       } else await assert.rejects(run, (error: unknown) => {
         const value = error as { code: string; message: string };
         assert.equal(value.code, kind === 'owner' ? 'dependency-owner-lost' : kind === 'abort' ? 'cancelled' : 'dependency-start-failed');

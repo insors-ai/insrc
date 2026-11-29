@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-29T06:31:06.858709+00:00",
+  "sourceCommit": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "runId": "4fb9c24b-838d-4a3d-9c13-262fbcd5fad0",
+  "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+  "title": "supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission",
+  "actualResult": "fail during cleanup; root retained",
+  "retainedRoot": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/iop-lG10PD",
+  "causeFromSource": "lstatSync is referenced at initial hardlink capture, re-link callback and finally, but omitted from fs imports. First call throws ReferenceError before linked snapshot assignment, then unknown hardlink causes retained cleanup which masks the original exception. No negative-control assertion pass is credited.",
+  "fix": "Use shared original-owner hardlink pair capability in negative fixture; removes stale lstatSync references and bespoke finally alias unlink. Track/wait original unexpected child close and retain root if a launch occurs. No source applied yet.",
+  "otherCases": "dispatch and supervisor-death cases passed",
+  "rawLog": "38-src_installer___tests___ollama-production-worker.test.ts.log.tap",
+  "rawLogSha256": "1b8abd54820260535a1d419a904c0b83bc1040bdbc31fcb5e37dd1802aea07c3",
+  "oldRootMutatedOrAdopted": false,
+  "postInspectionCorrectionValidation": {
+    "runId": "ec514e6d-c8c1-4abb-9a62-bce51d39b92d",
+    "result": "selected surrounding passed; entire committed-source67-file regression still pending",
+    "actualDevCompletePayloadRerunClaimed": false
+  }
+}

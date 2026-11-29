@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-29T07:28:52.860277+00:00",
+  "runId": "4fb9c24b-838d-4a3d-9c13-262fbcd5fad0",
+  "sourceCommit": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "file": "src/installer/__tests__/ollama-service.test.ts",
+  "title": "retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness",
+  "actualResult": "failed before service admission with dependency-blocked",
+  "actualError": "Private Ollama verification exceeded its remaining preparation budget; inspect the attempt before retrying",
+  "cause": "Test starts a700ms overall preparation allowance before real canonical runtime verification but asserts admitted/readiness-phase behavior. Verification legitimately exhausts it before the intended boundary.",
+  "draftCorrection": "Keep production deadlines unchanged. Set short remaining overall budget in original durable-admission progress callback, before production readiness timer selection; assert actual admission and <4000ms elapsed from that barrier, plus existing overall-deadline diagnostic and no fabricated exit.",
+  "rawFragment": "service-deadline-failure.tap.fragment",
+  "rawFragmentSha256": "432de635875293d74c1e7f9670cf806da355270f5f4a0d02e647973d5493cd11",
+  "fullLogStillGrowing": false,
+  "sourceEdited": false,
+  "fullLog": "43-src_installer___tests___ollama-service.test.ts.log.tap",
+  "fullLogSha256": "e922a2789a869a1c97023e9de9f27a75876c3cc00a5005185a87396116c090ed",
+  "fullFileResult": {
+    "pass": 10,
+    "fail": 1,
+    "cancelled": 0
+  },
+  "postInspectionCorrectionValidation": {
+    "runId": "ec514e6d-c8c1-4abb-9a62-bce51d39b92d",
+    "result": "selected surrounding passed; entire committed-source67-file regression still pending",
+    "actualDevCompletePayloadRerunClaimed": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "runId": "ec514e6d-c8c1-4abb-9a62-bce51d39b92d",
+  "status": "pass-filtered-surrounding",
+  "counts": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "files": [
+    {
+      "file": "src/installer/__tests__/fixture-allocation.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-service.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "file": "src/installer/__tests__/production-peers.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ],
+  "scope": "25 selected cases across5files; filtered siblings are not claimed as whole-file coverage",
+  "sourceHeadBeforeCommit": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "sourceFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+  "outputFingerprint": "539d8676edbc5a0c9f6d82bd376ff86817109f31ae7b3524cb384b14211909d9",
+  "sourceMatchesSevenFileManifest": true,
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  }
+}

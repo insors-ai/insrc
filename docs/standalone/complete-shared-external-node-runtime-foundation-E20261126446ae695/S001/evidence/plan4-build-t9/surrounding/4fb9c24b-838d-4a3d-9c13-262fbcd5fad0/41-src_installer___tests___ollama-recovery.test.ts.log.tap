@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: qualified-in-process-lock-proof-excludes-live-inherited-and-unknown-actors
+ok 1 - qualified-in-process-lock-proof-excludes-live-inherited-and-unknown-actors
+  ---
+  duration_ms: 47123.99725
+  type: 'test'
+  ...
+# Subtest: repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first
+ok 2 - repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first
+  ---
+  duration_ms: 45825.6465
+  type: 'test'
+  ...
+# Subtest: cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect
+ok 3 - cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect
+  ---
+  duration_ms: 47425.21975
+  type: 'test'
+  ...
+# Subtest: unknown-actor-proof-blocks-install-retry-cleanup
+ok 4 - unknown-actor-proof-blocks-install-retry-cleanup
+  ---
+  duration_ms: 44273.182125
+  type: 'test'
+  ...
+# Subtest: explicit-retry-closes-qualified-dead-handoff-and-owned-temporary-writes
+ok 5 - explicit-retry-closes-qualified-dead-handoff-and-owned-temporary-writes
+  ---
+  duration_ms: 53961.867792
+  type: 'test'
+  ...
+# Subtest: legacy-preparation-closure-does-not-authorize-unknown-handoff-disposal
+ok 6 - legacy-preparation-closure-does-not-authorize-unknown-handoff-disposal
+  ---
+  duration_ms: 49140.688291
+  type: 'test'
+  ...
+# Subtest: legacy-closed-attempt-copied-to-another-home-cannot-authorize-deletion
+ok 7 - legacy-closed-attempt-copied-to-another-home-cannot-authorize-deletion
+  ---
+  duration_ms: 97850.059792
+  type: 'test'
+  ...
+# Subtest: disposal-descriptor-close-uncertainty-retains-lock-until-observed-process-exit
+ok 8 - disposal-descriptor-close-uncertainty-retains-lock-until-observed-process-exit
+  ---
+  duration_ms: 96633.9385
+  type: 'test'
+  ...
+# Subtest: malformed-utf8-historical-policy-never-authorizes-cleanup
+ok 9 - malformed-utf8-historical-policy-never-authorizes-cleanup
+  ---
+  duration_ms: 49218.437709
+  type: 'test'
+  ...
+# Subtest: policy-change-reconciles-exact-accepted-copy-without-current-policy-substitution
+ok 10 - policy-change-reconciles-exact-accepted-copy-without-current-policy-substitution
+  ---
+  duration_ms: 48987.362125
+  type: 'test'
+  ...
+# Subtest: replacement-free-lock-cannot-authorize-cleanup-of-original-actor
+ok 11 - replacement-free-lock-cannot-authorize-cleanup-of-original-actor
+  ---
+  duration_ms: 49163.042042
+  type: 'test'
+  ...
+# Subtest: late-settlement-records-true-outcome-and-completes-disposal-under-held-handle
+ok 12 - late-settlement-records-true-outcome-and-completes-disposal-under-held-handle
+  ---
+  duration_ms: 49694.602834
+  type: 'test'
+  ...
+# Subtest: immutable-record-publication-never-replaces-existing-target-and-cleans-owned-temp
+ok 13 - immutable-record-publication-never-replaces-existing-target-and-cleans-owned-temp
+  ---
+  duration_ms: 50069.243959
+  type: 'test'
+  ...
+# Subtest: native-preparation-lock-is-not-inherited-by-live-exec-child
+ok 14 - native-preparation-lock-is-not-inherited-by-live-exec-child
+  ---
+  duration_ms: 49735.437375
+  type: 'test'
+  ...
+# Subtest: retry-reconciles-interruption-at-every-stage-disposal-boundary
+ok 15 - retry-reconciles-interruption-at-every-stage-disposal-boundary
+  ---
+  duration_ms: 195729.158167
+  type: 'test'
+  ...
+# Subtest: temporary-disposal-intent-survives-unlink-completion-crash-gap
+ok 16 - temporary-disposal-intent-survives-unlink-completion-crash-gap
+  ---
+  duration_ms: 49941.655416
+  type: 'test'
+  ...
+# Subtest: malformed-or-incomplete-retry-journals-block-fresh-preparation
+ok 17 - malformed-or-incomplete-retry-journals-block-fresh-preparation
+  ---
+  duration_ms: 57456.86575
+  type: 'test'
+  ...
+# Subtest: orphan-evidence-in-empty-attempt-directory-blocks-fresh-preparation
+ok 18 - orphan-evidence-in-empty-attempt-directory-blocks-fresh-preparation
+  ---
+  duration_ms: 1011533.98575
+  type: 'test'
+  ...
+# Subtest: cleanup-deadline-retains-actor-until-close-and-retry-finishes-disposal
+ok 19 - cleanup-deadline-retains-actor-until-close-and-retry-finishes-disposal
+  ---
+  duration_ms: 50484.271416
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2144562.983625

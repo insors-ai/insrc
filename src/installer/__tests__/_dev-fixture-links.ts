@@ -18,6 +18,12 @@ export async function allowDevFixtureLinks(capture: Awaited<ReturnType<typeof ow
       if (!expected || !part || isAbsolute(part) || part === '..' || part.startsWith('../') || part.startsWith('..\\')
         || before.dev !== after.dev || before.ino !== after.ino || before.uid !== after.uid || !after.isSymbolicLink()) throw new Error('Unexpected or changed dev fixture link; retain original home');
       capture.allowFixtureSymlink(path);
+    } else if (process.platform !== 'win32' && before.isFile() && before.nlink > 1
+      && /(?:^|\/)node_modules\/esbuild\/bin\/esbuild$/.test(relative(capture.root, path).replaceAll('\\', '/'))) {
+      // POSIX esbuild postinstall links its shim to this exact platform binary.
+      // Declare both names only; common cleanup still waits for original actors
+      // and rejects an absent/replaced member or any third/external alias.
+      capture.allowFixtureHardlinkPair(path, join(dirname(dirname(dirname(path))), '@esbuild', `${process.platform}-${process.arch}`, 'bin', 'esbuild'));
     } else if (before.isDirectory()) {
       for (const name of await readdir(path)) await visit(join(path, name), depth + 1);
     }

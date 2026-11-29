@@ -22,7 +22,7 @@ test('fixture registration allocation failure occurs before any detached actor s
     const run = { ...original, environment: () => ({ ...original.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
     await withRun(run, async () => {
       const mkdir = fs.mkdirSync, spawn = childProcess.spawn, keys = ['INSRC_TEST_RUN_ID', 'INSRC_TEST_ROOT'] as const;
-      const saved = keys.map(key => process.env[key]), environment = run.environment();
+      const saved = keys.map(key => process.env[key]), environment: NodeJS.ProcessEnv = run.environment();
       let starts = 0;
       try {
         for (const key of keys) process.env[key] = environment[key];

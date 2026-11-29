@@ -8,7 +8,7 @@ routes are also inspected explicitly.
 
 | Route | Original authority and teardown | Current evidence / limit |
 | --- | --- | --- |
-| `_owned-runtime-home.ts` | Creates a new child with `mkdtemp`, captures dev/ino/uid, retains original children and resource promises; nofollow whole-tree preflight precedes directory-only write restoration and non-recursive disposal. Unknown entries, changed roots and closure failures retain the home. | Targeted 11-case ownership runs passed; final source-pinned sweep pending. An explicit parent is a container for a fresh child, never an adopted home. |
+| `_owned-runtime-home.ts` | Creates a new child with `mkdtemp`, captures dev/ino/uid, retains original children and resource promises; nofollow whole-tree preflight precedes directory-only write restoration and non-recursive disposal. Unknown entries, changed roots and closure failures retain the home. | The latest focused run passed all16ownership cases, including5new pair cases; final source-pinned sweep pending. An explicit parent is a container for a fresh child, never an adopted home. |
 | `_runtime-fixture.ts`, `_private-runtime-test.ts` | Exact running Node is borrowed without cleanup ownership; alternate Node and complete SDK extraction use new captured homes. Original extractors close; source-program consumers must complete successfully after draining nested owned work. Independent `finally` clauses await SDK cleanup. | Allocation and selected real consumer cases passed. Source-controlled success is only a wrapper contract, not arbitrary process-exit proof. |
 | `_official-runtime-input.ts`, `_runtime-profile-fixture.ts` | Shared official input cache is verified read-only when present; original HTTP operations and exclusive new file descriptors close before publication. Invalid existing files/directories remain untouched. | Three cache tests passed, including original HTTP-close barrier and exclusive-create race. Cache is outside disposable runtime ownership. |
 | `_manager-fixture.ts` and awaited callers | Fresh own root or explicit borrowed existing home; native controller initialization always closes its original store, allocation failure awaits owned-root cleanup. Borrowing confers no delete authority. | Native initialization ENOSPC fault passed. Synchronous wrappers and MJS callers were converted to await the constructor. |
@@ -40,7 +40,7 @@ and 15 supplementary helper/child-program modules. Each source hash was checked
 after the final known-link corrections. This is source-route evidence, not
 execution or native qualification. The final audit declared two deliberate test
 symlinks and added identity-checked removal of one deliberate hardlink alias;
-unknown links and multiply-linked entries still fail the common preflight.
+unknown links and undeclared multiply-linked entries still fail the common preflight. The later full regression exposed esbuild's POSIX two-name optimization; the correction explicitly captures only closed-fixture internal pairs, rechecks both original names/exact link count before directory chmod, and unlinks with counts two then one. Canonical product runtime policy still rejects every hardlink. No retained failed root is adopted.
 
 The interrupted run `71b84e75-f05f-42ec-aec0-e29249392c95` did not confirm one
 nested fixture closure. Its original checkout/lease and fixture are preserved;
@@ -50,3 +50,25 @@ uses registered worktree `../insrc-installer-t9-recovery`, branch
 
 Pending: attach actual current full-scope and T10 native evidence before closing
 the review finding or approving the BUILD.
+
+
+The full original sweep at `756176a85` completed all 67 files: 332 passed,
+four failed, zero skipped/cancelled, with confirmed owned-group cleanup and no
+remaining checkout actor markers. Raw original TAP and disposal journals are in
+`surrounding/4fb9c24b-838d-4a3d-9c13-262fbcd5fad0/`. The four genuine failures
+are preserved in `four-failure-correction/`: esbuild internal hardlinks at dev
+fixture disposal; omitted lstat import in a negative fixture, now eliminated by
+shared pair disposal; a 700ms readiness test clock consumed by runtime
+verification before admission; and a source guard still reading the terminal
+wrapper after implementation moved to terminal-main. These are existing T9
+integration corrections, not new per-finding issues. Actual published-control
+execution and dev/native functional probes passed; that does not turn their
+failing whole-file outcomes into passes.
+
+Seven test/helper source files were corrected only after that original run
+closed and released its lease. Focused execution passed25selected cases across5files with confirmed original actor closure. The
+42-file TypeScript comparison against T9's starting source introduces no new
+diagnostics; its 25 pre-existing test/declaration diagnostics remain recorded,
+so no fully type-clean test-tree claim is made. The existing unused StopTarget
+reference predates this task. Canonical application typecheck and the final
+committed-source 67-file regression remain separate required checks.

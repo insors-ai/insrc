@@ -5,7 +5,7 @@
     "scripts"
   ],
   "files": 111,
-  "callSites": 989,
+  "callSites": 1005,
   "items": [
     {
       "file": "src/installer/__tests__/_archive-boundary-fixture.ts",
@@ -230,7 +230,7 @@
     },
     {
       "file": "src/installer/__tests__/_owned-runtime-home.ts",
-      "sha256": "49614f857a675abf1ed61f097129e2a186e17c3e05bce0d09b2943c8b1b4b2cb",
+      "sha256": "4aeeb325938cd0eaf0075b7626bdece10bef4eb63bcab434eb1ba890d6102b25",
       "imports": [
         "'node:fs'",
         "'node:fs'",
@@ -268,7 +268,7 @@
           "call": "mkdtempSync(join(realpathSync(options.parent ?? tmpdir()), prefix))"
         },
         {
-          "line": 100,
+          "line": 113,
           "kind": "cleanup-or-delete",
           "callee": "rmdir",
           "owner": "dispose",
@@ -276,7 +276,7 @@
           "call": "rmdir(path)"
         },
         {
-          "line": 126,
+          "line": 151,
           "kind": "cleanup-or-delete",
           "callee": "dispose",
           "owner": "cleanup",
@@ -3386,7 +3386,7 @@
     },
     {
       "file": "src/installer/__tests__/fixture-allocation.test.ts",
-      "sha256": "4010e62170c41ddf823573e822968756ea88e1d63eca2030a9cc8fafc2d837df",
+      "sha256": "fd49b36903788ac9fa5d2bc5a95d0001727f4e36b76c2acf9cbae00fb9c2f164",
       "imports": [
         "'node:test'",
         "'node:assert/strict'",
@@ -4990,7 +4990,7 @@
     },
     {
       "file": "src/installer/__tests__/ollama-production-worker.test.ts",
-      "sha256": "c2805ee4954cfcbce97d16819ac8bc89c33cd7e92a3a2ba2eb8b6d7bfe2f0f8b",
+      "sha256": "b0ecf8a3c396b86dc8485ca06edc8d60a79bc13f85f5cfdc0617aa23c43e42e7",
       "imports": [
         "'node:assert/strict'",
         "'node:events'",
@@ -5569,7 +5569,7 @@
     },
     {
       "file": "src/installer/__tests__/ollama-service.test.ts",
-      "sha256": "be2b0944e0e418276d3d2738dd73421316ef590a4895c95b3601dbc0d689837c",
+      "sha256": "e8198c3c83ae022496840bee48ce0515727afa73aa40fbaf136d91e0179aec70",
       "imports": [
         "'node:assert/strict'",
         "'node:events'",
@@ -5800,7 +5800,7 @@
           "call": "fixture()"
         },
         {
-          "line": 322,
+          "line": 331,
           "kind": "cleanup-or-delete",
           "callee": "f.cleanup",
           "owner": "serviceTest:'retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness'",
@@ -5808,7 +5808,7 @@
           "call": "f.cleanup()"
         },
         {
-          "line": 328,
+          "line": 337,
           "kind": "indirect-local-wrapper",
           "callee": "fixture",
           "owner": "serviceTest:'pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics'",
@@ -5816,7 +5816,7 @@
           "call": "fixture()"
         },
         {
-          "line": 344,
+          "line": 353,
           "kind": "cleanup-or-delete",
           "callee": "f.cleanup",
           "owner": "serviceTest:'pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics'",
@@ -5824,7 +5824,7 @@
           "call": "f.cleanup()"
         },
         {
-          "line": 349,
+          "line": 358,
           "kind": "indirect-local-wrapper",
           "callee": "fixture",
           "owner": "serviceTest:'retained-facts-survive-stale-finite-marker-without-repair-or-replay'",
@@ -5832,7 +5832,7 @@
           "call": "fixture()"
         },
         {
-          "line": 360,
+          "line": 369,
           "kind": "cleanup-or-delete",
           "callee": "f.cleanup",
           "owner": "serviceTest:'retained-facts-survive-stale-finite-marker-without-repair-or-replay'",
@@ -6266,7 +6266,7 @@
     },
     {
       "file": "src/installer/__tests__/owned-runtime-home.test.ts",
-      "sha256": "6a38978357819f07da4c459b36285828b4ba42364125e675d77bf45ef6f1040a",
+      "sha256": "594b559941ff07b5230ecda17fd855055f3370eb17d35196984e566e63ab35f6",
       "imports": [
         "'node:test'",
         "'node:assert/strict'",
@@ -6274,6 +6274,7 @@
         "'node:fs/promises'",
         "'node:path'",
         "'node:events'",
+        "'./_dev-fixture-links.js'",
         "'./_owned-runtime-home.js'",
         "'../../daemon/tools/__tests__/_proc.js'"
       ],
@@ -6281,7 +6282,7 @@
       "captureReferences": true,
       "records": [
         {
-          "line": 11,
+          "line": 12,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup restores directory write only after positive resource and child closure'",
@@ -6289,7 +6290,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 21,
+          "line": 22,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup restores directory write only after positive resource and child closure'",
@@ -6297,7 +6298,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 26,
+          "line": 27,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup restores directory write only after positive resource and child closure'",
@@ -6305,7 +6306,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 30,
+          "line": 31,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup unlinks only declared fixture links without touching external targets'",
@@ -6313,7 +6314,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 30,
+          "line": 31,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup unlinks only declared fixture links without touching external targets'",
@@ -6321,7 +6322,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 30,
+          "line": 31,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "ownedRuntimeHome().catch:async cause => { await home.cleanup(); throw cause; }",
@@ -6329,7 +6330,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 36,
+          "line": 37,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup unlinks only declared fixture links without touching external targets'",
@@ -6337,7 +6338,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 39,
+          "line": 40,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup unlinks only declared fixture links without touching external targets'",
@@ -6345,7 +6346,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 39,
+          "line": 40,
           "kind": "cleanup-or-delete",
           "callee": "external.cleanup",
           "owner": "test:'owned runtime cleanup unlinks only declared fixture links without touching external targets'",
@@ -6353,7 +6354,7 @@
           "call": "external.cleanup()"
         },
         {
-          "line": 43,
+          "line": 44,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6361,7 +6362,7 @@
           "call": "ownedRuntimeHome('insrc-parent-')"
         },
         {
-          "line": 47,
+          "line": 48,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6369,7 +6370,7 @@
           "call": "ownedRuntimeHome('fresh-', { parent: parent.root })"
         },
         {
-          "line": 49,
+          "line": 50,
           "kind": "cleanup-or-delete",
           "callee": "child.cleanup",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6377,7 +6378,7 @@
           "call": "child.cleanup()"
         },
         {
-          "line": 51,
+          "line": 52,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6385,7 +6386,7 @@
           "call": "ownedRuntimeHome('fresh-', { parent: sibling })"
         },
         {
-          "line": 52,
+          "line": 53,
           "kind": "cleanup-or-delete",
           "callee": "child?.cleanup",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6393,7 +6394,7 @@
           "call": "child?.cleanup()"
         },
         {
-          "line": 52,
+          "line": 53,
           "kind": "cleanup-or-delete",
           "callee": "parent.cleanup",
           "owner": "test:'owned runtime capture creates a fresh child under an explicit parent without adopting siblings'",
@@ -6401,7 +6402,7 @@
           "call": "parent.cleanup()"
         },
         {
-          "line": 56,
+          "line": 57,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup unlinks captured fixture sockets only after original child closure'",
@@ -6409,7 +6410,7 @@
           "call": "ownedRuntimeHome('insrc-socket-')"
         },
         {
-          "line": 62,
+          "line": 63,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup unlinks captured fixture sockets only after original child closure'",
@@ -6417,7 +6418,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 64,
+          "line": 65,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup unlinks captured fixture sockets only after original child closure'",
@@ -6425,7 +6426,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 68,
+          "line": 69,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption'",
@@ -6433,7 +6434,7 @@
           "call": "ownedRuntimeHome('insrc-socket-')"
         },
         {
-          "line": 71,
+          "line": 72,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup retains unknown sockets and refuses retrospective socket adoption'",
@@ -6441,7 +6442,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 78,
+          "line": 79,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup retains a root with an undeclared symlink before chmod'",
@@ -6449,7 +6450,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 80,
+          "line": 81,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup retains a root with an undeclared symlink before chmod'",
@@ -6457,7 +6458,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 87,
+          "line": 88,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup refuses replacement roots and never adopts a caller path'",
@@ -6465,7 +6466,7 @@
           "call": "ownedRuntimeHome('../foreign-')"
         },
         {
-          "line": 88,
+          "line": 89,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup refuses replacement roots and never adopts a caller path'",
@@ -6473,7 +6474,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 91,
+          "line": 92,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup refuses replacement roots and never adopts a caller path'",
@@ -6481,7 +6482,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 99,
+          "line": 100,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup retains failed resource closure and explicit uncertainty'",
@@ -6489,7 +6490,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 102,
+          "line": 103,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup retains failed resource closure and explicit uncertainty'",
@@ -6497,7 +6498,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 110,
+          "line": 111,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup is awaited for a partially allocated protected fixture'",
@@ -6505,7 +6506,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 113,
+          "line": 114,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "<anonymous>",
@@ -6513,7 +6514,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 119,
+          "line": 120,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup retains unconfirmed resources after its bounded wait'",
@@ -6521,7 +6522,7 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 120,
+          "line": 121,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup retains unconfirmed resources after its bounded wait'",
@@ -6529,7 +6530,7 @@
           "call": "home.cleanup()"
         },
         {
-          "line": 129,
+          "line": 130,
           "kind": "fixture-factory",
           "callee": "ownedRuntimeHome",
           "owner": "test:'owned runtime cleanup bounds traversal before changing protected directory modes'",
@@ -6537,10 +6538,138 @@
           "call": "ownedRuntimeHome()"
         },
         {
-          "line": 132,
+          "line": 133,
           "kind": "cleanup-or-delete",
           "callee": "home.cleanup",
           "owner": "test:'owned runtime cleanup bounds traversal before changing protected directory modes'",
+          "wait": "unawaited-or-enclosed",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 144,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime cleanup disposes the declared esbuild internal pair only after original actor and res",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-')"
+        },
+        {
+          "line": 159,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime cleanup disposes the declared esbuild internal pair only after original actor and res",
+          "wait": "unawaited-or-enclosed",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 167,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime cleanup disposes the declared esbuild internal pair only after original actor and res",
+          "wait": "await",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 171,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime hardlink declaration rejects external names and duplicate aliases'",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-')"
+        },
+        {
+          "line": 172,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime hardlink declaration rejects external names and duplicate aliases'",
+          "wait": "unawaited-or-enclosed",
+          "call": "ownedRuntimeHome('insrc-pair-external-')"
+        },
+        {
+          "line": 172,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "ownedRuntimeHome('insrc-pair-external-').catch:async cause => { await home.cleanup(); throw cause; }",
+          "wait": "await",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 181,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime hardlink declaration rejects external names and duplicate aliases'",
+          "wait": "await",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 181,
+          "kind": "cleanup-or-delete",
+          "callee": "external.cleanup",
+          "owner": "test:'owned runtime hardlink declaration rejects external names and duplicate aliases'",
+          "wait": "await",
+          "call": "external.cleanup()"
+        },
+        {
+          "line": 186,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod'",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-')"
+        },
+        {
+          "line": 191,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod'",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-external-')"
+        },
+        {
+          "line": 193,
+          "kind": "cleanup-or-delete",
+          "callee": "external.cleanup",
+          "owner": "test:'owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod'",
+          "wait": "unawaited-or-enclosed",
+          "call": "external.cleanup()"
+        },
+        {
+          "line": 199,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod'",
+          "wait": "unawaited-or-enclosed",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 209,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime cleanup retains missing or replaced declared pair members before chmod'",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-')"
+        },
+        {
+          "line": 215,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime cleanup retains missing or replaced declared pair members before chmod'",
+          "wait": "unawaited-or-enclosed",
+          "call": "home.cleanup()"
+        },
+        {
+          "line": 224,
+          "kind": "fixture-factory",
+          "callee": "ownedRuntimeHome",
+          "owner": "test:'owned runtime cleanup retains a declared internal pair when original resource closure fails'",
+          "wait": "await",
+          "call": "ownedRuntimeHome('insrc-pair-')"
+        },
+        {
+          "line": 229,
+          "kind": "cleanup-or-delete",
+          "callee": "home.cleanup",
+          "owner": "test:'owned runtime cleanup retains a declared internal pair when original resource closure fails'",
           "wait": "unawaited-or-enclosed",
           "call": "home.cleanup()"
         }
@@ -6717,7 +6846,7 @@
     },
     {
       "file": "src/installer/__tests__/production-peers.test.ts",
-      "sha256": "7575dbdedb79901c1f07d292d0927346d141624438976629993f85878ddf8eac",
+      "sha256": "399af6326f25317d279b102d576f0e516566ee79e82694b8dd28613e1b11a570",
       "imports": [
         "'node:crypto'",
         "'node:assert/strict'",
@@ -6818,7 +6947,7 @@
           "call": "ollamaFixture('fixture')"
         },
         {
-          "line": 117,
+          "line": 118,
           "kind": "cleanup-or-delete",
           "callee": "base.cleanup",
           "owner": "privateRuntimeTest:import.meta.url",

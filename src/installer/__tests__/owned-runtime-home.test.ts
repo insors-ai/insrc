@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FileHandle } from 'node:fs/promises';
-import { chmod, lstat, mkdir, open, readFile, rename, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, lstat, mkdir, open, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { once } from 'node:events';
+import { allowDevFixtureLinks } from './_dev-fixture-links.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 
@@ -136,4 +137,97 @@ test('owned runtime cleanup bounds traversal before changing protected directory
   if (process.platform !== 'win32') assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
   assert.equal((await lstat(current)).isDirectory(), true);
   t.diagnostic(`Retained bounded-tree fixture: ${home.root}`);
+});
+
+
+test('owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure', { skip: process.platform === 'win32' }, async () => {
+  const home = await ownedRuntimeHome('insrc-pair-');
+  const first = join(home.root, 'node_modules/esbuild/bin/esbuild');
+  const second = join(home.root, 'node_modules/@esbuild', `${process.platform}-${process.arch}`, 'bin/esbuild');
+  let handle: FileHandle | undefined, close: (() => void) | undefined;
+  try {
+    await mkdir(dirname(first), { recursive: true, mode: 0o700 });
+    await mkdir(dirname(second), { recursive: true, mode: 0o700 });
+    await writeFile(first, 'exact private esbuild pair', { mode: 0o400 }); await link(first, second);
+    await allowDevFixtureLinks(home);
+    handle = await open(first); const before = await handle.stat();
+    assert.equal(before.nlink, 2); assert.equal((await lstat(second)).ino, before.ino);
+    const child = home.trackChild(spawnFixture(process.execPath,
+      ['-e', "process.stdout.write('ready');setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'pipe'] }));
+    await once(child.stdout!, 'data');
+    home.trackResource(new Promise<void>(resolve => { close = resolve; }));
+    await chmod(home.root, 0o500); const disposal = home.cleanup();
+    let ended = false; void disposal.then(() => { ended = true; }, () => {});
+    await new Promise(resolve => setTimeout(resolve, 30));
+    assert.equal(ended, false); assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+    assert.equal((await handle.stat()).mode, before.mode); assert.equal((await handle.stat()).nlink, 2);
+    await handle.close(); handle = undefined; close!(); await disposal;
+    assert.notEqual(child.exitCode === null && child.signalCode === null, true);
+    await assert.rejects(lstat(home.root), { code: 'ENOENT' });
+  } finally { try { await handle?.close(); close?.(); } finally { await home.cleanup(); } }
+});
+
+test('owned runtime hardlink declaration rejects external names and duplicate aliases', { skip: process.platform === 'win32' }, async () => {
+  const home = await ownedRuntimeHome('insrc-pair-');
+  const external = await ownedRuntimeHome('insrc-pair-external-').catch(async cause => { await home.cleanup(); throw cause; });
+  try {
+    const first = join(home.root, 'file'), outside = join(external.root, 'file');
+    await writeFile(first, 'local', { mode: 0o400 }); await writeFile(outside, 'external', { mode: 0o400 });
+    const before = await lstat(outside);
+    assert.throws(() => home.allowFixtureHardlinkPair(first, outside), { code: 'fixture-cleanup-uncertain' });
+    assert.throws(() => home.allowFixtureHardlinkPair(first, join(home.root, 'sub', '..', 'file')), { code: 'fixture-cleanup-uncertain' });
+    assert.equal((await lstat(outside)).mode, before.mode); assert.equal((await lstat(outside)).nlink, 1);
+    assert.equal(await readFile(outside, 'utf8'), 'external');
+  } finally { try { await home.cleanup(); } finally { await external.cleanup(); } }
+});
+
+test('owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod', { skip: process.platform === 'win32' }, async t => {
+  for (const mode of ['undeclared', 'third-external-link']) {
+    const home = await ownedRuntimeHome('insrc-pair-');
+    const first = join(home.root, 'first'), second = join(home.root, 'second');
+    await writeFile(first, 'retain', { mode: 0o400 }); await link(first, second);
+    if (mode === 'third-external-link') {
+      home.allowFixtureHardlinkPair(first, second);
+      const external = await ownedRuntimeHome('insrc-pair-external-'), outside = join(external.root, 'third');
+      await link(first, outside); await chmod(external.root, 0o500);
+      await assert.rejects(external.cleanup(), { code: 'fixture-cleanup-uncertain' });
+      assert.equal(await readFile(outside, 'utf8'), 'retain'); assert.equal((await lstat(outside)).mode & 0o777, 0o400);
+      assert.equal((await lstat(external.root)).mode & 0o777, 0o500);
+      t.diagnostic(`Retained external third alias: ${external.root}`);
+    }
+    await chmod(home.root, 0o500);
+    await assert.rejects(home.cleanup(), { code: 'fixture-cleanup-uncertain' });
+    assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+    assert.equal((await lstat(first)).nlink, mode === 'undeclared' ? 2 : 3);
+    assert.equal((await lstat(first)).mode & 0o777, 0o400);
+    t.diagnostic(`Retained ${mode} hardlink fixture: ${home.root}`);
+  }
+});
+
+test('owned runtime cleanup retains missing or replaced declared pair members before chmod', { skip: process.platform === 'win32' }, async t => {
+  for (const mode of ['missing', 'replaced']) {
+    const home = await ownedRuntimeHome('insrc-pair-');
+    const first = join(home.root, 'first'), second = join(home.root, 'second');
+    await writeFile(first, 'retain original', { mode: 0o400 }); await link(first, second);
+    home.allowFixtureHardlinkPair(first, second); await unlink(second);
+    if (mode === 'replaced') await writeFile(second, 'retain replacement', { mode: 0o400 });
+    await chmod(home.root, 0o500);
+    await assert.rejects(home.cleanup(), { code: 'fixture-cleanup-uncertain' });
+    assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+    assert.equal(await readFile(first, 'utf8'), 'retain original');
+    if (mode === 'replaced') assert.equal(await readFile(second, 'utf8'), 'retain replacement');
+    t.diagnostic(`Retained ${mode} pair member: ${home.root}`);
+  }
+});
+
+test('owned runtime cleanup retains a declared internal pair when original resource closure fails', { skip: process.platform === 'win32' }, async t => {
+  const home = await ownedRuntimeHome('insrc-pair-');
+  const first = join(home.root, 'first'), second = join(home.root, 'second');
+  await writeFile(first, 'retain', { mode: 0o400 }); await link(first, second);
+  home.allowFixtureHardlinkPair(first, second); home.trackResource(Promise.reject(Error('original resource failed')));
+  await chmod(home.root, 0o500);
+  await assert.rejects(home.cleanup(), { code: 'fixture-cleanup-uncertain' });
+  assert.equal((await lstat(home.root)).mode & 0o777, 0o500);
+  assert.equal((await lstat(first)).nlink, 2); assert.equal((await lstat(second)).mode & 0o777, 0o400);
+  t.diagnostic(`Retained original-resource failure pair: ${home.root}`);
 });

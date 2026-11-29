@@ -39,6 +39,7 @@ function setup(now?: () => Date) {
 
 /** Seeds a scratch file directly in the fake. */
 const seed = (fake: ReturnType<typeof fakeScratchFs>, name: string, content: string, mtime: number): void => {
+  fake.dirs.add(ROOT);
   const path = `${ROOT}/${name}`;
   fake.files.set(path, Buffer.from(content, 'utf8'));
   fake.kinds.set(path, 'file');
@@ -255,7 +256,7 @@ test('scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat 
   assert.equal(entry.size, 13);
   // The read went through the opened fd: open -> fstat -> read(s) -> close, no readFile op.
   assert.equal(fake.ops('open').length, 1);
-  assert.equal(fake.ops('fstat').length, 1);
+  assert.equal(fake.ops('fstat').length, 2); // same descriptor checked before and after reading
   assert.ok(fake.ops('read').length >= 1);
   assert.equal(fake.ops('close').length, 1);
 

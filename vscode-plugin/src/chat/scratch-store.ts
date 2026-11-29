@@ -20,11 +20,13 @@
  */
 
 import { constants } from 'node:fs';
-import { link, lstat, mkdir, open, readdir, unlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { join, relative, resolve, sep } from 'node:path';
 import { errCode } from './async-util.js';
 import { HOME_SCRATCHPAD_SCOPE, type ScratchpadRef } from './scratch-identity.js';
+import { createScratchSourceReader, nodeScratchReadFs, ScratchStoreError, ScratchRefused, ScratchNotFound, type ScratchReadFs, type ScratchReadHandle } from '../../../src/shared/scratchpad-files.js';
+export { ScratchStoreError, ScratchRefused, ScratchNotFound } from '../../../src/shared/scratchpad-files.js';
 
 /** One scratchpad's metadata; `id` is the file basename. */
 export interface ScratchEntry {
@@ -40,10 +42,8 @@ export interface ScratchEntry {
  * symbolic link; open() returns a handle whose read/fstat operate on that fd,
  * so validation and read observe the same file.
  */
-export interface ScratchFs {
+export interface ScratchFs extends ScratchReadFs {
   mkdir(path: string): Promise<void>;
-  readdir(path: string): Promise<string[]>;
-  lstat(path: string): Promise<{ readonly isFile: boolean; readonly isSymbolicLink: boolean; readonly size: number; readonly mtimeMs: number; readonly ino: number }>;
   writeFile(path: string, data: Uint8Array): Promise<void>;
   /**
    * Exclusive, no-follow write for the update path: creates `path` ONLY when it
@@ -56,27 +56,15 @@ export interface ScratchFs {
  * concurrently recreated destination. There is deliberately no rename in this surface. */
   link(from: string, to: string): Promise<void>;
   unlink(path: string): Promise<void>;
-  open(path: string): Promise<ScratchFsHandle>;
 }
 
-export interface ScratchFsHandle {
-  read(): Promise<{ bytes: Uint8Array; bytesRead: number }>;
-  stat(): Promise<{ readonly isFile: boolean; readonly size: number; readonly mtimeMs: number; readonly ino: number }>;
-  close(): Promise<void>;
-}
+export type ScratchFsHandle = ScratchReadHandle;
 
 /** The node adapter: the production default when `fs` is omitted. */
 export const nodeScratchFs: ScratchFs = {
+  ...nodeScratchReadFs,
   mkdir: async (p) => {
     await mkdir(p, { recursive: true });
-  },
-  readdir: async (p) => {
-    const names = await readdir(p);
-    return names as string[];
-  },
-  lstat: async (p) => {
-    const s = await lstat(p);
-    return { isFile: s.isFile(), isSymbolicLink: s.isSymbolicLink(), size: s.size, mtimeMs: s.mtimeMs, ino: s.ino };
   },
   writeFile: (p, data) => writeFile(p, data),
   writeFileExclusive: async (p, data) => {
@@ -90,48 +78,8 @@ export const nodeScratchFs: ScratchFs = {
   },
   link: (from, to) => link(from, to),
   unlink: (p) => unlink(p),
-  open: async (p) => {
-    // O_NOFOLLOW: a symlink at the path yields ELOOP and is never followed.
-    const h = await open(p, constants.O_RDONLY | constants.O_NOFOLLOW);
-    return {
-      read: async () => {
-        const buf = Buffer.alloc(64 * 1024);
-        // position null: advance the fd's own position, so consecutive reads walk the file.
-        const { bytesRead } = await h.read(buf, 0, buf.length, null);
-        return { bytes: buf.subarray(0, bytesRead), bytesRead };
-      },
-      stat: async () => {
-        const s = await h.stat();
-        return { isFile: s.isFile(), size: s.size, mtimeMs: s.mtimeMs, ino: s.ino };
-      },
-      close: () => h.close(),
-    };
-  },
+
 };
-
-/** The store could not perform the operation (I/O, capacity, permissions). */
-export class ScratchStoreError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ScratchStoreError';
-  }
-}
-
-/** The id or file is refused (bad name, not inside the root, not a regular file, symlink). */
-export class ScratchRefused extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ScratchRefused';
-  }
-}
-
-/** The scratchpad named by the id does not exist (at open or at read on the same fd). */
-export class ScratchNotFound extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ScratchNotFound';
-  }
-}
 
 export interface ScratchStoreDeps {
   readonly root: string;
@@ -309,43 +257,10 @@ export function createScratchStore(deps: ScratchStoreDeps): ScratchStore {
     throw new ScratchStoreError('no free scratchpad name within the collision ladder');
   };
 
+  const sourceReader = createScratchSourceReader({ root, fs });
   const readScratch = async (id: string): Promise<{ entry: ScratchEntry; content: string }> => {
-    const path = resolveInside(id);
-    let handle;
-    try {
-      handle = await fs.open(path);
-    } catch (e) {
-      const code = errCode(e);
-      if (code === 'ENOENT') throw new ScratchNotFound(`'${id}' does not exist`);
-      if (code === 'ELOOP' || code === 'EISDIR') throw new ScratchRefused(`'${id}' is not a regular file and is refused`);
-      throw storeError(e);
-    }
-    try {
-      let st;
-      try {
-        st = await handle.stat();
-      } catch (e) {
-        if (errCode(e) === 'ENOENT') throw new ScratchNotFound(`'${id}' disappeared while reading`);
-        throw storeError(e);
-      }
-      if (!st.isFile) throw new ScratchRefused(`'${id}' is not a regular file`);
-      const chunks: Uint8Array[] = [];
-      for (;;) {
-        let chunk;
-        try {
-          chunk = await handle.read();
-        } catch (e) {
-          if (errCode(e) === 'ENOENT') throw new ScratchNotFound(`'${id}' disappeared while reading`);
-          throw storeError(e);
-        }
-        if (chunk.bytesRead === 0) break;
-        chunks.push(chunk.bytes);
-      }
-      const content = Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
-      return { entry: entryOf(id, st), content };
-    } finally {
-      try { await handle.close(); } catch { /* closing a read fd is best-effort */ }
-    }
+    const source = await sourceReader.read(id);
+    return { entry: entryOf(id, source.stat), content: source.content };
   };
 
   /** Bounded retries when a concurrent recreate surfaces as link() EEXIST on the destination. */

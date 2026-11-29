@@ -174,7 +174,7 @@ export function fakeScratchFs(): FakeScratchFs {
       if (k === 'dir') {
         let closed = false;
         const handle: ScratchFsHandle = {
-          read: async () => {
+          read: async (maxBytes = 64 * 1024) => {
             record({ op: 'read', path });
             if (closed) throw Object.assign(new Error('EBADF'), { code: 'EBADF' });
             throw Object.assign(new Error(`EISDIR: ${path}`), { code: 'EISDIR' });
@@ -194,14 +194,14 @@ export function fakeScratchFs(): FakeScratchFs {
       let closed = false;
       let pos = 0;
       const handle: ScratchFsHandle = {
-        read: async () => {
+        read: async (maxBytes = 64 * 1024) => {
           const e = record({ op: 'read', path });
           if (e !== undefined) throw e;
           if (closed) throw Object.assign(new Error('EBADF'), { code: 'EBADF' });
           // A file deleted between open and read reports ENOENT on the fd, like a real one.
           if (!files.has(path)) throw enoent(path);
           const data = files.get(path) ?? new Uint8Array();
-          const chunk = data.subarray(pos, pos + 64 * 1024);
+          const chunk = data.subarray(pos, pos + Math.min(64 * 1024, maxBytes));
           pos += chunk.length;
           return { bytes: chunk, bytesRead: chunk.length };
         },

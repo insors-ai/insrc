@@ -19,14 +19,14 @@ function readOnlyRequest(overrides: Partial<VibeTurnRequest> = {}): VibeTurnRequ
 	return { prompt: 'hi', outputMode: 'json', session: { kind: 'new' }, mode: 'read-only', ...overrides };
 }
 
-test("buildArgv's read-only branch emits exactly the two connector_insrc_* flags and no approval flag", () => {
+test("buildArgv's read-only branch emits exactly the two insrc_<toolId> display-name flags plus --auto-approve, regardless of request.approval (bugfix ISSUE-9583f52fe5a2248f: connector_insrc_* never matched a real tool name, and no approval flag meant every call -- allowed or not -- was denied by the default headless policy)", () => {
 	for (const approval of [undefined, 'default', 'manual', 'edit-auto', 'auto'] as const) {
 		const argv = _buildArgvForTests(readOnlyRequest(approval === undefined ? {} : { approval }), '/tmp/out');
-		assert.ok(!argv.includes('--auto-approve'), `approval=${String(approval)} must not add --auto-approve`);
+		assert.ok(argv.includes('--auto-approve'), `approval=${String(approval)} must still add --auto-approve (the fixed read-only profile ignores request.approval, same as before)`);
 		assert.ok(!argv.includes('--approval-policy'), `approval=${String(approval)} must not add --approval-policy`);
 		const enabledToolsPairs: string[] = [];
 		for (let i = 0; i < argv.length; i++) if (argv[i] === '--enabled-tools') enabledToolsPairs.push(argv[i + 1] as string);
-		assert.deepEqual(enabledToolsPairs, ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step']);
+		assert.deepEqual(enabledToolsPairs, ['insrc_insrc_analyze', 'insrc_insrc_analyze_step']);
 	}
 });
 

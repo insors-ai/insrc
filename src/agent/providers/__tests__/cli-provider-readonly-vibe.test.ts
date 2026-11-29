@@ -118,11 +118,11 @@ test("the recorded argv matching buildArgv's own values exactly except outputDir
 		await provider.runReadOnlySession<{ ok: boolean }>('analyze this', SCHEMA, { cwd: f.dir, deadlineMs: 20_000 });
 		const [call] = f.calls();
 		assert.ok(call !== undefined);
-		assert.ok(!call.args.includes('--auto-approve'));
+		assert.ok(call.args.includes('--auto-approve'), 'bugfix ISSUE-9583f52fe5a2248f: the read-only profile now adds --auto-approve so the two allowed tools can actually complete');
 		assert.ok(!call.args.includes('--approval-policy'));
 		const enabledToolsPairs: string[] = [];
 		for (let i = 0; i < call.args.length; i++) if (call.args[i] === '--enabled-tools') enabledToolsPairs.push(call.args[i + 1] as string);
-		assert.deepEqual(enabledToolsPairs, ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step']);
+		assert.deepEqual(enabledToolsPairs, ['insrc_insrc_analyze', 'insrc_insrc_analyze_step']);
 	} finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
 

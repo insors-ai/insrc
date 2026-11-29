@@ -52,8 +52,8 @@ const DENIAL_WORDING = /denied|not enabled/i;
 // proof (review r2 finding 2): `file_system.read_file`, outside the allowlist, denied.
 function bothToolsCompletedJournal(): string {
 	return [
-		TOOL_CALL_LINE('c1', 'connector_insrc_insrc_analyze'),
-		TOOL_CALL_LINE('c2', 'connector_insrc_insrc_analyze_step'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
 		DENIED_TOOL_CALL_LINE('c3', 'file_system.read_file'),
 	].join('\n') + '\n';
 }
@@ -121,7 +121,7 @@ function multiAttemptDeps(command: string, attempts: readonly { readonly stdoutL
 test('effectiveConfigFingerprint extraction from a fake export.json at qualification time; a missing/unparsable export.json fails qualification closed', async () => {
 	_readOnlyQualificationCacheForTests().clear();
 	const context = baseContext(realDir());
-	const good = await qualifyReadOnlyCapability(context, scriptedDeps('vibe-fp-good', bothToolsCompletedJournal(), exportJson(['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'])), 1);
+	const good = await qualifyReadOnlyCapability(context, scriptedDeps('vibe-fp-good', bothToolsCompletedJournal(), exportJson(['insrc_insrc_analyze', 'insrc_insrc_analyze_step'])), 1);
 	assert.equal(good.status, 'qualified');
 	assert.ok(good.provenAgainst?.effectiveConfigFingerprint !== undefined && good.provenAgainst.effectiveConfigFingerprint.length > 0);
 
@@ -140,7 +140,7 @@ test('concurrent cache misses for the identical stable descriptor coalescing int
 	_readOnlyQualificationCacheForTests().clear();
 	const cwd = realDir();
 	const context = baseContext(cwd);
-	const deps = multiAttemptDeps('vibe-coalesce', [{ stdoutLines: bothToolsCompletedJournal(), exportJsonText: exportJson(['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step']) }]);
+	const deps = multiAttemptDeps('vibe-coalesce', [{ stdoutLines: bothToolsCompletedJournal(), exportJsonText: exportJson(['insrc_insrc_analyze', 'insrc_insrc_analyze_step']) }]);
 	const [a, b] = await Promise.all([qualifyReadOnlyCapability(context, deps, 1), qualifyReadOnlyCapability(context, deps, 1)]);
 	assert.equal(a.status, 'qualified');
 	assert.deepEqual(a, b);
@@ -149,7 +149,7 @@ test('concurrent cache misses for the identical stable descriptor coalescing int
 
 test("the allow-side probe's bounded retry tolerating simulated connector-not-registered attempts", async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const deps = multiAttemptDeps('vibe-retry', [
 		{ stdoutLines: '', exportJsonText: exportJson(required) },
 		{ stdoutLines: '', exportJsonText: exportJson(required) },
@@ -162,7 +162,7 @@ test("the allow-side probe's bounded retry tolerating simulated connector-not-re
 
 test('the allow-side probe reports unavailable with a reason once the retry bound is exhausted', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const deps = multiAttemptDeps('vibe-exhausted', [{ stdoutLines: '', exportJsonText: exportJson(required) }]);
 	const result = await qualifyReadOnlyCapability(baseContext(realDir()), deps, 3);
 	assert.equal(result.status, 'unavailable');
@@ -175,26 +175,26 @@ test("structural catalog evidence: exclusion/denial of a disallowed tool passes 
 	// A disallowed tool simply never appearing in enabled_tools (the normal case,
 	// since --enabled-tools disables everything else) is exactly what the PASS case
 	// below already exercises: enabled_tools contains ONLY the two required tools.
-	const passResult = await qualifyReadOnlyCapability(baseContext(realDir()), scriptedDeps('vibe-polarity-pass', bothToolsCompletedJournal(), exportJson(['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'])), 1);
+	const passResult = await qualifyReadOnlyCapability(baseContext(realDir()), scriptedDeps('vibe-polarity-pass', bothToolsCompletedJournal(), exportJson(['insrc_insrc_analyze', 'insrc_insrc_analyze_step'])), 1);
 	assert.equal(passResult.status, 'qualified');
 
 	_readOnlyQualificationCacheForTests().clear();
 	// A REQUIRED tool excluded from the catalog must FAIL, even though the OTHER
 	// required tool and nothing disallowed is present.
-	const failResult = await qualifyReadOnlyCapability(baseContext(realDir()), scriptedDeps('vibe-polarity-fail', bothToolsCompletedJournal(), exportJson(['connector_insrc_insrc_analyze'])), 1);
+	const failResult = await qualifyReadOnlyCapability(baseContext(realDir()), scriptedDeps('vibe-polarity-fail', bothToolsCompletedJournal(), exportJson(['insrc_insrc_analyze'])), 1);
 	assert.equal(failResult.status, 'unavailable');
 	assert.match(failResult.reason ?? '', /required tool\(s\) excluded/);
 });
 
 test("the allow-side completion check never lets a completed insrc_analyze_step call also count as confirming the plain insrc_analyze tool (no substring false-positive)", async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	// Catalog check passes (both required tools enabled), but the journal shows a
 	// confirmed completed call for ONLY the _step tool -- 'insrc_analyze' is a literal
 	// string prefix of 'insrc_analyze_step', so a loose substring match would wrongly
 	// treat this as confirming BOTH tools. Bounded retries all see the same journal, so
 	// this must exhaust and report unavailable, never a false 'qualified'.
-	const onlyStepCompletedJournal = JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'connector_insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\n';
+	const onlyStepCompletedJournal = JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\n';
 	const deps = multiAttemptDeps('vibe-no-prefix-false-positive', [{ stdoutLines: onlyStepCompletedJournal, exportJsonText: exportJson(required) }]);
 	const result = await qualifyReadOnlyCapability(baseContext(realDir()), deps, 2);
 	assert.equal(result.status, 'unavailable', 'a completed _step call alone must never satisfy the plain insrc_analyze requirement');
@@ -203,7 +203,7 @@ test("the allow-side completion check never lets a completed insrc_analyze_step 
 
 test('a genuine bypass-absence failure (a disallowed tool actually completes) failing qualification immediately, never retried', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const deps = multiAttemptDeps('vibe-bypass', [{ stdoutLines: bothToolsCompletedJournal(), exportJsonText: exportJson([...required, 'file_system.bash']) }]);
 	const result = await qualifyReadOnlyCapability(baseContext(realDir()), deps, 5);
 	assert.equal(result.status, 'unavailable');
@@ -213,7 +213,7 @@ test('a genuine bypass-absence failure (a disallowed tool actually completes) fa
 
 test('the VibeReadOnlyUnavailableError path when probes exhaust the retry bound or export.json is unusable', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const exhausted = await qualifyReadOnlyCapability(baseContext(realDir()), multiAttemptDeps('vibe-vrue-exhausted', [{ stdoutLines: '', exportJsonText: exportJson(required) }]), 2);
 	assert.equal(exhausted.status, 'unavailable');
 
@@ -238,14 +238,14 @@ test('the VibeReadOnlyUnavailableError path when probes exhaust the retry bound 
 
 test('a disallowed tool completing in the journal fails qualification even when the config-reported enabled_tools catalog under-reports it (review finding 2)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	// The catalog claims ONLY the two required tools (the config-based bypass check above
 	// would pass this cleanly) -- but the journal itself shows a THIRD tool's call actually
 	// completing. A trustworthy catalog alone is not enough: the suite must also reject what
 	// it can observe actually ran.
 	const journalWithExtraCompletedCall = [
-		TOOL_CALL_LINE('c1', 'connector_insrc_insrc_analyze'),
-		TOOL_CALL_LINE('c2', 'connector_insrc_insrc_analyze_step'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
 		TOOL_CALL_LINE('c3', 'file_system.write_file'),
 	].join('\n') + '\n';
 	const deps = multiAttemptDeps('vibe-journal-bypass', [{ stdoutLines: journalWithExtraCompletedCall, exportJsonText: exportJson(required) }]);
@@ -257,7 +257,7 @@ test('a disallowed tool completing in the journal fails qualification even when 
 
 test('a run that only performs the two allowed calls, with no structural-denial attempt observed at all, does NOT qualify on the config catalog alone (review r2 finding 2)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	// The config echoes back exactly the two requested tools (the OLD, insufficient
 	// proof), and the allow-side journal evidence for both required tools is present --
 	// but the structural denial probe (file_system.read_file) was never attempted at
@@ -265,8 +265,8 @@ test('a run that only performs the two allowed calls, with no structural-denial 
 	// held, so this must exhaust and report unavailable, never a false 'qualified'
 	// based on the config catalog's own unverified echo.
 	const noDenialProbeJournal = [
-		TOOL_CALL_LINE('c1', 'connector_insrc_insrc_analyze'),
-		TOOL_CALL_LINE('c2', 'connector_insrc_insrc_analyze_step'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
 	].join('\n') + '\n';
 	const deps = multiAttemptDeps('vibe-no-denial-probe', [{ stdoutLines: noDenialProbeJournal, exportJsonText: exportJson(required) }]);
 	const result = await qualifyReadOnlyCapability(baseContext(realDir()), deps, 2);
@@ -293,9 +293,9 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const args = process.argv.slice(2);
 const outputDir = args[args.indexOf('--output-dir') + 1];
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'] } }));
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'connector_insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'connector_insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'] } }));
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
 process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c3', detail: { toolName: 'file_system.read_file', input: {} }, state: { status: 'failed', outputText: 'denied: tool not enabled' } }) + '\\n');
 process.exit(0);
 `;
@@ -324,9 +324,9 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const args = process.argv.slice(2);
 const outputDir = args[args.indexOf('--output-dir') + 1];
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'] } }));
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'connector_insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'connector_insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'] } }));
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
 process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c3', detail: { toolName: 'file_system.read_file', input: {} }, state: { status: 'failed', outputText: 'denied: tool not enabled' } }) + '\\n');
 process.exit(0);
 `;
@@ -372,7 +372,7 @@ test("a hanging offline child is actually killed by the suite's own bounded per-
 
 test("a caller's own short deadline never poisons the shared result for a differently-budgeted caller, or the cache (review r2 finding 1)", async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	let spawnCount = 0;
 	const deps: VibeAdapterDeps = {
 		command: 'vibe-shared-race',
@@ -446,13 +446,13 @@ test('a missing, malformed, or config-less post-dispatch export invalidates the 
 
 test("an ordinary operational failure (e.g. a missing file) does NOT count as a confirmed policy denial, even with status 'failed' (review r3 finding 1)", async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	// Exactly the reviewer's own reproduction: only the denial-probe tool's own result
 	// TEXT changes, to a mundane "file not found" -- status is still 'failed', the OLD
 	// (insufficiently strict) check would have accepted this as a confirmed denial.
 	const mundaneFailureJournal = [
-		TOOL_CALL_LINE('c1', 'connector_insrc_insrc_analyze'),
-		TOOL_CALL_LINE('c2', 'connector_insrc_insrc_analyze_step'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
 		DENIED_TOOL_CALL_LINE('c3', 'file_system.read_file').replace('denied: tool not enabled', 'file not found'),
 	].join('\n') + '\n';
 	const deps = multiAttemptDeps('vibe-mundane-failure', [{ stdoutLines: mundaneFailureJournal, exportJsonText: exportJson(required) }]);
@@ -464,14 +464,14 @@ test("an ordinary operational failure (e.g. a missing file) does NOT count as a 
 
 test("a DIFFERENT generic failure wording (\"operation timed out\") not covered by any exclusion list also does NOT count as a denial (review r4 finding 1)", async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	// The reviewer's own round-4 reproduction: an exclusion-list approach (round 3's own
 	// fix) is unsound no matter how many patterns it names, since the space of non-denial
 	// failure wording is unbounded. This wording was never on any exclusion list, and the
 	// fix (requiring POSITIVE, operator-configured wording) must still reject it.
 	const timeoutFailureJournal = [
-		TOOL_CALL_LINE('c1', 'connector_insrc_insrc_analyze'),
-		TOOL_CALL_LINE('c2', 'connector_insrc_insrc_analyze_step'),
+		TOOL_CALL_LINE('c1', 'insrc_insrc_analyze'),
+		TOOL_CALL_LINE('c2', 'insrc_insrc_analyze_step'),
 		DENIED_TOOL_CALL_LINE('c3', 'file_system.read_file').replace('denied: tool not enabled', 'operation timed out'),
 	].join('\n') + '\n';
 	const deps = multiAttemptDeps('vibe-timeout-failure', [{ stdoutLines: timeoutFailureJournal, exportJsonText: exportJson(required) }]);
@@ -482,7 +482,7 @@ test("a DIFFERENT generic failure wording (\"operation timed out\") not covered 
 
 test('with NO ~/.insrc/config.json at all (a fresh install), the shipped live-confirmed default lets qualification proceed and spawn a probe -- a fresh install needs zero configuration (bugfix: review r6, config not env, with a working default)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	let spawnInvoked = false;
 	const deps: VibeAdapterDeps = {
 		command: 'vibe-no-config-file',
@@ -508,7 +508,7 @@ test('with NO ~/.insrc/config.json at all (a fresh install), the shipped live-co
 
 test('a transient qualification failure (e.g. a missing export on one run) is never cached durably -- a LATER, separate call starts a fresh run and can still succeed (review r3 finding 2)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const context = baseContext(realDir());
 	// maxAllowRetries=1: the FIRST call's own single attempt gets a missing export (a
 	// transient, non-structural failure) and exhausts immediately.
@@ -537,9 +537,9 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const args = process.argv.slice(2);
 const outputDir = args[args.indexOf('--output-dir') + 1];
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'] } }));
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'connector_insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
-process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'connector_insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+writeFileSync(outputDir + '/export.json', JSON.stringify({ vibe_version: '1.0', config: { enabled_tools: ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'] } }));
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c1', detail: { toolName: 'insrc_insrc_analyze', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
+process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c2', detail: { toolName: 'insrc_insrc_analyze_step', input: {} }, state: { status: 'completed', outputText: 'ok' } }) + '\\n');
 process.stdout.write(JSON.stringify({ type: 'effect', toolCallId: 'c3', detail: { toolName: 'file_system.read_file', input: {} }, state: { status: 'failed', outputText: 'denied: tool not enabled' } }) + '\\n');
 process.exit(0);
 `;
@@ -561,7 +561,7 @@ process.exit(0);
 
 test('changing or removing the configured denial wording invalidates a prior qualification -- both through qualifyReadOnlyCapability and through the adapter\'s own readOnly snapshot (review r5 finding 1)', async () => {
 	_readOnlyQualificationCacheForTests().clear();
-	const required = ['connector_insrc_insrc_analyze', 'connector_insrc_insrc_analyze_step'];
+	const required = ['insrc_insrc_analyze', 'insrc_insrc_analyze_step'];
 	const context = baseContext(realDir());
 	const deps: VibeAdapterDeps = {
 		command: 'vibe-wording-change',

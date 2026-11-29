@@ -504,7 +504,7 @@ function effectiveConfigFingerprintFrom(exportObj: Record<string, unknown>): str
  *  to the STEP tool alone also count as confirming the (never-actually-called) plain tool,
  *  pushing qualification toward a false 'qualified' verdict -- the dangerous direction. */
 function candidateNameForms(toolId: VibeInsrcAnalysisToolId): readonly string[] {
-	return [toolId, `connector_insrc_${toolId}`, `mcp_insrc.${toolId}`];
+	return [toolId, `insrc_${toolId}`, `connector_insrc_${toolId}`, `mcp_insrc.${toolId}`];
 }
 
 /** The full set of name forms ANY required tool may legitimately show up as -- used both to
@@ -713,7 +713,7 @@ async function runQualificationSuite(
 	maxAllowRetries: number,
 	denialWording: RegExp | undefined,
 ): Promise<QualificationOutcome> {
-	const required = VIBE_INSRC_ANALYSIS_TOOL_IDS.map(id => `connector_insrc_${id}`);
+	const required = VIBE_INSRC_ANALYSIS_TOOL_IDS.map(id => `insrc_${id}`);
 	const allowedNames = allowedCallNameForms();
 	const probeRequest: VibeTurnRequest = { prompt: QUALIFICATION_PROBE_PROMPT, outputMode: 'streaming', session: { kind: 'new' }, mode: 'read-only' };
 
@@ -911,11 +911,16 @@ export function buildArgv(request: VibeTurnRequest, outputDir: string): readonly
 	const args: string[] = ['-p', '--output', request.outputMode, '--output-dir', outputDir];
 	args.push(...buildSelectionArgs(request.session));
 	if (request.mode === 'read-only') {
-		// Fixed read-only launch profile (sc3): the two connector_insrc_* allow flags and
-		// NOTHING else approval-related, regardless of request.approval -- startTurn already
-		// rejects a read-only request carrying an approval setting, but this stays safe on
-		// its own terms too.
-		for (const toolId of VIBE_INSRC_ANALYSIS_TOOL_IDS) args.push('--enabled-tools', `connector_insrc_${toolId}`);
+		// Fixed read-only launch profile (sc3, bugfix ISSUE-9583f52fe5a2248f): --enabled-tools
+		// matches an MCP tool's own display name `{server}_{tool}` (insrc is the server alias
+		// in ~/.vibe/config.toml), not a `connector_` prefix -- that prefix is reserved for
+		// plugin connectors. --enabled-tools already disables every OTHER tool (bash, file
+		// writes, every other insrc tool) regardless of approval policy (live-confirmed), so
+		// --auto-approve here only lets the two now-correctly-named allowed tools actually
+		// complete instead of being denied by the default headless 'ask' policy -- it does not
+		// widen what's reachable.
+		for (const toolId of VIBE_INSRC_ANALYSIS_TOOL_IDS) args.push('--enabled-tools', `insrc_${toolId}`);
+		args.push(...buildApprovalArgs('auto'));
 	} else {
 		args.push(...buildApprovalArgs(request.approval));
 	}

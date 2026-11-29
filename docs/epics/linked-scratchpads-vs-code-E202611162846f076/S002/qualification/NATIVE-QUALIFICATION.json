@@ -11,9 +11,9 @@
       "version": "1.141.0",
       "passed": true,
       "record": "native-floor-authoring.json",
-      "sha256": "61071004b2c1c8d4276bb17ca888831454fb5183f4fe506b682cbbc7a1395196",
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG",
-      "runId": "5eaecd96-405c-4fdf-a3c3-f2c122bd4f8f",
+      "sha256": "b2ba2f9ee10dc6a77935264e33f2e2662fdffdcfbbcae1fb0ac67b3df9cf5f37",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-aD6HKf",
+      "runId": "d8554f9f-b5b9-4cbc-91c3-8a1be714ee43",
       "activeSources": [
         "scratch-editor-authoring-host.ts",
         "scratch-native-runner.ts",
@@ -67,9 +67,9 @@
       "version": "1.146.0",
       "passed": true,
       "record": "native-current-authoring.json",
-      "sha256": "2d7e224a0d5906b9b5760623ca56dd2ed00066017bca9f5737753d862b88b732",
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2Rn5A8",
-      "runId": "1d9b4843-9938-439f-ae4d-cf6565e52a69",
+      "sha256": "ddf34d98377806472d8230fbe317b4dea531f1a80b70e1f95006e4a8247fd932",
+      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0",
+      "runId": "51e49643-b6c8-40e5-b53d-bc59b91d6d9d",
       "activeSources": [
         "scratch-editor-authoring-host.ts",
         "scratch-native-runner.ts",
@@ -163,6 +163,11 @@
       "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-v0srYL/S002-native-result.json",
       "sha256": "549179fae34aae5019b2768fedd488b2455fa607bedda94c8509a4092f566e4a",
       "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-wP56s7/S002-native-result.json",
+      "sha256": "cd50eec36c2591af27880d2cea326188648ec40719bd62d3fc6b0989477674a2",
+      "state": "failed"
     }
   ],
   "notes": [
@@ -171,5 +176,10 @@
     "External saved change is verified through real daemon watcher/query freshness; this clean native document is explicitly reloaded before the subsequent edit to respect native save conflict checks.",
     "Private Xvfb, fixed private HOME source, production workers/IPC, workspace registry and Entity counts zero, observed process group cleanup; all full source/profile evidence stays on disk.",
     "Only Linux was qualified, on supported-floor 1.141.0 and current 1.146.0."
+  ],
+  "qualificationRevision": 2,
+  "coverageCorrections": [
+    "First t13 build gate failed for missing real-IPC late reply coverage and pending-validation/ENOSPC delete attempts. This revision adds actual completed wire response holds after Clear and real deletion, and actual row-delete attempts while validation result delivery is held and while recovery retain fails with ENOSPC.",
+    "Expanded authoring passes floor d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 and current 51e49643-b6c8-40e5-b53d-bc59b91d6d9d, each one pass and zero skips. Current prior initialization timeout 17f3e3db-dbac-4259-a640-76b797df03be remains failed and retained. No product timeout or source behavior was changed to make it pass."
   ]
 }

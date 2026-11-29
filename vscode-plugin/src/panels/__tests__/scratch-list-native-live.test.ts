@@ -32,8 +32,8 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
       };
       if (scenario === 'authoring') {
         const r = await launch('authoring');
-        for (const key of ['create', 'wholeSavedSearch', 'savedOnlyWhileDirty', 'nativeSave', 'externalChange', 'clearAndOpen', 'cancelDelete', 'cleanDelete', 'ipc']) assert.ok(r.checks?.savedDaemonIntegration?.[key], `Missing real-daemon check ${key}`);
-        for (const key of ['lockedClosedChatSend', 'nativeLinkFieldPaste', 'failedRecoveryFallback', 'pendingDeleteCancelled', 'dirtyDeleteCancelled', 'recoveryDeleteCancelled', 'cleanBrowseDelete']) assert.ok(r.checks?.[key], `Missing S001 authoring regression ${key}`);
+        for (const key of ['create', 'wholeSavedSearch', 'savedOnlyWhileDirty', 'nativeSave', 'externalChange', 'clearAndOpen', 'cancelDelete', 'cleanDelete', 'lateReplyAfterClear', 'lateReplyAfterMutation', 'ipc']) assert.ok(r.checks?.savedDaemonIntegration?.[key], `Missing real-daemon check ${key}`);
+        for (const key of ['lockedClosedChatSend', 'nativeLinkFieldPaste', 'failedRecoveryFallback', 'failedRecoveryDeleteCancelled', 'pendingValidationDeleteCancelled', 'pendingDeleteCancelled', 'dirtyDeleteCancelled', 'recoveryDeleteCancelled', 'cleanBrowseDelete']) assert.ok(r.checks?.[key], `Missing S001 authoring regression ${key}`);
       } else if (scenario === 'native') {
         const r = await launch('native'); assert.ok(r.nativeSave && r.nativeUndo && r.nativeRedo && r.nativeAutosave && r.wrongTargetRefused);
         for (const action of ['save', 'undo', 'redo', 'autosave']) assert.equal(r.pendingActions?.[action], true);

@@ -8,9 +8,12 @@ import type { ScratchStore } from '../../../chat/scratch-store.js';
 import type { ScratchPanels } from '../../scratch-panels.js';
 import type { createScratchRefresh } from '../../scratch-refresh.js';
 import type { nativeBrowserAction } from './scratch-native-cdp.js';
+import type { nativeScratchListModels } from './scratch-native-list-models.js';
+import type { registerScratchEditor } from '../../scratch-editor-native.js';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 export async function savedListNativeChecks(deps: {
-  store: ScratchStore; panels: ScratchPanels; refresh: ReturnType<typeof createScratchRefresh>;
+  store: ScratchStore; panels: ScratchPanels; refresh: ReturnType<typeof createScratchRefresh>; native: ReturnType<typeof registerScratchEditor>;
+  holdBrowseReply: ReturnType<typeof nativeScratchListModels>['holdBrowseReply'];
   chatHost: { open(): unknown }; open(id: string): Promise<string>;
   act(selector: string, options?: Parameters<typeof nativeBrowserAction>[2]): Promise<any>;
   setTitlePrompt(prompt: () => Promise<string | undefined>): void;
@@ -73,6 +76,17 @@ ${savedTerm}
   assert.ok(state.ids.includes(entry.id));
   assert.ok(!state.text.includes(savedTerm), "Hidden saved text must be searchable beyond the three-line preview");
   checks["wholeSavedSearch"] = { hiddenSavedMatch: true, previewDoesNotContainTerm: true };
+  const clearGate = deps.holdBrowseReply(savedTerm), oldClearRead = panels.refreshBrowse();
+  try {
+    const actual = await clearGate.reached; assert.equal(actual.totalMatches, 1); assert.equal(actual.entries[0]?.ref.stableId, entry.id);
+    await act('#scratch-search', { expression: 'el.focus();window.__savedSearchInput=el;return true;' });
+    await act('#scratch-clear', { click: true });
+    await until2(view, value => value.query === '' && value.state === 'ready', 'Clear did not supersede the held real RPC');
+    clearGate.release(); await oldClearRead;
+    assert.equal((await view()).query, '');
+    assert.equal(await act('#scratch-search', { expression: 'return el===window.__savedSearchInput&&document.activeElement===el;' }), true);
+    checks['lateReplyAfterClear'] = { requestId: actual.requestId, indexEpoch: actual.indexEpoch, generation: actual.generation, actualWireReply: true, currentQuery: '', sameInputAndFocus: true };
+  } finally { clearGate.release(); }
   let pane = await deps.open(entry.id);
   if (await act(`${pane} .ProseMirror`, { expression: "return el.getAttribute('contenteditable');" }) !== "true") await act(`${pane} [aria-label="Edit scratchpad"]`, { click: true });
   await until2(() => act(`${pane} .ProseMirror`, { expression: "return el.getAttribute('contenteditable');" }), (value) => value === "true", "Native editor did not finish unlocking");
@@ -154,6 +168,20 @@ ${externalTerm}
   await openMenu();
   await until2(() => act("#insrc-scratchmenu", { expression: `return {loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),present:!!el.querySelector('[data-id="${entry.id}"]')};` }), (value) => !value.loading && !value.unavailable && !value.present, "Shared recent menu resurrected the deleted note");
   checks["cleanDelete"] = { allExactTabsClosed: true, unrelatedRetained: true, sourceRemoved: true, currentQueryRetained: true, menuRefreshed: true };
+  const lateTerm = `late_${token2}`, late = await store.createScratch('Late real reply', `# Late real reply\n\n${lateTerm}\n`), lateSource = await store.resolveScratch(late.id);
+  await deps.native.openDocument(late.id); await deps.refresh.request({ ref: lateSource.ref }); await search(lateTerm, 1);
+  await act('#scratch-search', { expression: 'el.focus();window.__savedSearchInput=el;return true;' });
+  const mutationGate = deps.holdBrowseReply(lateTerm), oldMutationRead = panels.refreshBrowse();
+  try {
+    const actual = await mutationGate.reached; assert.equal(actual.entries[0]?.ref.stableId, late.id);
+    assert.equal(await deps.native.deleteDocument(late.id), 'deleted');
+    await until2(view, value => value.query === lateTerm && value.state === 'no-matches', 'Deletion did not publish its newer real generation');
+    mutationGate.release(); await oldMutationRead;
+    const current = await view(); assert.equal(current.query, lateTerm); assert.equal(current.state, 'no-matches'); assert.ok(!current.ids.includes(late.id));
+    assert.equal(await act('#scratch-search', { expression: 'return el===window.__savedSearchInput&&document.activeElement===el;' }), true);
+    await assert.rejects(readFile(lateSource.filePath), { code: 'ENOENT' });
+    checks['lateReplyAfterMutation'] = { requestId: actual.requestId, indexEpoch: actual.indexEpoch, generation: actual.generation, actualWireReply: true, deletedRowNotResurrected: true, sameQueryInputAndFocus: true };
+  } finally { mutationGate.release(); }
   assert.ok(deps.calls.some((call) => call.method === "scratchpad.list.query"));
   assert.ok(deps.calls.some((call) => call.method === "scratchpad.list.reconcile"));
   assert.ok(deps.calls.every((call) => Object.values({ a: "scratchpad.list.capabilities", b: "scratchpad.list.query", c: "scratchpad.list.reconcile", d: "scratchpad.list.cancel" }).includes(call.method)));

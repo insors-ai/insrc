@@ -153,6 +153,16 @@ export async function run() {
       assert.equal(failureDoc.getText(),failureSource);assert.equal(await readFile(failurePath.filePath,'utf8'),failureSource);assert.equal((await recovery.list(failureUri.toString())).length,0);
       assert.ok([...documents.values()].some(p=>`main[data-pane-session="${p.session}"]`===failurePane));
       await writeFile(join(root,'copied-unapplied-draft.md'),raw.value);
+      if(savedQualification){
+        await refresh.request({ref:failurePath.ref});await panels.openBrowse();
+        await act(`.scratch-delete[data-id="${failureNote.id}"]`,{click:true});
+        await until(async()=>String(await act('#scratch-notice',{expression:'return el.textContent;'})).includes('Deletion cancelled'),'ENOSPC row deletion cancelled');
+        assert.equal(await readFile(failurePath.filePath,'utf8'),failureSource);assert.equal(failureDoc.getText(),failureSource);assert.equal((await recovery.list(failureUri.toString())).length,0);
+        const retainedAfterDelete=await act(`${failurePane} .scratch-retained-draft`,{expression:'return {value:el.value,visible:!el.hidden};'});
+        assert.equal(retainedAfterDelete.value,raw.value);assert.equal(retainedAfterDelete.visible,true);
+        assert.ok([...documents.values()].some(p=>p.uri===failureUri.toString()));
+        checks['failedRecoveryDeleteCancelled']={realBrowseClick:true,injectedENOSPC:true,sourceUnchanged:true,rawMarkdownRetained:true,paneRetained:true};
+      }
       checks['failedRecoveryFallback']={injectedENOSPC:true,canonicalUnchanged:true,recoveryEmpty:true,richPaneRetained:true,fallbackDisabled:true,copyIncludesMarkdown:true};
     }finally{recovery.retain=originalRetain;}
 
@@ -192,6 +202,25 @@ export async function run() {
     await act(`${pendingPane} .ProseMirror`,{click:true,text:'Pending retained '});await until(()=>gate.hit,'Native apply held');
     const deleting=native.deleteDocument(pending.id);await tick();assert.equal(await readFile(pendingResolved.filePath,'utf8'),'# Pending\n');gate.resolve();applyHold=undefined;
     assert.equal(await deleting,'cancelled');const pendingDoc=await vscode.workspace.openTextDocument(pendingUri);assert.match(pendingDoc.getText(),/Pending retained/);assert.ok(pendingDoc.isDirty);assert.equal(await readFile(pendingResolved.filePath,'utf8'),'# Pending\n');checks['pendingDeleteCancelled']=true;
+    if(savedQualification){
+      const validating=await store.createScratch('Validation cancellation','# Validating retained source\n'),validatingPath=await store.resolveScratch(validating.id),validatingUri=vscode.Uri.file(validatingPath.filePath);
+      await refresh.request({ref:validatingPath.ref});const validatingPane=await open(validating.id),validatingDoc=await vscode.workspace.openTextDocument(validatingUri);
+      const beforeProof=proof.events.length, originalValidating=await readFile(validatingPath.filePath,'utf8');proof.hold();
+      try{
+        await act(`${validatingPane} .ProseMirror`,{expression:'el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);return true;',text:' pending_validation_draft'});
+        await until(()=>proof.events.slice(beforeProof).some(e=>e.phase==='result'&&e.allowed===true),'Actual independent validation result held before admission');
+        assert.equal(proof.events.slice(beforeProof).some(e=>e.phase==='accept'),false);assert.equal(validatingDoc.isDirty,false);
+        const retainedBeforeDelete=await recovery.list(validatingUri.toString());assert.ok(retainedBeforeDelete.some(r=>r.draft.markdown.includes('pending_validation_draft')));
+        await panels.openBrowse();await act(`.scratch-delete[data-id="${validating.id}"]`,{click:true});
+        await until(()=>browseIncoming.some(m=>m?.payload?.type==='scratch-delete'&&m.payload.id===validating.id),'Actual pending-validation row delete reached host');
+        assert.equal(await readFile(validatingPath.filePath,'utf8'),originalValidating);assert.equal(validatingDoc.isDirty,false);assert.equal(proof.events.slice(beforeProof).some(e=>e.phase==='accept'),false);
+        proof.release();
+        await until(async()=>String(await act('#scratch-notice',{expression:'return el.textContent;'})).includes('Deletion cancelled'),'Pending-validation delete cancelled after real proof completion');
+        await until(()=>validatingDoc.isDirty&&validatingDoc.getText().includes('pending_validation_draft'),'Pending validated draft remains in native document');
+        assert.equal(await readFile(validatingPath.filePath,'utf8'),originalValidating);
+        checks['pendingValidationDeleteCancelled']={realBrowseClick:true,validationResultHeldBeforeAdmission:true,sourceUnchangedWhilePending:true,sourceUnchangedAfterCancel:true,nativeDraftRetained:true,proof:proof.events.slice(beforeProof)};
+      }finally{proof.release();}
+    }
     const recovered=await store.createScratch('Recovery cancellation','# Recovery\n'),recoveredPath=await store.resolveScratch(recovered.id),recoveredUri=vscode.Uri.file(recoveredPath.filePath);
     await recovery.retain(recoveredUri.toString(),{type:'draft',paneSessionId:'recovery_probe',draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:scratchDigest('# Recovery\n'),markdown:'# Retained recovery\n'});
     await open(recovered.id);assert.equal(await native.deleteDocument(recovered.id),'cancelled');assert.equal(await readFile(recoveredPath.filePath,'utf8'),'# Recovery\n');assert.equal((await recovery.list(recoveredUri.toString()))[0]?.draft.markdown,'# Retained recovery\n');checks['recoveryDeleteCancelled']=true;
@@ -204,11 +233,11 @@ export async function run() {
     assert.equal(await dirtyDoc.save(),true);await refresh.request();assert.deepEqual({chat:chatCreates,browse:browseCreates},creates);assert.equal(chatPanel,undefined);checks['saveRefreshWithDisposedUiNoReopen']=true;
     const lastPane=await open(failed.id);await act(`${lastPane} [aria-label="Lock scratchpad"]`,{click:true});await until(()=>stored===true,'Locked preference remembered');
     const locked=await store.createScratch('Remembered locked mode','# Locked new pane\n');const lockedPane=await open(locked.id);assert.equal(await act(`${lockedPane} .ProseMirror`,{expression:"return el.getAttribute('contenteditable');"}),'false');checks['rememberedMode']={editableNewPane:true,lockedNewPane:true};
-    if(savedQualification){const integration:Record<string,unknown>={};checks['savedDaemonIntegration']=integration;await savedListNativeChecks({store,panels,refresh,chatHost,open,act,setTitlePrompt:prompt=>{titlePrompt=prompt;},calls:models.calls,checks:integration});}
+    if(savedQualification){const integration:Record<string,unknown>={};checks['savedDaemonIntegration']=integration;await savedListNativeChecks({store,panels,native,refresh,chatHost,open,act,holdBrowseReply:models.holdBrowseReply,setTitlePrompt:prompt=>{titlePrompt=prompt;},calls:models.calls,checks:integration});}
     completed=true;await evidence(true);
   } catch(error){await evidence(false,{error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,activeTextEditor:vscode.window.activeTextEditor?.document.uri.toString(),activeGroup:{column:vscode.window.tabGroups.activeTabGroup.viewColumn,input:vscode.window.tabGroups.activeTabGroup.activeTab?.input},nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {
-    applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();models.dispose();await native.dispose();proof.dispose();
+    proof.release();applyHold?.resolve();clipboard?.kill();saved.dispose();refresh.dispose();chatHost.dispose();panels.dispose();models.dispose();await native.dispose();proof.dispose();
     if(completed)for(const item of await store.listScratches()){const path=await store.resolveScratch(item.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(path.filePath));await vscode.window.showTextDocument(doc);await vscode.commands.executeCommand('workbench.action.files.revert');}
     for(const{panel}of documents.values())panel.dispose();
   }

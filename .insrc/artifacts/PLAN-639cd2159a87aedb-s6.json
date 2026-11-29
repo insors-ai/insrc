@@ -1,0 +1,351 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1795955173971-0tc727",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:30:38.490Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 262348,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter",
+    "storyId": "s6",
+    "lldRunId": "wf-1795798519800-peqwfl",
+    "lldEffectiveHash": "67d59677de6a7a14a26bdb819949a499c3171f1bd551c1f73af1201b624e872c",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "61a6621e3bdf8193469eb1c1c6b93ac61caf7891ec63691980c75eb4a8990269",
+        "at": "2026-11-29T12:30:39.262Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:04.814Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "a40c2cb14e2d186926d0f9636dcd190458589255"
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story closes the loop on five existing Vibe-integration issue records: each gets a targeted prose annotation (closed, reopened or deferred) that cites the specific build/test evidence from the Epic Story that actually owns the fix, plus one correctly-typed HLD amendment that formalizes a shape change s2's design already made. No application code changes; the work is reading real artifacts (TESTS.md records, shipped source, the catalog) and writing evidence-grounded prose into existing ISSUE.md files, verified case by case against exactly what each record cites.",
+      "audience": "product"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Close ISSUE-738d62b848fd173f's catalog-coverage sub-point",
+        "summary": "Annotate ISSUE-738d62b848fd173f's versioned-model catalog-coverage sub-point as resolved, citing the shipped mistral-large-4 entry (cloud-model-catalog.json:51, confirmed unaffected by s5's build) and this Epic's own live dispatch evidence (s5's LLD/TESTS). Does not touch the Ollama/activity-review sub-point of the same record.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac2: the annotation cites the shipped mistral-large-4 entry and this Epic's live dispatch evidence, independent of any unrelated Story's build status"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged"
+          },
+          {
+            "level": "smoke",
+            "name": "The catalog's mistral-large-4 entry and this Epic's own live-dispatch evidence are present before ISSUE-738d62b848fd173f's catalog-coverage sub-point is closed"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Defer ISSUE-738d62b848fd173f's Ollama/activity-review sub-point",
+        "summary": "In the SAME ISSUE-738d62b848fd173f record (after t1's edit), annotate the Ollama activity-mode preflight / activity-mode review sub-point as deferred, pending the review rewrite -- the activity-mode review machinery it depends on does not exist in src/.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "ac3: the deferral names the review rewrite as the explicit blocking dependency, never a vague 'future work' note",
+          "edge case: this sub-point's annotation stays independent of t1's, with neither omitted or merged",
+          "t1's catalog-coverage annotation is still present, byte-unchanged, after t2's edit"
+        ],
+        "derivedFrom": [
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Defer ISSUE-30962d0f44df1e76",
+        "summary": "Annotate ISSUE-30962d0f44df1e76 (native Vibe activity-supervised review support) as deferred, pending the review rewrite, for the same reason as t2's sub-point.",
+        "size": "S",
+        "order": 3,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac3: the deferral annotation names the review rewrite as the explicit blocking dependency"
+        ],
+        "derivedFrom": [
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Close or reopen ISSUE-910fce32967bc4ea on s3's prompt-transport evidence",
+        "summary": "Read s3's TESTS record (docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md) for the five named prompt-transport cases (new turn, resumed turn, title generation, multiline prompt, option-like-text prompt). Already confirmed all five passing in this Plan's own epic-impact verification. Close ISSUE-910fce32967bc4ea citing that evidence by name; reopen with the specific failing case named if any case does not pass.",
+        "size": "S",
+        "order": 4,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac1: the closure/reopening cites s3's actual TESTS record content, naming any failing case explicitly if verification fails"
+        ],
+        "derivedFrom": [
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked"
+          },
+          {
+            "level": "smoke",
+            "name": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Close ISSUE-d3e72fe73ee775a2 on sc3's qualification evidence from s2's build",
+        "summary": "Close ISSUE-d3e72fe73ee775a2 citing sc3's ReadOnlyCapability.provenAgainst record from s2's shipped build, using s2's CURRENT field names (stableDescriptorHash, effectiveConfigFingerprint) -- confirmed in this Plan's own epic-impact verification against src/shared/vibe-adapter.ts:118,730 -- never the HLD's original, now-superseded { binaryVersion, effectivePolicy } shape.",
+        "size": "S",
+        "order": 5,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac4 (read-only closure): the closure cites sc3's actual provenAgainst evidence from s2's build, using s2's current field names, not the stale HLD ones"
+        ],
+        "derivedFrom": [
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones"
+          },
+          {
+            "level": "smoke",
+            "name": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Close ISSUE-0b3114f87754959b on s4's TOML validation record",
+        "summary": "Close ISSUE-0b3114f87754959b citing s4's own validation record (docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md), naming which of the three original heuristic-reproduction cases the real-TOML parse-for-understanding engine now handles correctly.",
+        "size": "S",
+        "order": 6,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac4 (TOML closure): the closure cites s4's actual validation record, naming which reproduction cases it covers"
+        ],
+        "derivedFrom": [
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers"
+          },
+          {
+            "level": "smoke",
+            "name": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Verify the sc3 provenAgainst HLD amendment is correctly persisted",
+        "summary": "Confirm AMD-639cd2159a87aedb-1 (type sharedContract.fieldRemove, contractId sc3, fieldName provenAgainst) exists on disk, is correctly typed per applyFieldRemove's own requirements (breaking:true, non-empty migrationCue), and is readable via the workflow's own amendment listing -- superseding round 2's silently-dropped sharedContract.rename attempt. This Task does not re-file the amendment (already filed during design.story); it verifies persistence, since an amendment's acceptance into an LLD body is not itself proof it was validly filed.",
+        "size": "S",
+        "order": 7,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "ac4 (amendment smoke check): the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing"
+        ],
+        "derivedFrom": [
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "The catalog's mistral-large-4 entry and this Epic's own live-dispatch evidence are present before ISSUE-738d62b848fd173f's catalog-coverage sub-point is closed",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "reason": "All five dependency Stories are now BUILT and APPROVED (s2: 2026-11-28, s3: 2026-11-28, s4: 2026-11-29, s5: 2026-11-29), not merely 'approved-not-built' as this LLD's revision-3 text (approved 2026-11-27) found at design time. Directly re-verified every piece of evidence this LLD cites against the actual shipped artifacts rather than trusting the stale build-status language.",
+      "findings": "(1) s2's shipped src/shared/vibe-adapter.ts:118,730 ships ReadOnlyCapability.provenAgainst exactly as {stableDescriptorHash, effectiveConfigFingerprint} with status 'qualified' -- matches this LLD's ac4 citation exactly, no drift from the approved LLD shape. (2) s3's TESTS.md confirms all five named prompt-transport cases passing -- matches ac1, ISSUE-910fce32967bc4ea is now actionable for closure (not reopening). (3) s4's TESTS.md confirms the real-TOML parser replacing the three heuristics with its reproduction cases passing -- ISSUE-0b3114f87754959b is now actionable for closure. (4) s5's actual build (5 external review rounds rewriting checkVibe/readVibeExportEvidence/vibeRunSucceeded, renaming the mid-tier catalog entry) never touched the mistral-large-4 entry at cloud-model-catalog.json:51 this LLD's ac2 catalog-coverage closure cites -- confirmed byte-identical, exactly as this LLD's own edge-case table anticipated. (5) The HLD amendment (AMD-639cd2159a87aedb-1, sharedContract.fieldRemove on sc3.provenAgainst) this LLD's migration step 7 describes already exists on disk in 'draft' status, correctly typed -- consistent with the LLD's own framing. CONCLUSION: no LLD content requires revision. Every migration step's 'once sX builds' gate is now simply satisfied; the Task breakdown below executes all seven migration steps as unconditional actions rather than deferred ones.",
+      "sources": [
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s1.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s2.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s3.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s4.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s5.json",
+        ".insrc/artifacts/AMD-639cd2159a87aedb-1.json",
+        "src/shared/vibe-adapter.ts:118",
+        "src/shared/vibe-adapter.ts:730",
+        "src/assets/models/cloud-model-catalog.json:51",
+        "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md",
+        "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S004/TESTS.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[3] -- ISSUE-738d62b848fd173f catalog-coverage sub-point"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[4] -- ISSUE-738d62b848fd173f Ollama/activity-review sub-point"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[5] -- ISSUE-30962d0f44df1e76"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[0] -- ISSUE-910fce32967bc4ea"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[1] -- ISSUE-d3e72fe73ee775a2"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 dataModelChanges[2] -- ISSUE-0b3114f87754959b"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "LLD s6 migration.migrationSteps[6] / interactionWithShared[0] -- sc3 provenAgainst HLD amendment"
+    }
+  ]
+}

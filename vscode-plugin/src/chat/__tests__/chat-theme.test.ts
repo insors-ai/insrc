@@ -369,6 +369,10 @@ test("chat theme: every selector and element id of the shell and the row rendere
     '#insrc-jump:focus-visible',
     '#insrc-jump:hover',
     '#insrc-jump[hidden]',
+    // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band above the progress widget.
+    '#insrc-pinned',
+    '#insrc-pinned:focus,#insrc-termwrap:focus',
+    '#insrc-pinned[hidden]',
     '#insrc-termwrap',
     '.popup .item .sub[data-dot="green"]',
     '.popup .item .sub[data-dot="red"]',

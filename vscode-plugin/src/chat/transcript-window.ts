@@ -75,3 +75,53 @@ function latestDiffVersions(transcript: readonly TranscriptEntry[], firstIndex: 
     return { ...content, sid: row.sid };
   });
 }
+
+/**
+ * Epic 475c05cb4d0b796a/s1 — the session's latest agent response for the pinned widget, computed
+ * from the FULL transcript (the posted restore window is only latestWindow, which can end in tool
+ * or status rows). One response identity for live and restore: a response is all assistant output
+ * of one turnId, joined in transcript order.
+ *
+ * Rows stamped `info: true` (informational notices, persistInfo) are never selected. Rows carrying
+ * a `turnId` group by it; the group's rows may be interleaved with tool rows of the same turn.
+ * Legacy pre-upgrade rows have no provenance: the fallback joins the trailing run of consecutive
+ * assistant rows — disclosed limit: a legacy persisted notice in that run may be selected.
+ *
+ * `lastRowIndex` is the absolute transcript index of the last row the pin covers, so the webview
+ * can recognise (and skip) a replayed live fragment already included in the restore pin.
+ */
+export interface AssistantPin {
+  readonly text: string;
+  readonly at: string;
+  readonly turnId?: string | undefined;
+  readonly lastRowIndex: number;
+}
+
+export function latestAssistantPin(transcript: readonly TranscriptEntry[]): AssistantPin | null {
+  let last = -1;
+  for (let i = transcript.length - 1; i >= 0; i--) {
+    const row = transcript[i]!;
+    if (row.role === 'assistant' && row.info !== true) { last = i; break; }
+  }
+  if (last < 0) return null;
+  const lastRow = transcript[last]!;
+  if (lastRow.role !== 'assistant') return null;
+  if (lastRow.turnId === undefined) {
+    // Legacy fallback: trailing consecutive assistant run (no provenance to exclude notices).
+    let first = last;
+    while (first > 0 && transcript[first - 1]!.role === 'assistant') first--;
+    const parts: string[] = [];
+    for (let i = first; i <= last; i++) {
+      const row = transcript[i]!;
+      if (row.role === 'assistant') parts.push(row.text);
+    }
+    return { text: parts.join(''), at: lastRow.at, lastRowIndex: last };
+  }
+  const turnId = lastRow.turnId;
+  const parts: string[] = [];
+  for (let i = 0; i <= last; i++) {
+    const row = transcript[i]!;
+    if (row.role === 'assistant' && row.info !== true && row.turnId === turnId) parts.push(row.text);
+  }
+  return { text: parts.join(''), at: lastRow.at, turnId, lastRowIndex: last };
+}

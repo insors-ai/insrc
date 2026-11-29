@@ -128,6 +128,16 @@ export type HostToWebview =
       readonly mode?: PermissionMode;
       readonly firstIndex?: number | undefined;
       readonly total?: number | undefined;
+      // Epic 475c05cb4d0b796a/s1 (additive): the session's latest agent response, computed from the
+      // FULL transcript (not the posted window) by latestAssistantPin — `lastRowIndex` is the
+      // absolute transcript index of the last row the pin covers, so the webview can skip replays.
+      // Older webviews ignore it; a webview without it hides the pinned band on restore.
+      readonly pin?: {
+        readonly text: string;
+        readonly at?: string | undefined;
+        readonly turnId?: string | undefined;
+        readonly lastRowIndex?: number | undefined;
+      } | null | undefined;
     }
   // Story E20261012ddc4ede1:S001: the answer to 'load-older': rows [firstIndex, before) of the
   // session's transcript. `rows` is empty and firstIndex === before when nothing is older.

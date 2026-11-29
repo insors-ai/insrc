@@ -25,7 +25,7 @@ import { AttachmentRefused, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_MESSAGE, t
 // apart from a working-directory / sandbox-allowlist block (the two must not share an Approve path).
 import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type StreamAdapter } from './cli-adapter.js';
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
-import { latestWindow, pageBefore } from './transcript-window.js';
+import { latestAssistantPin, latestWindow, pageBefore } from './transcript-window.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
 import { createTurnLifecycle, DEFAULT_TURN_LOCK_TIMEOUT_MS, trySaveSession, type SpawnedCli, type TurnSink } from './turn-lifecycle.js';
@@ -1053,9 +1053,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
 
   // Story E20261012ddc4ede1:S001: post a live event with the absolute transcript index of the row
   // it wrote (none for an event that writes no row), so the webview knows which row each node is.
-  const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true): void => {
+  const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true, info = false): void => {
     if (s !== session) return;
-    post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}),
+    post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),
       ...(s !== undefined ? { target: { sessionId: s.id, viewGeneration, ...(projectTurn ? { turnId: event.turnId } : {}) } } : {}) });
   };
 
@@ -1070,7 +1070,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     postRunConfig(s);
     const window = latestWindow(s.transcript);
     viewGeneration += 1;
-    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length });
+    // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
+    // transcript (the window above can end in tool/status rows), so the webview's pinned band
+    // restores independently of pagination; lastRowIndex marks the rows the pin covers.
+    post({ type: 'session-restored', sessionId: s.id, viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: s.transcript.length, pin: latestAssistantPin(s.transcript) });
     postOutbox(); // Epic E20261014613abdb3 Story S002: each chat shows its own outbox
   };
 
@@ -1561,18 +1564,22 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
 
   // A self-contained informational assistant message (its own turn id, so it closes itself).
+  // Epic 475c05cb4d0b796a/s1: the delta is marked info:true as well, so the webview's pinned
+  // latest-response widget never treats a notice as a response.
   const postInfo = (turnId: string, text: string): void => {
-    post({ type: 'turn-event', event: { kind: 'assistant-delta', turnId, text } });
+    post({ type: 'turn-event', event: { kind: 'assistant-delta', turnId, text }, info: true });
     post({ type: 'turn-event', event: { kind: 'done', turnId, ok: true }, info: true });
   };
 
   // Story S004: an informational line that is also stored (postInfo is live-only), so a reload still
   // shows it. Written like followLiveTurn writes a row: append, then post with the row's index.
+  // Epic 475c05cb4d0b796a/s1: the persisted row is stamped info:true + turnId, and the live delta
+  // carries info:true, so a restored or live notice is never pinned as the latest response.
   const persistInfo = (s: ChatSession, turnId: string, text: string): void => {
     const ev: TurnEvent = { kind: 'assistant-delta', turnId, text };
-    const rowIndex = appendEvent(s, ev);
+    const rowIndex = appendEvent(s, ev, true);
     stampLiveTranscriptLen(s);
-    postLive(s, ev, rowIndex, false);
+    postLive(s, ev, rowIndex, false, true);
     if (session === s) post({ type: 'turn-event', event: { kind: 'done', turnId, ok: true }, info: true });
     trySave(s);
   };
@@ -2208,6 +2215,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // subtle top gradient. Replaces the former inset .pad wrapper so progress/input are full bars.
       // A positioned wrapper, so the jump button can float over the transcript without being a row of it.
       `#insrc-termwrap{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;}` +
+      // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band, a flex:0 0 auto slot
+      // between the transcript and the progress widget — the transcript shrinks by exactly the
+      // band height and keeps scrolling. tabindex=-1 makes it a real (non-tab-stop) focus
+      // fallback; termwrap gets the same so a hidden band still has a visible fallback.
+      `#insrc-pinned{flex:0 0 auto;max-height:96px;overflow-y:auto;border-top:1px solid var(--border-lit);background:var(--bg-inset);}` +
+      `#insrc-pinned[hidden]{display:none;}` +
+      `#insrc-pinned:focus,#insrc-termwrap:focus{outline:none;}` +
       `#insrc-jump{position:absolute;right:18px;bottom:12px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--border-lit);background:var(--dropdown-bg);color:var(--fg);font-size:14px;line-height:1;cursor:pointer;z-index:1;}` +
       `#insrc-jump[hidden]{display:none;}#insrc-jump:hover{color:var(--accent);border-color:var(--accent);}#insrc-jump:focus-visible{outline:1px solid var(--focus);outline-offset:1px;}` +
       `#insrc-term{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:16px 14px;white-space:pre-wrap;word-break:break-word;color:var(--fg);background:var(--panel);}` +
@@ -2771,6 +2785,27 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `function setIdle(){activeProgress=null;pendingTurn=null;progPhase='';if(prog){prog.className='progress idle';updateProgress('\u25cb','idle');}clearElapsed();}` +
       `function projectProgress(p){activeProgress=p;setRunning(true);setProgress(p.label||({'starting':'starting…','waiting-approval':'waiting for approval…','waiting-choice':'waiting for choice…'}[p.phase]||'working…'),typeof p.startedAt==='number'?p.startedAt:null,p.phase);}` +
       `function matchesTarget(t){return t.sessionId===cur&&t.viewGeneration===viewGen&&(!activeProgress||!t.turnId||t.turnId===activeProgress.turnId||t.turnId===pendingTurn);}` +
+      // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band. ONE response identity for
+      // live and restore: a response = all assistant output of one turnId joined in order. A delta
+      // is pin-eligible only when the HOST-AUTHORIZED live turn matches (a novel turnId alone is
+      // not authoritative); a composer submit (typed or queued) NEVER resets pinLive. The band
+      // renders through ONE STABLE host.collapsible wrapper per identity; updates graft only the
+      // raw content node, so the toggle count stays 1 across the short/long threshold.
+      `var pinCommitted=null,pinLive=null,pinExpanded=false,pinIdentity='';` +
+      `const pinBand=document.getElementById('insrc-pinned');` +
+      `function liveTurnId(){return activeProgress?activeProgress.turnId:pendingTurn;}` +
+      `function insideNode(a,b){var x=b;while(x){if(x===a)return true;x=x.parentNode;}return false;}` +
+      `function clsHas(n,c){return !!(n&&typeof n.className==='string'&&(' '+n.className+' ').indexOf(' '+c+' ')>=0);}` +
+      `function pinChild(n,c){if(!n||!n.children)return null;for(var i=0;i<n.children.length;i++){if(clsHas(n.children[i],c))return n.children[i];}return null;}` +
+      // render a row WITHOUT appending it to the transcript (line() appends via pager.append; swap it for one call)
+      `function renderDetached(vm){var got=null;var ap=pager.append;pager.append=function(d){if(got===null)got=d;return d;};try{reg.renderRow(vm);}catch(e){}pager.append=ap;return got;}` +
+      // the raw content of a freshly rendered assistant row: the collapse body's children when the row wrapped its content (long), else the bubble's children
+      `function pinContent(fresh){var out=[];var bubble=pinChild(fresh,'insrc-bubble');if(!bubble)return out;var col=pinChild(bubble,'insrc-collapse');var body=col?pinChild(col,'insrc-collapse__body'):null;var src=body||bubble;for(var i=0;i<src.children.length;i++)out.push(src.children[i]);if(out.length===0&&src.textContent)out.push(document.createTextNode(src.textContent));return out;}` +
+      `function updatePinned(){if(!pinBand)return;var lt=liveTurnId();var eff=null,key='';if(pinLive&&pinLive.sessionId===cur&&pinLive.turnId===lt){eff=pinLive;key='live:'+pinLive.turnId;}else if(pinCommitted&&pinCommitted.sessionId===cur){eff=pinCommitted;key='c:'+(pinCommitted.turnId||'');}if(!eff){if(!pinBand.hidden&&document.activeElement&&insideNode(pinBand,document.activeElement)){var tw=document.getElementById('insrc-termwrap');if(tw&&tw.focus)tw.focus();}pinBand.hidden=true;pinBand.textContent='';pinIdentity='';return;}var identity=cur+'|'+key;var vm=reg.toViewModel({role:'assistant',text:eff.text});if(eff.at)vm.meta={at:eff.at};var fresh=renderDetached(vm);if(identity!==pinIdentity){var hadFocus=document.activeElement&&insideNode(pinBand,document.activeElement);pinIdentity=identity;pinBand.textContent='';var who=pinChild(fresh,'insrc-who');if(who)pinBand.appendChild(who);var box=document.createElement('div');box.className='insrc-pinned__content';var content=pinContent(fresh);for(var i=0;i<content.length;i++)box.appendChild(content[i]);var wrap=reg.collapsible(box,{defaultCollapsed:!pinExpanded});pinBand.appendChild(wrap);if(hadFocus&&pinBand.focus)pinBand.focus();}else{var hadFocus2=document.activeElement&&insideNode(pinBand,document.activeElement);var wrap0=pinChild(pinBand,'insrc-collapse');var body=wrap0?pinChild(wrap0,'insrc-collapse__body'):null;var box2=body?body.firstChild:null;var content2=pinContent(fresh);if(box2){while(box2.firstChild)box2.removeChild(box2.firstChild);for(var j=0;j<content2.length;j++)box2.appendChild(content2[j]);}if(hadFocus2&&pinBand.focus)pinBand.focus();}var wasAtBottom=pager.atBottom();pinBand.hidden=false;if(wasAtBottom)pager.toBottom();}` +
+      `function pinEvent(m,ev){if(m.type==='turn-event'&&ev){if(ev.kind==='assistant-delta'&&!m.info&&m.target&&m.target.sessionId===cur&&m.target.viewGeneration===viewGen&&ev.turnId===liveTurnId()){var ri=typeof m.rowIndex==='number'?m.rowIndex:undefined;if(!pinLive||pinLive.turnId!==ev.turnId){pinLive={sessionId:cur,turnId:ev.turnId,text:ev.text,lastRowIndex:ri};}else if(ri===undefined||pinLive.lastRowIndex===undefined||ri>pinLive.lastRowIndex){pinLive.text+=ev.text;if(ri!==undefined)pinLive.lastRowIndex=ri;}}else if((ev.kind==='done'||(ev.kind==='error'&&!ev.observationFailure))&&!m.info&&pinLive&&ev.turnId===pinLive.turnId){pinCommitted={sessionId:cur,turnId:pinLive.turnId,text:pinLive.text};pinLive=null;}updatePinned();}else if(m.type==='session-restored'){var p=m.pin;pinCommitted=(p&&typeof p.text==='string')?{sessionId:m.sessionId||'',turnId:typeof p.turnId==='string'?p.turnId:undefined,text:p.text,at:typeof p.at==='string'?p.at:undefined,lastRowIndex:typeof p.lastRowIndex==='number'?p.lastRowIndex:undefined}:null;var lt=m.pendingTurnId||(m.progress&&m.progress.turnId)||null;pinLive=(pinCommitted&&lt&&pinCommitted.turnId===lt)?{sessionId:pinCommitted.sessionId,turnId:pinCommitted.turnId,text:pinCommitted.text,lastRowIndex:pinCommitted.lastRowIndex}:null;pinExpanded=false;updatePinned();}}` +
+      // the pin's single toggle: record the user's expansion state (the stable wrapper's chevron)
+      `if(pinBand)pinBand.addEventListener('click',function(e){var t=e&&e.target;if(t&&clsHas(t,'insrc-collapse__chevron')){var w=pinChild(pinBand,'insrc-collapse');pinExpanded=!!(w&&!clsHas(w,'insrc-collapse--collapsed'));}});` +
+      `if(pinBand)pinBand.hidden=true;` +
       `function decisionTarget(ev){return viewGen>0?{sessionId:cur,viewGeneration:viewGen,turnId:ev.turnId,requestId:ev.requestId}:undefined;}` +
       // S001 (bugfix): the SINGLE chat-mode control (Manual / Edit Automatically / Auto). Posts
       // set-permission-mode; its wrapping seg flags 'perm-auto' (amber pill) when fully autonomous.
@@ -2791,7 +2826,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // transcript row — rapid phase changes update the one widget in place. assistant-delta/tool-call
       // still render via the sc1 view-model (S001); other markers still append. done/error hides the
       // widget + returns the button to ▶ (ac2). The host status-skip is untouched (lc1/k4).
-      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);reg.renderRow(vm);}` +
+      `window.addEventListener('message',e=>{const m=e.data&&e.data.payload;if(!m||(m.target&&!matchesTarget(m.target)))return;if(m.type==='turn-event'){const ev=m.event;pinEvent(m,ev);pager.track(m.rowIndex,function(){if(ev&&ev.kind==='status'){var mkp=markerFor(ev);if(running&&mkp)setProgress(mkp.label,activeProgress?(activeProgress.startedAt??null):undefined);}else if(ev&&(ev.kind==='assistant-delta'||ev.kind==='tool-call'||ev.kind==='tool-result'||ev.kind==='permission-outcome'||ev.kind==='selection-request'||ev.kind==='selection-outcome')){var vm=reg.toViewModel(ev);if(ev.kind==='selection-request')vm.meta.target=decisionTarget(ev);reg.renderRow(vm);}` +
       // S004 ac1: a live approval-request renders the in-chat approve/deny card (the renderer
       // builds a detached node, so the handler appends it) — never a silent block.
       `else if(ev&&ev.kind==='approval-request'){var _c=reg.renderRow({kind:'approval',text:ev.title,collapsible:false,meta:{requestId:ev.requestId,title:ev.title,detail:ev.detail,toolName:ev.toolName,position:ev.position,total:ev.total,target:decisionTarget(ev)}});if(_c){pager.append(_c);}}` +
@@ -2826,7 +2861,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `pager.reset(cur,_first,_total);` +
       `_rows.forEach(function(x,i){pager.track(_first+i,function(){reg.appendKeyed(reg.toViewModel(x),'r'+(_first+i));});});reconcile();setRunning(false);setIdle();pendingTurn=m.pendingTurnId||null;if(m.progress){projectProgress(m.progress);}else if(pendingTurn){setRunning(true);setProgress('starting…',null);}` +
       // S001 (bugfix): reflect the session's persisted mode in the mode control (follows the session).
-      `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}` +
+      `if(m.mode&&pm){pmode=m.mode;pm.value=m.mode;updatePermSeg();}pinEvent(m,null);` +
       `}` +
       // S005: history-list (re)populates the dropdown; labels via textContent (no innerHTML); keep active selected.
       // S001 (74bc0120): the active session appearing in the PERSISTED history is itself proof of
@@ -2916,7 +2951,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // bar — each a flex:0 band with its own top border + inset ground, NOT inset inside a .pad.
       // Story E20261012ddc4ede1:S001: the 'load earlier' bar (the pager fills and shows it).
       `<div id="insrc-older" role="button" tabindex="0" aria-label="load earlier messages"></div>` +
-      `<div id="insrc-termwrap"><div id="insrc-term" class="term"></div><button type="button" id="insrc-jump" title="Jump to latest output" aria-label="jump to latest output" hidden>&#8595;</button></div>` +
+      `<div id="insrc-termwrap" tabindex="-1"><div id="insrc-term" class="term"></div><button type="button" id="insrc-jump" title="Jump to latest output" aria-label="jump to latest output" hidden>&#8595;</button></div>` +
+      // Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band, directly above the
+      // progress widget (hidden until the shown session has a response).
+      `<div id="insrc-pinned" class="pinned" tabindex="-1" role="complementary" aria-label="latest agent response" hidden></div>` +
       // S002 ac3: the single animated progress widget above the input (live-only). Mock: 3 blinking
       // dots + a label + a right-aligned elapsed timer; idle (never hidden) until a turn runs.
       // 2385b826b93bfd27/s1: role=status carries the accessible phase text — aria-label + title on the
@@ -3345,9 +3383,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     }
   }
 
-  /** The durable transcript row for an event, or undefined when the event persists no row. */
-  function rowForEvent(ev: TurnEvent): TranscriptEntry | undefined {
-    if (ev.kind === 'assistant-delta') return { role: 'assistant', text: ev.text, at: now() };
+  /** The durable transcript row for an event, or undefined when the event persists no row.
+   * Epic 475c05cb4d0b796a/s1: assistant rows carry their turnId (response identity for the pinned
+   * widget) and, for informational notices, info:true — both additive optional fields. */
+  function rowForEvent(ev: TurnEvent, info = false): TranscriptEntry | undefined {
+    if (ev.kind === 'assistant-delta') {
+      return { role: 'assistant', text: ev.text, at: now(), turnId: ev.turnId, ...(info ? { info: true } : {}) };
+    }
     // 'status' is a transient progress tick (thinking/streaming/tool/editing): it is
     // rendered LIVE in the webview (from the posted turn-event) but NOT persisted —
     // persisting every tick would bloat the durable transcript and replay as noise on
@@ -3374,7 +3416,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     return undefined;
   }
 
-  function appendEvent(s: ChatSession, ev: TurnEvent): number | undefined {
+  function appendEvent(s: ChatSession, ev: TurnEvent, info = false): number | undefined {
     const progress = readTurnProgress(s);
     if (progress?.turnId === ev.turnId && (ev.kind === 'status' || ev.kind === 'approval-request' || ev.kind === 'selection-request')) {
       const phase = ev.kind === 'status' ? 'working' : ev.kind === 'approval-request' ? 'waiting-approval' : 'waiting-choice';
@@ -3384,7 +3426,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         if (s === session) post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: ev.turnId }, progress: readTurnProgress(s) ?? null });
       }
     }
-    const row = rowForEvent(ev);
+    const row = rowForEvent(ev, info);
     if (row === undefined) return undefined;
     s.transcript.push(row);
     return s.transcript.length - 1;

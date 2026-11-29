@@ -1473,7 +1473,7 @@ test('composer: the placeholders state the new keys', () => {
 
 test('shell: the jump button sits outside the transcript and a click returns focus to the prompt', () => {
   const v = runShell({ queue: true });
-  assert.match(v.html, /<div id="insrc-termwrap"><div id="insrc-term" class="term"><\/div><button type="button" id="insrc-jump"[^>]* hidden>/);
+  assert.match(v.html, /<div id="insrc-termwrap" tabindex="-1"><div id="insrc-term" class="term"><\/div><button type="button" id="insrc-jump"[^>]* hidden>/);
   const box = composer(v, '');
   fire(v.el('insrc-jump'), 'click');
   assert.equal(box.focusedWith, 'scroll');
@@ -1700,10 +1700,135 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
   assert.ok(script.includes("if(e.shiftKey||e.altKey)return;e.preventDefault();doSubmit();"), 'plain Enter still submits');
 });
 
+
+// Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response band (#insrc-pinned, between
+// #insrc-termwrap and #insrc-progress). Helpers read the band through the fake DOM.
+const pinOf = (v: Shell): BodyStub => v.el('insrc-pinned');
+const pinText = (v: Shell): string => {
+  // marked renders into innerHTML, which the fake DOM keeps separate from textContent
+  const pin = pinOf(v);
+  return [textOf(pin), ...allOf(pin).map((n) => n.innerHTML).filter((h) => h !== '')].join(' ');
+};
+const pinToggles = (v: Shell): BodyStub[] => allOf(pinOf(v)).filter((e) => (' ' + e.className + ' ').includes(' insrc-collapse '));
+const pinCollapsed = (v: Shell): boolean => pinToggles(v).some((e) => (' ' + e.className + ' ').includes(' insrc-collapse--collapsed '));
+const pinTarget = (turnId: string, viewGeneration: number, rowIndex?: number): Record<string, unknown> =>
+  ({ sessionId: 's1', viewGeneration, turnId, ...(rowIndex !== undefined ? { rowIndex } : {}) });
+
+test('chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)', () => {
+  const v = runShell({});
+  const twAt = v.html.indexOf('id="insrc-termwrap"');
+  const pinAt = v.html.indexOf('id="insrc-pinned"');
+  const progAt = v.html.indexOf('id="insrc-progress"');
+  assert.ok(twAt !== -1 && pinAt > twAt && progAt > pinAt, 'the band markup sits between the transcript and the progress widget');
+  assert.ok(v.html.includes('tabindex="-1" role="complementary" aria-label="latest agent response"'), 'band is a complementary, focusable-fallback slot');
+  assert.equal(pinOf(v).hidden, true, 'hidden before any response');
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual', pin: { text: 'short answer', at: 't', turnId: 't0', lastRowIndex: 3 } });
+  assert.equal(pinOf(v).hidden, false, 'shown on restore with a pin');
+  assert.ok(pinText(v).includes('short answer'), 'the response text renders in the band');
+  assert.equal(pinToggles(v).length, 1, 'exactly one toggle for a short answer');
+  assert.ok(pinCollapsed(v), 'collapsed by default');
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'x'.repeat(500), turnId: 't9', lastRowIndex: 9 } });
+  assert.equal(pinToggles(v).length, 1, 'exactly one toggle for a long answer');
+  assert.ok(pinCollapsed(v), 'a long answer is also collapsed by default');
+});
+
+test('chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped', () => {
+  const v = runShell({ queue: true });
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual', pin: { text: 'previous answer', turnId: 't0', lastRowIndex: 0 } });
+  assert.ok(pinText(v).includes('previous answer'), 'restore pins the latest response');
+  v.msg({ type: 'turn-running', sessionId: 's1', pendingTurnId: 't1' });
+  // a delta whose turnId the host never authorized is not pinned
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 'ghost', text: 'GHOST' }, rowIndex: 1, target: pinTarget('ghost', 1, 1) });
+  assert.ok(!pinText(v).includes('GHOST'), 'unauthorized turnId never pinned');
+  // the authorized turn's first delta starts the live pin
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'Hello' }, rowIndex: 2, target: pinTarget('t1', 1, 2) });
+  assert.ok(pinText(v).includes('Hello'), 'the live delta pins');
+  // a tool event in the same turn does not split the response
+  v.msg({ type: 'turn-event', event: { kind: 'tool-call', turnId: 't1', text: 'read file' }, rowIndex: 3, target: pinTarget('t1', 1, 3) });
+  // a queued submit (the draft only joins the outbox) must not truncate the active buffer
+  const box = composer(v, 'queued draft');
+  fire(box, 'keydown', { key: 'Enter', preventDefault: () => {} });
+  assert.ok(v.sent.some((m) => m['type'] === 'submit-turn'), 'the submit posted');
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: ' world' }, rowIndex: 4, target: pinTarget('t1', 1, 4) });
+  assert.ok(pinText(v).includes('Hello world'), 'the queued submit did not truncate the live pin');
+  // an informational notice is never pinned
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 'note', text: 'NOTICE' }, info: true, rowIndex: 5, target: pinTarget('note', 1, 5) });
+  assert.ok(!pinText(v).includes('NOTICE'), 'an info notice is not pinned');
+  // done commits the response
+  v.msg({ type: 'turn-event', event: { kind: 'done', turnId: 't1', ok: true }, target: pinTarget('t1', 1) });
+  assert.ok(pinText(v).includes('Hello world'), 'done keeps the committed response');
+  // a later all-tool turn that ends in error keeps the previous response
+  v.msg({ type: 'turn-running', sessionId: 's1', pendingTurnId: 't2' });
+  v.msg({ type: 'turn-event', event: { kind: 'tool-call', turnId: 't2', text: 'ls' }, rowIndex: 6, target: pinTarget('t2', 1, 6) });
+  v.msg({ type: 'turn-event', event: { kind: 'error', turnId: 't2', message: 'boom' }, target: pinTarget('t2', 1) });
+  assert.ok(pinText(v).includes('Hello world'), 'an all-tool/errored turn keeps the previous response');
+  // restore-mid-turn splice: a replayed fragment (rowIndex <= lastRowIndex) is skipped, a newer one appends
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 2, transcript: [], mode: 'manual', pendingTurnId: 't9', pin: { text: 'AB', turnId: 't9', lastRowIndex: 41 } });
+  assert.ok(pinText(v).includes('AB'), 'restore-mid-turn seeds the pin from the host payload');
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't9', text: 'AB' }, rowIndex: 40, target: pinTarget('t9', 2, 40) });
+  assert.ok(!pinText(v).includes('ABAB'), 'a replayed fragment already in the restore pin is skipped');
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't9', text: 'C' }, rowIndex: 42, target: pinTarget('t9', 2, 42) });
+  assert.ok(pinText(v).includes('ABC'), 'a newer fragment appends to the seeded pin');
+});
+
+test('chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it', () => {
+  const v = runShell({});
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: rows(0, 5), firstIndex: 0, total: 5, mode: 'manual', pin: { text: 'the response', turnId: 't3', lastRowIndex: 4 } });
+  assert.ok(pinText(v).includes('the response'), 'the host-supplied pin is authoritative');
+  v.msg({ type: 'transcript-page', sessionId: 's1', before: 0, firstIndex: 0, rows: [{ role: 'assistant', text: 'OLDER', at: 't' }], total: 5 });
+  assert.ok(!pinText(v).includes('OLDER'), 'a transcript-page never writes pin state');
+  assert.ok(pinText(v).includes('the response'), 'the pin is unchanged after paging');
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: null });
+  assert.equal(pinOf(v).hidden, true, 'pin:null hides the band');
+  v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 3, transcript: [], mode: 'manual', pendingTurnId: 't7', pin: { text: 'streaming…', turnId: 't7', lastRowIndex: 9 } });
+  assert.equal(pinOf(v).hidden, false, 'restore-mid-turn shows the band');
+  assert.ok(pinText(v).includes('streaming…'), 'restore-mid-turn pins the in-flight response');
+});
+
+test('chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch', () => {
+  const v = runShell({});
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual', pendingTurnId: 't1', pin: { text: 'short', turnId: 't1', lastRowIndex: 0 } });
+  assert.equal(pinToggles(v).length, 1, 'one toggle');
+  const chev = pinToggles(v)[0]!.children.find((c) => (' ' + c.className + ' ').includes(' insrc-collapse__chevron '))!;
+  fire(chev, 'click');
+  assert.ok(!pinCollapsed(v), 'the user expanded the pin');
+  // a delta crossing the long threshold: same identity -> in-place graft, toggle count stays 1, expansion preserved
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'y'.repeat(500) }, rowIndex: 1, target: pinTarget('t1', 1, 1) });
+  assert.equal(pinToggles(v).length, 1, 'still exactly one toggle after crossing the long threshold');
+  assert.ok(!pinCollapsed(v), 'the expansion survived the shape change');
+  assert.ok(pinText(v).includes('yyyy'), 'the grown content is grafted in place');
+  // focus inside the replaced content falls back to the band
+  const pin = pinOf(v) as BodyStub & Record<string, unknown>;
+  const inner = allOf(pin).find((e) => (' ' + e.className + ' ').includes(' insrc-pinned__content '))!;
+  (v.doc as Record<string, unknown>)['activeElement'] = inner;
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'z' }, rowIndex: 2, target: pinTarget('t1', 1, 2) });
+  assert.ok(pin['focusedWith'] !== undefined, 'focus moved to the band when the content was grafted');
+  // session switch resets the expansion
+  v.msg({ type: 'session-restored', sessionId: 's2', viewGeneration: 2, transcript: [], mode: 'manual', pin: { text: 'other', turnId: 't2', lastRowIndex: 1 } });
+  assert.ok(pinCollapsed(v), 'expansion resets on session switch (collapsed again)');
+  // hiding the band while focused moves focus to the visible transcript fallback
+  const innerNow = allOf(pin).find((e) => (' ' + e.className + ' ').includes(' insrc-pinned__content '))!;
+  (v.doc as Record<string, unknown>)['activeElement'] = innerNow;
+  v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 3, transcript: [], mode: 'manual', pin: null });
+  assert.equal(pin.hidden, true, 'band hidden');
+  const tw = v.el('insrc-termwrap') as BodyStub & Record<string, unknown>;
+  assert.ok(tw['focusedWith'] !== undefined, 'focus fell back to #insrc-termwrap');
+});
+
+test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls', () => {
+  const v = runShell({});
+  assert.ok(v.html.includes('#insrc-pinned{flex:0 0 auto;max-height:96px;overflow-y:auto;'), 'the band is a fixed flex slot with its own scroll');
+  assert.ok(v.html.includes('#insrc-pinned[hidden]{display:none;}'), 'hidden means display:none');
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: rows(900, 1000), firstIndex: 900, total: 1000, mode: 'manual', pin: { text: 'pinned response', turnId: 't', lastRowIndex: 999 } });
+  assert.equal(v.term.children.length, 100, 'the transcript still pages as before');
+  assert.equal(v.term.scrollTop, v.maxTop(), 'the transcript still ends at the bottom');
+  assert.equal(pinOf(v).hidden, false, 'the pin shows alongside the full transcript');
+});
+
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 225005, bytes: 225116, sha256: 'd0c4db91331ab32ca0eb27bff27c052b88b00cbfda0f78ede3725cccd283151b' }; // moved by 2385b826b93bfd27/s1 (icon-ified progress/outbox + queued disclosure panel above the input)
+const CHAT_SHELL_PIN = { chars: 229790, bytes: 229901, sha256: '5a3227cd485da3f6eb91df9e93d9820355ecf2d297e142dbb65e0c5446f47fee' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

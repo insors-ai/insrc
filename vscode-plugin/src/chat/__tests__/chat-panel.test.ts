@@ -2115,9 +2115,11 @@ test('S002 ac1: the fixed-region layout holds — #insrc-term is the only scroll
   const html = fc.html();
   assert.match(html, /#insrc-term\{flex:1 1 auto;min-height:0;overflow-y:auto/, '#insrc-term is the flex-growing scroll region');
   // The run-config popup's model pane scrolls internally (intentional); excluding that rule,
-  // #insrc-term stays the only page-level scroll region.
+  // the page-level scroll regions are exactly #insrc-term and the pinned band #insrc-pinned
+  // (Epic 475c05cb4d0b796a/s1: the band is capped at max-height:96px with its own scroll).
   const pageLevel = html.replace(/\.popup \.pane\{[^}]*\}/g, '');
-  assert.equal((pageLevel.match(/overflow-y:auto/g) ?? []).length, 1, '#insrc-term is the ONLY page-level overflow-y:auto region');
+  assert.equal((pageLevel.match(/overflow-y:auto/g) ?? []).length, 2, '#insrc-term + #insrc-pinned are the only page-level overflow-y:auto regions');
+  assert.match(pageLevel, /#insrc-pinned\{flex:0 0 auto;max-height:96px;overflow-y:auto/, 'the pinned band is the capped second scroll region');
   assert.match(html, /\.chrome\{[^}]*flex:0 0 auto/, 'the header is fixed (flex:0)');
   assert.match(html, /\.inputbar\{[^}]*flex:0 0 auto/, 'the input bar is fixed (flex:0)');
 });
@@ -2323,7 +2325,7 @@ test('S001 (fidelity) ac1: the input is a FLUSH 2-line prompt — #insrc-input h
   // the panel's single scroll region (the S002 fixed-region layout invariant).
   // Excluding the run-config popup pane's internal scroll, #insrc-term stays the single scroll region.
   const pageLevel = html.replace(/\.popup \.pane\{[^}]*\}/g, '');
-  assert.equal((pageLevel.match(/overflow-y:auto/g) ?? []).length, 1, '#insrc-term stays the ONLY page-level overflow-y:auto region');
+  assert.equal((pageLevel.match(/overflow-y:auto/g) ?? []).length, 2, '#insrc-term + #insrc-pinned stay the ONLY page-level overflow-y:auto regions');
 });
 
 test('S001 (fidelity) ac2: the placeholder gains the interrupt hint', () => {
@@ -4604,7 +4606,7 @@ test('the shell embeds the pager: line() appends through it, session-restored re
   assert.match(html, /_first=typeof m\.firstIndex==='number'\?m\.firstIndex:0/, 'a restore with no firstIndex starts at 0');
   // An older page goes to prepend; live rows are tracked (stamped, then trimmed) with their row index.
   assert.match(html, /else if\(m\.type==='transcript-page'\)\{pager\.prepend\(m\);\}/);
-  assert.match(html, /if\(m\.type==='turn-event'\)\{const ev=m\.event;pager\.track\(m\.rowIndex,function\(\)\{/);
+  assert.match(html, /if\(m\.type==='turn-event'\)\{const ev=m\.event;pinEvent\(m,ev\);pager\.track\(m\.rowIndex,function\(\)\{/);
   assert.match(html, /else if\(m\.type==='user-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{reg\.appendKeyed\(reg\.toViewModel\(\{role:'user',text:m\.text,attachments:m\.attachments,at:m\.at\}\),m\.key\);\}\);\}/);
   assert.match(html, /else if\(m\.type==='transcript-row'\)\{pager\.track\(m\.rowIndex,function\(\)\{var r=m\.row;if\(r&&r\.role==='diff'&&r\.replaces!=null\)\{reg\.redrawDiff\(r\);\}else if\(r\)\{reg\.renderRow\(reg\.toViewModel\(r\)\);\}\}\);\}/, 'a row the host pushed is tracked with its index too');
   assert.match(html, /function track\(rowIndex,fn\)\{var from=term\.children\.length;try\{return fn\(\);\}finally\{stamp\(from,rowIndex\);if\(!rendering&&following\(\)\)toBottom\(\);trimIfNeeded\(\);showJump\(\);\}\}/, 'track stamps the new nodes, moves a following view to the bottom once the row is filled, and then trims');
@@ -9005,4 +9007,54 @@ test('ISSUE-d3ca1368b1f4cccd ac4: a genuine run-config change re-renders the ope
   w.send({ type: 'run-config', provider: 'claude', model: 'm1', effort: '' });
   assert.equal(w.htmlWritesOf('insrc-provpane'), paneWrites + 1, 'the echoed confirm of the same value does not rebuild again');
   assert.equal(w.htmlWritesOf('insrc-runbtn'), btnWrites + 1, 'the echoed confirm of the same value does not rewrite the label again');
+});
+
+// Epic 475c05cb4d0b796a/s1: the pinned latest-agent-response host contract — assistant rows are
+// stamped with their turnId (informational notices with info:true), and session-restored carries
+// the additive `pin` (latestAssistantPin over the FULL transcript, with lastRowIndex).
+test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAssistantPin joins one turnId group with lastRowIndex, skips stamped info rows, and the legacy fixture documents the unstamped-notice limit', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const adapter = scriptedAdapter([
+    { kind: 'assistant-delta', turnId: 't1', text: 'hel' },
+    { kind: 'tool-result', turnId: 't1', command: 'ls', output: 'a\nb\nc\nd' },
+    { kind: 'assistant-delta', turnId: 't1', text: 'lo' },
+    { kind: 'done', turnId: 't1', ok: true },
+  ]);
+  const host = createChatPanelHost({
+    createPanel: () => fc.channel,
+    providers: registry({ claude: adapter }, ['claude']),
+    store,
+    cwd: () => '/repo',
+  });
+  host.open();
+  fc.send(env('submit-turn', { text: 'say hello' }));
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  const summary = store.list()[0]!;
+  const sess = store.get(summary.id)!;
+  // live assistant-deltas persisted as rows stamped with their turnId
+  const assistants = sess.transcript.filter((r) => r.role === 'assistant') as Array<{ text: string; turnId?: string }>;
+  assert.deepEqual(assistants.map((r) => [r.text, r.turnId]), [['hel', 't1'], ['lo', 't1']], 'assistant rows carry the turnId');
+  // reopen the chat: session-restored carries the additive pin joining the turnId group
+  fc.send(env('open-chat', { chatId: summary.id }));
+  const restored = fc.posted.filter((m) => m.payload.type === 'session-restored').at(-1)!;
+  const pin = restored.payload['pin'] as { text: string; turnId?: string; lastRowIndex?: number } | null;
+  assert.ok(pin && pin.text === 'hello' && pin.turnId === 't1', 'the restore pin joins the live turn\'s fragments');
+  const lastAssistant = sess.transcript.findLastIndex((r) => r.role === 'assistant');
+  assert.equal(pin!.lastRowIndex, lastAssistant, 'lastRowIndex covers the last row of the group');
+  // a stamped notice after the response is excluded from the pin
+  store.append(summary.id, { role: 'assistant', text: 'sign in, then resend', at: 't', turnId: 'notice-1', info: true });
+  fc.send(env('open-chat', { chatId: summary.id }));
+  const restored2 = fc.posted.filter((m) => m.payload.type === 'session-restored').at(-1)!;
+  const pin2 = restored2.payload['pin'] as { text: string } | null;
+  assert.equal(pin2!.text, 'hello', 'a stamped info row is never the pin');
+  // legacy fixture: unstamped rows use the trailing-run fallback (disclosed limit)
+  const legacy = store.create('claude');
+  store.append(legacy.id, { role: 'user', text: 'q', at: 't0' });
+  store.append(legacy.id, { role: 'assistant', text: 'the real answer', at: 't1' });
+  store.append(legacy.id, { role: 'assistant', text: 'legacy notice', at: 't2' });
+  fc.send(env('open-chat', { chatId: legacy.id }));
+  const restored3 = fc.posted.filter((m) => m.payload.type === 'session-restored').at(-1)!;
+  const pin3 = restored3.payload['pin'] as { text: string } | null;
+  assert.equal(pin3!.text, 'the real answerlegacy notice', 'legacy rows without provenance use the disclosed trailing-run fallback');
 });

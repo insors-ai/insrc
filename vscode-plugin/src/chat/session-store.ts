@@ -36,6 +36,18 @@ export type TranscriptEntry =
       readonly cssClass?: string;
       readonly at: string;
       /**
+       * Epic 475c05cb4d0b796a/s1: provenance for assistant rows — the turn whose assistant-delta
+       * produced this row. Absent on pre-upgrade rows (and on user/marker rows), which keep their
+       * exact shape; the pinned-response restore groups rows by this id when present.
+       */
+      readonly turnId?: string;
+      /**
+       * Epic 475c05cb4d0b796a/s1: true when this assistant row is an informational notice
+       * (persistInfo), not a provider response — such rows are never eligible for the pinned
+       * latest-response widget, live or after restore. Absent on pre-upgrade rows.
+       */
+      readonly info?: boolean;
+      /**
        * Story E2026101259da3204:S001: the files a role:'user' message carried; absent when it had
        * none (so every other row keeps its exact shape). `text` stays the user's own words.
        */

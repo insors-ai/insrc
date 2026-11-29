@@ -526,9 +526,11 @@ export class ScratchEditorPane {
     this.send.hidden = false;
   };
   private readonly keydown = (event: KeyboardEvent): void => {
-    // Native form controls own their editing history and focus navigation;
+    // Native form controls own editing history and focus navigation. Save is
+    // still a document action and must use the explicit acknowledgement barrier.
     // CodeMirror's contenteditable surface still uses document Undo/Redo.
-    if (event.target instanceof Element && event.target.closest('input,textarea,select')) return;
+    if (event.target instanceof Element && event.target.closest('input,textarea,select') &&
+      (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's')) return;
     if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !this.send.hidden && document.activeElement !== this.send) {
       this.captured = this.captureSelection();
       if (this.captured) { event.preventDefault(); event.stopPropagation(); this.send.focus(); }

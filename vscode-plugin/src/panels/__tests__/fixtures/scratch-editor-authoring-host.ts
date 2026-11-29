@@ -117,12 +117,16 @@ export async function run() {
     const pasteLink=async()=>{await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'a',ctrl:true}]});await clipboardData('text/plain',Buffer.from('https://new.test'));await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'v',ctrl:true}]});await until(async()=>(await act(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Native clipboard URL fills the link field');assert.equal(linkDoc.getText(),linkBefore);};
     await openLink();await pasteLink();
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'z',ctrl:true}]});await new Promise(r=>setTimeout(r,500));assert.equal(linkDoc.getText(),linkBefore,'Textbox Undo cannot undo the prior document edit');
+    const textboxSaveCount=incoming.filter(m=>m.type==='save'&&linkPane.includes(m.paneSessionId)).length;
+    await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'s',ctrl:true}]});
+    await until(()=>incoming.filter(m=>m.type==='save'&&linkPane.includes(m.paneSessionId)).length===textboxSaveCount+1&&!linkDoc.isDirty,'Textbox Save still routes through the document barrier');
+    assert.equal(await readFile(linkPath.filePath,'utf8'),linkBefore);
     const assetsBeforeTextboxPaste=(await readdir(join(root,'scratches','assets'))).length;
     await clipboardData('image/png',png);await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'v',ctrl:true}]});await new Promise(r=>setTimeout(r,500));
     assert.equal(linkDoc.getText(),linkBefore,'Textbox image paste cannot mutate Markdown');assert.equal((await readdir(join(root,'scratches','assets'))).length,assetsBeforeTextboxPaste);
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Escape'}]});assert.equal(linkDoc.getText(),linkBefore);
     await openLink();await pasteLink();await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'Enter'}]});await until(()=>linkDoc.getText().includes('[Before](https://new.test)'),'Only explicit link confirmation edits the source');
-    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true};
+    checks['nativeLinkFieldPaste']={realClipboard:true,unchangedBeforeConfirm:true,cancelPreservesSource:true,confirmUpdatesLink:true,imagePastePreservesSource:true,textboxUndoPreservesSource:true,textboxSaveUsesDocumentBarrier:true};
     await until(async()=>(await recovery.list(linkUri.toString())).length===0,'Link edit recovery cleared before failure injection');
     const failureNote=await store.createScratch('Recovery failure','# Keep raw **Markdown**\n'),failurePath=await store.resolveScratch(failureNote.id),failureUri=vscode.Uri.file(failurePath.filePath);
     const failurePane=await open(failureNote.id),failureDoc=await vscode.workspace.openTextDocument(failureUri),failureSource=failureDoc.getText();

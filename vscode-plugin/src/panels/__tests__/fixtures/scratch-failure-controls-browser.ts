@@ -6,7 +6,7 @@ const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()));
 const delay=(n:number)=>new Promise<void>(r=>setTimeout(r,n));
 async function run(){
  const results:any={};
- for(const kind of ['inputUndo','inputImagePaste','inputImageDrop','failedRecoveryFallback','failedDeliveryFallback']){
+ for(const kind of ['inputUndo','inputSave','inputImagePaste','inputImageDrop','failedRecoveryFallback','failedDeliveryFallback']){
   const root=document.createElement('main');document.body.append(root);const sent:ScratchEditorToHost[]=[];let pane:ScratchEditorPane;
   const source=kind.startsWith('failed')?(kind==='failedDeliveryFallback'?'# Before\n\n'+'x'.repeat(1048500)+'\n':'# Before\n'):'[Before](https://old.test)\n';
   pane=new ScratchEditorPane(root,{paneSessionId:'round2_'+kind,post:m=>{
@@ -28,8 +28,8 @@ async function run(){
    crepe.editor.action(ctx=>ctx.get(linkTooltipAPI.key).addLink(1,7));await frame();
    const input=root.querySelector<HTMLInputElement>('.milkdown-link-edit input')!;input.value='https://draft.test';input.dispatchEvent(new Event('input',{bubbles:true}));
    const focused=document.activeElement===input,before=crepe.getMarkdown();
-   if(kind==='inputUndo'){
-    const event=new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true});input.dispatchEvent(event);await frame();
+   if(kind==='inputUndo'||kind==='inputSave'){
+    const event=new KeyboardEvent('keydown',{key:kind==='inputSave'?'s':'z',ctrlKey:true,bubbles:true,cancelable:true});input.dispatchEvent(event);await frame();
     results[kind]={focused,visible:input.getClientRects().length>0,prevented:event.defaultPrevented,before,after:crepe.getMarkdown(),input:input.value,nativeActions:sent.filter(m=>['undo','redo','save'].includes(m.type))};
    }else{
     const data=new DataTransfer();data.items.add(new File([new Uint8Array([137,80,78,71,13,10,26,10])],'pasted.png',{type:'image/png'}));

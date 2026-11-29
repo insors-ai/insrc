@@ -11,6 +11,7 @@ import { ScratchRecoveryStore } from '../../scratch-editor-recovery.js';
 import { ScratchLockPreference } from '../../scratch-editor-lock.js';
 import { SCRATCH_NOTE_BYTES, SCRATCH_MESSAGE_BYTES } from '../../scratch-editor-protocol.js';
 import { nativeBrowserAction } from './scratch-native-cdp.js';
+import { fullBoundScratchSource } from './scratch-list-performance-data.js';
 import { scratchIdleProbeAssets } from './scratch-idle-native-assets.js';
 
 export function activate() {}
@@ -25,10 +26,10 @@ export async function run() {
   const prefix=`{const state=globalThis.__scratchPerfWorker={active:0,events:[]};const Parent=globalThis.Worker;globalThis.Worker=class extends Parent{constructor(...args){super(...args);this.addEventListener('message',event=>{if(event.data?.type==='result'){state.active--;state.events.push({kind:'result',at:performance.now(),requestId:event.data.requestId,allowed:event.data.allowed});}});}postMessage(message,...args){if(message?.type==='validate'){state.active++;state.events.push({kind:'start',at:performance.now(),requestId:message.requestId});}return super.postMessage(message,...args);}};}\n`;
   await writeFile(editorPath,prefix+editor);
   const probe={...assets.evidence,observedEditor:createHash('sha256').update(prefix+editor).digest('hex'),observationOnly:true};
-  const warnings:string[]=[],store=createScratchStore({root:join(root,'scratches')}),recovery=new ScratchRecoveryStore(join(root,'recovery'));
+  const warnings:string[]=[],store=createScratchStore({root:process.env['INSRC_NATIVE_SAVED_SOURCE']??join(root,'scratches')}),recovery=new ScratchRecoveryStore(join(root,'recovery'));
   const host=registerScratchEditor({api:vscode,extensionPath:assets.extensionPath,store,recovery,preference:new ScratchLockPreference({get:<T>()=>false as T,update:async()=>{}}),warn:m=>warnings.push(m)});
   const header='# Performance\n\n',unit='Readable scratchpad text with words and spaces. ';
-  const source=header+unit.repeat(Math.ceil(bytes/unit.length)).slice(0,bytes-header.length-2)+'Z\n';
+  const source=fullBoundScratchSource();
   assert.equal(Buffer.byteLength(source),bytes);
   let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,warnings,probe},doc:vscode.TextDocument|undefined;
   const selector='.scratch-pane .ProseMirror';
@@ -37,9 +38,11 @@ export async function run() {
   const persist=async()=>{result={...result,...await inspect()};await writeFile(join(root,'performance-progress.json'),JSON.stringify(result,null,2));};
   let sequence=0;
   const type=async(group:string)=>{sequence++;const value=sequence%2?'x':'y';await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`el.focus();window.__scratchPerf.group=${JSON.stringify(group)};const node=el.querySelector('p').firstChild;const range=document.createRange();range.setStart(node,0);range.setEnd(node,1);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));return true;`,text:value});return sequence;};
-  const waitAck=async(id:number)=>{await until(async()=>{const s=await inspect();return s.samples[id-1]?.ackMs!==null&&s.samples[id-1]?.renderMs!==null;},`Missing render/ack for sequence ${id}`);assert.equal(Buffer.byteLength(doc!.getText()),bytes);assert.equal(doc!.getText().slice(header.length,header.length+1),id%2?'x':'y');await persist();};
+  const waitAck=async(id:number)=>{await until(async()=>{const s=await inspect();return Number.isFinite(s.samples[id-1]?.ackMs)&&Number.isFinite(s.samples[id-1]?.renderMs);},`Missing render/ack for sequence ${id}`);assert.equal(Buffer.byteLength(doc!.getText()),bytes);assert.equal(doc!.getText().slice(header.length,header.length+1),id%2?'x':'y');await persist();};
   try {
-    const note=await store.createScratch('Performance reference',source),resolved=await store.resolveScratch(note.id),uri=vscode.Uri.file(resolved.filePath);
+    const existingId=process.env['INSRC_NATIVE_PERF_NOTE_ID'];
+    const note=existingId?{id:existingId}:await store.createScratch('Performance reference',source),resolved=await store.resolveScratch(note.id),uri=vscode.Uri.file(resolved.filePath);
+    if(existingId)assert.equal(await readFile(resolved.filePath,'utf8'),source,'Concurrent typing uses one of the existing20full-bound notes');
     const opening=performance.now();await host.openDocument(note.id);result['openMs']=performance.now()-opening;result['sourcePath']=resolved.filePath;
     doc=await vscode.workspace.openTextDocument(uri);assert.equal(doc.getText(),source);assert.equal(doc.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
     await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`

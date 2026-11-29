@@ -1,0 +1,431 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1795931457993-hfovkc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T05:57:45.170Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 397104,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "epicSlug": "unify-vibe-one-plain-cli-adapter",
+    "storyId": "s5",
+    "lldRunId": "wf-1795782054396-yhkp3s",
+    "lldEffectiveHash": "67d59677de6a7a14a26bdb819949a499c3171f1bd551c1f73af1201b624e872c",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e40ff6eb281178223343c1996f5955f22ca8a1771a3ee46be1b20d1396effd47",
+        "at": "2026-11-29T05:57:49.040Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T07:52:04.246Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "faf67b8feb43c57b9052703ffba732408f476e03"
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story closes two real review-confirmed gaps in the Vibe model family's own self-description and admission control: the shipped catalog's mid-tier model id is renamed to match what the installed binary itself reports as canonical (so the active-model matcher finally has a real passing case), and checkVibe's effort check is rebuilt around actual export.json evidence per claimed effort rather than one blanket probe, so an effort that was never genuinely run can no longer slip past approval as merely unconfirmed. The bulk of the build is new, from-scratch machinery (an export-evidence reader, a downgrade-warning detector, an active-model matcher, and a rewritten per-effort classification loop) rather than a small correction, since none of that machinery exists in the current source yet.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Rename the cli-vibe mid-tier model's canonical id and retain both old forms as aliases",
+        "summary": "In cloud-model-catalog.json, rename the cli-vibe family's mid-tier model entry's id from 'mistral-vibe-cli-latest' to 'mistral-medium-latest', adding 'mistral-vibe-cli-latest' and the existing 'mistral-medium-3.5' as declared aliases; update tierDefaults.mid.model to the renamed id.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "validateModelCatalog loads the renamed catalog without throwing",
+          "tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'",
+          "resolveName matches both 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model",
+          "a deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "validateModelCatalog loads the renamed catalog without throwing; tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'"
+          },
+          {
+            "level": "unit",
+            "name": "resolveName matches BOTH 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model"
+          },
+          {
+            "level": "unit",
+            "name": "A deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError (regression guard for an inconsistent rename edit)"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Add readVibeExportEvidence",
+        "summary": "New function reading exportDir/export.json's activeModel/outcome/errorMessage fields via an injected readFile seam, returning all-undefined on any missing/unreadable/unparseable file rather than throwing. The actual --output-dir flag addition to the probe call site is t5's own responsibility (the probe loop it rewrites), not this Task's.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "readVibeExportEvidence returns the three export.json fields for a well-formed file",
+          "a missing, unreadable or unparseable export.json yields all three fields undefined, never a thrown error"
+        ],
+        "derivedFrom": [
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "readVibeExportEvidence returns activeModel/outcome/errorMessage from a well-formed export.json"
+          },
+          {
+            "level": "unit",
+            "name": "readVibeExportEvidence returns all three fields undefined for a missing, unreadable or unparseable export.json, never throwing"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Add vibeThinkingDowngradeWarning",
+        "summary": "New function detecting the installed CLI's own live-confirmed silent-downgrade stderr wording naming a specific claimed effort value.",
+        "size": "S",
+        "order": 3,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "returns true when stderr contains the live-confirmed downgrade wording naming the exact claimed effort",
+          "returns false for unrelated stderr content or a different effort's downgrade wording"
+        ],
+        "derivedFrom": [
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vibeThinkingDowngradeWarning returns true for stderr containing the live-confirmed downgrade wording naming the exact claimed effort"
+          },
+          {
+            "level": "unit",
+            "name": "vibeThinkingDowngradeWarning returns false for unrelated stderr or a different effort's downgrade wording"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Add vibeActiveModelMatches",
+        "summary": "New function comparing a requested id/alias against export.json's observed active_model via the daemon's own ModelRegistry.resolveName-based lookup (direct match or resolved-canonical-id match).",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "returns true on direct id equality",
+          "returns true when the requested id resolves (alias or canonical) to the same model the observed active_model also resolves to",
+          "returns false for a genuine model substitution the catalog does not declare as an alias",
+          "passes for the exact shipped mistral-vibe-cli-latest/mistral-medium-latest pair now that t1's rename makes the canonical ids agree"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing"
+          },
+          {
+            "level": "unit",
+            "name": "vibeActiveModelMatches returns false for a genuine model substitution the catalog does not declare as an alias"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Rewrite checkVibe's probe loop, model-liveness gate and per-claimed-effort classification",
+        "summary": "Extend the probe call to pass --output-dir so export.json is actually produced, then replace the current single env-var-pinned probe with: a model-liveness gate requiring readVibeExportEvidence to report a success-class outcome with no error AND vibeActiveModelMatches true (else every claimed effort reports 'rejected' via the existing notChecked-style wording, no effort probes run); then classify each claimed effort by the revised ordered table -- case (1) deterministic refusal (vibeThinkingDowngradeWarning, or export outcome/error naming the effort) -> 'rejected'; case (2) no usable run for this effort (deadline exhausted before its turn, or unreachable/timeout/malformed export with no completion evidence) -> 'rejected' via one centralized verdict-normalization point, evidence naming which condition applied; case (3) a run that completed with the model confirmed and no refusal signal but no effective-thinking evidence -> 'recognised-unconfirmed', the only case producing that verdict.",
+        "size": "L",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "a claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1), independent of the no-usable-run path (case 2)",
+          "an effort never probed because the shared deadline is exhausted before its turn is classified 'rejected' with evidence naming the exhausted budget",
+          "an effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+          "a claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed', and only this case produces that verdict",
+          "the model-liveness probe reports runs:false with an error naming the mismatch when export.json's active_model does not match (directly or via alias) the requested id",
+          "every claimed effort is reported via the existing notChecked-style wording with verdict 'rejected' when the model-liveness gate itself fails"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget"
+          },
+          {
+            "level": "unit",
+            "name": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'"
+          },
+          {
+            "level": "unit",
+            "name": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict"
+          },
+          {
+            "level": "unit",
+            "name": "A claimed effort whose stderr matches vibeThinkingDowngradeWarning, or whose export outcome/errorMessage names the effort, is classified 'rejected' via the deterministic-refusal path (case 1)"
+          },
+          {
+            "level": "unit",
+            "name": "The model-liveness gate reports runs:false with an error naming the mismatch, and every claimed effort 'rejected' via the notChecked-style wording, when vibeActiveModelMatches is false or readVibeExportEvidence reports no success-class outcome"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Prove approveCheck structurally refuses a never-attempted or probe-failed effort",
+        "summary": "Integration test exercising checkModel->approveCheck end to end: a never-probed effort (budget exhaustion) and a probe-failure effort (unreachable/malformed export) both return verdict 'rejected' from checkModel and are both refused by approveCheck's existing, unchanged invalid-efforts rule; confirm approveCheck still accepts a genuinely-completed, model-confirmed 'recognised-unconfirmed' effort and that the existing invalid-params guard for an already-listed modelId is unaffected.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t1",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck refuses to approve it (invalid-efforts)",
+          "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused",
+          "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run",
+          "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change"
+        ],
+        "derivedFrom": [
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation"
+          },
+          {
+            "level": "integration",
+            "name": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck"
+          },
+          {
+            "level": "integration",
+            "name": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows"
+          },
+          {
+            "level": "integration",
+            "name": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Live-verify the whole shipped cli-vibe family against the installed binary",
+        "summary": "Gated behind INSRC_LIVE_TESTS=1: every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases) and its full declared efforts list dispatches successfully with vibeActiveModelMatches confirming the observed active_model; the tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms, including the renamed mid-tier default.",
+        "size": "S",
+        "order": 7,
+        "dependsOn": [
+          "t1",
+          "t5",
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "every shipped cli-vibe model id dispatches successfully with vibeActiveModelMatches confirming the observed active_model",
+          "every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection",
+          "the tier defaults and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases 'mistral-vibe-cli-latest'/'mistral-medium-3.5') dispatches successfully with vibeActiveModelMatches confirming the observed active_model"
+          },
+          {
+            "level": "live",
+            "name": "Every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection"
+          },
+          {
+            "level": "live",
+            "name": "The tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "validateModelCatalog loads the renamed catalog without throwing; tierDefaults.mid resolves to the model now canonically named 'mistral-medium-latest'",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "resolveName matches BOTH 'mistral-vibe-cli-latest' and 'mistral-medium-3.5' as aliases of the renamed model",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "vibeActiveModelMatches returns true when requestedId is 'mistral-vibe-cli-latest' and observedActiveModel is 'mistral-medium-latest' -- the exact shipped case the review's finding 2 demonstrated as failing",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "An effort never probed (deadline exhausted before its turn) is classified 'rejected' with evidence naming the exhausted budget",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "An effort probe that is unreachable, times out, or returns a malformed export with no completion evidence is classified 'rejected'",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "A claimed effort whose probe completes with the model confirmed and neither refusal signal present is classified 'recognised-unconfirmed' -- and ONLY this case produces that verdict",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "A deliberately-broken tierDefaults.mid (pointing at a non-resolving id) throws ModelCatalogValidationError (regression guard for an inconsistent rename edit)",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "checkModel for a never-probed effort (budget exhaustion) returns verdict 'rejected'; approveCheck REFUSES to approve it (invalid-efforts) -- the integration test the review explicitly asked for, proving the fix structurally, not just by documentation",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "checkModel for a probe-failure effort (unreachable/malformed export) likewise returns 'rejected' and is likewise refused by approveCheck",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "approveCheck still accepts an effort whose verdict is 'recognised-unconfirmed' from a genuinely completed, model-confirmed run -- confirming the narrowed case is still approvable exactly as claude/codex's existing informed-consent pattern already allows",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "checkModel's existing invalid-params guard for an already-listed modelId is unaffected by the rename or the classification change",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Every shipped cli-vibe model id (including the renamed 'mistral-medium-latest' and its retained aliases 'mistral-vibe-cli-latest'/'mistral-medium-3.5') dispatches successfully with vibeActiveModelMatches confirming the observed active_model",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Every shipped model's full declared efforts list runs without a stderr downgrade match or an export.json backend rejection",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "The tier defaults (core/mid/cheap) and the summariser model each resolve to a model this sweep confirms via vibeActiveModelMatches, including the renamed mid-tier default",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "reason": "Checked for drift between s5's approved LLD (approved 2026-11-27, before s2/s3/s4 were built) and the Epic's actual s1-s4 implementation, as explicitly requested before planning.",
+      "findings": "No drift found from this Epic's own Stories: git log --since=<s5 LLD approval> on every file s5's LLD targets (cloud-model-catalog.json, model-check.ts, model-registry.ts) returns zero commits from any source, and s2/s3/s4's own BUILD change-lists (vibe-adapter.ts ReadOnlyCapability/exports, cli-adapter.ts/session-output.ts/chat-panel.ts, mcp-register.ts/vibe-config-access.ts/toml-mcp-writer.ts respectively) never touch s5's target files or the --model argv-construction line s5's epic-impact section relies on (vibe-adapter.ts's buildSelectionArgs still does a plain `args.push('--model', session.model)` passthrough, unaffected by s2/s3's additions). s5's own epic-impact text (covering only s1) remains accurate and complete; s2-s4 introduce no new impact. Separately (not an epic-impact finding, but material to Task sizing, recorded in the grounding bundle above): the LLD's own cited functions readVibeExportEvidence/vibeThinkingDowngradeWarning/vibeActiveModelMatches do not exist in the repo at all -- they are proposed-but-never-built across this LLD's own design-revision rounds, not regressions or omissions caused by s1-s4.",
+      "sources": [
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s1.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s2.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s3.json",
+        ".insrc/artifacts/BUILD-639cd2159a87aedb-s4.json",
+        "src/daemon/model-check.ts",
+        "src/assets/models/cloud-model-catalog.json",
+        "src/shared/vibe-adapter.ts"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/assets/models/cloud-model-catalog.json:45-62"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/model-check.ts:272-283"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/model-check.ts:308-335"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/model-check.ts:435-457"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/model-registry.ts:49-58"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ export async function run() {
   // S001 native lifecycle fixture: its explicit test model uses only this
   // fixture's private source. Real-daemon S002 qualification has its own owner.
   const browseList=fakeScratchList(store),menuList=fakeScratchList(store);
-  const panels=createScratchPanels({list:browseList,store,editor:native,panels:({viewType,title})=>{
+  const panels=createScratchPanels({list:browseList,store,editor:native,refresh:()=>refresh.request(),panels:({viewType,title})=>{
     browsePanel=vscode.window.createWebviewPanel(viewType,title,vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});browseCreates++;const panel=browsePanel;
     return{setHtml:html=>{panel.webview.html=html;},reveal:preserve=>panel.reveal(undefined,preserve),onDidDispose:fn=>{panel.onDidDispose(fn);},onMessage:fn=>{panel.webview.onDidReceiveMessage(m=>{browseIncoming.push(m);fn(m);});},postMessage:m=>panel.webview.postMessage(m),dispose:()=>panel.dispose()};
   },logger:{warn:m=>warnings.push(m)}});
@@ -62,7 +62,7 @@ export async function run() {
     return{setHtml:html=>{panel.webview.html=html;},postMessage:m=>{chatPosts.push(m);void panel.webview.postMessage(m);},onMessage:fn=>{panel.webview.onDidReceiveMessage(fn);},onDidDispose:fn=>{panel.onDidDispose(fn);},reveal:opts=>panel.reveal(undefined,opts?.preserveFocus),dispose:()=>panel.dispose()};
   }});
   const scratchHost=createScratchHost({list:menuList,store,panels,chat:{open:()=>chatHost.open(),capture:()=>{assert.ok(chatTarget);return chatTarget;},ready:()=>chatTarget!.ready(),disposed:()=>!chatPanel,post:(m:HostToWebview)=>{chatPosts.push({v:1,payload:m});void chatPanel?.webview.postMessage({v:1,payload:m});}},promptTitle:async()=>undefined,refresh:()=>refresh.request(),logger:{warn:m=>warnings.push(m)}});
-  const refresh=createScratchRefresh({list:fakeScratchList(store),fence:createScratchListFence(),invalidate:()=>{},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
+  const refresh=createScratchRefresh({list:fakeScratchList(store),fence:createScratchListFence(),invalidate:()=>{scratchHost.invalidateList();panels.invalidateBrowse();},browse:()=>panels.refreshBrowse(),menu:()=>scratchHost.refreshList(),warn:m=>warnings.push(m)});
   const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(ok=>ok?refresh.request():undefined);});
   const open=async(id:string)=>{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;};
   const act=(css:string,options:Parameters<typeof nativeBrowserAction>[2]={})=>nativeBrowserAction(port,css,options);
@@ -175,7 +175,7 @@ export async function run() {
     // The note was saved above, so this clean deletion closes every exact-URI tab.
     await until(async()=>readFile(resolved.filePath).then(()=>false,()=>true),'Clean browse delete unlinked note');assert.equal([...documents.values()].filter(p=>p.uri===uri.toString()).length,0);
     assert.ok(vscode.window.tabGroups.all.some(g=>g.tabs.some(t=>t.input instanceof vscode.TabInputText&&t.input.uri.toString()===unrelatedUri.toString())));
-    const listState=await act('.scratch-table',{expression:`return [...el.querySelectorAll('tr[data-id]')].map(r=>r.dataset.id);`});assert.ok(!listState.includes(note.id));
+    const listState=await act('#scratch-cards',{expression:`return [...el.querySelectorAll('.scratch-card[data-id]')].map(r=>r.dataset.id);`});assert.ok(!listState.includes(note.id));
     const menuState=await act('#insrc-scratchmenu',{expression:'return el.textContent;'});assert.ok(!menuState.includes(note.name));checks['cleanBrowseDelete']={allMatchingGroupsClosed:true,unrelatedTabRetained:true,browseAndMenuRefreshed:true};
     // Dirty cancellation is observable through the real browse control.
     const dirty=await store.createScratch('Dirty cancellation','# Dirty\n');const dirtyResolved=await store.resolveScratch(dirty.id);const dirtyPane=await open(dirty.id);await act(`${dirtyPane} .ProseMirror`,{click:true,text:'Retain dirty '});const dirtyDoc=await vscode.workspace.openTextDocument(vscode.Uri.file(dirtyResolved.filePath));await until(()=>dirtyDoc.isDirty,'Actual dirty edit');await refresh.request();await panels.openBrowse();const beforeWarnings=warnings.length;await act(`.scratch-delete[data-id="${dirty.id}"]`,{click:true});await until(()=>warnings.length>beforeWarnings,'Dirty native delete cancelled');assert.match(dirtyDoc.getText(),/Retain dirty/);assert.ok(await readFile(dirtyResolved.filePath));checks['dirtyDeleteCancelled']=true;

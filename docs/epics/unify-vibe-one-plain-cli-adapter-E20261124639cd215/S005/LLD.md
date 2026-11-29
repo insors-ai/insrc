@@ -283,6 +283,11 @@ Keep the catalog's id as 'mistral-vibe-cli-latest'; add a literal exception insi
 - ApprovedProfile's cliVersion/decidedAt fields cannot identify which check-procedure version produced a profile; this Story's stronger admission guarantee is prospective only. A procedure-provenance field is a back-flow candidate for the owning Epic (ce99b72065d03b1b), not something s5 invents.
 - A staleness-comparison UI for legacy approvals belongs to the settings-consuming story per this Story's own boundary text, not to s5.
 
+## Resolved questions
+
+- `q5259eadf` — testFramework is inferred as 'vitest' from repository convention; no convention.detect analyzeBundle was run to confirm it.
+  - **resolved**: Confirm with convention.detect — Pure diligence check with no design impact either way; verifying against the real repo convention before planning framework-specific tests is strictly better than an unverified assumption. _(2026-11-29T05:48:45.838Z)_
+
 ## Citations
 
 - **[[c1]]** `code` `src/assets/models/cloud-model-catalog.json:45-62`

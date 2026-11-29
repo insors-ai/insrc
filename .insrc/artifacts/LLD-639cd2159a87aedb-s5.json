@@ -54,6 +54,15 @@
       "description": "",
       "references": [],
       "attachments": []
+    },
+    "questionResolutions": {
+      "q5259eadf": {
+        "question": "testFramework is inferred as 'vitest' from repository convention; no convention.detect analyzeBundle was run to confirm it.",
+        "status": "resolved",
+        "choice": "Confirm with convention.detect",
+        "rationale": "Pure diligence check with no design impact either way; verifying against the real repo convention before planning framework-specific tests is strictly better than an unverified assumption.",
+        "resolvedAt": "2026-11-29T05:48:45.838Z"
+      }
     }
   },
   "body": {

@@ -443,7 +443,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Corrected fina
 
 ## t15
 
-Run at 2026-11-29T20:21:00.285Z on commit `582828468`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+Run at 2026-11-29T20:27:35.786Z on commit `a621070ef`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 **integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets**
 
@@ -461,6 +461,6 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Committed curr
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.6 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.3 s |  |
+| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.7 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.4 s |  |

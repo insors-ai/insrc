@@ -307,3 +307,29 @@ completed local artifacts or closing commits.
 **Result:** open GH issues went 354 → 175, and the remaining 175 are exactly the audited
 genuinely-open set: 6 in-progress units (166 issues: #274, #185, #155, #146, #161, #186),
 3 singles (#315, #318, #325), 6 manual (#88, #96, #97, #98, #143, #145).
+
+## H. Vibe-issue review (2026-11-29)
+
+All vibe-related open items were mapped against the rewrite epic `639cd2159a87aedb`
+(GH #274: s1 shared plain-CLI launch, s2 read-only sessions, s3 VS Code chat via the
+adapter, s4 real-TOML config access, s5 model family, s6 issue ledger — s1–s5 BUILDs
+completed locally, s6 in progress). **No vibe-named GH issues remain open outside #274's
+tree**; the old local ISSUEs have no standalone GH issues — s6 tasks #408–414 formally
+close/defer them. Full mapping posted as a comment on #324. Summary:
+
+| Old vibe item | Disposition | Covered by |
+|---|---|---|
+| ISSUE-767aef145a1b22ef register MCP server in vibe config | built (BUILD completed) | s4/t6–t7 |
+| ISSUE-861232660a458098 read-only denial wording | built | s2 |
+| ISSUE-9583f52fe5a2248f `--enabled-tools` flag values | built (live-verified `insrc_<tool>` names) | s2/s3 |
+| ISSUE-de3ab23659bc21fd cli-vibe catalog retired/unverifiable | built | s5 |
+| EPIC-3ec4189b758be646 claude/ollama/mistral/vibe streaming | built | s1/s3 |
+| ISSUE-0b3114f87754959b real TOML parser | **fixed at HEAD** (smol-toml in vibe-config-access.ts; 49/49 + 72/72 tests cover the 3 repro cases) | s4, close via #413 |
+| ISSUE-b902426092868097 keep vibe configs valid | fixed, BUILD approved | s4 |
+| ISSUE-910fce32967bc4ea programmatic vibe chat prompts | covered | s3, #411 |
+| ISSUE-d3e72fe73ee775a2 vibe read-only session | covered | s2/s3, #412 |
+| SPEC-74e8a0cf59d3f57d unify vibe one plain CLI execution | superseded by the epic itself | #274 |
+| ISSUE-b7d778dc430e0c03 `--enabled-tools` (draft) | duplicate of 9583f52fe5a2248f — supersede | s2 |
+| ISSUE-b894340a97f828f3 stale MCP registration repair (draft) | covered by real-parse pre-check + lock | s4 |
+| EPIC-97adabf6bd47b036 catalog model/effort + vibe session settings | orphaned chain — supersede | s5/s3 |
+| ISSUE-30962d0f44df1e76, ISSUE-738d62b848fd173f sub-points | already tasked | #408/#409/#410 |

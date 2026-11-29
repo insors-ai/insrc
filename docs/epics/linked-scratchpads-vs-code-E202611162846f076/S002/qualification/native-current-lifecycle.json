@@ -5,12 +5,14 @@
   "version": "1.148.0",
   "sourceHashes": {
     "scratch-editor-lifecycle-host.ts": "e9e213da5298ed2e5248b53fbcfabd1da75ad07f88ecd34556e7f7e568075dcf",
-    "scratch-native-runner.ts": "b454cc924677bacbc2bd01c586adfb181575904cbdf9b4b9ce7c1184f38a521a",
+    "scratch-native-runner.ts": "135fbae8a6e9e3510bca999e20c5b5b2aa1312302f2c21d0c145e09d68cabbe7",
     "scratch-native-cdp.ts": "33abecabe9dcbd4b08b9985a7ae5bdd1065e276cfce367cda14431a98d967bdc",
     "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
     "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
     "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
-    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53"
   },
   "toolHashes": {
     "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
@@ -20,47 +22,47 @@
   },
   "corpus": [
     {
-      "file": "20261129-192207-lifecycle-matrix.md",
+      "file": "20261129-234425-lifecycle-matrix.md",
       "sha256": "e04d460392eb54396e9cdf39e74f0ba2259a496e0f19aa7941155adc1a85be55"
     },
     {
-      "file": "20261129-192211-delayed-receipt.md",
+      "file": "20261129-234429-delayed-receipt.md",
       "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
     },
     {
-      "file": "20261129-192212-delayed-apply.md",
+      "file": "20261129-234430-delayed-apply.md",
       "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
     },
     {
-      "file": "20261129-192213-delayed-apply-ack.md",
+      "file": "20261129-234431-delayed-apply-ack.md",
       "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
     },
     {
-      "file": "20261129-192217-same-panel-restart.md",
+      "file": "20261129-234435-same-panel-restart.md",
       "sha256": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
     },
     {
-      "file": "20261129-192224-crash-during-idle.md",
+      "file": "20261129-234442-crash-during-idle.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     },
     {
-      "file": "20261129-192230-crash-during-validation.md",
+      "file": "20261129-234448-crash-during-validation.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     },
     {
-      "file": "20261129-192239-crash-during-result.md",
+      "file": "20261129-234454-crash-during-result.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     },
     {
-      "file": "20261129-192245-crash-during-receipt.md",
+      "file": "20261129-234500-crash-during-receipt.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     },
     {
-      "file": "20261129-192252-crash-during-apply.md",
+      "file": "20261129-234507-crash-during-apply.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     },
     {
-      "file": "20261129-192259-crash-during-apply-ack.md",
+      "file": "20261129-234513-crash-during-apply-ack.md",
       "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
     }
   ],
@@ -78,15 +80,22 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "secondWindowSave": true
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -95,7 +104,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:11.586Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:14:29.520Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
     },
     {
       "passed": true,
@@ -108,13 +117,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960328221
+          "at": 1795976066287
         },
         {
           "phase": "start",
-          "at": 1795960328522,
+          "at": 1795976066562,
           "identity": {
-            "paneSessionId": "33302451-8ebb-4d30-ace4-cb17fa687aee",
+            "paneSessionId": "e0690572-3ffc-4dfb-b696-ba7257e4ec2c",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -123,9 +132,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960328529,
+          "at": 1795976066569,
           "identity": {
-            "paneSessionId": "33302451-8ebb-4d30-ace4-cb17fa687aee",
+            "paneSessionId": "e0690572-3ffc-4dfb-b696-ba7257e4ec2c",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -136,9 +145,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960328533,
+          "at": 1795976066574,
           "identity": {
-            "paneSessionId": "33302451-8ebb-4d30-ace4-cb17fa687aee",
+            "paneSessionId": "e0690572-3ffc-4dfb-b696-ba7257e4ec2c",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -149,13 +158,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795960328535
+          "at": 1795976066577
         },
         {
           "phase": "confirm",
-          "at": 1795960328537,
+          "at": 1795976066579,
           "identity": {
-            "paneSessionId": "33302451-8ebb-4d30-ace4-cb17fa687aee",
+            "paneSessionId": "e0690572-3ffc-4dfb-b696-ba7257e4ec2c",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -166,29 +175,29 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795960328706
+          "at": 1795976066742
         },
         {
           "phase": "invalidate",
-          "at": 1795960328712
+          "at": 1795976066747
         },
         {
           "phase": "invalidate",
-          "at": 1795960328764
+          "at": 1795976066800
         },
         {
           "phase": "invalidate",
-          "at": 1795960329600
+          "at": 1795976067640
         },
         {
           "phase": "discard",
-          "at": 1795960329726
+          "at": 1795976067768
         },
         {
           "phase": "start",
-          "at": 1795960330026,
+          "at": 1795976068071,
           "identity": {
-            "paneSessionId": "2ef5b080-eab2-4d10-a97e-8f48540038d9",
+            "paneSessionId": "81fac7ba-c084-47ff-9500-26a863707777",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 6,
@@ -197,9 +206,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960330033,
+          "at": 1795976068079,
           "identity": {
-            "paneSessionId": "2ef5b080-eab2-4d10-a97e-8f48540038d9",
+            "paneSessionId": "81fac7ba-c084-47ff-9500-26a863707777",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 6,
@@ -210,9 +219,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960330038,
+          "at": 1795976068079,
           "identity": {
-            "paneSessionId": "2ef5b080-eab2-4d10-a97e-8f48540038d9",
+            "paneSessionId": "81fac7ba-c084-47ff-9500-26a863707777",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 6,
@@ -223,13 +232,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795960330039
+          "at": 1795976068081
         },
         {
           "phase": "confirm",
-          "at": 1795960330040,
+          "at": 1795976068082,
           "identity": {
-            "paneSessionId": "2ef5b080-eab2-4d10-a97e-8f48540038d9",
+            "paneSessionId": "81fac7ba-c084-47ff-9500-26a863707777",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 6,
@@ -240,29 +249,29 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795960330136
+          "at": 1795976068176
         },
         {
           "phase": "invalidate",
-          "at": 1795960330274
+          "at": 1795976068286
         },
         {
           "phase": "invalidate",
-          "at": 1795960331470
+          "at": 1795976069482
         },
         {
           "phase": "discard",
-          "at": 1795960331994
+          "at": 1795976069978
         },
         {
           "phase": "discard",
-          "at": 1795960332668
+          "at": 1795976070598
         },
         {
           "phase": "start",
-          "at": 1795960332968,
+          "at": 1795976070903,
           "identity": {
-            "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+            "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -271,9 +280,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960332975,
+          "at": 1795976070909,
           "identity": {
-            "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+            "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -284,9 +293,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960332980,
+          "at": 1795976070913,
           "identity": {
-            "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+            "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -297,17 +306,17 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795960333018
+          "at": 1795976070943
         },
         {
           "phase": "discard",
-          "at": 1795960333618
+          "at": 1795976071578
         },
         {
           "phase": "start",
-          "at": 1795960333918,
+          "at": 1795976071879,
           "identity": {
-            "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+            "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -316,9 +325,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960333925,
+          "at": 1795976071885,
           "identity": {
-            "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+            "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -329,9 +338,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960333929,
+          "at": 1795976071889,
           "identity": {
-            "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+            "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -342,13 +351,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795960333929
+          "at": 1795976071890
         },
         {
           "phase": "confirm",
-          "at": 1795960333930,
+          "at": 1795976071891,
           "identity": {
-            "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+            "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -359,20 +368,20 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795960333956
+          "at": 1795976071914
         },
         {
           "phase": "invalidate",
-          "at": 1795960333970
+          "at": 1795976071927
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "nativeTypingSave": true,
@@ -387,11 +396,11 @@
         },
         "close-receipt": {
           "paneSessions": [
-            "90330ed8-0bc1-4e8f-b8ba-dec130a1efb7"
+            "952a1785-733d-42c4-a063-d9e7d98c97cd"
           ],
           "proofLifecycle": [],
           "browserProof": {
-            "lastInputAt": 1795960331991,
+            "lastInputAt": 1795976069975,
             "trustedInputs": 1,
             "allTrusted": true,
             "validates": 0,
@@ -407,14 +416,14 @@
         },
         "close-apply": {
           "paneSessions": [
-            "6e398c09-f2a6-4962-ab88-075fd3cc958a"
+            "7133bdd5-1d93-481b-9248-67a154bffd09"
           ],
           "proofLifecycle": [
             {
               "phase": "start",
-              "at": 1795960332968,
+              "at": 1795976070903,
               "identity": {
-                "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+                "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -423,9 +432,9 @@
             },
             {
               "phase": "result",
-              "at": 1795960332975,
+              "at": 1795976070909,
               "identity": {
-                "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+                "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -436,9 +445,9 @@
             },
             {
               "phase": "accept",
-              "at": 1795960332980,
+              "at": 1795976070913,
               "identity": {
-                "paneSessionId": "6e398c09-f2a6-4962-ab88-075fd3cc958a",
+                "paneSessionId": "7133bdd5-1d93-481b-9248-67a154bffd09",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -449,7 +458,7 @@
             }
           ],
           "browserProof": {
-            "lastInputAt": 1795960332665,
+            "lastInputAt": 1795976070595,
             "trustedInputs": 1,
             "allTrusted": true,
             "validates": 1,
@@ -483,14 +492,14 @@
         },
         "close-apply-ack": {
           "paneSessions": [
-            "f1eaf453-bed5-4f58-98c0-c12dda58a751"
+            "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020"
           ],
           "proofLifecycle": [
             {
               "phase": "start",
-              "at": 1795960333918,
+              "at": 1795976071879,
               "identity": {
-                "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+                "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -499,9 +508,9 @@
             },
             {
               "phase": "result",
-              "at": 1795960333925,
+              "at": 1795976071885,
               "identity": {
-                "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+                "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -512,9 +521,9 @@
             },
             {
               "phase": "accept",
-              "at": 1795960333929,
+              "at": 1795976071889,
               "identity": {
-                "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+                "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -525,9 +534,9 @@
             },
             {
               "phase": "confirm",
-              "at": 1795960333930,
+              "at": 1795976071891,
               "identity": {
-                "paneSessionId": "f1eaf453-bed5-4f58-98c0-c12dda58a751",
+                "paneSessionId": "8985a4f3-d6a3-44cc-a7e7-8f7b02b25020",
                 "draftSeq": 1,
                 "editId": "edit_1",
                 "baseVersion": 1,
@@ -538,7 +547,7 @@
             }
           ],
           "browserProof": {
-            "lastInputAt": 1795960333615,
+            "lastInputAt": 1795976071575,
             "trustedInputs": 1,
             "allTrusted": true,
             "validates": 1,
@@ -575,7 +584,14 @@
         "Scratchpad message was not delivered; recovery data is retained.",
         "Scratchpad message was not delivered; recovery data is retained."
       ],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -584,7 +600,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "tplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192207-lifecycle-matrix.md' (Error: File Modified Since) file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192207-lifecycle-matrix.md\n\u001b[91m[main 2026-11-29T13:52:14.380Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+      "output": "pts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234425-lifecycle-matrix.md' (Error: File Modified Since) file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234425-lifecycle-matrix.md\n\u001b[91m[main 2026-11-29T18:14:32.287Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
     },
     {
       "passed": true,
@@ -597,13 +613,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960338938
+          "at": 1795976076912
         },
         {
           "phase": "start",
-          "at": 1795960339239,
+          "at": 1795976077213,
           "identity": {
-            "paneSessionId": "09f375dd-5990-4284-bf0d-7d1dddcac957",
+            "paneSessionId": "56b93782-8ca7-406a-a6f5-11899b7f4e79",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -612,9 +628,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960339245,
+          "at": 1795976077220,
           "identity": {
-            "paneSessionId": "09f375dd-5990-4284-bf0d-7d1dddcac957",
+            "paneSessionId": "56b93782-8ca7-406a-a6f5-11899b7f4e79",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -625,9 +641,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960339250,
+          "at": 1795976077223,
           "identity": {
-            "paneSessionId": "09f375dd-5990-4284-bf0d-7d1dddcac957",
+            "paneSessionId": "56b93782-8ca7-406a-a6f5-11899b7f4e79",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -638,13 +654,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795960339397
+          "at": 1795976077376
         },
         {
           "phase": "confirm",
-          "at": 1795960339399,
+          "at": 1795976077378,
           "identity": {
-            "paneSessionId": "09f375dd-5990-4284-bf0d-7d1dddcac957",
+            "paneSessionId": "56b93782-8ca7-406a-a6f5-11899b7f4e79",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -655,20 +671,20 @@
         },
         {
           "phase": "invalidate",
-          "at": 1795960339399
+          "at": 1795976077378
         },
         {
           "phase": "invalidate",
-          "at": 1795960339402
+          "at": 1795976077382
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "receipt": {
@@ -696,14 +712,21 @@
           "oldAcknowledgementNotDelivered": true,
           "oldRecoveryRetained": true,
           "hostSessions": [
-            "05cb9968-70c2-4d67-818b-04674ec96fcd",
-            "09f375dd-5990-4284-bf0d-7d1dddcac957",
-            "e91a866b-80ba-43c2-9510-fce654b36f3a"
+            "5a81508d-40e7-4f8d-8970-ea6b492bc9d9",
+            "56b93782-8ca7-406a-a6f5-11899b7f4e79",
+            "ffdff4f1-da5c-4b9e-ba3d-3dbde8b341af"
           ]
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -712,7 +735,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:141165) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:20.214Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=9ms\n\n"
+      "output": "] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:576443) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:14:38.176Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
     },
     {
       "passed": true,
@@ -725,23 +748,23 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960345187
+          "at": 1795976082936
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "idle",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "interruptedWhileBlocked": {
           "type": "idle",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 512,
+          "recordBytes": 487,
           "bound": 2129920,
           "status": "Waiting for a typing gap…",
           "nativeDirty": false,
@@ -750,7 +773,7 @@
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedidleOriginal interrupted file\n",
           "probe": {
-            "lastInputAt": 1795960345184,
+            "lastInputAt": 1795976082932,
             "trustedInputs": 1,
             "allTrusted": true,
             "validates": 0,
@@ -763,11 +786,18 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "beforeIdleKill": {
-        "lastInputAt": 1795960345184,
-        "killAt": 1795960345228,
-        "elapsedMs": 44,
+        "lastInputAt": 1795976082932,
+        "killAt": 1795976082971,
+        "elapsedMs": 39,
         "beforeDeadline": true
       },
       "intentionalRestartCrash": true,
@@ -778,7 +808,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "me/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.claude/skills'\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\nDevTools listening on ws://127.0.0.1:34491/devtools/browser/8aa079a6-6a40-48fb-8db9-9a2de4383129\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:23.969Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:142942) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
+      "output": "esolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.copilot/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.copilot/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n\nDevTools listening on ws://127.0.0.1:44549/devtools/browser/6ce4d937-bf39-4950-8d10-8c420417e268\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:14:41.762Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:577099) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
     },
     {
       "passed": true,
@@ -793,9 +823,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -804,14 +834,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 512,
+          "recordBytes": 487,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedidleOriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -820,7 +857,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "d: 143414]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:28.502Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T13:52:28.504Z]\u001b[0m IPC Object URL: Removed channel vscode:639260ab-a2b8-407d-ba06-bae06844c6a4.\n\u001b[90m[main 2026-11-29T13:52:28.504Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T13:52:28.504Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 143435]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 143435]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:52:28.505Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:52:28.508Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 143435]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:52:28.508Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:38945/devtools/browser/39d9b949-dde4-435b-ba5c-be2ea831b86f\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:26.943Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:28.485Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
+      "output": "empting to kill the process...\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 577618]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:14:46.137Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:14:46.140Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 577618]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:14:46.140Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46065/devtools/browser/c7121e82-cd96-4fcf-a17a-f6337005d9f7\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:14:44.614Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:14:46.118Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
     },
     {
       "passed": true,
@@ -833,13 +870,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960351375
+          "at": 1795976088979
         },
         {
           "phase": "start",
-          "at": 1795960351675,
+          "at": 1795976089280,
           "identity": {
-            "paneSessionId": "ce930d0c-0d13-4b61-ac68-77e186213f3f",
+            "paneSessionId": "c3fa1a35-eb5b-4ed4-ac95-2018d3453661",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -848,9 +885,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960351682,
+          "at": 1795976089287,
           "identity": {
-            "paneSessionId": "ce930d0c-0d13-4b61-ac68-77e186213f3f",
+            "paneSessionId": "c3fa1a35-eb5b-4ed4-ac95-2018d3453661",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -861,23 +898,23 @@
         },
         {
           "phase": "discard",
-          "at": 1795960351716
+          "at": 1795976089313
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "validation",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "529dbb61ae8bb6b4a0fdb5f55356ca38b75744165d2e3051cf697aea0558f816",
+          "instrumentedWorker": "9db61ee0eae2f69acb1203f0b645decd67eaeea243ed5eaa2e12fd6197dd53a9",
           "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
         },
         "interruptedWhileBlocked": {
           "type": "validation",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 531,
+          "recordBytes": 506,
           "bound": 2129920,
           "status": "Waiting for a typing gap…",
           "nativeDirty": false,
@@ -886,7 +923,7 @@
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
           "probe": {
-            "lastInputAt": 1795960351715,
+            "lastInputAt": 1795976089311,
             "trustedInputs": 2,
             "allTrusted": true,
             "validates": 1,
@@ -913,7 +950,14 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -922,7 +966,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": " correlationId: <none>))\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:34651/devtools/browser/cac8c29a-336f-4696-9a73-12d10c418d27\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:30.163Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:144031) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
+      "output": "solve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[PromptFilesLocator] Error searching for skills in file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills: Error: Unable to resolve nonexistent file '/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.claude/skills'\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\u001b[90m[main 2026-11-29T18:14:49.003Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\u001b[90m[main 2026-11-29T18:14:49.005Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-29T18:14:49.006Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:39905/devtools/browser/f249d1b5-8ae9-4d61-9050-2e662af50de2\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:578192) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
     },
     {
       "passed": true,
@@ -937,9 +981,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -948,14 +992,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 531,
+          "recordBytes": 506,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -964,7 +1015,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "her, pid: 144549]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:37.073Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:52:37.073Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:52:37.073Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:52:37.073Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:52:37.074Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:52:37.074Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:52:37.074Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:52:37.077Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 144549]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:52:37.077Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:33407/devtools/browser/d776f87b-8ea3-4ee2-b07f-c1c52a1f343d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:33.427Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:35.097Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n"
+      "output": "d: 578658]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:14:52.570Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T18:14:52.571Z]\u001b[0m IPC Object URL: Removed channel vscode:a51c5310-e19c-4106-b8a1-1c5461eab593.\n\u001b[90m[main 2026-11-29T18:14:52.572Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T18:14:52.572Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 578680]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T18:14:52.572Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 578680]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:14:52.573Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:14:52.575Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 578680]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:14:52.575Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:40937/devtools/browser/34a28c6f-faff-46b7-b254-2f405d2f7161\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:14:51.007Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:14:52.554Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
     },
     {
       "passed": true,
@@ -977,13 +1028,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960359835
+          "at": 1795976095206
         },
         {
           "phase": "start",
-          "at": 1795960360136,
+          "at": 1795976095506,
           "identity": {
-            "paneSessionId": "c71a9566-1fa2-4a28-8e1a-2c4a4341dfad",
+            "paneSessionId": "3cf55a89-5606-4297-90b8-59c2b6a40370",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -992,9 +1043,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960360143,
+          "at": 1795976095513,
           "identity": {
-            "paneSessionId": "c71a9566-1fa2-4a28-8e1a-2c4a4341dfad",
+            "paneSessionId": "3cf55a89-5606-4297-90b8-59c2b6a40370",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1005,23 +1056,23 @@
         },
         {
           "phase": "discard",
-          "at": 1795960360177
+          "at": 1795976095544
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "result",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "445379305768909fb9c9113c040b8026b43afe3e9abfce14997c6030b108d549",
+          "instrumentedWorker": "607942f4dfdb3a62ad32ec9bbf15dff866c01598f98398779dc87458b91e5a8d",
           "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
         },
         "interruptedWhileBlocked": {
           "type": "result",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 523,
+          "recordBytes": 498,
           "bound": 2129920,
           "status": "Waiting for a typing gap…",
           "nativeDirty": false,
@@ -1030,7 +1081,7 @@
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedresultResumedOriginal interrupted file\n",
           "probe": {
-            "lastInputAt": 1795960360175,
+            "lastInputAt": 1795976095543,
             "trustedInputs": 2,
             "allTrusted": true,
             "validates": 1,
@@ -1058,7 +1109,14 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -1067,7 +1125,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "re (vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:30:4054)\n    at _Ve.refreshCustomPromptModes (vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:1086:38085)\n    at async vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:1086:37008\n\u001b[90m[main 2026-11-29T13:52:39.951Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:40675/devtools/browser/708769db-bed9-413e-b98e-20551a544e77\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:38.742Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:145171) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+      "output": "ueue (vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:30:3719)\n    at N.fire (vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:30:4054)\n    at _Ve.refreshCustomPromptModes (vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:1086:38085)\n    at async vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:1086:37008\n[ChatSessionsService] Resolved 0 sessions for provider local\n[ChatSessionsService] Resolved 0 sessions for provider local\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\u001b[90m[main 2026-11-29T18:14:55.430Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\nDevTools listening on ws://127.0.0.1:38249/devtools/browser/e20fa15e-53f8-477d-b2ad-5c243abb20a7\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:579295) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
     },
     {
       "passed": true,
@@ -1082,9 +1140,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -1093,14 +1151,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 523,
+          "recordBytes": 498,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# InterruptedresultResumedOriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -1109,7 +1174,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T13:52:43.477Z]\u001b[0m IPC Object URL: Removed channel vscode:a76fc270-7779-49fc-953a-7f94f2f8bf78.\n\u001b[90m[main 2026-11-29T13:52:43.478Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T13:52:43.478Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 145672]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 145672]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:52:43.479Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:52:43.481Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 145672]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:52:43.481Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46003/devtools/browser/d70a5ea1-732b-47cb-a02b-9201817f78f4\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:43.459Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+      "output": "ttempting to kill the process...\n\u001b[90m[main 2026-11-29T18:14:58.895Z]\u001b[0m [UtilityProcess type: agentHost, pid: 579777]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:14:58.895Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T18:14:58.897Z]\u001b[0m IPC Object URL: Removed channel vscode:3907c83c-bf78-4b39-8e3b-04808c81ecba.\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 579799]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 579799]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:14:58.898Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:14:58.900Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 579799]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:14:58.900Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44661/devtools/browser/0d7f58ed-50c6-451a-8aac-8976d53d6665\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:14:57.222Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:14:58.879Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
     },
     {
       "passed": true,
@@ -1122,20 +1187,20 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960366395
+          "at": 1795976101703
         }
       ],
       "checks": {
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "browserProof": {
-          "lastInputAt": 1795960366391,
+          "lastInputAt": 1795976101699,
           "trustedInputs": 1,
           "allTrusted": true,
           "validates": 0,
@@ -1147,7 +1212,7 @@
           "type": "receipt",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 519,
+          "recordBytes": 494,
           "bound": 2129920,
           "status": "Waiting for a typing gap…",
           "nativeDirty": false,
@@ -1159,7 +1224,14 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -1168,7 +1240,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": " Planned: candidates=0, exclusions=0\n\u001b[90m[main 2026-11-29T13:52:46.292Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-29T13:52:46.292Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-29T13:52:46.352Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:41671/devtools/browser/ea1a9910-569b-4c8a-9a6c-d65258baebab\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:45.147Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:146226) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+      "output": "  at async vscode-file://vscode-app/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:1086:37008\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\u001b[90m[main 2026-11-29T18:15:01.767Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\nDevTools listening on ws://127.0.0.1:32831/devtools/browser/1617e7e1-aa40-4e72-ae79-cb4e898dc378\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:00.499Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:580425) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
     },
     {
       "passed": true,
@@ -1183,9 +1255,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -1194,14 +1266,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 519,
+          "recordBytes": 494,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# OInterrupted_receiptriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -1210,7 +1289,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "d: 146708]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:50.027Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T13:52:50.029Z]\u001b[0m IPC Object URL: Removed channel vscode:49a02104-8315-4732-864e-4272b89ed6f3.\n\u001b[90m[main 2026-11-29T13:52:50.029Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 146732]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 146732]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:52:50.030Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:52:50.032Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 146732]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:52:50.032Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46755/devtools/browser/94c67ef5-f09c-4976-9a27-9a3c7fecc420\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:48.304Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:50.010Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n"
+      "output": "d: 580882]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:15:05.055Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T18:15:05.056Z]\u001b[0m IPC Object URL: Removed channel vscode:9e3f8618-e139-4a21-95a0-4467cb450412.\n\u001b[90m[main 2026-11-29T18:15:05.057Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T18:15:05.057Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 580904]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T18:15:05.057Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 580904]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:15:05.057Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:15:05.058Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:15:05.060Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 580904]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:15:05.060Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35159/devtools/browser/8b95211f-a9c7-4a28-a4a8-150e9edfc7dd\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:03.465Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:15:05.039Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
     },
     {
       "passed": true,
@@ -1223,13 +1302,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960372968
+          "at": 1795976107924
         },
         {
           "phase": "start",
-          "at": 1795960373269,
+          "at": 1795976108223,
           "identity": {
-            "paneSessionId": "34168b22-c51e-4e4d-b05f-9ed4efacf734",
+            "paneSessionId": "c9ed42ac-bb69-4a43-9b33-b134337b4850",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1238,9 +1317,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960373277,
+          "at": 1795976108231,
           "identity": {
-            "paneSessionId": "34168b22-c51e-4e4d-b05f-9ed4efacf734",
+            "paneSessionId": "c9ed42ac-bb69-4a43-9b33-b134337b4850",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1251,9 +1330,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960373281,
+          "at": 1795976108235,
           "identity": {
-            "paneSessionId": "34168b22-c51e-4e4d-b05f-9ed4efacf734",
+            "paneSessionId": "c9ed42ac-bb69-4a43-9b33-b134337b4850",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1267,13 +1346,13 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "browserProof": {
-          "lastInputAt": 1795960372964,
+          "lastInputAt": 1795976107920,
           "trustedInputs": 1,
           "allTrusted": true,
           "validates": 1,
@@ -1303,7 +1382,7 @@
           "type": "apply",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 514,
+          "recordBytes": 489,
           "bound": 2129920,
           "status": "Draft retained; waiting for document update.",
           "nativeDirty": false,
@@ -1315,7 +1394,14 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -1324,7 +1410,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "4)\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\u001b[90m[main 2026-11-29T13:52:52.949Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-29T13:52:52.949Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-copilotcli\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-claude\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n[ChatSessionsService] Resolved 0 sessions for provider agent-host-codex\n\nDevTools listening on ws://127.0.0.1:34803/devtools/browser/133d04f1-6d5a-4e4a-a698-1de6ce9115a1\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:147373) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
+      "output": "/app/out/vs/workbench/workbench.desktop.main.js:1086:37008\n\u001b[90m[main 2026-11-29T18:15:07.870Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-29T18:15:07.870Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-29T18:15:07.916Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n[MCP Customization Migration] Planning: servers=0, roots=1, discoveryComplete=true\n[MCP Customization Migration] Planned: candidates=0, exclusions=0\n\nDevTools listening on ws://127.0.0.1:43271/devtools/browser/34bb3892-7417-4a8d-a222-b71813d831f5\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:06.640Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:581532) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
     },
     {
       "passed": true,
@@ -1339,9 +1425,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -1350,14 +1436,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 514,
+          "recordBytes": 489,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# OInterrupted_applyriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -1366,7 +1459,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "d: 147814]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:56.923Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T13:52:56.925Z]\u001b[0m IPC Object URL: Removed channel vscode:1b4138aa-596a-4b51-8219-60fc995ae2ae.\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 147836]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 147836]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:52:56.926Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:52:56.929Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 147836]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:52:56.929Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:45183/devtools/browser/9ff18387-2eb4-4c97-90cd-d6722f692c3d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:55.135Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:52:56.905Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
+      "output": "ttempting to kill the process...\n\u001b[90m[main 2026-11-29T18:15:11.694Z]\u001b[0m [UtilityProcess type: agentHost, pid: 582013]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:15:11.694Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T18:15:11.696Z]\u001b[0m IPC Object URL: Removed channel vscode:0f6edf11-c94a-4534-bee3-5a8d917ef62c.\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 582035]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 582035]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:15:11.697Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:15:11.698Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:15:11.698Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:15:11.698Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:15:11.698Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:15:11.700Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 582035]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:15:11.700Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:37005/devtools/browser/0a46809e-5e92-4b26-817c-040f7abe3467\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:10.010Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=4ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:15:11.678Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
     },
     {
       "passed": true,
@@ -1379,13 +1472,13 @@
       "proofLifecycle": [
         {
           "phase": "discard",
-          "at": 1795960379932
+          "at": 1795976114555
         },
         {
           "phase": "start",
-          "at": 1795960380232,
+          "at": 1795976114856,
           "identity": {
-            "paneSessionId": "b7d46a97-5404-44d5-bfe6-ead0dcf8f007",
+            "paneSessionId": "534d312e-3ce9-47b2-abb3-739709e5092d",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1394,9 +1487,9 @@
         },
         {
           "phase": "result",
-          "at": 1795960380240,
+          "at": 1795976114863,
           "identity": {
-            "paneSessionId": "b7d46a97-5404-44d5-bfe6-ead0dcf8f007",
+            "paneSessionId": "534d312e-3ce9-47b2-abb3-739709e5092d",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1407,9 +1500,9 @@
         },
         {
           "phase": "accept",
-          "at": 1795960380245,
+          "at": 1795976114867,
           "identity": {
-            "paneSessionId": "b7d46a97-5404-44d5-bfe6-ead0dcf8f007",
+            "paneSessionId": "534d312e-3ce9-47b2-abb3-739709e5092d",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1420,13 +1513,13 @@
         },
         {
           "phase": "discard",
-          "at": 1795960380248
+          "at": 1795976114870
         },
         {
           "phase": "confirm",
-          "at": 1795960380250,
+          "at": 1795976114872,
           "identity": {
-            "paneSessionId": "b7d46a97-5404-44d5-bfe6-ead0dcf8f007",
+            "paneSessionId": "534d312e-3ce9-47b2-abb3-739709e5092d",
             "draftSeq": 1,
             "editId": "edit_1",
             "baseVersion": 1,
@@ -1440,13 +1533,13 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "browserProof": {
-          "lastInputAt": 1795960379928,
+          "lastInputAt": 1795976114551,
           "trustedInputs": 1,
           "allTrusted": true,
           "validates": 1,
@@ -1476,7 +1569,7 @@
           "type": "apply-ack",
           "released": false,
           "hostDisposed": false,
-          "recordBytes": 522,
+          "recordBytes": 497,
           "bound": 2129920,
           "status": "Draft retained; waiting for document update.",
           "nativeDirty": true,
@@ -1488,7 +1581,14 @@
       },
       "warnings": [],
       "paused": true,
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": true,
       "commandTrace": [],
       "exitCode": -1,
@@ -1497,7 +1597,7 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "\"file\"},\"textEdit\":{\"text\":\"Interrupted_apply_ack\",\"range\":{\"startLineNumber\":1,\"startColumn\":4,\"endLineNumber\":1,\"endColumn\":4}},\"versionId\":1}]\n[text file model] onModelContentChanged() - enter file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - new versionId 1 file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md\n[backup tracker] scheduling backup file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md \n[backup tracker] clearing pending backup creation file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md \n[backup tracker] scheduling backup file:///home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9/home/.insrc/scratches/20261129-192259-crash-during-apply-ack.md \n\nDevTools listening on ws://127.0.0.1:32961/devtools/browser/f59ea3ab-55ad-4c61-90a6-24fd1346f6c9\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:52:58.652Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:148508) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+      "output": "ing-apply-ack.md\",\"path\":\"/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md\",\"scheme\":\"file\"},\"textEdit\":{\"text\":\"Interrupted_apply_ack\",\"range\":{\"startLineNumber\":1,\"startColumn\":4,\"endLineNumber\":1,\"endColumn\":4}},\"versionId\":1}]\n[text file model] onModelContentChanged() - enter file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - new versionId 1 file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md\n[backup tracker] scheduling backup file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md \n[backup tracker] clearing pending backup creation file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md \n[backup tracker] scheduling backup file:///home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs/home/.insrc/scratches/20261129-234513-crash-during-apply-ack.md \n\nDevTools listening on ws://127.0.0.1:38865/devtools/browser/3817b040-e401-4583-9c66-ccfc97b59dce\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:13.357Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n(node:582622) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n"
     },
     {
       "passed": true,
@@ -1512,9 +1612,9 @@
         "probeAssets": {
           "phase": "observe",
           "baseEditor": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
-          "baseWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "baseWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentedEditor": "3de520d8a4ed1e2deb85bf0b6b39307588e06647f95dcd623e0701baac22c8aa",
-          "instrumentedWorker": "354e2150b6878416997c1f60b4865d794ec25dbdde6a11db2e079adbea5a7104",
+          "instrumentedWorker": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
           "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
         },
         "pendingCrashRecovery": {
@@ -1523,14 +1623,21 @@
           "sourceUnchanged": true,
           "noReplay": true,
           "cleanCanonical": true,
-          "recordBytes": 522,
+          "recordBytes": 497,
           "bound": 2129920,
           "source": "# Original interrupted file\n",
           "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
         }
       },
       "warnings": [],
-      "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+      "runtimeAssets": {
+        "fixture.cjs": "1b00c0f7ff8aecd8d4a76cb6c843a4ab0565891b468279aa2c9c06049bf13ecd",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "0632cc8f6a3b5cc96863ffecd624c70a43861a296479024bbce60d3fc06a56bd",
+        "scratch-editor/editor.css": "49f401a6c37bd4e2b7d5eb1db46aa4a29e0d5c34aae561b84c9a9fe87927b862",
+        "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01"
+      },
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
       "intentionalRestartCrash": false,
       "commandTrace": [],
       "exitCode": 0,
@@ -1539,13 +1646,13 @@
         "state": "confirmed",
         "reason": "closed"
       },
-      "output": "d: 149178]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:53:03.903Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-11-29T13:53:03.904Z]\u001b[0m IPC Object URL: Removed channel vscode:447c5d5b-997c-416b-9381-fe9ad6eaea39.\n\u001b[90m[main 2026-11-29T13:53:03.905Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-29T13:53:03.905Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 149201]: attempting to kill the process...\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 149201]: successfully killed the process\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T13:53:03.906Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T13:53:03.908Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 149201]: received exit event with code 0\n\u001b[90m[main 2026-11-29T13:53:03.908Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35415/devtools/browser/2b81d6d0-288f-4007-96b8-e51c68d013d2\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T13:53:02.124Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=3ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T13:53:03.887Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=7ms\n\n"
+      "output": "empting to kill the process...\n\u001b[90m[main 2026-11-29T18:15:18.353Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 583125]: successfully killed the process\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-29T18:15:18.354Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-29T18:15:18.357Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 583125]: received exit event with code 0\n\u001b[90m[main 2026-11-29T18:15:18.357Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:40421/devtools/browser/202ca6ab-0862-43fc-b25b-159c940e212e\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n\u001b[91m[main 2026-11-29T18:15:16.668Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-11-29T18:15:18.335Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=6ms\n\n"
     }
   ],
-  "retainedRoot": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-7a2SZ9",
+  "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
   "coordinator": {
-    "runId": "6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1",
-    "inputFingerprint": "936e74a84f908e6c1476b704f6b45f6e21ebda427414f9966765d3c6df4dc0ce",
-    "outputFingerprint": "e543da325d5e87521cad7566335711d0ca222718ce59946e8a0399fb6fa976fd"
+    "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+    "inputFingerprint": "dc276aebf467d1448362be18624a5ef1d829729d25dca24f1c9774ef29323040",
+    "outputFingerprint": "c3afed9d757a8bd38a6cb3ddc1485a0f624b009de902ab013f043f0dc86315c3"
   }
 }

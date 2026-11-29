@@ -1,10 +1,248 @@
 {
   "passed": true,
-  "scope": "t13 only: native qualification; timing and packaging remain t14/t15",
-  "runtimeBaselineCommit": "8391ac7ccddf46495b8b9fc00bfd02fd5c0e2a80",
+  "scope": "t13 native qualification after approved t14cache/readiness maintenance and logger dependency repair; timing is separately qualified.",
+  "runtimeBaselineCommit": "7c409164d",
   "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
   "logicalCpus": 32,
   "proof": [
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-authoring.json",
+      "sha256": "d2affc28cf8bfbd9ac339000b1ef6a38a1d137eef665b7c6ada66be74cbe19c3",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-7Y9OeE",
+      "runId": "5e6af86b-619d-4adc-a8d2-437292cc035b",
+      "activeSources": [
+        "scratch-editor-authoring-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 1
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-native.json",
+      "sha256": "309db6972c05cd7c6ab902201382d6a8d253fb7e4c2a5276ec480ef008115742",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-0Ggf4L",
+      "runId": "5e6af86b-619d-4adc-a8d2-437292cc035b",
+      "activeSources": [
+        "scratch-editor-native-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 1
+    },
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "version": "1.141.0",
+      "passed": true,
+      "record": "native-floor-lifecycle.json",
+      "sha256": "4e33af4dc98ceb471f752aa7f13d1f871ce48adf7646ecf5a4eb907f21cab5d3",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-f2Ddlz",
+      "runId": "5e6af86b-619d-4adc-a8d2-437292cc035b",
+      "activeSources": [
+        "scratch-editor-lifecycle-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 15
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-authoring.json",
+      "sha256": "22c5122e2303dc5eaf13ced1fd5eaefbad9de170bbc98943be25249b13a7c008",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-DCftm9",
+      "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+      "activeSources": [
+        "scratch-editor-authoring-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 1
+    },
+    {
+      "target": "current",
+      "scenario": "native",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-native.json",
+      "sha256": "c4c7895b44ad318ec37e3060798b93520968d975e348c16dc0d1a2357528d8de",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-a7tmMI",
+      "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+      "activeSources": [
+        "scratch-editor-native-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 1
+    },
+    {
+      "target": "current",
+      "scenario": "lifecycle",
+      "version": "1.148.0",
+      "passed": true,
+      "record": "native-current-lifecycle.json",
+      "sha256": "3a2854f07f26a010e012150f426b2d55e3ce43a94f4d22c1a3c8c49aec336b61",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-O3uJZs",
+      "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+      "activeSources": [
+        "scratch-editor-lifecycle-host.ts",
+        "scratch-native-runner.ts",
+        "scratch-native-cdp.ts",
+        "scratch-native-list-models.ts",
+        "scratch-saved-list-checks.ts",
+        "scratch-list-native-services.ts",
+        "scratch-owned-process.ts",
+        "scratch-proof-probe.ts",
+        "scratch-idle-native-assets.ts"
+      ],
+      "roleCount": 15
+    }
+  ],
+  "retainedFailedAttempts": [
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-jCJ3fa/S002-native-result.json",
+      "sha256": "8bb85d563f02ef0d698c51f53d08203ee57d2dd2ba9a743aeaaaed54abd8ff4d",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-U4pFmV/S002-native-result.json",
+      "sha256": "dd84717ae06610e41e3cd92ce1fb336b744822c0879dcddf0fb61c901ff360de",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-h5XDBA/S002-native-result.json",
+      "sha256": "ec83cd6cee5b6c0dc9277ebc28495f970f1c30ca7992cc1c32c13a6f545c0886",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-QG1Vb0/S002-native-result.json",
+      "sha256": "b9648ef09c811aca8898f16c17ad15737a7996d72b47834802b078b98052916b",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-ms8FIl/S002-native-result.json",
+      "sha256": "89e6f0d94824f0816141bef856f6315b951b2c033dbcc535c3302c247e80317c",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-BoHVhi/S002-native-result.json",
+      "sha256": "6abaffa65e94cc0002c73b4f2182a19fe299ae86329348b00eb95117a48c10fa",
+      "state": "incomplete JSON"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-W9XqeP/S002-native-result.json",
+      "sha256": "b43237ed26c85d99554fe470cb5b7252d137a6c6fbd7d2fade555ffb95d6f1cc",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-v6vbyb/S002-native-result.json",
+      "sha256": "5c1cbb7c8a9926ad28495a4bd29e86f589545edbde3a5b45b3693a008f367337",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-v0srYL/S002-native-result.json",
+      "sha256": "549179fae34aae5019b2768fedd488b2455fa607bedda94c8509a4092f566e4a",
+      "state": "failed"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-wP56s7/S002-native-result.json",
+      "sha256": "cd50eec36c2591af27880d2cea326188648ec40719bd62d3fc6b0989477674a2",
+      "state": "failed"
+    }
+  ],
+  "notes": [
+    "Case-level qualification: the initial current-version run had two passing cases and a failed authoring case. Its failure is retained; authoring passed its explicit rerun.",
+    "All selected cases ran with opt-in enabled; no skipped case is counted as proof. Native and lifecycle do not import the authoring-only saved-list check helper; unused overinclusive hashes from those raw records are not treated as loaded sources.",
+    "External saved change is verified through real daemon watcher/query freshness; this clean native document is explicitly reloaded before the subsequent edit to respect native save conflict checks.",
+    "Private Xvfb, fixed private HOME source, production workers/IPC, workspace registry and Entity counts zero, observed process group cleanup; all full source/profile evidence stays on disk.",
+    "Only Linux was qualified, on supported-floor 1.141.0 and installed current 1.148.0."
+  ],
+  "qualificationRevision": 3,
+  "coverageCorrections": [
+    "First t13 build gate failed for missing real-IPC late reply coverage and pending-validation/ENOSPC delete attempts. This revision adds actual completed wire response holds after Clear and real deletion, and actual row-delete attempts while validation result delivery is held and while recovery retain fails with ENOSPC.",
+    "Expanded authoring passes floor d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 and current 51e49643-b6c8-40e5-b53d-bc59b91d6d9d, each one pass and zero skips. Current prior initialization timeout 17f3e3db-dbac-4259-a640-76b797df03be remains failed and retained. No product timeout or source behavior was changed to make it pass.",
+    "The installed current VS Code changed to 1.148.0 while build validation was running. All three current cases were rerun successfully in 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 (3 pass, zero skip). Version and binary hash are checked again before a case can pass; earlier 1.146.0 passes are superseded and retained."
+  ],
+  "retainedSupersededPasses": [
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-bbgNh5/S002-native-result.json",
+      "sha256": "3292930500540bc3f52a0cbad63ff8123359d2b1ac76b09efb8956518e961176",
+      "version": "1.141.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/S002-native-result.json",
+      "sha256": "61071004b2c1c8d4276bb17ca888831454fb5183f4fe506b682cbbc7a1395196",
+      "version": "1.141.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2Rn5A8/S002-native-result.json",
+      "sha256": "2d7e224a0d5906b9b5760623ca56dd2ed00066017bca9f5737753d862b88b732",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/S002-native-result.json",
+      "sha256": "ddf34d98377806472d8230fbe317b4dea531f1a80b70e1f95006e4a8247fd932",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8/S002-native-result.json",
+      "sha256": "f2cc51dab093aa988a33324fd4f91d305053d23b09deb295491d3b231d283389",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    },
+    {
+      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2iQb3V/S002-native-result.json",
+      "sha256": "319fe8c2797351ead5884aa49a5e643577470d4f39c2b73115c4f35d0161e326",
+      "version": "1.146.0",
+      "state": "superseded pass"
+    }
+  ],
+  "currentInstalledVersion": "1.148.0",
+  "supersededProof": [
     {
       "target": "floor",
       "scenario": "authoring",
@@ -118,108 +356,27 @@
       "roleCount": 15
     }
   ],
-  "retainedFailedAttempts": [
+  "buildPolicyHashes": {
+    "vscode-plugin/esbuild.mjs": "42ecaaaf37b3fc9c25ae63d07c2075f3f1437e8e13b40b2fb4902650edec17e5",
+    "vscode-plugin/src/plugin-logger.ts": "802877e1194887606a5cd0ad7108f1cd32e30ca37138c14c86e4e8b87e4b26c6"
+  },
+  "readinessReproduction": "NATIVE-OPEN-REPRODUCTION.json",
+  "revision": 4,
+  "additionalRetainedAttempts": [
     {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-jCJ3fa/S002-native-result.json",
-      "sha256": "8bb85d563f02ef0d698c51f53d08203ee57d2dd2ba9a743aeaaaed54abd8ff4d",
-      "state": "failed"
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-agmzVS/S002-native-result.json",
+      "sha256": "d9b63496e30989f63b94cc8a992e7c424601695f59bd4336f3d280c181f8528d",
+      "reason": "Controlled red reproduction: old readiness pins an inactive uninitialized pane despite an initialized active second pane."
     },
     {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-U4pFmV/S002-native-result.json",
-      "sha256": "dd84717ae06610e41e3cd92ce1fb336b744822c0879dcddf0fb61c901ff360de",
-      "state": "failed"
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-m9U9KV/S002-native-result.json",
+      "sha256": "89a2f2557eff8e7c9c67da8cee6245520207cbbc02bd5a58d3527120db93e38a",
+      "reason": "Upstream eager backend logger prevented native bootstrap; fixed through reused production logger policy."
     },
     {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-h5XDBA/S002-native-result.json",
-      "sha256": "ec83cd6cee5b6c0dc9277ebc28495f970f1c30ca7992cc1c32c13a6f545c0886",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-QG1Vb0/S002-native-result.json",
-      "sha256": "b9648ef09c811aca8898f16c17ad15737a7996d72b47834802b078b98052916b",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-ms8FIl/S002-native-result.json",
-      "sha256": "89e6f0d94824f0816141bef856f6315b951b2c033dbcc535c3302c247e80317c",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-BoHVhi/S002-native-result.json",
-      "sha256": "6abaffa65e94cc0002c73b4f2182a19fe299ae86329348b00eb95117a48c10fa",
-      "state": "incomplete JSON"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-W9XqeP/S002-native-result.json",
-      "sha256": "b43237ed26c85d99554fe470cb5b7252d137a6c6fbd7d2fade555ffb95d6f1cc",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-v6vbyb/S002-native-result.json",
-      "sha256": "5c1cbb7c8a9926ad28495a4bd29e86f589545edbde3a5b45b3693a008f367337",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-v0srYL/S002-native-result.json",
-      "sha256": "549179fae34aae5019b2768fedd488b2455fa607bedda94c8509a4092f566e4a",
-      "state": "failed"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-wP56s7/S002-native-result.json",
-      "sha256": "cd50eec36c2591af27880d2cea326188648ec40719bd62d3fc6b0989477674a2",
-      "state": "failed"
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-CfCfpc/S002-native-result.json",
+      "sha256": "5e70484cfdba770fa5b74929848cbf0e12193761ae5fa73238a3152650ad6cb1",
+      "reason": "Passing logger repair qualification before final readiness regression; superseded by fresh final source cohorts."
     }
-  ],
-  "notes": [
-    "Case-level qualification: the initial current-version run had two passing cases and a failed authoring case. Its failure is retained; authoring passed its explicit rerun.",
-    "All selected cases ran with opt-in enabled; no skipped case is counted as proof. Native and lifecycle do not import the authoring-only saved-list check helper; unused overinclusive hashes from those raw records are not treated as loaded sources.",
-    "External saved change is verified through real daemon watcher/query freshness; this clean native document is explicitly reloaded before the subsequent edit to respect native save conflict checks.",
-    "Private Xvfb, fixed private HOME source, production workers/IPC, workspace registry and Entity counts zero, observed process group cleanup; all full source/profile evidence stays on disk.",
-    "Only Linux was qualified, on supported-floor 1.141.0 and installed current 1.148.0."
-  ],
-  "qualificationRevision": 3,
-  "coverageCorrections": [
-    "First t13 build gate failed for missing real-IPC late reply coverage and pending-validation/ENOSPC delete attempts. This revision adds actual completed wire response holds after Clear and real deletion, and actual row-delete attempts while validation result delivery is held and while recovery retain fails with ENOSPC.",
-    "Expanded authoring passes floor d8554f9f-b5b9-4cbc-91c3-8a1be714ee43 and current 51e49643-b6c8-40e5-b53d-bc59b91d6d9d, each one pass and zero skips. Current prior initialization timeout 17f3e3db-dbac-4259-a640-76b797df03be remains failed and retained. No product timeout or source behavior was changed to make it pass.",
-    "The installed current VS Code changed to 1.148.0 while build validation was running. All three current cases were rerun successfully in 6c09dd94-72a3-4fc4-9fd1-4e7bd85e10e1 (3 pass, zero skip). Version and binary hash are checked again before a case can pass; earlier 1.146.0 passes are superseded and retained."
-  ],
-  "retainedSupersededPasses": [
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-bbgNh5/S002-native-result.json",
-      "sha256": "3292930500540bc3f52a0cbad63ff8123359d2b1ac76b09efb8956518e961176",
-      "version": "1.141.0",
-      "state": "superseded pass"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-52UPPG/S002-native-result.json",
-      "sha256": "61071004b2c1c8d4276bb17ca888831454fb5183f4fe506b682cbbc7a1395196",
-      "version": "1.141.0",
-      "state": "superseded pass"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2Rn5A8/S002-native-result.json",
-      "sha256": "2d7e224a0d5906b9b5760623ca56dd2ed00066017bca9f5737753d862b88b732",
-      "version": "1.146.0",
-      "state": "superseded pass"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-XoQyS0/S002-native-result.json",
-      "sha256": "ddf34d98377806472d8230fbe317b4dea531f1a80b70e1f95006e4a8247fd932",
-      "version": "1.146.0",
-      "state": "superseded pass"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-zMzLt8/S002-native-result.json",
-      "sha256": "f2cc51dab093aa988a33324fd4f91d305053d23b09deb295491d3b231d283389",
-      "version": "1.146.0",
-      "state": "superseded pass"
-    },
-    {
-      "path": "/home/subho/.insrc/qualification/scratchpad-s002/insrc-scratch-host-2iQb3V/S002-native-result.json",
-      "sha256": "319fe8c2797351ead5884aa49a5e643577470d4f39c2b73115c4f35d0161e326",
-      "version": "1.146.0",
-      "state": "superseded pass"
-    }
-  ],
-  "currentInstalledVersion": "1.148.0"
+  ]
 }

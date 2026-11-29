@@ -1,39 +1,40 @@
 {
   "timingPassed": true,
   "taskPassed": false,
-  "scope": "Post-maintenance performance only; native authoring and t15 remain blocked, not final BUILD acceptance.",
+  "scope": "Final current-source/native performance evidence; formal t13/t14 validation and t15/final human BUILD approval remain.",
   "sourceCommits": [
-    "241f49507",
-    "d8182945e"
+    "397d2d9b3",
+    "468254a30",
+    "7c409164d"
   ],
   "proof": [
     {
       "target": "floor",
       "version": "1.141.0",
       "record": "performance-floor-post-maintenance.json",
-      "sha256": "cb685b9d585f80dc259baadcc4afb3887be508d297e755b112c0eaf40c4f89f8",
-      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-NCujOE",
-      "runId": "f0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7",
-      "queryP95Ms": 375.18993299999784,
-      "paintP95Ms": 562.5999999996275,
-      "typingMedianRenderMs": 67.25000000093132,
-      "typingOrdinaryAckP95Ms": 1113.2999999988824,
+      "sha256": "c706f8887b8761fbda699d2ae17bc167e2c501d58a1047892d1458db64679b3c",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-04r245",
+      "runId": "897b45db-ea89-4945-8431-4ee6e9211e2b",
+      "queryP95Ms": 370.9967609999949,
+      "paintP95Ms": 557.2000000029802,
+      "typingMedianRenderMs": 64.40000000037253,
+      "typingOrdinaryAckP95Ms": 1106.9000000022352,
       "typingGroups": [
         {
           "group": "sustained",
-          "latestAckMs": 1098.2000000011176
+          "latestAckMs": 1074.800000000745
         },
         {
           "group": "burst",
-          "latestAckMs": 1098.7999999988824
+          "latestAckMs": 1076.1000000014901
         },
         {
           "group": "resumed",
-          "latestAckMs": 1316.0999999996275
+          "latestAckMs": 1311.699999999255
         },
         {
           "group": "explicit-save",
-          "latestAckMs": 842.5999999996275
+          "latestAckMs": 816.5
         }
       ],
       "mix": {
@@ -45,36 +46,36 @@
       },
       "updates": 86,
       "queries": 150,
-      "ingestionP95Ms": 589.5303489999787,
-      "healthP95Ms": 0.7263589999929536
+      "ingestionP95Ms": 576.4240259999933,
+      "healthP95Ms": 0.765280999999959
     },
     {
       "target": "current",
       "version": "1.148.0",
       "record": "performance-current-post-maintenance.json",
-      "sha256": "33cbfd7568241b09b9396d2ffad4cacfaabeca08ce04bc4c021daac355855964",
-      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-MHrMoh",
-      "runId": "01012d5d-d518-4868-b64f-0fb7ecb08eaa",
-      "queryP95Ms": 366.1412710000004,
-      "paintP95Ms": 554.6999999992549,
-      "typingMedianRenderMs": 64.44999999925494,
-      "typingOrdinaryAckP95Ms": 1110.0999999996275,
+      "sha256": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-webXZm",
+      "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+      "queryP95Ms": 376.1804799999991,
+      "paintP95Ms": 563.1000000014901,
+      "typingMedianRenderMs": 66.04999999888241,
+      "typingOrdinaryAckP95Ms": 1175.800000000745,
       "typingGroups": [
         {
           "group": "sustained",
-          "latestAckMs": 1054.300000000745
+          "latestAckMs": 1176.800000000745
         },
         {
           "group": "burst",
-          "latestAckMs": 1078.4000000003725
+          "latestAckMs": 1090.5
         },
         {
           "group": "resumed",
-          "latestAckMs": 1315.300000000745
+          "latestAckMs": 1287.300000000745
         },
         {
           "group": "explicit-save",
-          "latestAckMs": 842.0999999996275
+          "latestAckMs": 820
         }
       ],
       "mix": {
@@ -84,14 +85,23 @@
         "broad": 10,
         "unicode": 10
       },
-      "updates": 86,
-      "queries": 154,
-      "ingestionP95Ms": 564.4268129999982,
-      "healthP95Ms": 0.7283129999996163
+      "updates": 89,
+      "queries": 153,
+      "ingestionP95Ms": 588.974149000016,
+      "healthP95Ms": 0.7755509999988135
     }
   ],
   "audit": "Independently recomputed p95/median and corpus counts; verified current fixture/compiled-runtime/actual native asset hashes, unchanged1000saved source hashes, all update digest convergence,80trusted baseline/load samples perhost, closed owned processes and zero entity/registry counts. Both latest qualifying cohorts selected for exact current sources, not fastest timing.",
   "retainedAttempts": [
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-04r245/S002-performance-result.json",
+      "sha256": "c706f8887b8761fbda699d2ae17bc167e2c501d58a1047892d1458db64679b3c",
+      "passed": true,
+      "target": "floor",
+      "runId": "897b45db-ea89-4945-8431-4ee6e9211e2b",
+      "error": null,
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    },
     {
       "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-25Hcua/S002-performance-result.json",
       "sha256": "36652a0a71a9deb98a879782a8aa99ed34f31fe2282124aca0e4aae1afe936ed",
@@ -190,29 +200,108 @@
       "runId": "9565dd00-2951-4bc0-81a4-7b34479b1352",
       "error": "AssertionError [ERR_ASSERTION]: No native evidence\n\nfalse !== true\n",
       "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
+    },
+    {
+      "path": "/home/subho/.insrc/q/s2/insrc-scratch-host-webXZm/S002-performance-result.json",
+      "sha256": "9f9e0f04e54e51b7a1bf742443effb3392fa8050c61bfdd7244c3299b2f4b1b3",
+      "passed": true,
+      "target": "current",
+      "runId": "470d0375-0edb-4380-9a2e-c16e74909fe7",
+      "error": null,
+      "qualificationSourceHash": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c"
     }
   ],
-  "blocker": "Merged Vibe adapter eagerly initializes backend logger at import; production-shaped native authoring exits before scenarios because pino-pretty transport is not shipped. Original reopen timeout still needs fresh native investigation after dependency repair.",
+  "blocker": null,
   "preparedDependencyPatch": "/tmp/.insrc/vibe-logger-startup.patch",
   "offlineRuns": [
     "447681b8-1011-4061-a01b-ac166866a924",
     "d7957703-8d7e-49ac-a101-cad00fcff562"
   ],
   "extensionTypecheck": "Node22.22.1 npx tsc --noEmit -p vscode-plugin/tsconfig.json passed",
-  "mainRuntimeRefresh": {
-    "runId": "b0a68727-d617-4f5c-bf51-b0f10f8cdf14",
-    "result": "pass",
-    "runtimeHashesMatchMeasuredCohorts": {
-      "out/daemon/threads/scratchpad-index-worker.js": "9ca9b90f32524789a095e083267b730c6cf13c49a25b0c95d415328908e022be",
-      "out/daemon/threads/scratchpad-query-worker.js": "948c6e84e1e5d2e43ef50e58908ee69b43a1000cfb981e21107fbc38e6f30a65",
-      "out/scratchpads/query.js": "678851befd55a2f51e048ff60277f04c616c2f100e9dbd5e27e942091987b271",
-      "out/scratchpads/query-service.js": "d590841e9fa1211ae580f4c59d03ed1b7cf5ad22f7d62e4ea3a0067d402a46cf",
-      "out/scratchpads/reconcile.js": "e2bb568d1a2e42df3aae01c14af78e8c6872f2693e3427335f6e7441f1243393",
-      "out/scratchpads/projection.js": "3bf23c9e9440e9a47814ede1327b2e1da425b735828dab310ecd461d310c7f66",
-      "out/scratchpads/store.js": "8876b66d56b33bd6da54606bae3f3040b74ae27ffa47dd70acb8d12fa84a3337",
-      "out/shared/scratchpad-list.js": "30bc8e53750783154598e3717bc6707d44fa837eb1114a39985d74deb4f302dd",
-      "src/scratchpads/__tests__/fixtures/saved-list-daemon.mjs": "15d1c63069c982d98b6be1536b4af1908408867e9bb4595d1ec89505c794e0fe"
+  "supersededTimingProof": [
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "record": "performance-floor-post-maintenance.json",
+      "sha256": "cb685b9d585f80dc259baadcc4afb3887be508d297e755b112c0eaf40c4f89f8",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-NCujOE",
+      "runId": "f0cbc4e7-09fa-4e65-9dcd-94a11d86b3d7",
+      "queryP95Ms": 375.18993299999784,
+      "paintP95Ms": 562.5999999996275,
+      "typingMedianRenderMs": 67.25000000093132,
+      "typingOrdinaryAckP95Ms": 1113.2999999988824,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1098.2000000011176
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1098.7999999988824
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1316.0999999996275
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 842.5999999996275
+        }
+      ],
+      "mix": {
+        "no-match": 20,
+        "single-term": 20,
+        "multi-term": 20,
+        "broad": 10,
+        "unicode": 10
+      },
+      "updates": 86,
+      "queries": 150,
+      "ingestionP95Ms": 589.5303489999787,
+      "healthP95Ms": 0.7263589999929536
     },
-    "note": "Main checkout emitted output was stale when t14 gate inspected it. Canonical coordinator rebuilt current source and passed all query cases; all recorded daemon runtime hashes now match. This removes that output-freshness discrepancy only; native authoring/reopen qualification remains blocked."
-  }
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "record": "performance-current-post-maintenance.json",
+      "sha256": "33cbfd7568241b09b9396d2ffad4cacfaabeca08ce04bc4c021daac355855964",
+      "retainedRoot": "/home/subho/.insrc/q/s2/insrc-scratch-host-MHrMoh",
+      "runId": "01012d5d-d518-4868-b64f-0fb7ecb08eaa",
+      "queryP95Ms": 366.1412710000004,
+      "paintP95Ms": 554.6999999992549,
+      "typingMedianRenderMs": 64.44999999925494,
+      "typingOrdinaryAckP95Ms": 1110.0999999996275,
+      "typingGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1054.300000000745
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1078.4000000003725
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1315.300000000745
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 842.0999999996275
+        }
+      ],
+      "mix": {
+        "no-match": 20,
+        "single-term": 20,
+        "multi-term": 20,
+        "broad": 10,
+        "unicode": 10
+      },
+      "updates": 86,
+      "queries": 154,
+      "ingestionP95Ms": 564.4268129999982,
+      "healthP95Ms": 0.7283129999996163
+    }
+  ],
+  "nativePassed": true,
+  "dependencyRepair": "Upstream0d543ecfd production logger policy reused by468254a30; native bootstrap and actual pane readiness now qualified."
 }

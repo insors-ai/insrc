@@ -436,18 +436,6 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
           delete s.observerCheckpoint;
           pinLive(s); // retention: the saved cursor's generation is not discarded under it
           cursor.saveNow();
-        } else if (proc.turnId !== undefined) {
-          // Pipe-backed turn (no session-output segment): publish the lifecycle-owned real turn id
-          // as progress as well, so the host can hand it to the webview BEFORE the first delta —
-          // 475c05cb4d0b796a/s1: the pinned latest-response widget authorizes deltas against it.
-          const { turnId } = proc;
-          const startedAt = Date.now();
-          setTurnProgress(s, { turnId, turnEpoch: Math.max(startedAt, (s.progressTurnEpoch ?? 0) + 1), startedAt, phase: 'starting' });
-          runningTurns.add(turnId);
-          proc.exit.then(
-            () => runningTurns.delete(turnId),
-            () => runningTurns.delete(turnId),
-          );
         }
         reportSpawn(sink, proc);
       };

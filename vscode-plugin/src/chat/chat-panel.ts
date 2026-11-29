@@ -1111,6 +1111,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   // it wrote (none for an event that writes no row), so the webview knows which row each node is.
   const postLive = (s: ChatSession | undefined, event: TurnEvent, rowIndex: number | undefined, projectTurn = true, info = false): void => {
     if (s !== session) return;
+    // Epic 475c05cb4d0b796a/s1: a cursorless (pipe-fallback) spawn reports no cursor, so no turn
+    // progress with the real turn id is ever published and the webview's pinned-response widget
+    // would keep authorizing against the synthetic pending-N id. On the turn's first live event,
+    // publish the real id (derived from the lifecycle's event) as turn progress BEFORE the event.
+    if (projectTurn && !info && s !== undefined) {
+      const rt0 = runtimes.get(s.id);
+      const pending = rt0?.pendingTurnId;
+      if (pending !== undefined && event.turnId !== pending && readTurnProgress(s)?.turnId !== event.turnId) {
+        rt0!.pendingTurnId = undefined;
+        post({ type: 'turn-progress', target: { sessionId: s.id, viewGeneration, turnId: event.turnId }, progress: { turnId: event.turnId, phase: 'starting', startedAt: Date.now() } });
+      }
+    }
     post({ type: 'turn-event', event, ...(rowIndex !== undefined ? { rowIndex } : {}), ...(info ? { info: true } : {}),
       ...(s !== undefined ? { target: { sessionId: s.id, viewGeneration, ...(projectTurn ? { turnId: event.turnId } : {}) } } : {}) });
   };

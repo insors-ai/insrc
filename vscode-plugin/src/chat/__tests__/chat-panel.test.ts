@@ -9147,8 +9147,8 @@ test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId bef
   const realTurn = 'pipe-actual';
   const adapter: StreamAdapter = {
     async *run(_req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
-      // no cursor: the pipe-fallback spawn; the real adapter reports the lifecycle turnId here too
-      opts?.onSpawn?.({ ...proc, turnId: realTurn });
+      // no cursor: the pipe-fallback spawn — the real turn id arrives only with the events
+      opts?.onSpawn?.(proc);
       yield { kind: 'assistant-delta', turnId: realTurn, text: 'pipe answer' };
       yield { kind: 'done', turnId: realTurn, ok: true };
     },

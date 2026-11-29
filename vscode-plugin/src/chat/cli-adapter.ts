@@ -112,12 +112,6 @@ export interface TurnProcess {
   readonly cursor?: SegmentCursor | undefined;
   /** With a session output: the session file the process writes to. */
   readonly outPath?: string | undefined;
-  /**
-   * The lifecycle-owned turn id of this spawn. Always present on the real CLI path — including the
-   * pipe fallback (no cursor), so the lifecycle can publish it as turn progress before the first
-   * delta (475c05cb4d0b796a/s1: the pinned response authorizes deltas against this id).
-   */
-  readonly turnId?: string | undefined;
 }
 
 export type TurnCursor = SegmentCursor;
@@ -1492,7 +1486,6 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         kill: (signal) => proc.kill(signal),
         stop: () => stopTurnProcess(proc).then(() => {}),
         stopVerified: () => stopTurnProcess(proc),
-        turnId,
         ...(segment !== undefined ? { cursor: segment.cursor, outPath: segment.outPath } : {}),
       });
       for (;;) {

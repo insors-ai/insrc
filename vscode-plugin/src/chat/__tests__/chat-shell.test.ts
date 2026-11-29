@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
+import { createHash } from 'node:crypto';
 import { marked } from 'marked';
 import { createChatPanelHost, type ChatPanelChannel, type ChatPanelHostDeps } from '../chat-panel.js';
 import { createInMemoryChatSessionStore } from '../session-store.js';
@@ -1491,4 +1492,16 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
   assert.ok(script.includes('if(histPos<promptHist.length&&box)box.value=\'\';promptHist=[];histPos=0;'), 'accepted session-restored resets history and clears a recalling composer');
   // Enter semantics preserved in source: plain Enter submits, shift/alt Enter does not.
   assert.ok(script.includes("if(e.shiftKey||e.altKey)return;e.preventDefault();doSubmit();"), 'plain Enter still submits');
+});
+
+// Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
+// docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
+// same commit, with a reason comment.
+const CHAT_SHELL_PIN = { chars: 223669, bytes: 223760, sha256: '157084e002234ce5b6645501c003b8f05126cea63de0bf475b779927f3f9c6de' };
+
+test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
+  const v = runShell({});
+  assert.equal(v.html.length, CHAT_SHELL_PIN.chars, 'shell length in characters');
+  assert.equal(Buffer.byteLength(v.html, 'utf8'), CHAT_SHELL_PIN.bytes, 'shell length in UTF-8 bytes');
+  assert.equal(createHash('sha256').update(v.html).digest('hex'), CHAT_SHELL_PIN.sha256, 'shell sha256');
 });

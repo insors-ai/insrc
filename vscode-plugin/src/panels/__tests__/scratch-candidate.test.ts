@@ -107,13 +107,38 @@ test('matching document state remains provisional until exact own acknowledgemen
 });
 
 
-test('pre-apply supersession and refusal require cold verification at the identical source key',async()=>{
+test('ordinary supersession preserves an established exact base while refusal and unverified active work stay cold',async()=>{
   const source='# Base\n',draft='# Candidate\n',h=harness();
   try{
-    const first=await h.run(source,draft);assert.ok(first.ticket);h.client.discardCandidate();h.parses.clear();await h.run(source,'# Latest\n',identity(source,2));assert.equal(h.parses.get(source),1,'Same source and key after pre-apply supersession must be checked again');
+    const first=await h.run(source,draft);assert.ok(first.ticket);h.client.discardCandidate();h.parses.clear();await h.run(source,'# Latest\n',identity(source,2));assert.equal(h.parses.has(source),false,'Superseding a candidate preserves the already fully verified exact source');
     h.parses.clear();await h.run(source,'---\ntitle: unsafe\n---\n',identity(source,3));h.parses.clear();await h.run(source,'# After refusal\n',identity(source,4));assert.equal(h.parses.get(source),1,'Refused check cannot leave source proof reusable at the same key');
     const allowed=await h.run(source,draft,identity(source,5));assert.ok(allowed.ticket);h.client.acceptCandidate(allowed.ticket);h.client.confirmCandidate(allowed.ticket,confirmation(allowed.ticket.identity,draft));h.client.discardCandidate();h.parses.clear();await h.run(draft,'# Next\n',identity(draft,6,2));assert.equal(h.parses.has(draft),false,'Ordinary idle typing preserves an actually confirmed base');
   }finally{h.client.dispose();}
   const held=deferred(),entered=deferred();let first=true;const active=harness(async()=>{if(first){first=false;entered.resolve();await held.promise;}return 'a'.repeat(64);});
   try{const pending=active.run(source,draft);await entered.promise;active.client.discardCandidate();await new Promise(r=>setImmediate(r));held.resolve();assert.equal((await pending).ticket,undefined);active.parses.clear();await active.run(source,draft,identity(source,2));assert.equal(active.parses.get(source),1,'Obsolete active job cannot retain its source proof after supersession');}finally{held.resolve();active.client.dispose();}
+});
+
+
+test('established document proof survives active supersession without late candidate or cross-executor adoption',async()=>{
+  const source='# Base\n',canonical='# Canonical\n',draft='# Obsolete\n',latest='# Latest\n';
+  const entered=deferred(),held=deferred();let hold=false;
+  const h=harness(async()=>{if(hold){hold=false;entered.resolve();await held.promise;}return 'a'.repeat(64);});
+  try{
+    const initial=await h.run(source,canonical);assert.ok(initial.ticket);assert.equal(h.client.acceptCandidate(initial.ticket),true);
+    assert.equal(h.client.confirmCandidate(initial.ticket,confirmation(initial.ticket.identity,canonical)),true);
+    hold=true;const pending=h.run(canonical,draft,identity(canonical,2,2));await entered.promise;
+    h.client.discardCandidate();await new Promise(r=>setImmediate(r));held.resolve();
+    assert.equal((await pending).ticket,undefined,'Obsolete job cannot publish a candidate ticket');
+    h.parses.clear();const fresh=await h.run(canonical,latest,identity(canonical,3,2,'another-pane'));
+    assert.equal(fresh.allowed,true);assert.ok(fresh.ticket);assert.equal(h.parses.has(canonical),false,'Same document executor may reuse the exact established base across panes');
+    assert.equal(h.parses.get(latest),1,'The new candidate still receives full verification');
+    assert.equal(h.client.acceptCandidate(fresh.ticket),true);
+    h.client.discardCandidate(false,'candidate');
+    assert.equal(h.client.confirmCandidate(fresh.ticket,confirmation(fresh.ticket.identity,latest)),true,'Another pane cannot revoke the accepted exact handoff');
+    h.client.discardCandidate(true);h.client.invalidateBase();await new Promise(r=>setImmediate(r));
+    h.parses.clear();await h.run(latest,'# Cold after invalidation\n',identity(latest,4,3));
+    assert.equal(h.parses.get(latest),1,'Explicit invalidation never preserves the base');
+    const other=harness();try{other.parses.clear();await other.run(canonical,latest,identity(canonical,3,2));assert.equal(other.parses.get(canonical),1,'A different document/executor starts cold even for equal key and bytes');}finally{other.client.dispose();}
+    assert.deepEqual(h.errors,[]);
+  }finally{held.resolve();h.client.dispose();}
 });

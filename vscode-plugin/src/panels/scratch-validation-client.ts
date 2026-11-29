@@ -142,7 +142,8 @@ export class ScratchValidationClient {
     const queued = this.queued && matches(this.queued.request.identity) ? this.queued : undefined;
     const active = this.active && matches(this.active.request.identity);
     // Ordinary typing after canonical adoption has no obsolete job/handoff:
-    // keep that confirmed base. Revoked or in-progress work takes a cold path.
+    // keep that confirmed base. Superseded work loses candidate publication
+    // rights; only explicit revocation also clears an established source proof.
     if (!candidate && !queued && !active) return;
     this.revision++;
     if (queued) { this.queued = undefined; queued.reject(new Error('Validation superseded by newer typing.')); }

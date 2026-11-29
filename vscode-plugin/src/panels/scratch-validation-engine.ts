@@ -27,7 +27,7 @@ export function scratchValidationEngine<Document>(createCodec: () => Promise<Scr
     }
     if (codec && message['epoch'] === epoch && ['invalidate','discard'].includes(String(message['type'])) && keys.every(key => ['type','epoch', ...(message['type'] === 'discard' ? ['revoke'] : [])].includes(key)) && (message['revoke'] === undefined || message['revoke'] === true)) {
       if (message['type'] === 'invalidate') { verifier!.invalidate(); handoff = undefined; }
-      else { verifier!.discardCandidate(message['revoke'] === true); if (message['revoke'] === true || !handoff?.accepted) handoff = undefined; }
+      else { verifier!.discardCandidate(message['revoke'] === true, message['revoke'] !== true); if (message['revoke'] === true || !handoff?.accepted) handoff = undefined; }
       return;
     }
     if (codec && message['epoch'] === epoch && (message['type'] === 'accept' || message['type'] === 'confirm')) {

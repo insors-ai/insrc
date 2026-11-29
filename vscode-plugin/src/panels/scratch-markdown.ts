@@ -196,8 +196,12 @@ export class ScratchMarkdownVerifier<Document> {
   invalidate(): void { this.revision++; this.candidateRevision++; this.base = undefined; this.candidate = undefined; }
   /** New typing can revoke an unaccepted result, but an already accepted apply
    * keeps its one handoff until exact canonical confirmation or invalidation. */
-  discardCandidate(revokeAccepted = false): void {
-    this.revision++; this.candidateRevision++; this.base = undefined;
+  discardCandidate(revokeAccepted = false, preserveBase = false): void {
+    this.revision++; this.candidateRevision++;
+    // Ordinary supersession revokes this job's publication rights, not an
+    // established immutable proof. Each next job still checks key AND bytes.
+    // Refusal/invalidation/revocation keep the conservative cold path.
+    if (!preserveBase || revokeAccepted) this.base = undefined;
     if (revokeAccepted || !this.candidate?.accepted) this.candidate = undefined;
   }
   acceptCandidate(token: number): boolean {

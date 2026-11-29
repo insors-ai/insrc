@@ -32,7 +32,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { appendFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join as pathJoin } from 'node:path';
-import { fire, allOf, type BodyStub } from './fake-dom.js';
+import { fire, allOf, textOf, type BodyStub } from './fake-dom.js';
 import { runShell, ofType, composer, type Shell, type Composer } from './chat-shell.test.js';
 
 /** rmSync that tolerates a still-running observer pass recreating a lock file mid-teardown. */
@@ -9135,4 +9135,48 @@ test('chat host: rowForEvent stamps assistant rows with turnId (+info), latestAs
   const pin3 = restored3.payload['pin'] as { text: string } | null;
   assert.equal(pin3!.text, 'the real answerlegacy notice', 'legacy rows without provenance use the disclosed trailing-run fallback');
   q.done();
+});
+
+// Epic 475c05cb4d0b796a/s1 code-review finding 1: a cursorless (pipe-fallback) spawn must publish
+// the REAL lifecycle turn id as progress BEFORE the first delta, so the pin's authorization check
+// accepts the deltas. Replays the real host's actual messages into the rendered shell.
+test('chat host + shell: a cursorless (pipe) spawn publishes the real turnId before the first delta, so the pin tracks the answer live and after done', async () => {
+  const fc = fakeChannel();
+  const store = createInMemoryChatSessionStore();
+  const proc = fakeLiveProc(4242);
+  const realTurn = 'pipe-actual';
+  const adapter: StreamAdapter = {
+    async *run(_req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+      // no cursor: the pipe-fallback spawn; the real adapter reports the lifecycle turnId here too
+      opts?.onSpawn?.({ ...proc, turnId: realTurn });
+      yield { kind: 'assistant-delta', turnId: realTurn, text: 'pipe answer' };
+      yield { kind: 'done', turnId: realTurn, ok: true };
+    },
+    cancel: () => {},
+    decide: () => ({ delivered: true }),
+  };
+  const host = createChatPanelHost({ createPanel: () => fc.channel, providers: registry({ claude: adapter }, ['claude']), store, cwd: () => '/repo' });
+  host.open();
+  fc.send(env('ready'));
+  fc.send(env('submit-turn', { text: 'go' }));
+  await waitFor(() => turnEvents(fc).some((e) => e.kind === 'done'));
+  const payloads = fc.posted.map((m) => m.payload as Record<string, unknown>);
+  const progIdx = payloads.findIndex((p) => p['type'] === 'turn-progress' && (p['progress'] as { turnId?: string } | null)?.turnId === realTurn);
+  const deltaIdx = payloads.findIndex((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta');
+  assert.ok(progIdx !== -1, 'a cursorless spawn publishes turn progress carrying the REAL turn id');
+  assert.ok(deltaIdx !== -1 && progIdx < deltaIdx, 'the real turn id is published before the first delta');
+  // replay the host's actual messages into the rendered shell, in order (latest session-restored
+  // carries the viewGeneration the turn messages target)
+  const pick = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads.find(pred)!;
+  const pickLast = (pred: (p: Record<string, unknown>) => boolean): Record<string, unknown> => payloads.filter(pred).at(-1)!;
+  const v = runShell({});
+  const pinText = (): string => { const pin = v.el('insrc-pinned'); return [textOf(pin), ...allOf(pin).map((n) => n.innerHTML).filter((h) => h !== '')].join(' '); };
+  v.msg(pickLast((p) => p['type'] === 'session-restored'));
+  v.msg(pickLast((p) => p['type'] === 'turn-running'));
+  v.msg(pick((p) => p['type'] === 'turn-progress' && (p['progress'] as { turnId?: string } | null)?.turnId === realTurn));
+  assert.equal(v.el('insrc-pinned')!.hidden, true, 'band hidden before any response');
+  v.msg(pick((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'assistant-delta'));
+  assert.ok(pinText().includes('pipe answer'), 'the pipe-backed answer pins live (authorized by the real turn id)');
+  v.msg(pick((p) => p['type'] === 'turn-event' && (p['event'] as TurnEvent).kind === 'done'));
+  assert.ok(pinText().includes('pipe answer'), 'the answer stays pinned after done');
 });

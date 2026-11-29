@@ -1790,6 +1790,26 @@ test('chat shell: session-restored pins the host-supplied turnId group (stamped 
   v.msg({ type: 'session-restored', sessionId: 's3', viewGeneration: 3, transcript: [], mode: 'manual', pendingTurnId: 't7', pin: { text: 'streaming…', turnId: 't7', lastRowIndex: 9 } });
   assert.equal(pinOf(v).hidden, false, 'restore-mid-turn shows the band');
   assert.ok(pinText(v).includes('streaming…'), 'restore-mid-turn pins the in-flight response');
+  // the restore pin is applied BEFORE the pager's final positioning, so the band's layout space is
+  // accounted for when the transcript is anchored at the bottom (code-review finding 2)
+  assert.ok(v.html.includes('pinEvent(m,null);pager.reset('), 'pin state is applied before the pager positions the transcript');
+});
+
+test('chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper', () => {
+  const v = runShell({});
+  v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: 1, transcript: [], mode: 'manual', pendingTurnId: 't1', pin: { text: 'the answer', turnId: 't1', lastRowIndex: 0 } });
+  const boxOf = (): BodyStub => allOf(pinOf(v)).find((e) => (' ' + e.className + ' ').includes(' insrc-pinned__content '))!;
+  const first = boxOf();
+  v.msg({ type: 'turn-event', event: { kind: 'status', turnId: 't1', phase: 'tool' }, rowIndex: 1, target: pinTarget('t1', 1, 1) });
+  assert.equal(boxOf(), first, 'a status event does not replace the pin content node');
+  v.msg({ type: 'turn-event', event: { kind: 'tool-call', turnId: 't1', text: 'ls' }, rowIndex: 2, target: pinTarget('t1', 1, 2) });
+  assert.equal(boxOf(), first, 'a tool event does not replace the pin content node');
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: 'the answer' }, rowIndex: 0, target: pinTarget('t1', 1, 0) });
+  assert.equal(boxOf(), first, 'a replayed fragment does not replace the pin content node');
+  assert.ok(!pinText(v).includes('the answerthe answer'), 'the replay is not double-counted');
+  v.msg({ type: 'turn-event', event: { kind: 'assistant-delta', turnId: 't1', text: ' plus more' }, rowIndex: 3, target: pinTarget('t1', 1, 3) });
+  assert.ok(pinText(v).includes('the answer plus more'), 'a real delta updates the pin text');
+  assert.equal(pinToggles(v).length, 1, 'the disclosure wrapper is still the single stable one');
 });
 
 test('chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch', () => {
@@ -1868,7 +1888,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 231173, bytes: 231284, sha256: '59b99ede1c82bf1ad39108a2727396a3df271007e995969e860a44b394843811' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
+const CHAT_SHELL_PIN = { chars: 231345, bytes: 231456, sha256: '3d3864d83c0d7e8628fb3cd646d6af101cabeb727cae59e776acf0092298c64b' }; // moved by 475c05cb4d0b796a/s1 (pinned latest-agent-response band above the progress widget)
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

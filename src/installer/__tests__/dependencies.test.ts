@@ -274,7 +274,7 @@ privateRuntimeTest(import.meta.url, 'redirect-target-local-listener-is-never-con
 privateRuntimeTest(import.meta.url, 'ancestor-alias-blocker-preserves-canonical-home-authority', async () => {
   const f = await fixture();
   try {
-    const alias = join(f.root, 'a'); symlinkSync(f.home, alias, 'dir');
+    const alias = join(f.root, 'a'); symlinkSync(f.home, alias, 'dir'); f.capture.allowFixtureSymlink(alias);
     const location = resolveInstallationLocation('dependencies', { home: alias });
     const before = tree(f.root);
     assert.throws(() => assertLocalControlRoot(alias), { code: 'home-invalid' });

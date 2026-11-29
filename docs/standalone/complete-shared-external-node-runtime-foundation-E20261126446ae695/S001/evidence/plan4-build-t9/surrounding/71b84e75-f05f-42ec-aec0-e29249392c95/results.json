@@ -1,0 +1,131 @@
+{
+  "runId": "71b84e75-f05f-42ec-aec0-e29249392c95",
+  "runtime": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 2400000,
+    "fileMs": 2400000,
+    "runMs": 14400000,
+    "cleanupMs": 30000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/forbidden-spawn-scan.test.ts",
+    "scripts/__tests__/qualification-containment.test.ts",
+    "src/installer/__tests__/application-payload.test.ts",
+    "src/installer/__tests__/bootstrap-control.test.ts",
+    "src/installer/__tests__/bootstrap.test.ts",
+    "src/installer/__tests__/bridge-protocol.test.ts",
+    "src/installer/__tests__/bundle-recovery.test.ts",
+    "src/installer/__tests__/bundle.test.ts",
+    "src/installer/__tests__/contracts.test.ts",
+    "src/installer/__tests__/controller-store.test.ts",
+    "src/installer/__tests__/daemon-data-lease.test.ts",
+    "src/installer/__tests__/dependencies.test.ts",
+    "src/installer/__tests__/dependency-integration.test.ts",
+    "src/installer/__tests__/dependency-policy.test.ts",
+    "src/installer/__tests__/dev-complete-payload.test.ts",
+    "src/installer/__tests__/dev-git.test.ts",
+    "src/installer/__tests__/dev-manager.test.ts",
+    "src/installer/__tests__/dev-metadata.test.ts",
+    "src/installer/__tests__/dev-parent-integrity.test.ts",
+    "src/installer/__tests__/dev-payload.test.ts",
+    "src/installer/__tests__/dev-recovery.test.ts",
+    "src/installer/__tests__/dev-runtime.test.ts",
+    "src/installer/__tests__/dev-toolchain.test.ts",
+    "src/installer/__tests__/dev-worker.test.ts",
+    "src/installer/__tests__/fixture-allocation.test.ts",
+    "src/installer/__tests__/foundation-payload.test.ts",
+    "src/installer/__tests__/install-retry.test.ts",
+    "src/installer/__tests__/installed-dev.test.ts",
+    "src/installer/__tests__/installed-status.test.ts",
+    "src/installer/__tests__/lifecycle-evidence.test.ts",
+    "src/installer/__tests__/live-admission.test.ts",
+    "src/installer/__tests__/location.test.ts",
+    "src/installer/__tests__/manager.test.ts",
+    "src/installer/__tests__/official-runtime-input.test.ts",
+    "src/installer/__tests__/ollama-archive-matrix.test.ts",
+    "src/installer/__tests__/ollama-archive.test.ts",
+    "src/installer/__tests__/ollama-catalog.test.ts",
+    "src/installer/__tests__/ollama-prepare.test.ts",
+    "src/installer/__tests__/ollama-production-worker.test.ts",
+    "src/installer/__tests__/ollama-qualification.test.ts",
+    "src/installer/__tests__/ollama-read-sentinel.test.ts",
+    "src/installer/__tests__/ollama-recovery.test.ts",
+    "src/installer/__tests__/ollama-service-snapshot.test.ts",
+    "src/installer/__tests__/ollama-service.test.ts",
+    "src/installer/__tests__/ollama-signals.test.ts",
+    "src/installer/__tests__/ollama-tar.test.ts",
+    "src/installer/__tests__/ollama-validation.test.ts",
+    "src/installer/__tests__/ollama-zip-boundaries.test.ts",
+    "src/installer/__tests__/operation-control.test.ts",
+    "src/installer/__tests__/owned-runtime-home.test.ts",
+    "src/installer/__tests__/payload-source-links.test.ts",
+    "src/installer/__tests__/production-deadlines.test.ts",
+    "src/installer/__tests__/production-peers.test.ts",
+    "src/installer/__tests__/publisher.test.ts",
+    "src/installer/__tests__/qualification-installed.test.ts",
+    "src/installer/__tests__/qualification-manager.test.ts",
+    "src/installer/__tests__/qualification-runtime.test.ts",
+    "src/installer/__tests__/qualification-scopes.test.ts",
+    "src/installer/__tests__/qualification-time-budgets.test.ts",
+    "src/installer/__tests__/qualification-worker.test.ts",
+    "src/installer/__tests__/runtime-acquire.test.ts",
+    "src/installer/__tests__/runtime-install.test.ts",
+    "src/installer/__tests__/runtime-policy.test.ts",
+    "src/installer/__tests__/runtime-store.test.ts",
+    "src/installer/__tests__/terminal-abort.test.ts",
+    "src/installer/__tests__/terminal-install.test.ts",
+    "src/shared/__tests__/installation-home.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "scripts/__tests__/forbidden-spawn-scan.test.ts",
+      "childId": "95b6b4b5-cf22-4352-b5ce-ff64eba262bc",
+      "log": ".insrc/tmp/test-harness/runs/71b84e75-f05f-42ec-aec0-e29249392c95/0-scripts___tests___forbidden-spawn-scan.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc/.insrc/tmp/test-harness/runs/71b84e75-f05f-42ec-aec0-e29249392c95/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/qualification-containment.test.ts",
+      "childId": "4074497d-2198-4024-b36a-0bd82ca36734",
+      "log": ".insrc/tmp/test-harness/runs/71b84e75-f05f-42ec-aec0-e29249392c95/1-scripts___tests___qualification-containment.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc/.insrc/tmp/test-harness/runs/71b84e75-f05f-42ec-aec0-e29249392c95/child-results.jsonl",
+      "code": null,
+      "signal": null,
+      "interrupted": true,
+      "coverageIncomplete": true,
+      "coverage": {
+        "status": "unavailable",
+        "counts": {}
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/71b84e75-f05f-42ec-aec0-e29249392c95/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-cleanup-unconfirmed",
+    "message": "Owned actor closure is unconfirmed; checkout remains blocked."
+  }
+}

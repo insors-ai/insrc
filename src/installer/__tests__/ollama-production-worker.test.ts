@@ -66,18 +66,30 @@ privateRuntimeTest(import.meta.url, 'production-worker-dispatch-argv-path-and-sa
 
 privateRuntimeTest(import.meta.url, 'supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission', async () => {
   const f = await ollamaFixture(); let launched = 0;
+  const entry = join(f.root, 'control.mjs'), alias = join(f.root, 'control-alias.mjs');
+  let linked: ReturnType<typeof lstatSync> | undefined;
   try {
     const input = await f.input(), prepared = await prepareOllama(f.location, input.policy, input.offer, f.context(), { recheck: f.recheck, transport: f.transport });
-    const entry = join(f.root, 'control.mjs'), alias = join(f.root, 'control-alias.mjs'), paths = servicePaths(join(f.home, prepared.identity.recordRelativePath));
-    writeFileSync(entry, 'throw new Error("unsafe control must not execute");'); linkSync(entry, alias);
+    const paths = servicePaths(join(f.home, prepared.identity.recordRelativePath));
+    writeFileSync(entry, 'throw new Error("unsafe control must not execute");'); linkSync(entry, alias); linked = lstatSync(alias);
     const options = { workerEntrypoint: entry, recheck: f.recheck, workerStarted: () => { launched++; } };
     await assert.rejects(startOllamaService(f.location, prepared, f.context(), options), { code: 'dependency-uncertain' });
-    assert.equal(existsSync(paths.admission), false); unlinkSync(alias);
-    const context = createDependencyOperationContext(f.location, f.target.os, { ...f.context(), progress(stage) { if (stage === 'ollama-service-admitted') linkSync(entry, alias); } });
+    assert.equal(existsSync(paths.admission), false); unlinkSync(alias); linked = undefined;
+    const context = createDependencyOperationContext(f.location, f.target.os, { ...f.context(), progress(stage) { if (stage === 'ollama-service-admitted') { linkSync(entry, alias); linked = lstatSync(alias); } } });
     await assert.rejects(startOllamaService(f.location, prepared, context, options), { code: 'dependency-uncertain' });
     assert.equal(existsSync(paths.admission), true); assert.equal(JSON.parse(readFileSync(paths.result, 'utf8')).state, 'not-started');
     assert.equal(JSON.parse(readFileSync(paths.diagnostic, 'utf8')).stage, 'pre-spawn'); assert.equal(launched, 0); assert.equal(existsSync(paths.launch), false);
-  } finally { await f.cleanup(); }
+  } finally {
+    if (linked) {
+      try {
+        const current = lstatSync(alias);
+        assert.equal(current.dev, linked.dev); assert.equal(current.ino, linked.ino); assert.equal(current.uid, linked.uid);
+        assert.equal(current.isFile(), true); assert.equal(current.nlink, 2);
+        unlinkSync(alias); // This exact negative-test link; no service was launched.
+      } catch (cause) { f.capture.retain(cause); }
+    }
+    await f.cleanup();
+  }
 });
 
 privateRuntimeTest(import.meta.url, 'supervisor-death-does-not-imply-retained-service-death-or-authorize-replay', async () => {

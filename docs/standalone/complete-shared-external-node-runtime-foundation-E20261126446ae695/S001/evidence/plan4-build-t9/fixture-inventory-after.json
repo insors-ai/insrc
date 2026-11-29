@@ -1735,7 +1735,7 @@
     },
     {
       "file": "src/installer/__tests__/dependencies.test.ts",
-      "sha256": "4d7f0294115d173ac5b4e64466d7a87a7ce206cf38160f9ee80e38d9d1b3b73b",
+      "sha256": "7c303abc9928deb43b69201e0e145622846c18c5e2fdc366fae4479562d256dd",
       "imports": [
         "'../runtime-policy.js'",
         "'node:crypto'",
@@ -4990,7 +4990,7 @@
     },
     {
       "file": "src/installer/__tests__/ollama-production-worker.test.ts",
-      "sha256": "9117d8281b981435453603ab1d126b1095506c38fe83dce743947103049fcf75",
+      "sha256": "c2805ee4954cfcbce97d16819ac8bc89c33cd7e92a3a2ba2eb8b6d7bfe2f0f8b",
       "imports": [
         "'node:assert/strict'",
         "'node:events'",
@@ -5054,7 +5054,7 @@
           "call": "ollamaFixture()"
         },
         {
-          "line": 80,
+          "line": 91,
           "kind": "cleanup-or-delete",
           "callee": "f.cleanup",
           "owner": "privateRuntimeTest:import.meta.url",
@@ -5062,7 +5062,7 @@
           "call": "f.cleanup()"
         },
         {
-          "line": 84,
+          "line": 96,
           "kind": "fixture-factory",
           "callee": "ollamaFixture",
           "owner": "privateRuntimeTest:import.meta.url",
@@ -5070,7 +5070,7 @@
           "call": "ollamaFixture()"
         },
         {
-          "line": 120,
+          "line": 132,
           "kind": "cleanup-or-delete",
           "callee": "f.cleanup",
           "owner": "privateRuntimeTest:import.meta.url",
@@ -6009,7 +6009,7 @@
     },
     {
       "file": "src/installer/__tests__/ollama-validation.test.ts",
-      "sha256": "527c785b0126a7bea24c11df3642e9574773bb75c591dede9224ce47e603ec72",
+      "sha256": "c69105f1376206d709e4e9708814e3e7ba45e0e27d80fe5e492dc3f290468936",
       "imports": [
         "'node:assert/strict'",
         "'node:fs'",

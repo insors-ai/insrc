@@ -41,7 +41,15 @@ Current cache/swap/fixture footprints do not establish the pre-reboot incident's
 sole cause. Existing uncertain roots, global SDKs/caches, daemon data and VMs
 were not deleted or adopted. The host daemon and Ollama were not changed.
 
-Before T9 acceptance: finish the file/route audit, run the full scoped regression
+The per-file source audit is now recorded in `ownership-file-dispositions.json`.
+The first attempted broad run was deliberately interrupted to correct three
+known-link teardown gaps; it left one unconfirmed nested fixture and the
+original checkout blocked. That checkout is preserved. Build work continues in
+registered worktree `../insrc-installer-t9-recovery` on branch
+`installer-t9-recovery`, re-admitted through the same existing T9. No old lease
+or fixture was cleared or adopted.
+
+Before T9 acceptance: run the full scoped regression
 at a committed source pin, retain direct controller TAP, reconcile current
 cases with all 32 LLD subjects and review/owner decisions, then use the registered
 T9 validation gate. T10 must use that current source on macOS and Linux VMs.

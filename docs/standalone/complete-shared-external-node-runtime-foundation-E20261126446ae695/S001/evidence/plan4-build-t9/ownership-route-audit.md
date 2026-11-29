@@ -1,7 +1,7 @@
 # Runtime fixture ownership route audit — checkpoint
 
-This is a bounded source audit, still awaiting the final per-file reconciliation
-and current full scoped regression. AST call names and `captureReferences` are
+This bounded source audit now has per-file dispositions in
+`ownership-file-dispositions.json`; current full scoped regression is pending. AST call names and `captureReferences` are
 discovery heuristics: neither proves ownership, resource closure or coverage.
 The inventory misses helpers with only imports/dynamic source strings, so these
 routes are also inspected explicitly.
@@ -35,6 +35,18 @@ Browser rendering was **not verified**: no Playwright runtime is installed, and
 screen recording/computer-use was avoided because it disrupts the user's UTM
 keyboard. This is a rendering evidence limit, not a rendering-pass claim.
 
-Pending: reconcile every inventory/import/wrapper row with these routes, refresh
-source hashes after the last correction, and attach actual current full-scope
-and native evidence before closing the review finding or approving the BUILD.
+The per-file record covers the 111-file allocation/copy/publication inventory
+and 15 supplementary helper/child-program modules. Each source hash was checked
+after the final known-link corrections. This is source-route evidence, not
+execution or native qualification. The final audit declared two deliberate test
+symlinks and added identity-checked removal of one deliberate hardlink alias;
+unknown links and multiply-linked entries still fail the common preflight.
+
+The interrupted run `71b84e75-f05f-42ec-aec0-e29249392c95` did not confirm one
+nested fixture closure. Its original checkout/lease and fixture are preserved;
+no recovery, PID-based proof or old-root adoption was attempted. Subsequent work
+uses registered worktree `../insrc-installer-t9-recovery`, branch
+`installer-t9-recovery`, with re-admission of the same existing T9.
+
+Pending: attach actual current full-scope and T10 native evidence before closing
+the review finding or approving the BUILD.

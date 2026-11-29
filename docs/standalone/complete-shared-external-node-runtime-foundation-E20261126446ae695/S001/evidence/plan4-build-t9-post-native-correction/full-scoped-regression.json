@@ -1,0 +1,923 @@
+{
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "runId": "702e9b18-e837-42d4-8032-68fdf2d300f6",
+  "platform": {
+    "os": "darwin",
+    "arch": "arm64",
+    "node": "v22.22.1",
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node"
+  },
+  "prepared": {
+    "runId": "702e9b18-e837-42d4-8032-68fdf2d300f6",
+    "canonicalRoot": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "runtimeExecutable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-11-29T13:30:57.787Z",
+    "inputFingerprint": "16d78d4d742a45cebd2fbc60ea7848079e2965b79e42bc2bf52730adff21445d",
+    "outputFingerprint": "f59bd69b4a4b2d12e130dce388c06f60970b5278877e09a2b08d78e149c5a66b",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-mcp.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/installer/native/control.node"
+    ]
+  },
+  "totals": {
+    "tests": 343,
+    "pass": 343,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "skipped": [],
+  "completedFiles": 67,
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "originalCommandAdmissionCloseDisposalCount": 76,
+  "journalInterpretation": "Original coordinator owned commands only; fixture-specific original child/resource closure is additionally required by their captured-home owners. No process scan or PID/age inference.",
+  "coverage": [
+    {
+      "file": "scripts/__tests__/forbidden-spawn-scan.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/0-scripts___tests___forbidden-spawn-scan.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/0-scripts___tests___forbidden-spawn-scan.test.ts.log.tap"
+    },
+    {
+      "file": "scripts/__tests__/qualification-containment.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/1-scripts___tests___qualification-containment.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/1-scripts___tests___qualification-containment.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/application-payload.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/bootstrap-control.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/bootstrap.test.ts",
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/bridge-protocol.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/5-src_installer___tests___bridge-protocol.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/5-src_installer___tests___bridge-protocol.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/bundle-recovery.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/bundle.test.ts",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/contracts.test.ts",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/8-src_installer___tests___contracts.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/8-src_installer___tests___contracts.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/controller-store.test.ts",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/10-src_installer___tests___daemon-data-lease.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/10-src_installer___tests___daemon-data-lease.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dependencies.test.ts",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dependency-integration.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dependency-policy.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/13-src_installer___tests___dependency-policy.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/13-src_installer___tests___dependency-policy.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-complete-payload.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/14-src_installer___tests___dev-complete-payload.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/14-src_installer___tests___dev-complete-payload.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-git.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/15-src_installer___tests___dev-git.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/15-src_installer___tests___dev-git.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-manager.test.ts",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/16-src_installer___tests___dev-manager.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/16-src_installer___tests___dev-manager.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-metadata.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-payload.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/19-src_installer___tests___dev-payload.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/19-src_installer___tests___dev-payload.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-recovery.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/20-src_installer___tests___dev-recovery.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/20-src_installer___tests___dev-recovery.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-runtime.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-toolchain.test.ts",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/dev-worker.test.ts",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/fixture-allocation.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/24-src_installer___tests___fixture-allocation.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/24-src_installer___tests___fixture-allocation.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/foundation-payload.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/25-src_installer___tests___foundation-payload.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/25-src_installer___tests___foundation-payload.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/install-retry.test.ts",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/installed-dev.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/27-src_installer___tests___installed-dev.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/27-src_installer___tests___installed-dev.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/installed-status.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/28-src_installer___tests___installed-status.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/28-src_installer___tests___installed-status.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/29-src_installer___tests___lifecycle-evidence.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/29-src_installer___tests___lifecycle-evidence.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/live-admission.test.ts",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/30-src_installer___tests___live-admission.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/30-src_installer___tests___live-admission.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/location.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/31-src_installer___tests___location.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/31-src_installer___tests___location.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/manager.test.ts",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/32-src_installer___tests___manager.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/32-src_installer___tests___manager.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/official-runtime-input.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/33-src_installer___tests___official-runtime-input.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/33-src_installer___tests___official-runtime-input.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-archive-matrix.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/34-src_installer___tests___ollama-archive-matrix.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/34-src_installer___tests___ollama-archive-matrix.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-archive.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/35-src_installer___tests___ollama-archive.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/35-src_installer___tests___ollama-archive.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-catalog.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/36-src_installer___tests___ollama-catalog.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/36-src_installer___tests___ollama-catalog.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-prepare.test.ts",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/37-src_installer___tests___ollama-prepare.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/37-src_installer___tests___ollama-prepare.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/38-src_installer___tests___ollama-production-worker.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/38-src_installer___tests___ollama-production-worker.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-qualification.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/39-src_installer___tests___ollama-qualification.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/39-src_installer___tests___ollama-qualification.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-read-sentinel.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/40-src_installer___tests___ollama-read-sentinel.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/40-src_installer___tests___ollama-read-sentinel.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-recovery.test.ts",
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/41-src_installer___tests___ollama-recovery.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/41-src_installer___tests___ollama-recovery.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/42-src_installer___tests___ollama-service-snapshot.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/42-src_installer___tests___ollama-service-snapshot.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-service.test.ts",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/43-src_installer___tests___ollama-service.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/43-src_installer___tests___ollama-service.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-signals.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/44-src_installer___tests___ollama-signals.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/44-src_installer___tests___ollama-signals.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-tar.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/45-src_installer___tests___ollama-tar.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/45-src_installer___tests___ollama-tar.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-validation.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-zip-boundaries.test.ts",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/47-src_installer___tests___ollama-zip-boundaries.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/47-src_installer___tests___ollama-zip-boundaries.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/operation-control.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/48-src_installer___tests___operation-control.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/48-src_installer___tests___operation-control.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/payload-source-links.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/50-src_installer___tests___payload-source-links.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/50-src_installer___tests___payload-source-links.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/production-deadlines.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/production-peers.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/52-src_installer___tests___production-peers.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/52-src_installer___tests___production-peers.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-installed.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/54-src_installer___tests___qualification-installed.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/54-src_installer___tests___qualification-installed.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-manager.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/55-src_installer___tests___qualification-manager.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/55-src_installer___tests___qualification-manager.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-runtime.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/56-src_installer___tests___qualification-runtime.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/56-src_installer___tests___qualification-runtime.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-scopes.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/qualification-worker.test.ts",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/59-src_installer___tests___qualification-worker.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/59-src_installer___tests___qualification-worker.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/runtime-acquire.test.ts",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/runtime-install.test.ts",
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/runtime-policy.test.ts",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/runtime-store.test.ts",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/terminal-abort.test.ts",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/64-src_installer___tests___terminal-abort.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/64-src_installer___tests___terminal-abort.test.ts.log.tap"
+    },
+    {
+      "file": "src/installer/__tests__/terminal-install.test.ts",
+      "counts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log.tap"
+    },
+    {
+      "file": "src/shared/__tests__/installation-home.test.ts",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/66-src_shared___tests___installation-home.test.ts.log",
+      "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/66-src_shared___tests___installation-home.test.ts.log.tap"
+    }
+  ],
+  "originalBlockedCheckoutRecovered": false,
+  "WindowsNativeExecutionClaimed": false
+}

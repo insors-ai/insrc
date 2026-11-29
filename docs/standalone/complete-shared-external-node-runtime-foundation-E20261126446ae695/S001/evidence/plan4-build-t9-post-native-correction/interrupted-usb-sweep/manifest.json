@@ -1,0 +1,121 @@
+{
+  "runId": "a00341ea-be0d-4700-9e8f-6f26efee73cb",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "status": "operator-interrupted-incomplete-not-product-failure-or-pass",
+  "confirmedOwnedClosure": true,
+  "oldRootsRetained": true,
+  "records": [
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/0-scripts___tests___forbidden-spawn-scan.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/0-scripts___tests___forbidden-spawn-scan.test.ts.log.tap",
+      "sha256": "adf87bedd007d1bb591b5d16b224e67145b2b977a4024221b5051f8045f92289",
+      "encoding": "identity",
+      "bytes": 1800
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/1-scripts___tests___qualification-containment.test.ts.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/1-scripts___tests___qualification-containment.test.ts.log.tap",
+      "sha256": "7cb03ab03edf5190a8aa546c78285344395fad3d42d4011cd224f934aef96b3f",
+      "encoding": "identity",
+      "bytes": 15
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-01dd6255-59b1-4fe4-b01a-10d06cbc55a7.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-01dd6255-59b1-4fe4-b01a-10d06cbc55a7.log.tap",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "identity",
+      "bytes": 0
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-10765126-64f7-431f-ac62-c2637d8c4b62.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-10765126-64f7-431f-ac62-c2637d8c4b62.log.tap",
+      "sha256": "794c57d016cbeaeab8404326f1b15bf922d0ea7a72cd2f5741a4a8f950beb0db",
+      "encoding": "identity",
+      "bytes": 218
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-21d91237-5d4e-4e47-a937-30c99c1011fb.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-21d91237-5d4e-4e47-a937-30c99c1011fb.log.tap",
+      "sha256": "af428594056c2ade9e327e06c7e4a84ec15cf90d30581a675fce02779c1da19f",
+      "encoding": "identity",
+      "bytes": 540
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-43484407-86f4-4acc-8b83-7e1435cadb35.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-43484407-86f4-4acc-8b83-7e1435cadb35.log.tap",
+      "sha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+      "encoding": "identity",
+      "bytes": 61
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-5666bdde-86a4-4f7e-8df9-494a5cbba7d0.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-5666bdde-86a4-4f7e-8df9-494a5cbba7d0.log.tap",
+      "sha256": "b2310c310541c050831c857de4da0a21ec31590b6057cd421da7f75b3c033b1c",
+      "encoding": "identity",
+      "bytes": 729
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-5d5fd362-fc0e-46de-ba08-d54068c46165.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-5d5fd362-fc0e-46de-ba08-d54068c46165.log.tap",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "identity",
+      "bytes": 0
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-813b2419-9f9d-4ee4-883a-0d26fd44d1c5.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-813b2419-9f9d-4ee4-883a-0d26fd44d1c5.log.tap",
+      "sha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+      "encoding": "identity",
+      "bytes": 74
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-admissions.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-admissions.jsonl",
+      "sha256": "c58d024dc839cda9aec92060f42c2561e8d54a5800fddc655043799b10f58d48",
+      "encoding": "identity",
+      "bytes": 1078
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-ca37a461-1665-490e-8d27-032b7b9b5738.log",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-ca37a461-1665-490e-8d27-032b7b9b5738.log.tap",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "identity",
+      "bytes": 0
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-disposals.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-disposals.jsonl",
+      "sha256": "d976646343afeb4532a24c251e961da42c42767e1249cf089441919d21a36a61",
+      "encoding": "identity",
+      "bytes": 1265
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/child-results.jsonl",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/child-results.jsonl",
+      "sha256": "1a863d4b6539f312431be0630fa481592e960b3bc3c6eca40e411a43d02542ed",
+      "encoding": "identity",
+      "bytes": 4208
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/cleanup.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/cleanup.json",
+      "sha256": "a4eb54e7d06a361a34bd02070db8d86dc6c757f9196ca62a5d3b1a4cedd7cdd6",
+      "encoding": "identity",
+      "bytes": 159
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/prepared.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/prepared.json",
+      "sha256": "fc6b2a4684fc02de993fb78a395f89cf78bccd04e29646b6796f4996a2140297",
+      "encoding": "identity",
+      "bytes": 822
+    },
+    {
+      "source": ".insrc/tmp/test-harness/runs/a00341ea-be0d-4700-9e8f-6f26efee73cb/results.json",
+      "retained": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/interrupted-usb-sweep/results.json",
+      "sha256": "f473409eeb3b66e7c5330f4ca0790422499ff2302163409a3a83b30b5df35552",
+      "encoding": "identity",
+      "bytes": 5925
+    }
+  ]
+}

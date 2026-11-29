@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: payload-read-sentinel-covers-sync-async-stream-and-path-read-entrypoints
+ok 1 - payload-read-sentinel-covers-sync-async-stream-and-path-read-entrypoints
+  ---
+  duration_ms: 8.852791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216.950667

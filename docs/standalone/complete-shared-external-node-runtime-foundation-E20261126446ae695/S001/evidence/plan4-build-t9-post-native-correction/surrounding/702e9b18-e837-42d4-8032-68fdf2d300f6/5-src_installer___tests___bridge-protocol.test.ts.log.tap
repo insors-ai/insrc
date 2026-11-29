@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: correlated bridge send cancel write outcomes preserve uncertainty
+ok 1 - correlated bridge send cancel write outcomes preserve uncertainty
+  ---
+  duration_ms: 1.748584
+  type: 'test'
+  ...
+# Subtest: bridge hello ready requires exact nonce within three seconds before dispatch
+ok 2 - bridge hello ready requires exact nonce within three seconds before dispatch
+  ---
+  duration_ms: 0.458
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.428709

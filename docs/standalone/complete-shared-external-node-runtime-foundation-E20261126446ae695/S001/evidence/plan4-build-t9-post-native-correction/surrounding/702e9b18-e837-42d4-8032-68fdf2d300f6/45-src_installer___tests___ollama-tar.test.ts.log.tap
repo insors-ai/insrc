@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: linux-zstd-large-window-truncation-and-output-bombs-refuse-before-unsafe-write
+ok 1 - linux-zstd-large-window-truncation-and-output-bombs-refuse-before-unsafe-write
+  ---
+  duration_ms: 26.494
+  type: 'test'
+  ...
+# Subtest: linux-tar-path-collision-device-and-link-escape-inputs-stay-contained
+ok 2 - linux-tar-path-collision-device-and-link-escape-inputs-stay-contained
+  ---
+  duration_ms: 32.196458
+  type: 'test'
+  ...
+# Subtest: stream-decoding-cancellation-yields-and-leaves-no-published-payload
+ok 3 - stream-decoding-cancellation-yields-and-leaves-no-published-payload
+  ---
+  duration_ms: 5.864917
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 338.879375

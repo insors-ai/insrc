@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 192 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+**Totals:** 193 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -527,7 +527,7 @@ Run at 2026-11-28T18:52:29.333Z on commit `ff532f849`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-11-29T11:58:14.942Z on commit `a6e69e03f`. Tests check: **passed**. 12 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-29T16:57:09.043Z on commit `6d8bd5a35`. Tests check: **passed**. 13 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **smoke: descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged**
 
@@ -566,7 +566,7 @@ Run at 2026-11-29T11:58:14.942Z on commit `a6e69e03f`. Tests check: **passed**. 
 
 **smoke: final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/full-scoped-regression.json; original 67-file owned coordinator run d2a41616-b8d8-46da-8b4d-300966c14203 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/full-scoped-regression.json; original 67-file owned coordinator run 702e9b18-e837-42d4-8032-68fdf2d300f6 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate.
 
 **integration: shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure**
 
@@ -574,10 +574,11 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 | :--- | :--- | :--- |
 | pass | owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure | `src/installer/__tests__/owned-runtime-home.test.ts` |
 | pass | owned runtime cleanup retains a declared internal pair when original resource closure fails | `src/installer/__tests__/owned-runtime-home.test.ts` |
+| pass | native qualifier preserves a pre-publication runtime failure and closes its original resources | `src/installer/__tests__/qualification-runtime.test.ts` |
 
 **smoke: review-dispositions-and-current-evidence-reconcile-all32LLDsubjects-without-historical-rerun-claims**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass.
 
 **Files run**
 
@@ -585,10 +586,11 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 | :--- | :--- | :--- | :--- | :--- |
 | `src/installer/__tests__/bundle.test.ts` | 0 | 1 | 0.3 s |  |
 | `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.3 s |  |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 66.1 s |  |
-| `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.6 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 66.4 s |  |
+| `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.7 s |  |
 | `src/installer/__tests__/owned-runtime-home.test.ts` | 0 | 2 | 0.2 s |  |
-| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 154 s |  |
+| `src/installer/__tests__/qualification-runtime.test.ts` | 0 | 1 | 2.4 s |  |
+| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 149 s |  |
 
 ## t10
 

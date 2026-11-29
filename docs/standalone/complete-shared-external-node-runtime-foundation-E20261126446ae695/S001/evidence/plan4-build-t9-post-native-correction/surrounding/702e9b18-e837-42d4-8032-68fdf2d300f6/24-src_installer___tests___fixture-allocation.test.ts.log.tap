@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: fixture registration allocation failure occurs before any detached actor starts
+ok 1 - fixture registration allocation failure occurs before any detached actor starts
+  ---
+  duration_ms: 6.107417
+  type: 'test'
+  ...
+# Subtest: fixture disposal never readdresses an original group after confirmed release
+ok 2 - fixture disposal never readdresses an original group after confirmed release
+  ---
+  duration_ms: 24.95625
+  type: 'test'
+  ...
+# Subtest: owned command marker allocation failure closes its log before any actor starts
+ok 3 - owned command marker allocation failure closes its log before any actor starts
+  ---
+  duration_ms: 4.142167
+  type: 'test'
+  ...
+# Subtest: manager fixture initialization failure closes its original store and disposes its captured root
+ok 4 - manager fixture initialization failure closes its original store and disposes its captured root
+  ---
+  duration_ms: 4.595458
+  type: 'test'
+  ...
+# Subtest: dependency fixture initialization failure closes its private server before disposing its captured root
+ok 5 - dependency fixture initialization failure closes its private server before disposing its captured root
+  ---
+  duration_ms: 8.228667
+  type: 'test'
+  ...
+# Subtest: failed fixture program retains its protected home when nested completion is unconfirmed
+ok 6 - failed fixture program retains its protected home when nested completion is unconfirmed
+  ---
+  duration_ms: 24.700208
+  type: 'test'
+  ...
+# Deliberate negative fixture retained without unsealing: /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-consumer-failure-j6AApl
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345.092125

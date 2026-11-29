@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: parent runtime failure and delayed resolution precede service admission and readiness
+ok 1 - parent runtime failure and delayed resolution precede service admission and readiness
+  ---
+  duration_ms: 47038.416584
+  type: 'test'
+  ...
+# Subtest: reuse-and-service-admission-never-rehash-installed-files
+ok 2 - reuse-and-service-admission-never-rehash-installed-files
+  ---
+  duration_ms: 51274.404791
+  type: 'test'
+  ...
+# Subtest: transient-presence-probe-timeout-preserves-service-readiness-window
+ok 3 - transient-presence-probe-timeout-preserves-service-readiness-window
+  ---
+  duration_ms: 55142.283708
+  type: 'test'
+  ...
+# Subtest: service-admission-is-durable-and-distinct-from-finite-preparation-drain
+ok 4 - service-admission-is-durable-and-distinct-from-finite-preparation-drain
+  ---
+  duration_ms: 49173.223125
+  type: 'test'
+  ...
+# Subtest: interrupted-attempt-reconciles-existing-receipt-without-duplicate-download-or-spawn
+ok 5 - interrupted-attempt-reconciles-existing-receipt-without-duplicate-download-or-spawn
+  ---
+  duration_ms: 102637.793875
+  type: 'test'
+  ...
+# Subtest: owned-service-start-port-conflict-and-readiness-failure-preserve-existing-listener
+ok 6 - owned-service-start-port-conflict-and-readiness-failure-preserve-existing-listener
+  ---
+  duration_ms: 156103.009041
+  type: 'test'
+  ...
+# Subtest: service-admission-cancellation-retains-only-explicitly-accepted-service-intent
+ok 7 - service-admission-cancellation-retains-only-explicitly-accepted-service-intent
+  ---
+  duration_ms: 150129.297458
+  type: 'test'
+  ...
+# Subtest: supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-started-diagnostics
+ok 8 - supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-started-diagnostics
+  ---
+  duration_ms: 306500.469041
+  type: 'test'
+  ...
+# Subtest: retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness
+ok 9 - retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness
+  ---
+  duration_ms: 191504.162375
+  type: 'test'
+  ...
+# Subtest: pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics
+ok 10 - pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics
+  ---
+  duration_ms: 229309.3785
+  type: 'test'
+  ...
+# Subtest: retained-facts-survive-stale-finite-marker-without-repair-or-replay
+ok 11 - retained-facts-survive-stale-finite-marker-without-repair-or-replay
+  ---
+  duration_ms: 48958.026459
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1388104.95525

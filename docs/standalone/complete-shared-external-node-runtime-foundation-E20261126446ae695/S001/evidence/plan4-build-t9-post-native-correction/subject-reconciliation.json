@@ -1,0 +1,2244 @@
+{
+  "status": "T9-non-native-pass-T10-pending",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "runId": "702e9b18-e837-42d4-8032-68fdf2d300f6",
+  "lldRevision": 8,
+  "subjectCount": 32,
+  "nonNativePassed": 29,
+  "currentNativeOrTargetGuardPending": 3,
+  "criteria": [
+    {
+      "criterionId": "ac1",
+      "provingTests": [
+        "runtime-policy-exact-identity-target-baseline-profile-and-pinned-inventory",
+        "resolver-returns-canonical-node-npm-headers-and-win-library-from-exact-identity",
+        "resolver-rejects-missing-corrupt-extra-files-wrong-mode-target-digest-npm-headers-inventory-receipt",
+        "rewritten-self-consistent-local-runtime-metadata-cannot-replace-policy-inventory-digest",
+        "runtime-rejection-matrix-proves-positive-baseline-and-exact-diagnostic-for-each-mutation",
+        "ordinary-runtime-deadlines-ignore-qualification-env-and-trusted-qualifier-remains-bounded",
+        "posix-runtime-protection-preserves-pinned-inventory-and-rejects-write-bits-or-execute-drift"
+      ],
+      "owningTasks": [
+        "t1",
+        "t2"
+      ],
+      "status": "T9-non-native-pass"
+    },
+    {
+      "criterionId": "ac2",
+      "provingTests": [
+        "descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged",
+        "publisher-app-and-IDE-inventory-exclude-Node-Ollama-distributions-and-archives-including-renamed-contributions",
+        "verified-runtime-and-control-reuse-offline-across-bundle-and-dev"
+      ],
+      "owningTasks": [
+        "t9",
+        "t6"
+      ],
+      "status": "T9-non-native-pass"
+    },
+    {
+      "criterionId": "ac3",
+      "provingTests": [
+        "bundle-dev-manager-terminal-TUI-Retry-and-publisher-probes-use-shared-resolver",
+        "resolver-import-boundary-excludes-application-paths-storage-provider-and-source-build",
+        "private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved",
+        "writable-dev-SDK-isolation-and-manual-runtime-recovery-guidance"
+      ],
+      "owningTasks": [
+        "t8",
+        "t2",
+        "t7"
+      ],
+      "status": "T9-non-native-pass"
+    },
+    {
+      "criterionId": "ac4",
+      "provingTests": [
+        "bootstrap-no-host-node-verifies-archive-and-executable-before-execution",
+        "bootstrap-native-operation-lock-exclusive-publication-exact-helper-exit-then-fresh-manager-lock",
+        "bootstrap-publication-stage-distinct-from-running-node-and-loaded-native-library",
+        "runtime-stage-cancellation-conflict-and-uncertain-closure-retain-safe-state",
+        "resolver-does-no-mkdir-download-lock-selection-db-or-provider-work",
+        "application-integrity-once-per-operation-and-full-recovery-before-activation",
+        "posix-runtime-root-only-interrupted-publication-recovery-and-closed-stage-discard",
+        "native-runtime-publication-keeps-root-writable-until-rename-and-finishes-root-seal"
+      ],
+      "owningTasks": [
+        "t5",
+        "t2",
+        "t6",
+        "t7",
+        "t8",
+        "t4"
+      ],
+      "status": "T9-non-native-pass"
+    },
+    {
+      "criterionId": "ac5",
+      "provingTests": [
+        "legacy-embedded-runtime-formats-rejected-without-adoption",
+        "S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved",
+        "terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved",
+        "status-readiness-and-control-checks-do-not-scan-full-app-Ollama-payload",
+        "final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression",
+        "shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure"
+      ],
+      "owningTasks": [
+        "t9",
+        "t8",
+        "t2"
+      ],
+      "status": "T9-non-native-pass"
+    },
+    {
+      "criterionId": "ac6",
+      "provingTests": [
+        "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+        "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+        "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests"
+      ],
+      "owningTasks": [
+        "t10"
+      ],
+      "status": "T10-native-or-target-guard-pending"
+    }
+  ],
+  "supplementarySubjects": [
+    "runtime-caps-and-cancellation-are-finite-and-do-not-trigger-app-or-Ollama-hashing"
+  ],
+  "supplementarySubjectNote": "Additional bounded-runtime unit coverage retains its explicit owner; the approved LLD acceptanceMapping is reproduced unchanged.",
+  "subjects": [
+    {
+      "subject": "runtime-policy-exact-identity-target-baseline-profile-and-pinned-inventory",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t1",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "0fa2f8c20",
+          "ranAt": "2026-11-28T10:11:13.449Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime policy pins all six official distribution identities without enabling targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime layout binds complete identity and rejects unsafe aliases without filesystem allocation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime metadata has fixed finite bounds and locale independent inventory serialization",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t1"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-policy.test.ts",
+          "title": "runtime policy pins all six official distribution identities without enabling targets",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-policy.test.ts",
+          "title": "runtime layout binds complete identity and rejects unsafe aliases without filesystem allocation",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-policy.test.ts",
+          "title": "runtime metadata has fixed finite bounds and locale independent inventory serialization",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "legacy-embedded-runtime-formats-rejected-without-adoption",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/17-src_installer___tests___dev-metadata.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "resolver-import-boundary-excludes-application-paths-storage-provider-and-source-build",
+      "lldLevel": "contract",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver import graph stays within installer-only read primitives",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver import graph stays within installer-only read primitives",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "resolver-returns-canonical-node-npm-headers-and-win-library-from-exact-identity",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver returns frozen canonical Node npm headers and platform library for the exact identity",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver returns frozen canonical Node npm headers and platform library for the exact identity",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "resolver-rejects-missing-corrupt-extra-files-wrong-mode-target-digest-npm-headers-inventory-receipt",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "rewritten-self-consistent-local-runtime-metadata-cannot-replace-policy-inventory-digest",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "resolver-does-no-mkdir-download-lock-selection-db-or-provider-work",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver performs only runtime reads without downloads allocation locks or application traversal",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver performs only runtime reads without downloads allocation locks or application traversal",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "runtime-caps-and-cancellation-are-finite-and-do-not-trigger-app-or-Ollama-hashing",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver bounds metadata and stops at cancellation without scanning application or Ollama data",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver bounds metadata and stops at cancellation without scanning application or Ollama data",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "runtime-rejection-matrix-proves-positive-baseline-and-exact-diagnostic-for-each-mutation",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "resolver rejects corrupt receipts inventories files modes targets aliases and extra members",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "rewritten self consistent receipt and inventory cannot replace independent pinned hashes",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "ordinary-runtime-deadlines-ignore-qualification-env-and-trusted-qualifier-remains-bounded",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t1",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "0fa2f8c20",
+          "ranAt": "2026-11-28T10:11:13.449Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/production-deadlines.test.ts",
+              "title": "ordinary installer imports and action deadlines ignore every ambient qualification selector",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/production-deadlines.test.ts",
+              "title": "explicit trusted qualification admission preserves bounded runtime and manager deadlines",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "invalid-profile-fails-before-any-filesystem-or-worker-admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "profile-snapshot-cannot-change-after-module-import",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+              "title": "copied-policy-asset-has-source-bytes-and-loads-from-installed-control",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "explicit-short-scope-overrides-remain-exact-under-slow-vm",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/qualification-scopes.test.ts",
+              "title": "normal-coordinator-and-git-role-caps-remain-exact",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t1"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/production-deadlines.test.ts",
+          "title": "ordinary installer imports and action deadlines ignore every ambient qualification selector",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/production-deadlines.test.ts",
+          "title": "explicit trusted qualification admission preserves bounded runtime and manager deadlines",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/51-src_installer___tests___production-deadlines.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+          "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+          "title": "invalid-profile-fails-before-any-filesystem-or-worker-admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+          "title": "profile-snapshot-cannot-change-after-module-import",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+          "title": "copied-policy-asset-has-source-bytes-and-loads-from-installed-control",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/58-src_installer___tests___qualification-time-budgets.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-scopes.test.ts",
+          "title": "explicit-short-scope-overrides-remain-exact-under-slow-vm",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-scopes.test.ts",
+          "title": "omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-scopes.test.ts",
+          "title": "normal-coordinator-and-git-role-caps-remain-exact",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/57-src_installer___tests___qualification-scopes.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "posix-runtime-protection-preserves-pinned-inventory-and-rejects-write-bits-or-execute-drift",
+      "lldLevel": "unit",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-store.test.ts",
+              "title": "verifier lanes reject mixed layouts and never grant canonical paths from a weaker flag",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "strict POSIX runtime protection preserves pinned bytes and rejects every write or execute mode drift",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "verifier lanes reject mixed layouts and never grant canonical paths from a weaker flag",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "bootstrap-no-host-node-verifies-archive-and-executable-before-execution",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap authenticates archive executable and control bytes before running code and diagnoses prerequisites",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap authenticates all canonical executable and control assets after publication",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap refuses tampered cached bootstrap and native control offline before helper execution",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control verification rejects extra members and unsafe private ancestors",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t5"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap authenticates archive executable and control bytes before running code and diagnoses prerequisites",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap authenticates all canonical executable and control assets after publication",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap refuses tampered cached bootstrap and native control offline before helper execution",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap-control.test.ts",
+          "title": "bootstrap control verification rejects extra members and unsafe private ancestors",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "verified-runtime-and-control-reuse-offline-across-bundle-and-dev",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dev-runtime.test.ts",
+          "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap reuses verified cached runtime and control offline with quoted Unicode paths",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "bootstrap-native-operation-lock-exclusive-publication-exact-helper-exit-then-fresh-manager-lock",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control publication copies exact bytes and reuses only a verified immutable directory",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t5"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap-control.test.ts",
+          "title": "bootstrap control publication copies exact bytes and reuses only a verified immutable directory",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "bootstrap-publication-stage-distinct-from-running-node-and-loaded-native-library",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t5"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "private runtime and PowerShell source preserve pinned policy nonmoving execution and fresh admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "runtime-stage-cancellation-conflict-and-uncertain-closure-retain-safe-state",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t5",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "f34f13bcd",
+          "ranAt": "2026-11-28T12:24:08.956Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap preserves incomplete immutable entries and lock conflicts without installation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "bootstrap cancellation closes its publication child before cleanup and never launches the manager",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap.test.ts",
+              "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control close uncertainty is bounded and retains the only owned publication stage",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bootstrap-control.test.ts",
+              "title": "bootstrap control late cancellation during positive close cannot report successful reuse",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t5"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap preserves incomplete immutable entries and lock conflicts without installation",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "bootstrap cancellation closes its publication child before cleanup and never launches the manager",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "title": "concurrent terminal bootstraps keep one native owner and publish one immutable foundation",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/4-src_installer___tests___bootstrap.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap-control.test.ts",
+          "title": "bootstrap control close uncertainty is bounded and retains the only owned publication stage",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bootstrap-control.test.ts",
+          "title": "bootstrap control late cancellation during positive close cannot report successful reuse",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/3-src_installer___tests___bootstrap-control.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime cancellation waits for output closure before owned stage cleanup",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime download cancellation waits for the actual input stream close before cleanup",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "unresponsive runtime transport returns bounded uncertainty and retains its stage",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime close uncertainty retains the stage even when cancellation also occurs",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "bundle-dev-manager-terminal-TUI-Retry-and-publisher-probes-use-shared-resolver",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle-recovery.test.ts",
+              "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/installed-dev.test.ts",
+              "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/production-peers.test.ts",
+              "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t8"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bundle-recovery.test.ts",
+          "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/installed-dev.test.ts",
+          "title": "dev-common-handoff-selects-candidate-bootstrap-runtime-and-retains-mode",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/27-src_installer___tests___installed-dev.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/27-src_installer___tests___installed-dev.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/production-peers.test.ts",
+          "title": "published-control-payload-includes-real-dependency-adapter-without-application-boot-imports",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/52-src_installer___tests___production-peers.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/52-src_installer___tests___production-peers.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "private-dev-node-npm-headers-native-env-and-worker-source-closure-preserved",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "native Python imports leave the private Node npm distribution unchanged",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "source worker rejects same-version foreign executing Node before control admission",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "cancel-or-terminal-eof-drains-owned-preparation-actors-before-return",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "owned-process evidence excludes unregistered detached descendants",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker completion durably flushes proof and refuses a failed result flush",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker input rejects oversized launch and foreign cancellation frames",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker framing preserves fragmented UTF-8 and rejects malformed byte frames",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t7"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "native Python imports leave the private Node npm distribution unchanged",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "source worker rejects same-version foreign executing Node before control admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "cancel-or-terminal-eof-drains-owned-preparation-actors-before-return",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "held-unknown-or-mismatched-preparation-result-blocks-retry-and-cleanup",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "owned-process evidence excludes unregistered detached descendants",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker completion durably flushes proof and refuses a failed result flush",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker input rejects oversized launch and foreign cancellation frames",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker framing preserves fragmented UTF-8 and rejects malformed byte frames",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "publisher-app-and-IDE-inventory-exclude-Node-Ollama-distributions-and-archives-including-renamed-contributions",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t6",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "4e2026b1a",
+          "ranAt": "2026-11-28T15:29:17.761Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "app-only inventory rejects ordinary and renamed pinned Node Ollama archives executables and build inputs",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "app-only inventory permits native application dependencies and runtime policy metadata",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/application-payload.test.ts",
+              "title": "enabled Ollama policy assets share the application exclusion metadata without changing qualification",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "publisher rejects a real pinned Node archive even when renamed as an application resource",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "publisher source provenance excludes renamed runtime inputs and preserves native dependency contributions",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/publisher.test.ts",
+              "title": "published manual and both IDE installer script assets have exact byte parity",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t6"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/application-payload.test.ts",
+          "title": "app-only inventory rejects ordinary and renamed pinned Node Ollama archives executables and build inputs",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/application-payload.test.ts",
+          "title": "app-only inventory permits native application dependencies and runtime policy metadata",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/application-payload.test.ts",
+          "title": "enabled Ollama policy assets share the application exclusion metadata without changing qualification",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/2-src_installer___tests___application-payload.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "publisher rejects a real pinned Node archive even when renamed as an application resource",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "publisher source provenance excludes renamed runtime inputs and preserves native dependency contributions",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "published manual and both IDE installer script assets have exact byte parity",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/53-src_installer___tests___publisher.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "application-integrity-once-per-operation-and-full-recovery-before-activation",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t6",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "4e2026b1a",
+          "ranAt": "2026-11-28T15:29:17.761Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/bundle.test.ts",
+              "title": "application full integrity is bound to its operation candidate and closed producer inventory",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle.test.ts",
+              "title": "new recovery rejects truncated non-control modules and native addons and cancellation cannot reuse proof",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        },
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-runtime.test.ts",
+              "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-worker.test.ts",
+              "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        },
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/bundle-recovery.test.ts",
+              "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t6",
+        "t7",
+        "t8"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "application full integrity is bound to its operation candidate and closed producer inventory",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "new recovery rejects truncated non-control modules and native addons and cancellation cannot reuse proof",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/7-src_installer___tests___bundle.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-runtime.test.ts",
+          "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/21-src_installer___tests___dev-runtime.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-worker.test.ts",
+          "title": "worker-protocol-rejects-foreign-checkpoint-and-empty-prepared-result",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/23-src_installer___tests___dev-worker.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/bundle-recovery.test.ts",
+          "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/6-src_installer___tests___bundle-recovery.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "writable-dev-SDK-isolation-and-manual-runtime-recovery-guidance",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t7",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:40:50.394Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "native Python imports leave the private Node npm distribution unchanged",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/dev-toolchain.test.ts",
+              "title": "missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t7"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-private-node-and-explicit-npm-cli-work-with-no-host-npm-wrapper",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "qualification-profile-reaches-manager-worker-private-npm-and-runtime-helpers",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "dev-build-children-ignore-host-node-npm-and-preserve-explicit-cuda-setting",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "native Python imports leave the private Node npm distribution unchanged",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dev-toolchain.test.ts",
+          "title": "missing-or-mismatched-private-toolchain-headers-and-prerequisites-refuse-without-elevation",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/22-src_installer___tests___dev-toolchain.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-store.test.ts",
+          "title": "manual runtime diagnostics preserve corrupt entries and quote spaces Unicode and apostrophes safely",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/63-src_installer___tests___runtime-store.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "posix-runtime-root-only-interrupted-publication-recovery-and-closed-stage-discard",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t4",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "50245f18a",
+          "ranAt": "2026-11-28T11:55:19.408Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime install rejects old unsealed and mixed canonical layouts without repair or network",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication never overwrites an incomplete destination and retains its stage",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication retains verifier close uncertainty and refuses later discard",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t4"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime install rejects old unsealed and mixed canonical layouts without repair or network",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication never overwrites an incomplete destination and retains its stage",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication retains verifier close uncertainty and refuses later discard",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime discard restores protected directories only under its original closed stage capability",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime discard retains a linked stage without chmodding an external runtime",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime discard retains protected data if the original owner is lost after admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-acquire.test.ts",
+          "title": "runtime discard retains a stage marked uncertain after cleanup admission",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/60-src_installer___tests___runtime-acquire.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "native-runtime-publication-keeps-root-writable-until-rename-and-finishes-root-seal",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t4",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "50245f18a",
+          "ranAt": "2026-11-28T11:55:19.408Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/runtime-install.test.ts",
+              "title": "runtime publication retains a root sealed before failing final durability and never reports success",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t4"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication uses the native exclusive lock durable namespace and verified offline reuse",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime root-only interrupted native publication is retained and finalized offline by a later controller",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication retains a root sealed before failing final durability and never reports success",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/runtime-install.test.ts",
+          "title": "runtime publication gives durable protection its work budget while reads and cancellation stay bounded",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/61-src_installer___tests___runtime-install.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure",
+      "lldLevel": "integration",
+      "existingNamedRecords": [
+        {
+          "task": "t2",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "e6c98e204",
+          "ranAt": "2026-11-28T10:48:53.443Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup restores directory write only after positive resource and child closure",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup unlinks only declared fixture links without touching external targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains a root with an undeclared symlink before chmod",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup refuses replacement roots and never adopts a caller path",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains failed resource closure and explicit uncertainty",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup is awaited for a partially allocated protected fixture",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup retains unconfirmed resources after its bounded wait",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+              "title": "owned runtime cleanup bounds traversal before changing protected directory modes",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t2"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup restores directory write only after positive resource and child closure",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup unlinks only declared fixture links without touching external targets",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains a root with an undeclared symlink before chmod",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup refuses replacement roots and never adopts a caller path",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains failed resource closure and explicit uncertainty",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup is awaited for a partially allocated protected fixture",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains unconfirmed resources after its bounded wait",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup bounds traversal before changing protected directory modes",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime hardlink declaration rejects external names and duplicate aliases",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains unknown or externally expanded hardlink sets before chmod",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains missing or replaced declared pair members before chmod",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains a declared internal pair when original resource closure fails",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/49-src_installer___tests___owned-runtime-home.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-runtime.test.ts",
+          "title": "native qualifier preserves a pre-publication runtime failure and closes its original resources",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/56-src_installer___tests___qualification-runtime.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/56-src_installer___tests___qualification-runtime.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dependencies.test.ts",
+          "title": "inspect-and-decline-have-zero-mutation-or-process-side-effects",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dependencies.test.ts",
+          "title": "agent-zero-one-many-detection-never-spawns-auth-model-or-install",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dependencies.test.ts",
+          "title": "healthy-service-without-path-binary-is-reused",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/11-src_installer___tests___dependencies.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "terminal consent binds exact dependency offer and never installs coding CLIs",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/install-retry.test.ts",
+          "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/install-retry.test.ts",
+          "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/26-src_installer___tests___install-retry.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dependency-integration.test.ts",
+          "title": "accepted-official-payload-is-user-only-and-discloses-install-and-start",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/dependency-integration.test.ts",
+          "title": "real-install-retry-waits-for-owned-actor-closure-and-cleans-original-policy",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/12-src_installer___tests___dependency-integration.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "ready commit and lock release precede same terminal installed TUI",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "cancel install failure and post install TUI error preserve correct outcome",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "terminal cancellation settles owned work and suppresses later TUI handoff",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/65-src_installer___tests___terminal-install.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "status-readiness-and-control-checks-do-not-scan-full-app-Ollama-payload",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t8",
+          "taskGateIsCurrentPlan4": true,
+          "sourceCommit": "ff532f849",
+          "ranAt": "2026-11-28T18:52:29.333Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+              "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/installed-status.test.ts",
+              "title": "prepared Ollama inspection reads completion records without walking or opening payload contents",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t8"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+          "title": "dev parent verifies closed worker application once and rejects corrupt stage before publication or shutdown",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/18-src_installer___tests___dev-parent-integrity.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/installed-status.test.ts",
+          "title": "prepared Ollama inspection reads completion records without walking or opening payload contents",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/28-src_installer___tests___installed-status.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/28-src_installer___tests___installed-status.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/ollama-validation.test.ts",
+          "title": "inspection-and-reconciliation-share-three-second-bound-without-payload-hashing",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/ollama-validation.test.ts",
+          "title": "same-size-installed-content-change-does-not-trigger-digest-reverification",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/46-src_installer___tests___ollama-validation.test.ts.log.tap"
+        }
+      ],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6"
+    },
+    {
+      "subject": "final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression",
+      "lldLevel": "smoke",
+      "existingNamedRecords": [
+        {
+          "task": "t9",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "888dfe714",
+          "ranAt": "2026-11-27T10:09:12.054Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "pass",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t9"
+      ],
+      "currentCases": [],
+      "fullRunId": "702e9b18-e837-42d4-8032-68fdf2d300f6",
+      "evidence": "full-scoped-regression.json"
+    },
+    {
+      "subject": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-T10-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t10"
+      ],
+      "currentCases": [],
+      "nativeExecutionClaimed": false
+    },
+    {
+      "subject": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [],
+          "files": []
+        }
+      ],
+      "status": "awaiting-T10-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t10"
+      ],
+      "currentCases": [],
+      "nativeExecutionClaimed": false
+    },
+    {
+      "subject": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+      "lldLevel": "live",
+      "existingNamedRecords": [
+        {
+          "task": "t10",
+          "taskGateIsCurrentPlan4": false,
+          "sourceCommit": "9afcc4c63",
+          "ranAt": "2026-11-28T05:30:09.056Z",
+          "cases": [
+            {
+              "file": "src/installer/__tests__/runtime-policy.test.ts",
+              "title": "runtime policy pins all six official distribution identities without enabling targets",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/controller-store.test.ts",
+              "title": "native publication remains gated without exact target runtime and live qualification",
+              "result": "pass"
+            },
+            {
+              "file": "src/installer/__tests__/controller-store.test.ts",
+              "title": "native publisher denies unqualified output before publishing target artifacts",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "status": "awaiting-T10-current-native-or-target-guard-evidence",
+      "note": "Existing task gates are implementation evidence; exact prior source pins remain historical. No old T9/T10 pass is credited as current acceptance.",
+      "owningTasks": [
+        "t10"
+      ],
+      "currentCases": [
+        {
+          "file": "src/installer/__tests__/runtime-policy.test.ts",
+          "title": "runtime policy pins all six official distribution identities without enabling targets",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/62-src_installer___tests___runtime-policy.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publication remains gated without exact target runtime and live qualification",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log.tap"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publisher denies unqualified output before publishing target artifacts",
+          "result": "pass",
+          "log": ".insrc/tmp/test-harness/runs/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log",
+          "retainedLog": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/surrounding/702e9b18-e837-42d4-8032-68fdf2d300f6/9-src_installer___tests___controller-store.test.ts.log.tap"
+        }
+      ],
+      "nativeExecutionClaimed": false
+    }
+  ]
+}

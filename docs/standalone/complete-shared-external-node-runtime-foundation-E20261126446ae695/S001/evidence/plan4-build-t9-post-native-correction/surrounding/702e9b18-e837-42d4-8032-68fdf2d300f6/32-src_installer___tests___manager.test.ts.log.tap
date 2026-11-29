@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: cancellation at pre-shutdown observation and control admission sends no shutdown
+ok 1 - cancellation at pre-shutdown observation and control admission sends no shutdown
+  ---
+  duration_ms: 216.938917
+  type: 'test'
+  ...
+# Subtest: install is rejected even with a forged source/bootstrap marker
+ok 2 - install is rejected even with a forged source/bootstrap marker
+  ---
+  duration_ms: 11.81825
+  type: 'test'
+  ...
+# Subtest: required peer admission and exact offer state transitions fail closed
+ok 3 - required peer admission and exact offer state transitions fail closed
+  ---
+  duration_ms: 113.075958
+  type: 'test'
+  ...
+# Subtest: manager death and candidate journal receipt projections cannot start duplicate runner
+ok 4 - manager death and candidate journal receipt projections cannot start duplicate runner
+  ---
+  duration_ms: 201.61775
+  type: 'test'
+  ...
+# Subtest: corrupt controller revisions and immutable candidate mismatches fail closed
+ok 5 - corrupt controller revisions and immutable candidate mismatches fail closed
+  ---
+  duration_ms: 153.088917
+  type: 'test'
+  ...
+# Subtest: owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt
+ok 6 - owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt
+  ---
+  duration_ms: 720.106
+  type: 'test'
+  ...
+# Subtest: ordinary manager executable rejects forged install and terminal entry rejects redirected streams
+ok 7 - ordinary manager executable rejects forged install and terminal entry rejects redirected streams
+  ---
+  duration_ms: 387.397833
+  type: 'test'
+  ...
+# Subtest: preparation receives no controller writer and post-drain tampering blocks migration
+ok 8 - preparation receives no controller writer and post-drain tampering blocks migration
+  ---
+  duration_ms: 79.150792
+  type: 'test'
+  ...
+# Subtest: free lease or unreachable endpoint alone cannot authorize ordinary startup
+ok 9 - free lease or unreachable endpoint alone cannot authorize ordinary startup
+  ---
+  duration_ms: 54.730292
+  type: 'test'
+  ...
+# Subtest: explicit failed-hook recovery requires real prior exit and owning hook retry policy
+ok 10 - explicit failed-hook recovery requires real prior exit and owning hook retry policy
+  ---
+  duration_ms: 149.469125
+  type: 'test'
+  ...
+# Subtest: late foreign revision cannot be overwritten by readiness or error persistence
+ok 11 - late foreign revision cannot be overwritten by readiness or error persistence
+  ---
+  duration_ms: 91.830041
+  type: 'test'
+  ...
+# Subtest: stop and interrupted stop recovery bypass dependency health and payload checks
+ok 12 - stop and interrupted stop recovery bypass dependency health and payload checks
+  ---
+  duration_ms: 176.410167
+  type: 'test'
+  ...
+# Subtest: pre-admission manager self exit recovers install and upgrade without duplicate hooks
+ok 13 - pre-admission manager self exit recovers install and upgrade without duplicate hooks
+  ---
+  duration_ms: 669.2085
+  type: 'test'
+  ...
+# Subtest: missing launch metadata in a later phase cannot masquerade as preparation recovery
+ok 14 - missing launch metadata in a later phase cannot masquerade as preparation recovery
+  ---
+  duration_ms: 157.509458
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3393.581291

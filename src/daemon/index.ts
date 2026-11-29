@@ -86,6 +86,7 @@ import { IndexingPortClient } from './threads/indexing-port.js';
 import type { HandlerRuntime, RuntimeIndexer, RuntimeQueue } from './handler-runtime.js';
 import type { ForwardRequest } from './server.js';
 import { Supervisor } from './threads/supervisor.js';
+import { startSavedScratchpadIndex } from './threads/scratchpad-index.js';
 import { startIndexingWorkers } from './threads/indexing-workers.js';
 import { setIndexRunSource } from '../indexer/run-record.js';
 import type { MethodClass } from './threads/channel.js';
@@ -426,6 +427,14 @@ async function main(): Promise<void> {
 		.then(result => log.info(result, 'boot schema migrations finished'))
 		.catch((err: unknown) => log.warn({ err: err instanceof Error ? err.message : String(err) }, 'boot schema migrations failed'));   // never rejects; belt-and-suspenders
 
+	// Saved-note ingestion always stays off this thread, including when ordinary
+	// request/index routing is disabled. Public list handlers are added separately.
+	if (supervisor === undefined) supervisor = new Supervisor({
+		services: workerServices,
+		router: new Router({ classOf: methodClasses.classOf, registry: workerServices.registry, routed: new Set(), local: () => { throw new Error('Unrouted saved-note worker request'); } }),
+		shutdown: reason => shutdownDaemon(reason),
+	});
+	const scratchpadIndex = startSavedScratchpadIndex(supervisor);
 	// Run queue in background (never awaited until shutdown)
 	const queueDone = startQueue();
 
@@ -699,6 +708,7 @@ async function main(): Promise<void> {
 			// No new maintenance; one still waiting for its lock gives up (one compacting is waited for below).
 			void maintenance?.stop();
 			stopIndexing();
+			void scratchpadIndex.stop().catch(() => {});
 			if (hostsSharedState) void disposeChatHandlers();
 			serverClosing = managed === undefined ? server.close()
 				: managed.withRunFiles(daemonRunFiles, PATHS.daemonRunGuard, () => server.close());
@@ -723,6 +733,7 @@ async function main(): Promise<void> {
 				// A compaction under way finishes first (or the hard-exit backstop ends the process; the next open recovers).
 				await maintenance?.stop();
 				await sessionPool?.close();
+				await scratchpadIndex.stop().catch(() => {});
 				await supervisor.terminateAll();
 				log.info('shutdown: the daemon\'s workers exited');
 			}

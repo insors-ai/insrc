@@ -104,7 +104,7 @@ export class ScratchpadReconciler {
     const old = this.timers.get(id); if (old) clearTimeout(old);
     this.timers.set(id, setTimeout(() => {
       this.timers.delete(id);
-      void this.serial(async () => { await this.drain(false); return this.current(); }).catch(() => undefined);
+      void this.serial(() => this.refreshChanged(false)).catch(() => undefined);
     }, SCRATCHPAD_WATCH_DEBOUNCE_MS));
   };
   private lost = (): void => {
@@ -126,6 +126,7 @@ export class ScratchpadReconciler {
     const identity = stat.identity.dev + ':' + stat.identity.ino;
     if (this.watchLost || identity !== this.watchedIdentity || !this.subscription) {
       const replaced = !!this.watchedIdentity;
+      if (this.watchLost || replaced && identity !== this.watchedIdentity) await this.markUnavailable('changed-during-read');
       this.rootVersion++;
       this.subscription?.close(); this.subscription = undefined;
       this.subscription = this.subscribe(this.deps.root, this.notify, this.lost);
@@ -137,6 +138,10 @@ export class ScratchpadReconciler {
   }
   private async ingest(id: string, stat?: ScratchReadStat): Promise<void> {
     const version = this.versions.get(id) ?? 0, rootVersion = this.rootVersion;
+    if (!stat) {
+      try { stat = await this.fs.lstat(join(this.deps.root, id)); }
+      catch { /* the guarded reader below classifies absent/unsafe/unreadable */ }
+    }
     if (stat && sameFingerprint(this.known.get(id)?.fingerprint, stat)) return;
     let row: ScratchpadRow | null;
     try { row = { ...await this.project(await this.reader.read(id)), status: 'ready' }; }
@@ -191,8 +196,18 @@ export class ScratchpadReconciler {
   }
   private async degraded(status: ScratchpadIssue): Promise<ScratchpadIndexMeta> {
     this.subscription?.close(); this.subscription = undefined; this.watchLost = true;
+    return this.markUnavailable(status);
+  }
+  private async markUnavailable(status: ScratchpadIssue): Promise<ScratchpadIndexMeta> {
     const changes = [...this.known.keys()].map(stableId => ({ stableId, row: { schemaVersion: 1 as const, ref: { repo: HOME_SCRATCHPAD_SCOPE, stableId }, status } }));
     return this.publish(changes, { authoritative: false, rootUnavailable: true });
+  }
+  private async refreshChanged(flush: boolean): Promise<ScratchpadIndexMeta> {
+    try { await this.ensureWatch(); } catch (e) { return this.degraded(reason(e)); }
+    if (!this.meta?.authoritative) return this.inventory();
+    await this.drain(flush);
+    try { await this.ensureWatch(); } catch (e) { return this.degraded(reason(e)); }
+    return this.current();
   }
   async start(): Promise<ScratchpadIndexMeta> {
     if (this.started) throw new Error('Saved-note owner already started');
@@ -219,7 +234,7 @@ export class ScratchpadReconciler {
     if (!refs && this.inventoryRun) return this.inventoryRun;
     const result = this.serial(async () => {
       if (!refs || this.watchLost || this.failed || !this.meta?.authoritative) return this.inventory();
-      await this.drain(); return this.current();
+      return this.refreshChanged(true);
     });
     if (!refs) {
       this.inventoryRun = result;

@@ -51,6 +51,8 @@ test('cold authoritative inventory removes missing persisted rows and skips unch
   const fs = { ...nodeScratchReadFs, open: async (path: string) => { opens++; return nodeScratchReadFs.open(path); } };
   let owner = new ScratchpadReconciler({ root, fs, watch: watch.watch, project: async source => projectScratchpad(source) }); owners.push(owner);
   await owner.start(); assert.equal(opens, 1); await owner.reconcile(); assert.equal(opens, 1);
+  await owner.reconcile([ref('saved.md')]); assert.equal(opens, 1, 'Unchanged explicit refs skip body reads');
+  watch.changed('saved.md'); await delay(150); await owner.ensureFresh(); assert.equal(opens, 1, 'Unchanged watcher events skip body reads');
   await owner.dispose(); owners.splice(owners.indexOf(owner), 1); unlinkSync(join(root, 'saved.md'));
   owner = new ScratchpadReconciler({ root, fs, watch: watch.watch, project: async source => projectScratchpad(source) }); owners.push(owner);
   const ready = await owner.start(); assert.equal(ready.authoritative, true); assert.equal(ready.totalNotes, 0); assert.deepEqual((await saved()).rows, []);
@@ -116,4 +118,21 @@ test('disposal cancels an active stale normalization before any publication and 
   const started = owner.start(); const rejected = assert.rejects(started, /unavailable/);
   await until(() => entered); const stopped = owner.dispose(); release(); await stopped; await rejected;
   const state = await saved(); assert.equal(state.meta.generation, 0); assert.deepEqual(state.rows, []);
+});
+
+test('successful root and watcher replacement commit unavailable rows before rebuilding searchable content', async () => {
+  writeFileSync(join(root, 'saved.md'), '# Old'); const watch = monitor(); let block = false, entered = false, release!: () => void;
+  let blocked = Promise.resolve();
+  const owner = new ScratchpadReconciler({ root, watch: watch.watch, project: async source => { if (block) { entered = true; await blocked; } return projectScratchpad(source); } }); owners.push(owner);
+  await owner.start();
+  for (const replaceRoot of [true, false]) {
+    entered = false; blocked = new Promise<void>(resolve => { release = resolve; }); block = true;
+    if (replaceRoot) { renameSync(root, root + '-previous'); mkdirSync(root); writeFileSync(join(root, 'saved.md'), '# New'); }
+    else watch.lost();
+    const replacing = owner.reconcile(); await until(() => entered);
+    const during = await saved(); assert.equal(during.meta.rootUnavailable, true); assert.equal(during.meta.authoritative, false);
+    assert.equal(during.rows[0]!.status, 'changed-during-read'); assert.equal(during.meta.unavailableCount, 1);
+    release(); block = false; await replacing;
+    const after = await saved(); assert.equal(after.meta.rootUnavailable, false); assert.equal(after.meta.unavailableCount, 0); assert.equal(after.rows[0]!.status, 'ready');
+  }
 });

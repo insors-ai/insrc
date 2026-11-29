@@ -1497,7 +1497,7 @@ test('37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script con
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 223669, bytes: 223760, sha256: '157084e002234ce5b6645501c003b8f05126cea63de0bf475b779927f3f9c6de' };
+const CHAT_SHELL_PIN = { chars: 223780, bytes: 223871, sha256: 'ece03568a32f67d3d5565732f8b31b1bd28c61970a5db59eb5146ef8fecd575f' };
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

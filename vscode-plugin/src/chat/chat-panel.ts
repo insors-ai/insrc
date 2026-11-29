@@ -2603,7 +2603,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // Story 37ba4df2d254b5ee/s1: session-local prompt history. promptHist holds the submitted
       // prompts of the active session; histPos===promptHist.length is idle, histPos<length is
       // recalling (the composer shows promptHist[histPos]).
-      `var promptHist=[],histPos=0;` +
+      `var promptHist=[],histPos=0;/*CHAT_SHELL_PIN in chat-shell.test.ts pins this script: move the pin in the same commit as any shell change.*/` +
       `const hs=document.getElementById('insrc-history');` +
       // Story e0821209d94791d0/s1: the new-chat chrome button left of .histchip posts the same new-chat.
       `const nc=document.getElementById('insrc-newchat');` +

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 6,
-        "contentHash": "95b71e1e39a06f098f93ca379617f7d3082e2a7e029e18b6879d168edddb5ef7",
-        "at": "2026-11-30T08:17:12.262Z",
+        "number": 7,
+        "contentHash": "1b9655c46a1d035ef2d9563ca7efba24a8fa0a4f011b59f727911a950e53030a",
+        "at": "2026-11-30T08:27:04.020Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T08:17:11.984Z",
+    "updatedAt": "2026-11-30T08:27:03.825Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 6
+    "revision": 7
   },
   "body": {
     "tasks": [
@@ -404,6 +404,81 @@
               },
               {
                 "title": "fixed packaged Find worker boots under production CSP and releases its own resources",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "03f775d55",
+        "ranAt": "2026-11-30T08:27:03.825Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+                "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+                "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8285,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1535,
+            "titles": [
+              {
+                "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
+                "result": "pass"
+              },
+              {
+                "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal",
                 "result": "pass"
               }
             ],

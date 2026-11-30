@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 23 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -110,3 +110,27 @@ Run at 2026-11-30T08:17:11.984Z on commit `2c89afb95`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 3 | 1.3 s |  |
+
+## t5
+
+Run at 2026-11-30T08:27:03.825Z on commit `03f775d55`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | prose and owned-caption Find presentation is precise bounded and view-only in the actual pane | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+
+**integration: Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | caption rectangle fallback survives scroll resize and clears stale document generations and disposal | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 1.5 s |  |

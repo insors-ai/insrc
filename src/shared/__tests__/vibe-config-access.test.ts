@@ -79,6 +79,17 @@ test("an inline mcp_servers entry whose name is a DIFFERENT string that merely s
   assert.deepEqual(access.entries, [{ name: "insrc'docs", command: 'docs' }], 'the real parser recovers the exact literal name, embedded apostrophe included');
 });
 
+test("upsertServer against the EXACT insrc'docs inline-array file REFUSES (file byte-unchanged) rather than adding insrc -- the file's mcp_servers is a plain inline array, this module's existing inline-array refusal, regardless of which name is involved (code review P2, round 2: the ISSUE closure previously overclaimed this proves the plugin's write path adds a new entry end-to-end)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, `mcp_servers = [{ name = "insrc'docs", command = "docs" }]\n`);
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  assert.equal(access.declaresServer('insrc'), false);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses rather than guessing how to extend a plain inline array, regardless of the existing entry\'s name');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched -- no corruption, no false success');
+});
+
 test('a missing file reads as no entries, never thrown', () => {
   const access = createVibeConfigAccess('/x/config.toml', fsOver(undefined));
   assert.deepEqual(access.entries, []);
@@ -1006,6 +1017,30 @@ test('a dotted sub-table header immediately after a REAL [[mcp_servers]] array e
   const result = access.upsertServer({ name: 'insrc', command: 'node' });
   assert.ok('kind' in result && result.kind === 'written', 'a real [[mcp_servers]] header already exists, so the dotted sub-table is its own last-element sub-table, not a conflicting redefinition');
   assert.deepEqual(access.entries, [{ name: 'docs', command: 'd' }, { name: 'insrc', command: 'node' }]);
+});
+
+test("upsertServer refuses to UPDATE an existing entry whose 'command' is already defined via a dotted-key assignment (command.path = \"old\") rather than appending a conflicting plain 'command = ...' line (code review P1, round 2)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand.path = "old"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  assert.doesNotThrow(() => parseToml(originalText));
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'refused', "refuses rather than defining 'command' both as a dotted key and a plain value");
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML');
+});
+
+test("upsertServer refuses to UPDATE an existing entry whose 'args' is already defined via a trailing [mcp_servers.args] sub-table header (attached to THIS entry) rather than appending a conflicting plain 'args = [...]' line (code review P1, round 2)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\n\n[mcp_servers.args]\nfoo = "bar"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  assert.doesNotThrow(() => parseToml(originalText));
+  const result = access.upsertServer({ name: 'insrc', args: ['x'] });
+  assert.ok('kind' in result && result.kind === 'refused', "refuses rather than defining 'args' both as a sub-table and a plain inline array");
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML');
 });
 
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {

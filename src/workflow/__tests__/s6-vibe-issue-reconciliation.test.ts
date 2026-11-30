@@ -160,6 +160,10 @@ test("ISSUE-0b3114f87754959b's closure cites s4's actual validation record and n
 	// own exact example had no prior test).
 	assert.match(text, /declaresServer\('insrc'\)` on `mcp_servers = \[\{ name = "insrc'docs", command = "docs" \}\]` resolves `false`,/);
 	assert.match(text, /an inline mcp_servers entry whose name is a DIFFERENT string that merely starts with 'insrc' \.\.\. is never mistaken for the plain insrc server/);
+	// Code review P2, round 2: upsertServer against this exact file REFUSES (inline array),
+	// it does not add a new entry -- corrected from an earlier overclaim of "end-to-end".
+	assert.match(text, /Correction \(code review P2, round 2\):\*\* calling `upsertServer` against this EXACT file/);
+	assert.match(text, /does NOT add a new entry -- the file holds `mcp_servers` as a plain inline array/);
 	// Case 3's citations: the removal direction (real code, honestly noted as untracked in
 	// S004/TESTS.md's own ledger) plus a new dedicated test for the REGISTRATION direction
 	// (code review P2: the removal citations alone don't establish registration).

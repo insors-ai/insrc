@@ -79,10 +79,19 @@ precheck.
    `mcp_servers = [{ name = "insrc'docs", command = "docs" }]` resolves `false`, and
    `entries` recovers the exact literal name `insrc'docs`, embedded apostrophe included --
    2026-11-30) -- this proves the daemon's registration PRECHECK correctly treats
-   `insrc'docs` as a different server (so it does not wrongly skip adding plain `insrc`), and
-   (via `upsertServer`) proves the VS Code plugin's own write path end-to-end. It does NOT by
-   itself prove the daemon's external `vibe mcp add` call succeeds for this input -- that is
-   the real `vibe` CLI's own TOML handling, outside this module, and unverified here. s4's own
+   `insrc'docs` as a different server (so it does not wrongly skip adding plain `insrc`).
+   **Correction (code review P2, round 2):** calling `upsertServer` against this EXACT file
+   does NOT add a new entry -- the file holds `mcp_servers` as a plain inline array, a
+   representation this module already refuses to extend (the SAME inline-array refusal case
+   1's own fix tests), so the VS Code plugin's write path safely REFUSES here (file
+   byte-unchanged, no corruption, no false success) rather than literally fulfilling the
+   issue's original "insrc is added" expectation for this specific file shape. This refusal
+   is itself the module's correct, by-design behavior (inline-array `mcp_servers` is never
+   rewritten in place by this module, regardless of which name is involved) -- live-verified
+   directly: `upsertServer({name:'insrc',...})` against this exact file resolves
+   `{kind:'refused', ...}`, file unchanged. It does NOT by itself prove the daemon's external
+   `vibe mcp add` call succeeds for this input -- that is the real `vibe` CLI's own TOML
+   handling, outside this module, and unverified here. s4's own
    tracked `ac1` test covers TOML inline tables generally; this repro case's own exact example
    had no dedicated test, so one was added directly to this Story's test file:
    `src/shared/__tests__/vibe-config-access.test.ts`'s `"an inline mcp_servers entry whose

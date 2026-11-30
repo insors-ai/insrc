@@ -69,7 +69,7 @@ worded, and independent of t1's catalog-coverage annotation -- it does not re-au
 **Acceptance checks:**
 - ac3: the deferral names the review rewrite as the explicit blocking dependency, never a vague 'future work' note
 - edge case: this sub-point's annotation stays independent of t1's, with neither omitted or merged
-- t1's catalog-coverage annotation is still present, byte-unchanged, after t2's edit
+- t1's catalog-coverage annotation is still present, byte-unchanged, after t1's own joint-authoring commit (t2 only verifies this -- code review P2, round 2: this line previously still said "t2's edit", contradicting the verification-only correction above it)
 
 ### 2.3 TASK-639cd2159a87aedb-s6-t3 — Defer ISSUE-30962d0f44df1e76
 

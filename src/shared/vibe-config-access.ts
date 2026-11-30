@@ -511,6 +511,41 @@ function fieldUnchanged(key: 'name' | 'command' | 'args', existing: VibeConfigEn
  *  lines, including one immediately preceding the next header -- passes
  *  through untouched, so the surgical write stays byte-preserving for
  *  everything this module does not itself manage. */
+/** Whether the entry currently being updated already defines one of the
+ *  three managed keys (`name`/`command`/`args`) in a form `mergeEntryBody`
+ *  cannot safely coexist with: a dotted-key assignment INSIDE the entry's
+ *  own body (`command.path = "old"`, segments `['command','path']` --
+ *  `mergeEntryBody`'s own `key.segments.length === 1` check treats this as
+ *  an unrelated line, so it both preserves it AND inserts a fresh plain
+ *  `command = ...` line, defining the same key two incompatible ways), or a
+ *  trailing dotted sub-table header attached to THIS SPECIFIC array element
+ *  (`[mcp_servers.args]` immediately after it, before the next real header
+ *  -- TOML's own sub-table-of-the-last-element form, which this module
+ *  otherwise correctly leaves alone, but not when the sub-table's own name
+ *  collides with a managed key). Review P1 round 2, live-confirmed: either
+ *  form makes the resulting file invalid TOML once a plain line for that
+ *  key is appended, the same class of corruption the no-header cases
+ *  already refuse. Returns the conflicting managed key name, or
+ *  `undefined`. */
+function managedKeyAlreadyDottedOrSubtabled(
+  existingBody: readonly string[],
+  sections: readonly TomlSection[],
+  match: TomlSection,
+  managedKeys: readonly string[],
+): string | undefined {
+  for (const line of existingBody) {
+    const key = lineKeySegments(line);
+    if (key !== undefined && key.segments.length > 1 && managedKeys.includes(key.segments[0]!)) return key.segments[0]!;
+  }
+  const after = [...sections].filter((s) => s.headerIndex >= match.endIndex).sort((a, b) => a.headerIndex - b.headerIndex);
+  for (const s of after) {
+    if (!isMcpServersSubTable(s)) break;
+    const field = s.segments[1];
+    if (field !== undefined && managedKeys.includes(field)) return field;
+  }
+  return undefined;
+}
+
 function mergeEntryBody(existingBody: readonly string[], existing: VibeConfigEntry | undefined, merged: VibeConfigEntry): string[] {
   const values: { readonly name: string; readonly command: string | undefined; readonly args: string | undefined } = {
     name: tomlString(merged.name),
@@ -721,6 +756,12 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         if (existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
         const located = locateSection(originalText, incoming.name);
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
+        if (located.match !== undefined) {
+          const conflict = managedKeyAlreadyDottedOrSubtabled(located.match.body, located.sections, located.match, ['name', 'command', 'args']);
+          if (conflict !== undefined) {
+            return { kind: 'refused', reason: `the '${incoming.name}' entry already defines '${conflict}' via a dotted key or sub-table header, a representation this module cannot safely extend with a plain line; refusing rather than guessing` };
+          }
+        }
         const nextLines = located.match !== undefined
           ? [...located.lines.slice(0, located.match.headerIndex + 1), ...mergeEntryBody(located.match.body, existing, merged), ...located.lines.slice(located.match.endIndex)]
           : (() => {

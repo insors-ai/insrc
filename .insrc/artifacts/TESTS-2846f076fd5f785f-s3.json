@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 4,
-        "contentHash": "83394982ee4ab1cd9b574993455109b7de963d37226a9d8fae8cbb29d453ba06",
-        "at": "2026-11-30T07:59:19.376Z",
+        "number": 5,
+        "contentHash": "44332bf48fd7a23a905a41ca7a68ef8484e6d991691f3cbd8edf4c0565ec1cb0",
+        "at": "2026-11-30T08:06:36.199Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T07:59:19.194Z",
+    "updatedAt": "2026-11-30T08:06:35.829Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 4
+    "revision": 5
   },
   "body": {
     "tasks": [
@@ -245,8 +245,8 @@
       },
       {
         "taskId": "t3",
-        "commit": "55f1f3be8",
-        "ranAt": "2026-11-30T07:59:19.194Z",
+        "commit": "ec5519297",
+        "ranAt": "2026-11-30T08:06:35.829Z",
         "testsPassed": true,
         "tests": [
           {
@@ -291,7 +291,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7860,
+            "durationMs": 8032,
             "titles": [
               {
                 "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
@@ -308,7 +308,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 387,
+            "durationMs": 397,
             "titles": [
               {
                 "title": "literal worker index preserves Unicode and treats regex-looking queries as data",

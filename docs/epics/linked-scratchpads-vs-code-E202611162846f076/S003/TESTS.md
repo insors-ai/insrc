@@ -63,7 +63,7 @@ Run at 2026-11-30T07:53:39.564Z on commit `becb115de`. Tests check: **passed**. 
 
 ## t3
 
-Run at 2026-11-30T07:59:19.194Z on commit `55f1f3be8`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-30T08:06:35.829Z on commit `ec5519297`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: Literal Unicode scan returns complete non-overlapping counts and exact offsets without regex interpretation**
 
@@ -83,5 +83,5 @@ Run at 2026-11-30T07:59:19.194Z on commit `55f1f3be8`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 7.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` | 0 | 3 | 0.4 s |  |

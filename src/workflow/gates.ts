@@ -933,7 +933,10 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	}
 	try {
 		const applied = await req.lifecycle.apply(id, 'correct', actor, req.note !== undefined ? { reason: req.note } : {});
-		return { corrected: { path: jsonPath, priorHash, newHash: applied.entry.revision?.contentHash ?? applied.lifecycle.revision.contentHash, revision: applied.entry.revision?.number ?? applied.lifecycle.revision.number } };
+		// applied.lifecycle is apply()'s own reconciled result (ApplyResult's `stored`), exactly what is now persisted --
+		// the one authoritative source; entry.revision is the raw log entry's own snapshot, which can read a stale 0
+		// when the artifact had no prior change-log entry to reconcile against.
+		return { corrected: { path: jsonPath, priorHash, newHash: applied.lifecycle.revision.contentHash, revision: applied.lifecycle.revision.number } };
 	} catch (err) {
 		if (err instanceof IllegalTransitionError) return { refused: { path: jsonPath, reason: err.message } };
 		throw err;

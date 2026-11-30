@@ -36,6 +36,10 @@ function handEditedHead(id: string, description: string, body: Record<string, un
 		meta: {
 			workflow: 'build', epicHash: HASH, storyId: 's1', createdAt: '2026-11-20T00:00:00.000Z',
 			envelope: { description, references: [], attachments: [] },
+			// A top-level meta.revision alongside meta.lifecycle.revision.number -- every real stored head carries both
+			// (Story s6's own TASK-639cd2159a87aedb-s6-t1.json fixture does); prepareArtifactWrite's no-content-change
+			// branch carries THIS field forward on a write that does not change the body, not the nested one.
+			revision: 1,
 			lifecycle: { status: 'approved', revision: { number: 1, contentHash: hash, at: '2026-11-20T00:00:00.000Z', by: ACTOR }, signoffs: [] },
 		},
 		body, citations: [],
@@ -46,6 +50,18 @@ async function withRepo(fn: (repo: string) => void | Promise<void>): Promise<voi
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-workflow-correct-fixtures-'));
 	mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
 	try { await fn(repo); } finally { rmSync(repo, { recursive: true, force: true }); }
+}
+
+/** Every claim {corrected:{...}} makes about one resolved artifact, checked against the real persisted head:
+ *  priorHash is the stale hash that was there, newHash is a fresh contentHash() of the real content, revision
+ *  is exactly the number the persisted head now carries, and checkHeadIntegrity reads ok:true on it. */
+function assertResolvedCorrectly(path: string, priorHash: string, description: string, body: Record<string, unknown>, corrected: { readonly priorHash: string; readonly newHash: string; readonly revision: number }): void {
+	assert.equal(corrected.priorHash, priorHash);
+	assert.equal(corrected.newHash, contentHash(description, { body, citations: [] }));
+	const stored = JSON.parse(readFileSync(path, 'utf8'));
+	assert.equal(corrected.revision, stored.meta.lifecycle.revision.number, "the result's own revision is exactly what the persisted head now carries");
+	const view = { description: stored.meta.envelope.description, payload: { body: stored.body, citations: stored.citations }, lifecycle: stored.meta.lifecycle };
+	assert.deepEqual(checkHeadIntegrity(view), { ok: true });
 }
 
 test('insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation', async () => {
@@ -60,14 +76,7 @@ test('insrc_workflow_correct against the hand-edited TASK fixture resolves {corr
 		const { service } = createRepoLifecycle(repo);
 		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json` }, { lifecycleFor: () => service });
 		assert.ok('corrected' in result, JSON.stringify(result));
-		if ('corrected' in result) {
-			assert.equal(result.corrected.priorHash, priorHash);
-			assert.equal(result.corrected.newHash, contentHash(description, { body, citations: [] }));
-		}
-
-		const stored = JSON.parse(readFileSync(path, 'utf8'));
-		const view = { description: stored.meta.envelope.description, payload: { body: stored.body, citations: stored.citations }, lifecycle: stored.meta.lifecycle };
-		assert.deepEqual(checkHeadIntegrity(view), { ok: true });
+		if ('corrected' in result) assertResolvedCorrectly(path, priorHash, description, body, result.corrected);
 	});
 });
 
@@ -76,18 +85,22 @@ test("'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture,
 		const taskId = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
 		const planId = ArtifactIds.make({ kind: 'PLAN', epicHash: HASH, story: 's1' });
 		const description = 'identical hand-edit-after-approval defect shape';
+		const taskBodyValue = taskBody('redrafted');
 		const planBody = { redrafted: true };
-		writeFileSync(artifactJsonPath(repo, taskId), handEditedHead(taskId, description, taskBody('redrafted'), { staleHash: true }));
-		writeFileSync(artifactJsonPath(repo, planId), handEditedHead(planId, description, planBody, { staleHash: true }));
+		const priorHash = 'f'.repeat(64);
+		const taskPath = artifactJsonPath(repo, taskId);
+		const planPath = artifactJsonPath(repo, planId);
+		writeFileSync(taskPath, handEditedHead(taskId, description, taskBodyValue, { staleHash: true }));
+		writeFileSync(planPath, handEditedHead(planId, description, planBody, { staleHash: true }));
 
 		const { service } = createRepoLifecycle(repo);
 		const taskResult = await handleWorkflowCorrect({ repo, artifactPath: `${taskId}.json` }, { lifecycleFor: () => service });
 		assert.ok('corrected' in taskResult, JSON.stringify(taskResult));
-		if ('corrected' in taskResult) assert.equal(taskResult.corrected.newHash, contentHash(description, { body: taskBody('redrafted'), citations: [] }));
+		if ('corrected' in taskResult) assertResolvedCorrectly(taskPath, priorHash, description, taskBodyValue, taskResult.corrected);
 
 		const planResult = await handleWorkflowCorrect({ repo, artifactPath: `${planId}.json` }, { lifecycleFor: () => service });
 		assert.ok('corrected' in planResult, JSON.stringify(planResult));
-		if ('corrected' in planResult) assert.equal(planResult.corrected.newHash, contentHash(description, { body: planBody, citations: [] }));
+		if ('corrected' in planResult) assertResolvedCorrectly(planPath, priorHash, description, planBody, planResult.corrected);
 	});
 });
 

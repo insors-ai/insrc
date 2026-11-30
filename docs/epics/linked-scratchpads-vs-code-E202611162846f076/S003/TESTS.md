@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -85,3 +85,28 @@ Run at 2026-11-30T08:06:35.829Z on commit `ec5519297`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` | 0 | 3 | 0.4 s |  |
+
+## t4
+
+Run at 2026-11-30T08:17:11.984Z on commit `2c89afb95`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Find session rejects stale Doc query worker and navigation generations through timeout Retry and close**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Find session fences live Docs queries navigation worker lifetimes timeout Retry and close | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
+| pass | Find client rejects stale identities and creation failures with independent pane ownership | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+
+**integration: Fixed local find worker boots under production CSP and releases owned resources without host calls**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | fixed packaged Find worker boots under production CSP and releases its own resources | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 3 | 1.3 s |  |

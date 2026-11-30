@@ -104,6 +104,7 @@ export class ScratchFindCode {
       }
     } catch { this.deps.unavailable(); }
   }
+  stopReveal(): void { this.revealAbort?.abort(); this.revealAbort = undefined; }
   private async reveal(p: ScratchFindPresentation, marks: readonly ScratchFindMark[], signal: AbortSignal): Promise<void> {
     const position = marks[0]!.nodePosition, from = Math.min(...marks.map(mark => mark.from)), to = Math.max(...marks.map(mark => mark.to));
     const until = performance.now() + SCRATCH_FIND.timeoutMs;

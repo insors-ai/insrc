@@ -61,7 +61,7 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 /** Real native renderer input for authoring tests. Expressions inspect/select
  * actual DOM; keyboard, mouse, paste and file-drop use Chromium input events. */
 export async function nativeBrowserAction(port: number, selector: string, options: {
-  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; imeText?: string | undefined; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
+  expression?: string; afterInputExpression?: string; profilePath?: string | undefined; click?: boolean; hover?: boolean; text?: string; imeText?: string | undefined; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
 } = {}): Promise<any> {
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
@@ -87,7 +87,7 @@ export async function nativeBrowserAction(port: number, selector: string, option
       for(const context of [...contexts]) {
         const found=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,awaitPromise:true,expression:`(async()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.hover||options.dropFile)}){const before=el.getBoundingClientRect();if(before.top<0||before.bottom>innerHeight||before.left<0||before.right>innerWidth){el.scrollIntoView({block:'center',inline:'center'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}}const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(()=>undefined);
         const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
-        const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
+        const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,awaitPromise:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
         const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
         if(options.hover)await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point},context.sessionId);
         if(options.click){await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},context.sessionId);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},context.sessionId);}
@@ -107,6 +107,7 @@ export async function nativeBrowserAction(port: number, selector: string, option
           await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers,...(!key.ctrl&&(name==='Enter'||name===' ')?{text:name==='Enter'?'\r':' ',unmodifiedText:name==='Enter'?'\r':' '}:{})},context.sessionId);
           await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
         }};
+        if(options.profilePath){await call('Profiler.enable',{},context.sessionId);await call('Profiler.setSamplingInterval',{interval:500},context.sessionId);await call('Profiler.start',{},context.sessionId);}
         await dispatchKeys(options.keys??[]);
         // Real renderer composition, not a script-created CompositionEvent.
         // Protocol: ChromeDevTools/devtools-protocol pdl/domains/Input.pdl.
@@ -115,7 +116,9 @@ export async function nativeBrowserAction(port: number, selector: string, option
         await dispatchKeys(options.afterTextKeys??[]);
         if(options.dropFile){const data={items:[],files:[options.dropFile],dragOperationsMask:1};for(const type of ['dragEnter','dragOver','drop'])await call('Input.dispatchDragEvent',{type,...point,data},context.sessionId);}
         if(options.screenshot){const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(options.screenshot,Buffer.from(shot.data,'base64'));}
-        return options.afterInputExpression ? await evaluate(options.afterInputExpression) : value;
+        const output=options.afterInputExpression ? await evaluate(options.afterInputExpression) : value;
+        if(options.profilePath){const profile=await call('Profiler.stop',{},context.sessionId);await writeFile(options.profilePath,JSON.stringify(profile));}
+        return output;
       }
       await new Promise(r=>setTimeout(r,30));
     }

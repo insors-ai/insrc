@@ -545,9 +545,12 @@ export class ScratchEditorPane {
     }
   }
   private readonly rememberFindOrigin = (event: FocusEvent): void => {
-    if (event.target instanceof HTMLElement && !event.target.closest('input,textarea,select,button')) this.findOrigin = event.target;
+    if (event.target instanceof HTMLElement && !event.target.closest('input,textarea,select,button')) {
+      this.findOrigin = event.target; this.find.stopReveal(); this.findView.stopReveal();
+    }
   };
   private readonly findNoteIntent = (event: Event): void => {
+    if (event.target instanceof Element && !this.findBar.element.contains(event.target) && !this.findButton.contains(event.target)) { this.find.stopReveal(); this.findView.stopReveal(); }
     if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
       !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
   };

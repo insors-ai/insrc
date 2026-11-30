@@ -31,6 +31,8 @@ export class ScratchFindView {
   private disposed = false;
   private mappings: Mapping[] = [];
   private generation = 0;
+  private decorationDocument: EditorView['state']['doc'] | undefined;
+  private decorationSignature = '';
   private readonly layout = (): void => {
     if (this.frame !== undefined || this.disposed) return;
     this.frame = requestAnimationFrame(() => {
@@ -66,7 +68,7 @@ export class ScratchFindView {
           if (this.disposed) { this.mappings = []; return; }
           if (next.state.doc !== previous.doc) {
             const mappings = this.mappings; this.mappings = [];
-            this.presentation = undefined; this.marks = []; this.clearOverlay();
+            this.presentation = undefined; this.marks = []; this.clearOverlay(); this.decorationDocument = undefined;
             this.code.clear();
             this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position));
           }
@@ -74,6 +76,7 @@ export class ScratchFindView {
       },
     });
   }
+  stopReveal(): void { this.code.stopReveal(); }
   caret(origin: HTMLElement | undefined): number {
     return this.code.caret(origin) ?? this.view?.state.selection.from ?? 0;
   }
@@ -102,7 +105,7 @@ export class ScratchFindView {
     this.clearOverlay(); this.presentation = undefined; this.marks = [];
     this.code.clear();
     const view = this.view; if (!view) return;
-    const decorations: Decoration[] = [];
+    const decorations: Decoration[] = [], signature: string[] = [];
     if (presentation && this.valid(presentation)) {
       this.presentation = presentation;
       try {
@@ -116,16 +119,26 @@ export class ScratchFindView {
         }
         if (current) add(current.from, current.to, true);
         for (const mark of this.marks) if (mark.kind === 'text') {
-          decorations.push(Decoration.inline(mark.from, mark.to, { class: mark.current ? 'scratch-find-match scratch-find-current' : 'scratch-find-match' }));
+          decorations.push(Decoration.inline(mark.from, mark.to, { class: 'scratch-find-match' }));
+          signature.push(`text:${mark.from}:${mark.to}`);
         }
         const owners = new Set(this.marks.filter(mark => mark.kind === 'code').map(mark => mark.nodePosition));
         for (const position of owners) {
           const node = view.state.doc.nodeAt(position); if (!node?.type.spec.code) throw new Error('Invalid code owner.');
-          decorations.push(Decoration.node(position, position + node.nodeSize, { 'data-scratch-find-generation': String(++this.generation) }));
+          const generation = String(++this.generation);
+          decorations.push(Decoration.node(position, position + node.nodeSize, { 'data-scratch-find-generation': generation }));
+          signature.push(`code:${position}:${generation}`);
         }
       } catch { this.refuse(); return; }
     }
-    view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.create(view.state.doc, decorations)).setMeta('addToHistory', false));
+    // Keep stable normal-match spans while the current prose marker moves in
+    // the owned rectangle layer. A metadata-only PM update still re-cuts every
+    // decorated fragment and remeasures the virtual cursor on a long paragraph.
+    const nextSignature = signature.sort().join(',');
+    if (this.decorationDocument !== view.state.doc || this.decorationSignature !== nextSignature) {
+      view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.create(view.state.doc, decorations)).setMeta('addToHistory', false));
+      this.decorationDocument = view.state.doc; this.decorationSignature = nextSignature;
+    }
     const p = this.presentation;
     if (!p || !this.valid(p)) return;
     try {
@@ -154,11 +167,17 @@ export class ScratchFindView {
   private paintCaptions(): void {
     const p = this.presentation; if (!p || !this.valid(p)) { this.clearOverlay(); return; }
     const fragment = document.createDocumentFragment();
-    for (const mark of this.marks) if (mark.kind === 'caption') {
-      const range = this.captionRange(mark);
+    for (const mark of this.marks) if (mark.kind === 'caption' || mark.kind === 'text' && mark.current) {
+      let range: Range;
+      if (mark.kind === 'caption') range = this.captionRange(mark);
+      else {
+        const view = this.view!, from = view.domAtPos(mark.from), to = view.domAtPos(mark.to);
+        if (!view.dom.contains(from.node) || !view.dom.contains(to.node)) throw new Error('Prose range owner changed.');
+        range = document.createRange(); range.setStart(from.node, from.offset); range.setEnd(to.node, to.offset);
+      }
       for (const rect of range.getClientRects()) {
         if (rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
-        const box = document.createElement('i'); box.className = mark.current ? 'scratch-find-caption scratch-find-current' : 'scratch-find-caption';
+        const box = document.createElement('i'); box.className = mark.kind === 'text' ? 'scratch-find-prose scratch-find-current' : mark.current ? 'scratch-find-caption scratch-find-current' : 'scratch-find-caption';
         box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
         fragment.append(box);
       }
@@ -181,6 +200,6 @@ export class ScratchFindView {
     this.code.dispose();
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.resize?.disconnect(); window.removeEventListener('scroll', this.layout, true); window.removeEventListener('resize', this.layout);
-    this.overlay.remove(); this.view = undefined;
+    this.overlay.remove(); this.view = undefined; this.decorationDocument = undefined; this.decorationSignature = '';
   }
 }

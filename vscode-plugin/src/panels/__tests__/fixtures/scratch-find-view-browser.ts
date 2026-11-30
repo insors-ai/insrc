@@ -37,8 +37,11 @@ void(async()=>{
     };
     active=await make('release',1);layer.show(active);await frame();
     const mapped=mapScratchFindRange(active.projection,active.result.current!)!;
-    const marked=[...root.querySelectorAll<HTMLElement>('.scratch-find-current')].filter(e=>!e.classList.contains('scratch-find-caption')).map(e=>e.textContent).join('');
-    const prose={total:active.result.total,window:active.result.ranges.length/2,currentText:marked,inlineParts:root.querySelectorAll('.scratch-find-current').length,mappedParts:mapped.length,decorations:layer.key.getState(view.state)!.find().length,
+    const proseRanges=mapped.filter(m=>m.kind==='text').map(m=>{const a=view.domAtPos(m.from),b=view.domAtPos(m.to),range=document.createRange();range.setStart(a.node,a.offset);range.setEnd(b.node,b.offset);return range;});
+    const marked=proseRanges.map(r=>r.toString()).join(''),proseRects=proseRanges.flatMap(r=>[...r.getClientRects()]).filter(r=>r.width>0&&r.height>0&&r.bottom>=0&&r.top<=innerHeight),proseBoxes=[...root.querySelectorAll<HTMLElement>('.scratch-find-prose.scratch-find-current')];
+    const prosePrecise=proseRects.length===proseBoxes.length&&proseRects.every((r,i)=>{const box=proseBoxes[i]!.getBoundingClientRect();return Math.abs(r.left-box.left)<1&&Math.abs(r.top-box.top)<1&&Math.abs(r.width-box.width)<1&&Math.abs(r.height-box.height)<1;});
+    ensure(prosePrecise,'Current prose overlay exactly covers mapped public DOM ranges');
+    const prose={total:active.result.total,window:active.result.ranges.length/2,currentText:marked,precise:prosePrecise,inlineParts:root.querySelectorAll('.scratch-find-current').length,mappedParts:mapped.length,decorations:layer.key.getState(view.state)!.find().length,
       sameDoc:view.state.doc===originalDoc,sameSelection:view.state.selection===originalSelection};
     active=await make('release',prose.total-1);layer.show(active);await frame();
     const caption=root.querySelector<HTMLElement>('.scratch-owned-image figcaption')!;ensure(caption,'Actual owned caption');

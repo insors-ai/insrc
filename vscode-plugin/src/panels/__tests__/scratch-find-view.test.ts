@@ -21,7 +21,7 @@ async function qualify(){
 let evidence:ReturnType<typeof qualify>|undefined;
 const get=()=>evidence??=qualify();
 test('prose and owned-caption Find presentation is precise bounded and view-only in the actual pane',async()=>{
-  const d=await get();assert.equal(d.prose.total,1203);assert.equal(d.prose.window,1000);assert.equal(d.prose.currentText,'release');assert.ok(d.prose.inlineParts>1);
+  const d=await get();assert.equal(d.prose.total,1203);assert.equal(d.prose.window,1000);assert.equal(d.prose.currentText,'release');assert.equal(d.prose.precise,true);assert.ok(d.prose.inlineParts>1);
   assert.ok(d.prose.decorations<=1003);assert.equal(d.prose.sameDoc,true);assert.equal(d.prose.sameSelection,true);
   assert.equal(d.caption.text,'release');for(const key of ['precise','outsideEditor','inert','scrolled','focus'])assert.equal(d.caption[key],true,key);
   for(const key of ['sameMarkdown','sameDoc','sameSelection','domSelection','focus'])assert.equal(d.invariants[key],true,key);

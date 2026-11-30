@@ -80,11 +80,13 @@ export class ScratchFindSession {
     if (old && old.projection.document === this.deps.document()) return;
     const range = old?.result.current && mapScratchFindRange(old.projection, old.result.current)?.[0];
     this.anchor = range ? mapPosition(range.nodePosition < 0 ? range.from : range.nodePosition + (range.kind === 'code' ? range.from + 1 : 0)) : this.deps.caret();
-    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs);
+    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false);
   }
-  private schedule(delay: number): void {
+  /** Source interaction owns scrolling until another explicit Find action. */
+  stopReveal(): void { this.reveal = false; }
+  private schedule(delay: number, reveal = true): void {
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
-    this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = true;
+    this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = reveal;
     const query = this.value.query, error = scratchFindQueryError(query);
     if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
     if (error) { this.fail(error); return; }
@@ -95,7 +97,10 @@ export class ScratchFindSession {
     if (!this.active() || this.value.phase !== 'ready') return;
     this.target = (this.target + delta + this.value.total) % this.value.total;
     this.reveal = true; this.presentation = undefined;
-    this.publish({ ...this.value, index: this.target });
+    // Keep the last painted count/window together until the latest worker
+    // window arrives. Publishing an empty presentation here needlessly joins
+    // and splits a full long text node on every navigation. Identity is still
+    // invalidated immediately, so stale async reveal/replies cannot repaint.
     this.desired = true; void this.pump();
   }
   viewportChanged(): void {

@@ -1,3 +1,4 @@
+import {activateNativeFind} from './scratch-native-find-controls.js';
 /** Recorded-host probe: real native input, production validators, no delayed clocks. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -18,7 +19,8 @@ import { scratchProofProbe } from './scratch-proof-probe.js';
 export function activate() {}
 export async function run() {
   const root=process.env['INSRC_NATIVE_FIXTURE_ROOT']!,port=Number(process.env['INSRC_NATIVE_DEBUG_PORT']);
-  const bytes=SCRATCH_NOTE_BYTES,count=20;
+  const bytes=SCRATCH_NOTE_BYTES,count=20,findActive=process.env['INSRC_NATIVE_FIND_PERFORMANCE']==='1';
+  const findActivity:unknown[]=[];
   const hardware={date:new Date().toISOString(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,availableParallelism:availableParallelism(),totalmem:totalmem(),freemem:freemem(),loadavg:loadavg(),os:process.platform,release:release(),vscode:vscode.version,electron:process.versions.electron,node:process.version,display:process.env['DISPLAY'],privateDisplay:process.env['INSRC_NATIVE_PRIVATE_DISPLAY']==='1'};
   // Observation-only fixed prefix in copied assets; no timer, result or production
   // bytes are replaced. The real worker still performs every fidelity check.
@@ -38,13 +40,13 @@ export async function run() {
   const header='# Performance\n\n',unit='Readable scratchpad text with words and spaces. ';
   const source=fullBoundScratchSource();
   assert.equal(Buffer.byteLength(source),bytes);
-  let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,warnings,probe,hostProof:proof.events,hostTimings,hostClock:'extension-host performance.now; compare local phase durations only, never subtract renderer timestamps'},doc:vscode.TextDocument|undefined;
+  let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,findActive,findActivity,warnings,probe,hostProof:proof.events,hostTimings,hostClock:'extension-host performance.now; compare local phase durations only, never subtract renderer timestamps'},doc:vscode.TextDocument|undefined;
   const selector='.scratch-pane .ProseMirror';
   const inspect=()=>nativeBrowserAction(port,selector,{timeoutMs:60000,expression:'return {samples:window.__scratchPerf.samples,worker:window.__scratchPerfWorker};'});
   const until=async(check:()=>Promise<boolean>,label:string)=>{const end=Date.now()+30000;while(Date.now()<end){if(await check())return;await new Promise(r=>setTimeout(r,20));}throw new Error(label);};
   const persist=async()=>{result={...result,...await inspect()};await writeFile(join(root,'performance-progress.json'),JSON.stringify(result,null,2));};
   let sequence=0;
-  const type=async(group:string)=>{sequence++;const value=sequence%2?'x':'y';await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`el.focus();window.__scratchPerf.group=${JSON.stringify(group)};const node=el.querySelector('p').firstChild;const range=document.createRange();range.setStart(node,0);range.setEnd(node,1);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));return true;`,text:value});return sequence;};
+  const type=async(group:string)=>{sequence++;const value=sequence%2?'x':'y';await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`el.focus();window.__scratchPerf.group=${JSON.stringify(group)};const node=document.createTreeWalker(el.querySelector('p'),NodeFilter.SHOW_TEXT).nextNode();const range=document.createRange();range.setStart(node,0);range.setEnd(node,1);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));return true;`,text:value});return sequence;};
   const waitAck=async(id:number)=>{await until(async()=>{const s=await inspect();return Number.isFinite(s.samples[id-1]?.ackMs)&&Number.isFinite(s.samples[id-1]?.renderMs);},`Missing render/ack for sequence ${id}`);assert.equal(Buffer.byteLength(doc!.getText()),bytes);assert.equal(doc!.getText().slice(header.length,header.length+1),id%2?'x':'y');await persist();};
   try {
     const existingId=process.env['INSRC_NATIVE_PERF_NOTE_ID'];
@@ -54,12 +56,22 @@ export async function run() {
     doc=await vscode.workspace.openTextDocument(uri);assert.equal(doc.getText(),source);assert.equal(doc.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
     await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`
       const state={samples:[],current:null,group:'ordinary'};window.__scratchPerf=state;
-      document.addEventListener('beforeinput',event=>{if(!el.contains(event.target)||event.inputType!=='insertText')return;const sample={id:state.samples.length+1,group:state.group,started:performance.now(),renderMs:null,receiptMs:null,ackMs:null,trusted:event.isTrusted,requested:false,workerActiveAtInput:window.__scratchPerfWorker.active};state.current=sample;state.samples.push(sample);},true);
+      document.addEventListener('beforeinput',event=>{if(!el.contains(event.target)||event.inputType!=='insertText')return;const sample={id:state.samples.length+1,group:state.group,started:performance.now(),renderMs:null,receiptMs:null,ackMs:null,trusted:event.isTrusted,visibility:document.visibilityState,documentFocus:document.hasFocus(),requested:false,workerActiveAtInput:window.__scratchPerfWorker.active};state.current=sample;state.samples.push(sample);},true);
       document.addEventListener('keydown',event=>{if(event.ctrlKey&&event.key.toLowerCase()==='s'&&state.current)state.current.actionAt=performance.now();},true);
       new MutationObserver(()=>{const sample=state.current;if(sample&&!sample.requested){sample.requested=true;requestAnimationFrame(()=>{sample.renderMs=performance.now()-sample.started;});}}).observe(el,{characterData:true,childList:true,subtree:true});
       window.addEventListener('message',event=>{const m=event.data,sample=state.samples[m?.draftSeq-1];if(!sample)return;if(m.type==='receipt'&&sample.receiptMs===null)sample.receiptMs=performance.now()-sample.started;if(m.type==='apply-ack'){sample.ackMs=performance.now()-sample.started;if(sample.actionAt!==undefined)sample.actionAckMs=performance.now()-sample.actionAt;}});
       return true;`});
-    for(let i=0;i<count;i++)await waitAck(await type('ordinary'));
+    if(findActive)findActivity.push(await activateNativeFind(port,'Readable'));
+    for(let i=0;i<count;i++){
+      const id=await type('ordinary');
+      if(findActive&&i%5===0)findActivity.push(await activateNativeFind(port,i%2?'spaces':'words'));
+      await waitAck(id);
+      if(findActive){
+        const before=await nativeBrowserAction(port,'.scratch-find-status',{expression:'return el.textContent;'}),parts=/^(\d+) of (\d+)$/.exec(before);assert.ok(parts,'Active Find remains ready during typing');
+        const next=(Number(parts[1])%Number(parts[2])+1)+' of '+parts[2];await nativeBrowserAction(port,'.scratch-find-bar input',{click:true,keys:[{key:'Enter'}]});
+        await until(async()=>await nativeBrowserAction(port,'.scratch-find-status',{expression:'return el.textContent;'})===next,'Actual active-Find navigation advances');findActivity.push({navigationAfterSequence:id,before,after:next});
+      }
+    }
     // Do not assert budgets until every scenario has been recorded, including
     // superseded edits. A missing/slow acknowledgement is never filtered out.
     for(const [group,edits,gap] of [['sustained',12,50],['burst',5,0]] as const){
@@ -73,7 +85,7 @@ export async function run() {
     await type('explicit-save');await nativeBrowserAction(port,selector,{keys:[{key:'s',ctrl:true}]});await waitAck(sequence);
     await until(async()=>!doc!.isDirty,'Explicit native Save did not save the acknowledged full-bound note');
     const captured=await inspect(),samples=captured.samples as any[];
-    assert.equal(samples.length,count+12+5+2+1);assert.ok(samples.every(s=>s.trusted&&Number.isFinite(s.renderMs)&&Number.isFinite(s.receiptMs)));
+    assert.equal(samples.length,count+12+5+2+1);assert.ok(samples.every(s=>s.visibility==='visible'&&s.documentFocus===true),'Every typing sample must be foreground; no hidden or unfocused sample is dropped');assert.ok(samples.every(s=>s.trusted&&Number.isFinite(s.renderMs)&&Number.isFinite(s.receiptMs)));
     const ordinary=samples.filter(s=>s.group==='ordinary');const renders=ordinary.map(s=>s.renderMs).sort((a,b)=>a-b),acks=ordinary.map(s=>s.ackMs).sort((a,b)=>a-b);
     const medianRenderMs=(renders[9]!+renders[10]!)/2,p95AckMs=acks[18]!;
     const groups=['sustained','burst','resumed','explicit-save'].map(group=>{const rows=samples.filter(s=>s.group===group),latest=rows.at(-1)!;assert.ok(Number.isFinite(latest.ackMs));const superseded=rows.filter(s=>s!==latest&&s.ackMs===null).map(s=>s.id);return {group,latestSequence:latest.id,latestAckMs:latest.ackMs,actionAckMs:latest.actionAckMs,superseded,allSamples:rows};});

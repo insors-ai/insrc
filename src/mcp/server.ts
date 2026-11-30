@@ -985,9 +985,14 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'document file yet, or a path that matches more than one document), so you can ' +
 				'correct a mistake at once. A name resolved only through the correction fallback (a TASK, ' +
 				'or an already-approved head with a genuine hash-mismatch) also returns a `correctionDigests` ' +
-				'map of that name to a `headHash`; pass it as insrc_workflow_correct\'s own ' +
-				'`expectedHeadHash` to bind that later call back to exactly this preview. Changes nothing and ' +
-				'approves nothing. `repo` falls back to the session workspace / INSRC_REPO.',
+				'map of that name to a `headHash`, and a `correctionContent` map of that name to its ' +
+				'`description`/`body`/`citations` -- the SAME read the digest was computed from. For a ' +
+				'correction, build the summary you present to the user FROM THIS content, not from the ' +
+				'VS Code review pane (which may be a separately-timed read): the user\'s in-chat yes is the ' +
+				'actual approval, so it must be a yes to exactly what `correctionContent` shows. Pass the ' +
+				'matching `headHash` as insrc_workflow_correct\'s own `expectedHeadHash` to bind that later ' +
+				'call back to exactly this preview. Changes nothing and approves nothing. `repo` falls back ' +
+				'to the session workspace / INSRC_REPO.',
 			annotations: {
 				readOnlyHint:   true,
 				idempotentHint: true,
@@ -1302,18 +1307,39 @@ export async function handleInsrcPresent(
 		// entirely when nothing used the fallback, so an existing caller reading only presented/notPending
 		// sees no shape change.
 		const correctionDigests: Record<string, string> = {};
-		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string }[] } | { error: string };
+		// Code review round 7 finding 1: the VS Code pane and this tool's own caller each read the
+		// artifact independently (a separate `workflow.correctionPresentable` call apiece), so a body
+		// change between the two reads could leave the pane showing one snapshot while the caller's
+		// digest authorizes another -- a gap no caller-side check alone can close, since the caller never
+		// had the content to compare against. Closed at the actual governed approval boundary (the
+		// in-chat yes this tool's own description requires before insrc_workflow_correct, never the pane)
+		// by answering the SAME description/body/citations this digest covers, read in the ONE call
+		// below, so the summary the controller presents for approval is bound to the exact content the
+		// eventual correction call will certify -- not a separate, differently-timed read of its own.
+		const correctionContent: Record<string, { description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }> = {};
+		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }[] } | { error: string };
 		try { mismatched = await correctionPresentableWorkflow({ repo, names }, deps); }
 		catch { mismatched = { error: 'unreachable' }; }
 		const corrected = !('error' in mismatched) && Array.isArray(mismatched.presentable) ? mismatched.presentable : [];
-		for (const p of corrected) correctionDigests[p.requestedName] = p.headHash;
+		for (const p of corrected) {
+			correctionDigests[p.requestedName] = p.headHash;
+			correctionContent[p.requestedName] = { description: p.description, body: p.body, citations: p.citations };
+		}
 		const correctedNames = new Set(corrected.map((p) => p.requestedName));
 		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
 		// ambiguous: it is reported as not presented rather than guessed at. A name the correction check
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
 		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
 		const notPending = names.filter((n) => !presented.includes(n));
-		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending, ...(Object.keys(correctionDigests).length > 0 ? { correctionDigests } : {}) }) }] };
+		return {
+			content: [{
+				type: 'text',
+				text: JSON.stringify({
+					presented, notPending,
+					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
+				}),
+			}],
+		};
 	} catch (e) {
 		return err(`insrc_present: ${e instanceof Error ? e.message : String(e)}`);
 	}

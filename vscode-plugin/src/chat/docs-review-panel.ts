@@ -125,7 +125,7 @@ export interface DocsReviewHost {
    * Story E20261013e62a9269:S001: with quiet (a document the chat presents) the pane is
    * created or brought to the front without taking keyboard focus.
    */
-  openArtifact(target: { readonly artifactId: string; readonly mdPath: string; readonly quiet?: boolean | undefined; readonly presentKey?: string | undefined }): void;
+  openArtifact(target: { readonly artifactId: string; readonly mdPath: string; readonly quiet?: boolean | undefined; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined }): void;
 }
 
 const VIEW_TYPE = 'insrc.docsReviewPanel';
@@ -1453,7 +1453,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
    * read-only is decided from this answer either way, so a later refresh that
    * supersedes it cannot turn a pending artifact read-only.
    */
-  async function openArtifactFrom(ctx: PanelCtx, target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey?: string | undefined }): Promise<void> {
+  async function openArtifactFrom(ctx: PanelCtx, target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined }): Promise<void> {
     const mySeq = ++refreshSeq;
     let summary: DocsArtifactSummary | undefined;
     try {
@@ -1471,13 +1471,20 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     // MR2: the open is serialized on THIS panel's own queue, and openDoc posts to this panel's
     // channel directly, so a queued open on another panel can never race or supersede it.
     const run = (): Promise<void> =>
-      summary !== undefined
-        ? openDoc(ctx, target.artifactId, { kind: summary.kind, reveal: true })
-        // Code review round 5 finding 1: target.mdPath is '' for a document-less correction target (never
-        // undefined), and openDoc's own `opts.path ?? artifactId` only falls back on null/undefined -- an
-        // empty string reached workflow.artifactContent as-is and was refused outright. Omitting `path`
-        // entirely when it is empty reaches the SAME undefined fallback openDoc's own default already handles.
-        : openDoc(ctx, target.artifactId, { ...(target.mdPath !== '' ? { path: target.mdPath } : {}), readOnly: true, reveal: true });
+      // Code review round 7 findings 2/3: `isCorrection` ALWAYS takes the read-only, dedicated-preview
+      // branch, regardless of whether the SAME id also resolved on the ordinary pending list -- before
+      // this check, that overlap took the `summary !== undefined` branch below with no `readOnly`, so
+      // the webview's Reject stayed enabled (`blocked` only disables Approve) and its content call used
+      // the ordinary, by-id content() path rather than this declaration's own frozen preview.
+      target.isCorrection === true
+        ? openDoc(ctx, target.artifactId, { readOnly: true, reveal: true, correctionPreview: true })
+        : summary !== undefined
+          ? openDoc(ctx, target.artifactId, { kind: summary.kind, reveal: true })
+          // Code review round 5 finding 1: target.mdPath is '' for a document-less correction target (never
+          // undefined), and openDoc's own `opts.path ?? artifactId` only falls back on null/undefined -- an
+          // empty string reached workflow.artifactContent as-is and was refused outright. Omitting `path`
+          // entirely when it is empty reaches the SAME undefined fallback openDoc's own default already handles.
+          : openDoc(ctx, target.artifactId, { ...(target.mdPath !== '' ? { path: target.mdPath } : {}), readOnly: true, reveal: true });
     ctx.openQueue = ctx.openQueue.then(run);
     await ctx.openQueue;
   }
@@ -1565,7 +1572,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
   async function openDoc(
     ctx: PanelCtx,
     artifactId: string,
-    opts: { readonly kind?: string; readonly path?: string; readonly readOnly?: boolean; readonly reveal?: boolean; readonly changed?: boolean } = {},
+    opts: { readonly kind?: string; readonly path?: string; readonly readOnly?: boolean; readonly reveal?: boolean; readonly changed?: boolean; readonly correctionPreview?: boolean } = {},
   ): Promise<void> {
     // reveal: the reviewer asked for this document, so the pane brings it into view. Absent on
     // every re-read, which must never move the reviewer. changed: the re-read was started by
@@ -1575,7 +1582,13 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     const readOnly = opts.readOnly === true ? { readOnly: true } : {};
     const mySeq = ++ctx.openSeq;
     try {
-      const content = await deps.client.content(opts.path ?? artifactId);
+      // Code review round 7 finding 2: ONLY this declaration's own isCorrection-tagged open reads the
+      // frozen correction preview; every other open of the same id (an ordinary pending-list click, or
+      // this panel's own watch-triggered reopen) always takes the ordinary content() path below, so it
+      // is never stuck on a stale, blocked preview once the artifact stops being a correction target.
+      const content = opts.correctionPreview === true
+        ? await deps.client.correctionContentFor(artifactId)
+        : await deps.client.content(opts.path ?? artifactId);
       if (mySeq !== ctx.openSeq) return; // superseded by a newer open ON THIS PANEL — drop this response
       const docPath = content.docPath !== undefined && content.docPath !== '' ? content.docPath : opts.path;
       const htmlCompanions = htmlCompanionsOf(content.companions);

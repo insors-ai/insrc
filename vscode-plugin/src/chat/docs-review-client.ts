@@ -88,11 +88,17 @@ export interface DocsReviewClient {
    * it exactly rather than guessing); `id` is the RESOLVED canonical artifact id -- a declared path alias
    * is never itself usable for the evidence read content() needs (code review round 3 finding 1). `content`
    * is a FROZEN preview built from these SAME bytes -- the exact description/body/citations the lifecycle
-   * hash covers (code review round 6 finding 2), with `correctionHeadHash` set; content(id) returns THIS
-   * object directly, never a second, separately-timed read that could drift from it (code review round 6
-   * finding 1).
+   * hash covers (code review round 6 finding 2), with `correctionHeadHash` set. Read it back ONLY through
+   * `correctionContentFor(id)`, never `content(id)` -- content() never consults this cache (code review
+   * round 7 findings 2/3): only the SPECIFIC declared open that resolved it is entitled to read it.
    */
   correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: ''; readonly content: DocsContent }>>;
+  /**
+   * The frozen preview `correctionPresentable()` resolved for `id`, verbatim -- never a second,
+   * separately-timed read. Throws if `id` is not currently resolved as a correction target (it must be
+   * read within the SAME declaration that resolved it, never speculatively).
+   */
+  correctionContentFor(id: string): Promise<DocsContent>;
   /**
    * One artifact's verbatim rendered body + open questions + block state. The arg is the
    * artifact's id (the sc3 summary drops mdPath, so the client resolves the .md path the
@@ -232,13 +238,19 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       return built;
     },
 
+    async correctionContentFor(id: string): Promise<DocsContent> {
+      // Code review round 7 finding 2 / finding 3: the frozen correction preview is read ONLY through
+      // this dedicated call, made ONLY by the specific declared open that resolved it (docs-review-panel's
+      // own isCorrection-tagged branch) -- never by content(), which an ORDINARY pending-list click or a
+      // watch-triggered reopen also reaches. Before this split, content() checked the correction cache for
+      // ANY id, so once an artifact was corrected and the ordinary document became approvable again, a
+      // plain pending-list open (no intervening declaration) still returned the stale, blocked preview.
+      const frozen = correctionContent.get(id);
+      if (frozen === undefined) throw new Error(`correctionContentFor: ${id} has no frozen correction preview (not currently resolved as a correction target)`);
+      return frozen;
+    },
+
     async content(idOrPath: string): Promise<DocsContent> {
-      // Code review round 6 finding 1: a correction target's content is its OWN frozen preview
-      // (correctionPresentable()'s own read), returned verbatim -- never a second, separately-timed
-      // workflow.deliveryEvidence call that could show or digest DIFFERENT bytes than what was actually
-      // previewed and approved.
-      const frozen = correctionContent.get(idOrPath);
-      if (frozen !== undefined) return frozen;
       // ISSUE-6dbf14435972af7a: an artifact id with no document (no mdPath mapping, e.g. an
       // AMD amendment) is read through the daemon's evidence IPC, which renders the record.
       if (noDocIds.has(idOrPath)) {

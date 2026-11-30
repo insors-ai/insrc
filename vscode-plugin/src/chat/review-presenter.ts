@@ -38,7 +38,9 @@ export interface ReviewPresenterDeps {
    *  name `pendingDocuments()` did not recognize, with exactly those leftover names; optional, so an older
    *  daemon (or a presenter that never needs this) can omit it with no change in behavior. */
   correctionPresentable?(names: readonly string[]): Promise<readonly CorrectionPresentable[]>;
-  open(target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey: string }): void;
+  /** `isCorrection` is set only for a correction target (never inferred from `mdPath === ''` alone --
+   *  an ordinary document-less record, e.g. AMD, has that too) -- code review round 7 findings 2/3. */
+  open(target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey: string; readonly isCorrection?: true }): void;
   readonly log: ChatPanelLogger;
 }
 
@@ -105,7 +107,7 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
     }
   }
 
-  function open(state: TurnState, doc: PendingDocument, openedThisDeclaration: Set<string>): void {
+  function open(state: TurnState, doc: PendingDocument, openedThisDeclaration: Set<string>, isCorrection: boolean): void {
     // Dedup is PER DECLARATION (E202611031bd72813:S001 t7): the same document named twice in ONE
     // insrc_present opens once, but a LATER declaration opens again under a fresh presentKey.
     // An open that threw is never retried within the turn.
@@ -113,7 +115,12 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
     // Marked first: an open that throws is not tried again in this turn.
     openedThisDeclaration.add(doc.id);
     try {
-      deps.open({ artifactId: doc.id, mdPath: doc.mdPath, presentKey: presentKeyOf(doc.id, ++hostPresentSeq) });
+      // Code review round 7 findings 2/3: `isCorrection` tells the host this open is a correction
+      // target SPECIFICALLY -- never inferred later from the id alone, since the same id can ALSO be
+      // on the ordinary pending list while a correction is live. The host uses it to force read-only
+      // (no Approve or Reject) and to read the one frozen preview through its own dedicated call,
+      // never the ordinary content path an unrelated later open of the same id might take.
+      deps.open({ artifactId: doc.id, mdPath: doc.mdPath, presentKey: presentKeyOf(doc.id, ++hostPresentSeq), ...(isCorrection ? { isCorrection: true } : {}) });
     } catch (err) {
       state.failed.add(doc.id);
       log.error(`review presenter: ${doc.id} could not be opened: ${errorText(err)}`);
@@ -153,7 +160,7 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
                     // broader matching handles the primary pending list.
                     const correctionDoc = corrections?.find((d) => d.requestedName === name);
                     if (correctionDoc !== undefined) {
-                      open(state, correctionDoc, openedThisDeclaration);
+                      open(state, correctionDoc, openedThisDeclaration, true);
                       if (!state.failed.has(correctionDoc.id) && openedThisDeclaration.has(correctionDoc.id)) outcome.opened.push(name);
                       continue;
                     }
@@ -165,7 +172,7 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
                       outcome.notPending.push(name);
                       continue;
                     }
-                    open(state, doc, openedThisDeclaration);
+                    open(state, doc, openedThisDeclaration, false);
                     // The name is shown when its document is open (this declaration opened it, or an
                     // earlier name in the same declaration did); a failed open is left out.
                     if (!state.failed.has(doc.id) && openedThisDeclaration.has(doc.id)) outcome.opened.push(name);

@@ -206,7 +206,7 @@ async function fakeDaemonByMethod(byMethod: Record<string, unknown>): Promise<{ 
 test('insrc_present falls back to workflow.correctionPresentable for a name the pending list does not recognize (a TASK, or an already-approved head)', async () => {
 	const daemon = await fakeDaemonByMethod({
 		'workflow.pending': { artifacts: [] },
-		'workflow.correctionPresentable': { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] },
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef', description: '', body: {}, citations: [] }] },
 	});
 	try {
 		const out = await handleInsrcPresent(
@@ -215,8 +215,35 @@ test('insrc_present falls back to workflow.correctionPresentable for a name the 
 		);
 		// code review round 4 finding 3: a name resolved only through the correction fallback also returns
 		// its headHash, so the caller can bind the eventual insrc_workflow_correct call back to this preview.
-		assert.deepEqual(JSON.parse(text(out)), { presented: ['TASK-abc-s1-t1'], notPending: ['TASK-abc-s1-t9'], correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' } });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['TASK-abc-s1-t1'], notPending: ['TASK-abc-s1-t9'],
+			correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' },
+			correctionContent: { 'TASK-abc-s1-t1': { description: '', body: {}, citations: [] } },
+		});
 		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+	} finally { await daemon.close(); }
+});
+
+test("code review round 7 finding 1: the correction fallback's answer also carries correctionContent (description/body/citations), the SAME read the digest covers, so the controller can present a summary bound to exactly what the eventual correction call will certify -- never a separate read of its own", async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [] },
+		'workflow.correctionPresentable': {
+			presentable: [{
+				requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef',
+				description: 'redrafted task', body: { title: 'redrafted' }, citations: ['TASK-abc-s1-t1#2'],
+			}],
+		},
+	});
+	try {
+		const out = await handleInsrcPresent(
+			{ documents: ['TASK-abc-s1-t1'] },
+			{ connect: daemon.connect, resolveRepo: repoIs('/repo') },
+		);
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['TASK-abc-s1-t1'], notPending: [],
+			correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' },
+			correctionContent: { 'TASK-abc-s1-t1': { description: 'redrafted task', body: { title: 'redrafted' }, citations: ['TASK-abc-s1-t1#2'] } },
+		});
 	} finally { await daemon.close(); }
 });
 
@@ -232,10 +259,14 @@ test("insrc_present checks correction eligibility for EVERY name (code review ro
 test('insrc_present: a name BOTH on the ordinary pending list AND genuinely hash-mismatched is presented with a correctionDigests entry -- the correction answer wins, consistent with the VS Code presenter (code review round 5 finding 3)', async () => {
 	const daemon = await fakeDaemonByMethod({
 		'workflow.pending': PENDING, // LLD-abc-s5 is on the ordinary list too
-		'workflow.correctionPresentable': { presentable: [{ requestedName: 'LLD-abc-s5', artifactId: 'LLD-abc-s5', mdPath: '', headHash: 'deadbeef' }] },
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'LLD-abc-s5', artifactId: 'LLD-abc-s5', mdPath: '', headHash: 'deadbeef', description: '', body: {}, citations: [] }] },
 	});
 	try {
 		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
-		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [], correctionDigests: { 'LLD-abc-s5': 'deadbeef' } });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5'], notPending: [],
+			correctionDigests: { 'LLD-abc-s5': 'deadbeef' },
+			correctionContent: { 'LLD-abc-s5': { description: '', body: {}, citations: [] } },
+		});
 	} finally { await daemon.close(); }
 });

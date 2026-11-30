@@ -151,3 +151,60 @@ test('code review round 5 finding 1: openArtifact with an empty mdPath (a docume
   assert.deepEqual(contentCalls, ['TASK-abc-s1-t1'], 'content() is called with the real artifact id, never the empty mdPath sentinel');
   host.dispose();
 });
+
+test('code review round 7 finding 2/3: openArtifact with isCorrection:true always reads correctionContentFor (never content), and always posts readOnly:true even when the SAME id is also on the ordinary pending list', async () => {
+  const fc = fakeChannel();
+  const contentCalls: string[] = [];
+  const correctionCalls: string[] = [];
+  const client: DocsReviewClient = {
+    // The id IS also on the ordinary pending list -- the overlap finding 3 reproduces.
+    async pending() { return [{ id: 'DEF-abc-s1', kind: 'DEF', title: 'DEF', status: 'pending' }]; },
+    async content(idOrPath: string): Promise<DocsContent> {
+      contentCalls.push(idOrPath);
+      return { markdown: '# ordinary', openQuestions: [], blocked: false };
+    },
+    async correctionContentFor(id: string): Promise<DocsContent> {
+      correctionCalls.push(id);
+      return { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
+    },
+    async decide(): Promise<ReviewDecisionResult> {
+      return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
+    },
+  };
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
+  host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: '', quiet: true, presentKey: 'DEF-abc-s1#1', isCorrection: true });
+  await tick(); await tick();
+  assert.deepEqual(correctionCalls, ['DEF-abc-s1'], 'correctionContentFor() was read, carrying the frozen preview');
+  assert.deepEqual(contentCalls, [], 'content() was never called -- isCorrection always wins over the ordinary pending-list match');
+  const posted = fc.posted.find((p) => p.payload.type === 'docs-content')!;
+  assert.equal(posted.payload['markdown'], '# frozen preview');
+  assert.equal(posted.payload['readOnly'], true, 'readOnly is forced even though the id is also pending -- disables BOTH Approve and Reject in the webview');
+  host.dispose();
+});
+
+test('code review round 7 finding 2: an ORDINARY open (no isCorrection) of the SAME id never reads the frozen correction content, even while a correction for that id is conceptually live elsewhere', async () => {
+  const fc = fakeChannel();
+  const contentCalls: string[] = [];
+  const correctionCalls: string[] = [];
+  const client: DocsReviewClient = {
+    async pending() { return [{ id: 'DEF-abc-s1', kind: 'DEF', title: 'DEF', status: 'pending' }]; },
+    async content(idOrPath: string): Promise<DocsContent> {
+      contentCalls.push(idOrPath);
+      return { markdown: '# ordinary, now approvable again', openQuestions: [], blocked: false };
+    },
+    async correctionContentFor(id: string): Promise<DocsContent> {
+      correctionCalls.push(id);
+      return { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
+    },
+    async decide(): Promise<ReviewDecisionResult> {
+      return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
+    },
+  };
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
+  // A plain pending-list open: isCorrection omitted entirely, as an ordinary list-row click would.
+  host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: 'docs/e/S001/DEF.md' });
+  await tick(); await tick();
+  assert.deepEqual(correctionCalls, [], 'correctionContentFor() was never reached -- this open never declared isCorrection');
+  assert.deepEqual(contentCalls, ['DEF-abc-s1'], 'content() took the ordinary (pending-list, by-id) path');
+  host.dispose();
+});

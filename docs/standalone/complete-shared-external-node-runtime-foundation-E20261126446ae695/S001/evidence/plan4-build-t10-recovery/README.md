@@ -59,3 +59,8 @@ disposed the managed home. UTM was stopped normally. See
 T9 passed on the corrected source and Linux qualified. T10 remains blocked by
 the reproducible macOS bootstrap timeout. This attempt made no installer source
 or qualification-policy changes.
+
+The daemon registered the serial results in BUILD and TESTS revision 45.
+The mapped Linux live check passed and the macOS live check failed. Typecheck
+passed. [The registered verdict](registered-serial-result.json) identifies the
+remaining macOS qualification gate. The temporary repo settings were restored.

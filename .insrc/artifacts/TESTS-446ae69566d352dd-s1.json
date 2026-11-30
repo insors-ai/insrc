@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 44,
-        "contentHash": "7d8282a310aa54ecf5556893f28217fad6bfb8f09fb61e231531110542225546",
-        "at": "2026-11-30T15:28:38.531Z",
+        "number": 45,
+        "contentHash": "525f0f01f15fed66bea146c361375b058fa3322f1dff574d1c33ade49ef43fd2",
+        "at": "2026-11-30T18:21:21.136Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-30T15:28:38.488Z",
+    "updatedAt": "2026-11-30T18:21:21.106Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 44
+    "revision": 45
   },
   "body": {
     "tasks": [
@@ -2482,8 +2482,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "1530e693d",
-        "ranAt": "2026-11-30T13:39:40.461Z",
+        "commit": "652ca9157",
+        "ranAt": "2026-11-30T18:21:21.106Z",
         "testsPassed": false,
         "tests": [
           {
@@ -2494,7 +2494,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached."
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-serial-audit.json and macos-serial-fail.tar.gz, run 371f076c-2f73-4402-b976-1d36b78a7734, on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19. Real bootstrap publication hit its 2400000 ms deadline, native app checks were not reached, and all original actors closed and the managed home was disposed."
             }
           },
           {
@@ -2504,8 +2504,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached."
+              "result": "pass",
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-audit.json and linux-serial-pass.tar.gz, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19; live acquisition, offline same inode, Linux dash three signals, app-only source build, installed consumer and writable SDK, 46 positively closed original command identities, original foreground exit 0 and managed home disposed."
             }
           },
           {
@@ -2537,7 +2537,7 @@
             "file": "src/installer/__tests__/controller-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 368,
+            "durationMs": 262,
             "titles": [
               {
                 "title": "native publication remains gated without exact target runtime and live qualification",
@@ -2554,7 +2554,7 @@
             "file": "src/installer/__tests__/publisher.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 186,
+            "durationMs": 170,
             "titles": [
               {
                 "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope",
@@ -2564,7 +2564,7 @@
             "otherFailures": []
           }
         ],
-        "note": "reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke; OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke"
+        "note": "reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke"
       }
     ]
   },

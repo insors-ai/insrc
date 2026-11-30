@@ -596,17 +596,17 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 ## t10
 
-Run at 2026-11-30T13:39:40.461Z on commit `1530e693d`. Tests check: **failed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-30T18:21:21.106Z on commit `652ca9157`. Tests check: **failed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
-reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke; OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke
+reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke
 
 **live: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-serial-audit.json and macos-serial-fail.tar.gz, run 371f076c-2f73-4402-b976-1d36b78a7734, on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19. Real bootstrap publication hit its 2400000 ms deadline, native app checks were not reached, and all original actors closed and the managed home was disposed.
 
 **live: OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-audit.json and linux-serial-pass.tar.gz, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19; live acquisition, offline same inode, Linux dash three signals, app-only source build, installed consumer and writable SDK, 46 positively closed original command identities, original foreground exit 0 and managed home disposed.
 
 **live: unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests**
 
@@ -620,5 +620,5 @@ Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalon
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/controller-store.test.ts` | 0 | 2 | 0.4 s |  |
+| `src/installer/__tests__/controller-store.test.ts` | 0 | 2 | 0.3 s |  |
 | `src/installer/__tests__/publisher.test.ts` | 0 | 1 | 0.2 s |  |

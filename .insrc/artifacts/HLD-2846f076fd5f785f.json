@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.epic",
-    "runId": "wf-1795803141296-eodyo2",
+    "runId": "wf-1796040388599-xrq28c",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-27T18:13:36.281Z",
+    "createdAt": "2026-11-30T12:13:03.922Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,76 +15,37 @@
         }
       ]
     },
-    "elapsedMs": 67457,
+    "elapsedMs": 387483,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "ba109d32e3ee5af348ba9773830ca3e1a10cafca355217ae73a55fc11a1d6e44",
-        "at": "2026-11-27T18:13:39.534Z",
+        "number": 6,
+        "contentHash": "0f61366b390d0bd312bab609477fad76507ba94e82dac3947bcc279b1973efe7",
+        "at": "2026-11-30T12:13:06.643Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 5,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-27T18:20:30.263Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 5,
+    "revision": 6,
     "questionResolutions": {
       "q5818e4e2": {
         "question": "BACKFLOW REQUIRED BEFORE BUILD — Current DEF k3, FR005, S001 FR001/lc1/lc2 and ac1/ac3 require the built-in editor. Proposed replacement: scratchpads open in one insrc-owned Milkdown + Crepe CustomTextEditorProvider pane on the real .md TextDocument; rich editing and insrc-owned lock/pencil/selection Send are in that pane; normal VS Code document save/conflict applies. Retire the old textarea/document-save protocol, not all webview rendering. Update/reapprove DEF and rebase/reapprove S001 LLD before PLAN/build; this HLD draft does not mutate or approve those upstream records.",
         "status": "resolved",
         "choice": "Full DEF/LLD rebase",
-        "rationale": "DEF revision 7 and HLD revision 5 have both been explicitly presented and approved by the user. DEF now replaces k3, S001 native-only clauses and records explicit click-only Send (ac4), with sibling stories/IDs preserved. This run is the required regeneration of the S001 LLD; its separate approval remains required before PLAN/build.",
-        "resolvedAt": "2026-11-27T18:31:41.505Z"
-      },
-      "qecf05066": {
-        "question": "The user previously accepted remembered lock mode for the built-in editor because no lock API existed. Milkdown allows insrc-owned locking. Proposed UX restores locked-by-default per new pane with pencil/lock controls; confirm this in the revised S001 LLD rather than silently treating a mode preference as mandatory to preserve.",
-        "status": "resolved",
-        "choice": "Keep remembered mode with insrc-owned pencil/lock controls",
-        "rationale": "The user explicitly accepted remembered mode earlier; no later request explicitly reverses that behavior. Preserve it rather than silently imposing a fresh lock on every open. Use an insrc-owned preference for Milkdown, initially locked when no preference exists, with per-pane immediate lock/pencil controls and future-pane remembered mode. Do not read or mutate the bundled editor's private storage. Declare this behavior in the new LLD for review.",
-        "resolvedAt": "2026-11-27T18:32:49.459Z"
-      },
-      "q414b9943": {
-        "question": "S001 LLD must define concrete synchronization/undo ownership, version rejection, pending-edit drain, conflict recovery, text/image insertion and save notifications. Libraries are not proof of working VS Code integration.",
-        "status": "resolved",
-        "choice": "VS Code TextDocument authority with a versioned extension-host bridge; no daemon document authority",
-        "rationale": "Approved HLD revision 5 explicitly makes TextDocument canonical and keeps editor integration client-side. Reject generated choices that add daemon editing/CRDT ownership. The LLD will specify serialized per-document edits, version checks, one in-flight proposal per pane, pending-edit drain before Send/save/undo, host undo/redo authority, error/draft recovery and scoped save notifications; none are claimed implemented or tested.",
-        "resolvedAt": "2026-11-27T18:33:34.001Z"
-      },
-      "q673cd46a": {
-        "question": "Qualify exact supported Markdown syntax and note-size budget against real files: zero writes on open, no silent loss of unknown content, custom links, front matter, HTML/comments and diagram fences. Unsupported edits preserve the original and report the limitation. No live qualification has been performed.",
-        "status": "resolved",
-        "choice": "Mandatory complete syntax/lifecycle qualification during implementation validation; explicit safe refusal in the LLD",
-        "rationale": "Approved HLD requires qualification before shipping and says no live qualification is yet performed; it does not require an implementation to exist before designing it. The LLD will define zero writes on open, no unknown-content loss, supported-syntax admission/refusal, a bounded size budget and exhaustive real-corpus plus adversarial round-trip/host tests. No best-effort silent degradation or qualification waiver. Failed qualification blocks build validation/approval.",
-        "resolvedAt": "2026-11-27T18:34:10.738Z"
-      },
-      "qb4c00c97": {
-        "question": "Shared sc1/sc2/sc3 and all story dependencies remain unchanged. S007 owns persisted repo association and rename/move/archive identity; S008 owns cited attachments. No need for an ERD because this revision adds no new persistent entity relationship; component, sequence and illustrative one-pane UX definitions document the changed boundary.",
-        "status": "resolved",
-        "choice": "Component + sequence + illustrative one-pane UX; no unnecessary ERD",
-        "rationale": "This exact artifact set and unchanged sc1/sc2/sc3/sibling boundaries were presented in HLD revision 5 and approved. The new LLD will carry relevant definitions aligned to its concrete contracts; rendering is evidence of the mock/diagram only, not a live editor proof.",
-        "resolvedAt": "2026-11-27T18:34:31.080Z"
+        "rationale": "Carry forward the already-recorded decision from approved HLD revision5; this narrow scheduling revision does not reopen it. Prior rationale: DEF revision 7 and HLD revision 5 have both been explicitly presented and approved by the user. DEF now replaces k3, S001 native-only clauses and records explicit click-only Send (ac4), with sibling stories/IDs preserved. This run is the required regeneration of the S001 LLD; its separate approval remains required before PLAN/build.",
+        "resolvedAt": "2026-11-30T12:13:43.923Z"
       }
     }
   },
@@ -150,7 +111,7 @@
           "sc1"
         ],
         "depends": [],
-        "internal": "Milkdown + Crepe hosted in one VS Code CustomTextEditorProvider pane is private to s1. It owns rendering/editing, per-pane lock/pencil controls, explicit selection Send popup, versioned transaction/document synchronization, local asset packaging and TextDocument lifecycle integration. It preserves the .md file and sc1 identity, replaces the old textarea/save protocol atomically and retains browse/new/delete/send/list-refresh behavior. Locked mode keeps selection and Send available; a custom tooltip may be needed because default formatting toolbars can hide when read-only. No s8 attachments, s7 metadata persistence, backlinks or search ranking are implemented here."
+        "internal": "Milkdown + Crepe hosted in one VS Code CustomTextEditorProvider pane is private to s1. It owns rendering/editing, per-pane lock/pencil controls, explicit selection Send popup, versioned transaction/document synchronization, local asset packaging and TextDocument lifecycle integration. It preserves the .md file and sc1 identity, replaces the old textarea/save protocol atomically and retains browse/new/delete/send/list-refresh behavior. Locked mode keeps selection and Send available; a custom tooltip may be needed because default formatting toolbars can hide when read-only. No s8 attachments, s7 metadata persistence, backlinks or search ranking are implemented here. Scheduling compatibility repair: S003's existing open task10 may repair obsolete, unaccepted configured-renderer validation scheduling in the reused S001 pane modules. This is not an ownership transfer: S001 retains sc1, rendering/editing, the validator proof lifecycle and all native TextDocument/recovery/action authority; the independent native host verifier and its document-owned executor are unchanged. The detailed S003 LLD must specify safe retirement, readiness, epoch fencing, accepted-handoff protection and failure handling before implementation. No shared contract, public IPC, storage representation or additional feature surface is introduced. [[c44]] [[c45]]"
       },
       {
         "storyId": "s2",
@@ -166,7 +127,7 @@
         "storyId": "s3",
         "owns": [],
         "depends": [],
-        "internal": "Find-in-note's match highlighting, wraparound navigation, and collapsed-section reveal operate entirely on the open editor's live text buffer — no cross-story data or contract is produced or consumed."
+        "internal": "Find-in-note's match highlighting, wraparound navigation, and collapsed-section reveal operate entirely on the open editor's live text buffer — no cross-story data or contract is produced or consumed. For the still-open task10 only, S003 may implement and qualify the explicitly permitted scheduling compatibility repair in reused S001 renderer internals described in the S001 boundary. It does not take ownership of those internals, alter source/proof authority or add a new shared/public contract. Existing tasks1-9 and completed-story records remain historical evidence; the repair needs approved detailed design and full current-runtime requalification. [[c46]]"
       },
       {
         "storyId": "s4",
@@ -226,10 +187,10 @@
       }
     ],
     "nonFunctional": {
-      "performance": "The list panel (s2) must not re-parse every on-disk pad file per render; sc3's read-model is served from the daemon's index instead. Backlink-query latency targets and the note-size cap for sc2's new daemon IPC are explicitly an open PRD decision (DEF §8) to resolve before s2/s5/s6 build. Avoid full reparses/echo loops on selection updates; set a supported note-size/performance budget in S001 LLD.",
+      "performance": "The list panel (s2) must not re-parse every on-disk pad file per render; sc3's read-model is served from the daemon's index instead. Backlink-query latency targets and the note-size cap for sc2's new daemon IPC are explicitly an open PRD decision (DEF §8) to resolve before s2/s5/s6 build. Avoid full reparses/echo loops on selection updates; set a supported note-size/performance budget in S001 LLD. S003 qualification retains full1MiB source and2MiB messages, the300ms trailing typing gap with no continuous-typing maximum wait, <=150ms median trusted-keystroke render and <=1500ms ordinary p95/latest sustained/burst/resumed canonical acknowledgement. Query-to-two-RAF-paint p95<=500ms, mounted navigation p95<=150ms and lazy reveal<=2s remain. A superseded unaccepted renderer validation must not force the latest idle candidate to wait for a full obsolete validation; one live configured executor and one newest candidate bound resource ownership. Only the renderer may opt into safe retirement; native host verification stays independent and unchanged. These are design/qualification requirements, not a performance claim: final current resumed1681.2ms remains failed until corrected and rerun on both required hosts with all40typing samples, all slow/cold/failed attempts, exact resource/source/runtime/tool/corpus hashes and owned cleanup. [[c44]] [[c45]] [[c46]]",
       "security": "The home-dir scratchpad store stays outside repo enrollment per k4; the daemon's new index only joins validated target identity (sc1/sc2), never widening default document search or repo registration to the store itself. Bundle editor assets locally under CSP. Validate bridge actions, target URI and version; no arbitrary file paths, command dispatch or cloud calls from document content. Library AI features remain disabled. Native I/O follows accepted VS Code behavior; guarded store operations remain distinct.",
       "observability": "Log identity/version and operation failures without note text. Surface unsupported syntax and synchronization errors while preserving original content/drafts. Distinguish fake tests from live host evidence.",
-      "durability": "sc1's stableId must survive rename/move/archive/restore (s7); the daemon index's reconciliation strategy against the home-dir store's actual file state (so it never serves a stale binding indefinitely) is a design.story decision. Never write/normalize merely by opening a file. Unknown syntax, custom links and diagram fences must round-trip or unsafe edits must be refused with the original preserved. Never silently overwrite newer revisions. Validate cross-window conflict, undo/redo, reload and recovery against normal VS Code behavior."
+      "durability": "sc1's stableId must survive rename/move/archive/restore (s7); the daemon index's reconciliation strategy against the home-dir store's actual file state (so it never serves a stale binding indefinitely) is a design.story decision. Never write/normalize merely by opening a file. Unknown syntax, custom links and diagram fences must round-trip or unsafe edits must be refused with the original preserved. Never silently overwrite newer revisions. Validate cross-window conflict, undo/redo, reload and recovery against normal VS Code behavior. Scheduling repair must preserve accepted proof handoffs until exact canonical confirmation or explicit existing revocation; it must never kill an accepted handoff merely to satisfy a latency target, adopt an unverified base, skip fidelity checks or allow retired epochs to publish/accept/confirm. Latest work uses the actual canonical snapshot and a fresh independently verified base after retirement. Any retirement/startup/timeout failure retains staged Markdown and fails closed; native Save/Undo/Redo/autosave/lock/Send, deletion, conflict, reload and interruption/recovery barriers remain. Completed records, original failed qualification and original task/issue identities are not reset by this HLD revision."
     },
     "rolloutOverview": {
       "phases": [
@@ -260,7 +221,7 @@
             "s7"
           ],
           "rationale": "These four depend only on s1 (not on each other) and can land in parallel once Phase A ships; together with Phase B1's s5, they deliver sc3 (owned by s2) — one of the two contracts Phase C's consumers need. sc2 (owned by s5) ships separately in Phase B1. Split from s5 because none of these four stories touch the new daemon index's risk surface, so they should not sit behind its flag.",
-          "backwardCompat": "s2 changes existing, relied-upon behavior: the chat menu cap moves from 5 to 10 and the list panel moves from an unbounded table to a 20-item cap with previews — users with more than 20 existing pads must still be able to reach older ones via search. s7's identity work must not orphan pads created before stable IDs existed.",
+          "backwardCompat": "s2 changes existing, relied-upon behavior: the chat menu cap moves from 5 to 10 and the list panel moves from an unbounded table to a 20-item cap with previews — users with more than 20 existing pads must still be able to reach older ones via search. s7's identity work must not orphan pads created before stable IDs existed. For S003task10, first approve this boundary clarification and its detailed scheduling LLD; then requalify the unchanged full workloads before task11. Do not reset S001/S002 completion or S003 tasks1-9, change issue identities or relax latency/source bounds.",
           "featureFlag": null
         },
         {
@@ -289,12 +250,12 @@
         {
           "area": "Upstream requirement alignment",
           "why": "Current DEF k3 and S001 acceptance/local constraints explicitly require the built-in Markdown editor, conflicting with this user-selected replacement.",
-          "mitigation": "Carry the proposed replacement wording in this HLD; update/reapprove DEF, then regenerate/reapprove S001 LLD before PLAN/build. HLD approval alone does not silently rewrite those records."
+          "mitigation": "Carry the proposed replacement wording in this HLD; update/reapprove DEF, then regenerate/reapprove S001 LLD before PLAN/build. HLD approval alone does not silently rewrite those records. The original PhaseA alignment is historical and completed in the S001 built record; this scheduling revision does not reopen that earlier editor-framework migration."
         },
         {
           "area": "Markdown preservation and synchronization",
-          "why": "A rich editor serializer may normalize or discard unsupported Markdown; independent histories and stale patches can overwrite user edits.",
-          "mitigation": "Use TextDocument as authority, define versioned transactions/undo ownership in LLD, never save on open, and run lossless/unsupported-syntax, undo/redo, external-edit and multi-window conflict fixtures. Refuse unsafe edits and retain original/draft content."
+          "why": "A rich editor serializer may normalize or discard unsupported Markdown; independent histories and stale patches can overwrite user edits. Retiring an executor can also lose a still-accepted proof handoff or admit a stale epoch if its lifecycle is not distinguished from obsolete unaccepted CPU work.",
+          "mitigation": "Use TextDocument as authority, define versioned transactions/undo ownership in LLD, never save on open, and run lossless/unsupported-syntax, undo/redo, external-edit and multi-window conflict fixtures. Refuse unsafe edits and retain original/draft content. Preserve accepted handoffs and both independent verification paths; retire only explicitly obsolete unaccepted renderer work, fail closed on lifecycle errors, and requalify full1MiB/40sample acknowledgement plus source/action/interruption recovery on floor/current. Final current resumed1681.2ms remains failed; this design is not evidence that the unchanged1500ms gate has passed."
         },
         {
           "area": "Single-pane UX and packaged assets",
@@ -306,45 +267,35 @@
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Daemon-owned index plus a Milkdown custom text editor backed by VS Code TextDocument",
-        "oneLineSummary": "Keep the established daemon framework; use a single library-backed editable scratchpad pane with VS Code as document authority.",
-        "approach": "Preserve the HLD's daemon-owned, private repository-keyed link/backlink and list read-model framework, sc1/sc2/sc3 ownership and every story dependency. Replace only S001's editor substrate with Milkdown + Crepe inside a CustomTextEditorProvider view of the existing Markdown file. VS Code TextDocument is canonical for dirty state, save/conflict and backups.\n\nInsrc owns presentation, editable/locked state and a selection Send action in that same pane. The editor's transaction stream is version-synchronized to the TextDocument; host-origin changes are synchronized back without feedback loops or duplicate undo histories. No separate reader, clipboard workaround, local cloud client or patched built-in editor. All syntax fidelity and lifecycle claims require validation before shipping.",
+        "name": "Retain the native-document framework with explicit compatibility-repair scope",
+        "oneLineSummary": "Keep Milkdown/Crepe, native TextDocument authority and daemon index; permit the open Find task to repair reused renderer scheduling while its S001 ownership stays explicit.",
+        "approach": "The existing framework remains intact: Milkdown/Crepe inside one VSCode CustomTextEditorProvider, native TextDocument source/undo/save authority, private daemon-backed scratchpad read models, locally packaged assets, and the current story/shared-contract graph. S001 continues to own sc1 and validation lifecycle; S002 continues to own saved-note search and list contracts.\n\nClarify S003 task10's bounded compatibility repair: obsolete unaccepted renderer validation may be retired so the latest candidate can meet the unchanged300ms trailing-idle and1500ms acknowledgement gates. Accepted proof handoffs remain pinned until exact canonical confirmation; configured/native verification remain independent, with one configured executor, full fidelity checks and no IPC/storage changes. Require the detailed LLD and both-host full workload requalification; preserve historical completed records.",
         "pros": [
-          "Direct control of the selection toolbar and lock state without a VS Code selection API dependency.",
-          "Real .md file and standard VS Code document lifecycle are retained while existing daemon contracts remain unchanged.",
-          "The user-selected component supplies rich editing rather than another bespoke textarea/save protocol."
+          "Preserves all existing shared contracts, persisted Markdown, completed S001/S002 builds and S003 tasks1-9.",
+          "Authorizes only the scheduling compatibility repair required by the still-open1500ms gate, retaining accepted-proof authority and one-worker ownership.",
+          "Does not add a general validation service, native method or replacement index/editor framework."
         ],
         "cons": [
-          "Requires DEF native-editor-only clauses and S001 LLD to be amended and reapproved before build.",
-          "Transaction mapping, undo coordination, external edits, unsupported syntax preservation, images and locked-mode selection require integration work and evidence; no lossless guarantee is assumed."
+          "Performance success remains empirical: the final1681.2ms resumed failure remains blocking until the LLD repair is built and requalified.",
+          "The S003 LLD must explicitly distinguish permitted executor retirement from S001's non-transferable source/host authority."
         ],
-        "costEstimate": "L",
-        "assumptionsRelied": [
-          "c1",
-          "c16",
-          "c24"
-        ]
+        "costEstimate": "L"
       },
       {
         "id": "a2",
-        "name": "Daemon-owned index plus a Milkdown webview with store-owned document lifecycle",
-        "oneLineSummary": "Use the same single-pane library but make insrc's guarded store own editing and save state.",
-        "approach": "Keep the same daemon index and shared contracts, embedding Milkdown in an editor-area webview with its own buffer and guarded ScratchStore persistence. Selection Send and locking are fully owned, and the existing store is the only publisher.\n\nInsrc must additionally own dirty tracking, Save commands, backup recovery, external-file synchronization, conflicts and undo persistence for the custom document model. This avoids relying on native file I/O but moves responsibility away from the standard TextDocument flow the user accepted.",
+        "name": "Shared validation scheduling service within the existing native-document framework",
+        "oneLineSummary": "Expose a new cross-story scheduling contract owned by S001 and consumed by editor features.",
+        "approach": "Retain the same Milkdown/native-document/daemon-index framework but extract validation resource scheduling into an explicit cross-story service, owned by S001. Other pane features would consume an API for candidate submission, cancellation, readiness and confirmation.\n\nThis creates a new shared contract and dependency surface for lifecycle and admission scheduling rather than permitting a narrow repair inside the existing private renderer. It would require a broader HLD/LLD migration and qualification across all service consumers, while still preserving all current data and latency requirements.",
         "pros": [
-          "Selection and lock UI remain in one pane.",
-          "Store-owned writes can retain the store's own existing guards."
+          "Makes scheduler ownership and consumption a separately documented architectural boundary.",
+          "Can centralize executor retirement semantics if multiple independent feature consumers later need them."
         ],
         "cons": [
-          "Duplicates document lifecycle infrastructure and departs from the user-accepted normal VS Code save boundary.",
-          "More application-owned failure/recovery behavior and maintenance than a CustomTextEditorProvider."
+          "Adds a shared API and consumer migration unsupported by the current single pane/observer use case.",
+          "Broadens an open Find qualification fix into cross-story service design, increasing validation and compatibility scope without an additional current requirement."
         ],
         "costEstimate": "L",
-        "assumptionsRelied": [
-          "c1",
-          "c16",
-          "c24"
-        ],
-        "reasonRejected": "Duplicates save/backup/conflict lifecycle and loses the selected normal VS Code document boundary."
+        "reasonRejected": "Possible but unnecessary surface expansion: k3/k6 partial and broader migration cost with no present second consumer requirement."
       }
     ],
     "chosenAlternative": "a1",
@@ -654,6 +605,36 @@
       "kind": "analyze-bundle",
       "ref": "design.epic/context.assemble — scratchpad profile/import/convention and selection-reuse analysis",
       "quotedText": "Existing scratchpad controller, store, scratch host, activation and tests provide integration seams. Graph coverage is incomplete and supplemented by direct reads."
+    },
+    {
+      "id": "c44",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-idle-validation.ts:15-67",
+      "quotedText": "One running immutable candidate and the latest typing generation."
+    },
+    {
+      "id": "c45",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-validation-client.ts:139-168",
+      "quotedText": "Superseded work loses candidate publication rights; only explicit revocation also clears an established source proof."
+    },
+    {
+      "id": "c46",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json",
+      "quotedText": "Final foreground floor passes; final foreground current resumed sample39 is1681.2ms."
+    },
+    {
+      "id": "c47",
+      "kind": "analyze-bundle",
+      "ref": "design.epic/context.assemble — validation scheduling discovery",
+      "quotedText": "Located ScratchIdleValidation, observeScratchMarkdown, ScratchValidationClient and the browser validator factory; source inspection supplements incomplete usage graph."
+    },
+    {
+      "id": "c48",
+      "kind": "stakeholder",
+      "ref": "Current conversation: retain1500ms and design validation-scheduling fix",
+      "quotedText": "Keep 1.5 s and design a validation-scheduling fix (recommended) - yes"
     }
   ]
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "platform": "macos",
+    "target": {
+      "os": "darwin",
+      "arch": "arm64",
+      "baseline": "macos27.2.1-utm-arm64"
+    },
+    "start": "2026-11-30T12:13:45.528Z",
+    "finish": "2026-11-30T13:35:06.403Z",
+    "source": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+    "runId": "2c28b4b9-5069-4ee7-83cb-c13716532faf",
+    "foregroundExitCode": 1,
+    "homeCleanup": {
+      "status": "disposed",
+      "capturedOriginalRoot": "/Users/insrc/insrc-t10-recovery.82nKYzT4/qual/iq-3zPWmd/hwYS38F",
+      "actorDisposition": "original-scope-confirmed-closed"
+    },
+    "failure": "Real bootstrap publication fixture hit the 40-minute timeout. Cancellation case passed.",
+    "sha256": "58609ee0c83e32567d06f83924b557677fd712cce1f3652efcaab95163ed389b"
+  },
+  {
+    "platform": "linux",
+    "target": {
+      "os": "linux",
+      "arch": "arm64",
+      "baseline": "ubuntu22.04-orbstack-arm64"
+    },
+    "start": "2026-11-30T12:05:14.378Z",
+    "finish": "2026-11-30T13:27:28.419Z",
+    "source": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+    "runId": "29c6604a-ed38-47b6-b4c4-2ce521c7ecad",
+    "foregroundExitCode": 1,
+    "homeCleanup": {
+      "status": "disposed",
+      "capturedOriginalRoot": "/home/insrctest/insrc-t4-recovery.mKbhjvLG/t10-qual.hNGJva4r/iq-khETPs/h62KhAZ",
+      "actorDisposition": "original-scope-confirmed-closed"
+    },
+    "failure": "Real bootstrap publication fixture hit the 40-minute timeout. Cancellation case passed.",
+    "sha256": "ea447dc6047b6e3a482537285b192efea843d209756208946f0b8c28b0f743c5"
+  }
+]

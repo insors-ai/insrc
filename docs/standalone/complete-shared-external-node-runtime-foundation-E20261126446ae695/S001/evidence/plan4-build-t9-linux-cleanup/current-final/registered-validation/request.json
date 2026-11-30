@@ -1,0 +1,113 @@
+{
+  "phase": "validate",
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "epicHash": "446ae69566d352dd",
+  "target": "s1/t9",
+  "tests": [
+    {
+      "name": "descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1"
+        }
+      ]
+    },
+    {
+      "name": "legacy-embedded-runtime-formats-rejected-without-adoption",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1"
+        },
+        {
+          "file": "src/installer/__tests__/dev-metadata.test.ts",
+          "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1"
+        }
+      ]
+    },
+    {
+      "name": "verified-runtime-and-control-reuse-offline-across-bundle-and-dev",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/dev-runtime.test.ts",
+          "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process"
+        }
+      ]
+    },
+    {
+      "name": "S3-Ollama-consent-retention-agent-recommendations-and-install-only-Retry-preserved",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "terminal consent binds exact dependency offer and never installs coding CLIs"
+        },
+        {
+          "file": "src/installer/__tests__/install-retry.test.ts",
+          "title": "explicit-install-retry-completes-cleanup-before-fresh-install"
+        },
+        {
+          "file": "src/installer/__tests__/install-retry.test.ts",
+          "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release"
+        }
+      ]
+    },
+    {
+      "name": "terminal-install-success-ready-lock-release-same-terminal-TUI-and-failure-no-TUI-preserved",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "ready commit and lock release precede same terminal installed TUI"
+        },
+        {
+          "file": "src/installer/__tests__/terminal-install.test.ts",
+          "title": "cancel install failure and post install TUI error preserve correct outcome"
+        }
+      ]
+    },
+    {
+      "name": "final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression",
+      "reported": {
+        "result": "pass",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/full-scoped-regression.json; all67files/345cases at c7fbec58e across the exact disjoint current coordinator runs8b238138-98ab-401b-90b9-913ada706704 and f5b8e3f4-c6ee-41ac-943b-4d0969bc1922. The first current36cases were not redundantly rerun. Identical source/output fingerprints and positive original closure for both parts; no historical6d8 passes relabeled."
+      }
+    },
+    {
+      "name": "shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup retains a declared internal pair when original resource closure fails"
+        },
+        {
+          "file": "src/installer/__tests__/qualification-runtime.test.ts",
+          "title": "native qualifier preserves a pre-publication runtime failure and closes its original resources"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "owned runtime cleanup disposes declared node-gyp output pairs only after original actor and resource closure"
+        },
+        {
+          "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+          "title": "dev fixture node-gyp discovery retains external aliases mismatched companions and unrelated pairs before chmod"
+        }
+      ]
+    },
+    {
+      "name": "review-dispositions-and-current-evidence-reconcile-all32LLDsubjects-without-historical-rerun-claims",
+      "reported": {
+        "result": "pass",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json; controller/summary.json. Current29non-native subjects and all32prior dispositions reconciled, with the new Linux fixture issue traced to T9 and exact known-pair guards. Three live/target guard subjects still belong to T10; no current native pass claimed by this gate."
+      }
+    }
+  ],
+  "summary": "T9 node-gyp fixture correction and current regression reconciliation: c7fbec58e passed the exact67-file/345-test scoped foundation regression across two disjoint current runs, with zero failures/skips/cancellations, positive original owned-group cleanup and85 matching admission/close/disposal identities. The direct controller selection passed all22 cases serially without force-exit; an initial missing-serialization operator invocation and its three harness-busy refusals are retained separately, with no software change or lease adoption. Input/output fingerprints remain exact; evidence-only commit26ff0cc73 is source/policy equivalent to c7. Reviewed127 source routes (125 unchanged, two corrected), reconciled all32 prior review dispositions and32 LLD subjects:29 non-native subjects pass, three current native/target-guard subjects remain T10. Evidence is in evidence/plan4-build-t9-linux-cleanup/current-final. Approved LLD8/PLAN4 and public contracts/entity relationships/UX are unchanged; diagram rendering was not repeated and is not claimed. Host v2/Ollama and old uncertain roots remain untouched. Windows/x64 native qualification, daemon activation, release enablement and final human Story BUILD approval are not claimed."
+}

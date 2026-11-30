@@ -38,8 +38,14 @@ criteria: 29 non-native subjects pass; three native/target-guard subjects remain
 owned by T10. Existing design/diagram source is unchanged. Rendering was not
 repeated and is not claimed.
 
-This directory records the completed T9 self-checks. Registered T9 validation
-and subsequent current-source T10 qualification are separate remaining gates.
+This directory records the completed T9 self-checks. `registered-validation/`
+retains the later registered T9 pass at evidence commit `26ff0cc73`: BUILD39,
+TESTS39, all 13 unique mapped cases, clean typecheck and the exact Task build
+round. The single MCP call exceeded its 300-second client limit; completion was
+recovered from the original source-bound ledger without submitting a duplicate.
+All three temporary settings were restored and verified afterward. The old T10
+row retained inside the Story snapshots is historical, not new native evidence.
+Current-source T10 qualification remains required.
 The parent checkpoint and 6d8 native archives retain their original timestamps
 and source pins. The failed Linux home and all uncertain old roots remain
 preserved. Host v2/Ollama are untouched; Windows/x64 native qualification, daemon

@@ -1,0 +1,46 @@
+{
+  "records": [
+    {
+      "source": ".insrc/artifacts/BUILD-446ae69566d352dd-s1.json",
+      "retained": "build-39.json",
+      "bytes": 390363,
+      "sha256": "40ea20fdabab4ad5194763a5e72d3fd1cbb752d53d23358b4d83c760b4555673"
+    },
+    {
+      "source": ".insrc/artifacts/TESTS-446ae69566d352dd-s1.json",
+      "retained": "tests-39.json",
+      "bytes": 109328,
+      "sha256": "24005e8bd889c40e6b8b607816860209acc57bcbb1c395bcb97747a6f4610124"
+    },
+    {
+      "source": ".insrc/tmp/t9-nodegyp-gate/request.json",
+      "retained": "request.json",
+      "bytes": 6605,
+      "sha256": "076c3e8a755a3b7e39711583e9a8ba5bece5a024502d2422316cbf77583e4f53"
+    },
+    {
+      "source": ".insrc/tmp/t9-nodegyp-gate/mapping.json",
+      "retained": "mapping.json",
+      "bytes": 4970,
+      "sha256": "6ff4c98f0df107d41aadbd6429edd590e735e2c0934accb181b21110f99fc425"
+    },
+    {
+      "source": ".insrc/tmp/t9-nodegyp-gate/source-equivalence.json",
+      "retained": "source-equivalence.json",
+      "bytes": 27720,
+      "sha256": "045417b287250442a0b7adbc937238647735a4668f4b34ccaa35c867d806f001"
+    },
+    {
+      "source": ".insrc/tmp/t9-nodegyp-gate/settings.json",
+      "retained": "settings.json",
+      "bytes": 2452,
+      "sha256": "2d9b5bfbb010d1c0efdcef0ce938e7f1896cca0c00496c2593d2d2e8b48cb99e"
+    },
+    {
+      "source": ".insrc/tmp/t9-nodegyp-gate/settings-restored.json",
+      "retained": "settings-restored.json",
+      "bytes": 157,
+      "sha256": "e3d872071513e6c0088fe83ccd9ef8a3ad1bc6be71a8ce9f5273ddfc53eb1f66"
+    }
+  ]
+}

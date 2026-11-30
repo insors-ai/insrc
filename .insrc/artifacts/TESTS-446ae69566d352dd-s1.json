@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 38,
-        "contentHash": "d9dfd936707bda052af23d4a84370ecd2b59fd680036a0706f5593eabc0684bb",
-        "at": "2026-11-29T16:57:09.098Z",
+        "number": 39,
+        "contentHash": "7469af41108008a72b91c9fa6a0a429852f051ce90a7691d67d06b4c8b04abc1",
+        "at": "2026-11-30T00:02:13.791Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-29T16:57:09.043Z",
+    "updatedAt": "2026-11-30T00:02:13.725Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 38
+    "revision": 39
   },
   "body": {
     "tasks": [
@@ -2212,8 +2212,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "6d8bd5a35",
-        "ranAt": "2026-11-29T16:57:09.043Z",
+        "commit": "26ff0cc73",
+        "ranAt": "2026-11-30T00:02:13.725Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2314,7 +2314,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/full-scoped-regression.json; original 67-file owned coordinator run 702e9b18-e837-42d4-8032-68fdf2d300f6 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate."
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/full-scoped-regression.json; all67files/345cases at c7fbec58e across the exact disjoint current coordinator runs8b238138-98ab-401b-90b9-913ada706704 and f5b8e3f4-c6ee-41ac-943b-4d0969bc1922. The first current36cases were not redundantly rerun. Identical source/output fingerprints and positive original closure for both parts; no historical6d8 passes relabeled."
             }
           },
           {
@@ -2336,6 +2336,16 @@
                 "file": "src/installer/__tests__/qualification-runtime.test.ts",
                 "title": "native qualifier preserves a pre-publication runtime failure and closes its original resources",
                 "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+                "title": "owned runtime cleanup disposes declared node-gyp output pairs only after original actor and resource closure",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+                "title": "dev fixture node-gyp discovery retains external aliases mismatched companions and unrelated pairs before chmod",
+                "result": "pass"
               }
             ],
             "files": []
@@ -2348,7 +2358,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass."
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json; controller/summary.json. Current29non-native subjects and all32prior dispositions reconciled, with the new Linux fixture issue traced to T9 and exact known-pair guards. Three live/target guard subjects still belong to T10; no current native pass claimed by this gate."
             }
           }
         ],
@@ -2357,7 +2367,7 @@
             "file": "src/installer/__tests__/bundle.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 338,
+            "durationMs": 285,
             "titles": [
               {
                 "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
@@ -2370,7 +2380,7 @@
             "file": "src/installer/__tests__/dev-metadata.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 279,
+            "durationMs": 244,
             "titles": [
               {
                 "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
@@ -2383,7 +2393,7 @@
             "file": "src/installer/__tests__/dev-runtime.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 66375,
+            "durationMs": 69963,
             "titles": [
               {
                 "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
@@ -2396,7 +2406,7 @@
             "file": "src/installer/__tests__/install-retry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 708,
+            "durationMs": 638,
             "titles": [
               {
                 "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
@@ -2413,7 +2423,7 @@
             "file": "src/installer/__tests__/owned-runtime-home.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 213,
+            "durationMs": 278,
             "titles": [
               {
                 "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
@@ -2421,6 +2431,14 @@
               },
               {
                 "title": "owned runtime cleanup retains a declared internal pair when original resource closure fails",
+                "result": "pass"
+              },
+              {
+                "title": "owned runtime cleanup disposes declared node-gyp output pairs only after original actor and resource closure",
+                "result": "pass"
+              },
+              {
+                "title": "dev fixture node-gyp discovery retains external aliases mismatched companions and unrelated pairs before chmod",
                 "result": "pass"
               }
             ],
@@ -2430,7 +2448,7 @@
             "file": "src/installer/__tests__/qualification-runtime.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2425,
+            "durationMs": 2208,
             "titles": [
               {
                 "title": "native qualifier preserves a pre-publication runtime failure and closes its original resources",
@@ -2443,7 +2461,7 @@
             "file": "src/installer/__tests__/terminal-install.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 149033,
+            "durationMs": 150276,
             "titles": [
               {
                 "title": "ready commit and lock release precede same terminal installed TUI",

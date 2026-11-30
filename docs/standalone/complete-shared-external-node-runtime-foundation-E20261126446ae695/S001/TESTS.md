@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 193 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+**Totals:** 195 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -527,7 +527,7 @@ Run at 2026-11-28T18:52:29.333Z on commit `ff532f849`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-11-29T16:57:09.043Z on commit `6d8bd5a35`. Tests check: **passed**. 13 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-30T00:02:13.725Z on commit `26ff0cc73`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **smoke: descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged**
 
@@ -566,7 +566,7 @@ Run at 2026-11-29T16:57:09.043Z on commit `6d8bd5a35`. Tests check: **passed**. 
 
 **smoke: final-scoped-installer-publisher-bootstrap-dev-dependencies-terminal-regression**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/full-scoped-regression.json; original 67-file owned coordinator run 702e9b18-e837-42d4-8032-68fdf2d300f6 and retained raw TAP. This composite sweep is reported, not re-executed by this targeted gate.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/full-scoped-regression.json; all67files/345cases at c7fbec58e across the exact disjoint current coordinator runs8b238138-98ab-401b-90b9-913ada706704 and f5b8e3f4-c6ee-41ac-943b-4d0969bc1922. The first current36cases were not redundantly rerun. Identical source/output fingerprints and positive original closure for both parts; no historical6d8 passes relabeled.
 
 **integration: shared-runtime-fixture-cleanup-restores-owned-directory-write-after-positive-closure**
 
@@ -575,22 +575,24 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 | pass | owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure | `src/installer/__tests__/owned-runtime-home.test.ts` |
 | pass | owned runtime cleanup retains a declared internal pair when original resource closure fails | `src/installer/__tests__/owned-runtime-home.test.ts` |
 | pass | native qualifier preserves a pre-publication runtime failure and closes its original resources | `src/installer/__tests__/qualification-runtime.test.ts` |
+| pass | owned runtime cleanup disposes declared node-gyp output pairs only after original actor and resource closure | `src/installer/__tests__/owned-runtime-home.test.ts` |
+| pass | dev fixture node-gyp discovery retains external aliases mismatched companions and unrelated pairs before chmod | `src/installer/__tests__/owned-runtime-home.test.ts` |
 
 **smoke: review-dispositions-and-current-evidence-reconcile-all32LLDsubjects-without-historical-rerun-claims**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-post-native-correction/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json. All 29 non-native subjects have exact current passing cases; three native/target-guard subjects are explicitly pending T10. Manual source/review reconciliation is reported, not an automated review or native pass.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t9-linux-cleanup/current-final/subject-reconciliation.json; review-dispositions.json; ownership-file-dispositions.json; controller/summary.json. Current29non-native subjects and all32prior dispositions reconciled, with the new Linux fixture issue traced to T9 and exact known-pair guards. Three live/target guard subjects still belong to T10; no current native pass claimed by this gate.
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/installer/__tests__/bundle.test.ts` | 0 | 1 | 0.3 s |  |
-| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.3 s |  |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 66.4 s |  |
-| `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.7 s |  |
-| `src/installer/__tests__/owned-runtime-home.test.ts` | 0 | 2 | 0.2 s |  |
-| `src/installer/__tests__/qualification-runtime.test.ts` | 0 | 1 | 2.4 s |  |
-| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 149 s |  |
+| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.2 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 70 s |  |
+| `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.6 s |  |
+| `src/installer/__tests__/owned-runtime-home.test.ts` | 0 | 4 | 0.3 s |  |
+| `src/installer/__tests__/qualification-runtime.test.ts` | 0 | 1 | 2.2 s |  |
+| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 150.3 s |  |
 
 ## t10
 

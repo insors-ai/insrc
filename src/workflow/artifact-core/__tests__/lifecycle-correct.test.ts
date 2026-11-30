@@ -93,16 +93,15 @@ describe("LifecycleService.apply resolves a hash-mismatch via 'correct'", () => 
 		try {
 			const id = await seeded(k, 1);
 			handEdit(k, id, 'corrected by hand');
-			// ChangeLogEntry.timestamp comes from the Kit's own fixed, monotonically-advancing clock (clock(),
-			// store-kit.ts) regardless of which LifecycleService instance issues the call -- the genuine freshness
-			// check is that this entry's own timestamp is LATER than every entry already logged before it, not an
-			// arbitrary, stale or copied value.
-			const priorLatestMs = Math.max(...(await logOf(k, id)).map(e => Date.parse(e.timestamp)));
-			const result = await new LifecycleService({ store: k.store, evidence: stubEvidence([]) }).apply(id, 'correct', bob);
+			// ChangeLogEntry.timestamp comes from the STORE's own clock (store.ts's writeUnlocked), not from
+			// whatever clock a LifecycleService instance happens to carry -- restart() (store-kit.ts's Kit) gives
+			// a fresh ArtifactStore over the SAME repo/sidecar/journal but with a fully controlled, fixed `now`,
+			// so the exact apply-time value the entry must carry is deterministic and directly assertable.
+			const fixedAt = '2026-01-01T00:00:00.000Z';
+			const store = k.restart({ now: () => new Date(fixedAt) });
+			const result = await new LifecycleService({ store, evidence: stubEvidence([]) }).apply(id, 'correct', bob);
 			assert.deepEqual(result.entry.actor, bob, "the entry's actor is the EXACT caller-supplied Actor, not just a matching id");
-			const entryMs = Date.parse(result.entry.timestamp);
-			assert.ok(Number.isFinite(entryMs), 'the timestamp parses as a real date');
-			assert.ok(entryMs > priorLatestMs, `the timestamp (${result.entry.timestamp}) is strictly later than every prior entry's own (latest: ${new Date(priorLatestMs).toISOString()}), not an arbitrary or stale value`);
+			assert.equal(result.entry.timestamp, fixedAt, "the entry's timestamp is the real apply-time clock value, not an arbitrary one");
 			assert.equal(result.entry.revision?.number, 1);
 		} finally { k.done(); }
 	});

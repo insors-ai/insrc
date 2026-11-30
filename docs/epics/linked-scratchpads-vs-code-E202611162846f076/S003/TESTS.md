@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -33,3 +33,29 @@ Run at 2026-11-30T07:39:23.797Z on commit `076248820`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts` | 0 | 1 | 1.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 7.6 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts` | 0 | 4 | 1.2 s |  |
+
+## t2
+
+Run at 2026-11-30T07:48:07.842Z on commit `5a4bfdc32`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Live PM projection preserves Unicode inline marks structural boundaries code and caption offsets**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | live projection maps Unicode inline marks prose tables literal code and owned captions exactly | `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` |
+| pass | projection refuses structural and surrogate-crossing ranges without losing adjacent inline matches | `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` |
+
+**unit: Full-bound yielding projection supersession preserves complete live content without serialization**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | full-bound projection yields cooperatively without serialization or truncating Unicode content | `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` |
+| pass | projection cancels superseded immutable documents and refuses over-bound projection explicitly | `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` | 0 | 4 | 1.1 s |  |

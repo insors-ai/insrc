@@ -142,11 +142,24 @@ test('workflow.correctionPresentable: a TASK (a kind insrc_present\'s own pendin
 
 		const byId = handleWorkflowCorrectionPresentable({ repo, names: [id] });
 		assert.ok('presentable' in byId, JSON.stringify(byId));
-		if ('presentable' in byId) assert.deepEqual(byId.presentable, [{ requestedName: id, artifactId: id, mdPath: '' }]);
+		if ('presentable' in byId) {
+			assert.equal(byId.presentable.length, 1);
+			assert.equal(byId.presentable[0]?.requestedName, id);
+			assert.equal(byId.presentable[0]?.artifactId, id);
+			assert.equal(byId.presentable[0]?.mdPath, '');
+			assert.equal(typeof byId.presentable[0]?.headHash, 'string');
+			assert.ok((byId.presentable[0]?.headHash.length ?? 0) > 0);
+		}
 
 		const byPath = handleWorkflowCorrectionPresentable({ repo, names: [`${id}.json`] });
 		assert.ok('presentable' in byPath, JSON.stringify(byPath));
-		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [{ requestedName: `${id}.json`, artifactId: id, mdPath: '' }]);
+		if ('presentable' in byPath) {
+			assert.equal(byPath.presentable.length, 1);
+			assert.equal(byPath.presentable[0]?.requestedName, `${id}.json`);
+			assert.equal(byPath.presentable[0]?.artifactId, id);
+			// Both names the SAME file: both report the identical headHash.
+			assert.equal(byPath.presentable[0]?.headHash, byId.presentable[0]?.headHash);
+		}
 	});
 });
 

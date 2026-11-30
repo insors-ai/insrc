@@ -313,7 +313,7 @@ export function approveWorkflow(
 /** Forward a correction request to the daemon `workflow.correct` IPC (one artifact by path).
  *  Pure forward -- correction logic lives daemon-side in correctWorkflowTarget. */
 export function correctWorkflow(
-	req: { repo: string; artifactPath: string; note?: string },
+	req: { repo: string; artifactPath: string; note?: string; expectedHeadHash?: string },
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowCorrectResult | { error: string }> {
 	return unaryRpc<WorkflowCorrectResult | { error: string }>('workflow.correct', req, deps);
@@ -336,6 +336,10 @@ export interface CorrectionPresentable {
 	readonly requestedName: string;
 	readonly artifactId:    string;
 	readonly mdPath:        '';
+	/** The raw file hash (journal.ts's headHashOf) of the exact content read to decide this is
+	 *  presentable; carry it as insrc_workflow_correct's own expectedHeadHash to bind the eventual
+	 *  correction call back to this exact preview. */
+	readonly headHash:      string;
 }
 
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a

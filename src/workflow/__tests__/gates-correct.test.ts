@@ -17,6 +17,7 @@ import { correctWorkflowTarget } from '../gates.js';
 import { artifactJsonPath, buildArtifactId, writeArtifact } from '../storage.js';
 import { createRepoLifecycle } from '../artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../artifact-core/decode.js';
+import { headHashOf } from '../artifact-core/journal.js';
 import { ArtifactNotFoundError } from '../artifact-core/types.js';
 import type { Actor } from '../artifact-core/types.js';
 
@@ -148,5 +149,38 @@ test("correctWorkflowTarget on a TERMINAL-status fixture (superseded) refuses, l
 		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id1}.json`, lifecycle: service, actor: bob });
 		assert.ok('refused' in result, JSON.stringify(result));
 		assert.equal(readFileSync(artifactJsonPath(repo, id1), 'utf8'), before, 'nothing was written');
+	});
+});
+
+test("correctWorkflowTarget with expectedHeadHash binds the call back to an EARLIER preview, not just its own internal read -- refuses if the content changed since that preview even though it is still (a different) hash-mismatch (code review round 4 finding 3)", async () => {
+	await withRepo(async (repo, { store, service }) => {
+		const id = buildArtifactId(HASH, 's1');
+		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
+		handEdit(repo, id, 'the body the caller previewed');
+		const path = artifactJsonPath(repo, id);
+		const previewedHeadHash = headHashOf(readFileSync(path, 'utf8'));
+
+		// Something changes the content AFTER the preview, but the file is STILL hash-mismatched -- the
+		// gate's own fresh read alone could never distinguish this from a legitimate, unmodified preview.
+		handEdit(repo, id, 'a DIFFERENT body, changed after the preview');
+		const before = readFileSync(path, 'utf8');
+
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: previewedHeadHash });
+		assert.ok('refused' in result, JSON.stringify(result));
+		if ('refused' in result) assert.match(result.refused.reason, /no longer matches the content it was previewed with/);
+		assert.equal(readFileSync(path, 'utf8'), before, 'nothing was written');
+	});
+});
+
+test('correctWorkflowTarget with a matching expectedHeadHash succeeds normally, same as omitting it', async () => {
+	await withRepo(async (repo, { store, service }) => {
+		const id = buildArtifactId(HASH, 's1');
+		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
+		handEdit(repo, id, 'the body the caller previewed');
+		const path = artifactJsonPath(repo, id);
+		const previewedHeadHash = headHashOf(readFileSync(path, 'utf8'));
+
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: previewedHeadHash });
+		assert.ok('corrected' in result, JSON.stringify(result));
 	});
 });

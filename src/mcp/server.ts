@@ -944,7 +944,12 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'content, not for a reviewed diff. `repo` falls back to the registered repo that contains the ' +
 				'session workspace and is always sent to the daemon as an absolute path; the daemon refuses a ' +
 				'call whose repo is missing, not registered, or whose artifactPath is outside it. A relative ' +
-				'`artifactPath` is taken relative to the repo.',
+				'`artifactPath` is taken relative to the repo.\n\n' +
+				'If insrc_present\'s fallback (for a name its own pending list does not recognize) returned a ' +
+				'`headHash` for this artifact, pass it as `expectedHeadHash` -- it binds this call back to ' +
+				'the EXACT content the user was shown, refusing outright if anything changed since, even if ' +
+				'the artifact is still (a different) hash-mismatch. Omitted, only this call\'s own, ' +
+				'much narrower read-to-write window is protected.',
 			annotations: {
 				readOnlyHint:   false,   // writes a new revision/ChangeLogEntry when it corrects
 				idempotentHint: true,    // a second call against an already-corrected artifact refuses (nothing to correct)
@@ -958,6 +963,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 					.optional(),
 				note: z.string().min(1)
 					.describe('The human\'s own stated reason for the correction, recorded verbatim as the new ChangeLogEntry\'s outcome.summary.')
+					.optional(),
+				expectedHeadHash: z.string().min(1)
+					.describe('The headHash insrc_present\'s correction fallback returned for this artifact. Binds this call back to that exact preview; refused if the content has since changed.')
 					.optional(),
 			},
 		},
@@ -975,7 +983,10 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'document paths. The answer lists which names are `presented` (pending approval ' +
 				'and openable) and which are `notPending` (misspelt, already approved, with no ' +
 				'document file yet, or a path that matches more than one document), so you can ' +
-				'correct a mistake at once. Changes nothing and ' +
+				'correct a mistake at once. A name resolved only through the correction fallback (a TASK, ' +
+				'or an already-approved head with a genuine hash-mismatch) also returns a `correctionDigests` ' +
+				'map of that name to a `headHash`; pass it as insrc_workflow_correct\'s own ' +
+				'`expectedHeadHash` to bind that later call back to exactly this preview. Changes nothing and ' +
 				'approves nothing. `repo` falls back to the session workspace / INSRC_REPO.',
 			annotations: {
 				readOnlyHint:   true,
@@ -1178,6 +1189,10 @@ export interface WorkflowCorrectArgs {
 	readonly artifactPath: string;
 	readonly repo?:        string | undefined;
 	readonly note?:        string | undefined;
+	/** The headHash insrc_present's correction fallback (workflow.correctionPresentable) returned for this
+	 *  artifact when you declared and opened it. Pass it back here to bind this call to that exact preview --
+	 *  refused if the content has since changed, even if it is still (a different) hash-mismatch. */
+	readonly expectedHeadHash?: string | undefined;
 }
 
 /** Resolve the repo, resolve `artifactPath` against it, and forward to the daemon
@@ -1209,6 +1224,7 @@ export async function handleWorkflowCorrect(
 			repo,
 			artifactPath: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath),
 			...(args.note !== undefined ? { note: args.note } : {}),
+			...(args.expectedHeadHash !== undefined ? { expectedHeadHash: args.expectedHeadHash } : {}),
 		}, deps);
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {
@@ -1281,22 +1297,28 @@ export async function handleInsrcPresent(
 		// excludes TASK entirely and filters out an already-approved head -- neither restriction belongs
 		// on a correction target (insrc_workflow_correct's own present-ask-approve prerequisite), so a
 		// name the pending list does not recognize falls back to this check before being reported absent.
+		// name -> the headHash the correction fallback read, so insrc_workflow_correct's own caller can bind
+		// its eventual call back to this exact preview (code review round 4 finding 3). Additive: absent
+		// entirely when nothing used the fallback, so an existing caller reading only presented/notPending
+		// sees no shape change.
+		const correctionDigests: Record<string, string> = {};
 		if (notPending.length > 0) {
 			// Tolerant of an older daemon that does not yet know this method, or any other malformed/error reply:
 			// a name simply stays notPending rather than this whole call failing on a daemon-shape surprise.
-			let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string }[] } | { error: string };
+			let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string }[] } | { error: string };
 			try { mismatched = await correctionPresentableWorkflow({ repo, names: notPending }, deps); }
 			catch { mismatched = { error: 'unreachable' }; }
 			if (!('error' in mismatched) && Array.isArray(mismatched.presentable)) {
 				// Exact match on requestedName: this handler resolves each declared name individually and
 				// deterministically, so there is no ambiguity to guess at the way namesPending's broader
 				// matching handles the primary pending list.
+				for (const p of mismatched.presentable) correctionDigests[p.requestedName] = p.headHash;
 				const resolved = new Set(mismatched.presentable.map((p) => p.requestedName));
 				presented.push(...notPending.filter((n) => resolved.has(n)));
 				notPending = notPending.filter((n) => !resolved.has(n));
 			}
 		}
-		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending }) }] };
+		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending, ...(Object.keys(correctionDigests).length > 0 ? { correctionDigests } : {}) }) }] };
 	} catch (e) {
 		return err(`insrc_present: ${e instanceof Error ? e.message : String(e)}`);
 	}

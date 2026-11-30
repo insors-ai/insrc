@@ -134,39 +134,40 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
                 if (docs === undefined) {
                   outcome.unreadable = true;
                 } else {
-                  const leftover: string[] = [];
+                  // Code review round 4 finding 2: a name is checked against correction eligibility FIRST,
+                  // for EVERY declared name -- not only one the primary pending list leaves unresolved. A
+                  // draft (never-approved) artifact can be BOTH genuinely hash-mismatched AND still on the
+                  // ordinary pending list (that list filters on approval state, never on content integrity),
+                  // and the ordinary path would then open its possibly-stale rendered document -- exactly
+                  // the staleness a hash-mismatch represents. A real correction match always wins; only a
+                  // name correction does NOT resolve falls through to the ordinary pending-document match.
+                  // Tolerant of a daemon/presenter that omits the dep, or that errors: every name simply
+                  // falls through to the ordinary match in that case, as before this fix.
+                  let corrections: readonly CorrectionPresentable[] | undefined;
+                  if (deps.correctionPresentable !== undefined) {
+                    try { corrections = await deps.correctionPresentable(documents); } catch { corrections = undefined; }
+                  }
                   for (const name of documents) {
+                    // Exact match on requestedName: the dep resolves each requested name individually and
+                    // deterministically, so there is no ambiguity to guess at the way namesDocument's
+                    // broader matching handles the primary pending list.
+                    const correctionDoc = corrections?.find((d) => d.requestedName === name);
+                    if (correctionDoc !== undefined) {
+                      open(state, correctionDoc, openedThisDeclaration);
+                      if (!state.failed.has(correctionDoc.id) && openedThisDeclaration.has(correctionDoc.id)) outcome.opened.push(name);
+                      continue;
+                    }
                     // A name that matches more than one pending document (a bare `PLAN.md` among several
                     // Stories') is ambiguous: it is reported, never guessed at by opening the first.
                     const matches = docs.filter((d) => namesDocument(name, d));
                     const doc = matches.length === 1 ? matches[0] : undefined;
                     if (doc === undefined) {
-                      leftover.push(name);
+                      outcome.notPending.push(name);
                       continue;
                     }
                     open(state, doc, openedThisDeclaration);
                     // The name is shown when its document is open (this declaration opened it, or an
                     // earlier name in the same declaration did); a failed open is left out.
-                    if (!state.failed.has(doc.id) && openedThisDeclaration.has(doc.id)) outcome.opened.push(name);
-                  }
-                  // Code review round 2 finding 1: a name the pending list never carries (a TASK, or an
-                  // already-approved head -- exactly a correction target) falls back to this check before
-                  // being reported absent. Tolerant of a daemon/presenter that omits the dep, or that errors:
-                  // a name simply stays notPending, the same as any other unresolved declaration.
-                  let fallback: readonly CorrectionPresentable[] | undefined;
-                  if (leftover.length > 0 && deps.correctionPresentable !== undefined) {
-                    try { fallback = await deps.correctionPresentable(leftover); } catch { fallback = undefined; }
-                  }
-                  for (const name of leftover) {
-                    // Exact match on requestedName: the dep resolves each requested name individually and
-                    // deterministically, so there is no ambiguity to guess at the way namesDocument's
-                    // broader matching handles the primary pending list.
-                    const doc = fallback?.find((d) => d.requestedName === name);
-                    if (doc === undefined) {
-                      outcome.notPending.push(name);
-                      continue;
-                    }
-                    open(state, doc, openedThisDeclaration);
                     if (!state.failed.has(doc.id) && openedThisDeclaration.has(doc.id)) outcome.opened.push(name);
                   }
                 }

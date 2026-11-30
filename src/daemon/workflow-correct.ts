@@ -27,7 +27,7 @@ export async function handleWorkflowCorrect(
 	params: unknown,
 	deps: WorkflowCorrectDeps = {},
 ): Promise<WorkflowCorrectResult | { error: string }> {
-	const p = (params ?? {}) as { repo?: string; artifactPath?: string; note?: string; actor?: unknown };
+	const p = (params ?? {}) as { repo?: string; artifactPath?: string; note?: string; actor?: unknown; expectedHeadHash?: string };
 	// The repository whose store is written is the one the call names (the daemon's dispatcher has checked it is absolute and registered
 	// and that artifactPath is inside it). It is never the daemon's INSRC_REPO and never found by walking up from the path.
 	const repoPath = p.repo ?? '';
@@ -46,6 +46,7 @@ export async function handleWorkflowCorrect(
 			repoPath,
 			artifactPath: p.artifactPath,
 			...(p.note !== undefined ? { note: p.note } : {}),
+			...(typeof p.expectedHeadHash === 'string' && p.expectedHeadHash.length > 0 ? { expectedHeadHash: p.expectedHeadHash } : {}),
 			lifecycle,
 			actor,
 		});
@@ -70,6 +71,10 @@ export interface CorrectionPresentable {
 	readonly requestedName: string;
 	readonly artifactId:    string;
 	readonly mdPath:        '';
+	/** The raw file hash (journal.ts's headHashOf) of the EXACT content read to decide this is presentable.
+	 *  Carried forward as insrc_workflow_correct's own expectedHeadHash to bind the eventual correction call
+	 *  back to this exact preview, not just to its own internal read (code review round 4 finding 3). */
+	readonly headHash:      string;
 }
 
 /**
@@ -92,7 +97,7 @@ export function handleWorkflowCorrectionPresentable(params: unknown): { readonly
 	const presentable: CorrectionPresentable[] = [];
 	for (const name of names) {
 		const found = hashMismatchedArtifact(repoPath, name);
-		if (found !== undefined) presentable.push({ requestedName: name, artifactId: found.artifactId, mdPath: '' });
+		if (found !== undefined) presentable.push({ requestedName: name, artifactId: found.artifactId, mdPath: '', headHash: found.headHash });
 	}
 	return { presentable };
 }

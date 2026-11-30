@@ -206,14 +206,16 @@ async function fakeDaemonByMethod(byMethod: Record<string, unknown>): Promise<{ 
 test('insrc_present falls back to workflow.correctionPresentable for a name the pending list does not recognize (a TASK, or an already-approved head)', async () => {
 	const daemon = await fakeDaemonByMethod({
 		'workflow.pending': { artifacts: [] },
-		'workflow.correctionPresentable': { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '' }] },
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] },
 	});
 	try {
 		const out = await handleInsrcPresent(
 			{ documents: ['TASK-abc-s1-t1', 'TASK-abc-s1-t9'] },
 			{ connect: daemon.connect, resolveRepo: repoIs('/repo') },
 		);
-		assert.deepEqual(JSON.parse(text(out)), { presented: ['TASK-abc-s1-t1'], notPending: ['TASK-abc-s1-t9'] });
+		// code review round 4 finding 3: a name resolved only through the correction fallback also returns
+		// its headHash, so the caller can bind the eventual insrc_workflow_correct call back to this preview.
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['TASK-abc-s1-t1'], notPending: ['TASK-abc-s1-t9'], correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' } });
 		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
 	} finally { await daemon.close(); }
 });

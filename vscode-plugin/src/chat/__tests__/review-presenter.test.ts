@@ -297,8 +297,27 @@ test('a declared name the pending list does not carry falls back to correctionPr
   assert.deepEqual(out.opened, ['LLD-aaa-S001', 'TASK-abc-s1-t1']);
   assert.deepEqual(out.notPending, ['TASK-abc-s1-t9']);
   assert.deepEqual(opened, [`LLD-aaa-S001@${ROOT}/docs/standalone/x/LLD-aaa-S001.md`, 'TASK-abc-s1-t1@']);
-  // The fallback is asked only for what the primary lookup left unresolved, never the whole declaration.
-  assert.deepEqual(fallbackCalls, [['TASK-abc-s1-t1', 'TASK-abc-s1-t9']]);
+  // Code review round 4 finding 2: correction eligibility is checked for EVERY declared name up front,
+  // not only what the primary lookup leaves unresolved (a draft artifact can be on the pending list AND
+  // genuinely hash-mismatched at once, and the correction answer must win over the ordinary ones).
+  assert.deepEqual(fallbackCalls, [['LLD-aaa-S001', 'TASK-abc-s1-t1', 'TASK-abc-s1-t9']]);
+});
+
+test("a name BOTH on the ordinary pending list AND genuinely hash-mismatched opens through correctionPresentable, never the ordinary (possibly stale) document (code review round 4 finding 2)", async () => {
+  const opened: { artifactId: string; mdPath: string }[] = [];
+  const presenter = createReviewPresenter({
+    pendingDocuments: async () => [doc('DEF-aaa-S001')], // a draft, never-approved artifact: still on the pending list
+    correctionPresentable: async (names) =>
+      names.includes('DEF-aaa-S001') ? [{ requestedName: 'DEF-aaa-S001', id: 'DEF-aaa-S001', mdPath: '' as const }] : [],
+    open: (t) => void opened.push({ artifactId: t.artifactId, mdPath: t.mdPath }),
+    log: { warn: () => {}, error: () => {} },
+  });
+  const out = await presenter.begin().declared(['DEF-aaa-S001']);
+  assert.deepEqual(out.opened, ['DEF-aaa-S001']);
+  // The ordinary pending-document match (a real .md path) never wins: the correction answer (mdPath: '',
+  // read from the canonical head) is what actually opens, since the ordinary rendered document can be
+  // exactly as stale as the hash-mismatch it is part of.
+  assert.deepEqual(opened, [{ artifactId: 'DEF-aaa-S001', mdPath: '' }]);
 });
 
 test('correctionPresentable: the open call uses the RESOLVED canonical id, never the declared path alias (code review round 3 finding 1)', async () => {
@@ -319,7 +338,7 @@ test('correctionPresentable: the open call uses the RESOLVED canonical id, never
   assert.deepEqual(opened, [{ artifactId: 'TASK-abc-s1-t1', mdPath: '' }]);
 });
 
-test('correctionPresentable is never called when the pending list already resolves every declared name', async () => {
+test('correctionPresentable is called for every declared name (code review round 4 finding 2), but a name it does not resolve still opens through the ordinary pending-document match', async () => {
   let fallbackCalled = false;
   const presenter = createReviewPresenter({
     pendingDocuments: async () => [doc('LLD-aaa-S001')],
@@ -329,7 +348,7 @@ test('correctionPresentable is never called when the pending list already resolv
   });
   const out = await presenter.begin().declared(['LLD-aaa-S001']);
   assert.deepEqual(out.opened, ['LLD-aaa-S001']);
-  assert.equal(fallbackCalled, false);
+  assert.equal(fallbackCalled, true);
 });
 
 test('a missing correctionPresentable dep, and one that throws, both leave the name notPending rather than failing the declaration', async () => {

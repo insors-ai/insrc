@@ -435,7 +435,7 @@ test("code review round 3 finding 1: correctionPresentable() seeds the document-
   const ev = { artifactId: 'TASK-abc-s1-t1', kind: 'TASK', meta: {}, body: { title: 'redrafted' }, renderedMarkdown: null };
   const { client, calls } = fakeIpc((m, params) => {
     if (m === 'workflow.correctionPresentable') {
-      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '' }] };
+      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] };
     }
     if (m === 'workflow.deliveryEvidence') return ev;
     if (m === 'workflow.artifactContent') return { error: 'artifactContent must not be called for a correction target' };
@@ -445,7 +445,29 @@ test("code review round 3 finding 1: correctionPresentable() seeds the document-
   const resolved = await c.correctionPresentable(['TASK-abc-s1-t1']);
   assert.deepEqual(resolved, [{ requestedName: 'TASK-abc-s1-t1', id: 'TASK-abc-s1-t1', mdPath: '' }]);
   const out = await c.content('TASK-abc-s1-t1');
-  assert.equal(out.markdown, '# TASK-abc-s1-t1\n\n(no rendered document)');
+  // code review round 4 finding 1: a kind with no markdown renderer (renderedMarkdown: null) must still show
+  // the user the real body -- the whole point of a correction preview -- never a placeholder that hides it.
+  assert.ok(out.markdown.includes('"title": "redrafted"'), out.markdown);
   assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
   assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'), 'artifactContent is never reached for a correction target');
+});
+
+test('code review round 4 finding 1: a pending() refresh never wipes what correctionPresentable() already resolved -- content(id) still reads deliveryEvidence afterward', async () => {
+  const ev = { artifactId: 'TASK-abc-s1-t1', kind: 'TASK', meta: {}, body: { redrafted: true }, renderedMarkdown: null };
+  const { client, calls } = fakeIpc((m) => {
+    if (m === 'workflow.correctionPresentable') {
+      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] };
+    }
+    if (m === 'workflow.pending') return PENDING; // an ordinary refresh, carrying NOTHING about the TASK
+    if (m === 'workflow.deliveryEvidence') return ev;
+    if (m === 'workflow.artifactContent') return { error: 'artifactContent must not be called for a correction target' };
+    return { error: 'x' };
+  });
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  await c.correctionPresentable(['TASK-abc-s1-t1']);
+  await c.pending(); // the panel's own periodic refresh, AFTER the correction lookup seeded its cache
+  const out = await c.content('TASK-abc-s1-t1');
+  assert.ok(out.markdown.includes('"redrafted": true'), out.markdown);
+  assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
+  assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'));
 });

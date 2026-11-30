@@ -900,6 +900,15 @@ export interface WorkflowCorrectRequest {
 	/** The actor the service records; the approval gate itself when absent (same default every other lifecycle action here uses). */
 	readonly actor?:       Actor | undefined;
 	readonly lifecycle:    LifecycleService;
+	/**
+	 * The raw file hash (journal.ts's headHashOf) of the EXACT content the caller previewed before asking
+	 * the user to approve this correction (hashMismatchedArtifact's own `headHash`, from the same
+	 * insrc_present/workflow.correctionPresentable call that made the artifact presentable). When given,
+	 * this call refuses outright if the artifact no longer hashes to it -- closing the window from
+	 * preview-time all the way to this call, not just this call's own internal read-to-write window (code
+	 * review round 4 finding 3). Omitted, the gate's own freshly-read snapshot is used instead, as before.
+	 */
+	readonly expectedHeadHash?: string | undefined;
 }
 
 export type WorkflowCorrectResult =
@@ -924,7 +933,7 @@ function isWithinRepo(repoPath: string, candidate: string): boolean {
  * recognize, so a caller following insrc_workflow_correct's own present-ask-approve contract can actually
  * satisfy it. Returns undefined for anything else (missing, unreadable, or no real mismatch) -- never throws.
  */
-export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string } | undefined {
+export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string; readonly headHash: string } | undefined {
 	let jsonPath: string;
 	try {
 		if (name.endsWith('.md') || name.endsWith('.html')) {
@@ -949,7 +958,8 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 	if (!existsSync(jsonPath)) return undefined;
 	const id = artifactIdOf(jsonPath);
 	try {
-		const decoded = decodeArtifactHead(id, readFileSync(jsonPath, 'utf8'));
+		const rawBytes = readFileSync(jsonPath, 'utf8');
+		const decoded = decodeArtifactHead(id, rawBytes);
 		const view = { description: decoded.artifact.description, payload: decoded.artifact.payload, lifecycle: decoded.artifact.lifecycle };
 		if (checkHeadIntegrity(view).ok) return undefined;
 		// A correction preview is never the rendered .md -- that render can be, and here specifically IS,
@@ -959,7 +969,10 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 		// (workflow.deliveryEvidence), which renders straight from this same canonical head, never a
 		// markdown file that could disagree with what 'correct' is actually about to certify (code review
 		// round 3 finding 1).
-		return { artifactId: id, jsonPath };
+		// headHash (journal.ts's headHashOf) of these SAME bytes: the caller can carry it forward as
+		// correctWorkflowTarget's own expectedHeadHash, binding the eventual correction call back to
+		// exactly this preview (code review round 4 finding 3).
+		return { artifactId: id, jsonPath, headHash: headHashOf(rawBytes) };
 	} catch { return undefined; }
 }
 
@@ -997,6 +1010,15 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	// so a head that changed between this unlocked snapshot and the locked write refuses rather than
 	// certifying content this precheck never actually reviewed.
 	const priorHeadHash = headHashOf(rawBytes);
+	// A caller-supplied digest from an EARLIER preview (e.g. insrc_present's own correctionPresentable
+	// call) binds this call all the way back to that moment, not just to this function's own read -- the
+	// window code review round 4 finding 3 described (a human could take minutes to decide, in a VS Code
+	// panel, between seeing the content and the correction call actually running). Refused immediately,
+	// before even checking whether it is still mismatched: a digest mismatch already means something
+	// changed since the caller looked, which is reason enough on its own.
+	if (req.expectedHeadHash !== undefined && req.expectedHeadHash !== priorHeadHash) {
+		return { refused: { path: jsonPath, reason: `${id} no longer matches the content it was previewed with (expectedHeadHash mismatch) -- something changed since this correction was presented for approval; re-present it and ask again` } };
+	}
 	// checkHeadIntegrity alone -- the head's OWN stored hash against its real current content -- is the ONLY
 	// discrepancy 'correct' exists to fix. checkIntegrity's other reasons (head-ahead-of-log, log-ahead-of-head, or
 	// a head/log hash-tail mismatch that is not a head-content mismatch) can also surface as 'hash-mismatch' once
@@ -1011,7 +1033,9 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	try {
 		const applied = await req.lifecycle.apply(id, 'correct', actor, {
 			...(req.note !== undefined ? { reason: req.note } : {}),
-			expectedHeadHash: priorHeadHash,
+			// The EARLIEST known-good snapshot wins: the caller's own preview-time digest when given (binds
+			// all the way back to it), else this function's own freshly-read one (the existing protection).
+			expectedHeadHash: req.expectedHeadHash ?? priorHeadHash,
 		});
 		// applied.lifecycle is apply()'s own reconciled result (ApplyResult's `stored`), exactly what is now persisted --
 		// the one authoritative source; entry.revision is the raw log entry's own snapshot, which can read a stale 0

@@ -135,6 +135,12 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
   // take the evidence read in content() — an id the map simply does not know yet still
   // falls back to artifactContent with the id, as before (ISSUE-6dbf14435972af7a).
   const noDocIds = new Set<string>();
+  // Correction targets ADD to this set permanently (code review round 4 finding 1): pending()'s own
+  // mdPathById/noDocIds reset on every refresh (a panel's own periodic poll), which would otherwise wipe
+  // out what correctionPresentable() just resolved between that seed and the panel's next read. A
+  // correction target being document-less is a durable fact about that id for this client's lifetime,
+  // never invalidated by an ordinary pending-list refresh.
+  const correctionDocIds = new Set<string>();
   const resolvePath = (idOrPath: string): string => mdPathById.get(idOrPath) ?? idOrPath;
 
   return {
@@ -184,14 +190,17 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       // returns a real mdPath): seed noDocIds so content(id) reads the canonical head through
       // workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath (code review round
       // 3 finding 1 -- the daemon handler rejects that call outright).
-      for (const p of res.presentable) noDocIds.add(p.artifactId);
+      for (const p of res.presentable) correctionDocIds.add(p.artifactId);
       return res.presentable.map((p) => ({ requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const }));
     },
 
     async content(idOrPath: string): Promise<DocsContent> {
       // ISSUE-6dbf14435972af7a: an artifact id with no document (no mdPath mapping, e.g. an
       // AMD amendment) is read through the daemon's evidence IPC, which renders the record.
-      if (noDocIds.has(idOrPath)) {
+      // correctionDocIds (code review round 4 finding 1): a correction target is ALWAYS document-less,
+      // checked here too so a stale noDocIds miss (e.g. right after a pending() refresh raced the seed)
+      // still reaches the canonical-head read, never workflow.artifactContent with an empty mdPath.
+      if (noDocIds.has(idOrPath) || correctionDocIds.has(idOrPath)) {
         const ev = await client.rpc<DeliveryEvidenceView | DaemonError>(
           'workflow.deliveryEvidence',
           { ...where(), artifactId: idOrPath },
@@ -201,7 +210,11 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
         const state = typeof meta['approvedAt'] === 'string' ? 'approved'
           : typeof meta['rejectedAt'] === 'string' ? 'rejected' : 'pending';
         return {
-          markdown: ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n(no rendered document)`,
+          // A kind with no markdown renderer (e.g. TASK) answers renderedMarkdown: null -- the body itself
+          // is what the user actually has to review (a correction target's whole point), so it is rendered
+          // directly as a fenced JSON block rather than a placeholder that hides it entirely (code review
+          // round 4 finding 1).
+          markdown: ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`,
           openQuestions: [],
           blocked: false,
           state,

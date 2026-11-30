@@ -702,6 +702,12 @@ export function stableContentKey(v: unknown): string {
 
 export interface PromotionLog {
   ids(): ReadonlySet<string>;
+  /**
+   * Durable-only view for file-backed logs: true only when the id is confirmed persisted in the
+   * file. Absent on in-memory logs (ids() is then trusted). The store uses has() when present so a
+   * failed append is never treated as a durable handoff.
+   */
+  has?(id: string): boolean;
   note(id: string): void;
 }
 
@@ -752,7 +758,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     wasSafe = safe;
     return safe;
   };
-  const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
+  // Durable-only when the log can say so: a promotion whose append failed is cached in ids() but
+  // must NOT be trusted — after a reload the record would be gone and a durably evicted fallback
+  // copy would resurrect the stale local source.
+  const isPromoted = (id: string): boolean =>
+    deps.promoted !== undefined && (deps.promoted.has !== undefined ? deps.promoted.has(id) : deps.promoted.ids().has(id));
   /**
    * True ONLY on positive, durable evidence that the id was evicted from the fallback. An
    * unreadable or incomplete registry is NOT evidence — it must never suppress healthy local
@@ -784,6 +794,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
   };
   const writeTo = (id: string, op: (s: ChatSessionStore) => void): void => {
+    // Retry an outstanding promotion append: until the handoff record is durable, isPromoted
+    // does not trust it — re-note on every write so a transient failure is healed.
+    if (deps.promoted !== undefined && deps.promoted.has !== undefined && deps.promoted.ids().has(id) && !deps.promoted.has(id)) {
+      deps.promoted.note(id);
+    }
     if (isPromoted(id)) {
       // Already handed off: the fallback stays the session's home (reads prefer it there, so writes
       // must too — routing back to a recovered local root would make appends invisible), and a stale

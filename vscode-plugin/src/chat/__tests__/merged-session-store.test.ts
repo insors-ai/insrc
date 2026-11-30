@@ -6,11 +6,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
+import { createKnownSessionIds, type ProjectLocalFs } from '../project-local-store.js';
 
 const ids = (prefix: string): { genId: () => string } => {
   let n = 0;
@@ -715,6 +716,54 @@ test('createVerifiedStore: suppression needs BOTH a positive eviction record AND
   assert.ok(!store.list().some((c) => c.id === old.id));
   assert.equal(store.hasMessages(old.id), false);
   assert.ok(!store.activeChats(Date.now()).some((a) => a.id === old.id), 'activeChats suppressed only on positive eviction + omission');
+});
+
+test('createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-promo-'));
+  try {
+    // A REAL file-backed promotion log (createKnownSessionIds satisfies PromotionLog) with a
+    // toggleable append failure.
+    const file = join(dir, 'promoted.txt');
+    let failAppends = false;
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => { if (failAppends) throw new Error('EACCES'); appendFileSync(p, d); },
+      existsSync: (p) => existsSync(p),
+    };
+    const mkLog = () => createKnownSessionIds(file, regFs, () => {});
+    const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+    const evicted = new Set<string>();
+    const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1, onEvict: (id) => evicted.add(id) });
+    let promoted = mkLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted, evicted: () => evicted });
+    failAppends = true; // the promotion append will fail
+    const old = local.create('claude');
+    addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+    const s = store.get(old.id)!;
+    s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+    store.save(s); // handoff to the fallback; the promotion note FAILS (cached only)
+    assert.ok(promoted.ids().has(old.id), 'the failed promotion is still cached in-process');
+    assert.equal(promoted.has(old.id), false, 'but NOT durable — isPromoted must not trust it');
+    // While the promotion is undurable the id is not treated as handed off: reads union both copies.
+    assert.equal(store.get(old.id)?.transcript.length, 2, 'union read — nothing is hidden either way');
+    // The next write retries the outstanding promotion append and it now persists.
+    failAppends = false;
+    store.append(old.id, { role: 'user', text: 'hi2', at: '2026-01-01T00:00:02.000Z' });
+    assert.equal(promoted.has(old.id), true, 'the re-note on the next write persisted the promotion durably');
+    // Simulated reload: a FRESH store + log over the same file sees the durable promotion.
+    const reloaded = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted: mkLog(), evicted: () => evicted });
+    // The fallback cap evicts the handed-off copy (positively recorded).
+    store.create('codex');
+    assert.equal(fallback.get(old.id), undefined);
+    assert.ok(evicted.has(old.id));
+    assert.equal(reloaded.get(old.id), undefined, 'after reload the durable promotion + durable eviction suppress the stale local copy');
+    assert.equal(store.get(old.id), undefined, 'and the in-process store suppresses it too');
+    assert.ok(!reloaded.list().some((c) => c.id === old.id));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('createVerifiedStore: save() normalizes the SUPPLIED object to what was persisted (no duplicates left in the caller)', () => {

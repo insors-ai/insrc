@@ -744,6 +744,13 @@ export function activate(context: vscode.ExtensionContext): void {
       // record is confirmed in the file — a reload must always see the eviction whose files are
       // gone, and a failed append (registry unhealthy) must abort the deletion outright.
       evictGuard: (id) => {
+        // A promoted id's fallback copy must not be deleted while the PROMOTION itself is not
+        // durably recorded: after a reload a missing promotion record would resurrect the stale
+        // local copy despite the eviction record. Retry the note; refuse until it persists.
+        if (promotedIds.ids().has(id)) {
+          promotedIds.note(id);
+          if (!promotedIds.has(id)) return false;
+        }
         fallbackEvictedIds.note(id);
         // Per-id DURABLE check (not ids(): that cache still holds ids whose append failed).
         return fallbackEvictedIds.has(id);

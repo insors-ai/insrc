@@ -17,6 +17,7 @@ import { correctWorkflowTarget } from '../gates.js';
 import { artifactJsonPath, buildArtifactId, writeArtifact } from '../storage.js';
 import { createRepoLifecycle } from '../artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../artifact-core/decode.js';
+import { ArtifactNotFoundError } from '../artifact-core/types.js';
 import type { Actor } from '../artifact-core/types.js';
 
 const alice: Actor = { id: 'github:alice', kind: 'person', properties: {} };
@@ -98,11 +99,12 @@ test('correctWorkflowTarget against an artifact with no real hash-mismatch refus
 	});
 });
 
-test('correctWorkflowTarget against a nonexistent artifactPath refuses, naming the missing artifact', async () => {
+test('correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNotFoundError', async () => {
 	await withRepo(async (repo, { service }) => {
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service, actor: bob });
-		assert.ok('refused' in result, JSON.stringify(result));
-		if ('refused' in result) assert.match(result.refused.reason, /no stored artifact/);
+		await assert.rejects(
+			correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service, actor: bob }),
+			ArtifactNotFoundError,
+		);
 	});
 });
 

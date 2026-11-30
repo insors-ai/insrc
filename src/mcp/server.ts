@@ -926,10 +926,11 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'its real current content (a hash-mismatch: the artifact was hand-edited, or otherwise ' +
 				'written outside the governed write path, after approval) -- the "a person has to resolve ' +
 				'it" gap insrc_workflow_approve itself cannot pass, even with overrideReview, by design. ' +
-				'Call this ONLY after you have PRESENTED the artifact (its current content, and what the ' +
-				'correction will do) to the user and they have given an explicit in-chat yes NAMING this ' +
-				'specific correction (the same present-ask-approve discipline insrc_workflow_approve itself ' +
-				'requires) -- this tool does not prompt or verify that on its own.\n\n' +
+				'Call this ONLY after you have called insrc_present to declare and open the artifact (its ' +
+				'current content, and what the correction will do) for the user, and they have given an ' +
+				'explicit in-chat yes NAMING this specific correction (the same present-ask-approve ' +
+				'discipline insrc_workflow_approve itself requires) -- this tool does not call insrc_present, ' +
+				'prompt, or verify that on its own.\n\n' +
 				'Refuses rather than guessing: when the artifact has no real hash-mismatch (nothing to ' +
 				'correct), when its conflict is a DIFFERENT reason (e.g. head-ahead-of-log -- already handled ' +
 				'by the existing adoption path on the artifact\'s next ordinary approve/review/complete, not ' +

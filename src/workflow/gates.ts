@@ -35,7 +35,7 @@ import { computeHldEffectiveHash, extractHldContextSlice } from './artifacts/lld
 import type { HldContextSlice, LldArtifact } from './artifacts/lld.js';
 import type { PlanArtifact } from './artifacts/plan.js';
 import { decodeArtifactHead, emptyLifecycle } from './artifact-core/decode.js';
-import { checkHeadIntegrity } from './artifact-core/lifecycle.js';
+import { checkHeadIntegrity, checkIntegrity } from './artifact-core/lifecycle.js';
 import type { LifecycleService } from './artifact-core/lifecycle-service.js';
 import { IllegalTransitionError, LifecycleConflictError, ReviewRequiredError } from './artifact-core/types.js';
 import type { Actor, IntegrityReason, Review } from './artifact-core/types.js';
@@ -916,13 +916,21 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	const jsonPath = jsonPathForMd(req.artifactPath);
 	const id = artifactIdOf(jsonPath);
 	const actor = req.actor ?? GATE_ACTOR;
-	const seen = await req.lifecycle.inspect(id);
-	if (seen === undefined) return { refused: { path: jsonPath, reason: `${id} has no stored artifact to correct` } };
-	if (seen.integrity.ok) return { refused: { path: jsonPath, reason: `${id} has no hash mismatch -- nothing to correct` } };
-	if (seen.integrity.reason !== 'hash-mismatch') {
-		return { refused: { path: jsonPath, reason: `${id} is in conflict (${seen.integrity.reason}), not a hash-mismatch -- this is already handled by the existing adoption path on the next ordinary approve/review/complete, not what 'correct' is for` } };
+	// store.readWithHistory throws ArtifactNotFoundError for a missing artifact -- surfaced as-is, not swallowed into a refusal.
+	const stored = await req.lifecycle.store.readWithHistory(id);
+	const view = { description: stored.description, payload: stored.payload, lifecycle: stored.lifecycle };
+	const priorHash = stored.lifecycle.revision.contentHash;
+	// checkHeadIntegrity alone -- the head's OWN stored hash against its real current content -- is the ONLY
+	// discrepancy 'correct' exists to fix. checkIntegrity's other reasons (head-ahead-of-log, log-ahead-of-head, or
+	// a head/log hash-tail mismatch that is not a head-content mismatch) can also surface as 'hash-mismatch' once
+	// folded through the log, but rehashing the head's current content there would be a silent no-op that misapplies
+	// 'correct' to a discrepancy it was never meant to touch.
+	const ownIntegrity = checkHeadIntegrity(view);
+	if (ownIntegrity.ok) {
+		const overall = checkIntegrity(view, stored.changeLog);
+		if (overall.ok) return { refused: { path: jsonPath, reason: `${id} has no hash mismatch -- nothing to correct` } };
+		return { refused: { path: jsonPath, reason: `${id} is in conflict (${overall.reason}), not a head-content hash-mismatch -- this is already handled by the existing adoption path on the next ordinary approve/review/complete, not what 'correct' is for` } };
 	}
-	const priorHash = seen.lifecycle.revision.contentHash;
 	try {
 		const applied = await req.lifecycle.apply(id, 'correct', actor, req.note !== undefined ? { reason: req.note } : {});
 		return { corrected: { path: jsonPath, priorHash, newHash: applied.entry.revision?.contentHash ?? applied.lifecycle.revision.contentHash, revision: applied.entry.revision?.number ?? applied.lifecycle.revision.number } };

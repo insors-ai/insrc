@@ -204,7 +204,8 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
       }
       const keep = new Set([...opts.keep].map(sessionFileName));
       const dead = opts.dead === undefined ? undefined : new Set([...opts.dead].map(sessionFileName));
-      const eligible = (name: string): boolean => (dead !== undefined ? dead.has(name) : !keep.has(name));
+      // `keep` always wins: a retained id is never eligible, even when also in `dead`.
+      const eligible = (name: string): boolean => !keep.has(name) && (dead === undefined || dead.has(name));
       const cutoff = now() - opts.olderThanMs;
       for (const name of names) {
         if (!eligible(name)) continue;

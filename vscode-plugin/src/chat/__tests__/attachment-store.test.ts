@@ -174,11 +174,13 @@ test('ISSUE-b16c94b48deb035a: sweep with a positive-death set preserves unknown 
   await add('dead', 1000, 'a.png');
   await add('unknown', 1000, 'b.png'); // not in keep, not in dead -> preserved
   await add('freshdead', 9500, 'c.png');
+  await add('both', 1000, 'd.png'); // in BOTH keep and dead: keep must win
   clock = 10000;
-  await store.sweep({ olderThanMs: 5000, keep: new Set(['kept/id']), dead: new Set(['dead', 'freshdead']) });
+  await store.sweep({ olderThanMs: 5000, keep: new Set(['kept/id', 'both']), dead: new Set(['dead', 'freshdead', 'both']) });
   assert.equal(fake.dirs.has(`${ROOT}/dead`), false, 'positively-dead aged session dir removed');
   assert.ok(fake.dirs.has(`${ROOT}/unknown`), 'UNKNOWN aged session dir preserved (absence from keep is not evidence of death)');
   assert.ok(fake.dirs.has(`${ROOT}/freshdead`), 'dead but recently-written dir stays until it ages out');
+  assert.ok(fake.dirs.has(`${ROOT}/both`), 'keep wins over dead: an id in both sets is retained');
   assert.deepEqual(fake.ops('rm').map((c) => c.path), [`${ROOT}/dead`]);
 });
 

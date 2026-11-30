@@ -726,7 +726,9 @@ export function createSessionOutput(deps: SessionOutputDeps): SessionOutput {
       }
       const keep = new Set([...opts.keep].map(sessionFileName));
       const dead = opts.dead === undefined ? undefined : new Set([...opts.dead].map(sessionFileName));
-      const eligible = (base: string): boolean => (dead !== undefined ? dead.has(base) : !keep.has(base));
+      // `keep` always wins: a retained id is never eligible, even when also in `dead`. In
+      // positive-death mode (`dead` set) only dead ids are eligible at all.
+      const eligible = (base: string): boolean => !keep.has(base) && (dead === undefined || dead.has(base));
       const bySession = new Map<string, string[]>();
       for (const name of names) {
         // Pin markers are managed by register/unregister/remove, never swept.
@@ -745,12 +747,9 @@ export function createSessionOutput(deps: SessionOutputDeps): SessionOutput {
           // set) ONLY dead ids are eligible — retained sessions' archives are preserved too.
           const pinnedHere = [...pinned.keys()].some((k) => k.startsWith(`${base}:${gen}:`)) || names.some((n) => n.startsWith(`${base}.pin.${gen}.`));
           if (pinnedHere) continue;
-          if (dead !== undefined && !dead.has(base)) continue;
-          if (dead === undefined && keep.has(base)) {
-            bySession.set(base, [...(bySession.get(base) ?? []), name]);
-            continue;
-          }
-          if (!eligible(base)) continue;
+          // Archives: classic mode age-prunes any unpinned archive; positive-death mode only
+          // dead-and-not-kept ids (keep wins over dead).
+          if (dead !== undefined && (keep.has(base) || !dead.has(base))) continue;
           bySession.set(base, [...(bySession.get(base) ?? []), name]);
           continue;
         }

@@ -180,7 +180,7 @@ Run at 2026-11-28T11:16:33.816Z on commit `30ad3cc68`. Tests check: **passed**. 
 
 ## t4
 
-Run at 2026-11-29T13:16:58.838Z on commit `7959b71ad`. Tests check: **passed**. 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-30T11:24:36.166Z on commit `24f81149b`. Tests check: **passed**. 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: runtime-native-lock-exclusive-durable-no-replace-publication-and-offline-entry-reuse**
 
@@ -235,7 +235,7 @@ Run at 2026-11-29T13:16:58.838Z on commit `7959b71ad`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/runtime-install.test.ts` | 0 | 12 | 502.1 s |  |
+| `src/installer/__tests__/runtime-install.test.ts` | 0 | 12 | 492.2 s |  |
 
 ## t5
 

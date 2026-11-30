@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 40,
-        "contentHash": "dc700affb1c05dcb68ee42d0eecdfb0d279ed5f1b2d480b8ebbee3d3d6e92725",
-        "at": "2026-11-30T09:54:17.360Z",
+        "number": 42,
+        "contentHash": "442b079edc8bc36ceb93e3d8e3d06854d250e46c2d0f901cf6e053098eb60f72",
+        "at": "2026-11-30T11:24:36.245Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-30T09:54:17.304Z",
+    "updatedAt": "2026-11-30T11:24:36.166Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 40
+    "revision": 42
   },
   "body": {
     "tasks": [
@@ -748,8 +748,8 @@
       },
       {
         "taskId": "t4",
-        "commit": "7959b71ad",
-        "ranAt": "2026-11-29T13:16:58.838Z",
+        "commit": "24f81149b",
+        "ranAt": "2026-11-30T11:24:36.166Z",
         "testsPassed": true,
         "tests": [
           {
@@ -901,7 +901,7 @@
             "file": "src/installer/__tests__/runtime-install.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 502133,
+            "durationMs": 492205,
             "titles": [
               {
                 "title": "runtime publication gives durable protection its work budget while reads and cancellation stay bounded",

@@ -431,36 +431,45 @@ test("docs review client: pendingDocuments returns each pending document's id an
   await assert.rejects(() => createDocsReviewClient(bad.client).pendingDocuments(), /repo` is required/);
 });
 
-test("code review round 3 finding 1: correctionPresentable() seeds the document-less id cache so content(id) reads workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath", async () => {
-  const ev = { artifactId: 'TASK-abc-s1-t1', kind: 'TASK', meta: {}, body: { title: 'redrafted' }, renderedMarkdown: null };
-  const { client, calls } = fakeIpc((m, params) => {
+test("code review round 3 finding 1 / round 6 finding 1: correctionPresentable() builds a FROZEN preview directly from the daemon's own answer, so content(id) never makes a second, separately-timed read (workflow.deliveryEvidence or workflow.artifactContent) that could drift from the digest", async () => {
+  const { client, calls } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
-      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] };
+      return {
+        presentable: [{
+          requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef',
+          description: 'redrafted task', body: { title: 'redrafted' }, citations: ['src/x.ts'],
+        }],
+      };
     }
-    if (m === 'workflow.deliveryEvidence') return ev;
-    if (m === 'workflow.artifactContent') return { error: 'artifactContent must not be called for a correction target' };
-    return { error: 'x' };
+    return { error: 'workflow.deliveryEvidence / workflow.artifactContent must not be called for a correction target' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
   const resolved = await c.correctionPresentable(['TASK-abc-s1-t1']);
-  assert.deepEqual(resolved, [{ requestedName: 'TASK-abc-s1-t1', id: 'TASK-abc-s1-t1', mdPath: '' }]);
+  assert.equal(resolved.length, 1);
+  assert.equal(resolved[0]!.requestedName, 'TASK-abc-s1-t1');
+  assert.equal(resolved[0]!.id, 'TASK-abc-s1-t1');
+  assert.equal(resolved[0]!.mdPath, '');
+  assert.equal(resolved[0]!.content.correctionHeadHash, 'deadbeef');
+  assert.ok(resolved[0]!.content.markdown.includes('"title": "redrafted"'), resolved[0]!.content.markdown);
   const out = await c.content('TASK-abc-s1-t1');
-  // code review round 4 finding 1: a kind with no markdown renderer (renderedMarkdown: null) must still show
-  // the user the real body -- the whole point of a correction preview -- never a placeholder that hides it.
+  assert.equal(out, resolved[0]!.content, 'content() returns the SAME frozen object correctionPresentable() already built -- no second read');
   assert.ok(out.markdown.includes('"title": "redrafted"'), out.markdown);
-  assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
+  assert.ok(out.markdown.includes('redrafted task'), out.markdown);
+  assert.ok(!calls.some((x) => x.method === 'workflow.deliveryEvidence'), 'deliveryEvidence is never reached for a correction target');
   assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'), 'artifactContent is never reached for a correction target');
 });
 
-test('code review round 4 finding 1: a pending() refresh never wipes what correctionPresentable() already resolved -- content(id) still reads deliveryEvidence afterward', async () => {
-  const ev = { artifactId: 'TASK-abc-s1-t1', kind: 'TASK', meta: {}, body: { redrafted: true }, renderedMarkdown: null };
-  const { client, calls } = fakeIpc((m) => {
+test('code review round 4 finding 1: a pending() refresh never wipes what correctionPresentable() already resolved -- content(id) still returns the frozen preview afterward', async () => {
+  const { client } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
-      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef' }] };
+      return {
+        presentable: [{
+          requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef',
+          description: 'd', body: { redrafted: true }, citations: [],
+        }],
+      };
     }
     if (m === 'workflow.pending') return PENDING; // an ordinary refresh, carrying NOTHING about the TASK
-    if (m === 'workflow.deliveryEvidence') return ev;
-    if (m === 'workflow.artifactContent') return { error: 'artifactContent must not be called for a correction target' };
     return { error: 'x' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
@@ -468,51 +477,68 @@ test('code review round 4 finding 1: a pending() refresh never wipes what correc
   await c.pending(); // the panel's own periodic refresh, AFTER the correction lookup seeded its cache
   const out = await c.content('TASK-abc-s1-t1');
   assert.ok(out.markdown.includes('"redrafted": true'), out.markdown);
-  assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
-  assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'));
 });
 
-test('code review round 5 finding 2: a correction target NEVER uses renderedMarkdown, even when it exists and differs from the live body', async () => {
-  const ev = {
-    artifactId: 'DEF-abc-s1',
-    kind: 'DEF',
-    meta: {},
-    body: { description: 'the LIVE body, already hash-mismatched' },
-    renderedMarkdown: '# DEF\n\nstale rendered text, out of sync with the body above\n',
-  };
+test('code review round 5 finding 2 / round 6 finding 2: the frozen preview is built from the SAME description/body/citations the headHash covers, not a separately-rendered document', async () => {
   const { client } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
-      return { presentable: [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef' }] };
+      return {
+        presentable: [{
+          requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef',
+          description: 'the LIVE description, already hash-mismatched',
+          body: { description: 'the LIVE body, already hash-mismatched' },
+          citations: ['DEF-abc-s1#2'],
+        }],
+      };
     }
-    if (m === 'workflow.deliveryEvidence') return ev;
+    return { error: 'workflow.deliveryEvidence must not be called for a correction target' };
+  });
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  await c.correctionPresentable(['DEF-abc-s1']);
+  const out = await c.content('DEF-abc-s1');
+  assert.ok(out.markdown.includes('the LIVE description, already hash-mismatched'), out.markdown);
+  assert.ok(out.markdown.includes('"description": "the LIVE body, already hash-mismatched"'), out.markdown);
+  assert.ok(out.markdown.includes('"DEF-abc-s1#2"'), out.markdown);
+});
+
+test('code review round 6 finding 3: a correction preview is blocked -- it offers no ordinary approve control', async () => {
+  const { client } = fakeIpc((m) => {
+    if (m === 'workflow.correctionPresentable') {
+      return { presentable: [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef', description: 'd', body: {}, citations: [] }] };
+    }
     return { error: 'x' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
   await c.correctionPresentable(['DEF-abc-s1']);
   const out = await c.content('DEF-abc-s1');
-  assert.ok(out.markdown.includes('"description": "the LIVE body, already hash-mismatched"'), out.markdown);
-  assert.ok(!out.markdown.includes('stale rendered text'), out.markdown);
+  assert.equal(out.blocked, true, 'blocked disables the ordinary approve control in the webview');
 });
 
-test('code review round 5 finding 4: correctionPresentable() self-heals -- an id that is no longer presentable on a RE-CHECK is removed from the cache, and content() falls through to the ordinary path again', async () => {
+test('code review round 5 finding 4 / round 6 finding 4: correctionPresentable() self-heals by canonical id AND by a path alias that previously resolved to it', async () => {
   let mismatched = true;
   const view = { renderedMarkdown: '# def', openQuestions: [], approvable: true };
   const { client } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
-      return { presentable: mismatched ? [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef' }] : [] };
+      return {
+        presentable: mismatched
+          ? [{ requestedName: 'docs/DEF.md', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef', description: 'd', body: {}, citations: [] }]
+          : [],
+      };
     }
     if (m === 'workflow.artifactContent') return view;
     if (m === 'workflow.deliveryEvidence') return { artifactId: 'DEF-abc-s1', kind: 'DEF', meta: {}, body: {}, renderedMarkdown: null };
     return { error: 'x' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
-  await c.correctionPresentable(['DEF-abc-s1']);
+  await c.correctionPresentable(['docs/DEF.md']);
   const first = await c.content('DEF-abc-s1');
-  assert.ok(first.markdown.includes('```json'), 'routed through the document-less, canonical-head path while still mismatched');
+  assert.ok(first.markdown.includes('```json'), 'routed through the frozen correction preview while still mismatched');
 
-  // The artifact got corrected: a RE-CHECK of the SAME id now answers "not presentable".
+  // The artifact got corrected: a RE-CHECK of the SAME path ALIAS (never the canonical id itself) now
+  // answers "not presentable" -- the stale entry, cached under the canonical id, must still be found and
+  // removed via the alias that resolved to it (round 6 finding 4's own repro).
   mismatched = false;
-  await c.correctionPresentable(['DEF-abc-s1']);
+  await c.correctionPresentable(['docs/DEF.md']);
   const second = await c.content('DEF-abc-s1');
-  assert.equal(second.markdown, '# def', 'the stale cache entry was removed; content() falls through to the ordinary artifactContent path again');
+  assert.equal(second.markdown, '# def', 'the stale cache entry was removed via the alias; content() falls through to the ordinary artifactContent path again');
 });

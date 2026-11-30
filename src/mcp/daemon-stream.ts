@@ -340,6 +340,10 @@ export interface CorrectionPresentable {
 	 *  presentable; carry it as insrc_workflow_correct's own expectedHeadHash to bind the eventual
 	 *  correction call back to this exact preview. */
 	readonly headHash:      string;
+	/** The exact content this headHash was computed from -- the WHOLE of what the lifecycle hash covers. */
+	readonly description:   string;
+	readonly body:          Readonly<Record<string, unknown>>;
+	readonly citations:     readonly unknown[];
 }
 
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a

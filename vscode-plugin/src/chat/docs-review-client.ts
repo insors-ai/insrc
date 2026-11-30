@@ -58,6 +58,14 @@ export interface DocsContent {
   readonly feedback?: ArtifactReviewView['feedback'];
   readonly reviewer?: ArtifactReviewView['reviewer'];
   readonly state?: ArtifactReviewView['state'];
+  /**
+   * Present ONLY on a frozen correction preview (correctionPresentable()'s own content, never a second,
+   * separately-timed read): the headHash of the EXACT bytes this content was rendered from. Its presence
+   * marks the panel's own correction mode, so the webview never offers an ordinary approve/reject
+   * decision on a head 'correct' -- not decide() -- is the one governed path to repair (code review
+   * round 6 finding 1 and finding 3).
+   */
+  readonly correctionHeadHash?: string;
 }
 
 /** The button the reviewer pressed. */
@@ -78,12 +86,13 @@ export interface DocsReviewClient {
    * already-approved head -- exactly a correction target). `requestedName` is exactly the declared name
    * this result answers (resolved individually and deterministically server-side, so the presenter matches
    * it exactly rather than guessing); `id` is the RESOLVED canonical artifact id -- a declared path alias
-   * is never itself usable for the evidence read content() needs (code review round 3 finding 1). `mdPath`
-   * is always '': a correction target is never opened from its rendered document, which can be stale
-   * relative to the canonical head that is what 'correct' is actually about to certify -- content() is
-   * told so (this call seeds its document-less id cache), so it reads the canonical head instead.
+   * is never itself usable for the evidence read content() needs (code review round 3 finding 1). `content`
+   * is a FROZEN preview built from these SAME bytes -- the exact description/body/citations the lifecycle
+   * hash covers (code review round 6 finding 2), with `correctionHeadHash` set; content(id) returns THIS
+   * object directly, never a second, separately-timed read that could drift from it (code review round 6
+   * finding 1).
    */
-  correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: '' }>>;
+  correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: ''; readonly content: DocsContent }>>;
   /**
    * One artifact's verbatim rendered body + open questions + block state. The arg is the
    * artifact's id (the sc3 summary drops mdPath, so the client resolves the .md path the
@@ -135,12 +144,17 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
   // take the evidence read in content() — an id the map simply does not know yet still
   // falls back to artifactContent with the id, as before (ISSUE-6dbf14435972af7a).
   const noDocIds = new Set<string>();
-  // Correction targets ADD to this set permanently (code review round 4 finding 1): pending()'s own
-  // mdPathById/noDocIds reset on every refresh (a panel's own periodic poll), which would otherwise wipe
-  // out what correctionPresentable() just resolved between that seed and the panel's next read. A
-  // correction target being document-less is a durable fact about that id for this client's lifetime,
-  // never invalidated by an ordinary pending-list refresh.
-  const correctionDocIds = new Set<string>();
+  // Correction targets' own FROZEN preview content (code review round 6 finding 1): keyed by canonical
+  // id, ADDED to permanently (round 4 finding 1 -- must survive an unrelated pending() refresh), holding
+  // the SAME DocsContent correctionPresentable() built and content() later returns verbatim -- no second,
+  // separately-timed read that could drift from the digest that content was built from. Self-healed on
+  // every correctionPresentable() re-check of the same id (round 5 finding 4).
+  const correctionContent = new Map<string, DocsContent>();
+  // requestedName -> the canonical id it resolved to on its MOST RECENT check (code review round 6
+  // finding 4): a later re-check of the SAME alias, after the artifact was corrected, answers nothing
+  // presentable for that NAME -- without this, reconciliation could only ever remove a stale cache entry
+  // by its own canonical id, never by the alias that originally produced it.
+  const resolvedIdByRequestedName = new Map<string, string>();
   const resolvePath = (idOrPath: string): string => mdPathById.get(idOrPath) ?? idOrPath;
 
   return {
@@ -179,38 +193,55 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       return res.artifacts.map((a) => ({ id: a.artifactId, mdPath: a.mdPath }));
     },
 
-    async correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: '' }>> {
+    async correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: ''; readonly content: DocsContent }>> {
       if (names.length === 0) return [];
-      const res = await client.rpc<{ presentable: readonly { requestedName: string; artifactId: string; mdPath: '' }[] } | DaemonError>(
+      const res = await client.rpc<{ presentable: readonly { requestedName: string; artifactId: string; mdPath: ''; headHash: string; description: string; body: Record<string, unknown>; citations: readonly unknown[] }[] } | DaemonError>(
         'workflow.correctionPresentable',
         { ...where(), names },
       );
       if (isError(res)) throw new Error(res.error);
-      // Every correction target is document-less by design (gates.ts's own hashMismatchedArtifact never
-      // returns a real mdPath): seed noDocIds so content(id) reads the canonical head through
-      // workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath (code review round
-      // 3 finding 1 -- the daemon handler rejects that call outright).
-      for (const p of res.presentable) correctionDocIds.add(p.artifactId);
-      // Code review round 5 finding 4: correctionDocIds is additive-only by design (round 4 finding 1 --
-      // it must survive an unrelated pending() refresh), but that also means it never forgets an id that
-      // WAS a correction target and no longer is (the artifact got corrected and returned to ordinary
-      // review). Self-heals here: whenever a NAME this call was asked about IS an id already in the
-      // cache, but the fresh daemon answer no longer names that id presentable, the cache entry is stale
-      // and is removed -- content(id) then falls through to the ordinary routes again. This only
-      // reconciles ids this call actually re-checked; the real fix is calling this again, not clearing
-      // speculatively.
-      const stillPresentable = new Set(res.presentable.map((p) => p.artifactId));
-      for (const name of names) if (correctionDocIds.has(name) && !stillPresentable.has(name)) correctionDocIds.delete(name);
-      return res.presentable.map((p) => ({ requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const }));
+      // Code review round 6 findings 1/2: the preview IS this call's own read -- rendered from the SAME
+      // description/body/citations the digest below was computed from, frozen here, never re-fetched
+      // separately by content() later (which could drift from this exact digest). All three fields the
+      // lifecycle hash covers are shown, not body alone.
+      const built = res.presentable.map((p) => {
+        const content: DocsContent = {
+          markdown: `# ${p.artifactId}\n\n**Description:** ${p.description}\n\n\`\`\`json\n${JSON.stringify({ body: p.body, citations: p.citations }, null, 2)}\n\`\`\`\n`,
+          openQuestions: [],
+          // A correction target offers no ordinary approve/reject decision: 'correct' is the one governed
+          // path to repair it, never decide() (code review round 6 finding 3).
+          blocked: true,
+          correctionHeadHash: p.headHash,
+        };
+        correctionContent.set(p.artifactId, content);
+        resolvedIdByRequestedName.set(p.requestedName, p.artifactId);
+        return { requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const, content };
+      });
+      // Code review round 5 finding 4 / round 6 finding 4: a name THIS call was asked about but that did
+      // NOT resolve means the artifact was corrected (or was never a correction target) -- its frozen
+      // preview is stale and is removed, whether `name` is itself the stale canonical id OR an alias that
+      // resolved to one on an EARLIER check (round 6 finding 4's own repro: re-declaring the same path
+      // alias after its target was corrected). A name that DID resolve just now is never touched here.
+      const resolvedNamesThisCall = new Set(res.presentable.map((p) => p.requestedName));
+      for (const name of names) {
+        if (resolvedNamesThisCall.has(name)) continue;
+        const staleId = correctionContent.has(name) ? name : resolvedIdByRequestedName.get(name);
+        if (staleId !== undefined) correctionContent.delete(staleId);
+        resolvedIdByRequestedName.delete(name);
+      }
+      return built;
     },
 
     async content(idOrPath: string): Promise<DocsContent> {
+      // Code review round 6 finding 1: a correction target's content is its OWN frozen preview
+      // (correctionPresentable()'s own read), returned verbatim -- never a second, separately-timed
+      // workflow.deliveryEvidence call that could show or digest DIFFERENT bytes than what was actually
+      // previewed and approved.
+      const frozen = correctionContent.get(idOrPath);
+      if (frozen !== undefined) return frozen;
       // ISSUE-6dbf14435972af7a: an artifact id with no document (no mdPath mapping, e.g. an
       // AMD amendment) is read through the daemon's evidence IPC, which renders the record.
-      // correctionDocIds (code review round 4 finding 1): a correction target is ALWAYS document-less,
-      // checked here too so a stale noDocIds miss (e.g. right after a pending() refresh raced the seed)
-      // still reaches the canonical-head read, never workflow.artifactContent with an empty mdPath.
-      if (noDocIds.has(idOrPath) || correctionDocIds.has(idOrPath)) {
+      if (noDocIds.has(idOrPath)) {
         const ev = await client.rpc<DeliveryEvidenceView | DaemonError>(
           'workflow.deliveryEvidence',
           { ...where(), artifactId: idOrPath },
@@ -219,18 +250,10 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
         const meta = (ev.meta ?? {}) as Record<string, unknown>;
         const state = typeof meta['approvedAt'] === 'string' ? 'approved'
           : typeof meta['rejectedAt'] === 'string' ? 'rejected' : 'pending';
-        // A correction target NEVER uses renderedMarkdown, even when it exists: that file is read
-        // separately from disk (delivery/handlers.ts's renderedMarkdownOf), independent of record.body --
-        // exactly the kind of staleness a hash-mismatch represents (code review round 5 finding 2). An
-        // ordinary document-less record (e.g. AMD, never a correction target) keeps preferring it, since
-        // for THAT kind the rendered file is the intentional, canonical content, not a stale shadow of it.
-        const markdown = correctionDocIds.has(idOrPath)
-          ? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`
-          // A kind with no markdown renderer (e.g. TASK) answers renderedMarkdown: null -- the body itself
-          // is what the user actually has to review (a correction target's whole point), so it is rendered
-          // directly as a fenced JSON block rather than a placeholder that hides it entirely (code review
-          // round 4 finding 1).
-          : ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`;
+        // A kind with no markdown renderer (e.g. TASK) answers renderedMarkdown: null -- the body itself
+        // is what the user actually has to review, so it is rendered directly as a fenced JSON block
+        // rather than a placeholder that hides it entirely.
+        const markdown = ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`;
         return {
           markdown,
           openQuestions: [],

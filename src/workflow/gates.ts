@@ -933,7 +933,19 @@ function isWithinRepo(repoPath: string, candidate: string): boolean {
  * recognize, so a caller following insrc_workflow_correct's own present-ask-approve contract can actually
  * satisfy it. Returns undefined for anything else (missing, unreadable, or no real mismatch) -- never throws.
  */
-export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string; readonly headHash: string } | undefined {
+export interface HashMismatchedArtifact {
+	readonly artifactId: string;
+	readonly jsonPath:   string;
+	readonly headHash:   string;
+	/** The exact fields `contentHash` (lifecycle.ts) covers -- the WHOLE of what a correction preview has
+	 *  to show, not just the body (code review round 6 finding 2: the envelope description and citations
+	 *  are also part of what the write certifies, and a mismatch can be caused by either changing alone). */
+	readonly description: string;
+	readonly body:         Readonly<Record<string, unknown>>;
+	readonly citations:    readonly unknown[];
+}
+
+export function hashMismatchedArtifact(repoPath: string, name: string): HashMismatchedArtifact | undefined {
 	let jsonPath: string;
 	try {
 		if (name.endsWith('.md') || name.endsWith('.html')) {
@@ -972,7 +984,10 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 		// headHash (journal.ts's headHashOf) of these SAME bytes: the caller can carry it forward as
 		// correctWorkflowTarget's own expectedHeadHash, binding the eventual correction call back to
 		// exactly this preview (code review round 4 finding 3).
-		return { artifactId: id, jsonPath, headHash: headHashOf(rawBytes) };
+		return {
+			artifactId: id, jsonPath, headHash: headHashOf(rawBytes),
+			description: decoded.artifact.description, body: decoded.artifact.payload.body, citations: decoded.artifact.payload.citations,
+		};
 	} catch { return undefined; }
 }
 

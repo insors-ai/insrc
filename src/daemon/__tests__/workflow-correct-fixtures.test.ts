@@ -149,6 +149,12 @@ test('workflow.correctionPresentable: a TASK (a kind insrc_present\'s own pendin
 			assert.equal(byId.presentable[0]?.mdPath, '');
 			assert.equal(typeof byId.presentable[0]?.headHash, 'string');
 			assert.ok((byId.presentable[0]?.headHash.length ?? 0) > 0);
+			// code review round 6 finding 2: the answer carries the WHOLE of what the lifecycle hash covers --
+			// description and citations too, never just the body -- so a reader never has to guess at, or
+			// separately re-read, the rest of what the eventual correction certifies.
+			assert.equal(byId.presentable[0]?.description, 'description');
+			assert.deepEqual(byId.presentable[0]?.body, taskBody('hand-edited'));
+			assert.deepEqual(byId.presentable[0]?.citations, []);
 		}
 
 		const byPath = handleWorkflowCorrectionPresentable({ repo, names: [`${id}.json`] });

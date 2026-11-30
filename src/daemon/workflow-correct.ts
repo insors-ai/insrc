@@ -75,6 +75,13 @@ export interface CorrectionPresentable {
 	 *  Carried forward as insrc_workflow_correct's own expectedHeadHash to bind the eventual correction call
 	 *  back to this exact preview, not just to its own internal read (code review round 4 finding 3). */
 	readonly headHash:      string;
+	/** The exact content this headHash was computed from -- the WHOLE of what the lifecycle hash covers,
+	 *  not just the body (code review round 6 finding 2). A reader renders THIS directly, never a second,
+	 *  separately-timed read (workflow.deliveryEvidence) that could drift from the digest above (code
+	 *  review round 6 finding 1). */
+	readonly description:   string;
+	readonly body:          Readonly<Record<string, unknown>>;
+	readonly citations:     readonly unknown[];
 }
 
 /**
@@ -97,7 +104,12 @@ export function handleWorkflowCorrectionPresentable(params: unknown): { readonly
 	const presentable: CorrectionPresentable[] = [];
 	for (const name of names) {
 		const found = hashMismatchedArtifact(repoPath, name);
-		if (found !== undefined) presentable.push({ requestedName: name, artifactId: found.artifactId, mdPath: '', headHash: found.headHash });
+		if (found !== undefined) {
+			presentable.push({
+				requestedName: name, artifactId: found.artifactId, mdPath: '', headHash: found.headHash,
+				description: found.description, body: found.body, citations: found.citations,
+			});
+		}
 	}
 	return { presentable };
 }

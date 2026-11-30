@@ -18,7 +18,41 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md"
+          },
+          "revision": 1,
+          "at": "2026-11-30T07:16:32.467Z",
+          "externalId": "7271550010"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/ux-mock.html"
+          },
+          "revision": 1,
+          "at": "2026-11-30T07:16:34.224Z",
+          "externalId": "7271550555"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/sequence-diagram.html"
+          },
+          "revision": 1,
+          "at": "2026-11-30T07:16:36.201Z",
+          "externalId": "7271551197"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#420",

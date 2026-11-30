@@ -51,7 +51,8 @@ const bad = (msg: string): ToolResult => rejectInput(ID, msg);
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const posInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
 
-/** Drop a leading `HTTP/2.0 NNN ...` status line + header block (gh api -i prints them before the body on stdout). */
+/** Drop a leading `HTTP/2.0 NNN ...` status line + header block (gh api -i prints them before the body on stdout).
+ *  Same boundary rule as responseStatusOf in helpers.ts: the header block is anchored at the start of stdout. */
 function stripHttpHeaders(stdout: string): string {
   if (!/^HTTP\/\d/.test(stdout)) return stdout;
   const sep = stdout.indexOf('\r\n\r\n');

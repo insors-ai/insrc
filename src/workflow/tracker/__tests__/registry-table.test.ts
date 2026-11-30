@@ -129,14 +129,14 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*type=*', '', 1, 'gh: Validation Failed: issue type is not enabled (HTTP 422)'], ['*', '{\"number\":10,\"id\":1000}']]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#10', id: 1000, typed: false });
 			// any other failure throws without a second POST
-			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*', '', 1, 'HTTP 500: boom']]);
+			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*', '', 1, 'gh: Internal Server Error (HTTP 500)']]);
 			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
 			assert.equal(g.calls().length, 2);
 			// an explicit HTTP 500 with type-related text and incidental "422" digits in the body must NOT retry:
 			// the status is read from gh's own error line, not matched from the diagnostic text
 			g = gh([
 				['*issue-types*', '[{"name":"Task"}]'],
-				['*type=*', 'the issue type is being processed (request req-422)', 1, 'gh: HTTP 500 Internal Server Error'],
+				['*type=*', 'the issue type is being processed (request req-422)', 1, 'gh: Internal Server Error (HTTP 500)'],
 			]);
 			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
 			assert.equal(g.calls().length, 2, 'exactly one POST after a 500');

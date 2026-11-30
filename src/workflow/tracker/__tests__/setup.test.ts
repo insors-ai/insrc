@@ -132,17 +132,17 @@ test('all-green: auth ok, scopes present, config exists, labels/types already, p
 
 test('missing scopes: issue-types + project are manual carrying the refresh command', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	installExecStandIn(fakeGh({ scopes: ['repo'], login: 'octo' }).fn);   // no admin:org, no project; owner 'acme' is an org (login differs)
+	installExecStandIn(fakeGh({ scopes: ['repo'], login: 'octo', existingTypes: [] }).fn);   // no admin:org, no project; org has no types yet
 	try {
 		const report = await runTrackerSetup(REPO, { includeProject: true });
 
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
-		assert.equal(types?.action, SCOPE_REFRESH);
+		assert.equal(types?.action, 'gh auth refresh -h github.com -s admin:org', 'the issue-types step asks only for its own scope');
 
 		const project = stepFor(report, 'project');
 		assert.equal(project?.status, 'manual');
-		assert.equal(project?.action, SCOPE_REFRESH);
+		assert.equal(project?.action, 'gh auth refresh -h github.com -s project,read:project', 'the project step asks only for its own scopes');
 
 		// the scopes step itself flags the gap
 		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'manual');
@@ -334,6 +334,30 @@ test('org that genuinely needs types, base setup (no --project): refresh asks on
 		assert.equal(scopes?.status, 'manual');
 		assert.equal(scopes?.action, 'gh auth refresh -h github.com -s admin:org', 'no project scopes when the project step is skipped');
 		assert.equal(stepFor(report, 'issue-types')?.status, 'manual');
+	} finally { cleanup(dir); }
+});
+
+test('the repo type list is read exactly once per run (scope checklist and issue-types step share one lookup)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ scopes: ['repo'], repoTypes: ['Task', 'Epic', 'Story'] });
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		assert.equal(stepFor(report, 'issue-types')?.status, 'already');
+		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'already');
+		assert.equal(f.calls.filter(c => c.join(' ').includes('repos/acme/demo/issue-types')).length, 1, 'one repo-list read per run');
+	} finally { cleanup(dir); }
+});
+
+test('org whose Epic/Story exist at org level but are unavailable to the repo: checklist agrees with the step (no admin:org, settings guidance)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], repoTypes: ['Task'] }).fn);   // org owner, types defined at org level (default existingTypes), repo offers only Task, no admin:org
+	try {
+		const report = await runTrackerSetup(REPO);
+		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'already', 'no org create needed, so no admin:org demanded');
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.match(types?.detail ?? '', /not enabled for acme\/demo/);
 	} finally { cleanup(dir); }
 });
 

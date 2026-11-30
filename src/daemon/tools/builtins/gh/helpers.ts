@@ -222,6 +222,14 @@ function firstJsonObject(text: string): unknown {
   return undefined;
 }
 
+/** The status of a `gh api -i` response, read from the leading header block at the START of stdout
+ *  (`HTTP/2.0 422 ...`); undefined when stdout does not begin with a status line. This is the one authoritative
+ *  status source — a status-looking line anywhere else (message text, warnings) is never consulted. */
+export function responseStatusOf(stdout: string): number | undefined {
+  const m = /^HTTP\/\d+(?:\.\d+)?\s+(\d{3})\b/.exec(stdout);
+  return m !== null ? Number(m[1]) : undefined;
+}
+
 /** The `field` values of the first parseable API errors array in gh's raw stdout or stderr — undefined when no
  *  JSON body with a nonempty errors array is present. Parsed from the raw text (whole-document, so multiline JSON
  *  works), never from the capped display copy. */
@@ -272,17 +280,16 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const text = `${o.stderr}\n${o.stdout}`;
   const probeText = o.probe?.output ?? '';
   const msg = o.stderr.trim() || o.stdout.trim() || `exit ${o.code}`;
-  // the HTTP status, carried separately from the printable text. Priority: (1) the response's own status line
-  // (`HTTP/2.0 422 ...`, printed by `gh api -i` at the top of stdout) — metadata of THIS request, immune to message
-  // text; (2) the suffix of gh's own error line (`gh: <message> (HTTP <status>)`, last HTTP token of the last gh: line).
-  // With neither, status stays undefined and callers must NOT retry: arbitrary text is never scanned for digits.
-  let status: number | undefined;
-  const respLine = /^HTTP\/\d+(?:\.\d+)?\s+(\d{3})\b/im.exec(`${o.stdout}\n${o.stderr}`);
-  if (respLine !== null) status = Number(respLine[1]);
+  // the HTTP status, carried separately from the printable text. Priority: (1) the response's own status line in the
+  // leading `-i` header block of stdout (responseStatusOf — metadata of THIS request, immune to message text);
+  // (2) the PARENTHESIZED suffix of gh's own error line (`gh: <message> (HTTP <status>)`, last such token of the last
+  // gh: line — an unparenthesized "HTTP 422" inside the message is not a status). With neither, status stays
+  // undefined and callers must NOT retry: arbitrary text is never scanned for status digits.
+  let status: number | undefined = responseStatusOf(o.stdout);
   if (status === undefined) {
     for (const line of o.stderr.split(/\r?\n/)) {
       if (!/^gh:/i.test(line.trim())) continue;
-      const ms = [...line.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
+      const ms = [...line.matchAll(/\(HTTP\s+(\d{3})\)/gi)];
       if (ms.length > 0) status = Number(ms[ms.length - 1]![1]);
     }
   }

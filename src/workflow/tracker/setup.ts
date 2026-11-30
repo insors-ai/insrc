@@ -83,7 +83,8 @@ export type TrackerConfigPlan =
 
 /** The interactive device-flow refresh that grants both gated scopes.
  *  Returned as the `action` on every scope-blocked step. */
-const SCOPE_REFRESH = 'gh auth refresh -h github.com -s admin:org,project,read:project';
+/** A step-specific refresh command asking only for the scopes that step needs. */
+const refreshFor = (scopes: readonly string[]): string => `gh auth refresh -h github.com -s ${scopes.join(',')}`;
 
 /** Fixed tracker labels every repo needs (the per-epic `epic:<slug>`
  *  membership label is created at push time, not at setup). */
@@ -139,15 +140,9 @@ export async function runTrackerSetup(repoPath: string, opts: TrackerSetupOption
 	// Read the owner type and the repo-level issue types ONCE, up front, so the scope checklist and the issue-types
 	// step agree. Required scopes come from what the steps actually need: admin:org only when a CONFIRMED organization
 	// still lacks Epic/Story at the repo level (an org-level create may be needed); project only with --project.
-	const issueTypeCtx: IssueTypeContext | undefined = auth.ok && remote !== null
-		? { ownerType: await ownerAccountType(table, remote.owner), repoTypes: await table.ghListRepoIssueTypes(remote.owner, remote.repo) }
-		: undefined;
-	const typesComplete = issueTypeCtx?.repoTypes !== undefined
-		&& SETUP_ISSUE_TYPES.every(t => issueTypeCtx.repoTypes!.some(n => n.toLowerCase() === t.name.toLowerCase()));
-	const needsOrgScope = issueTypeCtx?.ownerType === 'organization' && !typesComplete;
-	const required = [...(needsOrgScope ? ['admin:org'] : []), ...(includeProject ? ['project'] : [])];
-	const refresh = required.length === 0 ? undefined
-		: `gh auth refresh -h github.com -s ${[...required, ...(includeProject ? ['read:project'] : [])].join(',')}`;
+	const issueTypeCtx: IssueTypeContext | undefined = auth.ok && remote !== null ? await readIssueTypeContext(table, remote) : undefined;
+	const required = [...(issueTypeCtx?.needsOrgCreate === true ? ['admin:org'] : []), ...(includeProject ? ['project'] : [])];
+	const refresh = required.length === 0 ? undefined : refreshFor([...required, ...(includeProject ? ['read:project'] : [])]);
 
 	// 2. OAuth scopes (admin:org for org issue types, project for the board).
 	let hasAdminOrg = false;
@@ -296,10 +291,28 @@ const TYPES_TITLE = 'Org issue types (Epic, Story)';
  *  (works on personal accounts), org-level via GraphQL otherwise; creation is gated
  *  on `admin:org` → manual (with the refresh command) when the scope is missing, so
  *  re-runs are `already`. */
-/** Owner type + repo-level issue types, read once up front so the scope checklist and the issue-types step agree. */
+/** Owner type + issue-type lists, read ONCE up front so the scope checklist and the issue-types step agree.
+ *  `undefined` fields are recorded lookup failures — never re-probed. */
 interface IssueTypeContext {
 	readonly ownerType: 'user' | 'organization' | undefined;
 	readonly repoTypes: readonly string[] | undefined;
+	readonly orgTypes: readonly string[] | undefined;
+	/** True when an org-level CREATE may be needed (confirmed org, types missing at repo level, not already defined at org level). */
+	readonly needsOrgCreate: boolean;
+}
+
+async function readIssueTypeContext(table: RegistryTable, remote: OwnerRepo): Promise<IssueTypeContext> {
+	const ownerType = await ownerAccountType(table, remote.owner);
+	const repoTypes = await table.ghListRepoIssueTypes(remote.owner, remote.repo);
+	const orgTypes = ownerType === 'organization' ? await table.ghListOrgIssueTypes(remote.owner) : undefined;
+	const missing = repoTypes !== undefined
+		? SETUP_ISSUE_TYPES.filter(t => !repoTypes.some(n => n.toLowerCase() === t.name.toLowerCase()))
+		: SETUP_ISSUE_TYPES;
+	// the same create-vs-enable decision the issue-types step makes: types already defined at the org level but
+	// unavailable to the repo need settings, not org creates
+	const needsOrgCreate = ownerType === 'organization' && missing.length > 0
+		&& (orgTypes === undefined || missing.some(t => !orgTypes.some(n => n.toLowerCase() === t.name.toLowerCase())));
+	return { ownerType, repoTypes, orgTypes, needsOrgCreate };
 }
 
 async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: OwnerRepo | null, table: RegistryTable, ctx?: IssueTypeContext): Promise<TrackerSetupStep> {
@@ -309,7 +322,7 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 	// The repo-level list (repos/{owner}/{repo}/issue-types) also works on personal accounts, where the org endpoints do
 	// not, and it answers the question issue creation actually asks: which types does THIS repo offer?
 	// undefined = the read failed — never confused with a successful empty list.
-	const repoTypes = ctx?.repoTypes ?? await table.ghListRepoIssueTypes(org, remote.repo);
+	const repoTypes = ctx !== undefined ? ctx.repoTypes : await table.ghListRepoIssueTypes(org, remote.repo);
 	if (repoTypes !== undefined) {
 		const has = (name: string): boolean => repoTypes.some(n => n.toLowerCase() === name.toLowerCase());
 		const missing = SETUP_ISSUE_TYPES.filter(t => !has(t.name)).map(t => t.name);
@@ -319,7 +332,7 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 		}
 		// owner type decides what creation could even mean: a personal account has no org to write issue types to,
 		// and an UNKNOWN owner must not be sent down org-only writes either (a collaborator's repo may be personal)
-		const ownerType = ctx?.ownerType ?? await ownerAccountType(table, org);
+		const ownerType = ctx !== undefined ? ctx.ownerType : await ownerAccountType(table, org);
 		if (ownerType === 'user') {
 			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; owner '${org}' is a personal account (no org issue types exist) — create them in the account's Issue types settings, or set epicIssueType/storyIssueType in the repo config to a type the repo offers (${repoTypes.join(', ') || 'none'})` };
 		}
@@ -327,13 +340,13 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `could not determine whether owner '${org}' is an organization (users/${org} unreadable) — if it is one, re-run with the \`admin:org\` scope; the repo currently offers: ${repoTypes.join(', ') || 'none'}` };
 		}
 		// confirmed organization: types defined at the org level but not enabled for this repo need repo-settings action, not org writes
-		const orgTypes = await table.ghListOrgIssueTypes(org);
+		const orgTypes = ctx?.orgTypes ?? await table.ghListOrgIssueTypes(org);
 		const notAvailable = missing.filter(n => orgTypes.some(t => t.toLowerCase() === n.toLowerCase()));
 		if (notAvailable.length > 0) {
 			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `${notAvailable.join(', ')} exist at the org level but are not enabled for ${org}/${remote.repo} — enable them in the repo's issue-type settings (the repo offers: ${repoTypes.join(', ') || 'none'})` };
 		}
 		if (!hasAdminOrg) {
-			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; creating org issue types needs the \`admin:org\` scope`, action: SCOPE_REFRESH };
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; creating org issue types needs the \`admin:org\` scope`, action: refreshFor(['admin:org']) };
 		}
 		const created: string[] = [];
 		const failed: string[] = [];
@@ -349,23 +362,26 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 	}
 	// repo list unreadable: only a CONFIRMED organization goes down the org-level path — a personal or unknown
 	// owner must not receive org writes (or an admin:org demand) here
-	const ownerType = ctx?.ownerType ?? await ownerAccountType(table, org);
+	const ownerType = ctx !== undefined ? ctx.ownerType : await ownerAccountType(table, org);
 	if (ownerType === 'user') {
 		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `owner '${org}' is a personal account (no org issue types exist) and the repo-level type list is unreadable — create Epic/Story in the account's Issue types settings, or set epicIssueType/storyIssueType in the repo config to a type the repo offers` };
 	}
 	if (ownerType === undefined) {
 		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `could not determine whether owner '${org}' is an organization (users/${org} unreadable) and the repo-level type list is unreadable — if '${org}' is an org, re-run with the \`admin:org\` scope` };
 	}
-	// confirmed organization: fall back to the org-level path
-	if (!hasAdminOrg) {
-		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: 'creating org issue types needs the `admin:org` scope', action: SCOPE_REFRESH };
+	// confirmed organization: fall back to the org-level path — types already present need no scope and no writes
+	const existing = ctx?.orgTypes ?? await table.ghListOrgIssueTypes(org);
+	const already = SETUP_ISSUE_TYPES.filter(t => existing.some(n => n.toLowerCase() === t.name.toLowerCase())).map(t => t.name);
+	if (already.length === SETUP_ISSUE_TYPES.length) {
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'already', detail: `issue types already present: ${already.join(', ')}` };
 	}
-	const existing = await table.ghListOrgIssueTypes(org);
+	if (!hasAdminOrg) {
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: 'creating org issue types needs the `admin:org` scope', action: refreshFor(['admin:org']) };
+	}
 	const created: string[] = [];
-	const already: string[] = [];
 	const failed: string[] = [];
 	for (const t of SETUP_ISSUE_TYPES) {
-		if (existing.includes(t.name)) { already.push(t.name); continue; }
+		if (already.includes(t.name)) continue;
 		if (await table.ghCreateOrgIssueType(org, t.name, t.color, t.description)) created.push(t.name);
 		else failed.push(t.name);
 	}
@@ -389,7 +405,7 @@ async function ensureProject(includeProject: boolean, authOk: boolean, hasProjec
 	if (!authOk) return { key: PROJECT_KEY, title: PROJECT_TITLE, status: 'skipped', detail: 'requires gh auth (see above)' };
 	if (remote === null) return { key: PROJECT_KEY, title: PROJECT_TITLE, status: 'failed', detail: 'no owner/repo (git remote origin missing)' };
 	if (!hasProject) {
-		return { key: PROJECT_KEY, title: PROJECT_TITLE, status: 'manual', detail: 'creating a Project needs the `project` scope', action: SCOPE_REFRESH };
+		return { key: PROJECT_KEY, title: PROJECT_TITLE, status: 'manual', detail: 'creating a Project needs the `project` scope', action: refreshFor(['project', 'read:project']) };
 	}
 	const org = remote.owner;
 	const title = `insrc — ${remote.repo}`;

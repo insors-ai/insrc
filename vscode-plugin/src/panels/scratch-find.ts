@@ -67,6 +67,18 @@ const envelope = (m: Record<string, unknown>): boolean => m['channel'] === SCRAT
   positive(m['workerEpoch']) && positive(m['docGeneration']) && positive(m['queryGeneration']) && positive(m['requestId']);
 const range = (v: unknown): v is ScratchFindRange => record(v) && Object.keys(v).length === 2 &&
   Object.hasOwn(v, 'from') && Object.hasOwn(v, 'to') && integer(v['from']) && integer(v['to']) && v['to'] > v['from'];
+/** A rejected payload may receive a displayable error only after its closed
+ * envelope has been admitted. Never echo rejected text or extra properties. */
+export function scratchFindRequestIdentity(value: unknown): Envelope | undefined {
+  try {
+    if (!record(value) || !envelope(value) ||
+      !(value['kind'] === 'scan' && keys(value, ['text', 'query', 'anchor']) ||
+        value['kind'] === 'window' && keys(value, ['from', 'to', 'index']))) return undefined;
+    return { channel: SCRATCH_FIND.channel, session: value['session'] as string,
+      workerEpoch: value['workerEpoch'] as number, docGeneration: value['docGeneration'] as number,
+      queryGeneration: value['queryGeneration'] as number, requestId: value['requestId'] as number };
+  } catch { return undefined; }
+}
 export function parseScratchFindRequest(value: unknown): ScratchFindRequest | undefined {
   try {
     if (!record(value) || !envelope(value)) return undefined;

@@ -25,9 +25,9 @@
     "Endpoint boots only in a worker global with postMessage and no document; exported pure engine/index tests in Node do not boot an endpoint. Fixed imports have no native/file/network/LLM functions. Actual production browser worker/CSP boot is later task4."
   ],
   "regressions": {
-    "passingRun": "c02aae9f-8133-4577-bc1d-6fc336af638c",
-    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/c02aae9f-8133-4577-bc1d-6fc336af638c/results.json",
-    "resultsSha256": "7978818b9f266101b362511b801e3c415932354ce383a3a3341cb051cd0bd0d0",
+    "passingRun": "527193a2-3254-43ad-a723-efc33e56f8d8",
+    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/527193a2-3254-43ad-a723-efc33e56f8d8/results.json",
+    "resultsSha256": "7886433d719015e8712afff077cc1e8d69d169f9e789970f3291091c2939a6ed",
     "pass": 14,
     "fail": 0,
     "skipped": 0,
@@ -48,7 +48,9 @@
     "Unit reference evidence is not a browser worker bootstrap/native Find/performance claim. Worker client, CSP packaging and interactive feature remain later tasks."
   ],
   "sourceHashes": {
-    "vscode-plugin/src/panels/scratch-find-worker.ts": "579081ac30d6a9b5f911bb0bc645ee4f347634a36874a0d82a077a786b72ef66",
-    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "64dd7ab9dff873b7e3a504de3283dd9751fb52a253ccd7eabf80849711de7c75"
-  }
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "43d3009f495c5ee2ca28f50f24866bff402ae521eb6cbdc7814ff61adb9798d4",
+    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "4d17f96cf8c35768586b30ec25c9ecbc104e882f6b6b97c1d32c7aec795afb77",
+    "vscode-plugin/src/panels/scratch-find.ts": "73f24a830c118d478c86dfa2e838968f71cd53a7648f74c510277bd2ff140f5f"
+  },
+  "correction": "Gate rejected the initial t3 evidence because invalid queries threw before the reply path. Closed request identities now admit a bounded displayable error reply; malformed envelopes still throw without echoing data. Tests consume the same validated error message intended for the later t4/t7 UI; no current UI integration is claimed."
 }

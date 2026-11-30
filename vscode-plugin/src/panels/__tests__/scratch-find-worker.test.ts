@@ -17,6 +17,17 @@ test('literal worker index preserves Unicode and treats regex-looking queries as
   for (const [text,query,expected] of cases) assert.deepEqual(pairs(new ScratchFindIndex(text,query)),expected,{text,query});
   for (const query of ['', '\n', '\0', 'x'.repeat(4097), '\ud800']) assert.throws(()=>new ScratchFindIndex('text',query),/Invalid/);
   assert.throws(()=>new ScratchFindIndex('x'.repeat(SCRATCH_FIND.projectionBytes+1),'x'),/Invalid/);
+  const errors: ScratchFindReply[] = [];
+  const receive = scratchFindEngine(reply => errors.push(reply));
+  for (const [i, query] of ['', '\n', '\0', 'x'.repeat(4097), '\ud800'].entries()) {
+    receive(scan('text', query, i + 1));
+    const reply = errors.at(-1)!;
+    assert.ok(parseScratchFindReply(reply));
+    assert.equal(reply.kind, 'error');
+    assert.ok(reply.kind === 'error' && /single-line Unicode query.*4096/.test(reply.message));
+    assert.equal(reply.requestId, i + 1);
+  }
+  assert.equal(errors.length, 5);
 });
 test('dense full-bound index retains every match within pages and returns bounded non-detaching windows', () => {
   const index = new ScratchFindIndex('x'.repeat(SCRATCH_NOTE_BYTES),'x');

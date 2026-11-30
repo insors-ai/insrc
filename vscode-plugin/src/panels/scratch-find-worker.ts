@@ -1,6 +1,6 @@
 /** Fixed, unprivileged literal matcher. It receives projection text, not code,
  * paths, URLs or an admission ticket. No native document authority lives here. */
-import { SCRATCH_FIND, parseScratchFindRequest, sameScratchFindStamp,
+import { SCRATCH_FIND, parseScratchFindRequest, scratchFindRequestIdentity, sameScratchFindStamp,
   type ScratchFindRange, type ScratchFindReply, type ScratchFindRequest, type ScratchFindStamp } from './scratch-find.js';
 
 const PAGE_MATCHES = 4096;
@@ -57,20 +57,26 @@ export function scratchFindEngine(post: (message: ScratchFindReply) => void): (v
   let owner: Pick<ScratchFindStamp, 'session' | 'workerEpoch'> | undefined;
   let stamp: ScratchFindStamp | undefined, requestId = 0, index: ScratchFindIndex | undefined;
   return value => {
-    const request = parseScratchFindRequest(value);
+    const parsed = parseScratchFindRequest(value);
+    const request = parsed ?? scratchFindRequestIdentity(value);
     if (!request) { index = undefined; throw new Error('Invalid private Find message.'); }
     if (owner && (request.session !== owner.session || request.workerEpoch !== owner.workerEpoch)) return;
     if (request.requestId <= requestId || stamp && (request.docGeneration < stamp.docGeneration || request.queryGeneration < stamp.queryGeneration)) return;
     owner ??= { session: request.session, workerEpoch: request.workerEpoch }; requestId = request.requestId;
     const identity = { channel: SCRATCH_FIND.channel, session: request.session, workerEpoch: request.workerEpoch, docGeneration: request.docGeneration, queryGeneration: request.queryGeneration, requestId: request.requestId };
+    if (!parsed) {
+      index = undefined;
+      post({ ...identity, kind: 'error', message: 'Find request is invalid. Use a non-empty single-line Unicode query of at most 4096 UTF-8 bytes, without NUL characters, and retry.' });
+      return;
+    }
     try {
-      if (request.kind === 'scan') {
+      if (parsed.kind === 'scan') {
         index = undefined; stamp = { session: request.session, workerEpoch: request.workerEpoch, docGeneration: request.docGeneration, queryGeneration: request.queryGeneration };
-        index = new ScratchFindIndex(request.text, request.query);
-        post({ ...identity, kind: 'result', ...index.window(0, request.text.length, index.anchor(request.anchor)) });
+        index = new ScratchFindIndex(parsed.text, parsed.query);
+        post({ ...identity, kind: 'result', ...index.window(0, parsed.text.length, index.anchor(parsed.anchor)) });
       } else {
         if (!index || !stamp || !sameScratchFindStamp(request, stamp)) throw new Error('Find index is not current; retry.');
-        post({ ...identity, kind: 'result', ...index.window(request.from, request.to, request.index) });
+        post({ ...identity, kind: 'result', ...index.window(parsed.from, parsed.to, parsed.index) });
       }
     } catch {
       index = undefined;

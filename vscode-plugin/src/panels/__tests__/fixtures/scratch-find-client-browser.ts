@@ -1,0 +1,20 @@
+import { Schema } from '@milkdown/kit/prose/model';
+import { ScratchFindSession, createScratchFindWorker } from '../../scratch-find-client.js';
+const delay=()=>new Promise(resolve=>setTimeout(resolve,10));
+void(async()=>{
+  const violations:string[]=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.violatedDirective));
+  const lifecycle={created:0,terminated:0,urlsCreated:0,urlsRevoked:0};
+  const NativeWorker=Worker,create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);
+  globalThis.Worker=class extends NativeWorker {constructor(url:string|URL,options?:WorkerOptions){super(url,options);lifecycle.created++;}override terminate():void{lifecycle.terminated++;super.terminate();}};
+  URL.createObjectURL=blob=>{lifecycle.urlsCreated++;return create(blob);};URL.revokeObjectURL=url=>{lifecycle.urlsRevoked++;revoke(url);};
+  const schema=new Schema({nodes:{doc:{content:'paragraph+'},paragraph:{content:'text*',group:'block'},text:{group:'inline'}}});
+  const documentNode=schema.node('doc',null,[schema.node('paragraph',null,schema.text('x'.repeat(1048576)))]);
+  const trusted:unknown=JSON.parse(document.head.querySelector('#scratch-find-source')!.textContent!);if(typeof trusted!=='string')throw Error('Missing fixed asset');
+  const session=new ScratchFindSession({session:'browser',document:()=>documentNode,caret:()=>1,viewport:()=>({from:0,to:20}),createWorker:()=>createScratchFindWorker(trusted),changed:()=>{}});
+  const wait=async()=>{const until=performance.now()+4000;while(session.state.phase!=='ready'){if(session.state.phase==='unavailable'||performance.now()>until)throw Error(JSON.stringify(session.state));await delay();}};
+  session.open();session.setQuery('x');await wait();const total=session.current!.result.total;
+  session.move(-1);const until=performance.now()+4000;while(!session.current){if(session.state.phase==='unavailable'||performance.now()>until)throw Error(JSON.stringify(session.state));await delay();}const last=session.current.result.index;
+  session.close();const retained=session.state.query==='x'&&!session.current;
+  session.open();await wait();session.dispose();const disposed=session.state.query===''&&!session.current;
+  const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({total,last,retained,disposed,lifecycle,violations});document.body.append(pre);
+})().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

@@ -74,7 +74,8 @@ export async function bundle(outdir) {
 /** An entirely local webview bundle, distinct from the Node/CJS host entries. */
 export async function bundleScratchEditor(outdir) {
   await build({
-    entryPoints: { validator: join(here, 'src/panels/scratch-validation-browser-worker.ts') },
+    entryPoints: { validator: join(here, 'src/panels/scratch-validation-browser-worker.ts'),
+      'find-worker': join(here, 'src/panels/scratch-find-worker.ts') },
     bundle: true, platform: 'browser', conditions: ['worker'], format: 'iife', target: 'chrome120',
     outdir, minify: true, logLevel: 'silent',
   });

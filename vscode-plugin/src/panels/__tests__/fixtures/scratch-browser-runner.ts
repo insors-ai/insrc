@@ -13,6 +13,7 @@ export async function runScratchBrowser(chrome: string, dir: string, resultId = 
   await bundleScratchEditor(dir);
   let html = readFileSync(resolve(dir, 'index.html'), 'utf8');
   if (!html.includes('id="scratch-validator-source"')) html = html.replace(/<!doctype[^>]*>/i, doctype => `${doctype}<script type="application/json" id="scratch-validator-source"${nonce ? ` nonce="${nonce}"` : ''}>${JSON.stringify(readFileSync(resolve(dir, 'validator.js'), 'utf8')).replaceAll('<', '\\u003c')}</script>`);
+  if (!html.includes('id="scratch-find-source"')) html = html.replace(/<!doctype[^>]*>/i, doctype => `${doctype}<script type="application/json" id="scratch-find-source"${nonce ? ` nonce="${nonce}"` : ''}>${JSON.stringify(readFileSync(resolve(dir, 'find-worker.js'), 'utf8')).replaceAll('<', '\\u003c')}</script>`);
   // Poll only evidence nodes, never serialize note/worker bytes into the result URL.
   html += `<script${nonce ? ` nonce="${nonce}"` : ''}>setInterval(()=>{const p=document.getElementById(${JSON.stringify(resultId)})||document.getElementById('scratch-error');if(p)location.href='/__insrc_result?html='+encodeURIComponent(p.outerHTML)},20)</script>`;
   const abort = new AbortController();

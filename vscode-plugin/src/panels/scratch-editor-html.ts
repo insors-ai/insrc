@@ -7,6 +7,7 @@ export interface ScratchEditorAssets {
   readonly style: string;
   readonly cspSource: string;
   readonly workerSource?: string | undefined;
+  readonly findWorkerSource?: string | undefined;
 }
 
 export function scratchEditorHtml(assets: ScratchEditorAssets, nonce: string, paneSessionId?: string): string {
@@ -23,10 +24,11 @@ export function scratchEditorHtml(assets: ScratchEditorAssets, nonce: string, pa
     if (!local || parsed.username || parsed.password) throw new Error('Scratchpad assets must be local webview resources');
   }
   const source = assets.cspSource;
+  const findSource = assets.findWorkerSource === undefined ? '' : `<script type="application/json" id="scratch-find-source" nonce="${nonce}">${JSON.stringify(assets.findWorkerSource).replace(/</g, '\\u003c')}</script>`;
   return shellHtml('Scratchpad', `<main id="scratch-editor"${paneSessionId === undefined ? '' : ` data-pane-session="${paneSessionId}"`}></main>`, nonce, undefined, {
     hideTitle: true,
     resourceSource: source,
     cspExtra: ` connect-src 'none'; worker-src blob:; img-src ${source} data:; font-src ${source} data:;`,
-    headExtra: `<link rel="stylesheet" href="${escapeHtml(assets.style)}">${assets.workerSource === undefined ? '' : `<script type="application/json" id="scratch-validator-source" nonce="${nonce}">${JSON.stringify(assets.workerSource).replace(/</g, '\\u003c')}</script>`}<script defer nonce="${nonce}" src="${escapeHtml(assets.script)}"></script>`,
+    headExtra: `<link rel="stylesheet" href="${escapeHtml(assets.style)}">${assets.workerSource === undefined ? '' : `<script type="application/json" id="scratch-validator-source" nonce="${nonce}">${JSON.stringify(assets.workerSource).replace(/</g, '\\u003c')}</script>`}${findSource}<script defer nonce="${nonce}" src="${escapeHtml(assets.script)}"></script>`,
   });
 }

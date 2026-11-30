@@ -492,6 +492,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     // Do not attach listeners or publish a new entry after that boundary.
     if (stopped || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
     const workerSource = await readFile(join(deps.extensionPath, 'out', 'scratch-editor', 'validator.js'), 'utf8');
+    const findWorkerSource = await readFile(join(deps.extensionPath, 'out', 'scratch-editor', 'find-worker.js'), 'utf8');
     if (stopped || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
     const entry = entryFor(document);
     const pane: Pane = { id: randomUUID(), panel, lockSequence: 0, locked: preference.initial(), ready: false, initialized: false, disposed: false, listeners: [] };
@@ -503,7 +504,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       detachPane(entry, pane);
       if (!entry.panes.size) void closeEntry(entry).catch(() => warn('Scratchpad closing failed; pending recovery was retained.'));
     }));
-    panel.webview.html = scratchEditorHtml({ workerSource, cspSource: panel.webview.cspSource, script: panel.webview.asWebviewUri(api.Uri.file(join(assets.fsPath, 'editor.js'))).toString(), style: panel.webview.asWebviewUri(api.Uri.file(join(assets.fsPath, 'editor.css'))).toString() }, makeNonce(), pane.id);
+    panel.webview.html = scratchEditorHtml({ workerSource, findWorkerSource, cspSource: panel.webview.cspSource, script: panel.webview.asWebviewUri(api.Uri.file(join(assets.fsPath, 'editor.js'))).toString(), style: panel.webview.asWebviewUri(api.Uri.file(join(assets.fsPath, 'editor.css'))).toString() }, makeNonce(), pane.id);
   }
   const provider: VSCode.CustomTextEditorProvider = {
     resolveCustomTextEditor: (document, panel, token) => resolveEditor(document, panel, () => token.isCancellationRequested),

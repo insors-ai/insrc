@@ -79,6 +79,7 @@ async function harness() {
   const recovery = new ScratchRecoveryStore(join(dir, 'recovery'));
   await mkdir(join(dir, 'out', 'scratch-editor'), { recursive: true });
   await writeFile(join(dir, 'out', 'scratch-editor', 'validator.js'), '/* trusted fixture asset */');
+  await writeFile(join(dir, 'out', 'scratch-editor', 'find-worker.js'), '/* trusted Find fixture asset */');
   await writeFile(join(dir, 'out', 'scratch-validation-host-worker.js'), await scratchHostWorkerBytes());
   const preference = new ScratchLockPreference({get:<T>()=>persistedPreference as T,update:async(_key,value)=>{preferenceWrites.push(value as boolean);persistedPreference=value as boolean;const pending=preferenceGate;preferenceGate=undefined;if(pending)await pending.promise;}});
   const host = registerScratchEditor({ richEditor: () => richEditor, refresh: async change => { refreshChanges.push(change); refreshed++; if (failRefresh) throw new Error('refresh unavailable'); }, api, store, extensionPath: dir, recovery, sendSelection: (text, assertCurrent) => sendSelection(text, assertCurrent), preference, warn: m => warnings.push(m) });

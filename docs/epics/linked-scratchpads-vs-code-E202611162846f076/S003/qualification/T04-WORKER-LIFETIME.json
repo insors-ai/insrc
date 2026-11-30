@@ -1,0 +1,116 @@
+{
+  "task": "s3/t4",
+  "scope": "Live Find session and fixed worker packaging only. No Find bar or highlight/reveal integration yet; no source/host/recovery/saved-search protocol change.",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "implementation": [
+    "One in-flight request and latest desired state;75ms query/100ms document debounce. Immutable Doc and session/worker/doc/query/request identities protect publication, with explicit post-await presentation guard for subsequent view layers. Metadata-only notification is not requested by the pane adapter; document replacement invalidates count/highlights immediately.",
+    "Full projection/scan discarded on replacement, close and disposal. Close retains only local query; disposal clears it.2second first-response/readiness and request timeout, constructor/error/messageerror/protocol failures enter unavailable/Retry. Fixed worker bootstrap has no separate heartbeat: successful first bounded scan response proves readiness under the same deadline.",
+    "Complete worker index is reused for viewport/navigation; one requested visible window after initial scan precedes ready publication. Rapid navigation accumulates desired index; obsolete windows/duplicates do not publish or change error state.",
+    "Separate trusted Blob worker uses production asset/CSP pattern, connect-src none and no host calls. URLs and workers are owned/idempotently released; query/note are post-bootstrap messages, never HTML or executable interpolation. Native adapter loads only the fixed find-worker.js artifact."
+  ],
+  "regressions": [
+    {
+      "run": "9af504c2-5d05-4e7d-9dee-df9fd9171ca2",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/9af504c2-5d05-4e7d-9dee-df9fd9171ca2/results.json",
+      "sha256": "d45483b5909ba1791c1c44cf3bf11e6a507babe654ef7d18b1fb02a4c3a648b5",
+      "counts": [
+        {
+          "tests": 39,
+          "pass": 39,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ],
+      "cleanup": null
+    },
+    {
+      "run": "b097bd8b-03d6-4d60-b030-bc915e54457b",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/b097bd8b-03d6-4d60-b030-bc915e54457b/results.json",
+      "sha256": "5ee8efa0f9a2f9316b3711373b76a5d5b7e0e1396393a5d0eaf57d7b74655342",
+      "counts": [
+        {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ],
+      "cleanup": null
+    }
+  ],
+  "limitations": [
+    "Actual Find UI, prose/caption/CM effects and native/performance qualification remain later approved tasks. Browser worker bootstrap/counter evidence is not full feature latency qualification."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-client.ts": "b8301bcbd08ba37025045ca1a37da837c9ef36fccceece01a4b318db4716387c",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
+    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
+    "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
+    "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "ca1ab43b3f63f622245612dac8bfb5a33e3242dac1dafb0b9a13cbcc68a70e20",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7"
+  },
+  "corrections": [
+    "Initial test expected no final structural separator; adjusted independent fixture expectation to actual approved NUL block boundary. Later duplicate regression accidentally sent request-only properties in a result; corrected fixture to duplicate the real validated result. Both failing runs remain in harness history.",
+    "Self-check added inert duplicate/obsolete reply handling and tests before commit; final run covers changed client."
+  ]
+}

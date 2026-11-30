@@ -20,6 +20,7 @@ import {
   createKnownSessionIds,
   ensureGitInfoExclude,
   isGitIgnored,
+  isLocalRootContractHeld,
   projectChatSessionsRoot,
   resolveProjectSessionsRoot,
   type ProjectLocalFs,
@@ -288,6 +289,26 @@ test('resolveProjectSessionsRoot: when the anchored info/exclude install FAILS, 
     const got = resolveProjectSessionsRoot(root, '/fallback/private', failingFs, undefined, (m) => warnings.push(m));
     assert.equal(got, '/fallback/private', 'the anchored info/exclude rule is REQUIRED — a .gitignore pass alone is not enough');
     assert.ok(warnings.some((w) => w.includes('anchored chat-sessions rule')), 'the reason is reported');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('isLocalRootContractHeld: re-checked per write — false the moment the anchored rule is removed or a transcript becomes tracked (no 30 s cache lag)', () => {
+  const root = tempRepo();
+  try {
+    resolveProjectSessionsRoot(root, '/fallback/private'); // installs the anchored rule
+    assert.equal(isLocalRootContractHeld(root), true, 'contract holds while the rule is present and nothing is tracked');
+    // The rule is removed mid-window (.git/info/exclude edited by hand):
+    writeFileSync(join(root, '.git', 'info', 'exclude'), '# comment\n');
+    assert.equal(isLocalRootContractHeld(root), false, 'anchored rule gone -> contract broken IMMEDIATELY, not after the throttled window');
+    // Restore, then a transcript becomes git-tracked under the root:
+    ensureGitInfoExclude(root);
+    assert.equal(isLocalRootContractHeld(root), true);
+    mkdirSync(join(root, '.insrc', 'chat-sessions'), { recursive: true });
+    writeFileSync(join(root, '.insrc', 'chat-sessions', 'abc.rows.ndjson'), '{}\n');
+    git(root, ['add', '-f', '.insrc/chat-sessions/abc.rows.ndjson']);
+    assert.equal(isLocalRootContractHeld(root), false, 'a tracked transcript under the root breaks the contract immediately (ignore rules never untrack)');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

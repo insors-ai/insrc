@@ -82,7 +82,7 @@ import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
 import { createFallbackEvictionGuard, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
-import { areSessionFilesIgnored, canonicalPath, createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
+import { areSessionFilesIgnored, canonicalPath, createKnownSessionIds, isLocalRootContractHeld, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -730,7 +730,12 @@ export function activate(context: vscode.ExtensionContext): void {
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id), writeGuard: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id) });
+    // The throttled root verdict covers the (expensive, randomized) probe pass; the parts of the
+    // contract that can change mid-window — the anchored info/exclude rule still present, no
+    // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
+    // removal or a newly tracked file inside the 30 s window still refuses local writes.
+    const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
     // suppression survives extension reloads and is shared with other windows. (evictedIds, for

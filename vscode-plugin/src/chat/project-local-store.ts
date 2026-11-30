@@ -232,6 +232,44 @@ export function ensureGitInfoExclude(workspaceRoot: string, fs: ProjectLocalFs =
 }
 
 /**
+ * Read-only check that the anchored chat-sessions rule is PRESENT in the enclosing repo's
+ * `.git/info/exclude` right now (no writing). False outside a repo or when it cannot be verified.
+ */
+export function hasAnchoredExcludeRule(workspaceRoot: string, fs: ProjectLocalFs = nodeFs): boolean {
+  try {
+    const repoRoot = findRepoRoot(workspaceRoot, fs);
+    if (repoRoot === undefined) return false;
+    const gitDir = resolveGitDir(repoRoot, fs);
+    if (gitDir === undefined) return false;
+    const excludeFile = join(gitDir, 'info', 'exclude');
+    if (!fs.existsSync(excludeFile)) return false;
+    const pattern = chatSessionsExcludePattern(repoRoot, workspaceRoot);
+    return fs.readFileSync(excludeFile, 'utf8').split('\n').some((line) => line.trim() === pattern);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The part of the local-root safety contract that can CHANGE mid-session and must therefore be
+ * re-checked on EVERY write (not just inside the throttled root-verdict window): a git repo exists,
+ * the anchored info/exclude rule is present right now, and no session file under the local root is
+ * git-TRACKED (ignore rules never untrack). The per-session file-name check (areSessionFilesIgnored)
+ * is separate. Never throws; any failure means false (fail closed).
+ */
+export function isLocalRootContractHeld(workspaceRoot: string, fs: ProjectLocalFs = nodeFs, runOut: RunOutput = gitOutput): boolean {
+  try {
+    const repoRoot = findRepoRoot(workspaceRoot, fs);
+    if (repoRoot === undefined) return false;
+    if (!hasAnchoredExcludeRule(workspaceRoot, fs)) return false;
+    const tracked = trackedFilesUnder(repoRoot, relative(repoRoot, projectChatSessionsRoot(workspaceRoot)), runOut);
+    return tracked !== undefined && tracked.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Where this project's NEW chat sessions are stored: `<workspace>/.insrc/chat-sessions` when the
  * enclosing repo's ignore rules verifiably cover that path (checked with real `git check-ignore`
  * AFTER writing the exclude — a tracked `.gitignore` negation can override info/exclude), else the

@@ -449,17 +449,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // within the batch too: a row another writer persisted — or this object repeats — must not
       // be duplicated. The disk-content check cannot rely on onDisk > seen, since a get() between
       // the other writer's append and this save refreshes rowsSeen.
-      const have = t !== undefined ? readRows(fs, p.rows, log).rows : [];
+      // Every append-path save dedupes: against the rows already on disk and within the batch —
+      // tracked or not (an untracked first save takes this branch too).
+      const have = readRows(fs, p.rows, log).rows;
       const onDiskKeys = new Set(have.map(stableContentKey));
       const batchKeys = new Set<string>();
-      if (t !== undefined) {
-        fresh = fresh.filter((r) => {
-          const k = stableContentKey(r);
-          if (onDiskKeys.has(k) || batchKeys.has(k)) return false;
-          batchKeys.add(k);
-          return true;
-        });
-      }
+      fresh = fresh.filter((r) => {
+        const k = stableContentKey(r);
+        if (onDiskKeys.has(k) || batchKeys.has(k)) return false;
+        batchKeys.add(k);
+        return true;
+      });
       if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       rowsOnDisk = have.length + fresh.length;
       // Advanced as soon as the rows are on disk: a head write that fails below must not make the

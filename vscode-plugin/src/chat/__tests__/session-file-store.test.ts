@@ -442,6 +442,16 @@ test('a whole-file save of an untracked object carrying duplicate rows persists 
   assert.equal(makeStore({ fake }).store.get(s.id)?.transcript.length, 1, 'still readable, not damaged');
 });
 
+test('an untracked first save (append branch, no files yet) also dedupes its batch', () => {
+  const { store, fake } = makeStore();
+  const d = store.draft('claude'); // untracked object, no files on disk yet
+  d.transcript.push(row(0), row(0)); // identical rows in one batch
+  store.save(d);
+  assert.equal(rowsOnDisk(fake, d.id).length, 1, 'the untracked first save persists the duplicate once');
+  const head = JSON.parse(fake.files.get(headPath(d.id))!) as { rows: number };
+  assert.equal(head.rows, 1, 'head.rows matches the disk');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

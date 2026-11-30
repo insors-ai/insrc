@@ -707,7 +707,8 @@ export interface VerifiedStoreDeps {
  * ISSUE-b16c94b48deb035a: a write store over two candidate roots. WRITES go to the local root while
  * the (throttled) git verification says it is safe, else to the private fallback — so an in-session
  * ignore-rule change (branch switch, .gitignore edit) redirects writes instead of staging
- * transcripts. Reads try local first, then fallback. An id handed off to the fallback is recorded
+ * transcripts. Reads union both copies by stable row content (neither side's rows are ever
+ * hidden); a fully handed-off id is recorded
  * in `promoted`: from then on the fallback is that session's HOME — writes keep going there (even
  * after the local root verifies safe again, so appends stay readable where reads look) and reads
  * prefer it; if the fallback copy is ever evicted the stale local source does NOT resurface.
@@ -816,7 +817,18 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       return s;
     },
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
-    get: (id) => (isPromoted(id) ? deps.fallback.get(id) : deps.local.get(id) ?? deps.fallback.get(id)),
+    get: (id) => {
+      if (isPromoted(id)) return deps.fallback.get(id);
+      const l = deps.local.get(id);
+      const f = deps.fallback.get(id);
+      if (l === undefined) return f;
+      if (f === undefined) return l;
+      // Diverged copies (e.g. an incomplete handoff): union by stable row content so rows from
+      // EITHER side stay visible — never hide fallback-only or local-only rows.
+      const seen = new Set(l.transcript.map(rowKey));
+      const extra = f.transcript.filter((r) => !seen.has(rowKey(r)));
+      return extra.length > 0 ? { ...l, transcript: [...l.transcript, ...extra] } : l;
+    },
     list: () => {
       const out = new Map<string, ChatSummary>();
       for (const c of deps.fallback.list()) out.set(c.id, c);

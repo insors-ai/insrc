@@ -513,8 +513,8 @@ test('createVerifiedStore: a FAILED union seed followed by a successful fallback
   assert.equal(promoted.ids().has('x1'), false, 'an INCOMPLETE fallback copy is not promoted');
   assert.deepEqual(
     store.get('x1')!.transcript.map((x) => x.text).sort(),
-    ['a', 'b'],
-    'reads still come from the local source — local-only row b is not hidden',
+    ['a', 'b', 'c', 'd'],
+    'reads union both copies — neither the local-only b nor the fallback-only c/d is hidden',
   );
   // a later successful write completes the copy and only then promotes
   store.append('x1', r('e', '2026-01-01T00:00:05.000Z'));

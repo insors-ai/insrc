@@ -233,6 +233,36 @@ test('createReadOnlyFacade: append/setStatus BEFORE the first save are not lost 
   assert.equal(unverified.get(old.id)?.transcript.length, 1, 'the unverified root is untouched');
 });
 
+test('createReadOnlyFacade over REAL file stores: get -> append -> save keeps every row (object-identity handoff)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-facade-'));
+  try {
+    const unverified = createFileChatSessionStore({ root: join(root, 'unverified'), readOnly: true });
+    const verified = createFileChatSessionStore({ root: join(root, 'verified') });
+    // seed a session in the unverified root through a writable twin
+    const seed = createFileChatSessionStore({ root: join(root, 'unverified') });
+    const s0 = seed.create('claude');
+    seed.append(s0.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
+    seed.save(seed.get(s0.id)!);
+    const unverifiedRows = sessionPaths(join(root, 'unverified'), s0.id).rows;
+    const before = readFileSync(unverifiedRows, 'utf8');
+
+    const facade = createReadOnlyFacade(unverified, verified);
+    // the panel's flow: get the session, append a row, save the same object
+    const s = facade.get(s0.id)!;
+    facade.append(s0.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+    s.title = 'continued';
+    facade.save(s);
+    const verifiedRows = sessionPaths(join(root, 'verified'), s0.id).rows;
+    const rows = readFileSync(verifiedRows, 'utf8');
+    assert.equal(rows.trim().split('\n').length, 2, 'both rows persisted in the verified store — the append was not dropped');
+    assert.ok(rows.includes('answer'));
+    assert.equal(verified.get(s0.id)?.title, 'continued');
+    assert.equal(readFileSync(unverifiedRows, 'utf8'), before, 'the unverified root stayed byte-identical');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

@@ -640,19 +640,16 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
     // active list when the primary's own record is filtered out (e.g. done + purged).
     hasMessages: (id) => ownerOf(id).hasMessages(id),
     append: (id, entry) => {
-      const o = ownerOf(id);
-      invalidate();
-      o.append(id, entry);
+      invalidate(); // rebuild ownership from CURRENT heads before routing the write
+      ownerOf(id).append(id, entry);
     },
     save: (session) => {
-      const o = ownerOf(session.id);
       invalidate();
-      o.save(session);
+      ownerOf(session.id).save(session);
     },
     setStatus: (id, status) => {
-      const o = ownerOf(id);
       invalidate();
-      o.setStatus(id, status);
+      ownerOf(id).setStatus(id, status);
     },
     activeChats: (nowMs) => {
       invalidate();
@@ -687,16 +684,20 @@ export function createReadOnlyFacade(read: ChatSessionStore, write: ChatSessionS
   return {
     create: (provider, run) => write.create(provider, run),
     draft: (provider, run) => write.draft(provider, run),
-    get: (id) => read.get(id) ?? write.get(id),
+    // Once seeded, get() hands out the WRITE store's object: the file store keys its row
+    // bookkeeping off object identity, so every later append/save must land on that same object
+    // (a clone would be treated as an untracked whole-file replacement and drop appended rows).
+    get: (id) => {
+      ensureInWrite(id);
+      return write.get(id) ?? read.get(id);
+    },
     list: () => read.list(),
     hasMessages: (id) => read.hasMessages(id) || write.hasMessages(id),
     append: (id, entry) => {
       ensureInWrite(id);
       write.append(id, entry);
     },
-    // Clone on save: the read store's cached object must stay pristine (the unverified root is
-    // never written, and its in-memory objects must not observe the continuation either).
-    save: (session) => write.save({ ...session, transcript: [...session.transcript] }),
+    save: (session) => write.save(session),
     setStatus: (id, status) => {
       ensureInWrite(id);
       write.setStatus(id, status);

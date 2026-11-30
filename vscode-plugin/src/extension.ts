@@ -740,13 +740,13 @@ export function activate(context: vscode.ExtensionContext): void {
       root: fallbackRoot,
       logger: panelLog,
       maxSessions: 200,
-      // Write-ahead: durably record the eviction FIRST; delete the files only when the record
-      // persisted (registry healthy) — a reload must always see the eviction whose files are gone.
+      // Write-ahead: durably record the eviction FIRST; delete the files only when THIS id's
+      // record is confirmed in the file — a reload must always see the eviction whose files are
+      // gone, and a failed append (registry unhealthy) must abort the deletion outright.
       evictGuard: (id) => {
         fallbackEvictedIds.note(id);
-        // Per-id check: delete only if THIS id is now durably in the file (a global unhealthy
-        // flag from another id's failed append must not block it, and a failed note must abort).
-        return fallbackEvictedIds.ids().has(id);
+        // Per-id DURABLE check (not ids(): that cache still holds ids whose append failed).
+        return fallbackEvictedIds.has(id);
       },
       onEvict: (id) => onSessionEvict(id),
     });
@@ -757,8 +757,9 @@ export function activate(context: vscode.ExtensionContext): void {
       local: localChatStore,
       fallback: fallbackChatStore,
       isLocalSafe: isLocalRootSafe,
-      evicted: () => fallbackEvictedIds.ids(),
-      evictedHealthy: () => fallbackEvictedIds.healthy(),
+      // Durable-only evidence: suppression of a promoted id's stale local copy requires the id
+      // to be positively recorded in the file, never an unhealthy/partial registry read.
+      evicted: () => fallbackEvictedIds.persistedIds(),
       warn: (msg) => panelLog.warn(msg),
       promoted: promotedIds,
     });

@@ -294,7 +294,10 @@ test('known session ids: a FAILED append marks the registry unhealthy (the durab
     assert.equal(b.healthy(), false, 'a failed append marks the registry unhealthy');
     void b.ids(); // ids() re-reads the file — health must STAY false while the append is outstanding
     assert.equal(b.healthy(), false, 'a re-read does not restore health while the durable append failed');
-    assert.ok(b.ids().has('s-9'), 'the id is still cached for this process');
+    assert.ok(b.ids().has('s-9'), 'the id is still cached for this process (keep-set over-retention)');
+    assert.equal(b.has('s-9'), false, 'but has() is false: a failed append is NOT durable evidence');
+    assert.deepEqual([...b.persistedIds()], [], 'persistedIds() excludes the failed append — an eviction guard consulting it refuses');
+    assert.equal(a.has('s-1'), true, 'a successful append is durable');
     // A healthy read restores health.
     const c = createKnownSessionIds(file);
     assert.equal(c.healthy(), true);
@@ -324,8 +327,12 @@ test('known session ids: one failed append is NOT masked by a later successful o
     failAppends = false;
     r.note('c'); // succeeds — must NOT clear b
     assert.equal(r.healthy(), false, 'the failed append of b keeps the registry unhealthy');
+    assert.ok(r.ids().has('b'), 'the failed id is still in the cached ids()');
+    assert.equal(r.has('b'), false, 'but has() is false until the append is durably persisted — this is what blocks an eviction whose record failed');
+    assert.deepEqual([...r.persistedIds()].sort(), ['a', 'c'], 'persistedIds() holds only the durable ids');
     r.note('b'); // retry succeeds durably
     assert.equal(r.healthy(), true, 'once every failed append is durably persisted, health is restored');
+    assert.equal(r.has('b'), true, 'the retried append is now durable evidence');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

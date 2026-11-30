@@ -284,11 +284,15 @@ export function resolveProjectSessionsRoot(
  * callers can keep a partial keep-set out of destructive sweep decisions. Never throws.
  */
 export interface KnownSessionIds {
-  /** All ids known so far (file + this process's notes). */
+  /** All ids known so far (file + this process's notes). May include ids whose durable append is still outstanding — safe for keep-sets (over-retention), NEVER sufficient evidence for a destructive decision. */
   ids(): ReadonlySet<string>;
+  /** Only ids confirmed DURABLE: seen in the file on a successful read, or appended successfully. A failed append is excluded even though `ids()` still caches it. */
+  persistedIds(): ReadonlySet<string>;
+  /** True only when THIS id is durably recorded in the file right now — the evidence an eviction guard needs before deleting files. */
+  has(id: string): boolean;
   /** Record an id; retries a previously failed append. */
   note(id: string): void;
-  /** False when the LAST registry read failed — `ids()` may then be partial, so destructive sweep/eviction decisions must be skipped. */
+  /** False when the LAST registry read failed or any append is still outstanding — `ids()` may then be partial, so destructive sweep/eviction decisions must be skipped. */
   healthy(): boolean;
 }
 
@@ -332,6 +336,16 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
     ids: () => {
       refresh(false);
       return new Set(known);
+    },
+    persistedIds: () => {
+      refresh(false);
+      return new Set(persisted);
+    },
+    has: (id) => {
+      refresh(false);
+      // Durable-only: an id whose append failed is in `known` but NOT in `persisted`, so a guard
+      // consulting has() can never delete on the strength of an unpersisted note.
+      return persisted.has(id);
     },
     healthy: () => readHealthy && unpersisted.size === 0,
     note(id) {

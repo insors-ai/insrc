@@ -9,9 +9,13 @@
 import { test } from 'node:test';
 import { pageBefore } from '../transcript-window.js';
 import assert from 'node:assert/strict';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createFileChatSessionStore, HEAD_SUFFIX, migrateChatSessionsFromMemento, ROWS_SUFFIX } from '../session-file-store.js';
 import { sessionFileName } from '../session-output.js';
 import { createMementoChatSessionStore, INDEX_KEY, SESSION_PREFIX, setTurnProgress, WriteRefusedError, type ChatSession, type ChatSessionStore, type MementoLike, type TranscriptEntry } from '../session-store.js';
+import { createKnownSessionIds, type ProjectLocalFs } from '../project-local-store.js';
 import { fakeSessionFs, type FakeSessionFs } from './fake-session-fs.js';
 
 const ROOT = '/sessions';
@@ -477,33 +481,54 @@ test('a duplicate-row save normalizes the cached object too (same-store get() re
   assert.equal(makeStore({ fake }).store.get('u2'), undefined, 'a lost physical line is damaged, not a smaller session');
 });
 
-test('evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead)', () => {
+test('evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead, REAL registry)', () => {
   const fake = fakeSessionFs();
   const evicted: string[] = [];
   const warns: string[] = [];
-  let recordOk = false;
   let tick = 0;
-  const store = createFileChatSessionStore({
-    root: ROOT,
-    fs: fake.fs,
-    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
-    genId: () => `s${++nextId}`,
-    maxSessions: 1,
-    evictGuard: () => recordOk, // durably record first; delete only if that persisted
-    onEvict: (id) => evicted.push(id),
-    logger: { warn: (m) => warns.push(m) },
-  });
-  const a = store.create('claude');
-  recordOk = false; // the durable record will fail
-  const before = new Map(fake.files);
-  assert.throws(() => store.create('codex'), WriteRefusedError, 'an eviction whose record failed refuses the whole save BEFORE any file is touched');
-  assert.ok(fake.files.has(headPath(a.id)), 'the victim is NOT deleted');
-  assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'the file set is unchanged');
-  assert.deepEqual(evicted, [], 'onEvict not called');
-  recordOk = true;
-  store.create('vibe'); // now the record persists -> deletion proceeds
-  assert.equal(fake.files.has(headPath(a.id)), false, 'deleted once the eviction is durably recorded');
-  assert.ok(evicted.includes(a.id), 'onEvict called for the durably-recorded eviction');
+  // The REAL eviction registry, wired exactly as extension.ts wires it, with an append that can fail.
+  const regDir = mkdtempSync(join(tmpdir(), 'insrc-evictreg-'));
+  let failAppends = false;
+  const regFs: ProjectLocalFs = {
+    statSync: () => undefined,
+    readFileSync: (p) => readFileSync(p, 'utf8'),
+    mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+    appendFileSync: (p, d) => { if (failAppends) throw new Error('EACCES'); appendFileSync(p, d); },
+    existsSync: (p) => existsSync(p),
+  };
+  const registry = createKnownSessionIds(join(regDir, 'evicted.txt'), regFs, (m) => warns.push(m));
+  try {
+    const store = createFileChatSessionStore({
+      root: ROOT,
+      fs: fake.fs,
+      now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+      genId: () => `s${++nextId}`,
+      maxSessions: 1,
+      // note first; delete only if THIS id is confirmed durably in the file (not the cached set).
+      evictGuard: (id) => {
+        registry.note(id);
+        return registry.has(id);
+      },
+      onEvict: (id) => evicted.push(id),
+      logger: { warn: (m) => warns.push(m) },
+    });
+    const a = store.create('claude');
+    failAppends = true; // the durable record will fail
+    const before = new Map(fake.files);
+    assert.throws(() => store.create('codex'), WriteRefusedError, 'an eviction whose record failed refuses the whole save BEFORE any file is touched');
+    assert.ok(fake.files.has(headPath(a.id)), 'the victim is NOT deleted');
+    assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'the file set is unchanged');
+    assert.deepEqual(evicted, [], 'onEvict not called');
+    assert.ok(registry.ids().has(a.id), 'the failed id is still in the cached ids()...');
+    assert.equal(registry.has(a.id), false, '...but NOT durably persisted — has() is the guard evidence and it is false, so the deletion was refused');
+    failAppends = false;
+    store.create('vibe'); // the guard retries the append; now the record persists -> deletion proceeds
+    assert.equal(registry.has(a.id), true, 'the retried append is durably recorded');
+    assert.equal(fake.files.has(headPath(a.id)), false, 'deleted once the eviction is durably recorded');
+    assert.ok(evicted.includes(a.id), 'onEvict called for the durably-recorded eviction');
+  } finally {
+    rmSync(regDir, { recursive: true, force: true });
+  }
 });
 
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {

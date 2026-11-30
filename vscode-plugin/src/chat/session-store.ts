@@ -723,12 +723,6 @@ export interface VerifiedStoreDeps {
    * of a promoted id — a transient fallback READ error must not hide healthy local history.
    */
   readonly evicted?: (() => ReadonlySet<string>) | undefined;
-  /**
-   * Health of the eviction registry's last read. When unhealthy the id set may be partial, so
-   * promoted ids are treated as suppressed (git safety over availability: a stale local copy of
-   * an evicted session must never resurface).
-   */
-  readonly evictedHealthy?: (() => boolean) | undefined;
 }
 
 /**
@@ -759,9 +753,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     return safe;
   };
   const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
-  /** True when the id was positively evicted from the fallback (or the eviction registry is unreadable). */
-  const isEvicted = (id: string): boolean =>
-    (deps.evicted !== undefined && deps.evicted().has(id)) || (deps.evictedHealthy !== undefined && !deps.evictedHealthy());
+  /**
+   * True ONLY on positive, durable evidence that the id was evicted from the fallback. An
+   * unreadable or incomplete registry is NOT evidence — it must never suppress healthy local
+   * history (availability over a stale-copy risk when no positive record exists).
+   */
+  const isEvicted = (id: string): boolean => deps.evicted !== undefined && deps.evicted().has(id);
+  /** True while the fallback still lists the id — a get() failure with the head still listed is a transient read error, not an eviction. */
+  const fallbackListsId = (id: string): boolean => deps.fallback.list().some((c) => c.id === id);
   /**
    * A row's identity for content merges: stable stringify (object keys sorted), so rows with the
    * same fields in a different property order are recognized as the same row, not a duplicate.
@@ -894,8 +893,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // fallback LIST omits the id too AND a positive eviction is recorded — a transient
         // read error (get fails but the head is still listed) or an orphan marker (recorded
         // but deletion failed) must not hide healthy local history.
-        const fallbackLists = deps.fallback.list().some((c) => c.id === id);
-        if (!fallbackLists && isEvicted(id)) return undefined;
+        if (!fallbackListsId(id) && isEvicted(id)) return undefined;
         return deduped(deps.local.get(id));
       }
       const l = deduped(deps.local.get(id));
@@ -917,10 +915,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }
       return [...out.values()].sort(byUpdatedDesc);
     },
-    hasMessages: (id) =>
-      isPromoted(id)
-        ? deps.fallback.hasMessages(id) || !isEvicted(id) && deps.local.hasMessages(id)
-        : deps.local.hasMessages(id) || deps.fallback.hasMessages(id),
+    hasMessages: (id) => {
+      if (!isPromoted(id)) return deps.local.hasMessages(id) || deps.fallback.hasMessages(id);
+      if (deps.fallback.hasMessages(id)) return true;
+      // Suppress the stale local copy only on POSITIVE eviction AND fallback-list omission —
+      // never on a read error or an incomplete registry.
+      if (!fallbackListsId(id) && isEvicted(id)) return false;
+      return deps.local.hasMessages(id);
+    },
     append: (id, entry) =>
       writeTo(id, (s) => {
         // Content-aware: a row already present (e.g. a retried append, or a row the union seed
@@ -967,10 +969,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     activeChats: (nowMs) => {
       const out = new Map<string, ActiveChatEntry>();
       for (const a of deps.fallback.activeChats(nowMs)) out.set(a.id, a);
+      const fallbackIds = new Set(deps.fallback.list().map((c) => c.id));
       for (const a of deps.local.activeChats(nowMs)) {
         if (out.has(a.id)) continue; // the fallback copy wins when it is there
-        // Handed off: the local entry is suppressed only on a POSITIVE eviction.
-        if (isPromoted(a.id) && isEvicted(a.id)) continue;
+        // Handed off: the local entry is suppressed only on a POSITIVE eviction AND fallback-list omission.
+        if (isPromoted(a.id) && !fallbackIds.has(a.id) && isEvicted(a.id)) continue;
         out.set(a.id, a);
       }
       return [...out.values()];

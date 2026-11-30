@@ -674,6 +674,49 @@ test('createVerifiedStore: a promoted id with a transiently UNREADABLE fallback 
   assert.ok(!store.list().some((c) => c.id === old.id), 'and it is not listed either');
 });
 
+test('createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallbackRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  let hideId: string | undefined;
+  let down = false; // fallback reads fail transiently, while the list may still show the head
+  const fallback: ChatSessionStore = {
+    ...fallbackRaw,
+    get: (id) => (down ? undefined : fallbackRaw.get(id)),
+    hasMessages: (id) => !down && fallbackRaw.hasMessages(id),
+    activeChats: (now) => (down ? [] : fallbackRaw.activeChats(now)),
+    list: () => fallbackRaw.list().filter((c) => c.id !== hideId),
+  };
+  const evicted = new Set<string>();
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted, evicted: () => evicted });
+  const old = local.create('claude');
+  local.setStatus(old.id, 'running');
+  addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s); // handed off to the fallback + promoted
+  assert.ok(promoted.ids().has(old.id));
+  // (A) the fallback LIST omits the id but there is NO positive eviction record -> nothing is suppressed.
+  hideId = old.id;
+  assert.equal(store.get(old.id)?.transcript.length, 2, 'list omission alone is not eviction evidence');
+  assert.ok(store.list().some((c) => c.id === old.id));
+  assert.equal(store.hasMessages(old.id), true);
+  assert.ok(store.activeChats(Date.now()).some((a) => a.id === old.id));
+  // (B) a positive record exists but the fallback STILL lists the id (orphan marker: recorded, deletion failed) -> not suppressed.
+  evicted.add(old.id);
+  hideId = undefined;
+  down = true; // head unreadable, but the list still shows it
+  assert.equal(store.get(old.id)?.transcript.length, 2, 'an orphan marker (recorded but not deleted) is not suppression');
+  assert.ok(store.list().some((c) => c.id === old.id));
+  assert.equal(store.hasMessages(old.id), true, 'hasMessages needs list omission + positive record too');
+  // (C) positive record AND list omission -> suppressed everywhere.
+  hideId = old.id;
+  assert.equal(store.get(old.id), undefined);
+  assert.ok(!store.list().some((c) => c.id === old.id));
+  assert.equal(store.hasMessages(old.id), false);
+  assert.ok(!store.activeChats(Date.now()).some((a) => a.id === old.id), 'activeChats suppressed only on positive eviction + omission');
+});
+
 test('createVerifiedStore: save() normalizes the SUPPLIED object to what was persisted (no duplicates left in the caller)', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });

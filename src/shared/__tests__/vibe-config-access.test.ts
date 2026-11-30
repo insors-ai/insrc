@@ -1196,3 +1196,26 @@ test('removeServer drops a sub-table that attaches to the REMOVED entry even whe
   assert.equal(parsed.mcp_servers[0]!.env, undefined, 'docs never gains the removed insrc entry\'s own env sub-table');
   assert.equal(parsed.other?.key, 'value', 'the unrelated table survives untouched');
 });
+
+test('removeServer never deletes an unrelated table whose own quoted header key contains an UNRECOGNIZED TOML escape (\\e, decoding to ESC/U+001B in the real parser) that the OLD decoder mis-decoded as a plain literal character, coincidentally reconstructing the exact text "mcp_servers" and making an unrelated table look like mcp_servers\' own sub-table (code review finding 1, round 6)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\n\n[other]\nkey = "keep"\n\n["mcp_s\\ervers".env]\nMARKER = "keep"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const parsed = parseToml(readFileSync(path, 'utf8')) as Record<string, unknown>;
+  assert.equal(parsed.mcp_servers, undefined, 'insrc is gone');
+  assert.equal((parsed.other as { key?: string } | undefined)?.key, 'keep', 'the unrelated [other] table survives untouched');
+  const escapeKeyedTable = parsed['mcp_s\u001brvers'] as { env?: { MARKER?: string } } | undefined;
+  assert.equal(escapeKeyedTable?.env?.MARKER, 'keep', 'the escape-keyed table is preserved under its own REAL (ESC-decoded) name, never absorbed as a managed sub-table');
+});
+
+test('upsertServer refuses rather than silently reporting \'unchanged\' when the requested name resolves to MORE THAN ONE real entry, even though the FIRST one happens to already match the request -- comparing against only the first match would otherwise mask a genuine duplicate registration as if it were a safe no-op (code review finding 2, round 6)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\nargs = ["a.js"]\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "other"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node', args: ['a.js'] });
+  assert.ok('kind' in result && result.kind === 'refused', 'a request exactly matching the FIRST duplicate must still refuse, not silently report unchanged');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'an ambiguous duplicate is never silently treated as a no-op');
+});

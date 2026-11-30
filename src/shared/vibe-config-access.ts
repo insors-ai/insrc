@@ -406,26 +406,34 @@ function entryBodyLines(entry: VibeConfigEntry): string[] {
   return lines;
 }
 
-/** Decode a basic (double-quoted) TOML string's own escapes: the named ones
- *  TOML defines (\b \t \n \f \r \" \\) plus BOTH its Unicode forms --
- *  \uXXXX (4 hex digits) AND \UXXXXXXXX (8 hex digits), PLUS the \xHH (2
- *  hex digit) form that is not real TOML spec but that the real smol-toml
- *  dependency this module reads through leniently accepts anyway (review
- *  r5 finding 2, live-confirmed: smol-toml decodes `"\x63ommand"` to the
- *  key `command`). Without this case, this decoder leaves such a key as
- *  its raw, un-decoded spelling (literally "x63ommand"), so every text-scan
- *  check downstream that compares a decoded key segment against a managed
- *  field name (`mergeEntryBody`) never
- *  recognizes the real field at all -- silently treating an existing,
- *  real "command"/"args" field as an unrelated key, which both lets a
- *  conflicting plain line get inserted alongside it AND makes
- *  `mergeEntryBody` leave the stale hex-escaped line untouched on an
- *  explicit clear, producing byte-identical output `commit` then reports
- *  as 'unchanged' even though a real field should have been cleared.
- *  JSON.parse only understands \uXXXX, so a key or value written with
- *  TOML's own 8-digit form (e.g. "com\U0000006Dand") would fail to decode
- *  through JSON and silently fall back to its raw, undecoded spelling --
- *  comparing it on surface text rather than on what it actually MEANS. */
+/** Decode a basic (double-quoted) TOML string's own escapes EXACTLY as the
+ *  real smol-toml dependency's own grammar does (verified against its own
+ *  source, `node_modules/smol-toml/dist/primitive.js`): the named ones TOML
+ *  defines (`\b \t \n \f \r \" \\`), its two Unicode forms (`\uXXXX` 4 hex
+ *  digits, `\UXXXXXXXX` 8 hex digits), PLUS the two forms that are not real
+ *  TOML spec but that smol-toml leniently accepts anyway -- `\xHH` (2 hex
+ *  digits, review r5 finding 2, live-confirmed: smol-toml decodes
+ *  `"\x63ommand"` to the key `command`) and `\e` (decodes to U+001B ESC,
+ *  review r6 finding 1, live-confirmed: smol-toml decodes
+ *  `"mcp_s\ervers"` to `"mcp_s\x1brvers"`). smol-toml's own grammar accepts
+ *  EXACTLY these 11 forms and nothing else -- any other escape is a parse
+ *  error there, so this decoder's own `default` branch (reached only for an
+ *  escape none of the recognized cases match) must never invent a
+ *  plausible-looking decoded character for one: `\e`, decoded through the
+ *  OLD default behavior (append the escaped character itself, dropping the
+ *  backslash) rather than ESC, happened to reconstruct the exact literal
+ *  text "mcp_servers" from an unrelated quoted key -- a coincidental
+ *  collision with a MANAGED key name that made `removeServer`'s ownership
+ *  scan treat an unrelated table as mcp_servers' own sub-table and delete
+ *  it. The `default` branch now keeps the escape sequence's own original,
+ *  un-decoded text (backslash included) rather than guessing: a real
+ *  backslash can only ever appear in valid TOML content as part of a
+ *  recognized escape (any other appearance is itself a parse error this
+ *  module only ever runs against already-confirmed-parseable text), so a
+ *  literal un-decoded `\` in this decoder's OWN output can never coincide
+ *  with any real, fully-decoded key or value text -- eliminating this
+ *  whole class of accidental-collision bug regardless of which further
+ *  escape form a future smol-toml version might add. */
 function decodeTomlBasicString(inner: string): string {
   let out = '';
   for (let i = 0; i < inner.length; i++) {
@@ -438,12 +446,13 @@ function decodeTomlBasicString(inner: string): string {
       case 'n': out += '\n'; i += 1; break;
       case 'f': out += '\f'; i += 1; break;
       case 'r': out += '\r'; i += 1; break;
+      case 'e': out += '\x1b'; i += 1; break;
       case '"': out += '"'; i += 1; break;
       case '\\': out += '\\'; i += 1; break;
       case 'x': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 4), 16)); i += 3; break;
       case 'u': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 6), 16)); i += 5; break;
       case 'U': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 10), 16)); i += 9; break;
-      default: out += next ?? ''; i += 1; break;
+      default: out += next !== undefined ? `\\${next}` : '\\'; i += 1; break;
     }
   }
   return out;
@@ -821,7 +830,8 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
             return { kind: 'refused', reason: `the '${incoming.name}' entry already defines 'args' in a form (not a plain string array) this module cannot safely set or clear with a plain line; refusing rather than guessing` };
           }
         }
-        const existing = parseEntries(originalText).find((e) => e.name === incoming.name);
+        const sameNameEntries = parseEntries(originalText).filter((e) => e.name === incoming.name);
+        const existing = sameNameEntries[0];
         // The three-case field-merge rule: a key OMITTED from `incoming` retains
         // the existing value; a key PRESENT with a defined value SETS it; a key
         // present but explicitly undefined CLEARS it. Any property on `incoming`
@@ -829,7 +839,17 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         const command = 'command' in incoming ? incoming.command : existing?.command;
         const args = 'args' in incoming ? incoming.args : existing?.args;
         const merged: VibeConfigEntry = { name: incoming.name, ...(command !== undefined ? { command } : {}), ...(args !== undefined ? { args } : {}) };
-        if (existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
+        // Only take the no-op shortcut when `name` resolves to EXACTLY ONE
+        // real entry (review r6 finding 2, live-confirmed): comparing against
+        // just the FIRST matching entry let a genuine duplicate registration
+        // (two `[[mcp_servers]]` entries sharing the same `name`, one of
+        // which happens to match the incoming request) silently report
+        // 'unchanged' without ever reaching `locateSection`'s own, already-
+        // correct ambiguity refusal (`matches.length > 1`) -- masking an
+        // ambiguous config as if it were a safe no-op. A duplicate falls
+        // through to `locateSection` below instead, which refuses it exactly
+        // as it already does for every other duplicate-name request.
+        if (sameNameEntries.length === 1 && existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
         const located = locateSection(originalText, incoming.name);
         if ('refused' in located) return { kind: 'refused', reason: located.reason };
         const nextLines = located.match !== undefined

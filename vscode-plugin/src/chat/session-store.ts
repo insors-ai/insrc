@@ -754,7 +754,29 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     },
     hasMessages: (id) => (isPromoted(id) ? deps.fallback.hasMessages(id) : deps.local.hasMessages(id) || deps.fallback.hasMessages(id)),
     append: (id, entry) => writeTo(id, (s) => s.append(id, entry)),
-    save: (session) => writeTo(session.id, (s) => s.save(session)),
+    save: (session) =>
+      writeTo(session.id, (s) => {
+        // A save of an object the destination does not track (e.g. read from the other root while
+        // an append routed here meanwhile) would whole-write and drop rows the destination holds.
+        // Transcripts are append-only, so merge over the common prefix: the destination's rows
+        // beyond it are kept after the object's own tail — no row is lost either way.
+        const cur = s.get(session.id);
+        let merged = session;
+        if (cur !== undefined && cur.transcript.length > 0) {
+          let p = 0;
+          while (
+            p < session.transcript.length &&
+            p < cur.transcript.length &&
+            JSON.stringify(session.transcript[p]) === JSON.stringify(cur.transcript[p])
+          ) {
+            p++;
+          }
+          if (p < cur.transcript.length) {
+            merged = { ...session, transcript: [...cur.transcript.slice(0, p), ...session.transcript.slice(p), ...cur.transcript.slice(p)] };
+          }
+        }
+        s.save(merged);
+      }),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {
       const localIds = new Set(deps.local.list().map((c) => c.id));

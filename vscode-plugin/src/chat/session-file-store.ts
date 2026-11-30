@@ -116,6 +116,13 @@ export interface FileStoreDeps {
    * mutates a potentially git-tracked transcript.
    */
   readonly repairOnRead?: (() => boolean) | undefined;
+  /**
+   * ISSUE-b16c94b48deb035a: checked before EVERY write (save/append/setStatus/create, and the
+   * cap eviction inside save). When it returns false the write is refused (logged, no-op) — a
+   * store over a root that failed git verification must not persist anything there, whatever
+   * cached verdict the caller routed on.
+   */
+  readonly writeGuard?: (() => boolean) | undefined;
 }
 
 export const HEAD_SUFFIX = '.head.json';
@@ -333,6 +340,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const save = (incoming: ChatSession): void => {
+    if (deps.writeGuard !== undefined && !deps.writeGuard()) {
+      log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
+      return;
+    }
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     // Read the existing HEAD directly: a side-effect-free read, so the rowsSeen/cache bookkeeping
     // below is untouched.

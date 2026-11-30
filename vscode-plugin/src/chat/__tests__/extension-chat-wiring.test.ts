@@ -298,9 +298,11 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /const projectStorageKey = createHash\('sha256'\)\.update\(canonicalPath\(chatProjectRoot\)\)\.digest\('hex'\)\.slice\(0, 16\);/, 'the fallback key is the canonical workspace path');
   assert.match(b, /const fallbackRoot = join\(context\.globalStorageUri\.fsPath, 'chat-sessions', projectStorageKey\);/, 'the private fallback is keyed by the WORKSPACE identity — sibling folders of one repo never share fallback history');
   assert.match(b, /resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot/, 'activation-time git verification (anchored exclude + actual-name probes + no tracked transcripts)');
-  assert.match(b, /const isLocalRootSafe = \(\) => resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot;/, 'the write store re-verifies the local root (throttled) in-session');
+  assert.match(b, /let safeCheck = \{ at: -Infinity, value: true \};/, 'the in-session verdict is cached in one place');
+  assert.match(b, /const isLocalRootSafe = \(\) => \{[\s\S]*?if \(nowMs - safeCheck\.at >= 30_000\) \{[\s\S]*?resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot \};/, 'one throttled (30 s) verification shared in-session by all local-root checks');
   assert.match(b, /const localChatStore = createFileChatSessionStore\(\{ root: projectLocalRoot,/, 'candidate A: the project-local root');
   assert.match(b, /repairOnRead: \(\) => isLocalRootSafe\(\)/, 'reads of an unsafe local root never repair (truncate) its files');
+  assert.match(b, /writeGuard: \(\) => isLocalRootSafe\(\)/, 'every write into the local root is refused while the last verdict was unsafe');
   assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{ root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?promoted: promotedIds,/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe (throttled in-session re-check); handoffs recorded in the promotion log');
   assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');

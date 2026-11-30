@@ -693,7 +693,18 @@ export function activate(context: vscode.ExtensionContext): void {
     // Activation-time verification (writes the anchored exclude, probes the ACTUAL file names,
     // rejects already-tracked transcripts); the write store re-verifies throttled in-session.
     resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
-    const isLocalRootSafe = () => resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, () => {}, undefined) === projectLocalRoot;
+    // One throttled verification (30 s) shared by the write store, the local file store's write
+    // guard and its read-repair switch: no verdict is older than 30 s, and EVERY write into the
+    // project-local root passes the guard, so nothing is persisted there while the last verdict
+    // was unsafe — even inside the write store's own throttle window.
+    let safeCheck = { at: -Infinity, value: true };
+    const isLocalRootSafe = () => {
+      const nowMs = Date.now();
+      if (nowMs - safeCheck.at >= 30_000) {
+        safeCheck = { at: nowMs, value: resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, () => {}, undefined) === projectLocalRoot };
+      }
+      return safeCheck.value;
+    };
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
     // Project-local heads are invisible to other windows, but the output/attachment sweeps run
@@ -716,9 +727,10 @@ export function activate(context: vscode.ExtensionContext): void {
       },
     });
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    // While the local root fails git verification, reads of it must not repair a torn rows file:
-    // that would mutate a potentially git-tracked transcript (repair resumes once it verifies safe).
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: () => isLocalRootSafe() });
+    // While the local root fails git verification, writes to it are refused outright (writeGuard)
+    // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
+    // potentially git-tracked transcript. Both resume once it verifies safe.
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: () => isLocalRootSafe(), writeGuard: () => isLocalRootSafe() });
     const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates

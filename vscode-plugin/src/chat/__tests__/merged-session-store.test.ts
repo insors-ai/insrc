@@ -348,6 +348,29 @@ test('createVerifiedStore over REAL file stores: seeding out of an UNSAFE local 
   }
 });
 
+test('createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(root, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+    const seed = local.create('claude');
+    local.append(seed.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
+    // The panel flow that drops rows if save whole-writes a foreign object: read from the local
+    // root, append (routes to the fallback clone), then save the ORIGINAL object.
+    const original = store.get(seed.id)!;
+    store.append(seed.id, { role: 'assistant', text: 'appended', at: '2026-01-01T00:00:01.000Z' });
+    original.transcript.push({ role: 'user', text: 'more', at: '2026-01-01T00:00:02.000Z' });
+    store.save(original);
+    const got = store.get(seed.id)!;
+    const texts = got.transcript.map((r) => r.text).sort();
+    assert.deepEqual(texts, ['appended', 'hi', 'more'], 'the append routed to the destination is not dropped by the later save');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

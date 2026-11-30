@@ -323,6 +323,38 @@ test('repairOnRead false (a root that failed git verification): a torn last line
   assert.equal(fake.files.get(rowsPath(s.id)), whole, 'safe again: the torn tail is cut back');
 });
 
+test('writeGuard false (a root that failed git verification): every write is refused and logged, the files are untouched', () => {
+  const fake = fakeSessionFs();
+  const warns: string[] = [];
+  let tick = 0;
+  let guard = true;
+  const store = createFileChatSessionStore({
+    root: ROOT,
+    fs: fake.fs,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+    genId: () => `s${++nextId}`,
+    logger: { warn: (m) => warns.push(m) },
+    writeGuard: () => guard,
+  });
+  const s = store.create('claude');
+  store.append(s.id, row(0));
+  assert.ok(fake.files.has(headPath(s.id)), 'guard on: writes land');
+  guard = false;
+  const before = new Map(fake.files);
+  const s2 = store.create('codex'); // create -> save, refused
+  store.append(s.id, row(1)); // refused
+  store.setStatus(s.id, 'done'); // refused
+  store.save({ ...store.get(s.id)!, title: 'nope' }); // refused
+  assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'no file appeared');
+  for (const [k, v] of before) assert.equal(fake.files.get(k), v, 'no file changed');
+  assert.ok(warns.filter((w) => w.includes('failed git verification')).length >= 4, 'each refused write is logged');
+  assert.equal(store.get(s.id)!.title, 'new chat', 'the refused save did not rename');
+  assert.deepEqual(rowsOnDisk(fake, s.id).length, 1, 'the refused append added no row');
+  guard = true;
+  store.append(s.id, row(2));
+  assert.equal(rowsOnDisk(fake, s.id).length, 3, 'guard off again: writes land (the refused append kept its row in memory and persists now — nothing is lost)');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

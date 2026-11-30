@@ -1,0 +1,73 @@
+{
+  "task": "s3/t6",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "scope": "Public CM presentation extension and owned lazy/fold/preview source reveal; no Find bar/native or performance success claim.",
+  "implementation": [
+    "Pane-owned public StateField/ViewPlugin configured before CM creation; bounded projection ranges become precise CM decorations, with no document/selection/focus/history operation. PM node decorations carry a fresh view-only generation to synchronize locked/editable public nodeview updates.",
+    "Only owning PM nodeDOM plus public EditorView.findFromDOM and configured extension registry are used. Exact PM code-text equality and code-relative bounds precede effects. Foreign Doc/CM ownership cannot paint. No vendor nodeview fields accessed.",
+    "Public foldedRanges/unfoldEffect remove every fold intersecting current match, including nested folds. scrollIntoView effect plus onscreen coordinate confirmation accounts for sticky controls. Lazy nodeview creation waits are capped at2seconds; AbortController cancels owned waits and drops all stale effects after close/replacement/disposal.",
+    "Locked LaTeX previews can hide a mounted source CM. Through the owning public DOM, Find invokes the standard preview-toggle-button presentation control, awaits layout with identity guards, and confirms readonly source highlight onscreen. No private component state or source mutation. This fixed pinned DOM route is qualified on the actual editor."
+  ],
+  "evidence": [
+    {
+      "run": "561bba66-ae91-4651-85d4-a4d91ecd4949",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/561bba66-ae91-4651-85d4-a4d91ecd4949/results.json",
+      "sha256": "bbe6cd0bd4d45224154c2a71909a8c8f73a7b2cf673ff270f97d14d6e081c7ed",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    "Initial nested fold fixture supplied fold effects out of ascending offset order, rejected by actual CM RangeSet; ordered the real effects correctly.",
+    "Initial mismatch fault injection ran locked and CM changeFilter correctly blocked the mutation. Final fixture uses editable mode with unfocused CM, asserts actual divergent inner text and unchanged outer PM Doc, then verifies immediate refusal before applying incorrect offsets. Diagnostic reflection used during investigation was removed from final test."
+  ],
+  "limitations": [
+    "No screenshot visual review claimed; actual browser DOM geometry/fold/effect/focus/source invariants verified. Native floor/current and full-bound latency are tasks9/10. Preview toggle uses a pinned public DOM control and must remain covered by actual-editor qualification on upgrades."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-code.ts": "d9741f54009f6aed79172170955d52a9df3cfa04a08a6dbda84df61022689b21",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "887bd66981aa9c39ab2a6266ec4b2af64556e0ee79eba41f3b996d0459c75a98",
+    "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": "d5104a2d0e42a05f9fc42b9c549fd7a0409c60dabc17875035692c032a3355b3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "654bbe159d23af2548a754bf29838c74a500067714cc538eb0e824acc3357114"
+  }
+}

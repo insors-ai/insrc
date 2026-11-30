@@ -3,6 +3,7 @@ import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/
 import { mapScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
 import type { ScratchFindPresentation } from './scratch-find-client.js';
 import type { Mapping } from '@milkdown/kit/prose/transform';
+import { ScratchFindCode } from './scratch-find-code.js';
 
 interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
@@ -20,6 +21,7 @@ interface Mark extends ScratchFindTargetRange { current: boolean }
 export class ScratchFindView {
   readonly key = new PluginKey<DecorationSet>('scratchFind');
   readonly plugin: Plugin<DecorationSet>;
+  readonly code: ScratchFindCode;
   private view: EditorView | undefined;
   private presentation: ScratchFindPresentation | undefined;
   private marks: Mark[] = [];
@@ -28,6 +30,7 @@ export class ScratchFindView {
   private resize: ResizeObserver | undefined;
   private disposed = false;
   private mappings: Mapping[] = [];
+  private generation = 0;
   private readonly layout = (): void => {
     if (this.frame !== undefined || this.disposed) return;
     this.frame = requestAnimationFrame(() => {
@@ -42,6 +45,7 @@ export class ScratchFindView {
     });
   };
   constructor(private readonly deps: FindViewDependencies) {
+    this.code = new ScratchFindCode({ view: () => this.view, current: p => this.valid(p), unavailable: () => this.refuse(), revealed: p => deps.revealed(p) });
     this.overlay = document.createElement('div');
     this.overlay.className = 'scratch-find-overlay'; this.overlay.setAttribute('aria-hidden', 'true');
     deps.root.append(this.overlay);
@@ -60,6 +64,7 @@ export class ScratchFindView {
           if (next.state.doc !== previous.doc) {
             const mappings = this.mappings; this.mappings = [];
             this.presentation = undefined; this.marks = []; this.clearOverlay();
+            this.code.clear();
             this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position));
           }
         }, destroy: () => { this.view = undefined; this.dispose(); } };
@@ -89,6 +94,7 @@ export class ScratchFindView {
   show(presentation: ScratchFindPresentation | undefined): void {
     if (this.disposed) return;
     this.clearOverlay(); this.presentation = undefined; this.marks = [];
+    this.code.clear();
     const view = this.view; if (!view) return;
     const decorations: Decoration[] = [];
     if (presentation && this.valid(presentation)) {
@@ -106,6 +112,11 @@ export class ScratchFindView {
         for (const mark of this.marks) if (mark.kind === 'text') {
           decorations.push(Decoration.inline(mark.from, mark.to, { class: mark.current ? 'scratch-find-match scratch-find-current' : 'scratch-find-match' }));
         }
+        const owners = new Set(this.marks.filter(mark => mark.kind === 'code').map(mark => mark.nodePosition));
+        for (const position of owners) {
+          const node = view.state.doc.nodeAt(position); if (!node?.type.spec.code) throw new Error('Invalid code owner.');
+          decorations.push(Decoration.node(position, position + node.nodeSize, { 'data-scratch-find-generation': String(++this.generation) }));
+        }
       } catch { this.refuse(); return; }
     }
     view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.create(view.state.doc, decorations)).setMeta('addToHistory', false));
@@ -113,6 +124,7 @@ export class ScratchFindView {
     if (!p || !this.valid(p)) return;
     try {
       this.paintCaptions();
+      this.code.show(p, this.marks);
       if (p.reveal) {
         const mark = this.marks.find(mark => mark.current);
         if (mark && mark.kind !== 'code') {
@@ -160,6 +172,7 @@ export class ScratchFindView {
     const view = this.view;
     if (view && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.empty).setMeta('addToHistory', false));
     this.disposed = true; this.presentation = undefined; this.marks = [];
+    this.code.dispose();
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.resize?.disconnect(); window.removeEventListener('scroll', this.layout, true); window.removeEventListener('resize', this.layout);
     this.overlay.remove(); this.view = undefined;

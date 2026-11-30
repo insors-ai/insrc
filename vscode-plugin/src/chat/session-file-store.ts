@@ -465,7 +465,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // the other writer's append and this save refreshes rowsSeen.
       // Every append-path save dedupes: against the rows already on disk and within the batch —
       // tracked or not (an untracked first save takes this branch too).
-      const have = readRows(fs, p.rows, log).rows;
+      const disk = readRows(fs, p.rows, log);
+      const have = disk.rows;
       const onDiskKeys = new Set(have.map(stableContentKey));
       const batchKeys = new Set<string>();
       fresh = fresh.filter((r) => {
@@ -475,7 +476,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return true;
       });
       if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
-      rowsOnDisk = have.length + fresh.length;
+      // head.rows records the PHYSICAL lines on disk (duplicates included), so losing a physical
+      // line later is always detected as damage — not masked by deduplicated counting.
+      rowsOnDisk = disk.parsed + fresh.length;
       // Normalize the object to what was persisted (deduped tail), so a cached get() never
       // returns rows the file does not hold.
       const tail = s.transcript.slice(count);

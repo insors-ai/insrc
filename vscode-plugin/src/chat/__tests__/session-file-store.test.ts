@@ -465,6 +465,15 @@ test('a duplicate-row save normalizes the cached object too (same-store get() re
   fake.files.set(headPath('u2'), JSON.stringify({ ...legacy, v: 1, updatedAt: '2026-01-01T00:00:00.000Z', rows: 2, savedAt: '2026-01-01T00:00:00.000Z' }));
   fake.files.set(rowsPath('u2'), `${JSON.stringify(row(0))}\n${JSON.stringify(row(0))}\n`);
   assert.equal(store.get('u2')?.transcript.length, 1, 'legacy duplicate file reads as one row, not damaged');
+  // A later save of that legacy session keeps head.rows at the PHYSICAL count (2)...
+  const legacyObj = store.get('u2')!;
+  legacyObj.title = 'renamed';
+  store.save(legacyObj);
+  const head2 = JSON.parse(fake.files.get(headPath('u2'))!) as { rows: number };
+  assert.equal(head2.rows, 2, 'head.rows stays the physical line count, not the deduped one');
+  // ...so losing a physical line afterwards IS detected as damage.
+  fake.files.set(rowsPath('u2'), `${JSON.stringify(row(0))}\n`);
+  assert.equal(makeStore({ fake }).store.get('u2'), undefined, 'a lost physical line is damaged, not a smaller session');
 });
 
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {

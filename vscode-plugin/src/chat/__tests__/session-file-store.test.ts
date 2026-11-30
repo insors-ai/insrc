@@ -11,7 +11,7 @@ import { pageBefore } from '../transcript-window.js';
 import assert from 'node:assert/strict';
 import { createFileChatSessionStore, HEAD_SUFFIX, migrateChatSessionsFromMemento, ROWS_SUFFIX } from '../session-file-store.js';
 import { sessionFileName } from '../session-output.js';
-import { createMementoChatSessionStore, INDEX_KEY, SESSION_PREFIX, setTurnProgress, type ChatSession, type ChatSessionStore, type MementoLike, type TranscriptEntry } from '../session-store.js';
+import { createMementoChatSessionStore, INDEX_KEY, SESSION_PREFIX, setTurnProgress, WriteRefusedError, type ChatSession, type ChatSessionStore, type MementoLike, type TranscriptEntry } from '../session-store.js';
 import { fakeSessionFs, type FakeSessionFs } from './fake-session-fs.js';
 
 const ROOT = '/sessions';
@@ -341,12 +341,12 @@ test('writeGuard false (a root that failed git verification): every write is ref
   assert.ok(fake.files.has(headPath(s.id)), 'guard on: writes land');
   guard = false;
   const before = new Map(fake.files);
-  const s2 = store.create('codex'); // create -> save, refused
-  store.append(s.id, row(1)); // refused
-  store.setStatus(s.id, 'done'); // refused
-  store.save({ ...store.get(s.id)!, title: 'nope' }); // refused
+  assert.throws(() => store.create('codex'), WriteRefusedError, 'create -> save, refused');
+  assert.throws(() => store.append(s.id, row(1)), WriteRefusedError, 'append refused');
+  assert.throws(() => store.setStatus(s.id, 'done'), WriteRefusedError, 'setStatus refused');
+  assert.throws(() => store.save({ ...store.get(s.id)!, title: 'nope' }), WriteRefusedError, 'save refused');
   assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'no file appeared');
-  for (const [k, v] of before) assert.equal(fake.files.get(k), v, 'no file changed');
+  for (const [k, v] of before) assert.equal(fake.files.get(k), v, 'no file changed — the refusal throws BEFORE any write');
   assert.ok(warns.filter((w) => w.includes('failed git verification')).length >= 4, 'each refused write is logged');
   assert.equal(store.get(s.id)!.title, 'new chat', 'the refused save did not rename');
   assert.deepEqual(rowsOnDisk(fake, s.id).length, 1, 'the refused append added no row');

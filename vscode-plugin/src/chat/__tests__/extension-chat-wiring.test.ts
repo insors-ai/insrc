@@ -301,7 +301,7 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /let safeCheck = \{ at: -Infinity, value: true \};/, 'the in-session verdict is cached in one place');
   assert.match(b, /const isLocalRootSafe = \(\) => \{[\s\S]*?if \(nowMs - safeCheck\.at >= 30_000\) \{[\s\S]*?resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot \};/, 'one throttled (30 s) verification shared in-session by all local-root checks');
   assert.match(b, /const localChatStore = createFileChatSessionStore\(\{ root: projectLocalRoot,/, 'candidate A: the project-local root');
-  assert.match(b, /repairOnRead: \(\) => isLocalRootSafe\(\)/, 'reads of an unsafe local root never repair (truncate) its files');
+  assert.match(b, /repairOnRead: \(id\) => isLocalRootSafe\(\) && areSessionFilesIgnored\(chatProjectRoot, id\)/, 'reads of a session whose files are not git-ignored never repair (truncate) them');
   assert.match(b, /writeGuard: \(id\) => isLocalRootSafe\(\) && areSessionFilesIgnored\(chatProjectRoot, id\)/, 'every write into the local root is refused unless the verdict is safe AND the actual file names of that session are git-ignored');
   assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{ root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?promoted: promotedIds,/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe (throttled in-session re-check); handoffs recorded in the promotion log');

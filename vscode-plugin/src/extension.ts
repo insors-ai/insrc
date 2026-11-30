@@ -730,7 +730,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: () => isLocalRootSafe(), writeGuard: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id) });
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id), writeGuard: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id) });
     const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates

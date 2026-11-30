@@ -44,7 +44,9 @@ export function projectChatSessionsRoot(projectRoot: string): string {
  */
 export function sessionProbeNames(rand: () => string = () => randomBytes(6).toString('hex')): string[] {
   const stem = `probe-${rand()}`;
-  return [`${stem}.head.json`, `${stem}.rows.ndjson`, `${stem}.head.json.0.1.tmp`, `${stem}.rows.ndjson.0.1.tmp`];
+  // The temp names mirror writeWhole exactly: `<name>.<pid>.tmp` (one per process — the write is
+  // synchronous), so the probe covers the ACTUAL temporary path shape.
+  return [`${stem}.head.json`, `${stem}.rows.ndjson`, `${stem}.head.json.${process.pid}.tmp`, `${stem}.rows.ndjson.${process.pid}.tmp`];
 }
 
 /** Canonicalize a path, never throwing: a missing/unavailable workspace falls back to the path as given. */
@@ -169,7 +171,7 @@ export function areSessionFilesIgnored(workspaceRoot: string, sessionId: string,
   const base = `${rel}/${sessionFileName(sessionId)}`;
   return areGitPathsIgnored(
     repoRoot,
-    [`${base}.head.json`, `${base}.rows.ndjson`, `${base}.head.json.${process.pid}.1.tmp`, `${base}.rows.ndjson.${process.pid}.1.tmp`],
+    [`${base}.head.json`, `${base}.rows.ndjson`, `${base}.head.json.${process.pid}.tmp`, `${base}.rows.ndjson.${process.pid}.tmp`],
     run,
   );
 }

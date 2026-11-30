@@ -667,6 +667,23 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
  * shape as the known-ids registry): an id promoted to the fallback must never resurface from its
  * stale local source after the fallback copy is evicted.
  */
+/**
+ * ISSUE-b16c94b48deb035a: thrown by a file store whose writeGuard refused the write — BEFORE any
+ * file was touched. The verified store catches it and redirects the write to the fallback, so a
+ * session-specific git rejection never silently drops a write.
+ */
+export class WriteRefusedError extends Error {
+  constructor(readonly sessionId: string, readonly root: string) {
+    super(`write of session ${sessionId} to ${root} was refused by its git write guard`);
+    this.name = 'WriteRefusedError';
+  }
+}
+
+/** True when `err` is a write-guard refusal (so the verified store can redirect to the fallback). */
+export function isWriteRefused(err: unknown): boolean {
+  return err instanceof WriteRefusedError;
+}
+
 export interface PromotionLog {
   ids(): ReadonlySet<string>;
   note(id: string): void;
@@ -712,7 +729,6 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     wasSafe = safe;
     return safe;
   };
-  const target = (): ChatSessionStore => (localSafe() ? deps.local : deps.fallback);
   const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
   /** Copy the session into the write destination if it is not there yet (whole-transcript clone). */
   const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
@@ -728,20 +744,43 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       op(deps.fallback);
       return;
     }
-    const dest = target();
-    const src = dest === deps.local ? deps.fallback : deps.local;
+    if (localSafe()) {
+      // Root-level verdict is safe; the local store's own writeGuard still checks THIS session's
+      // actual file names. A refusal throws before touching any file — redirect to the fallback
+      // instead of dropping the write.
+      try {
+        seed(id, deps.local, deps.fallback);
+        op(deps.local);
+        return;
+      } catch (e) {
+        if (!isWriteRefused(e)) throw e;
+        deps.warn?.(`session ${id} is not git-safe in the project-local dir; writing it to the private fallback`);
+      }
+    }
     try {
-      seed(id, dest, src);
+      seed(id, deps.fallback, deps.local);
     } catch {
       /* destination unavailable: the delegated op no-ops/logs on its own */
     }
-    if (dest === deps.fallback) deps.promoted?.note(id);
-    op(dest);
+    deps.promoted?.note(id);
+    op(deps.fallback);
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
-    create: (provider, run) => target().create(provider, run),
-    draft: (provider, run) => target().draft(provider, run),
+    create: (provider, run) => {
+      if (localSafe()) {
+        try {
+          return deps.local.create(provider, run);
+        } catch (e) {
+          if (!isWriteRefused(e)) throw e;
+          deps.warn?.('the project-local dir refused the new session (git guard); creating it in the private fallback');
+        }
+      }
+      const s = deps.fallback.create(provider, run);
+      deps.promoted?.note(s.id);
+      return s;
+    },
+    draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => (isPromoted(id) ? deps.fallback.get(id) : deps.local.get(id) ?? deps.fallback.get(id)),
     list: () => {
       const out = new Map<string, ChatSummary>();

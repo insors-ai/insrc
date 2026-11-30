@@ -368,6 +368,40 @@ test('createVerifiedStore: get -> append -> save(original object) keeps the appe
   }
 });
 
+test('createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
+  try {
+    // Root-level verdict is SAFE, but the local store's writeGuard refuses one id (its actual
+    // file names are unignored by a filename-specific gitignore exception).
+    let nextLocal = 0;
+    const local = createFileChatSessionStore({
+      root: join(root, 'local'),
+      genId: () => (nextLocal++ === 0 ? 'blocked' : `l${nextLocal}`),
+      writeGuard: (id) => id !== 'blocked',
+    });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback'), genId: () => 'blocked' });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted });
+    // create whose generated id is refused by the guard -> created in the fallback, handoff noted
+    const s = store.create('claude');
+    assert.equal(s.id, 'blocked');
+    assert.equal(local.get('blocked'), undefined, 'the guarded local root persisted nothing');
+    assert.ok(fallback.get('blocked'), 'the refused create reached the fallback instead of being dropped');
+    assert.ok(promoted.ids().has('blocked'), 'the handoff is recorded');
+    // appends/saves of that id keep going to the fallback home
+    store.append('blocked', { role: 'assistant', text: 'a', at: '2026-01-01T00:00:01.000Z' });
+    assert.equal(fallback.get('blocked')?.transcript.length, 1);
+    assert.equal(local.get('blocked'), undefined);
+    assert.equal(store.get('blocked')?.transcript.length, 1, 'readable through the verified store');
+    // a normal id still goes to the local root
+    const ok = store.create('codex');
+    assert.ok(local.get(ok.id), 'unguarded id: local root used');
+    assert.equal(fallback.get(ok.id), undefined);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

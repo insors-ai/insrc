@@ -222,7 +222,7 @@ test('resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole re
     const warnings: string[] = [];
     const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
     assert.equal(got, '/fallback/private', 'temp write files count too: a rename source git can stage means unsafe');
-    assert.ok(warnings.some((w) => /probe-[0-9a-f]+\.head\.json\.\d+\.\d+\.tmp/.test(w)), 'the failing (randomly-named) head-temp probe is named');
+    assert.ok(warnings.some((w) => /probe-[0-9a-f]+\.head\.json\.\d+\.tmp/.test(w)), 'the failing (randomly-named) head-temp probe is named');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

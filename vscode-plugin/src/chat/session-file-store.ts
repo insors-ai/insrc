@@ -26,6 +26,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
+  WriteRefusedError,
   INDEX_KEY,
   ACTIVE_PURGE_MS,
   SESSION_PREFIX,
@@ -110,21 +111,22 @@ export interface FileStoreDeps {
   readonly onEvict?: ((sessionId: string) => void) | undefined;
   readonly logger?: FileStoreLogger;
   /**
-   * ISSUE-b16c94b48deb035a: whether a READ may repair a torn last line (cut the rows file back to
-   * the last complete line). Default true. A store over a root that failed git verification passes
-   * `() => false`-style wiring so that reading — including reads that seed another store — never
-   * mutates a potentially git-tracked transcript.
+   * ISSUE-b16c94b48deb035a: whether a READ of this session may repair a torn last line (cut the
+   * rows file back to the last complete line). Default true. A store over a root that failed git
+   * verification passes id-aware wiring so that reading — including reads that seed another
+   * store — never mutates a potentially git-tracked transcript.
    */
-  readonly repairOnRead?: (() => boolean) | undefined;
+  readonly repairOnRead?: ((sessionId: string) => boolean) | undefined;
   /**
    * ISSUE-b16c94b48deb035a: checked before EVERY write (save/append/setStatus/create, and the
    * cap eviction inside save), with the session id — so the guard can check-ignore the ACTUAL
-   * file names that write. When it returns false the write is refused (logged, no-op) — a
-   * store over a root that failed git verification must not persist anything there, whatever
-   * cached verdict the caller routed on.
+   * file names that write. When it returns false the write throws a WriteRefusedError BEFORE
+   * touching any file — a store over a root that failed git verification must not persist
+   * anything there, and the caller (the verified store) redirects the write to the fallback.
    */
   readonly writeGuard?: ((sessionId: string) => boolean) | undefined;
 }
+
 
 export const HEAD_SUFFIX = '.head.json';
 export const ROWS_SUFFIX = '.rows.ndjson';
@@ -153,10 +155,14 @@ export function sessionPaths(root: string, id: string): SessionPaths {
 const byteLength = (s: string): number => Buffer.byteLength(s, 'utf8');
 const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
 
-let tmpSeq = 0;
-/** Replaces a file's content whole: a temporary file beside it, then a rename over it. */
+/**
+ * Replaces a file's content whole: a temporary file beside it, then a rename over it. The temp
+ * name is `<path>.<pid>.tmp` — this function is synchronous, so one temp name per process is
+ * collision-free (the pid distinguishes windows), and git verification can probe that exact
+ * name shape (an incrementing per-call seq could not be probed ahead of the write).
+ */
 export function writeWhole(fs: SessionFilesFs, path: string, data: string): void {
-  const tmp = `${path}.${process.pid}.${++tmpSeq}.tmp`;
+  const tmp = `${path}.${process.pid}.tmp`;
   try {
     fs.writeText(tmp, data);
     fs.rename(tmp, path);
@@ -294,7 +300,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.() ?? true);
+      const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
       const session = sessionOf(head, rows);
       tracked.set(session, { count: rows.length });
       rowsSeen.set(id, bytes);
@@ -343,7 +349,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const save = (incoming: ChatSession): void => {
     if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
       log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
-      return;
+      throw new WriteRefusedError(incoming.id, deps.root);
     }
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     // Read the existing HEAD directly: a side-effect-free read, so the rowsSeen/cache bookkeeping

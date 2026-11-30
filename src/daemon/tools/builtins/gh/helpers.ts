@@ -197,6 +197,30 @@ export const GH_UNKNOWN_OUTCOME = 'the outcome is unknown; check the current sta
  * network failure, a sign-in failure, a plain non-zero exit): gh's own text is kept, and no message says that
  * nothing changed or that a value was not set.
  */
+/** The `field` values of the first parseable API errors array in gh's raw stdout or stderr lines — undefined when no
+ *  JSON body with a nonempty errors array is present. Parsed from the raw text, never from the capped display copy. */
+function errorFieldsOf(o: GhOutcome): readonly string[] | undefined {
+  const bodies: unknown[] = [];
+  const stdoutJson = parseJson(o.stdout);
+  if (stdoutJson !== undefined) bodies.push(stdoutJson);
+  for (const line of o.stderr.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t.startsWith('{')) continue;
+    const v = parseJson(t);
+    if (v !== undefined) bodies.push(v);
+  }
+  for (const b of bodies) {
+    if (b === null || typeof b !== 'object' || Array.isArray(b)) continue;
+    const errors = (b as { errors?: unknown })['errors'];
+    if (!Array.isArray(errors)) continue;
+    const fields = errors
+      .map(e => (e !== null && typeof e === 'object' && !Array.isArray(e) ? (e as { field?: unknown })['field'] : undefined))
+      .filter((f): f is string => typeof f === 'string' && f.length > 0);
+    if (fields.length > 0) return fields;
+  }
+  return undefined;
+}
+
 export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?: 'stderr' }): ToolFailure | undefined {
   const unknown = (msg: string): string => opts.mutating ? `${msg}; ${GH_UNKNOWN_OUTCOME}` : msg;
   if (o.spawnError) {
@@ -220,11 +244,23 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const text = `${o.stderr}\n${o.stdout}`;
   const probeText = o.probe?.output ?? '';
   const msg = o.stderr.trim() || o.stdout.trim() || `exit ${o.code}`;
-  // the HTTP status gh's own error line reports (`... (HTTP 422)`), carried separately from the printable text so
-  // callers can require an authoritative status instead of matching digits anywhere in the diagnostic
-  const statusMatch = /\bHTTP\s+(\d{3})\b/i.exec(o.stderr);
-  const status = statusMatch !== null ? Number(statusMatch[1]) : undefined;
+  // the HTTP status of gh's OWN error line (the last `gh: ... (HTTP NNN)` line), carried separately from the printable
+  // text so callers can require an authoritative status instead of matching the first digits anywhere in the diagnostic
+  let status: number | undefined;
+  for (const line of o.stderr.split(/\r?\n/)) {
+    if (!/^gh:/i.test(line.trim())) continue;
+    const m = /\bHTTP\s+(\d{3})\b/i.exec(line);
+    if (m !== null) status = Number(m[1]);
+  }
+  if (status === undefined) {
+    const all = [...o.stderr.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
+    if (all.length > 0) status = Number(all[all.length - 1]![1]);
+  }
   const statusField = status !== undefined ? { status } : {};
+  // the API errors array's fields, parsed from the RAW streams before any display cap, so the structured signal
+  // (e.g. field "type") survives truncation and never depends on the capped printable text
+  const errorFields = errorFieldsOf(o);
+  const errorFieldsField = errorFields !== undefined ? { errorFields } : {};
   // an op that opts in keeps gh's own text (the API's answer to a rejected call) in failure.original, capped here because
   // the executor returns a tool's own failure unchanged; every other op keeps the probe text only. The API's answer can
   // arrive as a JSON body on stdout with only a generic line on stderr, so both streams are kept — and a JSON body leads,
@@ -235,12 +271,12 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const diagnosticText = opts.diagnostic === 'stderr' ? streams.filter(x => x.length > 0).join('\n').slice(0, FAILURE_ORIGINAL_MAX_CHARS) : '';
   const original = diagnosticText.length > 0 ? diagnosticText : probeText.length > 0 ? probeText : undefined;
   if (GH_AUTH_RE.test(text) || (o.probe !== undefined && o.probe.code !== 0 && GH_AUTH_RE.test(probeText))) {
-    return { kind: 'missing-signin', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
+    return { kind: 'missing-signin', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField, ...errorFieldsField };
   }
   if (GH_NETWORK_RE.test(text) || GH_NETWORK_RE.test(probeText)) {
-    return { kind: 'unreachable', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
+    return { kind: 'unreachable', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField, ...errorFieldsField };
   }
-  return { kind: 'rejected', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
+  return { kind: 'rejected', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField, ...errorFieldsField };
 }
 
 /**

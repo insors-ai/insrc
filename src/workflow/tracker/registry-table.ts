@@ -87,15 +87,15 @@ function opData<K extends string>(data: unknown, op: K): Record<string, unknown>
 /** A well-formed `owner/repo#N` with a positive number (parseIssueRef alone only checks the separators). */
 const STRICT_ISSUE_REF_RE = /^[^/#\s]+\/[^/#\s]+#[1-9][0-9]*(?![\s\S])/;
 
-/** True only for a gh rejection whose own error line reports an authoritative HTTP 422 about the issue type: the status is
- *  carried on the error (not matched from digits anywhere in the diagnostic), and the reason names the type either
- *  structurally (the API errors array's `"field":"type"`) or in gh's legacy prose. A 422 never created the issue, so one
- *  untyped retry cannot duplicate it; any other status (e.g. an ambiguous 500) rethrows without a second POST. */
+/** True only for a gh rejection whose own error line reports an authoritative HTTP 422 about the issue type. When the API
+ *  errors array was parseable (errorFields, read from the RAW response before any display cap), it decides alone — field
+ *  "type" retries, any other field (even one whose message mentions "issue type") does not. Only when no errors array was
+ *  parseable does gh's legacy prose ("issue type …") in the reason decide. A 422 never created the issue, so one untyped
+ *  retry cannot duplicate it; any other status rethrows without a second POST. */
 function isIssueTypeRejection(err: unknown): boolean {
-	return err instanceof GhCommandError
-		&& err.kind === 'rejected'
-		&& err.status === 422
-		&& (/"field"\s*:\s*"type"/i.test(err.reason) || /\bissue[ _-]?types?\b/i.test(err.reason));
+	if (!(err instanceof GhCommandError) || err.kind !== 'rejected' || err.status !== 422) return false;
+	if (err.errorFields !== undefined) return err.errorFields.some(f => f.toLowerCase() === 'type');
+	return /\bissue[ _-]?types?\b/i.test(err.reason);
 }
 
 // ---------------------------------------------------------------------------

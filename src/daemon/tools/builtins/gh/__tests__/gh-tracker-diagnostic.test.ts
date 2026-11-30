@@ -61,6 +61,21 @@ test('gh-tracker-diagnostic.test.ts: verbose stderr cannot crowd out a JSON body
 	assert.ok(r.failure?.original?.includes('"field":"type"'));
 });
 
+test('gh-tracker-diagnostic.test.ts: the status comes from gh\'s OWN last error line, not the first HTTP token in stderr; errorFields are parsed from the raw body', async () => {
+	registerGhTools();
+	const body = '{"message":"Validation Failed","errors":[{"resource":"Issue","code":"invalid","field":"type"}]}';
+	// an earlier warning line mentioning HTTP 422 must not win over the gh: line's HTTP 500
+	bin = installStandInBin('gh', `echo 'warning: upstream answered HTTP 422 earlier' 1>&2; echo 'gh: Internal Server Error (HTTP 500)' 1>&2; exit 1`);
+	let r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.failure?.status, 500, 'the gh: line wins over an earlier HTTP 422 warning');
+	// and the reverse: an earlier HTTP 500 warning must not mask a genuine gh: 422
+	bin.restore(); cleanup(bin.dir);
+	bin = installStandInBin('gh', `echo 'warning: upstream answered HTTP 500 earlier' 1>&2; echo '${body}' 1>&2; echo 'gh: Validation Failed (HTTP 422)' 1>&2; exit 1`);
+	r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.failure?.status, 422);
+	assert.deepEqual(r.failure?.errorFields, ['type'], 'the errors array fields are carried from the raw body');
+});
+
 test('gh-tracker-diagnostic.test.ts: a diagnostic text of 5000 characters is cut to 4000 in failure.original by the seam and failure.message is unchanged', async () => {
 	registerGhTools();
 	bin = installStandInBin('gh', "printf '%05000d' 0 1>&2; exit 1");

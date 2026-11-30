@@ -140,6 +140,21 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			]);
 			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
 			assert.equal(g.calls().length, 2, 'exactly one POST after a 500');
+			// a valid type 422 whose JSON body sits BEYOND the 4000-char display cap still retries: errorFields are parsed
+			// from the raw response, not the capped text
+			g = gh([
+				['*issue-types*', '[{"name":"Task"}]'],
+				['*type=*', '', 1, 'x'.repeat(5000) + '\n{"message":"Validation Failed","errors":[{"field":"type"}]}\ngh: Validation Failed (HTTP 422)'],
+				['*', '{\"number\":14,\"id\":1400}'],
+			]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#14', id: 1400, typed: false });
+			// a 422 about another field whose message merely mentions "issue type" must NOT retry: the parsed errors array decides
+			g = gh([
+				['*issue-types*', '[{"name":"Task"}]'],
+				['*type=*', '', 1, '{"message":"Validation Failed","errors":[{"field":"title","message":"the issue type field is fine; the title is bad"}]}\ngh: Validation Failed (HTTP 422)'],
+			]);
+			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
+			assert.equal(g.calls().length, 2, 'exactly one POST for a non-type 422');
 			// no type configured: no list call, one untyped create
 			g = gh([['*', '{\"number\":11,\"id\":1100}']]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', []), { ref: 'o/r#11', id: 1100, typed: false });

@@ -18,12 +18,15 @@ export class GhCommandError extends Error {
 	readonly reason: string;
 	/** The HTTP status behind the failure, when the command's error line reported one. */
 	readonly status?: number | undefined;
-	constructor(kind: GhFailureKind, reason: string, status?: number | undefined) {
+	/** The API errors array's field values, parsed from the raw response before any display cap. */
+	readonly errorFields?: readonly string[] | undefined;
+	constructor(kind: GhFailureKind, reason: string, status?: number | undefined, errorFields?: readonly string[] | undefined) {
 		super(reason);
 		this.name   = 'GhCommandError';
 		this.kind   = kind;
 		this.reason = reason;
 		if (status !== undefined) this.status = status;
+		if (errorFields !== undefined) this.errorFields = errorFields;
 	}
 }
 

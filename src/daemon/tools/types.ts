@@ -72,6 +72,9 @@ export interface ToolFailure {
 	original?: string | undefined;
 	/** The HTTP status the command's own error line reports (gh prints `... (HTTP 422)`), when present. */
 	status?: number | undefined;
+	/** The `field` values of the API errors array in the response body, parsed before any display cap — so a structured
+	 *  signal (e.g. field "type") survives even when the printable diagnostic is truncated. */
+	errorFields?: readonly string[] | undefined;
 	/** Present only when kind is 'denied'. */
 	denial?: ToolDenialReason | undefined;
 }

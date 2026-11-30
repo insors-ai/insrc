@@ -40,6 +40,7 @@ interface FakeOpts {
 	readonly repoTypes?:     readonly string[];  // REST repos/acme/demo/issue-types answer; undefined = the read fails
 	readonly login?:         string;     // `gh api user` login; default 'acme'
 	readonly ownerType?:     'User' | 'Organization';  // `gh api users/acme` account type; default 'Organization'
+	readonly ownerTypeFail?: boolean;    // `gh api users/acme` fails (owner type unknown)
 }
 
 function fakeGh(o: FakeOpts = {}) {
@@ -60,7 +61,7 @@ function fakeGh(o: FakeOpts = {}) {
 			if (o.scopesFail === true) throw new Error('api failed');
 			return `HTTP/2.0 200 OK\r\nX-Oauth-Scopes: ${scopes.join(', ')}\r\nContent-Type: application/json\r\n\r\n{"login":"acme"}`;
 		}
-		if (a === 'api users/acme') return JSON.stringify({ login: 'acme', type: o.ownerType ?? 'Organization' });
+		if (a === 'api users/acme') { if (o.ownerTypeFail === true) throw new Error('api failed'); return JSON.stringify({ login: 'acme', type: o.ownerType ?? 'Organization' }); }
 		if (a.startsWith('api graphql')) {
 			if (o.orgIsNull === true) return JSON.stringify({ data: { organization: null } });
 			return JSON.stringify({ data: { organization: { issueTypes: { nodes: existingTypes.map(name => ({ name })) } } } });
@@ -251,6 +252,43 @@ test('personal owner with UNREADABLE repo list and admin:org present: manual per
 		assert.match(types?.detail ?? '', /personal account/);
 		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs even with admin:org');
 	} finally { cleanup(dir); }
+});
+
+test('scopes are derived from the steps actually run: base setup (no --project) does not demand the project scope', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo', 'admin:org'] }).fn);   // no project scope, project step skipped
+	try {
+		const report = await runTrackerSetup(REPO);   // includeProject defaults false
+		const scopes = stepFor(report, 'oauth-scopes');
+		assert.equal(scopes?.status, 'already', 'admin:org present and project not required');
+		assert.equal(stepFor(report, 'project')?.status, 'skipped');
+	} finally { cleanup(dir); }
+});
+
+test('failed scope lookup for a personal owner offers no org-scope refresh', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ ownerType: 'User', scopesFail: true }).fn);   // scope read fails; nothing is required for a personal owner without --project
+	try {
+		const report = await runTrackerSetup(REPO);
+		const scopes = stepFor(report, 'oauth-scopes');
+		assert.equal(scopes?.status, 'already');
+		assert.ok(!/admin:org/.test(scopes?.detail ?? '') && !/admin:org/.test(scopes?.action ?? ''), 'no admin:org demanded or offered');
+	} finally { cleanup(dir); }
+});
+
+test('collaborator with UNREADABLE owner lookup: unknown owner type never reaches org writes (readable-partial and unreadable repo list)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	for (const repoTypes of [['Task'], undefined] as (readonly string[] | undefined)[]) {
+		const f = fakeGh({ ownerTypeFail: true, login: 'octo', repoTypes });   // users/acme fails; login differs from owner → unknown; admin:org present
+		installExecStandIn(f.fn);
+		try {
+			const report = await runTrackerSetup(REPO);
+			const types = stepFor(report, 'issue-types');
+			assert.equal(types?.status, 'manual');
+			assert.match(types?.detail ?? '', /could not determine whether owner/);
+			assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), `no org issue-type POSTs (repoTypes=${JSON.stringify(repoTypes)})`);
+		} finally { cleanup(dir); }
+	}
 });
 
 // ---------------------------------------------------------------------------

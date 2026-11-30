@@ -788,10 +788,17 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
     op(deps.fallback);
-    // Record the handoff ONLY if the fallback really holds the session now — otherwise promoted
-    // reads would exclude the intact local source and hide its rows.
-    if (deps.fallback.get(id) !== undefined) deps.promoted?.note(id);
-    else deps.warn?.(`session ${id} could not be persisted to the private fallback either; it stays readable from the local root`);
+    // Record the handoff ONLY if the fallback copy is COMPLETE — it holds the session AND every row
+    // the local source has. A partial copy (e.g. a failed union seed followed by a successful
+    // append) must not be promoted: promoted reads exclude the local source and would hide its
+    // source-only rows.
+    const fromLocal = deps.local.get(id);
+    const inFallback = deps.fallback.get(id);
+    const complete =
+      inFallback !== undefined &&
+      (fromLocal === undefined || fromLocal.transcript.every((r) => inFallback.transcript.some((x) => rowKey(x) === rowKey(r))));
+    if (complete) deps.promoted?.note(id);
+    else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {

@@ -489,6 +489,39 @@ test('createVerifiedStore: rows with the same fields in a different property ord
   );
 });
 
+test('createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallbackRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  // The first fallback save (the union seed) fails; later saves/appends work.
+  let saves = 0;
+  const fallback: ChatSessionStore = {
+    ...fallbackRaw,
+    save: (s) => {
+      if (++saves === 1) throw new Error('seed write failed');
+      fallbackRaw.save(s);
+    },
+  };
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  local.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('b', '2026-01-01T00:00:02.000Z')] });
+  fallbackRaw.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('c', '2026-01-01T00:00:03.000Z')] });
+  // unsafe append: the union seed throws (swallowed), the append itself succeeds -> fallback [a,c,d]
+  store.append('x1', r('d', '2026-01-01T00:00:04.000Z'));
+  assert.equal(fallbackRaw.get('x1')?.transcript.length, 3, 'fixture: fallback got [a,c,d] without the union');
+  assert.equal(promoted.ids().has('x1'), false, 'an INCOMPLETE fallback copy is not promoted');
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((x) => x.text).sort(),
+    ['a', 'b'],
+    'reads still come from the local source — local-only row b is not hidden',
+  );
+  // a later successful write completes the copy and only then promotes
+  store.append('x1', r('e', '2026-01-01T00:00:05.000Z'));
+  assert.ok(promoted.ids().has('x1'), 'once the fallback holds every local row, the handoff is recorded');
+  assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'b', 'c', 'd', 'e']);
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

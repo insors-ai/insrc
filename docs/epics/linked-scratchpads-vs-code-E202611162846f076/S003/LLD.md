@@ -7,6 +7,7 @@
 **Epic:** `linked-scratchpads-vs-code`
 **HLD base run:** `wf-1795803141296-eodyo2`
 **HLD effective hash:** `6a3ff5cbf2ff...`
+**Tracker:** [insors-ai/insrc#420](https://github.com/insors-ai/insrc/issues/420)
 
 S003 adds Find inside the existing scratchpad pane: Ctrl/Cmd+F opens a small bar with literal query, current/total count, previous/next and close. It searches the live rendered note text, including unsaved prose and code, works while locked, and reveals a matching folded code region without editing the note or sending anything to chat. Search is pane-local and separate from S002 saved-note search; full-bound responsiveness and native keyboard behavior must be qualified before build acceptance.
 
@@ -250,6 +251,18 @@ Capture live PM document/generation, project rendered text and incrementally sca
 - [UX mock](./ux-mock.html)
 
 ## 11. References
+
+- **[[c1]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md#63-story-story-2846f076fd5f785f-s3` — "S003 private live-buffer find, highlight, wraparound navigation and collapsed-section reveal; no shared contract."
+- **[[c2]]** `analyze-bundle` `vscode-plugin/src/panels/scratch-markdown-milkdown.ts` — "Analyzer located observeScratchMarkdown and its callers; direct source confirms docChanged/host-transaction guards and300ms-idle independent staging/verification."
+- **[[c3]]** `analyze-bundle` `vscode-plugin/src/panels/scratch-editor-webview.ts` — "Analyzer located existing ScratchEditorPane/createScratchCrepe. Direct source verifies editorViewCtx registration, native form history/Save keyboard guard, selected-text Send capture, readonly setup, "
+- **[[c4]]** `analyze-bundle` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json` — "Completed S002 saved-only list architecture; split t10/t16 fixes and historical qualification disclosed. Source and BUILD records directly inspected for this S003 impact analysis."
+- **[[c5]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md` — "Existing1MiB source/2MiB messages and accepted150msmedian render/1500mscanonical-ack limits with300msidle, native recovery and independent admission remain binding."
+- **[[c6]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts` — "Installed7.23.0 source check supplements analyzer: opaque/lazy CodeMirror view, focused-only forwarding and public configured extension seam. Installed CodeMirror basicSetup includes folding; findFrom"
+- **[[c7]]** `analyze-bundle` `vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts` — "Test discovery plus direct read ground canonical node:test, actual production Chrome bundle/CSP/no-write/locked-Send assertions and the existing native fixture family."
+- **[[c8]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md` — "S001 completed24tasks; source/native lifecycle, recovery, explicitSend and full-bound earlier qualification are retained, with source and failure history rather than presumed fresh S003 evidence."
+- **[[c9]]** `code` `vscode-plugin/src/panels/scratch-editor-html.ts` — "Existing HTML admission checks fixed local resources and nonce policy; Find proposes the same trusted fixed-code worker packaging pattern without source/query interpolation or a new host message."
+
+## Citations
 
 - **[[c1]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md#63-story-story-2846f076fd5f785f-s3` — "S003 private live-buffer find, highlight, wraparound navigation and collapsed-section reveal; no shared contract."
 - **[[c2]]** `analyze-bundle` `vscode-plugin/src/panels/scratch-markdown-milkdown.ts` — "Analyzer located observeScratchMarkdown and its callers; direct source confirms docChanged/host-transaction guards and300ms-idle independent staging/verification."

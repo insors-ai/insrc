@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 47,
         "contentHash": "615af190dfd18dc93d72339ee277025be53742fb5dcf0f13d2b94aa5f3b62bb6",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 47,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T06:04:27.363Z",
+        "override": {
+          "reason": "Explicit user instruction in chat: 'approve with override' for S002 BUILD after the reported successful t10 and t16 daemon acceptance/scope/test/typecheck validation, 16/16 passing task records and 36 named tests recorded. User expressly authorizes proceeding despite the disclosed known CR-sibling presentation filter: insrc_present returned notPending for both the BUILD path and BUILD-2846f076fd5f785f-s2 artifact id. Automated code review is disabled while being rewritten. This override does not claim new native/performance qualification: those cohorts were not rerun for the two isolated fixes, as disclosed. Preserve historical failed scope verdict and qualification attempts."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-e6f9e69a-a21b-45d4-9ec7-866c8ce93b85",

@@ -200,6 +200,57 @@ describe("LifecycleService.apply resolves a hash-mismatch via 'correct'", () => 
 		} finally { k.done(); }
 	});
 
+	it("'correct' refuses when the head and log agree on the revision NUMBER but disagree on the log's own recorded contentHash for it -- an identity disagreement, not just the head's own hash-mismatch (code review round 2 finding 4)", async () => {
+		const k = kit();
+		try {
+			const id = await seeded(k, 1);
+			// The log's own 'create' entry recorded the ORIGINAL content's real hash at revision 1.
+			const [createEntry] = await logOf(k, id);
+			assert.equal(createEntry?.revision?.number, 1);
+			const loggedHash = createEntry?.revision?.contentHash;
+			assert.ok(typeof loggedHash === 'string' && loggedHash.length > 0);
+
+			// Hand-edit BOTH the body and the head's own stored hash, to a value that matches neither the real
+			// content NOR what the log independently recorded for the same revision number -- more than a plain
+			// hash-mismatch: the head's claimed identity at revision 1 disagrees with the log's own record of it.
+			const path = artifactJsonPath(k.repo, id);
+			const head = JSON.parse(readFileSync(path, 'utf8'));
+			head.body = { text: 'a body matching neither hash' };
+			head.meta.lifecycle.revision = { ...head.meta.lifecycle.revision, contentHash: 'neither-the-real-content-nor-the-logged-hash' };
+			writeFileSync(path, JSON.stringify(head, null, 2) + '\n');
+			const before = readFileSync(path, 'utf8');
+
+			await assert.rejects(
+				service(k, stubEvidence([])).apply(id, 'correct', bob),
+				(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'hash-mismatch',
+			);
+			assert.equal(readFileSync(path, 'utf8'), before, 'nothing was written -- correct never re-stamps a head whose identity the log itself disputes');
+		} finally { k.done(); }
+	});
+
+	it("'correct' clears a completed signoff too, not just approval/review -- a kept signoff would still read as 'current' since 'correct' never bumps revision.number (code review round 2 finding 3)", async () => {
+		const k = kit();
+		try {
+			const id = await seeded(k, 1);
+			const svc = service(k, stubEvidence([]));
+			await svc.apply(id, 'approve', bob);
+			await svc.apply(id, 'open-signoff', bob, { request: { entityId: 'ISSUE-deadbeefdeadbeef', type: 'ISSUE', relation: 'documents' } });
+			const signedOff = await svc.apply(id, 'signed-off', bob);
+			assert.equal(signedOff.lifecycle.signoffs.at(-1)?.state, 'completed');
+			assert.equal(signedOff.lifecycle.signoffs.at(-1)?.revision, 1);
+
+			handEdit(k, id, 'hand-edited after signoff -- the signoff never attested to this content');
+			const result = await svc.apply(id, 'correct', bob);
+			assert.equal(result.lifecycle.revision.number, 1, "'correct' still never bumps the revision number");
+			assert.deepEqual(result.lifecycle.signoffs, [], "the stale signoff is cleared, not left to read as 'current' for revision 1 again");
+
+			// Durable: re-read from disk, not just the in-memory result -- storage.ts's own signoff-keeping
+			// convention (lifecycleKeepingSignoffs) must not silently restore what 'correct' just cleared.
+			const reread = await k.store.readWithHistory(id);
+			assert.deepEqual(reread.lifecycle.signoffs, []);
+		} finally { k.done(); }
+	});
+
 	it("'correct' works for any artifact kind hitting a hash-mismatch, not just TASK/PLAN records -- exercised here against a STORY head", async () => {
 		const k = kit();
 		try {

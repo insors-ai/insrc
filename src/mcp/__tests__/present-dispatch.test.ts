@@ -206,7 +206,7 @@ async function fakeDaemonByMethod(byMethod: Record<string, unknown>): Promise<{ 
 test('insrc_present falls back to workflow.correctionPresentable for a name the pending list does not recognize (a TASK, or an already-approved head)', async () => {
 	const daemon = await fakeDaemonByMethod({
 		'workflow.pending': { artifacts: [] },
-		'workflow.correctionPresentable': { presentable: ['TASK-abc-s1-t1'] },
+		'workflow.correctionPresentable': { presentable: [{ artifactId: 'TASK-abc-s1-t1', mdPath: '' }] },
 	});
 	try {
 		const out = await handleInsrcPresent(

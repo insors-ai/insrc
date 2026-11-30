@@ -74,6 +74,13 @@ export interface DocsReviewClient {
    */
   pendingDocuments(): Promise<Array<{ readonly id: string; readonly mdPath: string }>>;
   /**
+   * Code review round 2 finding 1: which of `names` is a hash-mismatched artifact pendingDocuments()
+   * never carries (a TASK, or an already-approved head -- exactly a correction target), with where each
+   * one opens. `workflow.correctionPresentable` -> `pendingDocuments()`'s own {id, mdPath} shape, so the
+   * review presenter's fallback needs no extra mapping.
+   */
+  correctionPresentable(names: readonly string[]): Promise<Array<{ readonly id: string; readonly mdPath: string }>>;
+  /**
    * One artifact's verbatim rendered body + open questions + block state. The arg is the
    * artifact's id (the sc3 summary drops mdPath, so the client resolves the .md path the
    * daemon needs from the id->mdPath map pending() retained; a raw path is accepted too).
@@ -160,6 +167,16 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       // ISSUE-6dbf14435972af7a: every pending record is presentable, including one with no
       // document file (an empty mdPath, e.g. an AMD amendment) — it is presented by id.
       return res.artifacts.map((a) => ({ id: a.artifactId, mdPath: a.mdPath }));
+    },
+
+    async correctionPresentable(names: readonly string[]): Promise<Array<{ readonly id: string; readonly mdPath: string }>> {
+      if (names.length === 0) return [];
+      const res = await client.rpc<{ presentable: readonly { artifactId: string; mdPath: string }[] } | DaemonError>(
+        'workflow.correctionPresentable',
+        { ...where(), names },
+      );
+      if (isError(res)) throw new Error(res.error);
+      return res.presentable.map((p) => ({ id: p.artifactId, mdPath: p.mdPath }));
     },
 
     async content(idOrPath: string): Promise<DocsContent> {

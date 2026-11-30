@@ -108,6 +108,32 @@ test('correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNo
 	});
 });
 
+test("correctWorkflowTarget refuses when the body changes between its own precheck read and apply()'s locked write, even though it stays hash-mismatched throughout (code review round 2 finding 2)", async () => {
+	await withRepo(async (repo, { store, service }) => {
+		const id = buildArtifactId(HASH, 's1');
+		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
+		handEdit(repo, id, 'the body the caller actually reviewed');
+		const path = artifactJsonPath(repo, id);
+
+		// Simulate the attack at exactly the boundary correctWorkflowTarget itself crosses: AFTER its own
+		// precheck read (unlocked, computes priorHeadHash from what is on disk right now) but BEFORE apply()'s
+		// own locked write, something swaps the body for a DIFFERENT one -- still hash-mismatched throughout
+		// (checkHeadIntegrity alone could never tell these two states apart), so the only thing that catches
+		// it is binding the write to the EXACT bytes the precheck actually read.
+		const realApply = service.apply.bind(service);
+		service.apply = (async (...args: Parameters<typeof realApply>) => {
+			handEdit(repo, id, 'a DIFFERENT body the caller never reviewed');
+			return realApply(...args);
+		}) as typeof service.apply;
+
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob });
+		assert.ok('refused' in result, JSON.stringify(result));
+		if ('refused' in result) assert.match(result.refused.reason, /Head changed before the prepared write/);
+		// The swapped-in body is still on disk, untouched by the refused correction -- never silently certified.
+		assert.match(readFileSync(path, 'utf8'), /a DIFFERENT body the caller never reviewed/);
+	});
+});
+
 test("correctWorkflowTarget on a TERMINAL-status fixture (superseded) refuses, leaving the head untouched", async () => {
 	await withRepo(async (repo, { store, service }) => {
 		const id1 = buildArtifactId(HASH, 's1');

@@ -329,7 +329,7 @@ export class ArtifactStore {
 		const cascadeFrom = options.cascade === true && operation === 'complete' && prior !== undefined && !TERMINAL.includes(prior.artifact.lifecycle.status)
 			? prior.artifact.lifecycle.status : undefined;
 		const lifecycle = cascadeFrom === undefined ? source.lifecycle : { ...source.lifecycle, status: cascadeFrom };
-		const reconciled = prepareArtifactWrite(path, { ...base, meta: { ...base.meta, ...codec.contentMeta?.(source.payload, base.meta), envelope, lifecycle } }, 'content', { by, at: timestamp });
+		const reconciled = prepareArtifactWrite(path, { ...base, meta: { ...base.meta, ...codec.contentMeta?.(source.payload, base.meta), envelope, lifecycle } }, 'content', { by, at: timestamp, clearSignoffs: operation === 'correct' });
 		// A cascading complete freezes a member as it is: it may not carry a content change, which would have returned the head to draft.
 		if (cascadeFrom !== undefined && reconciled.contentChanged && prior !== undefined) {
 			throw new IllegalTransitionError(`${a.id} cannot be completed with a content change`);

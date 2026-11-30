@@ -279,3 +279,56 @@ test("a declared artifact id matches the pending list's id without regard to the
   assert.deepEqual(ids(k), ['LLD-abc123-s5', 'LLD-def456-S001'], 'opened by the id the list holds');
   assert.deepEqual(outcome, { opened: ['LLD-abc123-S5', 'LLD-def456-s001'], notPending: [], unreadable: false });
 });
+
+test('a declared name the pending list does not carry falls back to correctionPresentable, and opens it (code review round 2 finding 1)', async () => {
+  const opened: string[] = [];
+  const fallbackCalls: (readonly string[])[] = [];
+  const presenter = createReviewPresenter({
+    pendingDocuments: async () => [doc('LLD-aaa-S001')],
+    correctionPresentable: async (names) => {
+      fallbackCalls.push(names);
+      return names.includes('TASK-abc-s1-t1') ? [{ id: 'TASK-abc-s1-t1', mdPath: '' }] : [];
+    },
+    open: (t) => void opened.push(`${t.artifactId}@${t.mdPath}`),
+    log: { warn: () => {}, error: () => {} },
+  });
+  const turn = presenter.begin();
+  const out = await turn.declared(['LLD-aaa-S001', 'TASK-abc-s1-t1', 'TASK-abc-s1-t9']);
+  assert.deepEqual(out.opened, ['LLD-aaa-S001', 'TASK-abc-s1-t1']);
+  assert.deepEqual(out.notPending, ['TASK-abc-s1-t9']);
+  assert.deepEqual(opened, [`LLD-aaa-S001@${ROOT}/docs/standalone/x/LLD-aaa-S001.md`, 'TASK-abc-s1-t1@']);
+  // The fallback is asked only for what the primary lookup left unresolved, never the whole declaration.
+  assert.deepEqual(fallbackCalls, [['TASK-abc-s1-t1', 'TASK-abc-s1-t9']]);
+});
+
+test('correctionPresentable is never called when the pending list already resolves every declared name', async () => {
+  let fallbackCalled = false;
+  const presenter = createReviewPresenter({
+    pendingDocuments: async () => [doc('LLD-aaa-S001')],
+    correctionPresentable: async () => { fallbackCalled = true; return []; },
+    open: () => {},
+    log: { warn: () => {}, error: () => {} },
+  });
+  const out = await presenter.begin().declared(['LLD-aaa-S001']);
+  assert.deepEqual(out.opened, ['LLD-aaa-S001']);
+  assert.equal(fallbackCalled, false);
+});
+
+test('a missing correctionPresentable dep, and one that throws, both leave the name notPending rather than failing the declaration', async () => {
+  const noFallback = createReviewPresenter({
+    pendingDocuments: async () => [],
+    open: () => {},
+    log: { warn: () => {}, error: () => {} },
+  });
+  const out1 = await noFallback.begin().declared(['TASK-abc-s1-t1']);
+  assert.deepEqual(out1, { opened: [], notPending: ['TASK-abc-s1-t1'], unreadable: false });
+
+  const throwingFallback = createReviewPresenter({
+    pendingDocuments: async () => [],
+    correctionPresentable: async () => { throw new Error('daemon too old'); },
+    open: () => {},
+    log: { warn: () => {}, error: () => {} },
+  });
+  const out2 = await throwingFallback.begin().declared(['TASK-abc-s1-t1']);
+  assert.deepEqual(out2, { opened: [], notPending: ['TASK-abc-s1-t1'], unreadable: false });
+});

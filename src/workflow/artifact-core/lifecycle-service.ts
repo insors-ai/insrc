@@ -138,6 +138,15 @@ export class LifecycleService {
 						`${id}'s log (revision ${tail.revision.number}) and head (revision ${head.lifecycle.revision.number}) disagree independently of the hash-mismatch -- 'correct' only resolves a pure head-content hash-mismatch, never a log/head revision disagreement; the existing adoption path (an ordinary approve/review/complete) handles that`,
 					);
 				}
+				// Equal revision NUMBERS do not, on their own, say the head and log agree on WHICH content that revision
+				// was: the log's own recorded hash for its last entry is the log's independent claim about the head's
+				// identity at that revision, kept regardless of what the head's CURRENT (possibly also tampered)
+				// contentHash field says. A head whose own hash disagrees with real content, AND whose stored hash also
+				// disagrees with what the log itself recorded for the same revision number, is corrupted in a way
+				// 'correct' was never meant to paper over by re-stamping the hash of whatever body happens to be there.
+				if (tail?.revision !== undefined && tail.revision.contentHash !== '' && tail.revision.contentHash !== head.lifecycle.revision.contentHash) {
+					throw new LifecycleConflictError(id, 'hash-mismatch', `${id}'s log (revision ${tail.revision.number}) recorded a different contentHash for its own entry than the head's current stored value -- the head's identity disagrees with the log independently of its content hash-mismatch, not what 'correct' resolves`);
+				}
 			}
 
 			if (op === 'complete') {
@@ -200,6 +209,11 @@ export class LifecycleService {
 					...(outcome !== undefined ? { outcome } : {}),
 					...(detail.request !== undefined ? { references: [detail.request] } :
 						superseding !== undefined ? { references: [superseding] } : {}),
+					// store.ts's own writeUnlocked refuses the write when the head on disk no longer hashes to
+					// this (checked against the bytes writeUnlocked itself reads, inside the SAME per-artifact
+					// lock this callback is already running under) -- closing the window between the gate's
+					// earlier, unlocked read and this write (code review round 2 finding 2).
+					...(op === 'correct' && detail.expectedHeadHash !== undefined ? { expectedHeadHash: detail.expectedHeadHash } : {}),
 				},
 			};
 		});

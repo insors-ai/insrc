@@ -59,14 +59,24 @@ export async function handleWorkflowCorrect(
 	}
 }
 
+/** One name insrc_present's pending list did not recognize, resolved to an openable record: `artifactId` is
+ *  what the caller named, `mdPath` is its rendered document (empty for a document-less kind such as TASK --
+ *  the same convention pending.ts's own PendingArtifact already uses for an AMD amendment). */
+export interface CorrectionPresentable {
+	readonly artifactId: string;
+	readonly mdPath:      string;
+}
+
 /**
  * The `workflow.correctionPresentable` handler: which of a declared insrc_present name actually identify a
- * hash-mismatched artifact. insrc_present's own pending-approval list is curated for the IDE review pane's
- * contract (excludes TASK entirely, filters out an already-approved head) -- neither restriction belongs on
- * a correction target, so insrc_present falls back to this read-only check for a name its pending list does
- * not recognize (gates.ts's own hashMismatchedArtifact). Pure filesystem reads; writes nothing.
+ * hash-mismatched artifact, and where each one opens. insrc_present's own pending-approval list is curated
+ * for the IDE review pane's contract (excludes TASK entirely, filters out an already-approved head) --
+ * neither restriction belongs on a correction target, so insrc_present (and the VS Code review presenter,
+ * through the SAME shape as its own PendingDocument) fall back to this read-only check for a name the
+ * pending list does not recognize (gates.ts's own hashMismatchedArtifact). Pure filesystem reads; writes
+ * nothing.
  */
-export function handleWorkflowCorrectionPresentable(params: unknown): { readonly presentable: readonly string[] } | { readonly error: string } {
+export function handleWorkflowCorrectionPresentable(params: unknown): { readonly presentable: readonly CorrectionPresentable[] } | { readonly error: string } {
 	const p = (params ?? {}) as { repo?: string; names?: unknown };
 	const repoPath = p.repo ?? '';
 	if (repoPath.length === 0) return { error: 'workflow.correctionPresentable: `repo` is required' };
@@ -74,5 +84,10 @@ export function handleWorkflowCorrectionPresentable(params: unknown): { readonly
 		return { error: 'workflow.correctionPresentable: `names` must be a list of non-empty strings' };
 	}
 	const names = p.names as string[];
-	return { presentable: names.filter(n => hashMismatchedArtifact(repoPath, n) !== undefined) };
+	const presentable: CorrectionPresentable[] = [];
+	for (const name of names) {
+		const found = hashMismatchedArtifact(repoPath, name);
+		if (found !== undefined) presentable.push({ artifactId: name, mdPath: found.mdPath });
+	}
+	return { presentable };
 }

@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import { handleWorkflowCorrect, handleWorkflowCorrectionPresentable } from '../workflow-correct.js';
 import { artifactJsonPath } from '../../workflow/storage.js';
@@ -142,11 +142,11 @@ test('workflow.correctionPresentable: a TASK (a kind insrc_present\'s own pendin
 
 		const byId = handleWorkflowCorrectionPresentable({ repo, names: [id] });
 		assert.ok('presentable' in byId, JSON.stringify(byId));
-		if ('presentable' in byId) assert.deepEqual(byId.presentable, [id]);
+		if ('presentable' in byId) assert.deepEqual(byId.presentable, [{ artifactId: id, mdPath: '' }]);
 
 		const byPath = handleWorkflowCorrectionPresentable({ repo, names: [`${id}.json`] });
 		assert.ok('presentable' in byPath, JSON.stringify(byPath));
-		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [`${id}.json`]);
+		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [{ artifactId: `${id}.json`, mdPath: '' }]);
 	});
 });
 
@@ -159,5 +159,27 @@ test('workflow.correctionPresentable: a clean (no-mismatch) TASK is not presenta
 		const result = handleWorkflowCorrectionPresentable({ repo, names: [clean, missing] });
 		assert.ok('presentable' in result, JSON.stringify(result));
 		if ('presentable' in result) assert.deepEqual(result.presentable, []);
+	});
+});
+
+test('workflow.correctionPresentable never inspects an artifact outside the named repo -- an absolute path, or a traversal id, into another repo (code review round 2 finding 5)', async () => {
+	await withRepo(async (repoA) => {
+		await withRepo(async (repoB) => {
+			const idInB = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
+			const pathInB = artifactJsonPath(repoB, idInB);
+			writeFileSync(pathInB, handEditedHead(idInB, 'description', taskBody('hand-edited in repo B'), { staleHash: true }));
+
+			// Named repoA, but the absolute path points into repoB -- the fixture that IS real must never leak as presentable under A.
+			const byAbsolutePath = handleWorkflowCorrectionPresentable({ repo: repoA, names: [pathInB] });
+			assert.ok('presentable' in byAbsolutePath, JSON.stringify(byAbsolutePath));
+			if ('presentable' in byAbsolutePath) assert.deepEqual(byAbsolutePath.presentable, []);
+
+			// A bare id built with '..' segments, reaching from repoA's own ARTIFACTS_DIR back out to repoB's real file.
+			const fromAsArtifactsDir = join(repoA, '.insrc', 'artifacts');
+			const traversalId = relative(fromAsArtifactsDir, pathInB).replace(/\.json$/, '');
+			const byTraversalId = handleWorkflowCorrectionPresentable({ repo: repoA, names: [traversalId] });
+			assert.ok('presentable' in byTraversalId, JSON.stringify(byTraversalId));
+			if ('presentable' in byTraversalId) assert.deepEqual(byTraversalId.presentable, []);
+		});
 	});
 });

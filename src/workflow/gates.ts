@@ -18,10 +18,11 @@ import type { CleanupResult } from './review-history/compatibility.js';
  * artifact's own meta.
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { LOCAL_GIT_TIMEOUT_MS, orFallback, revParse } from './git-calls.js';
-import { basename, isAbsolute, join } from 'node:path';
+import { headHashOf } from './artifact-core/journal.js';
+import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './artifact-core/approval-view.js';
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
@@ -36,6 +37,12 @@ import type { HldContextSlice, LldArtifact } from './artifacts/lld.js';
 import type { PlanArtifact } from './artifacts/plan.js';
 import { decodeArtifactHead, emptyLifecycle } from './artifact-core/decode.js';
 import { checkHeadIntegrity, checkIntegrity } from './artifact-core/lifecycle.js';
+import { deriveMdPath } from './pending.js';
+import type { ArtifactKind } from './path-scheme.js';
+
+/** The kinds `deriveMdPath` (pending.ts) can resolve a rendered document for -- every other kind (TASK, TASKS,
+ *  STORY, EPIC, AMD, DIAG, ...) is document-less, per `ArtifactKind` (path-scheme.ts). */
+const PATH_SCHEME_KINDS = ['SPEC', 'DEF', 'HLD', 'LLD', 'PLAN', 'BUILD', 'CR', 'EXT', 'ISSUE', 'TESTS', 'RECEIPTS'] as const;
 import type { LifecycleService } from './artifact-core/lifecycle-service.js';
 import { IllegalTransitionError, LifecycleConflictError, ReviewRequiredError } from './artifact-core/types.js';
 import type { Actor, IntegrityReason, Review } from './artifact-core/types.js';
@@ -905,6 +912,14 @@ export type WorkflowCorrectResult =
 	| { readonly corrected: { readonly path: string; readonly priorHash: string; readonly newHash: string; readonly revision: number } }
 	| { readonly refused:   { readonly path: string; readonly reason: string } };
 
+/** Whether `candidate` (need not exist) resolves inside `repoPath`, through symlinks where they exist. A
+ *  lexical '..' escape or a symlink pointing outside is never "inside", regardless of what the string looks like. */
+function isWithinRepo(repoPath: string, candidate: string): boolean {
+	const real = (p: string): string => { try { return realpathSync(p); } catch { return resolve(p); } };
+	const rel = relative(real(repoPath), real(candidate));
+	return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
 /**
  * Whether `name` identifies an artifact with a genuine head-content hash-mismatch -- the one state 'correct'
  * exists to resolve. insrc_present's own pending-approval list (pendingWorkflow/listPendingArtifacts) is
@@ -915,7 +930,7 @@ export type WorkflowCorrectResult =
  * recognize, so a caller following insrc_workflow_correct's own present-ask-approve contract can actually
  * satisfy it. Returns undefined for anything else (missing, unreadable, or no real mismatch) -- never throws.
  */
-export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string } | undefined {
+export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string; readonly mdPath: string } | undefined {
 	let jsonPath: string;
 	try {
 		if (name.endsWith('.md') || name.endsWith('.html')) {
@@ -927,12 +942,24 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 			jsonPath = artifactJsonPath(repoPath, id);
 		}
 	} catch { return undefined; }
+	// This is registered read-only (repo-call-audit.ts), so the repo gate's own path-containment check
+	// (repo-call-gate.ts, modifying calls only) never runs for it; a crafted name (a '.md' marker pointing
+	// elsewhere, or an id containing '..') must not let this read outside the repo it was asked about.
+	if (!isWithinRepo(repoPath, jsonPath)) return undefined;
 	if (!existsSync(jsonPath)) return undefined;
 	const id = artifactIdOf(jsonPath);
 	try {
 		const decoded = decodeArtifactHead(id, readFileSync(jsonPath, 'utf8'));
 		const view = { description: decoded.artifact.description, payload: decoded.artifact.payload, lifecycle: decoded.artifact.lifecycle };
-		return checkHeadIntegrity(view).ok ? undefined : { artifactId: id, jsonPath };
+		if (checkHeadIntegrity(view).ok) return undefined;
+		// A TASK (or any other document-less kind) has no rendered .md of its own -- '' here is the SAME
+		// document-less convention pending.ts's own toDescriptor already uses for AMD, so a reader (the VS Code
+		// review presenter, insrc_present) opens it the one way every document-less record is already opened:
+		// by id, through the evidence read (workflow.deliveryEvidence), not a markdown panel.
+		const kind = ArtifactIds.parse(id)?.kind;
+		const mdPath = kind !== undefined && (PATH_SCHEME_KINDS as readonly string[]).includes(kind)
+			? deriveMdPath(repoPath, kind as ArtifactKind, decoded.head.meta) : '';
+		return { artifactId: id, jsonPath, mdPath };
 	} catch { return undefined; }
 }
 
@@ -951,6 +978,11 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	const stored = await req.lifecycle.store.readWithHistory(id);
 	const view = { description: stored.description, payload: stored.payload, lifecycle: stored.lifecycle };
 	const priorHash = stored.lifecycle.revision.contentHash;
+	// The raw file hash of THIS read -- carried into apply()'s own locked re-check (lifecycle-service.ts) as
+	// TransitionDetail.expectedHeadHash, so a head that changed between this unlocked snapshot and the locked
+	// write refuses instead of certifying content this precheck never actually looked at (code review round 2
+	// finding 2). Best-effort: a read failure here still lets the rest of this function run on `stored` alone.
+	const priorHeadHash = (() => { try { return headHashOf(readFileSync(artifactJsonPath(req.repoPath, id), 'utf8')); } catch { return undefined; } })();
 	// checkHeadIntegrity alone -- the head's OWN stored hash against its real current content -- is the ONLY
 	// discrepancy 'correct' exists to fix. checkIntegrity's other reasons (head-ahead-of-log, log-ahead-of-head, or
 	// a head/log hash-tail mismatch that is not a head-content mismatch) can also surface as 'hash-mismatch' once
@@ -963,7 +995,10 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 		return { refused: { path: jsonPath, reason: `${id} is in conflict (${overall.reason}), not a head-content hash-mismatch -- this is already handled by the existing adoption path on the next ordinary approve/review/complete, not what 'correct' is for` } };
 	}
 	try {
-		const applied = await req.lifecycle.apply(id, 'correct', actor, req.note !== undefined ? { reason: req.note } : {});
+		const applied = await req.lifecycle.apply(id, 'correct', actor, {
+			...(req.note !== undefined ? { reason: req.note } : {}),
+			...(priorHeadHash !== undefined ? { expectedHeadHash: priorHeadHash } : {}),
+		});
 		// applied.lifecycle is apply()'s own reconciled result (ApplyResult's `stored`), exactly what is now persisted --
 		// the one authoritative source; entry.revision is the raw log entry's own snapshot, which can read a stale 0
 		// when the artifact had no prior change-log entry to reconcile against.

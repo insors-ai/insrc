@@ -1284,12 +1284,13 @@ export async function handleInsrcPresent(
 		if (notPending.length > 0) {
 			// Tolerant of an older daemon that does not yet know this method, or any other malformed/error reply:
 			// a name simply stays notPending rather than this whole call failing on a daemon-shape surprise.
-			let mismatched: { presentable: readonly string[] } | { error: string };
+			let mismatched: { presentable: readonly { artifactId: string; mdPath: string }[] } | { error: string };
 			try { mismatched = await correctionPresentableWorkflow({ repo, names: notPending }, deps); }
 			catch { mismatched = { error: 'unreachable' }; }
 			if (!('error' in mismatched) && Array.isArray(mismatched.presentable)) {
-				presented.push(...notPending.filter((n) => mismatched.presentable.includes(n)));
-				notPending = notPending.filter((n) => !mismatched.presentable.includes(n));
+				const ids = new Set(mismatched.presentable.map((p) => p.artifactId));
+				presented.push(...notPending.filter((n) => ids.has(n)));
+				notPending = notPending.filter((n) => !ids.has(n));
 			}
 		}
 		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending }) }] };

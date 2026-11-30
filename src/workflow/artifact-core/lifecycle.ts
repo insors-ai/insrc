@@ -193,6 +193,12 @@ export interface TransitionDetail {
 	readonly reason?:        string | undefined;
 	/** A unit's completion freezes a dependent record whatever its status. */
 	readonly cascade?:       boolean | undefined;
+	/** For 'correct': the raw file hash (journal.ts's headHashOf) the caller's own earlier, UNLOCKED read saw.
+	 *  Binds the write to that exact snapshot -- a head that changed between that read and this call's own
+	 *  locked read (code review round 2 finding 2: the body swapped for a DIFFERENT one, still hash-mismatched,
+	 *  in the window between the gate's precheck and this write) refuses rather than certifying content the
+	 *  caller never actually reviewed. */
+	readonly expectedHeadHash?: string | undefined;
 }
 
 
@@ -285,12 +291,18 @@ export function nextLifecycle(
 		}
 		case 'correct': {
 			if (a.description === undefined || a.payload === undefined) throw new IllegalTransitionError(`${op} needs the artifact's current description and payload`);
-			// A hash-mismatch means the content under any existing approval/review could not be verified as what was
-			// actually certified: both are dropped (they belong to the revision they were made at, the same convention
-			// an ordinary content change already follows -- storage.ts's reconcileLifecycleOf/withWorkflowLifecycle).
-			// Signoffs are kept as history, as that same convention keeps them through an ordinary content change too.
+			// A hash-mismatch means the content under any existing approval/review/signoff could not be verified as
+			// what was actually certified: all three are dropped. Approval/review follow the same convention an
+			// ordinary content change already applies (storage.ts's reconcileLifecycleOf/withWorkflowLifecycle:
+			// "approval and review belong to the revision they were made at"). Signoffs differ from that convention
+			// here ONLY because of HOW it normally takes effect: an ordinary content change bumps revision.number,
+			// so a kept signoff entry (tagged with the OLD number) stops matching signoffViewOf's own
+			// `s.revision === current` lookup on its own, with no need to touch the entries themselves. 'correct'
+			// deliberately never bumps the number (code review round 1 finding 4's own invariant), so a kept signoff
+			// would still match as "current" for content it never actually attested to (code review round 2 finding
+			// 3) -- cleared here instead, the one place this operation's own revision-number choice requires it.
 			const { approval: _approval, review: _review, ...rest } = lc;
-			return { ...rest, status, revision: { number: revision + 1, contentHash: contentHash(a.description, a.payload), at, by } };
+			return { ...rest, status, signoffs: [], revision: { number: revision + 1, contentHash: contentHash(a.description, a.payload), at, by } };
 		}
 		default:
 			return { ...lc, status };

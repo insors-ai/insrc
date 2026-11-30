@@ -328,14 +328,21 @@ export function pendingWorkflow(
 	return unaryRpc<WorkflowPendingResult | WorkflowPendingError>('workflow.pending', req, deps);
 }
 
+/** One name resolved to an openable, hash-mismatched record: `artifactId` is the name as the caller gave
+ *  it, `mdPath` its rendered document (empty for a document-less kind such as TASK). */
+export interface CorrectionPresentable {
+	readonly artifactId: string;
+	readonly mdPath:      string;
+}
+
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a
- *  hash-mismatched artifact (insrc_present's fallback for a name its own pending list does not recognize,
- *  e.g. a TASK or an already-approved head). Pure forward; read-only daemon-side. */
+ *  hash-mismatched artifact, and where each one opens (insrc_present's fallback for a name its own pending
+ *  list does not recognize, e.g. a TASK or an already-approved head). Pure forward; read-only daemon-side. */
 export function correctionPresentableWorkflow(
 	req: { repo: string; names: readonly string[] },
 	deps: UnaryRpcDeps = {},
-): Promise<{ presentable: readonly string[] } | { error: string }> {
-	return unaryRpc<{ presentable: readonly string[] } | { error: string }>('workflow.correctionPresentable', req, deps);
+): Promise<{ presentable: readonly CorrectionPresentable[] } | { error: string }> {
+	return unaryRpc<{ presentable: readonly CorrectionPresentable[] } | { error: string }>('workflow.correctionPresentable', req, deps);
 }
 
 /** Abort a detached run mid-flight. */

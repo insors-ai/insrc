@@ -274,7 +274,7 @@ export interface PreparedArtifactWrite {
  */
 export function prepareArtifactWrite(
 	path: string, next: unknown, kind: WriteKind,
-	opts: { readonly replaceUnreadable?: boolean | undefined; readonly by?: Actor | undefined; readonly at?: string | undefined } = {},
+	opts: { readonly replaceUnreadable?: boolean | undefined; readonly by?: Actor | undefined; readonly at?: string | undefined; readonly clearSignoffs?: boolean | undefined } = {},
 ): PreparedArtifactWrite {
 	assertNoSessionPersistence();
 	if (!isRecord(next) || !isRecord(next['meta'])) {
@@ -294,8 +294,13 @@ export function prepareArtifactWrite(
 		// anything bound to it.
 		// A head that carries meta.lifecycle is judged by the canonical hash of its description, body and
 		// citations instead, so metadata and key order cannot mint a revision.
-		// A prior head with Signoff entries keeps them through the write (s8).
-		const kept = prior === undefined ? undefined : lifecycleKeepingSignoffs(prior, next, meta);
+		// A prior head with Signoff entries keeps them through the write (s8) -- EXCEPT when the caller (the
+		// 'correct' lifecycle operation) explicitly says the signoffs it already cleared must stay cleared: an
+		// ordinary content change bumps revision.number, so a kept signoff (tagged with the OLD number) stops
+		// matching signoffViewOf's own current-revision lookup on its own; 'correct' never bumps that number
+		// (lifecycle.ts's own invariant), so the usual "keep them, they'll naturally stop applying" reasoning
+		// does not hold for it (code review round 2 finding 3) -- it has to clear them for real.
+		const kept = prior === undefined || opts.clearSignoffs === true ? undefined : lifecycleKeepingSignoffs(prior, next, meta);
 		if (kept !== undefined) meta['lifecycle'] = kept;
 		const unchanged = !isRecord(meta['lifecycle']) && prior !== undefined && sameApartFromRevision(prior, { ...next, meta });
 		if (isRecord(meta['lifecycle'])) {

@@ -22,6 +22,11 @@ export interface PendingDocument {
 
 export interface ReviewPresenterDeps {
   pendingDocuments(): Promise<readonly PendingDocument[]>;
+  /** Code review round 2 finding 1: insrc_present's own pending list excludes TASK entirely and filters out an
+   *  already-approved head -- neither restriction belongs on a correction target. Called only for a declared
+   *  name `pendingDocuments()` did not recognize, with exactly those leftover names; optional, so an older
+   *  daemon (or a presenter that never needs this) can omit it with no change in behavior. */
+  correctionPresentable?(names: readonly string[]): Promise<readonly PendingDocument[]>;
   open(target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey: string }): void;
   readonly log: ChatPanelLogger;
 }
@@ -118,18 +123,37 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
                 if (docs === undefined) {
                   outcome.unreadable = true;
                 } else {
+                  const leftover: string[] = [];
                   for (const name of documents) {
                     // A name that matches more than one pending document (a bare `PLAN.md` among several
                     // Stories') is ambiguous: it is reported, never guessed at by opening the first.
                     const matches = docs.filter((d) => namesDocument(name, d));
                     const doc = matches.length === 1 ? matches[0] : undefined;
                     if (doc === undefined) {
-                      outcome.notPending.push(name);
+                      leftover.push(name);
                       continue;
                     }
                     open(state, doc, openedThisDeclaration);
                     // The name is shown when its document is open (this declaration opened it, or an
                     // earlier name in the same declaration did); a failed open is left out.
+                    if (!state.failed.has(doc.id) && openedThisDeclaration.has(doc.id)) outcome.opened.push(name);
+                  }
+                  // Code review round 2 finding 1: a name the pending list never carries (a TASK, or an
+                  // already-approved head -- exactly a correction target) falls back to this check before
+                  // being reported absent. Tolerant of a daemon/presenter that omits the dep, or that errors:
+                  // a name simply stays notPending, the same as any other unresolved declaration.
+                  let fallback: readonly PendingDocument[] | undefined;
+                  if (leftover.length > 0 && deps.correctionPresentable !== undefined) {
+                    try { fallback = await deps.correctionPresentable(leftover); } catch { fallback = undefined; }
+                  }
+                  for (const name of leftover) {
+                    const matches = fallback?.filter((d) => namesDocument(name, d)) ?? [];
+                    const doc = matches.length === 1 ? matches[0] : undefined;
+                    if (doc === undefined) {
+                      outcome.notPending.push(name);
+                      continue;
+                    }
+                    open(state, doc, openedThisDeclaration);
                     if (!state.failed.has(doc.id) && openedThisDeclaration.has(doc.id)) outcome.opened.push(name);
                   }
                 }

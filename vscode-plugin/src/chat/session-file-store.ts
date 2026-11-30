@@ -312,26 +312,36 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
-  /** Removes the sessions with the oldest savedAt beyond the cap, never `keepId`. */
-  const evictBeyondCap = (keepId: string): void => {
-    if (maxSessions === undefined) return;
+  /**
+   * Heads evictable for `keepId`, oldest first: never keepId itself, never an active/waiting
+   * session or one with unresolved requests (E202611031bd72813:S001 t3 — only done chats are
+   * evictable; the list may stay over the cap meanwhile).
+   */
+  const evictableHeads = (keepId: string): SessionHead[] => {
     const heads: SessionHead[] = [];
     for (const name of fs.list(deps.root)) {
       if (!name.endsWith(HEAD_SUFFIX)) continue;
       const head = readHead(fs, `${deps.root}/${name}`);
       if (head !== undefined) heads.push(head);
     }
-    if (heads.length <= maxSessions) return;
-    const oldestFirst = heads
+    return heads
       .filter((h) => h.id !== keepId)
-      // ISSUE-b16c94b48deb035a: never evict a session whose own write guard refuses — its files
-      // may be git-stageable, and deleting them is a mutation. Over-retention is the safe direction.
-      .filter((h) => deps.writeGuard === undefined || deps.writeGuard(h.id))
-      // E202611031bd72813:S001 t3: never evict an active/waiting session or one with unresolved
-      // requests — only done chats are evictable (the list may stay over the cap meanwhile).
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
       .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id < b.id ? -1 : 1));
-    for (const head of oldestFirst.slice(0, heads.length - maxSessions)) {
+  };
+
+  /** Removes the sessions with the oldest savedAt beyond the cap, never `keepId`. */
+  const evictBeyondCap = (keepId: string): void => {
+    if (maxSessions === undefined) return;
+    const evictable = evictableHeads(keepId);
+    const total = evictable.length + 1; // + the session being saved
+    if (total <= maxSessions) return;
+    const oldestFirst = evictable
+      // ISSUE-b16c94b48deb035a: never evict a session whose own write guard refuses — its files
+      // may be git-stageable, and deleting them is a mutation. (Pre-checked in save(); kept here
+      // as defense.)
+      .filter((h) => deps.writeGuard === undefined || deps.writeGuard(h.id));
+    for (const head of oldestFirst.slice(0, total - maxSessions)) {
       const p = paths(head.id);
       try {
         fs.remove(p.head); // the head first: a session without a head is not a session
@@ -353,6 +363,19 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
       log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
       throw new WriteRefusedError(incoming.id, deps.root);
+    }
+    // ISSUE-b16c94b48deb035a: the cap eviction is a mutation of OTHER sessions' files — if any
+    // would-be victim's own write guard refuses, refuse the whole save BEFORE touching any file.
+    if (maxSessions !== undefined && deps.writeGuard !== undefined) {
+      const evictable = evictableHeads(incoming.id);
+      const total = evictable.length + 1;
+      if (total > maxSessions) {
+        const guarded = evictable.slice(0, total - maxSessions).find((h) => !deps.writeGuard!(h.id));
+        if (guarded !== undefined) {
+          log?.warn(`[chat] refusing to write session ${incoming.id}: evicting ${guarded.id} would delete files its git guard protects in ${deps.root}`);
+          throw new WriteRefusedError(guarded.id, deps.root);
+        }
+      }
     }
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     // Read the existing HEAD directly: a side-effect-free read, so the rowsSeen/cache bookkeeping

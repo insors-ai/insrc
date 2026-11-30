@@ -363,6 +363,12 @@ test('createVerifiedStore: get -> append -> save(original object) keeps the appe
     const got = store.get(seed.id)!;
     const texts = got.transcript.map((r) => r.text).sort();
     assert.deepEqual(texts, ['appended', 'hi', 'more'], 'the append routed to the destination is not dropped by the later save');
+    // Divergence after promotion: one more append (routes to the fallback), then the ORIGINAL
+    // local handle is saved again — the merge must union by row content, not duplicate.
+    store.append(seed.id, { role: 'user', text: 'again', at: '2026-01-01T00:00:03.000Z' });
+    store.save(original);
+    const texts2 = store.get(seed.id)!.transcript.map((r) => r.text).sort();
+    assert.deepEqual(texts2, ['again', 'appended', 'hi', 'more'], 'a cross-store save after divergence unions by row content — no dropped or duplicated rows');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

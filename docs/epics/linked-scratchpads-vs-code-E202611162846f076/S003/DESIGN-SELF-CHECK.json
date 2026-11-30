@@ -1,0 +1,33 @@
+{
+  "stage": "S003 LLD design only; no implementation or S003 test/performance pass claimed",
+  "scope": "Find in the same rich scratchpad pane; rendered live text including code; default literal Unicode case-insensitive query, excludes source-only metadata and generated math output as documented. User preference question was offered in chat; rendered scope is the stated draft default for review, not a claimed user response.",
+  "epicImpactStories": [
+    "s1",
+    "s2"
+  ],
+  "analyzer": "Completed insrc_analyze_step module/symbol/usage/model/string/test/convention probes. Graph has8ignored/10pending relationships, callers inferred and test lookup broad; direct source verification supplements it.",
+  "selfCheck": [
+    "Checked public pinned Milkdown7.23.0/CM configuration, lazy/opaque code-node ownership and actual CodeMirror folding rather than inventing heading collapse.",
+    "Reviewed exact live Doc/query/worker/navigation generation binding; no host/daemon/file/validation/Send changes for Find.",
+    "Checked stated projection/query/index/window bounds, Unicode offsets and full exact counts; proposed performance/typing/native gates remain unexecuted.",
+    "Caption CSS-highlight fallback is concretely described in errorPaths edgeCases as a pointer-events:none rectangle overlay outside editorRoot; no caption DOM rewrite.",
+    "No ERD: ephemeral pane/session/worker cardinality and ownership are documented in prose; UX and asynchronous sequence artifacts materially explain the change."
+  ],
+  "renderVerification": {
+    "browser": "/usr/bin/google-chrome headless, private temporary profiles, local generated HTML",
+    "ux": "Inspected actual generated UX mock screenshot with count/query/wrapped controls/code/retry states.",
+    "sequence": "Inspected rendered diagram; default100% and Fit80% pan/clip the large diagram for readable detail. Inspected complete5participant/12message overview via built-in zoom-out at51%. HTML was copied only to trigger its existing zoom controls; generated companion was not hand-edited.",
+    "screenshots": [
+      "/tmp/.insrc/s3-ux-mock.png",
+      "/tmp/.insrc/s3-sequence-diagram.png",
+      "/tmp/.insrc/s3-sequence-overview.png"
+    ],
+    "limits": "Static layout/sequence rendering only. Mock is not an implemented PM/CM Find or native responsiveness proof; runtime/lazy-fold/caption/IME/keyboard/worker behavior must pass the proposed test strategy."
+  },
+  "artifactHashes": {
+    "ux-mock.html": "c12c1e38c47a880760e5e947c0cf1278d556bf2b37dc42f77e305b466a511ea1",
+    "LLD.md": "c68dee685b8b21bd3a328bb011a7238963a20b326e4f399ea1159154b48405c5",
+    "sequence-diagram.html": "2e951f2c43ac460260426a6a3b4d67f10ffe24ff7a0f03ffe065a0af18786589"
+  },
+  "approval": "Pending human LLD approval; next stage plan."
+}

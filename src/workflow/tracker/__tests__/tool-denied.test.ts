@@ -23,6 +23,19 @@ describe('tool-denied: every ToolFailureKind maps to the old kind or ToolDenied;
 		});
 	}
 
+	it('a rejected failure keeps its original diagnostic in the reason when the message does not already carry it (e.g. a 422 errors array)', () => {
+		const body = '{"message":"Validation Failed","errors":[{"field":"type"}]}';
+		const err = errorOfFailure('gh_tracker', { kind: 'rejected', message: 'gh: Validation Failed (HTTP 422)', original: body });
+		assert.ok(err instanceof GhCommandError);
+		assert.equal(err.kind, 'rejected');
+		assert.ok(err.reason.includes('gh: Validation Failed (HTTP 422)'));
+		assert.ok(err.reason.includes('"field":"type"'), 'the API errors array survives into the reason');
+		// when the message already is the diagnostic (diagnostic:stderr ops), it is not duplicated
+		const same = errorOfFailure('gh_tracker', { kind: 'rejected', message: body, original: body });
+		assert.ok(same instanceof GhCommandError);
+		assert.equal(same.reason, body);
+	});
+
 	it('maps denied to a ToolDenied carrying the tool id and the denial reason', () => {
 		const err = errorOfFailure('git_push', failure('denied'), { phase: 'push', committed: true });
 		assert.ok(isToolDenied(err));

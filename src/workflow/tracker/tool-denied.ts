@@ -50,11 +50,16 @@ const GH_KIND: Readonly<Record<ToolFailureKind, GhFailureKind | 'denied'>> = {
 	'denied':            'denied',
 };
 
-/** The error a failed call becomes: ToolDenied for a denial, otherwise the old GhCommandError kind. */
+/** The error a failed call becomes: ToolDenied for a denial, otherwise the old GhCommandError kind. The reason keeps the
+ *  failure's own diagnostic (failure.original — e.g. the API body a diagnostic:'stderr' op kept) when the message does not
+ *  already carry it, so structured answers like a 422 errors array survive into the error. */
 export function errorOfFailure(toolId: string, failure: ToolFailure, detail: ToolDeniedDetail = {}): GhCommandError | ToolDenied {
 	const kind = GH_KIND[failure.kind];
 	if (kind === 'denied') return new ToolDenied(toolId, failure.denial ?? 'declined', detail);
-	return new GhCommandError(kind, failure.message);
+	const reason = failure.original !== undefined && !failure.message.includes(failure.original)
+		? `${failure.message}\n${failure.original}`
+		: failure.message;
+	return new GhCommandError(kind, reason);
 }
 
 /** May a best-effort row swallow this failure? Never a denial, a conversion failure or a schema mismatch. */

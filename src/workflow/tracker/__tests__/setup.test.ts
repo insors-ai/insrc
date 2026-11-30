@@ -36,12 +36,15 @@ interface FakeOpts {
 	readonly scopes?:        readonly string[];  // default all present
 	readonly scopesFail?:    boolean;    // `gh api -i /user` throws
 	readonly existingTypes?: readonly string[];  // GraphQL issueTypes nodes
+	readonly orgIsNull?:     boolean;    // GraphQL organization is null (personal account)
+	readonly repoTypes?:     readonly string[];  // REST repos/acme/demo/issue-types answer
 }
 
 function fakeGh(o: FakeOpts = {}) {
 	const authOk = o.authOk ?? true;
 	const scopes = o.scopes ?? ['repo', 'admin:org', 'project'];
 	const existingTypes = o.existingTypes ?? ['Epic', 'Story'];
+	const repoTypes = o.repoTypes ?? [];
 	const calls: string[][] = [];
 	const fn = ((cmd: string, args: readonly string[]) => {
 		calls.push([cmd, ...args]);
@@ -57,8 +60,10 @@ function fakeGh(o: FakeOpts = {}) {
 			return `HTTP/2.0 200 OK\r\nX-Oauth-Scopes: ${scopes.join(', ')}\r\nContent-Type: application/json\r\n\r\n{"login":"acme"}`;
 		}
 		if (a.startsWith('api graphql')) {
+			if (o.orgIsNull === true) return JSON.stringify({ data: { organization: null } });
 			return JSON.stringify({ data: { organization: { issueTypes: { nodes: existingTypes.map(name => ({ name })) } } } });
 		}
+		if (a.includes('repos/acme/demo/issue-types')) return JSON.stringify(repoTypes.map(name => ({ name })));
 		if (a.startsWith('label create')) return '';
 		if (a.includes('/orgs/acme/issue-types')) return '';
 		if (a.startsWith('project create')) return JSON.stringify({ number: 7, url: 'https://github.com/orgs/acme/projects/7' });
@@ -142,6 +147,34 @@ test('missing scopes: issue-types + project are manual carrying the refresh comm
 
 		// oauth-scopes + issue-types + project + views
 		assert.equal(report.manualRemaining, 4);
+	} finally { cleanup(dir); }
+});
+
+// ---------------------------------------------------------------------------
+// (b2) personal account — org issue types are not available, the repo-level list is
+// ---------------------------------------------------------------------------
+
+test('personal account with repo-level Epic/Story types: issue-types is already (no admin:org needed)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // no admin:org; owner is a personal account
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'already');
+		assert.match(types?.detail ?? '', /repo-level/);
+	} finally { cleanup(dir); }
+});
+
+test('personal account without Epic/Story in the repo list: issue-types is manual naming what the repo offers', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, repoTypes: ['Task'] }).fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.equal(types?.action, SCOPE_REFRESH);
+		assert.match(types?.detail ?? '', /missing Epic, Story/);
+		assert.match(types?.detail ?? '', /repo itself offers: Task/);
 	} finally { cleanup(dir); }
 });
 

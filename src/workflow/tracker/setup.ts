@@ -263,22 +263,32 @@ async function ensureLabels(authOk: boolean, remote: OwnerRepo | null, table: Re
 const TYPES_KEY = 'issue-types';
 const TYPES_TITLE = 'Org issue types (Epic, Story)';
 
-/** Ensure the Epic + Story org issue types exist. Gated on `admin:org`
- *  → manual (with the refresh command) when the scope is missing.
- *  Existing types are read via GraphQL, so re-runs are `already`. */
+/** Ensure the Epic + Story issue types exist. Presence is read repo-level first
+ *  (works on personal accounts), org-level via GraphQL otherwise; creation is gated
+ *  on `admin:org` → manual (with the refresh command) when the scope is missing, so
+ *  re-runs are `already`. */
 async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: OwnerRepo | null, table: RegistryTable): Promise<TrackerSetupStep> {
 	if (!authOk) return { key: TYPES_KEY, title: TYPES_TITLE, status: 'skipped', detail: 'requires gh auth (see above)' };
 	if (remote === null) return { key: TYPES_KEY, title: TYPES_TITLE, status: 'failed', detail: 'no owner/repo (git remote origin missing)' };
-	if (!hasAdminOrg) {
-		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: 'creating org issue types needs the `admin:org` scope', action: SCOPE_REFRESH };
-	}
 	const org = remote.owner;
-	const existing = await table.ghListOrgIssueTypes(org);
+	// The repo-level list (repos/{owner}/{repo}/issue-types) also works on personal accounts, where the org endpoints do not;
+	// it is what issue creation checks, so it is the authoritative "already present" source when readable.
+	const repoTypes = await table.ghListRepoIssueTypes(org, remote.repo);
+	const existing = hasAdminOrg ? await table.ghListOrgIssueTypes(org) : [];
+	const present = repoTypes.length > 0 ? repoTypes : existing;
+	const has = (name: string): boolean => present.some(n => n.toLowerCase() === name.toLowerCase());
+	if (!hasAdminOrg) {
+		const missing = SETUP_ISSUE_TYPES.filter(t => !has(t.name)).map(t => t.name);
+		if (missing.length === 0) {
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'already', detail: `issue types already present: ${present.join(', ')} (repo-level; owner '${org}' needs no org issue types)` };
+		}
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; creating org issue types needs the \`admin:org\` scope${repoTypes.length > 0 ? ` (the repo itself offers: ${repoTypes.join(', ')})` : ` and '${org}' may be a personal account`} — or set epicIssueType/storyIssueType in the repo config to a type the repo offers`, action: SCOPE_REFRESH };
+	}
 	const created: string[] = [];
 	const already: string[] = [];
 	const failed: string[] = [];
 	for (const t of SETUP_ISSUE_TYPES) {
-		if (existing.includes(t.name)) { already.push(t.name); continue; }
+		if (has(t.name)) { already.push(t.name); continue; }
 		if (await table.ghCreateOrgIssueType(org, t.name, t.color, t.description)) created.push(t.name);
 		else failed.push(t.name);
 	}

@@ -73,8 +73,8 @@ test('gh-tracker-mapped-ops.test.ts: every mapped wrapper gets, from the existin
 	assert.equal(MAPPINGS.length, 12, 'the table is closed: eleven wrappers on existing ops (two share gh_issue_list)');
 });
 
-test('gh-tracker-mapped-ops.test.ts: no mapped wrapper is served by the tracker family, and the family holds exactly its fifteen ops', async () => {
+test('gh-tracker-mapped-ops.test.ts: no mapped wrapper is served by the tracker family, and the family holds exactly its sixteen ops', async () => {
 	const { ghTrackerTool } = await import('../tracker.js');
 	for (const m of MAPPINGS) assert.notEqual(m.tool, 'gh_tracker', m.wrapper);
-	assert.equal(ghTrackerTool.ops.length, 15);
+	assert.equal(ghTrackerTool.ops.length, 16);
 });

@@ -87,12 +87,14 @@ function opData<K extends string>(data: unknown, op: K): Record<string, unknown>
 /** A well-formed `owner/repo#N` with a positive number (parseIssueRef alone only checks the separators). */
 const STRICT_ISSUE_REF_RE = /^[^/#\s]+\/[^/#\s]+#[1-9][0-9]*(?![\s\S])/;
 
-/** True only for a gh rejection that names the issue type (an org without issue types enabled answers 422 about the type). */
+/** True only for a gh rejection that is a 422 about the issue type. gh prints the API body to stderr, so the reason carries
+ *  either the prose ("issue type is not enabled") or the structured `"field":"type"` of the errors array — both are accepted;
+ *  a 422 never created the issue, so one untyped retry cannot duplicate it. */
 function isIssueTypeRejection(err: unknown): boolean {
 	return err instanceof GhCommandError
 		&& err.kind === 'rejected'
-		&& /\bissue[ _-]?types?\b/i.test(err.reason)
-		&& /422|unprocessable|validation failed|not enabled|not supported|unsupported|unknown|invalid/i.test(err.reason);
+		&& /422|unprocessable|validation failed/i.test(err.reason)
+		&& (/\bissue[ _-]?types?\b/i.test(err.reason) || /"field"\s*:\s*"type"/i.test(err.reason));
 }
 
 // ---------------------------------------------------------------------------
@@ -235,7 +237,9 @@ function buildRegistryTable(deps: ToolDeps) {
 			return buildRef(owner, repo, m[1]!);
 		},
 
-		/** Create an issue with its REST id and an optional native type; a type the org rejects is retried once without it. */
+		/** Create an issue with its REST id and an optional native type. The type is sent only when the repo offers it
+		 *  (repos/{owner}/{repo}/issue-types — readable on personal accounts too); a type the repo still rejects with a
+		 *  422 is retried once without it. */
 		async ghCreateIssueTyped(owner: string, repo: string, title: string, body: string, labels: readonly string[], issueType?: string): Promise<CreatedIssue> {
 			const base = { op: 'issue_create_typed' as const, owner, repo, title, body, ...(labels.length > 0 ? { labels: [...labels] } : {}) };
 			const create = async (type?: string): Promise<{ number: number; id: number }> => {
@@ -243,12 +247,18 @@ function buildRegistryTable(deps: ToolDeps) {
 				return { number: d['number'] as number, id: d['id'] as number };
 			};
 			if (typeof issueType === 'string' && issueType.length > 0) {
+				// When the repo's type list is readable and does not hold the type, the typed POST would 422: create untyped directly.
+				const repoTypes = await table.ghListRepoIssueTypes(owner, repo);
+				if (repoTypes.length > 0 && !repoTypes.some(n => n.toLowerCase() === issueType.toLowerCase())) {
+					const r = await create();
+					return { ref: buildRef(owner, repo, r.number), id: r.id, typed: false };
+				}
 				try {
 					const r = await create(issueType);
 					return { ref: buildRef(owner, repo, r.number), id: r.id, typed: true };
 				} catch (err) {
-					// Untyped only when the type itself was rejected; a timeout, a denial or any other failure may have
-					// committed the issue, so a second POST could duplicate it: rethrow.
+					// Untyped only when the type itself was rejected (a 422 created nothing); a timeout, a denial or any
+					// other failure may have committed the issue, so a second POST could duplicate it: rethrow.
 					if (!isIssueTypeRejection(err)) throw err;
 				}
 			}
@@ -355,6 +365,13 @@ function buildRegistryTable(deps: ToolDeps) {
 		async ghListOrgIssueTypes(org: string): Promise<readonly string[]> {
 			const d = soft(await run(ghTrackerTool, { op: 'org_issue_types_list', org }, deps), undefined);
 			return d === undefined ? [] : opData(d, 'org_issue_types_list')['names'] as string[];
+		},
+
+		/** Names of the native issue types a repo offers (REST repos/{owner}/{repo}/issue-types — the only list that works
+		 *  on personal-account repos); [] when gh fails. */
+		async ghListRepoIssueTypes(owner: string, repo: string): Promise<readonly string[]> {
+			const d = soft(await run(ghTrackerTool, { op: 'repo_issue_types_list', owner, repo }, deps), undefined);
+			return d === undefined ? [] : opData(d, 'repo_issue_types_list')['names'] as string[];
 		},
 
 		/** Create an org issue type; false when gh fails (needs admin:org). */

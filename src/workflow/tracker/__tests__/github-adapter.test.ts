@@ -72,6 +72,7 @@ test('a typed create rejected as an unknown issue type is retried once untyped a
 	for (const stderr of ['HTTP 422: Validation Failed: issue type not enabled', 'HTTP 422: Unprocessable Entity: unknown issue type "Task"']) {
 		const seen: boolean[] = [];
 		installExecStandIn((_cmd, args) => {
+			if (args.some(a => a.endsWith('/issue-types'))) return '[]';   // the repo type list is readable and empty here
 			seen.push(hasType(args));
 			if (hasType(args)) throw execError({ stderr });
 			return JSON.stringify({ number: 7, id: 700 });
@@ -334,15 +335,23 @@ async function assertCreateParity(spec: IssueSpec): Promise<void> {
 	const viaPort = recordingGh();
 	const r = (await createGithubTracker('o', 'r').createIssue(spec));
 	assert.equal(r.ok, true);
-	assert.equal(viaPort[0]?.includes('POST'), true, 'the create is one REST POST');
-	assert.equal(viaPort[0]!.some(a => a.startsWith('type=')), (spec.issueType ?? '').length > 0, 'a type is sent only when one is given');
-	if ((spec.issueType ?? '').length > 0) assert.ok(viaPort[0]!.includes(`type=${spec.issueType}`));
-	for (const l of spec.labels) assert.ok(viaPort[0]!.includes(`labels[]=${l}`));
+	// a typed create first reads the repo's issue types (GET repos/o/r/issue-types), then POSTs once
+	const postAt = viaPort.findIndex(c => c.includes('POST') && (c.find(a => a.startsWith('repos/')) ?? '').endsWith('/issues'));
+	assert.ok(postAt >= 0, 'the create is one REST POST');
+	const post = viaPort[postAt]!;
+	assert.equal(post.some(a => a.startsWith('type=')), (spec.issueType ?? '').length > 0, 'a type is sent only when one is given');
+	if ((spec.issueType ?? '').length > 0) {
+		assert.ok(post.includes(`type=${spec.issueType}`));
+		assert.ok(viaPort[0]!.some(a => a.endsWith('/issue-types')), 'the repo issue-type list is read before the typed POST');
+	} else {
+		assert.equal(postAt, 0, 'no type configured: no list call before the POST');
+	}
+	for (const l of spec.labels) assert.ok(post.includes(`labels[]=${l}`));
 	if (spec.parent !== undefined) {
-		const link = viaPort[1];
+		const link = viaPort[postAt + 1];
 		assert.ok(link?.includes('POST') && link.some(a => a.includes('/issues/' + spec.parent!.split('#')[1] + '/sub_issues')), 'the parent link follows the create');
 		assert.ok(link?.includes('sub_issue_id=9041'), 'the link carries the REST id of the new issue');
-	} else assert.equal(viaPort.length, 1, 'no parent, no link call');
+	} else assert.equal(viaPort.length, postAt + 1, 'no parent, no link call');
 	if (r.ok) assert.equal(r.value, 'o/r#41');
 }
 
@@ -376,7 +385,7 @@ test('each issueOps operation runs the expected gh argv and fails with the kind 
 		['close', () => ops.close('o/r#4'), [['issue', 'close', '4', '-R', 'o/r']]],
 		['comment', () => ops.comment('o/r#4', 'hi'), [['issue', 'comment', '4', '-b', 'hi', '-R', 'o/r']]],
 		['writeBody', () => ops.writeBody('o/r#4', 'new'), [['issue', 'edit', '4', '-b', 'new', '-R', 'o/r']]],
-		['ensureLabel', () => ops.ensureLabel('insrc:epic'), [['label', 'create', 'insrc:epic', '-f', '-R', 'o/r']]],
+		['ensureLabel', () => ops.ensureLabel('insrc:epic'), [['label', 'create', 'insrc:epic', '-R', 'o/r']]],   // no -f: label creates are deliberately forceless since 1a1deec14
 		['ensureMilestone', () => ops.ensureMilestone('m1'), [['api', '-X', 'POST', 'repos/o/r/milestones', '-f', 'title=m1']]],
 		['attachMilestone', () => ops.attachMilestone('o/r#4', 'm1'), [['issue', 'edit', '4', '-m', 'm1', '-R', 'o/r']]],
 	];
@@ -389,7 +398,8 @@ test('each issueOps operation runs the expected gh argv and fails with the kind 
 	assert.equal(flagValue(read[0], '-R'), 'o/r');
 	assert.deepEqual(await ops.readBody('o/r#4'), { ok: true, value: 'b' });
 	const created = await run(() => ops.create({ title: 't', body: 'b', labels: ['a'], issueType: 'Task' }));
-	assert.deepEqual(created, [['api', '-X', 'POST', 'repos/o/r/issues', '-f', 'title=t', '-f', 'body=b', '-f', 'labels[]=a', '-f', 'type=Task']]);
+	assert.deepEqual(created[0], ['api', 'repos/o/r/issue-types'], 'a typed create reads the repo issue types first');
+	assert.deepEqual(created[1], ['api', '-X', 'POST', 'repos/o/r/issues', '-f', 'title=t', '-f', 'body=b', '-f', 'labels[]=a', '-f', 'type=Task']);
 
 	// Failure results: the operations that report come back as ok:false with the kind and message of the gh failure; the
 	// boolean and swallowing ones keep their result.

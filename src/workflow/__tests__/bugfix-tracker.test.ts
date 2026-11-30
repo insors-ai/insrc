@@ -445,8 +445,8 @@ test('bugfix create keeps CreatedIssue, readonly labels and the parent link thro
 		// A readonly string[] type-checks against the dependency's createIssue.
 		const created: CreatedIssue = await deps.createIssue('acme', 'widget', 'Fix the boom', 'body', READONLY_LABELS, 'Bug');
 		assert.deepEqual(created, { ref: 'acme/widget#42', id: 9001, typed: true });
-		const post = calls[0]!;
-		assert.ok(post.includes('labels[]=issue:abcd1234abcd1234') && post.includes('labels[]=bug') && post.includes('type=Bug'));
+		const post = calls.find(c => c.includes('POST'))!;   // a typed create reads the repo issue types first
+		assert.ok(post !== undefined && post.includes('labels[]=issue:abcd1234abcd1234') && post.includes('labels[]=bug') && post.includes('type=Bug'));
 
 		// createBugfixTrackerIssue passes created.id to linkSubIssue: the sub_issues POST carries it.
 		const dir = mkdtempSync(join(tmpdir(), 'bugfix-adapter-'));

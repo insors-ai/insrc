@@ -318,10 +318,26 @@ const OPS: readonly OpDef[] = [
       },
     },
   },
+  // (16) repo_issue_types_list: the native issue types a REPO offers — readable on personal accounts too, where the org endpoints are not
+  {
+    name: 'repo_issue_types_list', command: ['api'], cls: 'none', limitS: 30,
+    fields: { owner, repo },
+    required: ['owner', 'repo'],
+    args: [apiPath('repos/', { field: 'owner' }, '/', { field: 'repo' }, '/issue-types')],
+    out: {
+      kind: 'custom', shape: shapeOf({ names: Type.Array(Type.String()) }),
+      build: async ctx => {
+        let v: unknown;
+        try { v = JSON.parse(ctx.stdout); } catch { return bad('gh api did not return the repo issue types as a JSON array'); }
+        if (!Array.isArray(v)) { return bad('gh api did not return the repo issue types as a JSON array'); }
+        return { names: v.map(n => (isRecord(n) && typeof n['name'] === 'string' ? n['name'] : '')).filter(n => n.length > 0) };
+      },
+    },
+  },
 ];
 
 export const ghTrackerTool = defineGhFamily({
   id: ID,
-  description: 'GitHub operations for the workflow tracker through fixed endpoints: create an issue with a native type, link a sub-issue, read an issue id, list issue comments, number and title listings (every page), post a comment and get its id, create a milestone, read the token scopes, list or create org issue types, read the current login or a user by host, query tasks by search, and create a project board.',
+  description: 'GitHub operations for the workflow tracker through fixed endpoints: create an issue with a native type, link a sub-issue, read an issue id, list issue comments, number and title listings (every page), post a comment and get its id, create a milestone, read the token scopes, list or create org issue types, list the issue types a repo offers, read the current login or a user by host, query tasks by search, and create a project board.',
   ops: OPS,
 });

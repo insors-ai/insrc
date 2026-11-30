@@ -94,18 +94,44 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 		await assert.rejects(table().ghCreateIssue('o', 'r', 'T', 'B', []), rejectedGh());
 	});
 
-	it('ghCreateIssueTyped: typed, then untyped once only when the type is rejected; any other failure throws without a second POST', async () => {
-		let g = gh([['*type=*', '{"number":7,"id":700}']]);
-		assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', ['x'], 'Task'), { ref: 'o/r#7', id: 700, typed: true });
-		g = gh([['*type=*', '', 1, 'HTTP 422: Validation Failed: issue type is not enabled'], ['*', '{"number":8,"id":800}']]);
-		assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#8', id: 800, typed: false });
-		assert.equal(g.calls().length, 2);
-		g = gh([['*', '', 1, 'HTTP 500: boom']]);
-		await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
-		assert.equal(g.calls().length, 1);
-		gh([['*', '{"number":9,"id":900}']]);
-		assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', []), { ref: 'o/r#9', id: 900, typed: false });
-	});
+		it('ghCreateIssueTyped: typed when the repo offers the type; untyped directly when it does not; untyped retry on a type-422 (phrase or field:"type"); any other failure throws without a second POST', async () => {
+			// the repo offers Task: one list call + one typed POST
+			let g = gh([['*issue-types*', '[{"name":"Task"}]'], ['*type=*', '{\"number\":7,\"id\":700}']]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', ['x'], 'Task'), { ref: 'o/r#7', id: 700, typed: true });
+			assert.equal(g.calls().length, 2);
+			// the repo does not offer the type: no doomed POST, one untyped create
+			g = gh([['*issue-types*', '[{"name":"Bug"}]'], ['*', '{\"number\":8,\"id\":800}']]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#8', id: 800, typed: false });
+			assert.equal(g.calls().length, 2);
+			assert.ok(!g.calls()[1]!.includes('type='), 'the untyped POST carries no type');
+			// the type list is unreadable and the typed POST 422s with errors[].field=="type" in the body (no "issue type" phrase): untyped retry
+			g = gh([
+				['*issue-types*', '', 1, 'HTTP 404: not found'],
+				['*type=*', '', 1, '{"message":"Validation Failed","errors":[{"resource":"Issue","code":"invalid","field":"type"}]}\ngh: Validation Failed (HTTP 422)'],
+				['*', '{\"number\":9,\"id\":900}'],
+			]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#9', id: 900, typed: false });
+			assert.equal(g.calls().length, 3);
+			// the prose form ("issue type is not enabled") still retries untyped
+			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*type=*', '', 1, 'HTTP 422: Validation Failed: issue type is not enabled'], ['*', '{\"number\":10,\"id\":1000}']]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#10', id: 1000, typed: false });
+			// any other failure throws without a second POST
+			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*', '', 1, 'HTTP 500: boom']]);
+			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
+			assert.equal(g.calls().length, 2);
+			// no type configured: no list call, one untyped create
+			g = gh([['*', '{\"number\":11,\"id\":1100}']]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', []), { ref: 'o/r#11', id: 1100, typed: false });
+			assert.equal(g.calls().length, 1);
+		});
+
+		it('ghListRepoIssueTypes: the repo issue-type names; [] when gh fails', async () => {
+			const g = gh([['*issue-types*', '[{"name":"Epic"},{"name":"Story"}]']]);
+			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), ['Epic', 'Story']);
+			assert.match(g.calls()[0]!, /repos\/o\/r\/issue-types/);
+			gh([fail404('*issue-types*')]);
+			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), []);
+		});
 
 	it('ghLinkSubIssue, ghGetIssueId: the sub-issue link and the REST id, with a malformed ref refused', async () => {
 		const g = gh([['*sub_issues*', '{}'], ['*issues/5', '{"id":555}']]);

@@ -61,6 +61,7 @@ const kinds = (calls: string[]): string[] => calls.map(c => (/^api .*sub_issues/
 describe('tracker-push-registry.test.ts: a push, sync, setup, question and comment resolution create the same objects and records as the recorded legacy sequence; a second run creates nothing', () => {
 	it('a push creates the issue typed, links it under its parent, comments and closes it, in that order, through the registry', async () => {
 		const g = gh([
+			['*issue-types*', '[{"name":"Story"}]'],
 			['*sub_issues*', '{}'],
 			['*type=*', '{"number":41,"id":4100}'],
 			['*issue*comment*', 'https://github.com/acme/demo/issues/41#issuecomment-1'],
@@ -74,13 +75,14 @@ describe('tracker-push-registry.test.ts: a push, sync, setup, question and comme
 		assert.deepEqual(await t.issueOps.close('acme/demo#41'), { ok: true, value: undefined });
 		assert.equal(await t.issueOps.ensureLabel('insrc:story'), true);
 		const calls = g.calls();
-		assert.equal(calls.length, 5);
-		assert.match(calls[0]!, /type=Story/);
-		assert.match(calls[0]!, /labels\[\]=insrc:story/);
-		assert.match(calls[1]!, /repos\/acme\/demo\/issues\/7\/sub_issues.*sub_issue_id=4100/);
-		assert.match(calls[2]!, /issue comment 41/);
-		assert.match(calls[3]!, /issue close 41/);
-		assert.match(calls[4]!, /^label create/);
+		assert.equal(calls.length, 6);
+		assert.match(calls[0]!, /repos\/acme\/demo\/issue-types/);
+		assert.match(calls[1]!, /type=Story/);
+		assert.match(calls[1]!, /labels\[\]=insrc:story/);
+		assert.match(calls[2]!, /repos\/acme\/demo\/issues\/7\/sub_issues.*sub_issue_id=4100/);
+		assert.match(calls[3]!, /issue comment 41/);
+		assert.match(calls[4]!, /issue close 41/);
+		assert.match(calls[5]!, /^label create/);
 	});
 
 	it('a second run finds the issue by its labels and creates nothing', async () => {

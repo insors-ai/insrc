@@ -1,0 +1,69 @@
+import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import type { Crepe } from '@milkdown/crepe';
+import { editorViewCtx } from '@milkdown/kit/core';
+import { Plugin } from '@milkdown/kit/prose/state';
+import { ScratchFindView } from '../../scratch-find-view.js';
+import { projectScratchFind, mapScratchFindRange, SCRATCH_FIND } from '../../scratch-find.js';
+import { ScratchFindIndex } from '../../scratch-find-worker.js';
+import type { ScratchFindPresentation } from '../../scratch-find-client.js';
+import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
+const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+const ensure=(condition:unknown,message:string):void=>{if(!condition)throw Error(message);};
+void(async()=>{
+  const root=document.createElement('main');document.body.append(root);
+  const messages:ScratchEditorToHost[]=[];const pane=new ScratchEditorPane(root,{paneSessionId:'find_view',post:m=>messages.push(m)});
+  let layer:ScratchFindView|undefined;
+  try {
+    const markdown='# release\n\nre**lea**se\n\n'+('release '.repeat(1200))+'\n\n'+Array.from({length:60},(_,i)=>`Paragraph ${i} for scroll and layout.`).join('\n\n')+'\n\n![hidden release](data:image/png;base64,iVBORw0KGgo= "prefix release suffix")\n';
+    await pane.receive({type:'document-state',paneSessionId:'find_view',version:1,digest:'a'.repeat(64),locked:true,markdown});
+    // Fixture-only access to our pane's Crepe instance; no vendor nodeview fields.
+    const crepe=Reflect.get(pane,'crepe') as Crepe;ensure(crepe,'Actual pane must initialize');
+    const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx));
+    const input=document.createElement('input');root.prepend(input);input.focus();
+    const originalDoc=view.state.doc,originalSelection=view.state.selection,originalMarkdown=crepe.getMarkdown();
+    const selected=window.getSelection(),anchor=selected?.anchorNode,offset=selected?.anchorOffset;
+    let active:ScratchFindPresentation|undefined,refreshes=0,reveals=0,failures=0,transactions=0,mutations=0;
+    layer=new ScratchFindView({root,current:p=>p===active,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{refreshes++;},revealed:()=>{reveals++;}});
+    const probe=new Plugin({filterTransaction:tr=>{transactions++;if(tr.docChanged||tr.selectionSet||tr.steps.length)mutations++;return true;}});
+    view.updateState(view.state.reconfigure({plugins:[...view.state.plugins,layer.plugin,probe]}));
+    let requestId=0;
+    const make=async(query:string,index:number,windowTo?:number):Promise<ScratchFindPresentation>=>{
+      const projection=await projectScratchFind(view.state.doc,{current:()=>view.state.doc===originalDoc});
+      const matcher=new ScratchFindIndex(projection.text,query);
+      return {projection,reveal:true,result:{channel:SCRATCH_FIND.channel,kind:'result',session:'find_view',workerEpoch:1,docGeneration:1,queryGeneration:1,requestId:++requestId,...matcher.window(0,windowTo??projection.text.length,index)}};
+    };
+    active=await make('release',1);layer.show(active);await frame();
+    const mapped=mapScratchFindRange(active.projection,active.result.current!)!;
+    const marked=[...root.querySelectorAll<HTMLElement>('.scratch-find-current')].filter(e=>!e.classList.contains('scratch-find-caption')).map(e=>e.textContent).join('');
+    const prose={total:active.result.total,window:active.result.ranges.length/2,currentText:marked,inlineParts:root.querySelectorAll('.scratch-find-current').length,mappedParts:mapped.length,decorations:layer.key.getState(view.state)!.find().length,
+      sameDoc:view.state.doc===originalDoc,sameSelection:view.state.selection===originalSelection};
+    active=await make('release',prose.total-1);layer.show(active);await frame();
+    const caption=root.querySelector<HTMLElement>('.scratch-owned-image figcaption')!;ensure(caption,'Actual owned caption');
+    const captionNode=caption.firstChild,captionText=caption.textContent;
+    const range=document.createRange();range.setStart(captionNode!,7);range.setEnd(captionNode!,14);
+    const precise=():boolean=>{
+      const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0&&r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth);
+      const boxes=[...root.querySelectorAll<HTMLElement>('.scratch-find-caption.scratch-find-current')];
+      return rects.length===boxes.length&&rects.every((rect,i)=>{const b=boxes[i]!.getBoundingClientRect();return Math.abs(rect.left-b.left)<1&&Math.abs(rect.top-b.top)<1&&Math.abs(rect.width-b.width)<1&&Math.abs(rect.height-b.height)<1;});
+    };
+    ensure(precise(),'Caption current rectangles must match exact release text');
+    const captionEvidence={text:range.toString(),precise:precise(),outsideEditor:!view.dom.contains(root.querySelector('.scratch-find-overlay')),inert:getComputedStyle(root.querySelector('.scratch-find-overlay')!).pointerEvents==='none',scrolled:scrollY>0,focus:document.activeElement===input};
+    const beforeRefresh=refreshes;for(let i=0;i<20;i++)window.dispatchEvent(new Event('resize'));await frame();
+    const throttled=refreshes-beforeRefresh===1;
+    window.scrollBy(0,-12);await frame();const preciseAfterScroll=precise();
+    root.style.width='340px';await frame();await frame();const preciseAfterResize=precise();
+    const sameCaption=caption.firstChild===captionNode&&caption.textContent===captionText;
+    active=undefined;layer.show(undefined);const cleared=!root.querySelector('.scratch-find-caption')&&layer.key.getState(view.state)!.find().length===0;
+    active=await make('release',prose.total-1);layer.show(active);const old=active;
+    active=undefined;layer.show(old);ensure(!root.querySelector('.scratch-find-caption'),'Stale generation must not paint');
+    const unauthorized=messages.filter(m=>['draft','validate-draft','send-selection','save','undo','redo'].includes(m.type));
+    const invariants={sameMarkdown:crepe.getMarkdown()===originalMarkdown,sameDoc:view.state.doc===originalDoc,sameSelection:view.state.selection===originalSelection,
+      domSelection:window.getSelection()?.anchorNode===anchor&&window.getSelection()?.anchorOffset===offset,focus:document.activeElement===input,mutations,unauthorized:unauthorized.length,failures,transactions};
+    active=await make('release',prose.total-1);layer.show(active);
+    // Genuine document replacement clears metadata and overlays synchronously.
+    crepe.setReadonly(false);view.dispatch(view.state.tr.insertText('user edit ',1));
+    const docCleared=!root.querySelector('.scratch-find-caption')&&layer.key.getState(view.state)!.find().length===0;
+    layer.dispose();const disposed=!root.querySelector('.scratch-find-overlay');
+    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({prose,caption:captionEvidence,throttled,preciseAfterScroll,preciseAfterResize,sameCaption,cleared,docCleared,disposed,invariants,reveals});document.body.append(pre);
+  }finally{layer?.dispose();await pane.dispose();root.remove();}
+})().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

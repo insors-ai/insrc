@@ -9,6 +9,7 @@
     "src/panels/scratch-markdown-milkdown.ts",
     "src/panels/scratch-validation-browser-worker.ts",
     "src/panels/scratch-find-client.ts",
+    "src/panels/scratch-find-view.ts",
     "src/panels/scratch-find-worker.ts"
   ],
   "exclude": ["**/__tests__/**", "**/*.test.ts"]

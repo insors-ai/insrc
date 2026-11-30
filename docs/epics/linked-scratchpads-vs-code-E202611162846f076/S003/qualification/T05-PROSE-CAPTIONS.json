@@ -1,0 +1,77 @@
+{
+  "task": "s3/t5",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "scope": "PM metadata decorations and precise owned-caption rectangle overlays only. Bar/session pane integration and actual CodeMirror presentation remain later tasks.",
+  "reuse": "Fresh analyzer located ScratchEditorPane/observeScratchMarkdown, without a complete overlay helper; graph completeness was not established. Source check confirmed existing PM rejection-decoration pattern and docChanged-only staging, plus exact owned-caption DOM. Reused public PM/DOM facilities without a new dependency.",
+  "implementation": [
+    "Pane-owned PluginKey and DecorationSet only, no source/attribute/selection/history steps. The worker window plus separate current match maps through existing exact projection mappings; marked inline nodes may share one mapped range.",
+    "Caption baseline/fallback uses exact owned-caption DOM Ranges and one inert pane-owned fixed rectangle overlay outside editor DOM. Verify owner, live node text equality and offsets; never wrap/replace caption children or use browser selection. Viewport clipping and multi-line Range fragments are preserved. Translucent theme color plus dashed/all and solid/current border retain readable caption text. No CSS Highlight registry dependency.",
+    "Scroll/resize/ResizeObserver refresh coalesces per animation frame and requests only viewport windows through the supplied client callback. PM docChanged clears decoration state and caption overlays synchronously; close/error/stale show and disposal clear all view state. Current prose/caption reveal scrolls without focus/selection changes, accounting for sticky controls."
+  ],
+  "qualification": [
+    {
+      "run": "8ec02a6d-088f-4974-a611-fdcd453dea39",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/8ec02a6d-088f-4974-a611-fdcd453dea39/results.json",
+      "sha256": "1046e0e3d63260274676f7d01ab091ea85ddf63c5ad3dbb639fa67b46d13e582",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 0,
+          "fail": 2,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "run": "8f669a6e-3055-48cb-adb7-fab394908e09",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/8f669a6e-3055-48cb-adb7-fab394908e09/results.json",
+      "sha256": "95c01e92a6efc093d4e8d99de67d1aa22a4b1c4cbd06af6ecb1e703859792c64",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No native/UI/code-fold/performance claim at this task. Browser assertions check actual DOM/style geometry and invariants; no screenshot visual review claimed."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-view.ts": "5a72000aec329ed80aaee74204c86113ac5239d227313822325d0277ea6e4b7c",
+    "vscode-plugin/src/panels/scratch-editor.css": "2cf80fc06b8772887ce6870ad6eccdc018ef421261cb96d9f0ed9f076e44bee3",
+    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "f311c0fedc3297e93602efdfba77e2361df122bedcc13ea53ef1427bf06d2476",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "701aa9e6459b0a1f5cdf471ed7bf2aba6dbe475363fbcfbcd68a73e4a5dc2c0c"
+  },
+  "corrections": "Initial browser expectations incorrectly demanded multiple projection ranges across contiguous marks and a single union rectangle after line wrapping. The approved projection merges contiguous marked text; final test instead proves multiple actual inline highlight spans and compares every visible Range fragment/box, including exact viewport clipping. Initial run retains failed expectation history; its production host/browser typechecks passed. Final browser run passes both named tests."
+}

@@ -18,6 +18,11 @@ body { margin: 0; background: var(--vscode-editor-background); color: var(--vsco
 .scratch-pane button { color: var(--vscode-button-foreground, #fff); background: var(--vscode-button-background, #006ab1); border: 1px solid var(--vscode-contrastBorder, transparent); padding: 5px 9px; cursor: pointer; }
 .scratch-pane button:focus-visible { outline: 2px solid var(--vscode-focusBorder, #0090ff); outline-offset: 2px; }
 .scratch-pane button:disabled { opacity: .6; cursor: default; }
+.scratch-find-match { background: var(--vscode-editor-findMatchHighlightBackground, #ea5c0055); border-bottom: 1px dashed var(--vscode-editor-findMatchHighlightBorder, #af6400); }
+.scratch-find-match.scratch-find-current { background: var(--vscode-editor-findMatchBackground, #a8ac9480); outline: 2px solid var(--vscode-editor-findMatchBorder, var(--vscode-focusBorder, #006ab1)); }
+.scratch-find-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 19; }
+.scratch-find-caption { position: fixed; box-sizing: border-box; pointer-events: none; background: color-mix(in srgb, var(--vscode-editor-findMatchHighlightBackground, #ea5c00) 30%, transparent); border: 1px dashed var(--vscode-editor-findMatchHighlightBorder, #af6400); }
+.scratch-find-caption.scratch-find-current { background: color-mix(in srgb, var(--vscode-editor-findMatchBackground, #a8ac94) 30%, transparent); border: 2px solid var(--vscode-editor-findMatchBorder, var(--vscode-focusBorder, #006ab1)); }
 .scratch-status { margin: 0; padding: 0 12px; white-space: pre-wrap; }
 .scratch-status[role='alert'] { color: var(--vscode-errorForeground, #c00); padding: 8px 12px; }
 .scratch-selection-send { position: fixed; z-index: 1000; border-radius: 4px; }

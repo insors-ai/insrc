@@ -1,0 +1,138 @@
+import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
+import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
+import { mapScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
+import type { ScratchFindPresentation } from './scratch-find-client.js';
+
+interface FindViewDependencies {
+  /** Pane container, outside the editable DOM; owns its overlay. */
+  root: HTMLElement;
+  current(presentation: ScratchFindPresentation): boolean;
+  unavailable(): void;
+  viewportChanged(): void;
+  revealed(presentation: ScratchFindPresentation): void;
+}
+interface Mark extends ScratchFindTargetRange { current: boolean }
+/** Presentation only. PM steps/selection/history and caption DOM are never
+ * changed. The rectangle route is the baseline on every supported host,
+ * including hosts without CSS Highlight; no global highlight registry. */
+export class ScratchFindView {
+  readonly key = new PluginKey<DecorationSet>('scratchFind');
+  readonly plugin: Plugin<DecorationSet>;
+  private view: EditorView | undefined;
+  private presentation: ScratchFindPresentation | undefined;
+  private marks: Mark[] = [];
+  private readonly overlay: HTMLDivElement;
+  private frame: number | undefined;
+  private resize: ResizeObserver | undefined;
+  private disposed = false;
+  private readonly layout = (): void => {
+    if (this.frame !== undefined || this.disposed || !this.presentation) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = undefined;
+      const p = this.presentation;
+      if (!p || !this.valid(p)) { this.clearOverlay(); return; }
+      try { this.paintCaptions(); this.deps.viewportChanged(); } catch { this.refuse(); }
+    });
+  };
+  constructor(private readonly deps: FindViewDependencies) {
+    this.overlay = document.createElement('div');
+    this.overlay.className = 'scratch-find-overlay'; this.overlay.setAttribute('aria-hidden', 'true');
+    deps.root.append(this.overlay);
+    this.plugin = new Plugin({ key: this.key,
+      state: { init: () => DecorationSet.empty, apply: (tr, previous) => tr.docChanged ? DecorationSet.empty :
+        (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous },
+      props: { decorations: state => this.key.getState(state) ?? DecorationSet.empty },
+      view: view => {
+        this.view = view;
+        this.resize = new ResizeObserver(this.layout); this.resize.observe(view.dom);
+        window.addEventListener('scroll', this.layout, true); window.addEventListener('resize', this.layout);
+        return { update: (next, previous) => {
+          if (next.state.doc !== previous.doc) { this.presentation = undefined; this.marks = []; this.clearOverlay(); }
+        }, destroy: () => { this.view = undefined; this.dispose(); } };
+      },
+    });
+  }
+  private valid(p: ScratchFindPresentation): boolean {
+    return !this.disposed && !!this.view && this.view.state.doc === p.projection.document && this.deps.current(p);
+  }
+  private clearOverlay(): void { this.overlay.replaceChildren(); }
+  private refuse(): void { this.show(undefined); this.deps.unavailable(); }
+  show(presentation: ScratchFindPresentation | undefined): void {
+    if (this.disposed) return;
+    this.clearOverlay(); this.presentation = undefined; this.marks = [];
+    const view = this.view; if (!view) return;
+    const decorations: Decoration[] = [];
+    if (presentation && this.valid(presentation)) {
+      this.presentation = presentation;
+      try {
+        const { ranges, current } = presentation.result;
+        const add = (from: number, to: number, active: boolean): void => {
+          const mapped = mapScratchFindRange(presentation.projection, { from, to }); if (!mapped) throw new Error('Invalid Find mapping.');
+          for (const target of mapped) this.marks.push({ ...target, current: active });
+        };
+        for (let i = 0; i < ranges.length; i += 2) {
+          if (!current || ranges[i] !== current.from || ranges[i + 1] !== current.to) add(ranges[i]!, ranges[i + 1]!, false);
+        }
+        if (current) add(current.from, current.to, true);
+        for (const mark of this.marks) if (mark.kind === 'text') {
+          decorations.push(Decoration.inline(mark.from, mark.to, { class: mark.current ? 'scratch-find-match scratch-find-current' : 'scratch-find-match' }));
+        }
+      } catch { this.refuse(); return; }
+    }
+    view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.create(view.state.doc, decorations)).setMeta('addToHistory', false));
+    const p = this.presentation;
+    if (!p || !this.valid(p)) return;
+    try {
+      this.paintCaptions();
+      if (p.reveal) {
+        const mark = this.marks.find(mark => mark.current);
+        if (mark && mark.kind !== 'code') {
+          const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
+          this.scrollRect(rect); if (!this.valid(p)) return;
+          this.paintCaptions(); this.deps.revealed(p);
+        }
+      }
+    } catch { this.refuse(); }
+  }
+  private captionRange(mark: Mark): Range {
+    const view = this.view!, node = view.state.doc.nodeAt(mark.nodePosition), dom = view.nodeDOM(mark.nodePosition);
+    if (!node || !['image', 'image-block'].includes(node.type.name) || !(dom instanceof HTMLElement) ||
+      !dom.classList.contains('scratch-owned-image') || !view.dom.contains(dom)) throw new Error('Caption owner is unavailable.');
+    const caption = dom.querySelector<HTMLElement>(':scope > figcaption, :scope > span');
+    const text = node.attrs['caption'] ?? node.attrs['title'] ?? '';
+    if (!caption || caption.hidden || typeof text !== 'string' || caption.textContent !== text ||
+      caption.childNodes.length !== 1 || caption.firstChild?.nodeType !== Node.TEXT_NODE || mark.from < 0 || mark.to > text.length) throw new Error('Caption mapping changed.');
+    const range = document.createRange(); range.setStart(caption.firstChild, mark.from); range.setEnd(caption.firstChild, mark.to); return range;
+  }
+  private paintCaptions(): void {
+    const p = this.presentation; if (!p || !this.valid(p)) { this.clearOverlay(); return; }
+    const fragment = document.createDocumentFragment();
+    for (const mark of this.marks) if (mark.kind === 'caption') {
+      const range = this.captionRange(mark);
+      for (const rect of range.getClientRects()) {
+        if (rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
+        const box = document.createElement('i'); box.className = mark.current ? 'scratch-find-caption scratch-find-current' : 'scratch-find-caption';
+        box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
+        fragment.append(box);
+      }
+    }
+    if (this.valid(p)) this.overlay.replaceChildren(fragment);
+  }
+  private scrollRect(rect: { top: number; bottom: number }): void {
+    let top = 8;
+    for (const control of this.deps.root.querySelectorAll<HTMLElement>(':scope > nav, :scope > .scratch-find-bar')) {
+      if (!control.hidden) top = Math.max(top, control.getBoundingClientRect().bottom + 8);
+    }
+    if (rect.top < top) window.scrollBy({ top: rect.top - top, behavior: 'instant' });
+    else if (rect.bottom > innerHeight - 8) window.scrollBy({ top: rect.bottom - innerHeight + 8, behavior: 'instant' });
+  }
+  dispose(): void {
+    if (this.disposed) return;
+    const view = this.view;
+    if (view && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.empty).setMeta('addToHistory', false));
+    this.disposed = true; this.presentation = undefined; this.marks = [];
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame);
+    this.resize?.disconnect(); window.removeEventListener('scroll', this.layout, true); window.removeEventListener('resize', this.layout);
+    this.overlay.remove(); this.view = undefined;
+  }
+}

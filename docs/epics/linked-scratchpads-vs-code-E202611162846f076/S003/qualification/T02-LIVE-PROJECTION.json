@@ -19,17 +19,17 @@
     ]
   },
   "implementation": [
-    "Iterative bounded traversal and16K text chunks preserve Unicode scalars and yield at4ms budget checks. Publication binds captured immutable Doc and checks current ownership before/after every yield.",
+    "Iterative bounded traversal and16K text chunks preserve Unicode scalars; half-budget work checkpoints leave headroom under4ms. Owned MessageChannel yields are cleaned up; no final unaccounted full join. Publication binds captured Doc and checks current ownership before/after every yield.",
     "Rendered text, code and exact owned captions form mapped runs; structural/hardbreak/atom boundaries are explicit and excluded metadata is not projected. Adjacent marked text maps to contiguous PM positions.",
     "Exact ranges refuse structural gaps and surrogate splits; code/caption offsets are relative to the correct owning node. Caret/viewport mapping uses ordered segments and no Markdown serialization/DOM/file/canonical snapshot."
   ],
   "regressions": {
     "initialRun": "912e7577-b8e4-40dc-89fb-bc412fd80f22",
     "initialIssue": "Node test lacked the standard EventTarget globals required by the configured browser-worker parser. Test context adapted with native EventTarget; actual production schema/parser retained.",
-    "passingRun": "64a4ba15-2a80-401f-8e8f-49c1a2ffde31",
-    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/64a4ba15-2a80-401f-8e8f-49c1a2ffde31/results.json",
-    "resultsSha256": "9f59df2ca1c2f64d338eec1eef6bc8ae694928810ee54ddda3828d4173050d4f",
-    "pass": 10,
+    "passingRun": "f27c87d8-94f0-414c-b20d-ccfedc6747c2",
+    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/f27c87d8-94f0-414c-b20d-ccfedc6747c2/results.json",
+    "resultsSha256": "54e9dd826ed6b9e9df0cba4f02919cf760ac62eb39b62ebab957edacecd84d1f",
+    "pass": 11,
     "fail": 0,
     "skipped": 0,
     "cleanup": {
@@ -38,7 +38,8 @@
       "cancellationErrors": [],
       "evidenceErrors": [],
       "childCloseJournal": "child-results.jsonl"
-    }
+    },
+    "previousPassingRunWithoutRealSliceEvidence": "64a4ba15-2a80-401f-8e8f-49c1a2ffde31"
   },
   "coverage": [
     "Actual configured model maps inline formatting, links, table cells, code and caption offsets while excluding hidden URLs/path/alt and math atoms.",
@@ -47,11 +48,43 @@
     "T1 actual public editor probe and existing renderer/state/both-TS-config regressions also pass."
   ],
   "limitations": [
-    "4ms yield checkpoints are structurally/unit verified; real full-bound renderer/find/typing latency remains task10 qualification, not claimed here.",
+    "Actual reference work-slice maxima are recorded, including final return; native full-bound Find/typing latency is still task10 qualification, not claimed here.",
     "No S003 scanner, interactive Find or native Find qualification yet."
   ],
   "sourceHashes": {
-    "vscode-plugin/src/panels/scratch-find.ts": "30765c02f5a0d5068ff400830bc2f600b2385526c207a9da247b5f4731e85e2a",
-    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "b01acd7becb3e75400ef80ab515c027292f6ef2ae1cf36a7d78c9da594fd1cc9"
+    "vscode-plugin/src/panels/scratch-find.ts": "ed1d68ab7e340089ce6053ae937554a888ec37ca8edfbc60a789ae13338e809f",
+    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "674b325d38250ad396a8f062d6effe0015e64371f2ed56d7fdc64ba2692fa4c7"
+  },
+  "sliceCorrection": {
+    "previousGate": "Daemon t2 checks1/2,scope,tests and typecheck passed but check3 failed: final full-string join outside accounting; injected clock did not establish actual4ms work bound. Original refusal retained in tool TASKS/BUILD logs.",
+    "change": "Remove final join; incrementally assemble the JS string inside checked slices. Yield at half the budget for headroom, using an owned MessageChannel without nested-timer clamp; close both ports in finally on success/supersession/error.",
+    "realWallClockSamples": [
+      {
+        "shape": "long",
+        "slices": [
+          0.9464880000000448
+        ],
+        "maximum": 0.9464880000000448,
+        "textUnits": 1048577
+      },
+      {
+        "shape": "fragmented",
+        "slices": [
+          2.0544969999999694,
+          2.008301000000074,
+          2.0095740000000433,
+          2.0040429999999105,
+          2.005215000000021,
+          2.004583999999909,
+          2.0114569999999503,
+          2.008491000000049,
+          0.6127579999999853
+        ],
+        "maximum": 2.0544969999999694,
+        "textUnits": 1038015
+      }
+    ],
+    "measurement": "Reference Node22 active work intervals through final return are measured with performance.now; yield waiting is excluded. No slow samples removed. Each max must be<=4ms. Long admitted-size and highly fragmented actual-schema documents exercised.",
+    "limit": "Reference projection measurement is not native browser end-to-end qualification. Worker publication/clone/materialization and rendering remain included in the later approved query-to-paint and typing clocks."
   }
 }

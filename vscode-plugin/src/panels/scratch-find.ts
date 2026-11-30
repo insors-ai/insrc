@@ -138,14 +138,22 @@ export async function projectScratchFind(document: ProseNode, options: {
   yieldWork?: (() => Promise<void>) | undefined;
 }): Promise<ScratchFindProjection> {
   const now = options.now ?? (() => performance.now());
-  const yieldWork = options.yieldWork ?? (() => new Promise<void>(resolve => setTimeout(resolve, 0)));
+  // MessageChannel yields to input/layout without nested-timer clamping.
+  // The ports are owned by this projection and closed on success or failure.
+  let channel: MessageChannel | undefined, resume: (() => void) | undefined;
+  const yieldWork = options.yieldWork ?? (() => new Promise<void>(resolve => {
+    if (!channel) { channel = new MessageChannel(); channel.port1.onmessage = () => { const done = resume; resume = undefined; done?.(); }; }
+    resume = resolve; channel.port2.postMessage(null);
+  }));
   const segments: { from: number; to: number; kind: ScratchFindSegment['kind']; position: number; offset: number }[] = [];
-  const parts: string[] = []; let length = 0, bytes = 0, separated = true, began = now();
+  let projectionText = '', length = 0, bytes = 0, separated = true, began = now();
   const check = (): void => { if (!options.current()) throw new ScratchFindSuperseded(); };
   const append = (text: string): void => {
     bytes += scratchUtf8Bytes(text);
     if (bytes > SCRATCH_FIND.projectionBytes) throw new Error('Find projection exceeds its supported size.');
-    parts.push(text); length += text.length;
+    // Incremental rope construction is inside the same checked slice; there
+    // is no final unbounded join/copy over a fragmented document.
+    projectionText += text; length += text.length;
   };
   const boundary = (): void => { if (!separated) { append('\0'); separated = true; } };
   const emit = (text: string, kind: ScratchFindSegment['kind'], position: number, offset: number): void => {
@@ -157,6 +165,7 @@ export async function projectScratchFind(document: ProseNode, options: {
     separated = false;
   };
   const stack: ProjectionFrame[] = [{ node: document, position: -1, index: 0, offset: 0, code: undefined, entered: false, textOffset: 0 }];
+  try {
   check();
   while (stack.length) {
     check(); const frame = stack.at(-1)!, node = frame.node;
@@ -182,12 +191,14 @@ export async function projectScratchFind(document: ProseNode, options: {
       const child = node.child(frame.index++), position = frame.position + 1 + frame.offset; frame.offset += child.nodeSize;
       stack.push({ node: child, position, index: 0, offset: 0, code: frame.code, entered: false, textOffset: 0 });
     } else { if (node.isBlock) boundary(); stack.pop(); }
-    if (now() - began >= SCRATCH_FIND.sliceMs) { await yieldWork(); check(); began = now(); }
+    // Reserve half the budget for the last bounded operation/GC bookkeeping.
+    if (now() - began >= SCRATCH_FIND.sliceMs / 2) { await yieldWork(); check(); began = now(); }
   }
   check();
   // A terminal separator is harmless and prevents joining a later append to
   // an older run; it is not counted as searchable content by the worker.
-  return { document, text: parts.join(''), segments };
+  return { document, text: projectionText, segments };
+  } finally { channel?.port1.close(); channel?.port2.close(); }
 }
 const scalarBoundary = (text: string, at: number): boolean => at === 0 || at === text.length ||
   !(/[\uDC00-\uDFFF]/.test(text[at]!) && /[\uD800-\uDBFF]/.test(text[at - 1]!));

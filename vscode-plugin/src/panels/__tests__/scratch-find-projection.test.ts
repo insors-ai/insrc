@@ -59,3 +59,23 @@ test('projection cancels superseded immutable documents and refuses over-bound p
   const huge = latest.type.schema.nodes['doc']!.create(null,latest.type.schema.nodes['paragraph']!.create(null,latest.type.schema.text('x'.repeat(SCRATCH_FIND.projectionBytes+1))));
   await assert.rejects(projectScratchFind(huge,{current}),/projection exceeds/);
 });
+
+test('real projection work slices include final assembly for full-bound long and fragmented documents', async t => {
+  const schema = codec.parse('x').type.schema;
+  const paragraph = schema.nodes['paragraph']!, docType = schema.nodes['doc']!;
+  const long = docType.create(null, paragraph.create(null, schema.text('x'.repeat(SCRATCH_NOTE_BYTES))));
+  const unit = 'x'.repeat(98), count = Math.floor(SCRATCH_NOTE_BYTES / 100);
+  const fragmented = docType.create(null, Array.from({length:count}, () => paragraph.create(null,schema.text(unit))));
+  for (const [shape, doc] of [['long',long],['fragmented',fragmented]] as const) {
+    const slices: number[] = []; let start = performance.now();
+    const projection = await projectScratchFind(doc,{current,yieldWork:async()=>{
+      slices.push(performance.now()-start);
+      await new Promise<void>(resolve=>setImmediate(resolve)); start=performance.now();
+    }});
+    slices.push(performance.now()-start); // Includes return/final assembly, not just intermediate yields.
+    const maximum = Math.max(...slices); t.diagnostic(JSON.stringify({shape,slices,maximum,textUnits:projection.text.length}));
+    assert.ok(maximum <= SCRATCH_FIND.sliceMs,`${shape} work slice ${maximum}ms exceeds ${SCRATCH_FIND.sliceMs}ms`);
+    assert.ok(projection.text.length>SCRATCH_NOTE_BYTES*0.98);
+    assert.equal(projection.document,doc);
+  }
+});

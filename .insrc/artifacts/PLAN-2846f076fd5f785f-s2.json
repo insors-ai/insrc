@@ -25,7 +25,7 @@
     "lldEffectiveHash": "6a3ff5cbf2ff1b4fcad2dfccd261c71a154dd373bb83d02ed9422e22fff3c58e",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 3,
         "contentHash": "cef2e7b799da1f5d17a3eaa51f0c1ee4990f8da5d793bee52c54c606b096af41",
@@ -36,12 +36,24 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T05:17:39.959Z"
+      }
     },
     "envelope": {
+      "description": "",
+      "references": [],
       "attachments": []
     },
-    "revision": 3
+    "revision": 3,
+    "rangeBase": "8f72e2055cdea901c00903f3c0c645058a7daf45"
   },
   "body": {
     "summary": {

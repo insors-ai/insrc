@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 20,
-        "contentHash": "9c355d74421699d4e42247bd204c5179f0a8266446951855d06209f4f9e64de5",
-        "at": "2026-11-30T15:17:33.127Z",
+        "number": 21,
+        "contentHash": "2aef65d9ab0bfad5d1f1d14328be30669113709ee449d5a889a2727ef27b8136",
+        "at": "2026-11-30T16:46:18.570Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T15:17:32.859Z",
+    "updatedAt": "2026-11-30T16:46:18.308Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 20
+    "revision": 21
   },
   "body": {
     "tasks": [
@@ -1481,8 +1481,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "e63402792",
-        "ranAt": "2026-11-30T15:17:32.859Z",
+        "commit": "9958e07ab",
+        "ranAt": "2026-11-30T16:46:18.308Z",
         "testsPassed": false,
         "tests": [
           {
@@ -1493,7 +1493,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
             }
           },
           {
@@ -1504,7 +1504,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
             }
           },
           {
@@ -1515,7 +1515,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
             }
           },
           {
@@ -1650,6 +1650,42 @@
               }
             ],
             "files": []
+          },
+          {
+            "name": "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+                "title": "configured text serialization preserves shared handler ownership and every other option",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
+                "title": "scratch exact configured codec and real blob worker agree under packaged CSP",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
+                "title": "scratch packaged host worker independently validates Markdown without DOM or native access",
+                "result": "pass"
+              }
+            ],
+            "files": []
           }
         ],
         "files": [
@@ -1657,7 +1693,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 451,
+            "durationMs": 418,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1714,7 +1750,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 491,
+            "durationMs": 455,
             "titles": [
               {
                 "title": "scratch resolver returns stable home/basename identity without reading content or writing",
@@ -1811,7 +1847,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 456,
+            "durationMs": 414,
             "titles": [
               {
                 "title": "renderer retirement releases obsolete work and preserves latest idle deadline without worker churn",
@@ -1848,7 +1884,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7260,
+            "durationMs": 7064,
             "titles": [
               {
                 "title": "real configured and host worker candidate reuse preserves fidelity and cold fallback",
@@ -1861,7 +1897,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6462,
+            "durationMs": 6498,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -2026,7 +2062,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 503,
+            "durationMs": 487,
             "titles": [
               {
                 "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
@@ -2071,7 +2107,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1354,
+            "durationMs": 1292,
             "titles": [
               {
                 "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
@@ -2096,7 +2132,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1857,
+            "durationMs": 1681,
             "titles": [
               {
                 "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
@@ -2113,7 +2149,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3040,
+            "durationMs": 2824,
             "titles": [
               {
                 "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
@@ -2130,10 +2166,48 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1884,
+            "durationMs": 1720,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1225,
+            "titles": [
+              {
+                "title": "configured text serialization preserves shared handler ownership and every other option",
+                "result": "pass"
+              },
+              {
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1848,
+            "titles": [
+              {
+                "title": "scratch worker bounds startup timeout cancellation epoch and queued data transfer",
+                "result": "pass"
+              },
+              {
+                "title": "scratch exact configured codec and real blob worker agree under packaged CSP",
+                "result": "pass"
+              },
+              {
+                "title": "scratch packaged host worker independently validates Markdown without DOM or native access",
                 "result": "pass"
               }
             ],

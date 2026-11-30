@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 73 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 77 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -263,21 +263,21 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t10
 
-Run at 2026-11-30T15:17:32.859Z on commit `e63402792`. Tests check: **failed**. 17 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-11-30T16:46:18.308Z on commit `9958e07ab`. Tests check: **failed**. 21 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 reported as failed by the builder: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts; Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample; Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts
 
 **live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
 
 **live: Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
 
 **live: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json — floor timing passed; mandatory current authoring failed before current performance; complete two-host qualification is not claimed.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
 
 **unit: Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership**
 
@@ -326,17 +326,33 @@ Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/lin
 | pass | caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` |
 | pass | actual nested CodeMirror folds reveal exact current Find highlights while locked and editable | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` |
 
+**unit: Configured text serializer restores canonical whitespace escaping without mutating shared handler maps**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | configured text serialization preserves shared handler ownership and every other option | `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` |
+| pass | canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict | `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` |
+
+**integration: Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | scratch exact configured codec and real blob worker agree under packaged CSP | `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` |
+| pass | scratch packaged host worker independently validates Markdown without DOM or native access | `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` |
+
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.5 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
 | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.1 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.9 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` | 0 | 2 | 1.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` | 0 | 3 | 1.8 s |  |

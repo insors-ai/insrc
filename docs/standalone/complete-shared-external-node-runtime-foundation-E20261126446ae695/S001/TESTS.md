@@ -527,7 +527,7 @@ Run at 2026-11-28T18:52:29.333Z on commit `ff532f849`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-11-30T00:02:13.725Z on commit `26ff0cc73`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-30T15:28:38.488Z on commit `d8fc198de`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **smoke: descriptor2-and-dev-receipt2-application-only-with-public-manifest1-unchanged**
 
@@ -586,13 +586,13 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/bundle.test.ts` | 0 | 1 | 0.3 s |  |
-| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.2 s |  |
-| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 70 s |  |
+| `src/installer/__tests__/bundle.test.ts` | 0 | 1 | 0.4 s |  |
+| `src/installer/__tests__/dev-metadata.test.ts` | 0 | 1 | 0.3 s |  |
+| `src/installer/__tests__/dev-runtime.test.ts` | 0 | 1 | 65 s |  |
 | `src/installer/__tests__/install-retry.test.ts` | 0 | 2 | 0.6 s |  |
 | `src/installer/__tests__/owned-runtime-home.test.ts` | 0 | 4 | 0.3 s |  |
 | `src/installer/__tests__/qualification-runtime.test.ts` | 0 | 1 | 2.2 s |  |
-| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 150.3 s |  |
+| `src/installer/__tests__/terminal-install.test.ts` | 0 | 3 | 144.8 s |  |
 
 ## t10
 

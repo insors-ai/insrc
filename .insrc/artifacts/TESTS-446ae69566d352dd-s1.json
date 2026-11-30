@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 43,
-        "contentHash": "70a874084e0055f7b502e8c7f73feae3b2c71350e295c8d522f2e18b8741f766",
-        "at": "2026-11-30T13:39:40.510Z",
+        "number": 44,
+        "contentHash": "7d8282a310aa54ecf5556893f28217fad6bfb8f09fb61e231531110542225546",
+        "at": "2026-11-30T15:28:38.531Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-30T13:39:40.461Z",
+    "updatedAt": "2026-11-30T15:28:38.488Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 43
+    "revision": 44
   },
   "body": {
     "tasks": [
@@ -2212,8 +2212,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "26ff0cc73",
-        "ranAt": "2026-11-30T00:02:13.725Z",
+        "commit": "d8fc198de",
+        "ranAt": "2026-11-30T15:28:38.488Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2367,7 +2367,7 @@
             "file": "src/installer/__tests__/bundle.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 285,
+            "durationMs": 418,
             "titles": [
               {
                 "title": "bundle descriptor2 and installed receipts preserve public manifest1 and reject embedded format1",
@@ -2380,7 +2380,7 @@
             "file": "src/installer/__tests__/dev-metadata.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 244,
+            "durationMs": 276,
             "titles": [
               {
                 "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
@@ -2393,7 +2393,7 @@
             "file": "src/installer/__tests__/dev-runtime.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 69963,
+            "durationMs": 65018,
             "titles": [
               {
                 "title": "dev candidate opening reuses the bundle runtime read-only and rejects missing runtime or foreign process",
@@ -2406,7 +2406,7 @@
             "file": "src/installer/__tests__/install-retry.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 638,
+            "durationMs": 637,
             "titles": [
               {
                 "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
@@ -2423,7 +2423,7 @@
             "file": "src/installer/__tests__/owned-runtime-home.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 278,
+            "durationMs": 281,
             "titles": [
               {
                 "title": "owned runtime cleanup disposes the declared esbuild internal pair only after original actor and resource closure",
@@ -2448,7 +2448,7 @@
             "file": "src/installer/__tests__/qualification-runtime.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2208,
+            "durationMs": 2216,
             "titles": [
               {
                 "title": "native qualifier preserves a pre-publication runtime failure and closes its original resources",
@@ -2461,7 +2461,7 @@
             "file": "src/installer/__tests__/terminal-install.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 150276,
+            "durationMs": 144839,
             "titles": [
               {
                 "title": "ready commit and lock release precede same terminal installed TUI",

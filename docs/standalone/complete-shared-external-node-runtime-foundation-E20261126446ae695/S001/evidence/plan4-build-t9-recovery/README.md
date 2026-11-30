@@ -34,3 +34,9 @@ accepted current run and retain the failed attempts separately. The archive
 contains the original TAP and closure journals. Fresh native qualification is
 owned by T10, with the first attempts recorded in
 [T10 evidence](../plan4-build-t10-recovery/README.md).
+
+The T9 MCP response reached its five-minute client timeout. The daemon
+completed the original validation call and recorded a pass with clean
+typecheck at 2026-11-30T15:31:07.758Z in BUILD and TESTS revision 44.
+[Registered evidence](registered-build-round.json) preserves the exact task
+round and case results. The temporary command settings were restored.

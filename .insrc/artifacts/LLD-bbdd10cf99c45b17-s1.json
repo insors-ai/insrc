@@ -1,0 +1,498 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796030714933-bcqu4f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T09:34:33.262Z",
+    "epicCreatedAt": "2026-11-30T09:34:33.262Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 551911,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "bbdd10cf99c45b17",
+    "epicSlug": "add-governed-approval-gated-correction-action",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796030714933-bcqu4f",
+    "hldEffectiveHash": "bbdd10cf99c45b17340797a284c18e18a28a3d4befaf8b7ca78b697d4c6b6b6f",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Add a governed, approval-gated correction action for lifecycle-managed artifacts",
+    "standalone": true,
+    "sizeClass": "feature",
+    "triageRationale": "This is a net-new capability, not a patch to misbehaving logic: checkHeadIntegrity's 'hash-mismatch' refusal in src/workflow/artifact-core/lifecycle.ts is working exactly as designed and tested (lifecycle-adopt.test.ts's own 'hash-mismatch' case asserts it is refused with nothing written or logged, by design). No existing operation covers this: the OPERATIONS enum in src/workflow/artifact-core/history.ts has no correction/repair/re-hash action.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "83c2c950fdf2931fc6a59540627bd8140ebaddb7e1c01491ebf2864513db83d5",
+        "at": "2026-11-30T09:34:35.795Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T09:37:53.466Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9c31fe6975e1ae33235f3cc2bd40d8a98122e04a"
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story adds a 'correct' lifecycle operation so a stuck, hash-mismatched artifact (one whose content was edited by hand after approval, leaving its recorded contentHash stale) can be legally repaired instead of permanently blocked. A human reviews the artifact's current content, gives explicit in-chat approval naming the correction, and that approval -- together with its timestamp -- is written as a first-class ChangeLogEntry through the same History/sidecar mechanism every other lifecycle operation already uses. The fix reuses the existing apply(id, op, by, ...) entry point and contentHash() function rather than adding a parallel write path.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Add a governed, approval-gated correction action for lifecycle-managed artifacts"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "apply",
+          "signature": "apply(id: string, op: Operation, by: Actor, detail: TransitionDetail = {}, ctx: EvidenceContext = {}): Promise<ApplyResult>",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "purpose": "The lifecycle-managed artifact's id (e.g. TASK-<epicHash>-s6-t1).",
+              "optional": false
+            },
+            {
+              "name": "op",
+              "type": "Operation",
+              "purpose": "Now additionally accepts the new 'correct' literal.",
+              "optional": false
+            },
+            {
+              "name": "by",
+              "type": "Actor",
+              "purpose": "The approving human; already required by every operation -- for 'correct' this becomes the record of WHO authorized the repair.",
+              "optional": false
+            },
+            {
+              "name": "detail",
+              "type": "TransitionDetail",
+              "purpose": "Unchanged shape; 'correct' reads no new fields from it.",
+              "optional": true
+            },
+            {
+              "name": "ctx",
+              "type": "EvidenceContext",
+              "purpose": "Unchanged; passed through as today.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ApplyResult>",
+            "meaning": "The reconciled Lifecycle (new revision.number + fresh contentHash, status unchanged) plus the written ChangeLogEntry (operation: 'correct', actor + timestamp first-class)."
+          },
+          "errors": [
+            {
+              "type": "IllegalTransitionError",
+              "condition": "'correct' attempted on an artifact whose current lifecycle.status is not in NON_TERMINAL."
+            }
+          ],
+          "preconditions": [
+            "Caller already resolved a human 'yes' for this specific correction, enforced one layer up at the MCP tool."
+          ],
+          "postconditions": [
+            "meta.lifecycle.revision.contentHash now equals contentHash(artifact.description, artifact.payload) computed against the CURRENT on-disk content.",
+            "meta.lifecycle.revision.number is incremented by 1 from its prior (stale) value.",
+            "checkHeadIntegrity on the artifact now returns {ok: true}.",
+            "A new ChangeLogEntry with operation:'correct', the approving actor, and the approval timestamp is appended to the artifact's change log."
+          ]
+        },
+        {
+          "name": "nextLifecycle",
+          "signature": "nextLifecycle(a: Pick<Artifact<unknown>, 'id' | 'lifecycle'>, op: Operation, by: Actor, at: string, detail: TransitionDetail = {}): Lifecycle",
+          "parameters": [
+            {
+              "name": "op",
+              "type": "Operation",
+              "purpose": "Gains a new case for 'correct', the only case that recomputes lc.revision itself.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Lifecycle",
+            "meaning": "For op='correct': {...lc, revision: {number: lc.revision.number + 1, contentHash: contentHash(a.description, a.payload), at, by}}."
+          },
+          "errors": [
+            {
+              "type": "IllegalTransitionError",
+              "condition": "Same from/to legality check every other LIFECYCLE_TABLE-driven operation already goes through."
+            }
+          ],
+          "preconditions": [
+            "a.lifecycle.status is in LIFECYCLE_TABLE['correct'].from (NON_TERMINAL)."
+          ],
+          "postconditions": [
+            "Returned Lifecycle's revision reflects the artifact's REAL current content."
+          ]
+        },
+        {
+          "name": "insrc_workflow_correct",
+          "signature": "insrc_workflow_correct({ artifactPath: string, repo?: string, note: string }): Promise<{ corrected: { path: string, priorHash: string, newHash: string, revision: number } } | { refused: { path: string, reason: string } }>",
+          "parameters": [
+            {
+              "name": "artifactPath",
+              "type": "string",
+              "purpose": "Absolute path of the artifact's .json record.",
+              "optional": false
+            },
+            {
+              "name": "repo",
+              "type": "string",
+              "purpose": "Absolute path of the registered repo; defaults the same way every other insrc_workflow_* tool does.",
+              "optional": true
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "purpose": "The human's own stated reason for the correction, recorded verbatim as this ChangeLogEntry's outcome.summary.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{corrected:{...}} | {refused:{...}}>",
+            "meaning": "corrected on success; refused when there is nothing to correct or the artifact is not eligible."
+          },
+          "errors": [
+            {
+              "type": "LifecycleConflictError",
+              "condition": "Not expected on this path -- 'correct' is deliberately excluded from INTEGRITY_CHECKED."
+            }
+          ],
+          "preconditions": [
+            "This MCP tool REQUIRES the caller to have already run insrc_present and received the user's explicit in-chat yes naming the correction."
+          ],
+          "postconditions": [
+            "Same as apply()'s postconditions for op='correct'."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Operation",
+        "change": "field-add",
+        "details": "Add the literal 'correct' to the closed union (types.ts:51-54). A non-breaking addition.",
+        "callSites": [
+          "src/workflow/artifact-core/types.ts:51-54"
+        ]
+      },
+      {
+        "entity": "LIFECYCLE_TABLE",
+        "change": "field-add",
+        "details": "Add `'correct': { from: NON_TERMINAL, to: 'same' }` (lifecycle.ts:38-53), mirroring 'record-override'/'mark-stale'/'ack-stale'.",
+        "callSites": [
+          "src/workflow/artifact-core/lifecycle.ts:36-53"
+        ]
+      },
+      {
+        "entity": "Lifecycle.revision",
+        "change": "invariant-change",
+        "details": "Previously every nextLifecycle case left lc.revision untouched. The new 'correct' case is the first LIFECYCLE_TABLE-driven operation that recomputes revision.number/contentHash directly -- a deliberate, narrow exception scoped to exactly the operation whose purpose is reconciling a revision that already silently went stale.",
+        "callSites": [
+          "src/workflow/artifact-core/lifecycle.ts:211-233",
+          "src/workflow/artifact-core/lifecycle-service.ts:103-108"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "'correct' attempted on an artifact whose current lifecycle.status is NOT in NON_TERMINAL (e.g. 'withdrawn', 'superseded').",
+          "detection": "nextLifecycle's existing from/to legality check (lifecycle.ts:216-218) finds LIFECYCLE_TABLE['correct'].from (NON_TERMINAL) does not include the artifact's current status.",
+          "response": "Throws IllegalTransitionError before any write or log entry.",
+          "userImpact": "insrc_workflow_correct surfaces a clear refusal naming the status; nothing on disk changes.",
+          "recoverable": true
+        },
+        {
+          "scenario": "insrc_workflow_correct is invoked against an artifact that checkHeadIntegrity already reports {ok:true} for.",
+          "detection": "The MCP tool itself runs checkHeadIntegrity as a pre-check before ever calling apply().",
+          "response": "Returns {refused:{path, reason:'no hash mismatch -- nothing to correct'}} without calling apply() at all.",
+          "userImpact": "Caller is told plainly there was nothing to fix; no side effects.",
+          "recoverable": true
+        },
+        {
+          "scenario": "insrc_workflow_correct is invoked against an artifact whose checkIntegrity failure reason is 'head-ahead-of-log' or 'log-ahead-of-head' rather than 'hash-mismatch'.",
+          "detection": "The MCP tool's own pre-check reads the Integrity result's reason field; 'hash-mismatch' is the only reason this tool acts on.",
+          "response": "Returns {refused:{path, reason:'this is a head-ahead-of-log case, already handled by the normal adoption path -- not what correct is for'}}.",
+          "userImpact": "Caller is redirected to the correct existing mechanism.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The artifactPath does not resolve to a real, existing artifact.",
+          "detection": "The underlying store lookup fails to find the artifact.",
+          "response": "Throws the existing ArtifactNotFoundError; apply() is never reached.",
+          "userImpact": "Clear error naming the missing artifact/path.",
+          "recoverable": true
+        },
+        {
+          "scenario": "insrc_workflow_correct is called by an agent that skipped the present-ask-approve discipline.",
+          "detection": "None in code -- apply()/nextLifecycle have no way to verify an out-of-band chat approval genuinely happened; identical to the existing trust boundary every other lifecycle operation already has.",
+          "response": "The correction executes and logs normally; no code-level signal distinguishes a disciplined call from an undisciplined one.",
+          "userImpact": "An illegitimate correction could in principle be logged as if approved -- a known, accepted limitation shared with every other lifecycle action, not new. The audit trail at least makes it discoverable after the fact, unlike today's hand-edit path which leaves no record at all.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Artifact's stale contentHash was originally computed over an empty/near-empty body, later hand-edited to add substantial real content.",
+          "expected": "'correct' recomputes contentHash() against whatever is CURRENTLY on disk, with no special-casing."
+        },
+        {
+          "input": "Several TASK records across the same Story all have independent hash-mismatches at once.",
+          "expected": "Each is corrected with its own separate insrc_workflow_correct call; this Story does NOT add a batch/sweep correction tool."
+        },
+        {
+          "input": "An artifact with no prior change-log entries whose head is one revision past a genuine 'head-ahead-of-log' adoption case.",
+          "expected": "insrc_workflow_correct's own pre-check distinguishes this from a true hash-mismatch and refuses accordingly."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Every ChangeLogEntry already requires actor+timestamp on every entry regardless of operation (types.ts:58-70) -- 'correct' must not special-case this away.",
+          "source": "c1"
+        },
+        {
+          "text": "checkIntegrity only runs for operations in INTEGRITY_CHECKED=['approve','review','complete'] (lifecycle-service.ts:67) -- 'correct' must NOT be added to that list.",
+          "source": "c2"
+        },
+        {
+          "text": "No existing lifecycle operation performs a governed content/hash correction, and a separate existing 'adoption' mechanism already handles head-ahead-of-log -- 'correct' must not duplicate or interfere with that path.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Exercise the new 'correct' Operation through LifecycleService.apply/nextLifecycle in isolation, mirroring lifecycle-adopt.test.ts's own Kit/service harness style.",
+          "subjects": [
+            "src/workflow/artifact-core/lifecycle.ts (LIFECYCLE_TABLE['correct'], nextLifecycle's new case)",
+            "src/workflow/artifact-core/lifecycle-service.ts (LifecycleService.apply with op='correct')",
+            "src/workflow/artifact-core/lifecycle.ts (checkHeadIntegrity, contentHash)"
+          ],
+          "fixturesNeeded": [
+            "A seeded artifact head hand-mutated without bumping revision.number/contentHash, reproducing a genuine hash-mismatch",
+            "A seeded artifact in a TERMINAL status for the illegal-transition error case",
+            "A seeded artifact with no mismatch at all for the no-op refusal case"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise insrc_workflow_correct end-to-end against a real on-disk artifact file, the same shape as Story s6's own concrete t1 repro.",
+          "subjects": [
+            "The new insrc_workflow_correct MCP tool",
+            "A real TASK-*.json artifact fixture with a stale meta.lifecycle.revision.contentHash"
+          ],
+          "fixturesNeeded": [
+            "A temp-directory artifact fixture with body.summary hand-edited after approval, matching Story s6's TASK-639cd2159a87aedb-s6-t1.json defect shape"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "unit: nextLifecycle(op='correct') recomputes revision.contentHash via contentHash() and checkHeadIntegrity reports {ok:true} afterward",
+            "integration: insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "unit: the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields",
+            "integration: the caller-supplied actor appears verbatim as the logged entry's actor.id"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "unit: readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "unit: 'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture, proving type-agnostic behavior"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "unit: 'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged",
+            "integration: insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical",
+            "integration: insrc_workflow_correct against a head-ahead-of-log fixture refuses, distinguishing it from true hash-mismatch",
+            "integration: insrc_workflow_correct against a nonexistent artifactPath throws ArtifactNotFoundError"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "unit: reproduces lifecycle-adopt.test.ts's own 'hash-mismatch' repro case and shows 'correct' is now the resolution path that suite documents as missing"
+          ]
+        }
+      ],
+      "testFramework": "node:test"
+    },
+    "migration": {
+      "stateBefore": "Operation (types.ts:51-54) is a closed union of 18 values with no correction/repair member. INTEGRITY_CHECKED (lifecycle-service.ts:67) is ['approve','review','complete']. No existing artifact has ever had an Operation value outside today's 18-member union logged against it.",
+      "stateAfter": "Operation has a 19th member, 'correct'. LIFECYCLE_TABLE has one more row. nextLifecycle has one more switch case. INTEGRITY_CHECKED is UNCHANGED. A new insrc_workflow_correct MCP tool exists. No existing artifact's stored data changes merely by this code shipping.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add 'correct' to the Operation union in types.ts.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the 'correct' row to LIFECYCLE_TABLE in lifecycle.ts.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the 'correct' case to nextLifecycle's switch.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Confirm 'correct' is NOT added to INTEGRITY_CHECKED.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Add the insrc_workflow_correct MCP tool.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "No backfill or data rewrite of existing artifacts.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Purely additive: a new Operation union member, a new LIFECYCLE_TABLE row, a new switch case, and a new MCP tool. No existing Operation value, LIFECYCLE_TABLE row, or nextLifecycle case is modified or removed. INTEGRITY_CHECKED staying unchanged is itself a backward-compatibility guarantee.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "New 'correct' Operation, hash-reconciliation only",
+        "oneLineSummary": "Add 'correct' to the Operation union + LIFECYCLE_TABLE (status-preserving, skips INTEGRITY_CHECKED) with a nextLifecycle case that recomputes revision.contentHash/number from current content; expose via a new insrc_workflow_approve mode gated by present-ask-approve.",
+        "approach": "Add 'correct' as an 18th Operation value in types.ts. Add `'correct': { from: NON_TERMINAL, to: 'same' }` to LIFECYCLE_TABLE in lifecycle.ts (mirrors 'record-override'/'mark-stale' shape: status-preserving). Add a `case 'correct':` to nextLifecycle's switch that computes `contentHash(a.description, a.payload)` against the artifact's CURRENT content and returns `{...lc, revision: {number: lc.revision.number + 1, contentHash: fresh, at, by}}` -- the one case that touches lc.revision instead of leaving it alone. Deliberately do NOT add 'correct' to INTEGRITY_CHECKED (lifecycle-service.ts:67) -- apply() skips checkIntegrity for any op not in that list, which is exactly what lets 'correct' run against an artifact currently failing checkHeadIntegrity. Expose through LifecycleService.apply(id, 'correct', userActor, {...}), called from a new mode on the MCP surface (e.g. insrc_workflow_approve's own tool, or a sibling insrc_workflow_correct) that: reads the artifact, computes stored-vs-fresh hash, requires insrc_present + an explicit in-chat yes naming the correction before calling apply. The correction's own ChangeLogEntry gets actor+timestamp for free via the existing apply() plumbing (no special-casing needed, confirmed in s1's grounding) -- it does NOT touch body/description/citations, only reconciles the stale hash field to match content that is ASSUMED already correct going in.",
+        "pros": [
+          "Smallest change that satisfies the Story as stated: one new Operation, one new LIFECYCLE_TABLE row, one new nextLifecycle case, one new MCP exposure point.",
+          "Reuses the exact apply(id, op, by, detail, ctx) entry point and ChangeLogEntry shape every other operation already uses -- actor+timestamp come for free, no new logging mechanism.",
+          "Composable with the existing lifecycle-adopt.test.ts suite's own framing: this is literally the 'a person has to resolve it' step that suite documents as missing, now made real."
+        ],
+        "cons": [
+          "Does not help the (more general) case where the hand-edit ALSO needs correcting at the same time as the hash -- a caller must still hand-edit the body first, then separately run this correction, which is two uncontrolled steps around one governed one.",
+          "A correction is only as legal as the human verifying the CURRENT body is actually what was intended; this alternative gives the human no structured diff of what changed since the stale revision was approved (no 'before' snapshot exists to diff against, since the hand-edit already overwrote it) -- the approval is necessarily a statement of trust in the current content, not a reviewed diff."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "New 'correct' Operation that can also apply a body edit atomically",
+        "oneLineSummary": "Same lifecycle plumbing as a1, but the exposed tool also accepts an optional new body/description/citations payload, writing the content change (via the existing writeArtifact 'content' kind) and the 'correct' log entry in one governed, approval-gated call.",
+        "approach": "Everything in a1, PLUS: the exposed MCP call accepts an optional `content` payload (new body/description/citations). When present, it first calls writeArtifact(path, {...head, body: content.body, ...}, 'content') -- the EXISTING, already-correct raw-write path (src/workflow/storage.ts:178-182) that properly reconciles revision.number/contentHash when prior differs from next -- then immediately calls LifecycleService.apply(id, 'correct', userActor, {...}) to log the human's approval of that specific change as a ChangeLogEntry, closing the loop so NO caller (human or agent) ever needs an out-of-band JSON hand-edit again, for a correction OR for the original kind of mistake that caused this Story. When `content` is omitted, behaves exactly like a1 (hash-only reconciliation for an already-correct body).",
+        "pros": [
+          "Closes the root cause, not just the symptom: eliminates the LAST remaining reason anyone would ever hand-edit a lifecycle artifact's JSON directly, including the original mistake that caused Story s6's own t1 mismatch.",
+          "Still reuses writeArtifact's own existing, tested content-diffing logic (storage.ts) rather than reimplementing hash/revision computation a second time.",
+          "The approval the human gives is now meaningfully informed by an actual proposed diff (old body vs. new body), not just a bare 'trust the current content' statement like a1."
+        ],
+        "cons": [
+          "Larger surface: the tool's own input schema now needs to validate/sanitize an arbitrary new body payload for ANY artifact type (TASK/STORY/BUILD/PLAN/LLD/...), each with its own body shape -- more validation logic than a1's fixed hash-only path.",
+          "Overlaps functionally with writeArtifact's own direct callers (gates.ts, orchestrator.ts, tracker/attach.ts, etc.) -- needs care that this new path doesn't become a second, parallel way to mutate content that drifts from how those call sites already do it."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Satisfies the same constraints as a1 but adds body-editing scope the Story never asked for -- a reasonable future Story, not this one."
+      },
+      {
+        "id": "a3",
+        "name": "No Operation union change -- ad-hoc repair write with a plain audit note",
+        "oneLineSummary": "Skip extending Operation/LIFECYCLE_TABLE entirely; on a detected hash-mismatch, have insrc_workflow_approve itself recompute and patch revision.contentHash via a raw write, recording the actor/timestamp as free-text metadata rather than a real ChangeLogEntry.",
+        "approach": "insrc_workflow_approve catches the LifecycleConflictError('hash-mismatch'), computes the fresh hash via the existing contentHash() export, and -- after presenting + an explicit yes -- writes the corrected meta.lifecycle.revision.contentHash directly to the artifact's JSON file, appending a note (e.g. into meta.envelope.description or a new non-schema field) recording who approved it and when. No change to Operation, LIFECYCLE_TABLE, nextLifecycle, or History/sidecar.",
+        "pros": [
+          "Smallest possible code diff: touches only the MCP tool layer, no change to the closed Operation union or the lifecycle state machine at all.",
+          "No risk of a new Operation value interacting badly with existing LIFECYCLE_TABLE transitions, cascades, or unit roll-up logic."
+        ],
+        "cons": [
+          "Fails the Story's own explicit requirement: the approving actor + timestamp end up as ad-hoc, non-schema metadata instead of a first-class ChangeLogEntry logged through the SAME History/sidecar mechanism every other operation uses -- NOT verifiable 'purely from the artifact's own audit trail' the way approve/review already are, since there's no real log entry to query.",
+          "Reintroduces exactly the kind of informal, outside-the-governed-path write this Story exists to eliminate -- just with an approval step bolted on, not a structurally auditable correction."
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": "Fails the two constraints that matter most (first-class audit-trail fields, History/sidecar logging) by design -- included only to make that tradeoff explicit."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Story (triage routed this request directly to a standalone design.story, no parent Epic/HLD); nothing has been built yet to analyse.",
+      "storiesCovered": [],
+      "findings": "",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts:89-180",
+      "quotedText": "LifecycleService.apply signature, Operation union, ChangeLogEntry shape (also src/workflow/artifact-core/types.ts:51-70)"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts:67",
+      "quotedText": "INTEGRITY_CHECKED gating (also lifecycle-service.ts:103-108) and nextLifecycle's per-Operation switch (also src/workflow/artifact-core/lifecycle.ts:36-53,211-233)"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/__tests__/lifecycle-adopt.test.ts:88-114",
+      "quotedText": "capability-discovery grep confirming no existing correction operation (also src/workflow/artifact-core/history.ts and src/workflow/artifact-core/store.ts:70)"
+    }
+  ]
+}

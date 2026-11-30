@@ -730,7 +730,20 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     return safe;
   };
   const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
-  const rowKey = (r: unknown): string => JSON.stringify(r);
+  /**
+   * A row's identity for content merges: stable stringify (object keys sorted), so rows with the
+   * same fields in a different property order are recognized as the same row, not a duplicate.
+   */
+  const rowKey = (v: unknown): string => {
+    if (Array.isArray(v)) return `[${v.map(rowKey).join(',')}]`;
+    if (v !== null && typeof v === 'object') {
+      const entries = Object.keys(v as Record<string, unknown>)
+        .sort()
+        .map((k) => `${JSON.stringify(k)}:${rowKey((v as Record<string, unknown>)[k])}`);
+      return `{${entries.join(',')}}`;
+    }
+    return JSON.stringify(v) ?? 'null';
+  };
   /**
    * Copy the session into the write destination: whole-transcript clone when the destination lacks
    * it, otherwise a CONTENT UNION of the diverged copies (rows the destination lacks are appended),
@@ -772,10 +785,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     try {
       seed(id, deps.fallback, deps.local);
     } catch {
-      /* destination unavailable: the delegated op no-ops/logs on its own */
+      /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
-    deps.promoted?.note(id);
     op(deps.fallback);
+    // Record the handoff ONLY if the fallback really holds the session now — otherwise promoted
+    // reads would exclude the intact local source and hide its rows.
+    if (deps.fallback.get(id) !== undefined) deps.promoted?.note(id);
+    else deps.warn?.(`session ${id} could not be persisted to the private fallback either; it stays readable from the local root`);
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
@@ -814,9 +830,8 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         const cur = s.get(session.id);
         let merged = session;
         if (cur !== undefined && cur.transcript.length > 0) {
-          const key = (r: unknown): string => JSON.stringify(r);
-          const seen = new Set(session.transcript.map(key));
-          const extra = cur.transcript.filter((r) => !seen.has(key(r)));
+          const seen = new Set(session.transcript.map(rowKey));
+          const extra = cur.transcript.filter((r) => !seen.has(rowKey(r)));
           if (extra.length > 0) merged = { ...session, transcript: [...session.transcript, ...extra] };
         }
         s.save(merged);

@@ -458,6 +458,37 @@ test('createVerifiedStore: an unsafe append handoff UNIONS divergent rows from b
   assert.ok(promoted.ids().has('x1'));
 });
 
+test('createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallbackRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const boom = (): never => { throw new Error('disk full'); };
+  const fallback: ChatSessionStore = { ...fallbackRaw, save: boom, append: boom, setStatus: boom };
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const s0 = local.create('claude');
+  addRow(local, s0.id, '2026-01-01T00:00:00.000Z');
+  assert.throws(() => store.append(s0.id, { role: 'user', text: 'x', at: '2026-01-01T00:00:01.000Z' }), /disk full/);
+  assert.equal(promoted.ids().has(s0.id), false, 'no handoff recorded when the fallback did not persist the session');
+  assert.equal(store.get(s0.id)?.transcript.length, 1, 'the intact local source stays readable (promoted reads would have hidden it)');
+});
+
+test('createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  // the same row, with properties inserted in a different order
+  local.save({ ...base, transcript: [{ role: 'user', text: 'a', at: '2026-01-01T00:00:01.000Z' }] });
+  fallback.save({ ...base, transcript: [{ at: '2026-01-01T00:00:01.000Z', text: 'a', role: 'user' }] });
+  store.append('x1', { role: 'assistant', text: 'd', at: '2026-01-01T00:00:02.000Z' });
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((r) => r.text),
+    ['a', 'd'],
+    'key-order differences do not duplicate the shared row',
+  );
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

@@ -674,6 +674,40 @@ test('createVerifiedStore: a promoted id with a transiently UNREADABLE fallback 
   assert.ok(!store.list().some((c) => c.id === old.id), 'and it is not listed either');
 });
 
+test('createVerifiedStore: save() normalizes the SUPPLIED object to what was persisted (no duplicates left in the caller)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  fallback.save({ ...base, transcript: [r('b', '2026-01-01T00:00:02.000Z')] });
+  const supplied: ChatSession = { ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('a', '2026-01-01T00:00:01.000Z')] };
+  store.save(supplied);
+  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a', 'b'], 'the caller object is normalized to the persisted union — duplicates gone');
+});
+
+test('createVerifiedStore: a promoted read dedupes a fallback copy even when the local copy is absent', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  const dupRow = r('a', '2026-01-01T00:00:01.000Z');
+  let hideLocal = false;
+  const localView: ChatSessionStore = { ...local, get: (id) => (hideLocal ? undefined : local.get(id)) };
+  const store2 = createVerifiedStore({ local: localView, fallback, isLocalSafe: () => false, promoted });
+  local.save({ ...base, transcript: [dupRow] });
+  const s = store2.get('x1')!;
+  s.transcript.push(r('a2', '2026-01-01T00:00:02.000Z'));
+  store2.save(s); // promotes x1
+  assert.ok(promoted.ids().has('x1'));
+  // Fallback copy itself carries a duplicate (memento store stored it verbatim); local is absent.
+  fallback.save({ ...base, transcript: [dupRow, dupRow] });
+  hideLocal = true;
+  assert.equal(store2.get('x1')?.transcript.length, 1, 'the promoted single-copy read is deduplicated');
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

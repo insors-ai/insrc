@@ -851,10 +851,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         return out.length === s.transcript.length ? s : { ...s, transcript: out };
       };
       const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
-        if (other === undefined) return base;
         // Union by stable row content so rows from EITHER side stay visible — never hide
-        // fallback-only or local-only rows. The base is deduplicated too, and `seen` advances
-        // while filtering, so a duplicated row is never carried into the read.
+        // fallback-only or local-only rows. The base is ALWAYS deduplicated (even when the other
+        // copy is absent), and `seen` advances while filtering, so a duplicated row is never
+        // carried into the read.
         const baseRows: typeof base.transcript = [];
         const seen = new Set<string>();
         for (const r of base.transcript) {
@@ -863,6 +863,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           seen.add(k);
           baseRows.push(r);
         }
+        if (other === undefined) return baseRows.length === base.transcript.length ? base : { ...base, transcript: baseRows };
         const extra: typeof base.transcript = [];
         for (const r of other.transcript) {
           const k = rowKey(r);
@@ -923,13 +924,32 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // a content union — the object's rows in order, then any destination rows it lacks (rows
         // carry their own `at`, so identical JSON means the same row, not a repeat to keep).
         const cur = s.get(session.id);
-        let merged = session;
-        if (cur !== undefined && cur.transcript.length > 0) {
-          const seen = new Set(session.transcript.map(rowKey));
-          const extra = cur.transcript.filter((r) => !seen.has(rowKey(r)));
-          if (extra.length > 0) merged = { ...session, transcript: [...session.transcript, ...extra] };
+        // Content union, deduplicated on both sides: the object's own rows (duplicates collapsed)
+        // in order, then any destination rows it lacks.
+        const seen = new Set<string>();
+        const own: typeof session.transcript = [];
+        for (const r of session.transcript) {
+          const k = rowKey(r);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          own.push(r);
         }
+        const extra: typeof session.transcript = [];
+        if (cur !== undefined) {
+          for (const r of cur.transcript) {
+            const k = rowKey(r);
+            if (seen.has(k)) continue;
+            seen.add(k);
+            extra.push(r);
+          }
+        }
+        let merged = session;
+        if (extra.length > 0 || own.length !== session.transcript.length) merged = { ...session, transcript: [...own, ...extra] };
         s.save(merged);
+        // The supplied object is normalized to what was actually persisted (the file store
+        // dedupes/normalizes the object it saves; when we saved a merged clone, write the merged
+        // transcript back so the caller never holds rows the destination does not).
+        if (merged !== session && merged.transcript !== session.transcript) session.transcript = merged.transcript;
       }),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

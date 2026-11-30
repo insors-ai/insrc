@@ -594,11 +594,23 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
    * The store that owns an existing id: primary when it has it, else legacy, else primary (a new
    * id). Resolved from the HEAD LISTS (`list()` reads heads only), never from `get()` — the history
    * feed calls `hasMessages` per session, and `get()` parses (and can repair/truncate) the whole
-   * transcript file, which must not happen on a lightweight read path.
+   * transcript file, which must not happen on a lightweight read path. The ownership map is cached
+   * and rebuilt at most once per listing/writing pass, so a history feed (one `list()` + N
+   * `hasMessages`) costs O(1) head scans per store, not O(N).
    */
-  const ownerOf = (id: string): ChatSessionStore => {
-    if (primary.list().some((c) => c.id === id)) return primary;
-    return legacy.list().some((c) => c.id === id) ? legacy : primary;
+  let ownerCache: Map<string, ChatSessionStore> | undefined;
+  const owners = (): Map<string, ChatSessionStore> => {
+    if (ownerCache === undefined) {
+      const m = new Map<string, ChatSessionStore>();
+      for (const c of legacy.list()) m.set(c.id, legacy);
+      for (const c of primary.list()) m.set(c.id, primary); // primary wins
+      ownerCache = m;
+    }
+    return ownerCache;
+  };
+  const ownerOf = (id: string): ChatSessionStore => owners().get(id) ?? primary;
+  const invalidate = (): void => {
+    ownerCache = undefined;
   };
   /** Merge two id-keyed lists, `first` winning on a shared id. */
   const mergeById = <T extends { readonly id: string }>(first: ReadonlyArray<T>, second: ReadonlyArray<T>): T[] => {
@@ -610,24 +622,69 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
     // New sessions are always created in the project-local store.
-    create: (provider, run) => primary.create(provider, run),
-    draft: (provider, run) => primary.draft(provider, run),
+    create: (provider, run) => {
+      invalidate();
+      return primary.create(provider, run);
+    },
+    draft: (provider, run) => {
+      invalidate();
+      return primary.draft(provider, run);
+    },
     get: (id) => primary.get(id) ?? legacy.get(id),
-    list: () => mergeById(primary.list(), legacy.list()).sort(byUpdatedDesc),
+    list: () => {
+      invalidate(); // a fresh listing rebuilds the ownership map at most once
+      return mergeById(primary.list(), legacy.list()).sort(byUpdatedDesc);
+    },
     // Precedence is by OWNERSHIP, not OR-ed: a primary-owned id is answered by the primary alone,
     // so a legacy copy can neither add messages to an empty primary session nor resurface in the
     // active list when the primary's own record is filtered out (e.g. done + purged).
     hasMessages: (id) => ownerOf(id).hasMessages(id),
-    append: (id, entry) => ownerOf(id).append(id, entry),
-    save: (session) => ownerOf(session.id).save(session),
-    setStatus: (id, status) => ownerOf(id).setStatus(id, status),
+    append: (id, entry) => {
+      const o = ownerOf(id);
+      invalidate();
+      o.append(id, entry);
+    },
+    save: (session) => {
+      const o = ownerOf(session.id);
+      invalidate();
+      o.save(session);
+    },
+    setStatus: (id, status) => {
+      const o = ownerOf(id);
+      invalidate();
+      o.setStatus(id, status);
+    },
     activeChats: (nowMs) => {
+      invalidate();
       const primaryIds = new Set(primary.list().map((c) => c.id));
       return [
         ...primary.activeChats(nowMs),
         ...legacy.activeChats(nowMs).filter((a) => !primaryIds.has(a.id)),
       ];
     },
+  };
+}
+
+/**
+ * ISSUE-b16c94b48deb035a (code review rev9): a read-only facade over `read` whose WRITES go to
+ * `write`. Used for an UNVERIFIED storage root (e.g. a project-local dir git could not prove
+ * ignored): its existing sessions stay readable, but continuing one persists through the verified
+ * destination — never back into the unverified root — and the read-only file store underneath never
+ * repairs (truncates) torn rows there.
+ */
+export function createReadOnlyFacade(read: ChatSessionStore, write: ChatSessionStore): ChatSessionStore {
+  return {
+    create: (provider, run) => write.create(provider, run),
+    draft: (provider, run) => write.draft(provider, run),
+    get: (id) => read.get(id) ?? write.get(id),
+    list: () => read.list(),
+    hasMessages: (id) => read.hasMessages(id) || write.hasMessages(id),
+    append: (id, entry) => write.append(id, entry),
+    // Clone on save: the read store's cached object must stay pristine (the unverified root is
+    // never written, and its in-memory objects must not observe the continuation either).
+    save: (session) => write.save({ ...session, transcript: [...session.transcript] }),
+    setStatus: (id, status) => write.setStatus(id, status),
+    activeChats: (nowMs) => read.activeChats(nowMs),
   };
 }
 

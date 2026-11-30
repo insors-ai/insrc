@@ -103,6 +103,12 @@ export interface FileStoreLogger {
 export interface FileStoreDeps {
   /** The directory holding the session files. */
   readonly root: string;
+  /**
+   * ISSUE-b16c94b48deb035a: read-only mode for an UNVERIFIED root (one git could not prove
+   * ignored): reads work, torn-row repair is skipped (no truncate), and all writes are refused
+   * (no-op + warn) — continuations are redirected by the caller to a verified store.
+   */
+  readonly readOnly?: boolean;
   readonly fs?: SessionFilesFs;
   readonly now?: () => string;
   readonly genId?: () => string;
@@ -192,7 +198,7 @@ export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefi
  * to the end of the last complete line, so a later append starts on a clean line. A line in the
  * middle that is not JSON is skipped and the file is left as it is.
  */
-export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number } {
+export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number } {
   const text = fs.readText(path);
   if (text === undefined) return { rows: [], bytes: 0 };
   const lines = text.split('\n');
@@ -211,6 +217,7 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   if (lastLineTorn) keep -= (lines[lines.length - 1] ?? '').length + 1;
   if (keep === text.length) return { rows, bytes: byteLength(text) };
   const bytes = byteLength(text.slice(0, keep));
+  if (!repair) return { rows, bytes: byteLength(text) }; // read-only: never truncate
   log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
   fs.truncate(path, bytes);
   return { rows, bytes };
@@ -228,6 +235,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const paths = (id: string): SessionPaths => sessionPaths(deps.root, id);
+  // Read-only roots never write: no torn-row repair, and every mutating call is a logged no-op.
+  const writable = deps.readOnly !== true;
+  const refuseWrite = (what: string): void => {
+    if (writable) return;
+    log?.warn(`[chat] ${deps.root} is read-only (unverified); refusing ${what}`);
+  };
 
   // Only a positive integer is a cap, as in the Memento store; anything else is no cap.
   const maxSessions = deps.maxSessions !== undefined && deps.maxSessions >= 1 ? Math.floor(deps.maxSessions) : undefined;
@@ -274,7 +287,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const { rows, bytes } = readRows(fs, p.rows, log);
+      const { rows, bytes } = readRows(fs, p.rows, log, writable);
       const session = sessionOf(head, rows);
       tracked.set(session, { count: rows.length });
       rowsSeen.set(id, bytes);
@@ -321,6 +334,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const save = (incoming: ChatSession): void => {
+    refuseWrite('save'); if (!writable) return;
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     // Read the existing HEAD directly: a side-effect-free read, so the rowsSeen/cache bookkeeping
     // below is untouched.
@@ -420,6 +434,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
     },
     append(id: string, entry: TranscriptEntry): void {
+      refuseWrite('append'); if (!writable) return;
       const s = get(id);
       if (s === undefined) return; // missing or damaged: a no-op, as in the Memento store
       s.transcript.push(entry);
@@ -449,6 +464,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       return out;
     },
     setStatus(id: string, status: ChatStatus): void {
+      refuseWrite('setStatus'); if (!writable) return;
       const s = get(id);
       if (s === undefined) return; // missing or damaged: a no-op, as in the Memento store
       // mutate in place: this store keys row bookkeeping off object identity

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createInMemoryChatSessionStore, createMergedChatSessionStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore } from '../session-store.js';
+import { createInMemoryChatSessionStore, createMergedChatSessionStore, createReadOnlyFacade, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore } from '../session-store.js';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
 
 const ids = (prefix: string): { genId: () => string } => {
@@ -130,9 +130,12 @@ test('hasMessages is owner-routed: a legacy copy does not add messages to a prim
   assert.equal(legacy.hasMessages(dup.id), true);
   assert.equal(primary.hasMessages(dup.id), false);
   assert.equal(merged.hasMessages(dup.id), false, 'the primary owns the id, so only its rows count');
-  // And the other way around: a legacy-owned id answers from the legacy store.
+  // And the other way around: a legacy-owned id answers from the legacy store. (The history feed
+  // always enumerates first — merged.list() rebuilds the ownership map — so direct fixture writes
+  // to a store between merged calls are seen.)
   const old = legacy.create('codex');
   addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  merged.list();
   assert.equal(merged.hasMessages(old.id), true);
 });
 
@@ -184,6 +187,59 @@ test('nested merge (write target > other project-side candidate > legacy global)
   assert.ok(write.get(d.id));
   assert.equal(other.get(d.id), undefined);
   assert.equal(legacy.get(d.id), undefined);
+});
+
+// ---- code review rev9: read-only facade for an unverified root (finding 1) ----
+
+test('createReadOnlyFacade: reads come from the unverified root, writes persist through the verified target', () => {
+  const unverified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('u') });
+  const verified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('v') });
+  const old = unverified.create('claude');
+  addRow(unverified, old.id, '2026-01-01T00:00:00.000Z');
+  const facade = createReadOnlyFacade(unverified, verified);
+  // reads see the unverified root's session
+  assert.equal(facade.get(old.id)?.id, old.id);
+  assert.equal(facade.hasMessages(old.id), true);
+  assert.ok(facade.list().some((c) => c.id === old.id));
+  // a continuation (save/append) goes to the VERIFIED store, never back into the unverified root
+  const s = facade.get(old.id)!;
+  s.title = 'continued';
+  facade.save(s);
+  facade.append(old.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+  facade.setStatus(old.id, 'done');
+  assert.equal(verified.get(old.id)?.title, 'continued', 'continuation persisted through the verified destination');
+  assert.equal(verified.get(old.id)?.transcript.length, 2);
+  assert.equal(unverified.get(old.id)?.title, old.title, 'the unverified root is untouched by writes');
+  assert.equal(unverified.get(old.id)?.transcript.length, 1);
+  // new sessions are created in the verified store
+  const d = facade.draft('codex');
+  assert.ok(verified.list().length >= 1);
+  assert.equal(unverified.get(d.id), undefined);
+});
+
+// ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
+
+test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {
+  const { primary, legacy } = pair();
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const s = i % 2 === 0 ? legacy.create('claude') : primary.create('codex');
+    addRow(i % 2 === 0 ? legacy : primary, s.id, '2026-01-01T00:00:00.000Z');
+  }
+  // counting wrappers
+  let primaryLists = 0;
+  let legacyLists = 0;
+  const countPrimary: ChatSessionStore = { ...primary, list: () => { primaryLists++; return primary.list(); } };
+  const countLegacy: ChatSessionStore = { ...legacy, list: () => { legacyLists++; return legacy.list(); } };
+  const merged = createMergedChatSessionStore(countPrimary, countLegacy);
+  const beforeP = primaryLists;
+  const beforeL = legacyLists;
+  const chats = merged.list(); // the feed's enumeration
+  for (const c of chats) void merged.hasMessages(c.id); // the feed's filter
+  const dP = primaryLists - beforeP;
+  const dL = legacyLists - beforeL;
+  assert.equal(chats.length, N);
+  assert.ok(dP <= 2 && dL <= 2, `expected at most 2 list() scans per store (feed + one ownership build), got primary=${dP} legacy=${dL}`);
 });
 
 // ---- code review: shared-asset eviction guard (finding 3) ----

@@ -236,8 +236,13 @@ export interface SessionOutput {
   readTurnEndMarker(cursor: SegmentCursor): Promise<Extract<Marker, { kind: 'turn-end' }> | undefined>;
   /** Deletes a session's files (its session was removed). */
   remove(sessionId: string): Promise<void>;
-  /** Deletes the files of sessions not in `keep` that have not been written for `olderThanMs`. */
-  sweep(opts: { readonly olderThanMs: number; readonly keep: ReadonlySet<string> }): Promise<void>;
+  /**
+   * Deletes the files of sessions not in `keep` that have not been written for `olderThanMs`.
+   * ISSUE-b16c94b48deb035a: when `dead` is provided, ONLY those session ids are eligible — a
+   * positive-death set (e.g. evicted ids). Absence from `keep` is not evidence of death anymore:
+   * a head in another workspace may be invisible here, so unknown ids are always preserved.
+   */
+  sweep(opts: { readonly olderThanMs: number; readonly keep: ReadonlySet<string>; readonly dead?: ReadonlySet<string> | undefined }): Promise<void>;
   /**
    * E202611031bd72813:S001 t5: registers a long-lived reader cursor (the background observer's).
    * While registered, rollover keeps its generation readable (archived instead of discarded).
@@ -720,6 +725,8 @@ export function createSessionOutput(deps: SessionOutputDeps): SessionOutput {
         throw e;
       }
       const keep = new Set([...opts.keep].map(sessionFileName));
+      const dead = opts.dead === undefined ? undefined : new Set([...opts.dead].map(sessionFileName));
+      const eligible = (base: string): boolean => (dead !== undefined ? dead.has(base) : !keep.has(base));
       const bySession = new Map<string, string[]>();
       for (const name of names) {
         // Pin markers are managed by register/unregister/remove, never swept.
@@ -734,16 +741,21 @@ export function createSessionOutput(deps: SessionOutputDeps): SessionOutput {
           // An archive of a KEPT session is pruned by age like any other file — UNLESS a reader
           // still pins it (in-memory here, or a durable `.pin.<gen>.` marker from any process).
           if (keep.has(base)) {
+            // A kept session's unpinned archive is age-pruned like any other file; only a live
+            // pin protects it. (When `dead` is set, kept still wins: retained beats dead.)
             const pinnedHere = [...pinned.keys()].some((k) => k.startsWith(`${base}:${gen}:`)) || names.some((n) => n.startsWith(`${base}.pin.${gen}.`));
             if (pinnedHere) continue;
+            bySession.set(base, [...(bySession.get(base) ?? []), name]);
+            continue;
           }
+          if (!eligible(base)) continue;
           bySession.set(base, [...(bySession.get(base) ?? []), name]);
           continue;
         }
         const suffix = SUFFIXES.find((x) => name.endsWith(x));
         if (suffix === undefined) continue;
         const base = name.slice(0, -suffix.length);
-        if (keep.has(base)) continue;
+        if (!eligible(base)) continue;
         bySession.set(base, [...(bySession.get(base) ?? []), name]);
       }
       const cutoff = now() - opts.olderThanMs;

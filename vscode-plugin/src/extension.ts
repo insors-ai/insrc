@@ -77,11 +77,11 @@ import type { SqliteDatabase } from './chat/chat-queue-store.js';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
-import { createMergedChatSessionStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
+import { createMergedChatSessionStore, createReadOnlyFacade, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
 import { createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
@@ -684,14 +684,12 @@ export function activate(context: vscode.ExtensionContext): void {
     // store lists both (deduplicated by id, project-local winning) and routes each write to the
     // store that already owns the session. No schema change, no migration.
     const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
-    // The fallback is keyed by the project's repo key, so projects that fall back never share
-    // history; BOTH project-side candidates are read, so a flip between them never hides sessions.
-    const chatRepoKey = repoKeyOf(chatProjectRoot, {
-      gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || undefined,
-      realpath: (p) => realpathSync(p),
-    });
+    // The fallback is keyed by the canonical WORKSPACE path — the same identity the project-local
+    // root uses — so sibling workspace folders of one repo never share fallback history. BOTH
+    // project-side candidates are read, so a flip between them never hides sessions.
+    const projectStorageKey = createHash('sha256').update(realpathSync(chatProjectRoot)).digest('hex').slice(0, 16);
     const projectLocalRoot = projectChatSessionsRoot(chatProjectRoot);
-    const fallbackRoot = join(context.globalStorageUri.fsPath, 'chat-sessions', chatRepoKey);
+    const fallbackRoot = join(context.globalStorageUri.fsPath, 'chat-sessions', projectStorageKey);
     const chatStoreRoot = resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
     const otherProjectRoot = chatStoreRoot === projectLocalRoot ? fallbackRoot : projectLocalRoot;
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
@@ -700,23 +698,6 @@ export function activate(context: vscode.ExtensionContext): void {
     // against the GLOBAL roots: note every id a project-side store persists in one global registry
     // so another project's sweep never ages out this project's retained session files.
     const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    const projectChatStoreRaw = createFileChatSessionStore({ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    // The other project-side candidate (fallback dir or the unverified project-local dir): read for
-    // continuity across a root flip, uncapped, its own eviction also guarded below.
-    const otherProjectStore = createFileChatSessionStore({ root: otherProjectRoot, logger: panelLog, onEvict: (id) => onSessionEvict(id) });
-    const onSessionEvict = (id: string): void => {
-      // Refresh FIRST (ids() re-reads the file and updates health): an unreadable registry is a
-      // PARTIAL keep-set — never delete shared assets while it is unhealthy.
-      const known = knownChatIds.ids();
-      if (!knownChatIds.healthy()) return;
-      // A duplicate id can be owned by another store — or by another project's project-local
-      // store, visible only through the registry: delete the shared global assets only when NO
-      // owner retains the head any more.
-      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], known)) return;
-      void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
-      void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
-    };
     const noteIds = (raw: ChatSessionStore): ChatSessionStore => ({
       ...raw,
       create: (provider, run) => {
@@ -729,8 +710,34 @@ export function activate(context: vscode.ExtensionContext): void {
         raw.save(s);
       },
     });
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const projectChatStoreRaw = createFileChatSessionStore({ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    // The other project-side candidate (fallback dir, or the UNVERIFIED project-local dir when git
+    // could not prove it ignored): read for continuity across a root flip. An unverified root gets
+    // a read-only facade — its existing sessions stay readable (no torn-row repair there), but every
+    // write/continuation is persisted through the verified write target, never into the unsafe path.
+    const otherProjectStore = chatStoreRoot === projectLocalRoot
+      ? noteIds(createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, onEvict: (id) => onSessionEvict(id) }))
+      : createReadOnlyFacade(createFileChatSessionStore({ root: projectLocalRoot, readOnly: true, logger: panelLog }), noteIds(projectChatStoreRaw));
+    // Positive-death set for the age-based sweeps: only ids evicted through the guarded hook are
+    // eligible for deletion. Absence from the keep-set is NOT evidence of death (another workspace's
+    // head may be invisible here), so unknown files are always preserved.
+    const evictedIds = new Set<string>();
+    const onSessionEvict = (id: string): void => {
+      // Refresh FIRST (ids() re-reads the file and updates health): an unreadable registry is a
+      // PARTIAL keep-set — never delete shared assets while it is unhealthy.
+      const known = knownChatIds.ids();
+      if (!knownChatIds.healthy()) return;
+      // A duplicate id can be owned by another store — or by another project's project-local
+      // store, visible only through the registry: delete the shared global assets only when NO
+      // owner retains the head any more.
+      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], known)) return;
+      evictedIds.add(id); // positively dead: the age-based sweeps may now reclaim its files
+      void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
+      void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
+    };
     // Write target first (wins duplicates), then the other project-side candidate, then legacy global.
-    const chatStore = createMergedChatSessionStore(noteIds(projectChatStoreRaw), createMergedChatSessionStore(noteIds(otherProjectStore), legacyChatStore));
+    const chatStore = createMergedChatSessionStore(noteIds(projectChatStoreRaw), createMergedChatSessionStore(otherProjectStore, legacyChatStore));
     // Backfill the registry with heads the project-side stores ALREADY hold (written before the
     // registry existed, or whose append failed before a restart): they must be protected too.
     for (const c of projectChatStoreRaw.list()) knownChatIds.note(c.id);
@@ -753,10 +760,10 @@ export function activate(context: vscode.ExtensionContext): void {
     // skip the age-based sweeps this start rather than delete retained files against a partial keep-set.
     if (knownChatIds.healthy()) {
       void chatOutput
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds })
         .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));
       void chatAttachments
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds })
         .catch((e: unknown) => panelLog.warn(`chat attachments sweep failed: ${String(e)}`));
     } else {
       panelLog.warn('known chat-session ids unreadable; skipping the age-based output/attachment sweep this start');

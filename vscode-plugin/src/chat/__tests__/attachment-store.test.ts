@@ -164,6 +164,24 @@ test('attachment store: sweep removes only directories of sessions not kept whos
   assert.deepEqual(empty.ops('rm'), []);
 });
 
+test('ISSUE-b16c94b48deb035a: sweep with a positive-death set preserves unknown ids, deletes only dead ones', async () => {
+  let clock = 0;
+  const { fake, store } = setup(() => clock);
+  const add = async (session: string, at: number, name: string): Promise<void> => {
+    fake.clock = at;
+    await store.addBytes(session, { name, mime: 'image/png', bytes: bytes(1) });
+  };
+  await add('dead', 1000, 'a.png');
+  await add('unknown', 1000, 'b.png'); // not in keep, not in dead -> preserved
+  await add('freshdead', 9500, 'c.png');
+  clock = 10000;
+  await store.sweep({ olderThanMs: 5000, keep: new Set(['kept/id']), dead: new Set(['dead', 'freshdead']) });
+  assert.equal(fake.dirs.has(`${ROOT}/dead`), false, 'positively-dead aged session dir removed');
+  assert.ok(fake.dirs.has(`${ROOT}/unknown`), 'UNKNOWN aged session dir preserved (absence from keep is not evidence of death)');
+  assert.ok(fake.dirs.has(`${ROOT}/freshdead`), 'dead but recently-written dir stays until it ages out');
+  assert.deepEqual(fake.ops('rm').map((c) => c.path), [`${ROOT}/dead`]);
+});
+
 test('attachment store: a failed write leaves no partial file', async () => {
   const { fake, store } = setup();
   fake.failOn = (c) => (c.op === 'writeFile' ? new Error('ENOSPC') : undefined);
@@ -212,6 +230,6 @@ test('attachment store: the start-up sweep keeps the attachments of a session in
 
   // And extension.ts builds the keep set from the store's sessions for the attachments sweep.
   const ext = readFileSync(fileURLToPath(new URL('../../extension.ts', import.meta.url)), 'utf8');
-  assert.match(ext, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/);
-  assert.match(ext, /chatAttachments\s*\n?\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/);
+  assert.match(ext, /const registryIds = knownChatIds\.ids\(\);[\s\S]*?const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/);
+  assert.match(ext, /chatAttachments\s*\n?\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)/);
 });

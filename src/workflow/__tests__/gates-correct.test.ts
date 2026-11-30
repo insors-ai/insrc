@@ -109,6 +109,15 @@ test('correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNo
 	});
 });
 
+test('correctWorkflowTarget against a nonexistent .md artifactPath ALSO throws ArtifactNotFoundError, not jsonPathForMd\'s own generic marker-resolution error', async () => {
+	await withRepo(async (repo, { service }) => {
+		await assert.rejects(
+			correctWorkflowTarget({ repoPath: repo, artifactPath: join(repo, 'docs', 'standalone', 'x', 'S001', 'PLAN.md'), lifecycle: service, actor: bob }),
+			ArtifactNotFoundError,
+		);
+	});
+});
+
 test("correctWorkflowTarget refuses when the body changes between its own precheck read and apply()'s locked write, even though it stays hash-mismatched throughout (code review round 2 finding 2)", async () => {
 	await withRepo(async (repo, { store, service }) => {
 		const id = buildArtifactId(HASH, 's1');

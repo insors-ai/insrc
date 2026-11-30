@@ -984,7 +984,22 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
  * existing adoption path on the next ordinary approve/review/complete), a missing artifact, or an illegal status.
  */
 export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promise<WorkflowCorrectResult> {
-	const jsonPath = jsonPathForMd(req.artifactPath);
+	// jsonPathForMd resolves a '.md'/'.html' name by reading ITS OWN insrc:artifact marker; a NONEXISTENT one
+	// never gets that far -- readArtifactIdMarker swallows the read failure and jsonPathForMd throws a
+	// generic "no marker was found" Error, not the ArtifactNotFoundError a caller following this tool's own
+	// documented ArtifactNotFoundError contract expects for a missing artifact (surfaced here for a bare
+	// id/'.json' name already, via store.readWithHistory below). Converted to the same error type for a
+	// '.md'/'.html' name whose own file genuinely does not exist.
+	let jsonPath: string;
+	try {
+		jsonPath = jsonPathForMd(req.artifactPath);
+	} catch (err) {
+		const absolute = isAbsolute(req.artifactPath) ? req.artifactPath : join(req.repoPath, req.artifactPath);
+		if ((req.artifactPath.endsWith('.md') || req.artifactPath.endsWith('.html')) && !existsSync(absolute)) {
+			throw new ArtifactNotFoundError(`no head for '${req.artifactPath}' -- the file itself does not exist`);
+		}
+		throw err;
+	}
 	const id = artifactIdOf(jsonPath);
 	const actor = req.actor ?? GATE_ACTOR;
 	// ONE raw read -- the content view, the integrity check and the digest carried into apply()'s locked

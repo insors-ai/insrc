@@ -718,11 +718,17 @@ export interface VerifiedStoreDeps {
   readonly warn?: (msg: string) => void;
   readonly promoted?: PromotionLog | undefined;
   /**
-   * Positively evicted ids (the fallback store's onEvict). Only a POSITIVE eviction suppresses
-   * the stale local copy of a promoted id — a transient fallback READ error must not hide
-   * healthy local history.
+   * Positively evicted ids (the fallback store's onEvict), as a DURABLE registry so suppression
+   * survives reloads and other windows. Only a POSITIVE eviction suppresses the stale local copy
+   * of a promoted id — a transient fallback READ error must not hide healthy local history.
    */
   readonly evicted?: (() => ReadonlySet<string>) | undefined;
+  /**
+   * Health of the eviction registry's last read. When unhealthy the id set may be partial, so
+   * promoted ids are treated as suppressed (git safety over availability: a stale local copy of
+   * an evicted session must never resurface).
+   */
+  readonly evictedHealthy?: (() => boolean) | undefined;
 }
 
 /**
@@ -753,6 +759,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     return safe;
   };
   const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
+  /** True when the id was positively evicted from the fallback (or the eviction registry is unreadable). */
+  const isEvicted = (id: string): boolean =>
+    (deps.evicted !== undefined && deps.evicted().has(id)) || (deps.evictedHealthy !== undefined && !deps.evictedHealthy());
   /**
    * A row's identity for content merges: stable stringify (object keys sorted), so rows with the
    * same fields in a different property order are recognized as the same row, not a duplicate.
@@ -883,7 +892,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         }
         // The fallback copy is gone: suppress the stale local copy ONLY on a positive eviction —
         // a transient fallback read error must not hide healthy local history.
-        if (deps.evicted !== undefined && deps.evicted().has(id)) return undefined;
+        if (isEvicted(id)) return undefined;
         return deduped(deps.local.get(id));
       }
       const l = deduped(deps.local.get(id));
@@ -899,14 +908,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         if (out.has(c.id)) continue; // the fallback copy wins when it is there
         // Handed off: the local copy is suppressed only on a POSITIVE eviction — a transient
         // fallback read failure must not hide it.
-        if (isPromoted(c.id) && deps.evicted !== undefined && deps.evicted().has(c.id)) continue;
+        if (isPromoted(c.id) && isEvicted(c.id)) continue;
         out.set(c.id, c);
       }
       return [...out.values()].sort(byUpdatedDesc);
     },
     hasMessages: (id) =>
       isPromoted(id)
-        ? deps.fallback.hasMessages(id) || (deps.evicted === undefined || !deps.evicted().has(id)) && deps.local.hasMessages(id)
+        ? deps.fallback.hasMessages(id) || !isEvicted(id) && deps.local.hasMessages(id)
         : deps.local.hasMessages(id) || deps.fallback.hasMessages(id),
     append: (id, entry) =>
       writeTo(id, (s) => {
@@ -958,7 +967,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       for (const a of deps.local.activeChats(nowMs)) {
         if (out.has(a.id)) continue; // the fallback copy wins when it is there
         // Handed off: the local entry is suppressed only on a POSITIVE eviction.
-        if (isPromoted(a.id) && deps.evicted !== undefined && deps.evicted().has(a.id)) continue;
+        if (isPromoted(a.id) && isEvicted(a.id)) continue;
         out.set(a.id, a);
       }
       return [...out.values()];

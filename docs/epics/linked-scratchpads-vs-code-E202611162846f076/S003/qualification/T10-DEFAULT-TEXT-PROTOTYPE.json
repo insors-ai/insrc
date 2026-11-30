@@ -1,0 +1,2410 @@
+{
+  "task": "2846f076fd5f785f/s3/t10",
+  "recordedAt": "2026-11-30T15:58:01.916918+00:00",
+  "status": "temporary configuration prototype only; current pending LLD and subsequent PLAN approval required before production implementation",
+  "approach": "In a temporary esbuild onLoad transform, copy public remarkStringifyOptionsCtx options and handler map, delete only text override, retain all other options/handlers. Installed default contextual text handler supplies canonical escaping.",
+  "reportedParagraph": {
+    "markdown": "Retain dirty&#x20;\n\n# Dirty\n",
+    "intended": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Retain dirty "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "",
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Dirty"
+            }
+          ]
+        }
+      ]
+    },
+    "roundtrip": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Retain dirty "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "id": "",
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Dirty"
+            }
+          ]
+        }
+      ]
+    },
+    "equal": true
+  },
+  "matrix": [
+    {
+      "value": "Retain dirty ",
+      "kind": "plain",
+      "markdown": "Retain dirty&#x20;\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "strong",
+      "markdown": "**Retain dirty**&#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "Retain dirty"
+              },
+              {
+                "type": "text",
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "emphasis",
+      "markdown": "*Retain dirty*&#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "Retain dirty"
+              },
+              {
+                "type": "text",
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "inlineCode",
+      "markdown": "`Retain dirty `\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "Retain dirty "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " a",
+      "kind": "plain",
+      "markdown": "&#x20;a\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " a",
+      "kind": "strong",
+      "markdown": "&#x20;**a**\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " a",
+      "kind": "emphasis",
+      "markdown": "&#x20;*a*\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " a",
+      "kind": "inlineCode",
+      "markdown": "` a`\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": " a"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "  a  ",
+      "kind": "plain",
+      "markdown": "&#x20; a &#x20;\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "  a  ",
+      "kind": "strong",
+      "markdown": "&#x20; **a** &#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "  "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "text": "  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "  a  ",
+      "kind": "emphasis",
+      "markdown": "&#x20; *a* &#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "  "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "text": "  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "  a  ",
+      "kind": "inlineCode",
+      "markdown": "`   a   `\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "  a  "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " ",
+      "kind": "plain",
+      "markdown": "&#x20;\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " ",
+      "kind": "strong",
+      "markdown": "****&#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "**** "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " ",
+      "kind": "emphasis",
+      "markdown": "**&#x20;\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "** "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": " ",
+      "kind": "inlineCode",
+      "markdown": "` `\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "\tword\t",
+      "kind": "plain",
+      "markdown": "&#x9;word&#x9;\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "\tword\t",
+      "kind": "strong",
+      "markdown": "**\tword\t**\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "**\tword\t**"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "\tword\t",
+      "kind": "emphasis",
+      "markdown": "*\tword\t*\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "bullet_list",
+            "attrs": {
+              "spread": false
+            },
+            "content": [
+              {
+                "type": "list_item",
+                "attrs": {
+                  "label": "\u2022",
+                  "listType": "bullet",
+                  "spread": false,
+                  "checked": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "word\t*"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "\tword\t",
+      "kind": "inlineCode",
+      "markdown": "`\tword\t`\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "\tword\t"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a \nb",
+      "kind": "plain",
+      "markdown": "a&#x20;\nb\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "a \nb"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                }
+              },
+              {
+                "type": "text",
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a \nb",
+      "kind": "strong",
+      "markdown": "**a&#x20;\nb**\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a \nb"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                },
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a \nb",
+      "kind": "emphasis",
+      "markdown": "*a&#x20;\nb*\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a \nb"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                },
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a \nb",
+      "kind": "inlineCode",
+      "markdown": "`a \nb`\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "a \nb"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "a \nb"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a\n b",
+      "kind": "plain",
+      "markdown": "a\n&#x20;b\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "a\n b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                }
+              },
+              {
+                "type": "text",
+                "text": " b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a\n b",
+      "kind": "strong",
+      "markdown": "**a\n&#x20;b**\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a\n b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                },
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "strong",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a\n b",
+      "kind": "emphasis",
+      "markdown": "*a\n&#x20;b*\n\n# Dirty\n",
+      "equal": false,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a\n b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": "a"
+              },
+              {
+                "type": "hardbreak",
+                "attrs": {
+                  "isInline": true
+                },
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "emphasis",
+                    "attrs": {
+                      "marker": "*"
+                    }
+                  }
+                ],
+                "text": " b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "value": "a\n b",
+      "kind": "inlineCode",
+      "markdown": "`a\n b`\n\n# Dirty\n",
+      "equal": true,
+      "intended": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "a\n b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      },
+      "roundtrip": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "inlineCode"
+                  }
+                ],
+                "text": "a\n b"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "id": "",
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Dirty"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "independentHostMatrix": [
+    {
+      "value": "Retain dirty ",
+      "kind": "plain",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "Retain dirty ",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": " a",
+      "kind": "plain",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": " a",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": " a",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": " a",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "  a  ",
+      "kind": "plain",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "  a  ",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "  a  ",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "  a  ",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": " ",
+      "kind": "plain",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": " ",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": false,
+      "hostReason": "Markdown source syntax changed during serialization. Use the text editor to edit it."
+    },
+    {
+      "value": " ",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": false,
+      "hostReason": "Markdown source syntax changed during serialization. Use the text editor to edit it."
+    },
+    {
+      "value": " ",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "\tword\t",
+      "kind": "plain",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "\tword\t",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": false,
+      "hostReason": "Markdown source syntax changed during serialization. Use the text editor to edit it."
+    },
+    {
+      "value": "\tword\t",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": false,
+      "hostReason": "Markdown source syntax changed during serialization. Use the text editor to edit it."
+    },
+    {
+      "value": "\tword\t",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "a \nb",
+      "kind": "plain",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a \nb",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a \nb",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a \nb",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    },
+    {
+      "value": "a\n b",
+      "kind": "plain",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a\n b",
+      "kind": "strong",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a\n b",
+      "kind": "emphasis",
+      "configuredIntentEqual": false,
+      "hostAllowed": true
+    },
+    {
+      "value": "a\n b",
+      "kind": "inlineCode",
+      "configuredIntentEqual": true,
+      "hostAllowed": true
+    }
+  ],
+  "files": [
+    {
+      "path": "/tmp/.insrc/s003-default-text-prototype.mjs",
+      "sha256": "975d22494918f5a445abefbb81c65c7aa1e6108396cf18afbeb23d716876dfe8"
+    },
+    {
+      "path": "/tmp/.insrc/s003-default-text-matrix.mjs",
+      "sha256": "aecd85ae6be8bf217061ef15a11abe059ab2065ec56ca4b124e8aaac90711a4e"
+    },
+    {
+      "path": "/tmp/insrc-s003-default-text-prototype.log",
+      "sha256": "3ce20ddae6175ed39738379e5d4f53ac5dac75dafc9b1c702d7ef73bacc8e14b"
+    },
+    {
+      "path": "/tmp/insrc-s003-default-text-matrix.log",
+      "sha256": "3ad2c661d340e301e0960f37f371b124e0103a47468b496f07b6033e9487cfba"
+    },
+    {
+      "path": "/tmp/insrc-s003-default-text-host-matrix.jsonl",
+      "sha256": "d4fbdf454feb4364ebdbf096cc566b8c32a2d72ec7228ed26d5d0071ea8b3c54"
+    }
+  ],
+  "productionSourceHashes": {
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
+    "vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654"
+  },
+  "limits": [
+    "No production runtime/test source is changed. This is diagnostic design evidence, not completed implementation, real-worker parity, native authoring or timing qualification.",
+    "All28matrix cases and12exact passes/16non-lossless synthetic cases are retained. Marked-edge/synthetic multiline transformations are not silently accepted; final integration tests must assert refusal with recovery when exact intent differs.",
+    "Host matrix results do not replace the stronger renderer exact-intent proof. Decimal aliases remain refused by the unchanged host source-spelling check, as retained in T10-WHITESPACE-DIAGNOSIS.json.",
+    "Live editor/worker parity, original native dirty-delete and full final-source two-host qualification remain mandatory after approved implementation."
+  ],
+  "designReview": {
+    "hldRevision": 7,
+    "hldApproved": true,
+    "lldRevision": 4,
+    "pendingHumanApproval": true,
+    "previousTestSubjectsPreserved": true,
+    "visualDefinitionsUnchanged": true,
+    "renderedScreenshots": [
+      "/tmp/insrc-s003-default-text-lld-review/component-dependency.png",
+      "/tmp/insrc-s003-default-text-lld-review/sequence-diagram.png",
+      "/tmp/insrc-s003-default-text-lld-review/ux-mock.png"
+    ],
+    "checks": [
+      "Checked contract/API/data model/host authority and unchanged bounds against approved HLD7.",
+      "Corrected carried-over migration reference to HLD7 before presentation.",
+      "All three unchanged generated companions rendered and their initial viewports visually inspected; pan/zoom canvases retain full larger sequence/component content.",
+      "No production runtime/test source changed; no native/performance pass is inferred from the prototype."
+    ]
+  }
+}

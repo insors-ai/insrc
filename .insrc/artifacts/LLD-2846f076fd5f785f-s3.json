@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796041800967-bsoqnr",
+    "runId": "wf-1796054354437-91d8j2",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-30T12:32:33.283Z",
+    "createdAt": "2026-11-30T16:00:38.918Z",
     "attribution": {
       "outputs": [
         {
@@ -14,62 +14,51 @@
         }
       ]
     },
-    "elapsedMs": 144279,
+    "elapsedMs": 76022,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s3",
-    "hldBaseRunId": "wf-1796040388599-xrq28c",
-    "hldEffectiveHash": "8f720536b1f9d9dcb490068434fc0aecf887850142e1270f32d716ef7ecdc07d",
+    "hldBaseRunId": "wf-1796052607854-u9l65y",
+    "hldEffectiveHash": "1fae0a716ee60988e9b7fb989dda6293e56170954b967d780c333395f3ea652d",
     "hldAmendmentsApplied": [],
     "storyTitle": "Find in note (in-pad search)",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "f321b597c94df8385a0120715bf1f4ac14678a1519d1b0053afe2b8821dc564e",
-        "at": "2026-11-30T12:32:36.716Z",
+        "number": 4,
+        "contentHash": "99a8094859b5d5d1697256b6955d8842965b9c605a60ac79e3d763c60235476a",
+        "at": "2026-11-30T16:00:42.781Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 2,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-30T13:02:17.581Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 2
+    "revision": 4
   },
   "body": {
     "summary": {
-      "audience": "technical",
-      "prose": "S003 retains pane-local live-text Find, including locked and folded code navigation. This revision adds the HLD6-authorized renderer validation scheduling repair under still-open task10: retire obsolete unaccepted work so the newest idle draft does not wait for its full computation, while retaining accepted proof handoffs and independent host verification. The300ms typing gap, full1MiB source/2MiB messages and1500ms canonical acknowledgement limit remain; current1681.2ms failure is not waived or claimed fixed."
+      "prose": "Find in note keeps its live-text count, highlights, navigation and collapsed-code reveal in the existing scratchpad pane. The still-open task10 retains its renderer scheduling and passive Searching presentation repairs and adds a bounded shared serializer compatibility fix for ordinary trailing-space edits. Native document authority, exact fidelity/refusal checks, recovery, saved-note search and all existing size/performance targets remain.",
+      "audience": "technical"
     },
     "hldContextSlice": {
-      "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]]",
+      "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]",
       "ownedContracts": [],
       "consumedContracts": [],
       "boundary": {
         "storyId": "s3",
         "owns": [],
         "depends": [],
-        "internal": "Find-in-note's match highlighting, wraparound navigation, and collapsed-section reveal operate entirely on the open editor's live text buffer — no cross-story data or contract is produced or consumed. For the still-open task10 only, S003 may implement and qualify the explicitly permitted scheduling compatibility repair in reused S001 renderer internals described in the S001 boundary. It does not take ownership of those internals, alter source/proof authority or add a new shared/public contract. Existing tasks1-9 and completed-story records remain historical evidence; the repair needs approved detailed design and full current-runtime requalification. [[c46]]"
+        "internal": "Find-in-note's match highlighting, wraparound navigation, and collapsed-section reveal operate entirely on the open editor's live text buffer — no cross-story data or contract is produced or consumed. For the still-open task10 only, S003 may implement and qualify the explicitly permitted scheduling and lossless serializer compatibility repairs in reused S001 renderer internals described in the S001 boundary. It does not take ownership of those internals, alter source/proof authority or add a new shared/public contract. Existing tasks1-9 and completed-story records remain historical evidence; the repair needs approved detailed design and full current-runtime requalification. [[c46]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]"
       },
       "adjacentBoundaries": [
         {
@@ -78,7 +67,7 @@
             "sc1"
           ],
           "depends": [],
-          "internal": "Milkdown + Crepe hosted in one VS Code CustomTextEditorProvider pane is private to s1. It owns rendering/editing, per-pane lock/pencil controls, explicit selection Send popup, versioned transaction/document synchronization, local asset packaging and TextDocument lifecycle integration. It preserves the .md file and sc1 identity, replaces the old textarea/save protocol atomically and retains browse/new/delete/send/list-refresh behavior. Locked mode keeps selection and Send available; a custom tooltip may be needed because default formatting toolbars can hide when read-only. No s8 attachments, s7 metadata persistence, backlinks or search ranking are implemented here. Scheduling compatibility repair: S003's existing open task10 may repair obsolete, unaccepted configured-renderer validation scheduling in the reused S001 pane modules. This is not an ownership transfer: S001 retains sc1, rendering/editing, the validator proof lifecycle and all native TextDocument/recovery/action authority; the independent native host verifier and its document-owned executor are unchanged. The detailed S003 LLD must specify safe retirement, readiness, epoch fencing, accepted-handoff protection and failure handling before implementation. No shared contract, public IPC, storage representation or additional feature surface is introduced. [[c44]] [[c45]]"
+          "internal": "Milkdown + Crepe hosted in one VS Code CustomTextEditorProvider pane is private to s1. It owns rendering/editing, per-pane lock/pencil controls, explicit selection Send popup, versioned transaction/document synchronization, local asset packaging and TextDocument lifecycle integration. It preserves the .md file and sc1 identity, replaces the old textarea/save protocol atomically and retains browse/new/delete/send/list-refresh behavior. Locked mode keeps selection and Send available; a custom tooltip may be needed because default formatting toolbars can hide when read-only. No s8 attachments, s7 metadata persistence, backlinks or search ranking are implemented here. Scheduling compatibility repair: S003's existing open task10 may repair obsolete, unaccepted configured-renderer validation scheduling in the reused S001 pane modules. This is not an ownership transfer: S001 retains sc1, rendering/editing, the validator proof lifecycle and all native TextDocument/recovery/action authority; the independent native host verifier and its document-owned executor are unchanged. The detailed S003 LLD must specify safe retirement, readiness, epoch fencing, accepted-handoff protection and failure handling before implementation. No shared contract, public IPC, storage representation or additional feature surface is introduced. [[c44]] [[c45]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]"
         },
         {
           "storyId": "s2",
@@ -151,8 +140,8 @@
       "nonFunctional": {
         "performance": "The list panel (s2) must not re-parse every on-disk pad file per render; sc3's read-model is served from the daemon's index instead. Backlink-query latency targets and the note-size cap for sc2's new daemon IPC are explicitly an open PRD decision (DEF §8) to resolve before s2/s5/s6 build. Avoid full reparses/echo loops on selection updates; set a supported note-size/performance budget in S001 LLD. S003 qualification retains full1MiB source and2MiB messages, the300ms trailing typing gap with no continuous-typing maximum wait, <=150ms median trusted-keystroke render and <=1500ms ordinary p95/latest sustained/burst/resumed canonical acknowledgement. Query-to-two-RAF-paint p95<=500ms, mounted navigation p95<=150ms and lazy reveal<=2s remain. A superseded unaccepted renderer validation must not force the latest idle candidate to wait for a full obsolete validation; one live configured executor and one newest candidate bound resource ownership. Only the renderer may opt into safe retirement; native host verification stays independent and unchanged. These are design/qualification requirements, not a performance claim: final current resumed1681.2ms remains failed until corrected and rerun on both required hosts with all40typing samples, all slow/cold/failed attempts, exact resource/source/runtime/tool/corpus hashes and owned cleanup. [[c44]] [[c45]] [[c46]]",
         "security": "The home-dir scratchpad store stays outside repo enrollment per k4; the daemon's new index only joins validated target identity (sc1/sc2), never widening default document search or repo registration to the store itself. Bundle editor assets locally under CSP. Validate bridge actions, target URI and version; no arbitrary file paths, command dispatch or cloud calls from document content. Library AI features remain disabled. Native I/O follows accepted VS Code behavior; guarded store operations remain distinct.",
-        "observability": "Log identity/version and operation failures without note text. Surface unsupported syntax and synchronization errors while preserving original content/drafts. Distinguish fake tests from live host evidence.",
-        "durability": "sc1's stableId must survive rename/move/archive/restore (s7); the daemon index's reconciliation strategy against the home-dir store's actual file state (so it never serves a stale binding indefinitely) is a design.story decision. Never write/normalize merely by opening a file. Unknown syntax, custom links and diagram fences must round-trip or unsafe edits must be refused with the original preserved. Never silently overwrite newer revisions. Validate cross-window conflict, undo/redo, reload and recovery against normal VS Code behavior. Scheduling repair must preserve accepted proof handoffs until exact canonical confirmation or explicit existing revocation; it must never kill an accepted handoff merely to satisfy a latency target, adopt an unverified base, skip fidelity checks or allow retired epochs to publish/accept/confirm. Latest work uses the actual canonical snapshot and a fresh independently verified base after retirement. Any retirement/startup/timeout failure retains staged Markdown and fails closed; native Save/Undo/Redo/autosave/lock/Send, deletion, conflict, reload and interruption/recovery barriers remain. Completed records, original failed qualification and original task/issue identities are not reset by this HLD revision."
+        "observability": "Log identity/version and operation failures without note text. Surface unsupported syntax and synchronization errors while preserving original content/drafts. Distinguish fake tests from live host evidence. Retain BUILDround19/current-authoring failure, reproduction and all prototype outcomes. Source/codec hashes bind final safety, complete regression, native and full-bound performance requalification on both floor/current versions. Do not select a passing retry and omit a failed attempt.",
+        "durability": "sc1's stableId must survive rename/move/archive/restore (s7); the daemon index's reconciliation strategy against the home-dir store's actual file state (so it never serves a stale binding indefinitely) is a design.story decision. Never write/normalize merely by opening a file. Unknown syntax, custom links and diagram fences must round-trip or unsafe edits must be refused with the original preserved. Never silently overwrite newer revisions. Validate cross-window conflict, undo/redo, reload and recovery against normal VS Code behavior. Scheduling repair must preserve accepted proof handoffs until exact canonical confirmation or explicit existing revocation; it must never kill an accepted handoff merely to satisfy a latency target, adopt an unverified base, skip fidelity checks or allow retired epochs to publish/accept/confirm. Latest work uses the actual canonical snapshot and a fresh independently verified base after retirement. Any retirement/startup/timeout failure retains staged Markdown and fails closed; native Save/Undo/Redo/autosave/lock/Send, deletion, conflict, reload and interruption/recovery barriers remain. Completed records, original failed qualification and original task/issue identities are not reset by this HLD revision. Exact whitespace is data: repair serialization of the reproduced ordinary trailing-space paragraph without weakening equality or native admission. Marked-edge whitespace or other vendor transformations must be proven lossless or remain safely refused; the text-only prototype is not claimed to cover them."
       }
     },
     "contractDetails": {
@@ -224,7 +213,7 @@
             }
           ],
           "preconditions": [
-            "S003task10 only, approved HLD6 ownership exception; no publicIPC/shared contract/storage/proof schema changes. Existing fixed client/engine and host factory remain unchanged in behavior.",
+            "S003task10 only under approved HLD7; retain the existing HLD6 scheduling/control repairs. No public IPC/shared contract/storage/proof schema changes. Fixed client/engine control algorithms and host factory remain unchanged; the shared configured serializer repair is separately specified below.",
             "Implementation modules: existing vscode-plugin/src/panels/scratch-validation-client.ts retains fixed proof client and exports narrow interface; proposed vscode-plugin/src/panels/scratch-browser-validation.ts owns renderer facade and fixed worker/Blob factory. Existing factory name remains callable (re-export if moved); type-only renderer adaptations in vscode-plugin/src/panels/scratch-editor-webview.ts and vscode-plugin/src/panels/scratch-markdown-milkdown.ts. No new service/config flag/general-purpose restart policy."
           ],
           "postconditions": [
@@ -236,8 +225,49 @@
             "After retirement the new client starts with fresh random epoch/empty verifier and receives full real current canonical source/baseKey and latest immutable draft/expectedIntent/identity via separate bounded base and validate messages. It independently parses/roundtrips/verifies source and draft, keeps candidate proof and needs exact canonical confirmation. Do not seed a verified cache from old hashes, old retained bytes, staged/accepted-but-unconfirmed text or a defaultemptybase. Host validates separately as before.",
             "Readiness and errors are generation-owned: immutable ready resolves/rejects first startup only, not a promise reused for replacements. available reflects current ready child&&!closed. Each queued/run caller awaits that generation's ready with existing15000ms client deadline; supersession is cancellation, crash/startup/timeout is terminal facade failure retaining draft. No automatic retry loop after real failure, no fallback synchronous main-thread proof. Stale ready/result/error/rejection/finally callbacks cannot close or pump the replacement, resolve a new caller, revive proof or alter UI.",
             "Shutdown detaches ownership before cleanup, disposes child once, settles queued/active promises, clears tickets/timers/listeners and revokes every created Blob URL including constructor/listen/post exceptions. Cleanup failure is terminal; never create another child after uncertain teardown. Browser terminate has no awaitable completion; retain primary error and attempt URL/listener cleanup in finally. Accepted physical crash/disposal also fails closed; pin does not manufacture durability.",
-            "Keep host factory, Node termination await, engine codec/version/message validators, all sc1/source/recovery/action/native IPC unchanged. Preserve Save/Undo/Redo/autosave/lock/Send drain barriers, conflict/delete/reload/interruption and copyable recovery. No automatic Send, source normalization on open, formatting/history/selection changes or list/index behavior changes.",
+            "Keep host factory, Node termination await, fixed engine/client algorithms, codecVersion2/message validators and all sc1/source/recovery/action/native IPC unchanged; only the shared configured text serializer callback behavior is repaired as authorized by HLD7. Preserve Save/Undo/Redo/autosave/lock/Send drain barriers, conflict/delete/reload/interruption and copyable recovery. No automatic Send, source normalization on open, formatting/history/selection changes or list/index behavior changes.",
             "Pane proposal integration must check acceptCandidate(ticket)===true before calling state.authorize. A false result must retain staged text, revoke/discard via existing failure path and never authorize/post draftapply; do not continue merely because a result carried a digest. Exact success followed by state.authorizefalse explicitly revokes as today. This closes control-delivery failure at the new facade integration boundary."
+          ]
+        },
+        {
+          "name": "configureScratchSchema",
+          "signature": "configureScratchSchema(ctx: Ctx): void",
+          "parameters": [
+            {
+              "name": "ctx",
+              "type": "Ctx",
+              "purpose": "Existing public Milkdown configuration context used by live Crepe and createScratchBackgroundCodec before InitReady.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Existing configuration callback; adds no API, message, schema, dependency or runtime switch."
+          },
+          "errors": [
+            {
+              "type": "SerializationFidelityRefusal",
+              "condition": "Existing exact-intent, semantic/source-spelling or protected-span checks cannot prove the serialized draft lossless; retain source and copyable staged draft with no apply."
+            },
+            {
+              "type": "SerializedSizeRefusal",
+              "condition": "Final encoded UTF8 source or existing wire message exceeds unchanged1MiB/2MiB limits; refuse without clipping/truncation."
+            }
+          ],
+          "preconditions": [
+            "Only approved HLD7's S003task10 shared-config compatibility repair. Production change is confined to vscode-plugin/src/panels/scratch-markdown-codec.ts; existing configureScratchSchema name/signature and image-schema configuration remain.",
+            "Use public remarkStringifyOptionsCtx from installed @milkdown/kit/core. The installed remark-stringify/mdast serializer merges custom handlers over its default handlers; no new dependency or vendor-source/private-field patch.",
+            "The live createScratchCrepe already registers crepe.editor.config(configureScratchSchema); createScratchBackgroundCodec already registers config(configureScratchSchema). Preserve both registration paths and prove effective parity in the real browser/worker."
+          ],
+          "postconditions": [
+            "During configuration, update remarkStringifyOptionsCtx by returning a new options object and a shallow copy of its configured handlers map. Delete only the copy's text override, allowing installed default text serialization. Preserve every other option/handler reference, including strong/emphasis/code/link/image/GFM behavior. Do not mutate a shared/global vendor handler map or introduce a general serializer service.",
+            "The installed default text handler performs contextual escaping with neighboring-node/construct information. The reproduced ordinary paragraph value 'Retain dirty ' serializes canonically as 'Retain dirty&#x20;\\n\\n# Dirty\\n' and reparses to the identical configured document intent. Existing host source verifier accepts this spelling; decimal &#32; aliases are not substituted because the host canonical spelling check rejects them.",
+            "Support ordinary unmarked leading/trailing/repeated/whitespace-only ASCII space and tab text only when exact configured intent and host roundtrip/source-spelling checks pass. Preserve internal word spacing and ordinary Unicode as data. Do not pretrim text/intent, remap marks or apply a blanket regex/entity transformation across Markdown, code, links, URLs, captions or protected raw syntax.",
+            "No generic acceptance claim for marked-edge spaces or synthetic multiline text. Existing vendor transformations that change mark ownership, normalize code/text or lose structure must continue to fail exact comparison, with staged Markdown copyable and canonical source unchanged. Refusal assertions explicitly cover these prototype limitations rather than weakening the predicate.",
+            "scratchDocumentIntent, scratchIntentDigest, sameScratchDocument, ScratchValidationClient class body, scratchValidationEngine, native host source codec/verifier and acceptance predicates remain byte-identical. SCRATCH_CODEC_VERSION stays2 because wire fields/schema/node/mark identity are unchanged; fresh same-release editor/validator assets are qualified together using exact schema/serializer/intent proof hashes, never cross-version cache adoption.",
+            "Opening/lock/selection and Find-only operations never serialize into a source write. Only an explicit actual document edit uses the repaired serializer through existing300ms idle or explicit-action drain; native Save/Undo/Redo/autosave/lock/Send and accepted proof pinning remain existing authority.",
+            "Apply existing UTF8 serialized-note and encoded-message guards after escaping. No raw-note bound reduction, truncation, expansion exemption or keystroke full-validation fallback. Escaped overflow remains a visible refusal with full draft recovery.",
+            "Implementation evidence must preserve original failed25timing attempts, earlier scheduling/control/Find-paint reports, BUILDround19/current authoring failure and every decimal/hex/default-handler diagnostic outcome. Final-source safety/parity/affected regressions first, then floor/current native lifecycle and full1MiB Find/40typing serially with original thresholds and cleanup; stop for correction if either target fails."
           ]
         }
       ]
@@ -303,6 +333,17 @@
           "vscode-plugin/src/panels/scratch-validation-client.ts",
           "vscode-plugin/src/panels/scratch-editor-webview.ts",
           "vscode-plugin/src/panels/scratch-markdown-milkdown.ts"
+        ]
+      },
+      {
+        "entity": "Configured serializer text-handler override (existing private configuration)",
+        "change": "invariant-change",
+        "details": "Existing one-to-many consumer relationship is preserved: one configureScratchSchema definition supplies per-instance configuration to each live pane codec and configured worker codec. Each context receives a fresh handler-map copy; remove only the text override so installed contextual default escaping preserves ordinary edge whitespace. No new entity, field, worker message, ownership relationship, persistent metadata or wire version. S001 owns this configuration; approved HLD7 permits open S003task10 repair and qualification. Exact intended text/marks/schema, canonical host spelling, source spans and byte bounds remain mandatory.",
+        "callSites": [
+          "vscode-plugin/src/panels/scratch-markdown-codec.ts",
+          "vscode-plugin/src/panels/scratch-editor-webview.ts",
+          "vscode-plugin/src/panels/scratch-markdown-milkdown.ts",
+          "vscode-plugin/src/panels/scratch-validation-browser-worker.ts"
         ]
       }
     ],
@@ -371,6 +412,20 @@
           "response": "Do not authorize/apply the draft. Retain local staged Markdown, revoke any remaining unaccepted authority and use existing validation failure/recovery path; host stays independent.",
           "userImpact": "Visible retained draft instead of unverified canonical update.",
           "recoverable": true
+        },
+        {
+          "scenario": "Configured or native codec cannot preserve exact text, marks or source spelling after serializer repair.",
+          "detection": "Existing expected-intent digest, codec equivalence, semantic/protected-span or raw spelling roundtrip check returns false; this includes marked-edge transformations and decimal entity aliases.",
+          "response": "Use existing visible refusal and retain full staged Markdown for copying; do not authorize or apply a proof, trim data, normalize expected intent, broaden allowed syntax or relax host checks.",
+          "userImpact": "Unsupported transformations remain unapplied with canonical source preserved; ordinary reproduced trailing-space edit must pass all independent checks after repair.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Canonical escaping expands final note or message beyond existing bound.",
+          "detection": "Existing UTF8 serialized-note size or encoded message-fit check exceeds1MiB/2MiB after escaping.",
+          "response": "Refuse through existing bounded-message/draft-recovery path, without truncating text or raising limits.",
+          "userImpact": "Source remains intact and full unapplied draft remains copyable; no new lower raw-note cap.",
+          "recoverable": true
         }
       ],
       "edgeCases": [
@@ -417,6 +472,22 @@
         {
           "input": "Continuous typing, repeated ordinary discard without active work, multiple independent panes, explicit Save expedite or teardown in startup",
           "expected": "No continuous maximum wait/fullvalidation/worker churn. Idle warm child retained if nothing obsolete; active unaccepted retired once then remains vacant until run. Pane isolation exact; explicit expedite is existing barrier only. Dispose idempotent/no replacement; each Blob URL and listener cleaned including partially constructed worker."
+        },
+        {
+          "input": "Plain paragraph text 'Retain dirty ' before existing '# Dirty\\n', and unmarked leading/repeated/whitespace-only space/tab paragraphs.",
+          "expected": "Installed default contextual text serializer emits canonical references only where needed; reparse gives exact intended text/marks and unchanged native source verifier admits canonical spellings. Original native dirty-delete case must complete with actual dirty native document and protected delete."
+        },
+        {
+          "input": "Literal ampersands/reference-looking strings, Markdown punctuation/backslashes, Unicode, CRLF, inline/fenced code, links/destinations and captions.",
+          "expected": "Use installed contextual escaping and unchanged node handlers. Exact renderer/worker intent/serializer/schema parity and host source spelling/protected spans must hold; no global replacement of Markdown or code."
+        },
+        {
+          "input": "Marked leading/trailing spaces and synthetic multiline schema text from diagnostic matrix.",
+          "expected": "Assert explicit refusal whenever vendor mark relocation/newline normalization changes exact intent. No silent acceptance, mark relocation or claim of complete whitespace support; original and copyable draft survive."
+        },
+        {
+          "input": "Multiple live contexts and configured workers share vendor default handler object.",
+          "expected": "Each configuration clones options/handler map and deletes only its own text override; original shared map and all non-text handler references remain unmutated."
         }
       ],
       "invariantsToPreserve": [
@@ -447,6 +518,14 @@
         {
           "text": "Existing T10current1681.2ms failed record/all25attempts remain; successful HLD/LLD design changes do not satisfy performance. Full1500ms/300ms/1MiB/2MiB gates remain.",
           "source": "c11"
+        },
+        {
+          "text": "One existing configureScratchSchema is applied to live Crepe and configured background worker; exact intent schema and native proof/source authority are preserved. Restore only the installed default text serialization via an immutable options/handler-map copy; no protocol/version/schema field change.",
+          "source": "c47"
+        },
+        {
+          "text": "HLD7 permits this bounded codec repair under open task10; retain completed-story records, IDs, original failures and unchanged size/timing criteria. Unsupported transformations still fail closed.",
+          "source": "c48"
         }
       ]
     },
@@ -542,6 +621,40 @@
             "Retain all25oldattempts and finalcurrent1681.2ms failure unchanged in docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json or preserveexact priorreport as referenced immutable snapshot beforeaddingreplacementqualification. Label diagnostic runs and skippedcases; include every postchangefailedattempt, rawsample, source/runtime/bundle/tool/corpus hashes, versions, timestamps and ownedcleanup.",
             "New report records workercreation/startup/retirement and proofcontrol markers without note text to diagnose deadline; observer-only testinstrumentation excluded from VSIX and final latency path. No success claim until required gates pass on same final runtime."
           ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Prove the bounded shared public configuration operation and unchanged handler ownership without pretending fake contexts prove codec fidelity.",
+          "subjects": [
+            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps"
+          ],
+          "fixturesNeeded": [
+            "Existing node:test/strict TypeScript tests. Check independent context copies, all non-text references/options preserved, shared vendor map unmodified, and no API/schema/version/body changes to fixed client/engine/host. Runtime change remains confined to vscode-plugin/src/panels/scratch-markdown-codec.ts."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Actual configured live editor/worker and unchanged host source-codec checks prove accepted canonical whitespace and exact refusal behavior; fake ports cannot prove this.",
+          "subjects": [
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
+          ],
+          "fixturesNeeded": [
+            "Extend existing vscode-plugin/src/panels/__tests__/fixtures/scratch-codec-worker-browser.ts and its actual production worker harness. Include original 'Retain dirty ' before heading; unmarked leading/trailing/repeated/whitespace-only spaces/tabs, ordinary Unicode and CRLF; exact doc text/mark/schema equality and serializer/proof parity.",
+            "Check canonical &#x20;/&#x9; spellings through unchanged native source verifier; retain decimal-alias rejection as negative control. Check literal ampersands/entity-looking text, punctuation/backslashes, links/destinations, captions and fenced/inline code through existing supported/adversarial corpus; no blanket replacements.",
+            "Forge/mismatch expected intent and assert rejection with no ticket/apply. Deliberately marked-edge/synthetic multiline cases from the diagnostic matrix remain refused if vendor normalization changes the intent; retain full unapplied draft and source.",
+            "Meaningful final escaped UTF8 note/message boundary cases include just-admitted and overflow, no truncation or reduced source limit. Existing independent source/raw-span protections continue to reject laundering or normalization."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Qualification order binds full final source to actual supported hosts and retains every failure; this is the existing task10 gate, not a new relaxed workload.",
+          "subjects": [
+            "After unit/safety/actual-codec/realworker and all affected regressions/typechecks pass on frozen final source, run original floor authoring/native/lifecycle, floor133Find/40typing, current authoring/native/lifecycle and current133Find/40typing serially on private displays. Original dirty-cancellation input must produce an actual dirty native document and deletion cancellation without changing click/text/size/clock workloads.",
+            "Preserve original25timing attempts and1681.2ms failure plus scheduling/control/Find-paint reports, current-authoring rejection and all diagnostic/prototype outcomes. Record exact source/runtime/bundle/tool/corpus hashes, all raw/cold/slow/missing/failed samples, resource bounds and cleanup. No best-of pass selection, timeout-as-pass, sample removal, source changes between final stages or task10 pass before complete both-host gates."
+          ],
+          "fixturesNeeded": [
+            "Existing vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts with original saved/Find opt-ins and original authoring/native/lifecycle fixtures; existing vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts with both required versions and unchanged full1MiB/2MiB/300ms/150msrender/1500msack/500msquery/150msnav/2slazy limits."
+          ]
         }
       ],
       "acceptanceMapping": [
@@ -559,7 +672,9 @@
             "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
             "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
             "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained."
+            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
           ]
         },
         {
@@ -572,7 +687,9 @@
             "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
             "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
             "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained."
+            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
           ]
         },
         {
@@ -586,18 +703,20 @@
             "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
             "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
             "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained."
+            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
           ]
         }
       ]
     },
     "migration": {
-      "stateBefore": "Existing S003 Find tasks1-9passed and task10Find/floor timing passed, but current resumedcanonicalack1681.2ms failed; task11notstarted. Fresh analyzer/direct-source corroboration [[c10]] shows fixed renderer client discard revokes publication but active promise/CPU blocks next scheduler run. Approved HLD6 explicitly permits only this renderer scheduling repair. S001/S002 completed records remain historical; original Find design and fullbounds retained.",
-      "stateAfter": "Same native rich pane/live Find and unchanged host independent proof verification, with renderer-owned facade retiring only obsolete unaccepted child work and lazily rebuilding at latest eligible idle. Accepted child proof pinned, freshbasechecked, errorsretainstagedtext. No new public/shared/storage contract and no note migration. Latency remains an unproven design goal until bothhosts fullyrequalify.",
+      "stateBefore": "Existing S003 Find tasks1-9passed and task10Find/floor timing passed, but current resumedcanonicalack1681.2ms failed; task11notstarted. Fresh analyzer/direct-source corroboration [[c10]] shows fixed renderer client discard revokes publication but active promise/CPU blocks next scheduler run. Historical HLD6 permitted only the renderer scheduling repair; approved HLD7 now additionally permits the bounded shared serializer repair specified here. S001/S002 completed records remain historical; original Find design and fullbounds retained. Current BUILDround19 is failed: original native authoring 'Retain dirty ' paragraph loses its final space on configured Markdown reparse. Fresh s1 analysis locates shared configureScratchSchema and both registrations; native source verifier remains independent. Diagnostic-only default-handler prototype produces canonical &#x20; and preserves that intended paragraph; no production repair is implemented. [[c47]] [[c49]]",
+      "stateAfter": "Same native rich pane/live Find and unchanged host independent proof verification, with renderer-owned facade retiring only obsolete unaccepted child work and lazily rebuilding at latest eligible idle. Accepted child proof pinned, freshbasechecked, errorsretainstagedtext. No new public/shared/storage contract and no note migration. Latency remains an unproven design goal until bothhosts fullyrequalify. Approved HLD7 allows only the bounded shared configured text handler repair: installed default contextual escaping shared by editor and worker, unchanged exact intent/source/proof/native contracts and final byte bounds. Opening/reloading alone does not rewrite Markdown; accepted explicit edits alone may use canonical character references.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Obtain separate human approval of this LLD revision against approvedHLD6, then revise the existing S003PLAN to authorize the narrow repair in existingtask10 without resettingtasks1-9/taskIDs/issues/tests/history or startingnewISSUE. Keep task11 pending. Do not treat prior PLANhash as permission for alteredLLD.",
+          "action": "Obtain separate human approval of this LLD revision against approvedHLD7, then revise the existing S003PLAN to authorize the narrow repair in existingtask10 without resettingtasks1-9/taskIDs/issues/tests/history or startingnewISSUE. Keep task11 pending. Do not treat prior PLANhash as permission for alteredLLD.",
           "rollbackable": true
         },
         {
@@ -619,43 +738,53 @@
           "order": 5,
           "action": "Rollback via compatible extension/source revert after normal draft drain/recovery protection; native canonical Markdown and persistedrecovery unchanged, no migration/backfill. Retain originaltask10failure asblocking; reverting doesnotqualifyperformance. ExistingFindquery state remains ephemeral.",
           "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "After this LLD and the existing plan are explicitly approved, implement only the shared public text-handler configuration repair under open task10. Keep every previous task ID/test/failure record. Add ownership and actual-codec/worker/host fidelity regressions, then freeze source before full affected regressions/typechecks and serial original floor/current native/performance workloads. Never change native dirty-cancellation input or drop failed attempts to obtain success.",
+          "rollbackable": true
+        },
+        {
+          "order": 7,
+          "action": "Ship editor and configured validation worker from the same qualified local release; fresh contexts configure the installed handlers independently. Reverting the serializer configuration restores prior refusal behavior and does not rewrite accepted note files; canonical standard references remain Markdown-readable. An older rich codec may refuse an encoded note because its roundtrip spelling differs; retain source/copyable draft and use the existing safe text fallback only when permitted by pending-edit guards. No cache/proof survives an authority or renderer lifecycle boundary.",
+          "rollbackable": true
         }
       ],
-      "backwardCompat": "No public/daemon IPC API or persistent schema is added or changed; no minimum daemon increase. Plain note bytes/sc1/sc3/native document/recovery semantics are retained. Within the rich scratchpad pane, Ctrl/Cmd+F deliberately becomes whole-note Find including code rather than a code-block-local bar; unrelated editors/forms retain their ownership. Text-editor fallback continues to use VS Code's own Find. No heading-folding, replace, source-only metadata matching, note attachments or shared search contract is introduced. Scheduling adds only a private structural renderer interface/facade; existing factory name/call operations retained, independent host client and private proof wire version2 unchanged. No daemon minimum increase or release gate for deprecated IDE fork.",
+      "backwardCompat": "No public/daemon IPC API or persistent schema is added or changed; no minimum daemon increase. Plain note bytes/sc1/sc3/native document/recovery semantics are retained. Within the rich scratchpad pane, Ctrl/Cmd+F deliberately becomes whole-note Find including code rather than a code-block-local bar; unrelated editors/forms retain their ownership. Text-editor fallback continues to use VS Code's own Find. No heading-folding, replace, source-only metadata matching, note attachments or shared search contract is introduced. Scheduling adds only a private structural renderer interface/facade; existing factory name/call operations retained, independent host client and private proof wire version2 unchanged. No daemon minimum increase or release gate for deprecated IDE fork. No new API, storage field, native IPC method, schema/proof field or wire codec version. All .md files remain standard Markdown and no file is normalized on open. Preserve unsupported-source/raw-span refusal and protected edits. Canonical references can cause an older rich renderer to refuse a note safely; do not claim lossless old-codec editing or downgrade by stripping references. Existing native Save/Undo/Redo/backup/conflict and exact URI/recovery/delete/Send guards remain.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Renderer-owned replaceable validator facade",
-        "oneLineSummary": "Keep fixed proof client/host executor and wrap only browser worker ownership.",
-        "approach": "Preserve the full Find design. A private browser facade implements the current validator operations and owns one fixed ScratchValidationClient at a time. Typing may dispose an obsolete unaccepted active child and leave replacement lazy until eligible run(); accepted tickets pin their child until exact confirmation/explicit existing revocation. Fresh child epoch and full base verification; no new IPC/storage.",
+        "name": "Existing shared configuration with installed default text serialization",
+        "oneLineSummary": "Keep all existing S003 contracts and restore the installed serializer's contextual text escaping through the shared configuration.",
+        "approach": "Retain the current pane-private Find model, renderer validator facade, worker messages and source/proof/native ownership. Configure the live editor and background codec through the existing configureScratchSchema public callback so the installed standard text handler handles canonical escaping while all other configured handlers stay intact. No API, schema, protocol version, dependency or persisted metadata is added.",
         "pros": [
-          "Smallest renderer-only change with unchanged host executor semantics.",
-          "Reuses established client validation/proof engine without modifying codec fidelity or adding a shared service."
+          "Reuses one existing configuration callback already shared by live editor and configured worker.",
+          "Installed handler supplies contextual canonical whitespace escapes matching the unchanged host source verifier.",
+          "Preserves exact intent/mark/schema/source-spelling checks and existing failure recovery."
         ],
         "cons": [
-          "Cold replacement loses verified-base cache and incurs codec startup; must qualify1500ms rather than assume success.",
-          "Facade readiness, exact ticket ownership, disposal and pinned queues need adversarial testing."
+          "Changes serialization behavior for text nodes, so complete corpus/source-spelling parity and two-host native/performance qualification are required.",
+          "Marked-edge vendor transformations and synthetic multiline shapes remain refused when exact intent fails; this does not broaden supported syntax."
         ],
         "costEstimate": "S"
       },
       {
         "id": "a2",
-        "name": "Optional restart ownership inside shared client",
-        "oneLineSummary": "Add renderer-only restart factory to the shared client state machine.",
-        "approach": "Preserve Find and engine messages but extend ScratchValidationClient with mutable executor generations and optional renderer factory. Fixed host construction opts out; accepted handoffs forbid restart and replacements reverify canonical base. Shared client owns readiness and old callbacks across generations.",
+        "name": "Explicit configured text-handler wrapper",
+        "oneLineSummary": "Keep existing APIs but own a wrapper around the installed contextual escaping behavior.",
+        "approach": "Retain the same shared configureScratchSchema and all Find/native contracts, but supply an explicit text handler that delegates to the installed public serializer State with complete neighboring-node and context information. The wrapper would need to reproduce exactly the installed default text handler's canonical escaping and bounded behavior, with the same strict refusal and parity requirements.",
         "pros": [
-          "Avoids a separate renderer facade and interface adaptation.",
-          "Can retain existing call shape."
+          "Makes the text serialization hook explicit at the existing configuration boundary."
         ],
         "cons": [
-          "Touches shared proof-state machine used by independent host; larger regression surface and conditional lifecycle invariants.",
-          "Requires mutable epoch/port/readiness semantics in currently fixed executor class."
+          "Duplicates installed behavior and increases maintenance/escaping risk with no current required customization.",
+          "Must preserve neighboring-node/context and source-spelling invariants already supplied by the installed default handler; adds no necessary capability."
         ],
         "costEstimate": "M",
-        "reasonRejected": "Shared-client restart mutates proof lifecycle also used by host; renderer facade satisfiesac1-ac3 with a smaller regression boundary."
+        "reasonRejected": "Adds no required capability beyond a1 and duplicates the already-installed serializer's contextual behavior."
       }
     ],
     "chosenAlternative": "a1",
@@ -1068,7 +1197,7 @@
         "s1",
         "s2"
       ],
-      "findings": "S001 completed24tasks/42namedtests owns canonical TextDocument sc1, Milkdown/Crepe, source fidelity, exact-version proof handoffs, independent renderer/host validation, durable native recovery and click-only Send; keep1MiB/2MiB/300ms/150ms render/1500ms acknowledgement bounds. Native host verifier/document-owned executor unchanged. S002 completed16tasks/36namedtests owns saved-only list/index, cap10/cap20/3linepreview, guarded deletion and cross-story menu nonblocking-delivery/overbound-New fixes; no list/index mutation. These historical passing records are not fresh qualification. S003tasks1-9passed, task10failed current resumed1681.2ms while Find gates and floor timing passed; task11pending. Preserve all IDs/failed timing records and requalify both required hosts on current final runtime. Existing Find behavior/source isolation must remain.",
+      "findings": "S001 completed24tasks/42namedtests owns canonical TextDocument sc1, Milkdown/Crepe, source fidelity, exact-version proof handoffs, independent renderer/host validation, durable native recovery and click-only Send; keep1MiB/2MiB/300ms/150ms render/1500ms acknowledgement bounds. Native host verifier/document-owned executor unchanged. S002 completed16tasks/36namedtests owns saved-only list/index, cap10/cap20/3linepreview, guarded deletion and cross-story menu nonblocking-delivery/overbound-New fixes; no list/index mutation. These historical passing records are not fresh qualification. S003tasks1-9passed, task10failed current resumed1681.2ms while Find gates and floor timing passed; task11pending. Preserve all IDs/failed timing records and requalify both required hosts on current final runtime. Existing Find behavior/source isolation must remain. HLD7 is approved. S001 shared configureScratchSchema and configured worker are touched only to restore installed contextual default text escaping for confirmed ordinary trailing-space loss; fixed intent/proof/host/native/source ownership stays intact. S002 saved-only list, bounds and delete protections remain unchanged. S003task10 scheduling/control/Find-paint corrections are committed, but BUILDround19 failed current native authoring fidelity and incomplete current performance. Preserve original1681.2ms and every later failure/report; final qualification runs after repair on both versions.",
       "sources": [
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
@@ -1076,7 +1205,9 @@
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-DIAGNOSIS.json"
       ]
     },
     "companions": [
@@ -1211,6 +1342,36 @@
       "kind": "code",
       "ref": "vscode-plugin/src/panels/scratch-validation-client.ts:139-168",
       "quotedText": "Superseded work loses candidate publication rights; only explicit revocation also clears an established source proof."
+    },
+    {
+      "id": "c47",
+      "kind": "analyze-bundle",
+      "ref": "insrc_analyze_step codec discovery",
+      "quotedText": "configureScratchSchema is shared by live Crepe and createScratchBackgroundCodec. Exact configured intent/equivalence and existing proof/version2 handshake remain. Usage/model graph incomplete; direct current-source search corroborates registrations."
+    },
+    {
+      "id": "c48",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
+      "quotedText": "Approved HLD revision7 permits bounded configured serializer repair within open task10; S001 keeps ownership, exact checks and fixed host/client/engine authority remain."
+    },
+    {
+      "id": "c49",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-DIAGNOSIS.json",
+      "quotedText": "Reported ordinary paragraph loses its trailing space on configured reparse. Canonical hexadecimal references preserve intent and pass unchanged host spelling checks; decimal aliases and marked/multiline prototype failures are retained as failed limitations."
+    },
+    {
+      "id": "c50",
+      "kind": "code",
+      "ref": "vscode-plugin/node_modules/@milkdown/core/src/__internal__/remark-handlers.ts",
+      "quotedText": "Installed Milkdown custom text handler returns ordinary text ending in whitespace unchanged; native mdast default text handler uses contextual state.safe escaping. Implementation uses only public configuration to remove that override."
+    },
+    {
+      "id": "c51",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-DEFAULT-TEXT-PROTOTYPE.json",
+      "quotedText": "Temporary default-text-handler prototype passes exact intended ordinary paragraph whitespace; source/host/matrix results and all unsupported cases are diagnostic, not production native/performance qualification."
     }
   ]
 }

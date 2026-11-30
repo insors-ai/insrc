@@ -748,6 +748,10 @@ export function activate(context: vscode.ExtensionContext): void {
     // head may be invisible here), so unknown files are always preserved.
     const evictedIds = new Set<string>();
     const onSessionEvict = (id: string): void => {
+      // The store evicted the session head — record that unconditionally: a promoted id's stale
+      // local copy must be suppressed exactly when its fallback copy was positively evicted, and
+      // the age-based sweeps may reclaim its files once positively dead.
+      evictedIds.add(id);
       // Refresh FIRST (ids() re-reads the file and updates health): an unreadable registry is a
       // PARTIAL keep-set — never delete shared assets while it is unhealthy.
       const known = knownChatIds.ids();
@@ -756,7 +760,6 @@ export function activate(context: vscode.ExtensionContext): void {
       // store, visible only through the registry: delete the shared global assets only when NO
       // owner retains the head any more.
       if (!shouldRemoveAssetsOnEvict(id, [localChatStore, fallbackChatStore, legacyChatStore], known)) return;
-      evictedIds.add(id); // positively dead: the age-based sweeps may now reclaim its files
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };

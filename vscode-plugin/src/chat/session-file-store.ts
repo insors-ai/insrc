@@ -26,6 +26,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
+  stableContentKey,
   WriteRefusedError,
   INDEX_KEY,
   ACTIVE_PURGE_MS,
@@ -416,13 +417,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       tracked.set(s, { count: s.transcript.length });
     } else {
       const count = t?.count ?? 0;
+      let fresh = s.transcript.slice(count);
       // A rows file longer than this store left it: another writer appended. This object's new
       // rows still go after theirs; it lacks their rows, so the next get() must read the files.
       if (onDisk > seen && rowsSeen.has(s.id)) {
         stale.add(s);
         if (cache.get(s.id)?.session === s) cache.delete(s.id);
+        // Append only this object's rows the file does NOT already hold (by content): a row the
+        // other writer persisted must not be duplicated by this save.
+        const onDiskKeys = new Set(readRows(fs, p.rows, log).rows.map(stableContentKey));
+        fresh = fresh.filter((r) => !onDiskKeys.has(stableContentKey(r)));
       }
-      const fresh = s.transcript.slice(count);
       if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       // Advanced as soon as the rows are on disk: a head write that fails below must not make the
       // next save write them again.

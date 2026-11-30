@@ -685,6 +685,21 @@ export function isWriteRefused(err: unknown): boolean {
   return err instanceof WriteRefusedError;
 }
 
+/**
+ * Stable (object-keys-sorted) stringify — a VALUE's content identity, so rows with the same
+ * fields in a different property order compare equal. Used for all cross-writer row dedupe.
+ */
+export function stableContentKey(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stableContentKey).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    const entries = Object.keys(v as Record<string, unknown>)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stableContentKey((v as Record<string, unknown>)[k])}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(v) ?? 'null';
+}
+
 export interface PromotionLog {
   ids(): ReadonlySet<string>;
   note(id: string): void;
@@ -742,16 +757,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * A row's identity for content merges: stable stringify (object keys sorted), so rows with the
    * same fields in a different property order are recognized as the same row, not a duplicate.
    */
-  const rowKey = (v: unknown): string => {
-    if (Array.isArray(v)) return `[${v.map(rowKey).join(',')}]`;
-    if (v !== null && typeof v === 'object') {
-      const entries = Object.keys(v as Record<string, unknown>)
-        .sort()
-        .map((k) => `${JSON.stringify(k)}:${rowKey((v as Record<string, unknown>)[k])}`);
-      return `{${entries.join(',')}}`;
-    }
-    return JSON.stringify(v) ?? 'null';
-  };
+  const rowKey = stableContentKey;
   /**
    * Copy the session into the write destination: whole-transcript clone when the destination lacks
    * it, otherwise a CONTENT UNION of the diverged copies (rows the destination lacks are appended),
@@ -899,13 +905,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {
-      const localIds = new Set(deps.local.list().map((c) => c.id));
       const out = new Map<string, ActiveChatEntry>();
       for (const a of deps.fallback.activeChats(nowMs)) out.set(a.id, a);
       for (const a of deps.local.activeChats(nowMs)) {
-        if (isPromoted(a.id)) continue;
+        if (out.has(a.id)) continue; // the fallback copy wins when it is there
+        // Handed off: the local entry is suppressed only on a POSITIVE eviction.
+        if (isPromoted(a.id) && deps.evicted !== undefined && deps.evicted().has(a.id)) continue;
         out.set(a.id, a);
-        localIds.delete(a.id);
       }
       return [...out.values()];
     },

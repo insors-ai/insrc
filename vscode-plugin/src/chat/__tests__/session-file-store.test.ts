@@ -379,6 +379,19 @@ test('cap eviction refused for a guarded victim throws BEFORE any file is touche
   assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'the file set is unchanged');
 });
 
+test('a stale tracked object saving a row another writer already persisted does not duplicate it', () => {
+  const { store, fake } = makeStore();
+  const s = store.create('claude');
+  store.append(s.id, row(0)); // tracked count 1, disk [row0]
+  const held = store.get(s.id)!; // the object a panel would hold across the other writer
+  const other = makeStore({ fake }).store; // another window over the same files
+  other.append(s.id, row(1));
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 'fixture: the other writer persisted row1');
+  held.transcript.push(row(1)); // the held object adds the SAME row
+  store.save(held);
+  assert.deepEqual(rowsOnDisk(fake, s.id), [row(0), row(1)], 'the already-persisted row is not duplicated');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

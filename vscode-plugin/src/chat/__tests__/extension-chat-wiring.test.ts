@@ -272,6 +272,7 @@ test('the extension builds a session output on ~/.insrc/chat-output, passes it t
   assert.match(b, /const chatOutput = createSessionOutput\(\{ root: join\(PATHS\.insrc, 'chat-output'\), logger: panelLog \}\)/, 'one root under ~/.insrc');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,/, 'the registry keeps turn output in the session files');
   assert.match(b, /const onSessionEvict = \(id: string\): void => \{[\s\S]*?void chatOutput\.remove\(id\)/, "an evicted session's files are removed after the last-owner guard");
+  assert.match(b, /evictedIds\.add\(id\);[\s\S]*?shouldRemoveAssetsOnEvict/, 'the eviction itself is recorded unconditionally; only shared-asset removal waits for the last-owner guard');
   assert.match(b, /const registryIds = knownChatIds\.ids\(\);/, 'the registry is refreshed (read + health) before the keep-set is built');
   assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the merged store\'s sessions, the globally noted ids and those the migration left behind');
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)/, 'the age sweep deletes only positively-dead (evicted) ids — unknown ownership is preserved');
@@ -354,7 +355,7 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   assert.equal((b.match(/const chatKeep = /g) ?? []).length, 1);
   assert.match(b, /if \(knownChatIds\.healthy\(\)\) \{[\s\S]*?void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)\s*\.catch\(/, 'sweeps run only on a healthy registry, over the positive-death set only');
   assert.match(b, /void chatAttachments\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)\s*\.catch\(\(e: unknown\) => panelLog\.warn\(/);
-  assert.match(b, /evictedIds\.add\(id\); \/\/ positively dead/, 'only evicted (positively dead) ids are eligible for age-based deletion; unknown ownership is preserved');
+  assert.match(b, /evictedIds\.add\(id\);/, 'only evicted (positively dead) ids are eligible for age-based deletion; unknown ownership is preserved');
   assert.ok(/chatAttachments\s*\n\s*\.sweep\(/.test(b) && b.search(/chatAttachments\s*\n\s*\.sweep\(/) > b.indexOf('createFileChatSessionStore({'), 'the sweep runs after the store is built');
 
   // The plugin's own declaration of the vscode module has the dialog; the store module needs no vscode.

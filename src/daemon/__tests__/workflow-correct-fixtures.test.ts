@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { handleWorkflowCorrect } from '../workflow-correct.js';
+import { handleWorkflowCorrect, handleWorkflowCorrectionPresentable } from '../workflow-correct.js';
 import { artifactJsonPath } from '../../workflow/storage.js';
 import { ArtifactIds } from '../../workflow/artifact-ids.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
@@ -132,5 +132,32 @@ test("the caller-supplied actor appears verbatim as the logged entry's actor.id"
 		const { changeLog } = await service.store.readWithHistory(id);
 		const entry = changeLog.find(e => e.operation === 'correct');
 		assert.equal(entry?.actor.id, 'github:alice');
+	});
+});
+
+test('workflow.correctionPresentable: a TASK (a kind insrc_present\'s own pending list never carries) with a real hash-mismatch is presentable by bare id or path (code review finding 1)', async () => {
+	await withRepo(async (repo) => {
+		const id = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
+		writeFileSync(artifactJsonPath(repo, id), handEditedHead(id, 'description', taskBody('hand-edited'), { staleHash: true }));
+
+		const byId = handleWorkflowCorrectionPresentable({ repo, names: [id] });
+		assert.ok('presentable' in byId, JSON.stringify(byId));
+		if ('presentable' in byId) assert.deepEqual(byId.presentable, [id]);
+
+		const byPath = handleWorkflowCorrectionPresentable({ repo, names: [`${id}.json`] });
+		assert.ok('presentable' in byPath, JSON.stringify(byPath));
+		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [`${id}.json`]);
+	});
+});
+
+test('workflow.correctionPresentable: a clean (no-mismatch) TASK is not presentable; a nonexistent one is not presentable either', async () => {
+	await withRepo(async (repo) => {
+		const clean = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
+		writeFileSync(artifactJsonPath(repo, clean), handEditedHead(clean, 'description', taskBody('clean'), { staleHash: false }));
+		const missing = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't9' });
+
+		const result = handleWorkflowCorrectionPresentable({ repo, names: [clean, missing] });
+		assert.ok('presentable' in result, JSON.stringify(result));
+		if ('presentable' in result) assert.deepEqual(result.presentable, []);
 	});
 });

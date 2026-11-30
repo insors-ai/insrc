@@ -328,6 +328,16 @@ export function pendingWorkflow(
 	return unaryRpc<WorkflowPendingResult | WorkflowPendingError>('workflow.pending', req, deps);
 }
 
+/** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a
+ *  hash-mismatched artifact (insrc_present's fallback for a name its own pending list does not recognize,
+ *  e.g. a TASK or an already-approved head). Pure forward; read-only daemon-side. */
+export function correctionPresentableWorkflow(
+	req: { repo: string; names: readonly string[] },
+	deps: UnaryRpcDeps = {},
+): Promise<{ presentable: readonly string[] } | { error: string }> {
+	return unaryRpc<{ presentable: readonly string[] } | { error: string }>('workflow.correctionPresentable', req, deps);
+}
+
 /** Abort a detached run mid-flight. */
 export function abortRun(runId: string, deps: UnaryRpcDeps = {}): Promise<{ ok: boolean }> {
 	return unaryRpc<{ ok: boolean }>('workflow.run.abort', { runId }, deps);

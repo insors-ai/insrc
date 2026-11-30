@@ -198,10 +198,10 @@ test('MCP forwarder: a forwarded insrc_analyze_step with a progressToken emits n
 	}
 });
 
-test('MCP tool surface: the fourteen tools keep their names, descriptions and input schemas', async () => {
-	// The golden file was captured from the server before the tools became forwarders (at e30638e5).
+test('MCP tool surface: the fifteen tools keep their names, descriptions and input schemas', async () => {
+	// The golden file was captured from the server before the tools became forwarders (at e30638e5); re-captured for insrc_workflow_correct (s1).
 	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string }[];
-	assert.equal(golden.length, 14);
+	assert.equal(golden.length, 15);
 	const { client, close } = await mcpClient('surface-check');
 	try {
 		const { tools } = await client.listTools();
@@ -215,9 +215,9 @@ test('MCP tool surface: the fourteen tools keep their names, descriptions and in
 	} finally { await close(); }
 });
 
-test('the MCP tool surface golden fixture lists insrc_present and the tool count is fourteen', () => {
+test('the MCP tool surface golden fixture lists insrc_present and the tool count is fifteen', () => {
 	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string }[];
-	assert.equal(golden.length, 14);
+	assert.equal(golden.length, 15);
 	assert.ok(golden.some(t => t.name === 'insrc_present'));
 	const names = golden.map(t => t.name);
 	assert.deepEqual(names, [...names].sort((x, y) => x.localeCompare(y)), 'the golden list stays name-sorted');

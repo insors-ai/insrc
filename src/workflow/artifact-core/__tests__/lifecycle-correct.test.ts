@@ -134,6 +134,72 @@ describe("LifecycleService.apply resolves a hash-mismatch via 'correct'", () => 
 		} finally { k.done(); }
 	});
 
+	it("'correct' on an APPROVED, hand-edited fixture drops the stale approval and returns to draft -- it never launders unverifiable content as still-approved (code review finding 2)", async () => {
+		const k = kit();
+		try {
+			const id = await seeded(k, 1);
+			const approved = await service(k, stubEvidence([])).apply(id, 'approve', bob);
+			assert.equal(approved.lifecycle.status, 'approved');
+			assert.notEqual(approved.lifecycle.approval, undefined);
+			handEdit(k, id, 'hand-edited after approval -- the approval no longer covers this content');
+
+			const result = await service(k, stubEvidence([])).apply(id, 'correct', bob);
+			assert.equal(result.lifecycle.status, 'draft', 'the stale approval cannot be resumed over content it never verified');
+			assert.equal(result.lifecycle.approval, undefined, 'the approval is dropped, not carried forward onto re-hashed content');
+
+			// Confirm this is a REAL requirement, not just a field left unset: the artifact is genuinely NOT approved --
+			// a reader that only checks approvalStateOf (the same check insrc_present's pending list uses) sees it as open.
+			const reread = await k.store.readWithHistory(id);
+			assert.equal(reread.lifecycle.status, 'draft');
+
+			// A fresh, real approval over the now-correctly-hashed content succeeds normally.
+			const reapproved = await service(k, stubEvidence([])).apply(id, 'approve', bob);
+			assert.equal(reapproved.lifecycle.status, 'approved');
+		} finally { k.done(); }
+	});
+
+	it("two concurrent 'correct' calls on the same hash-mismatched fixture: exactly one corrects, the other refuses re-verified under the write lock, never a false double-success (code review finding 3)", async () => {
+		const k = kit();
+		try {
+			const id = await seeded(k, 1);
+			handEdit(k, id, 'hand-edited once');
+			const svc = service(k, stubEvidence([]));
+			const [first, second] = await Promise.allSettled([svc.apply(id, 'correct', bob), svc.apply(id, 'correct', bob)]);
+			const settled = [first, second];
+			const fulfilled = settled.filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof svc.apply>>> => r.status === 'fulfilled');
+			const rejected = settled.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+			assert.equal(fulfilled.length, 1, 'exactly one of the two concurrent corrections actually wrote an entry');
+			assert.equal(rejected.length, 1, 'the other is refused, never silently reported as a second success');
+			assert.ok(rejected[0]!.reason instanceof LifecycleConflictError && rejected[0]!.reason.reason === 'head-changed-after-stage');
+			const log = await logOf(k, id);
+			assert.equal(log.filter(e => e.operation === 'correct').length, 1, 'only one correct entry was actually logged');
+		} finally { k.done(); }
+	});
+
+	it("'correct' refuses when the head and log disagree on revision, independently of the hash-mismatch -- it never silently advances the head via the storage layer's broader adoption recovery (code review finding 4)", async () => {
+		const k = kit();
+		try {
+			const id = await seeded(k, 1);
+			// An ordinary, fully governed content update: head and log both move to revision 2 in step.
+			await k.store.write({ ...artifact(id), payload: { body: { text: 'v2' }, citations: [] } }, alice);
+			assert.equal((await logOf(k, id)).at(-1)?.revision?.number, 2);
+
+			// Hand-edit the head's OWN revision back to 1 with a stale hash: the head now disagrees with its own
+			// content (a real hash-mismatch) AND independently disagrees with the log's own last entry (revision 2).
+			const path = artifactJsonPath(k.repo, id);
+			const head = JSON.parse(readFileSync(path, 'utf8'));
+			head.meta.lifecycle.revision = { ...head.meta.lifecycle.revision, number: 1, contentHash: 'stale-and-also-behind-the-log' };
+			writeFileSync(path, JSON.stringify(head, null, 2) + '\n');
+			const before = readFileSync(path, 'utf8');
+
+			await assert.rejects(
+				service(k, stubEvidence([])).apply(id, 'correct', bob),
+				(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'log-ahead-of-head',
+			);
+			assert.equal(readFileSync(path, 'utf8'), before, "nothing was written -- the head never silently advanced to the log's revision");
+		} finally { k.done(); }
+	});
+
 	it("'correct' works for any artifact kind hitting a hash-mismatch, not just TASK/PLAN records -- exercised here against a STORY head", async () => {
 		const k = kit();
 		try {

@@ -35,6 +35,7 @@ const EXPECTED_TOOLS = [
 	'insrc_security_review_step',
 	'insrc_triage',
 	'insrc_workflow_approve',
+	'insrc_workflow_correct',
 	'insrc_workflow_run',
 	'insrc_workflow_step',
 ];
@@ -54,9 +55,9 @@ const EXPECTED_PHASES: Record<string, string[]> = {
 	insrc_workflow_run: ['start', 'poll', 'abort'],
 };
 
-const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present'];
+const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_workflow_correct', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present'];
 
-test('registry key set == registered tool set (all 14 incl. insrc_schema)', () => {
+test('registry key set == registered tool set (all 15 incl. insrc_schema)', () => {
 	const { schemaRegistry } = buildInsrcMcpServerWithRegistry();
 	assert.deepEqual([...schemaRegistry.keys()].sort(), EXPECTED_TOOLS);
 });

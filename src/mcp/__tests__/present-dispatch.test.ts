@@ -171,3 +171,58 @@ test('a name that matches more than one pending document is not presented, and a
 		});
 	} finally { await daemon.close(); }
 });
+
+/** A daemon stand-in that answers each method with its own canned result (default: an empty pending list / no
+ *  presentable names), for exercising insrc_present's fallback to workflow.correctionPresentable distinctly
+ *  from its primary workflow.pending lookup (code review finding 1: a TASK, or an already-approved artifact,
+ *  insrc_present's pending list can never recognize, but a correction target legitimately needs to open). */
+async function fakeDaemonByMethod(byMethod: Record<string, unknown>): Promise<{ connect: () => Socket; seen: string[]; close: () => Promise<void> }> {
+	const path = join(tmpdir(), `insrc-present-method-${process.pid}-${Math.random().toString(36).slice(2, 8)}.sock`);
+	try { rmSync(path); } catch { /* ignore */ }
+	const seen: string[] = [];
+	const server: Server = createServer((socket) => {
+		let buffer = '';
+		socket.on('data', (chunk: Buffer) => {
+			buffer += chunk.toString();
+			const lines = buffer.split('\n');
+			buffer = lines.pop() ?? '';
+			for (const line of lines) {
+				if (!line.trim()) continue;
+				const req = JSON.parse(line) as { id: number; method: string };
+				seen.push(req.method);
+				socket.write(JSON.stringify({ id: req.id, result: byMethod[req.method] ?? { artifacts: [] } }) + '\n');
+			}
+		});
+		socket.on('error', () => { /* client vanished */ });
+	});
+	await new Promise<void>((res) => server.listen(path, () => res()));
+	return {
+		connect: () => createConnection(path),
+		seen,
+		close: () => new Promise<void>((res) => { server.close(() => { try { rmSync(path); } catch { /* ignore */ } res(); }); }),
+	};
+}
+
+test('insrc_present falls back to workflow.correctionPresentable for a name the pending list does not recognize (a TASK, or an already-approved head)', async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [] },
+		'workflow.correctionPresentable': { presentable: ['TASK-abc-s1-t1'] },
+	});
+	try {
+		const out = await handleInsrcPresent(
+			{ documents: ['TASK-abc-s1-t1', 'TASK-abc-s1-t9'] },
+			{ connect: daemon.connect, resolveRepo: repoIs('/repo') },
+		);
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['TASK-abc-s1-t1'], notPending: ['TASK-abc-s1-t9'] });
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+	} finally { await daemon.close(); }
+});
+
+test('insrc_present never calls workflow.correctionPresentable when every name is already presented by the pending list', async () => {
+	const daemon = await fakeDaemonByMethod({ 'workflow.pending': PENDING });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] });
+		assert.deepEqual(daemon.seen, ['workflow.pending'], 'the fallback is skipped entirely once nothing is left unresolved');
+	} finally { await daemon.close(); }
+});

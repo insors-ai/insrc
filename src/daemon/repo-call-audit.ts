@@ -295,6 +295,7 @@ export const RPC_AUDIT: Readonly<Record<string, AuditEntry>> = {
 	'workflow.approvePipeline': { kind: 'modifying', repoParam: 'repo', pathParams: ['artifactPath'], evidence: 'approve-pipeline.ts runs the approval, the task reconciliation and the follow-ons (publish, attach, check-in) in the repository; repo from handler-runtime.ts:456 falls back to INSRC_REPO' },
 	'workflow.artifactContent': { kind: 'read-only', evidence: 'artifact-content.ts pure read under docs/ (handler-runtime.ts:515)' },
 	'workflow.correct': { kind: 'modifying', repoParam: 'repo', pathParams: ['artifactPath'], evidence: 'workflow-correct.ts resolves a hash-mismatch via the \'correct\' lifecycle operation in the repository\'s lifecycle store; repo and artifactPath follow the exact same convention as workflow.approve' },
+	'workflow.correctionPresentable': { kind: 'read-only', evidence: 'workflow-correct.ts\'s handleWorkflowCorrectionPresentable only reads candidate artifact heads (gates.ts\'s hashMismatchedArtifact) to report which names have a real hash-mismatch; writes nothing' },
 	'workflow.delivery': { kind: 'read-only', evidence: 'delivery/handlers.ts one snapshot read, never writes (handler-runtime.ts:527)' },
 	'workflow.deliveryEvidence': { kind: 'read-only', evidence: 'delivery/handlers.ts one record read (handler-runtime.ts:536)' },
 	'workflow.pending': { kind: 'read-only', evidence: 'pending.ts one bounded readdir of .insrc/artifacts, read-only (handler-runtime.ts:503)' },

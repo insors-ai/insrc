@@ -57,21 +57,30 @@ describe('Operation union', () => {
 });
 
 describe("the 'correct' lifecycle operation", () => {
-	it("LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'", () => {
+	it("LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'draft'", () => {
 		// NON_TERMINAL is private to lifecycle.ts; 'mark-stale'/'ack-stale'/'withdraw' etc already share that same array.
 		assert.deepEqual(LIFECYCLE_TABLE['correct'].from, LIFECYCLE_TABLE['mark-stale'].from);
-		assert.equal(LIFECYCLE_TABLE['correct'].to, 'same');
+		// 'draft', not 'same': a hash-mismatch means the content under any existing approval/review could not be
+		// verified as what was actually certified, so 'correct' can never preserve that decision over content it did
+		// not itself verify (code review finding 2) -- it returns to draft for a fresh one, like a content change.
+		assert.equal(LIFECYCLE_TABLE['correct'].to, 'draft');
 	});
 
-	it("nextLifecycle(op='correct') recomputes revision.contentHash from a's OWN description/payload (never a caller-supplied value), and checkHeadIntegrity reports {ok:true} afterward", () => {
-		const lc: Lifecycle = { ...emptyLifecycle(1), status: 'approved', revision: { number: 1, contentHash: 'stale-hash-from-before-a-hand-edit', at: 't0', by } };
+	it("nextLifecycle(op='correct') recomputes revision.contentHash from a's OWN description/payload (never a caller-supplied value), drops any stale approval/review, and checkHeadIntegrity reports {ok:true} afterward", () => {
+		const lc: Lifecycle = {
+			...emptyLifecycle(1), status: 'approved', revision: { number: 1, contentHash: 'stale-hash-from-before-a-hand-edit', at: 't0', by },
+			approval: { revision: 1, by, at: 't0' },
+			review: { revision: 1, reviewer: by, party: 'controller', verdict: 'pass', counts: {}, at: 't0' },
+		};
 		const description = 'a task description';
 		const payload = { body: { summary: 'the corrected body' }, citations: [] };
 		// `a` carries the artifact's own real description/payload directly -- the same way LifecycleService.apply() already
 		// passes its own `head` (an Artifact<HeadPayload>) to nextLifecycle for every other operation.
 		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: lc, description, payload };
 		const next = nextLifecycle(base, 'correct', by, 't1');
-		assert.equal(next.status, 'approved');
+		assert.equal(next.status, 'draft', "a correction never resumes a prior approval over content it could not itself verify");
+		assert.equal(next.approval, undefined, 'the stale approval is dropped, not carried forward over re-hashed content');
+		assert.equal(next.review, undefined, 'the stale review is dropped for the same reason');
 		assert.equal(next.revision.number, 2);
 		assert.equal(next.revision.contentHash, contentHash(description, payload));
 		assert.equal(checkHeadIntegrity({ description, payload, lifecycle: next }).ok, true);

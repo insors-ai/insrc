@@ -42,7 +42,7 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, pendingWorkflow, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, type UnaryRpcDeps } from './daemon-stream.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
 import type { ZodRawShape } from 'zod';
@@ -1276,7 +1276,22 @@ export async function handleInsrcPresent(
 		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
 		// ambiguous: it is reported as not presented rather than guessed at.
 		const presented = names.filter((n) => openable.filter((a) => namesPending(n, a)).length === 1);
-		const notPending = names.filter((n) => !presented.includes(n));
+		let notPending = names.filter((n) => !presented.includes(n));
+		// insrc_present's own pending-approval list is curated for the IDE review pane's contract: it
+		// excludes TASK entirely and filters out an already-approved head -- neither restriction belongs
+		// on a correction target (insrc_workflow_correct's own present-ask-approve prerequisite), so a
+		// name the pending list does not recognize falls back to this check before being reported absent.
+		if (notPending.length > 0) {
+			// Tolerant of an older daemon that does not yet know this method, or any other malformed/error reply:
+			// a name simply stays notPending rather than this whole call failing on a daemon-shape surprise.
+			let mismatched: { presentable: readonly string[] } | { error: string };
+			try { mismatched = await correctionPresentableWorkflow({ repo, names: notPending }, deps); }
+			catch { mismatched = { error: 'unreachable' }; }
+			if (!('error' in mismatched) && Array.isArray(mismatched.presentable)) {
+				presented.push(...notPending.filter((n) => mismatched.presentable.includes(n)));
+				notPending = notPending.filter((n) => !mismatched.presentable.includes(n));
+			}
+		}
 		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending }) }] };
 	} catch (e) {
 		return err(`insrc_present: ${e instanceof Error ? e.message : String(e)}`);

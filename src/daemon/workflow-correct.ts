@@ -10,7 +10,7 @@
  * `insrc:approval` otherwise) -- the same convention `workflow.approve` already uses.
  */
 
-import { correctWorkflowTarget } from '../workflow/gates.js';
+import { correctWorkflowTarget, hashMismatchedArtifact } from '../workflow/gates.js';
 import type { WorkflowCorrectResult } from '../workflow/gates.js';
 import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
 import { ArtifactNotFoundError } from '../workflow/artifact-core/types.js';
@@ -57,4 +57,22 @@ export async function handleWorkflowCorrect(
 		if (err instanceof ArtifactNotFoundError) return { error: `workflow.correct: ${err.name}: ${err.message}` };
 		throw err;
 	}
+}
+
+/**
+ * The `workflow.correctionPresentable` handler: which of a declared insrc_present name actually identify a
+ * hash-mismatched artifact. insrc_present's own pending-approval list is curated for the IDE review pane's
+ * contract (excludes TASK entirely, filters out an already-approved head) -- neither restriction belongs on
+ * a correction target, so insrc_present falls back to this read-only check for a name its pending list does
+ * not recognize (gates.ts's own hashMismatchedArtifact). Pure filesystem reads; writes nothing.
+ */
+export function handleWorkflowCorrectionPresentable(params: unknown): { readonly presentable: readonly string[] } | { readonly error: string } {
+	const p = (params ?? {}) as { repo?: string; names?: unknown };
+	const repoPath = p.repo ?? '';
+	if (repoPath.length === 0) return { error: 'workflow.correctionPresentable: `repo` is required' };
+	if (!Array.isArray(p.names) || p.names.some(n => typeof n !== 'string' || n.length === 0)) {
+		return { error: 'workflow.correctionPresentable: `names` must be a list of non-empty strings' };
+	}
+	const names = p.names as string[];
+	return { presentable: names.filter(n => hashMismatchedArtifact(repoPath, n) !== undefined) };
 }

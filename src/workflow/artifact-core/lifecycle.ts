@@ -51,7 +51,10 @@ export const LIFECYCLE_TABLE: Readonly<Record<LifecycleOperation, Step>> = Objec
 	'ack-stale':       { from: NON_TERMINAL, to: 'same' },
 	'record-override': { from: ['approved', 'in-signoff', 'signed-off'], to: 'same' },
 	/** Reconciles a stale revision.contentHash with the artifact's REAL current content (review r-s1, hash-mismatch repair) -- status-preserving like 'mark-stale'/'ack-stale', and deliberately excluded from `INTEGRITY_CHECKED` in lifecycle-service.ts so it can run against an artifact that check already refuses every other operation on. */
-	'correct':         { from: NON_TERMINAL, to: 'same' },
+	// 'draft', never 'same': a hash-mismatch means the content under any existing approval/review could not be
+	// verified as what was actually certified, so 'correct' can never preserve that decision over content it did
+	// not itself verify -- it returns to draft for a fresh one, exactly as an ordinary content change already does.
+	'correct':         { from: NON_TERMINAL, to: 'draft' },
 });
 
 export const LIFECYCLE_OPERATIONS = Object.keys(LIFECYCLE_TABLE) as readonly LifecycleOperation[];
@@ -282,7 +285,12 @@ export function nextLifecycle(
 		}
 		case 'correct': {
 			if (a.description === undefined || a.payload === undefined) throw new IllegalTransitionError(`${op} needs the artifact's current description and payload`);
-			return { ...lc, status, revision: { number: revision + 1, contentHash: contentHash(a.description, a.payload), at, by } };
+			// A hash-mismatch means the content under any existing approval/review could not be verified as what was
+			// actually certified: both are dropped (they belong to the revision they were made at, the same convention
+			// an ordinary content change already follows -- storage.ts's reconcileLifecycleOf/withWorkflowLifecycle).
+			// Signoffs are kept as history, as that same convention keeps them through an ordinary content change too.
+			const { approval: _approval, review: _review, ...rest } = lc;
+			return { ...rest, status, revision: { number: revision + 1, contentHash: contentHash(a.description, a.payload), at, by } };
 		}
 		default:
 			return { ...lc, status };

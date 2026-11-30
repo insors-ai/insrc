@@ -569,6 +569,13 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return handleWorkflowCorrect(params);
 		},
 
+		// Read-only: which of insrc_present's declared names identify a hash-mismatched artifact, for a
+		// name its own pending-approval list does not recognize (a TASK, or an already-approved head).
+		'workflow.correctionPresentable': async (params) => {
+			const { handleWorkflowCorrectionPresentable } = await import('./workflow-correct.js');
+			return handleWorkflowCorrectionPresentable(params);
+		},
+
 		// Story s10: the terminal's team and review operations, run here so the tracker and git are reached through the registry only.
 		'team.refresh': async (params) => (await import('./team-review-handlers.js')).handleTeamRefresh(params),
 		'team.claim': async (params) => (await import('./team-review-handlers.js')).handleTeamClaim(params),

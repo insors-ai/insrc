@@ -13,7 +13,7 @@ import type { CleanupResult } from '../review-history/compatibility.js';
 import { randomUUID } from 'node:crypto';
 import { ArtifactIds } from '../artifact-ids.js';
 import { getLogger } from '../../shared/logger.js';
-import { checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
+import { LIFECYCLE_TABLE, checkHeadIntegrity, checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
 import type { ChildStatusReader, CompletionEvidence, Integrity, TransitionDetail } from './lifecycle.js';
 import type { HeadPayload } from './codecs.js';
 import type { ArtifactStore, WriteOptions } from './store.js';
@@ -105,6 +105,38 @@ export class LifecycleService {
 				if (!integrity.ok) {
 					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog) : undefined;
 					if (adoption === undefined) throw new LifecycleConflictError(id, integrity.reason);
+				}
+			}
+
+			// 'correct' is deliberately NOT in INTEGRITY_CHECKED (it must never adopt a head-ahead-of-log the way approve
+			// does); it re-verifies its OWN precondition here instead, against the head/log this callback just read under
+			// the artifact's own write queue -- never the caller's earlier, unlocked read, which could be stale by the time
+			// this runs (two concurrent corrections; a log change between the gate's precheck and this write). Only a
+			// genuine head-content hash-mismatch (checkHeadIntegrity, independent of the log) may proceed; anything else --
+			// already resolved, or a different conflict entirely (head-ahead-of-log, log-ahead-of-head) -- refuses, so
+			// 'correct' can never silently piggyback on the storage layer's own broader conflict-resolved recovery path.
+			// Guarded on the transition still being legal from the head's CURRENT status: a TERMINAL head (superseded,
+			// withdrawn, completed) must refuse with IllegalTransitionError (nextLifecycle's own check, below) naming
+			// THAT as the reason, not a misleading "already resolved" from this block running first.
+			if (op === 'correct' && LIFECYCLE_TABLE['correct'].from.includes(head.lifecycle.status)) {
+				const ownIntegrity = checkHeadIntegrity({ description: head.description, payload: head.payload, lifecycle: head.lifecycle });
+				if (ownIntegrity.ok) {
+					throw new LifecycleConflictError(id, 'head-changed-after-stage', `${id} no longer has a hash-mismatch -- a concurrent correction already resolved it`);
+				}
+				// checkIntegrity short-circuits to checkHeadIntegrity's own verdict the moment the head's OWN hash fails
+				// (lifecycle.ts's own checkIntegrity: "if (!own.ok) return own"), so it never reaches its log-tail
+				// comparison here -- it CANNOT tell a pure head-content hash-mismatch apart from one that is ALSO
+				// independently out of step with the log (the exact gap code review finding 4 found: a stale-hash head
+				// whose log tail claims a later revision silently advanced the head to that revision via the storage
+				// layer's own 'conflict-resolved' recovery path, something 'correct' never promises and never should).
+				// A direct, independent comparison against the log's own last revision-bearing entry closes it: 'correct'
+				// may proceed ONLY when the head and log already agree on the revision NUMBER -- just the hash is stale.
+				const tail = [...changeLog].reverse().find(e => e.revision !== undefined);
+				if (tail?.revision !== undefined && tail.revision.number !== head.lifecycle.revision.number) {
+					throw new LifecycleConflictError(
+						id, tail.revision.number > head.lifecycle.revision.number ? 'log-ahead-of-head' : 'head-ahead-of-log',
+						`${id}'s log (revision ${tail.revision.number}) and head (revision ${head.lifecycle.revision.number}) disagree independently of the hash-mismatch -- 'correct' only resolves a pure head-content hash-mismatch, never a log/head revision disagreement; the existing adoption path (an ordinary approve/review/complete) handles that`,
+					);
 				}
 			}
 

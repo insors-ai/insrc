@@ -21,7 +21,7 @@ import type { CleanupResult } from './review-history/compatibility.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { LOCAL_GIT_TIMEOUT_MS, orFallback, revParse } from './git-calls.js';
-import { basename, join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 
 import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './artifact-core/approval-view.js';
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
@@ -906,6 +906,37 @@ export type WorkflowCorrectResult =
 	| { readonly refused:   { readonly path: string; readonly reason: string } };
 
 /**
+ * Whether `name` identifies an artifact with a genuine head-content hash-mismatch -- the one state 'correct'
+ * exists to resolve. insrc_present's own pending-approval list (pendingWorkflow/listPendingArtifacts) is
+ * curated for the IDE review pane's own documented contract: it deliberately excludes TASK entirely and
+ * filters out an already-approved head, neither of which applies to a correction target (a TASK is exactly
+ * what Story s6's own defect was, and a hash-mismatch is only ever found on a head that was, or still claims
+ * to be, approved). insrc_present falls back to this check for a declared name the pending list does not
+ * recognize, so a caller following insrc_workflow_correct's own present-ask-approve contract can actually
+ * satisfy it. Returns undefined for anything else (missing, unreadable, or no real mismatch) -- never throws.
+ */
+export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string } | undefined {
+	let jsonPath: string;
+	try {
+		if (name.endsWith('.md') || name.endsWith('.html')) {
+			jsonPath = jsonPathForMd(isAbsolute(name) ? name : join(repoPath, name));
+		} else {
+			// A bare artifact id, or a '<id>.json' name -- both name the SAME canonical hash-flat store entry
+			// (ARTIFACTS_DIR), never a path a caller would construct by hand for this kind of name.
+			const id = name.endsWith('.json') ? basename(name).replace(/\.json$/, '') : name;
+			jsonPath = artifactJsonPath(repoPath, id);
+		}
+	} catch { return undefined; }
+	if (!existsSync(jsonPath)) return undefined;
+	const id = artifactIdOf(jsonPath);
+	try {
+		const decoded = decodeArtifactHead(id, readFileSync(jsonPath, 'utf8'));
+		const view = { description: decoded.artifact.description, payload: decoded.artifact.payload, lifecycle: decoded.artifact.lifecycle };
+		return checkHeadIntegrity(view).ok ? undefined : { artifactId: id, jsonPath };
+	} catch { return undefined; }
+}
+
+/**
  * Resolve ONE artifact's hash-mismatch via the 'correct' lifecycle operation, gated by the SAME present-ask-approve
  * discipline every other lifecycle action requires (enforced one layer up, by the caller, before this ever runs --
  * this function does not itself prompt). Refuses, rather than guessing, for every case 'correct' is not meant for:
@@ -938,7 +969,11 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 		// when the artifact had no prior change-log entry to reconcile against.
 		return { corrected: { path: jsonPath, priorHash, newHash: applied.lifecycle.revision.contentHash, revision: applied.lifecycle.revision.number } };
 	} catch (err) {
-		if (err instanceof IllegalTransitionError) return { refused: { path: jsonPath, reason: err.message } };
+		// LifecycleConflictError here is apply()'s OWN re-verified precondition (lifecycle-service.ts's op==='correct'
+		// branch, re-checked under the artifact's write lock) refusing -- a race against a concurrent correction, or a
+		// real conflict the gate's own unlocked precheck above could not see. Reported as a refusal, like every other
+		// reason 'correct' declines, never as an uncaught exception out of this function.
+		if (err instanceof IllegalTransitionError || err instanceof LifecycleConflictError) return { refused: { path: jsonPath, reason: err.message } };
 		throw err;
 	}
 }

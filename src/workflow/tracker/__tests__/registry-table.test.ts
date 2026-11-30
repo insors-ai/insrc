@@ -132,18 +132,28 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*', '', 1, 'HTTP 500: boom']]);
 			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
 			assert.equal(g.calls().length, 2);
+			// an explicit HTTP 500 with type-related text and incidental "422" digits in the body must NOT retry:
+			// the status is read from gh's own error line, not matched from the diagnostic text
+			g = gh([
+				['*issue-types*', '[{"name":"Task"}]'],
+				['*type=*', 'the issue type is being processed (request req-422)', 1, 'gh: HTTP 500 Internal Server Error'],
+			]);
+			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
+			assert.equal(g.calls().length, 2, 'exactly one POST after a 500');
 			// no type configured: no list call, one untyped create
 			g = gh([['*', '{\"number\":11,\"id\":1100}']]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', []), { ref: 'o/r#11', id: 1100, typed: false });
 			assert.equal(g.calls().length, 1);
 		});
 
-		it('ghListRepoIssueTypes: the repo issue-type names; [] when gh fails', async () => {
+		it('ghListRepoIssueTypes: the repo issue-type names; undefined (never []) when the read fails', async () => {
 			const g = gh([['*issue-types*', '[{"name":"Epic"},{"name":"Story"}]']]);
 			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), ['Epic', 'Story']);
 			assert.match(g.calls()[0]!, /repos\/o\/r\/issue-types/);
+			gh([['*issue-types*', '[]']]);
+			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), [], 'a successful empty list is authoritative, not a failure');
 			gh([fail404('*issue-types*')]);
-			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), []);
+			assert.equal(await table().ghListRepoIssueTypes('o', 'r'), undefined);
 		});
 
 	it('ghLinkSubIssue, ghGetIssueId: the sub-issue link and the REST id, with a malformed ref refused', async () => {

@@ -49,6 +49,18 @@ test('gh-tracker-diagnostic.test.ts: when the 422 body is JSON on stdout and onl
 	assert.ok(r.failure?.original?.includes('gh: Validation Failed'), 'the stderr line is kept too');
 });
 
+test('gh-tracker-diagnostic.test.ts: verbose stderr cannot crowd out a JSON body on stdout — the body leads failure.original and the status is carried', async () => {
+	registerGhTools();
+	const body = '{"message":"Validation Failed","errors":[{"resource":"Issue","code":"invalid","field":"type"}]}';
+	bin = installStandInBin('gh', `echo 'gh: Validation Failed (HTTP 422)' 1>&2; printf '%05000d' 0 1>&2; echo '${body}'; exit 1`);
+	const r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.success, false);
+	assert.equal(r.failure?.kind, 'rejected');
+	assert.equal(r.failure?.status, 422, 'the status comes from gh error line');
+	assert.ok(r.failure?.original?.startsWith(body), 'the JSON body leads, so the 4000-char cap keeps it');
+	assert.ok(r.failure?.original?.includes('"field":"type"'));
+});
+
 test('gh-tracker-diagnostic.test.ts: a diagnostic text of 5000 characters is cut to 4000 in failure.original by the seam and failure.message is unchanged', async () => {
 	registerGhTools();
 	bin = installStandInBin('gh', "printf '%05000d' 0 1>&2; exit 1");

@@ -59,7 +59,7 @@ export function errorOfFailure(toolId: string, failure: ToolFailure, detail: Too
 	const reason = failure.original !== undefined && !failure.message.includes(failure.original)
 		? `${failure.message}\n${failure.original}`
 		: failure.message;
-	return new GhCommandError(kind, reason);
+	return new GhCommandError(kind, reason, failure.status);
 }
 
 /** May a best-effort row swallow this failure? Never a denial, a conversion failure or a schema mismatch. */

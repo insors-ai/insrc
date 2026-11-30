@@ -330,7 +330,13 @@ const OPS: readonly OpDef[] = [
         let v: unknown;
         try { v = JSON.parse(ctx.stdout); } catch { return bad('gh api did not return the repo issue types as a JSON array'); }
         if (!Array.isArray(v)) { return bad('gh api did not return the repo issue types as a JSON array'); }
-        return { names: v.map(n => (isRecord(n) && typeof n['name'] === 'string' ? n['name'] : '')).filter(n => n.length > 0) };
+        // strict: a malformed entry makes the whole payload unreadable, never a silently emptier list
+        const names: string[] = [];
+        for (const n of v) {
+          if (!isRecord(n) || typeof n['name'] !== 'string' || n['name'].length === 0) return bad('gh api returned an issue-types entry without a name');
+          names.push(n['name']);
+        }
+        return { names };
       },
     },
   },

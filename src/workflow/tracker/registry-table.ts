@@ -87,14 +87,15 @@ function opData<K extends string>(data: unknown, op: K): Record<string, unknown>
 /** A well-formed `owner/repo#N` with a positive number (parseIssueRef alone only checks the separators). */
 const STRICT_ISSUE_REF_RE = /^[^/#\s]+\/[^/#\s]+#[1-9][0-9]*(?![\s\S])/;
 
-/** True only for a gh rejection that is a 422 about the issue type. gh prints the API body to stderr, so the reason carries
- *  either the prose ("issue type is not enabled") or the structured `"field":"type"` of the errors array — both are accepted;
- *  a 422 never created the issue, so one untyped retry cannot duplicate it. */
+/** True only for a gh rejection whose own error line reports an authoritative HTTP 422 about the issue type: the status is
+ *  carried on the error (not matched from digits anywhere in the diagnostic), and the reason names the type either
+ *  structurally (the API errors array's `"field":"type"`) or in gh's legacy prose. A 422 never created the issue, so one
+ *  untyped retry cannot duplicate it; any other status (e.g. an ambiguous 500) rethrows without a second POST. */
 function isIssueTypeRejection(err: unknown): boolean {
 	return err instanceof GhCommandError
 		&& err.kind === 'rejected'
-		&& /422|unprocessable|validation failed/i.test(err.reason)
-		&& (/\bissue[ _-]?types?\b/i.test(err.reason) || /"field"\s*:\s*"type"/i.test(err.reason));
+		&& err.status === 422
+		&& (/"field"\s*:\s*"type"/i.test(err.reason) || /\bissue[ _-]?types?\b/i.test(err.reason));
 }
 
 // ---------------------------------------------------------------------------
@@ -373,10 +374,11 @@ function buildRegistryTable(deps: ToolDeps) {
 		},
 
 		/** Names of the native issue types a repo offers (REST repos/{owner}/{repo}/issue-types — the only list that works
-		 *  on personal-account repos); [] when gh fails. */
-		async ghListRepoIssueTypes(owner: string, repo: string): Promise<readonly string[]> {
+		 *  on personal-account repos). Three states: a successful list (possibly EMPTY — the repo offers no native types),
+		 *  and undefined when the read failed, so an unreadable list is never confused with an authoritative empty one. */
+		async ghListRepoIssueTypes(owner: string, repo: string): Promise<readonly string[] | undefined> {
 			const d = soft(await run(ghTrackerTool, { op: 'repo_issue_types_list', owner, repo }, deps), undefined);
-			return d === undefined ? [] : opData(d, 'repo_issue_types_list')['names'] as string[];
+			return d === undefined ? undefined : opData(d, 'repo_issue_types_list')['names'] as string[];
 		},
 
 		/** Create an org issue type; false when gh fails (needs admin:org). */

@@ -102,6 +102,16 @@ const PROJECT_ITEM_CAP = 200;
 
 type OwnerRepo = { readonly owner: string; readonly repo: string };
 
+/** True when the repo owner IS the authenticated login, i.e. a personal account (logins are unique per host).
+ *  Never throws: an unreadable login answer just means "not known to be personal". */
+async function ownerIsPersonal(table: RegistryTable, owner: string): Promise<boolean> {
+	try {
+		return (await table.ghCurrentLogin()).toLowerCase() === owner.toLowerCase();
+	} catch {
+		return false;
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Engine
 // ---------------------------------------------------------------------------
@@ -119,7 +129,14 @@ export async function runTrackerSetup(repoPath: string, opts: TrackerSetupOption
 		? { key: 'gh-auth', title: 'gh CLI authenticated', status: 'already', detail: 'gh is installed and authenticated' }
 		: { key: 'gh-auth', title: 'gh CLI authenticated', status: 'manual', detail: auth.reason, action: 'gh auth login' });
 
-	// 2. OAuth scopes (admin:org for issue types, project for the board).
+	// owner/repo, needed by the scope check + config + every gh target step.
+	const remote = await table.gitOriginOwnerRepo(repoPath);
+
+	// A personal-account owner (the remote owner IS the authenticated login) has no org to hold org issue types, so
+	// admin:org is not a required scope for it — derive the required scopes from what the steps actually need.
+	const personal = auth.ok && remote !== null && await ownerIsPersonal(table, remote.owner);
+
+	// 2. OAuth scopes (admin:org for org issue types, project for the board).
 	let hasAdminOrg = false;
 	let hasProject = false;
 	if (!auth.ok) {
@@ -131,15 +148,14 @@ export async function runTrackerSetup(repoPath: string, opts: TrackerSetupOption
 		} else {
 			hasAdminOrg = sc.scopes.includes('admin:org');
 			hasProject = sc.scopes.includes('project');
-			const missing = [...(hasAdminOrg ? [] : ['admin:org']), ...(hasProject ? [] : ['project'])];
+			const required = personal ? ['project'] : ['admin:org', 'project'];
+			const missing = required.filter(sc0 => !sc.scopes.includes(sc0));
+			const refresh = personal ? 'gh auth refresh -h github.com -s project,read:project' : SCOPE_REFRESH;
 			steps.push(missing.length === 0
 				? { key: 'oauth-scopes', title: 'OAuth scopes (admin:org, project)', status: 'already', detail: `scopes present: ${sc.scopes.join(', ') || '(none reported)'}` }
-				: { key: 'oauth-scopes', title: 'OAuth scopes (admin:org, project)', status: 'manual', detail: `missing scope(s): ${missing.join(', ')}`, action: SCOPE_REFRESH });
+				: { key: 'oauth-scopes', title: 'OAuth scopes (admin:org, project)', status: 'manual', detail: `missing scope(s): ${missing.join(', ')}`, action: refresh });
 		}
 	}
-
-	// owner/repo, needed by config + every gh target step.
-	const remote = await table.gitOriginOwnerRepo(repoPath);
 
 	// 3. ~/.insrc/repo-config.json config (no gh needed — always runs). A caller-supplied
 	// outcome is reported as is and the file is not touched.
@@ -271,24 +287,53 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 	if (!authOk) return { key: TYPES_KEY, title: TYPES_TITLE, status: 'skipped', detail: 'requires gh auth (see above)' };
 	if (remote === null) return { key: TYPES_KEY, title: TYPES_TITLE, status: 'failed', detail: 'no owner/repo (git remote origin missing)' };
 	const org = remote.owner;
-	// The repo-level list (repos/{owner}/{repo}/issue-types) also works on personal accounts, where the org endpoints do not;
-	// it is what issue creation checks, so it is the authoritative "already present" source when readable.
+	// The repo-level list (repos/{owner}/{repo}/issue-types) also works on personal accounts, where the org endpoints do
+	// not, and it answers the question issue creation actually asks: which types does THIS repo offer?
+	// undefined = the read failed — never confused with a successful empty list.
 	const repoTypes = await table.ghListRepoIssueTypes(org, remote.repo);
-	const existing = hasAdminOrg ? await table.ghListOrgIssueTypes(org) : [];
-	const present = repoTypes.length > 0 ? repoTypes : existing;
-	const has = (name: string): boolean => present.some(n => n.toLowerCase() === name.toLowerCase());
-	if (!hasAdminOrg) {
+	if (repoTypes !== undefined) {
+		const has = (name: string): boolean => repoTypes.some(n => n.toLowerCase() === name.toLowerCase());
 		const missing = SETUP_ISSUE_TYPES.filter(t => !has(t.name)).map(t => t.name);
+		// a complete repo-level list is `already` regardless of org scopes — checked before any scope or org call
 		if (missing.length === 0) {
-			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'already', detail: `issue types already present: ${present.join(', ')} (repo-level; owner '${org}' needs no org issue types)` };
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'already', detail: `issue types already present (repo-level): ${repoTypes.join(', ')}` };
 		}
-		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; creating org issue types needs the \`admin:org\` scope${repoTypes.length > 0 ? ` (the repo itself offers: ${repoTypes.join(', ')})` : ` and '${org}' may be a personal account`} — or set epicIssueType/storyIssueType in the repo config to a type the repo offers`, action: SCOPE_REFRESH };
+		// owner type decides what creation could even mean: a personal account has no org to write issue types to
+		const personal = await ownerIsPersonal(table, org);
+		if (personal) {
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; owner '${org}' is a personal account (no org issue types exist) — create them in the account's Issue types settings, or set epicIssueType/storyIssueType in the repo config to a type the repo offers (${repoTypes.join(', ') || 'none'})` };
+		}
+		// org owner: types defined at the org level but not enabled for this repo need repo-settings action, not org writes
+		const orgTypes = await table.ghListOrgIssueTypes(org);
+		const notAvailable = missing.filter(n => orgTypes.some(t => t.toLowerCase() === n.toLowerCase()));
+		if (notAvailable.length > 0) {
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `${notAvailable.join(', ')} exist at the org level but are not enabled for ${org}/${remote.repo} — enable them in the repo's issue-type settings (the repo offers: ${repoTypes.join(', ') || 'none'})` };
+		}
+		if (!hasAdminOrg) {
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `missing ${missing.join(', ')}; creating org issue types needs the \`admin:org\` scope`, action: SCOPE_REFRESH };
+		}
+		const created: string[] = [];
+		const failed: string[] = [];
+		for (const t of SETUP_ISSUE_TYPES) {
+			if (has(t.name)) continue;
+			if (await table.ghCreateOrgIssueType(org, t.name, t.color, t.description)) created.push(t.name);
+			else failed.push(t.name);
+		}
+		if (failed.length > 0) {
+			return { key: TYPES_KEY, title: TYPES_TITLE, status: 'failed', detail: `created ${created.join(', ') || 'none'}; failed ${failed.join(', ')}` };
+		}
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'done', detail: `created: ${created.join(', ')} (repo-level view: ${repoTypes.join(', ') || 'none'})` };
 	}
+	// repo list unreadable: fall back to the org-level path
+	if (!hasAdminOrg) {
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: 'creating org issue types needs the `admin:org` scope', action: SCOPE_REFRESH };
+	}
+	const existing = await table.ghListOrgIssueTypes(org);
 	const created: string[] = [];
 	const already: string[] = [];
 	const failed: string[] = [];
 	for (const t of SETUP_ISSUE_TYPES) {
-		if (has(t.name)) { already.push(t.name); continue; }
+		if (existing.includes(t.name)) { already.push(t.name); continue; }
 		if (await table.ghCreateOrgIssueType(org, t.name, t.color, t.description)) created.push(t.name);
 		else failed.push(t.name);
 	}
@@ -350,6 +395,7 @@ function projectViews(remote: OwnerRepo | null): TrackerSetupStep {
 		'• Stories — Board view, filter `type:Story`, group by Parent issue',
 		'• Tasks — Table view, filter `type:Task`, group by Parent issue',
 		'• Tree — Table view, enable the "Show sub-issues" toggle',
+		'• Repos without native types (personal accounts) — use the workflow labels instead of `type:…`: filter `label:insrc:epic` / `label:insrc:story` / `label:insrc:task`',
 	].join('\n');
 	const step: TrackerSetupStep = { key: VIEWS_KEY, title: VIEWS_TITLE, status: 'manual', detail };
 	return remote !== null ? { ...step, action: `https://github.com/orgs/${remote.owner}/projects` } : step;

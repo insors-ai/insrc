@@ -16,11 +16,14 @@ export type GhFailureKind = 'missing-tool' | 'missing-signin' | 'unreachable' | 
 export class GhCommandError extends Error {
 	readonly kind:   GhFailureKind;
 	readonly reason: string;
-	constructor(kind: GhFailureKind, reason: string) {
+	/** The HTTP status behind the failure, when the command's error line reported one. */
+	readonly status?: number | undefined;
+	constructor(kind: GhFailureKind, reason: string, status?: number | undefined) {
 		super(reason);
 		this.name   = 'GhCommandError';
 		this.kind   = kind;
 		this.reason = reason;
+		if (status !== undefined) this.status = status;
 	}
 }
 

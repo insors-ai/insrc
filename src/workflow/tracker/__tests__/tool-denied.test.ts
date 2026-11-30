@@ -36,6 +36,15 @@ describe('tool-denied: every ToolFailureKind maps to the old kind or ToolDenied;
 		assert.equal(same.reason, body);
 	});
 
+	it('a failure carrying an HTTP status passes it to the GhCommandError (authoritative status, not text matching)', () => {
+		const err = errorOfFailure('gh_tracker', { kind: 'rejected', message: 'gh: Validation Failed (HTTP 422)', status: 422 });
+		assert.ok(err instanceof GhCommandError);
+		assert.equal(err.status, 422);
+		const noStatus = errorOfFailure('gh_tracker', { kind: 'rejected', message: 'boom' });
+		assert.ok(noStatus instanceof GhCommandError);
+		assert.equal(noStatus.status, undefined);
+	});
+
 	it('maps denied to a ToolDenied carrying the tool id and the denial reason', () => {
 		const err = errorOfFailure('git_push', failure('denied'), { phase: 'push', committed: true });
 		assert.ok(isToolDenied(err));

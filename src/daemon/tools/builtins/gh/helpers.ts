@@ -220,18 +220,27 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const text = `${o.stderr}\n${o.stdout}`;
   const probeText = o.probe?.output ?? '';
   const msg = o.stderr.trim() || o.stdout.trim() || `exit ${o.code}`;
+  // the HTTP status gh's own error line reports (`... (HTTP 422)`), carried separately from the printable text so
+  // callers can require an authoritative status instead of matching digits anywhere in the diagnostic
+  const statusMatch = /\bHTTP\s+(\d{3})\b/i.exec(o.stderr);
+  const status = statusMatch !== null ? Number(statusMatch[1]) : undefined;
+  const statusField = status !== undefined ? { status } : {};
   // an op that opts in keeps gh's own text (the API's answer to a rejected call) in failure.original, capped here because
   // the executor returns a tool's own failure unchanged; every other op keeps the probe text only. The API's answer can
-  // arrive as a JSON body on stdout with only a generic line on stderr, so both streams are kept
-  const diagnosticText = opts.diagnostic === 'stderr' ? [o.stderr.trim(), o.stdout.trim()].filter(s => s.length > 0).join('\n').slice(0, FAILURE_ORIGINAL_MAX_CHARS) : '';
+  // arrive as a JSON body on stdout with only a generic line on stderr, so both streams are kept — and a JSON body leads,
+  // so a verbose stderr cannot crowd the structured signal out of the cap
+  const stderrT = o.stderr.trim();
+  const stdoutT = o.stdout.trim();
+  const streams = /^[[{]/.test(stdoutT) ? [stdoutT, stderrT] : [stderrT, stdoutT];
+  const diagnosticText = opts.diagnostic === 'stderr' ? streams.filter(x => x.length > 0).join('\n').slice(0, FAILURE_ORIGINAL_MAX_CHARS) : '';
   const original = diagnosticText.length > 0 ? diagnosticText : probeText.length > 0 ? probeText : undefined;
   if (GH_AUTH_RE.test(text) || (o.probe !== undefined && o.probe.code !== 0 && GH_AUTH_RE.test(probeText))) {
-    return { kind: 'missing-signin', message: unknown(msg), ...(original !== undefined ? { original } : {}) };
+    return { kind: 'missing-signin', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
   }
   if (GH_NETWORK_RE.test(text) || GH_NETWORK_RE.test(probeText)) {
-    return { kind: 'unreachable', message: unknown(msg), ...(original !== undefined ? { original } : {}) };
+    return { kind: 'unreachable', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
   }
-  return { kind: 'rejected', message: unknown(msg), ...(original !== undefined ? { original } : {}) };
+  return { kind: 'rejected', message: unknown(msg), ...(original !== undefined ? { original } : {}), ...statusField };
 }
 
 /**

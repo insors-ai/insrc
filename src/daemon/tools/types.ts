@@ -70,6 +70,8 @@ export interface ToolFailure {
 	message: string;
 	/** The tool's own output, truncated, kept for diagnosis. */
 	original?: string | undefined;
+	/** The HTTP status the command's own error line reports (gh prints `... (HTTP 422)`), when present. */
+	status?: number | undefined;
 	/** Present only when kind is 'denied'. */
 	denial?: ToolDenialReason | undefined;
 }

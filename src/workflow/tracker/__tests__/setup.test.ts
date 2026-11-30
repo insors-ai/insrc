@@ -37,14 +37,14 @@ interface FakeOpts {
 	readonly scopesFail?:    boolean;    // `gh api -i /user` throws
 	readonly existingTypes?: readonly string[];  // GraphQL issueTypes nodes
 	readonly orgIsNull?:     boolean;    // GraphQL organization is null (personal account)
-	readonly repoTypes?:     readonly string[];  // REST repos/acme/demo/issue-types answer
+	readonly repoTypes?:     readonly string[];  // REST repos/acme/demo/issue-types answer; undefined = the read fails
+	readonly login?:         string;     // `gh api user` login; default 'acme' (== owner, i.e. a personal account)
 }
 
 function fakeGh(o: FakeOpts = {}) {
 	const authOk = o.authOk ?? true;
 	const scopes = o.scopes ?? ['repo', 'admin:org', 'project'];
 	const existingTypes = o.existingTypes ?? ['Epic', 'Story'];
-	const repoTypes = o.repoTypes ?? [];
 	const calls: string[][] = [];
 	const fn = ((cmd: string, args: readonly string[]) => {
 		calls.push([cmd, ...args]);
@@ -54,7 +54,7 @@ function fakeGh(o: FakeOpts = {}) {
 			return '';
 		}
 		// cmd === 'gh'
-		if (a === 'api user') { if (!authOk) throw new Error('gh not authenticated'); return '{"login":"acme"}'; }
+		if (a === 'api user') { if (!authOk) throw new Error('gh not authenticated'); return JSON.stringify({ login: o.login ?? 'acme' }); }
 		if (a === 'api -i /user') {
 			if (o.scopesFail === true) throw new Error('api failed');
 			return `HTTP/2.0 200 OK\r\nX-Oauth-Scopes: ${scopes.join(', ')}\r\nContent-Type: application/json\r\n\r\n{"login":"acme"}`;
@@ -63,7 +63,7 @@ function fakeGh(o: FakeOpts = {}) {
 			if (o.orgIsNull === true) return JSON.stringify({ data: { organization: null } });
 			return JSON.stringify({ data: { organization: { issueTypes: { nodes: existingTypes.map(name => ({ name })) } } } });
 		}
-		if (a.includes('repos/acme/demo/issue-types')) return JSON.stringify(repoTypes.map(name => ({ name })));
+		if (o.repoTypes !== undefined && a.includes('repos/acme/demo/issue-types')) return JSON.stringify(o.repoTypes.map(name => ({ name })));
 		if (a.startsWith('label create')) return '';
 		if (a.includes('/orgs/acme/issue-types')) return '';
 		if (a.startsWith('project create')) return JSON.stringify({ number: 7, url: 'https://github.com/orgs/acme/projects/7' });
@@ -129,7 +129,7 @@ test('all-green: auth ok, scopes present, config exists, labels/types already, p
 
 test('missing scopes: issue-types + project are manual carrying the refresh command', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	installExecStandIn(fakeGh({ scopes: ['repo'] }).fn);   // no admin:org, no project
+	installExecStandIn(fakeGh({ scopes: ['repo'], login: 'octo' }).fn);   // no admin:org, no project; owner 'acme' is an org (login differs)
 	try {
 		const report = await runTrackerSetup(REPO, { includeProject: true });
 
@@ -172,9 +172,56 @@ test('personal account without Epic/Story in the repo list: issue-types is manua
 		const report = await runTrackerSetup(REPO);
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
-		assert.equal(types?.action, SCOPE_REFRESH);
+		assert.equal(types?.action, undefined, 'a personal account gets guidance, not an org-scope refresh');
 		assert.match(types?.detail ?? '', /missing Epic, Story/);
-		assert.match(types?.detail ?? '', /repo itself offers: Task/);
+		assert.match(types?.detail ?? '', /personal account/);
+		assert.match(types?.detail ?? '', /offers \(Task\)/);
+	} finally { cleanup(dir); }
+});
+
+// ---------------------------------------------------------------------------
+// (b3) owner type and three-state repo list — no org writes for personal owners, no confusion of empty/unreadable
+// ---------------------------------------------------------------------------
+
+test('personal account WITH admin:org scope and partial repo list: manual with personal guidance, zero org POSTs', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ repoTypes: ['Task'] });   // all scopes incl. admin:org; login defaults to 'acme' == owner → personal
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.match(types?.detail ?? '', /personal account/);
+		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), `no org issue-type POSTs: ${f.calls.map(c => c.join(' ')).join(' | ')}`);
+		// the scope step does not demand admin:org from a personal account
+		const scopes = stepFor(report, 'oauth-scopes');
+		assert.equal(scopes?.status, 'already', 'all required scopes (project only) are present');
+	} finally { cleanup(dir); }
+});
+
+test('org owner with readable EMPTY repo list but org-level Epic/Story: manual (not enabled for the repo), zero org POSTs, not "already"', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ login: 'octo', repoTypes: [] });   // owner 'acme' is an org; repo offers no native types; org defines Epic/Story
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.match(types?.detail ?? '', /not enabled for acme\/demo/);
+		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs');
+	} finally { cleanup(dir); }
+});
+
+test('personal account, repo list complete, only the project scope: every step done/already, manualRemaining 0', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['project'], repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // login 'acme' == owner → personal; no admin:org needed
+	try {
+		const report = await runTrackerSetup(REPO);
+		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'already');
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'already');
+		assert.match(types?.detail ?? '', /repo-level/);
+		assert.equal(report.manualRemaining, 0);
 	} finally { cleanup(dir); }
 });
 

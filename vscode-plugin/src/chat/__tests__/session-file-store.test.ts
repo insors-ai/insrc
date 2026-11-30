@@ -429,6 +429,19 @@ test('onEvict fires only when the eviction actually removed the files', () => {
   assert.equal(evicted.length, 2, 'successful evictions are reported');
 });
 
+test('a whole-file save of an untracked object carrying duplicate rows persists them once', () => {
+  const { store, fake } = makeStore();
+  const s = store.create('claude');
+  store.append(s.id, row(0));
+  // An untracked object over existing files takes the whole-write path — it must dedupe too.
+  const copy = { ...store.get(s.id)!, transcript: [row(0), row(0)] };
+  store.save(copy);
+  assert.equal(rowsOnDisk(fake, s.id).length, 1, 'the duplicate row is persisted once');
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 1, 'head.rows matches the disk');
+  assert.equal(makeStore({ fake }).store.get(s.id)?.transcript.length, 1, 'still readable, not damaged');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

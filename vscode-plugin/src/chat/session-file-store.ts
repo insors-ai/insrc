@@ -156,6 +156,19 @@ export function sessionPaths(root: string, id: string): SessionPaths {
 const byteLength = (s: string): number => Buffer.byteLength(s, 'utf8');
 const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
 
+/** Rows deduplicated by stable content: a repeated identical row is one row, never two on disk. */
+const dedupeRows = (rows: readonly TranscriptEntry[]): TranscriptEntry[] => {
+  const seen = new Set<string>();
+  const out: TranscriptEntry[] = [];
+  for (const r of rows) {
+    const k = stableContentKey(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+  }
+  return out;
+};
+
 /**
  * Replaces a file's content whole: a temporary file beside it, then a rename over it. The temp
  * name is `<path>.<pid>.tmp` — this function is synchronous, so one temp name per process is
@@ -417,9 +430,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         : s.transcript.length < t.count || (t.count > 0 && (headStat === undefined || onDisk < seen));
     let rowsOnDisk: number;
     if (whole) {
-      writeWhole(fs, p.rows, rowLines(s.transcript));
+      // Whole-file writes dedupe within the batch too: an untracked object (or a stale short
+      // one) carrying [r, r] must not persist both.
+      const deduped = dedupeRows(s.transcript);
+      writeWhole(fs, p.rows, rowLines(deduped));
       tracked.set(s, { count: s.transcript.length });
-      rowsOnDisk = s.transcript.length;
+      rowsOnDisk = deduped.length;
     } else {
       const count = t?.count ?? 0;
       let fresh = s.transcript.slice(count);

@@ -387,8 +387,9 @@ test('a stale tracked object saving a row another writer already persisted does 
   const other = makeStore({ fake }).store; // another window over the same files
   other.append(s.id, row(1));
   assert.equal(rowsOnDisk(fake, s.id).length, 2, 'fixture: the other writer persisted row1');
+  void store.get(s.id); // the verified store's save() calls get() first, refreshing rowsSeen
   held.transcript.push(row(1)); // the held object adds the SAME row
-  store.save(held);
+  store.save(held); // via the verified store this is exactly get()-then-save()
   assert.deepEqual(rowsOnDisk(fake, s.id), [row(0), row(1)], 'the already-persisted row is not duplicated');
 });
 

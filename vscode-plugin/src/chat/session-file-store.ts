@@ -423,8 +423,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       if (onDisk > seen && rowsSeen.has(s.id)) {
         stale.add(s);
         if (cache.get(s.id)?.session === s) cache.delete(s.id);
-        // Append only this object's rows the file does NOT already hold (by content): a row the
-        // other writer persisted must not be duplicated by this save.
+      }
+      // Append only this object's rows the file does NOT already hold (by content): a row another
+      // writer persisted must not be duplicated — the dedupe cannot rely on onDisk > seen, since
+      // a get() between the other writer's append and this save refreshes rowsSeen.
+      if (fresh.length > 0 && t !== undefined) {
         const onDiskKeys = new Set(readRows(fs, p.rows, log).rows.map(stableContentKey));
         fresh = fresh.filter((r) => !onDiskKeys.has(stableContentKey(r)));
       }

@@ -38,3 +38,24 @@ OrbStack shell exited 0. The VM was stopped normally.
 and each member of [the raw archive](linux-serial-pass.tar.gz). The archive
 retains the original supervisor, runtime report, TAP and source-worker closure,
 receipt and inventory.
+
+## Serial UTM retry
+
+macOS ARM64 run `371f076c-2f73-4402-b976-1d36b78a7734` used the same
+current source and input fingerprint, with OrbStack stopped and the host
+regression closed. It passed live runtime acquisition, interrupted-publication
+recovery and zero-request same-inode reuse. The real bootstrap publication case
+`bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node`
+again reached the 2,400,000 ms fixture deadline. The cancellation case passed.
+Native application preparation and installed-consumer validation were not
+reached.
+
+The original SSH foreground and guest supervisor exited 1. The coordinator
+verified original actor closure, reconciled 16 command identities, and
+disposed the managed home. UTM was stopped normally. See
+[macOS audit](macos-serial-audit.json) and
+[the raw archive](macos-serial-fail.tar.gz).
+
+T9 passed on the corrected source and Linux qualified. T10 remains blocked by
+the reproducible macOS bootstrap timeout. This attempt made no installer source
+or qualification-policy changes.

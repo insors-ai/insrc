@@ -684,7 +684,8 @@ test('createVerifiedStore: save() normalizes the SUPPLIED object to what was per
   fallback.save({ ...base, transcript: [r('b', '2026-01-01T00:00:02.000Z')] });
   const supplied: ChatSession = { ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('a', '2026-01-01T00:00:01.000Z')] };
   store.save(supplied);
-  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a', 'b'], 'the caller object is normalized to the persisted union — duplicates gone');
+  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a'], 'the supplied object collapses only its OWN self-duplicates — it does not gain destination-only rows (b stays in the fallback, visible via reads)');
+  assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'b'], 'the union read still shows both rows');
 });
 
 test('createVerifiedStore: a promoted read dedupes a fallback copy even when the local copy is absent', () => {

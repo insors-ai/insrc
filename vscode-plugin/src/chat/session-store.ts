@@ -955,10 +955,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         let merged = session;
         if (extra.length > 0 || own.length !== session.transcript.length) merged = { ...session, transcript: [...own, ...extra] };
         s.save(merged);
-        // The supplied object is normalized to what was actually persisted (the file store
-        // dedupes/normalizes the object it saves; when we saved a merged clone, write the merged
-        // transcript back so the caller never holds rows the destination does not).
-        if (merged !== session && merged.transcript !== session.transcript) session.transcript = merged.transcript;
+        // The supplied object collapses only its OWN self-duplicates — it never gains
+        // destination-only rows (those live in the destination, visible through reads).
+        if (own.length !== session.transcript.length) session.transcript = own;
       }),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

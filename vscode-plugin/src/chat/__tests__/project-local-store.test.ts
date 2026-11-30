@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -292,6 +292,8 @@ test('known session ids: a FAILED append marks the registry unhealthy (the durab
     const b = createKnownSessionIds(join(blocker, 'ids.txt'), undefined, () => {});
     b.note('s-9');
     assert.equal(b.healthy(), false, 'a failed append marks the registry unhealthy');
+    void b.ids(); // ids() re-reads the file — health must STAY false while the append is outstanding
+    assert.equal(b.healthy(), false, 'a re-read does not restore health while the durable append failed');
     assert.ok(b.ids().has('s-9'), 'the id is still cached for this process');
     // A healthy read restores health.
     const c = createKnownSessionIds(file);

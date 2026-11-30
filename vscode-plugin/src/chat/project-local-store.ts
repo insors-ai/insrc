@@ -298,6 +298,8 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
   const persisted = new Set<string>();
   /** Health of the LAST read attempt: a failed read disables destructive sweep/eviction decisions. */
   let readHealthy = true;
+  /** Set by a FAILED append: the durable file is missing that id, so health stays false until a durable write (this or another window's) succeeds. */
+  let appendFailed = false;
   /** One registry read: merges the file into the cached sets (so discovered ids survive later failed reads) and updates health. */
   const refresh = (report: boolean): void => {
     try {
@@ -310,7 +312,9 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
           }
         }
       }
-      readHealthy = true;
+      // A successful read restores health only while no append is outstanding-failed — otherwise
+      // the file is known to be missing an id this process tried to record.
+      readHealthy = !appendFailed;
     } catch (e) {
       readHealthy = false;
       if (report) warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
@@ -335,12 +339,14 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
         fs.mkdirSync(dirname(file), { recursive: true });
         fs.appendFileSync(file, `${id}\n`, 'utf8');
         persisted.add(id);
+        appendFailed = false; // durability restored
       } catch (e) {
         // NOT persisted: the next note/save retries the append instead of skipping it — AND the
         // registry is marked unhealthy, so callers that rely on the durable record (e.g. fallback
         // eviction suppression across reloads/windows) treat it as unreliable instead of acting
         // on a set that is missing this id.
         readHealthy = false;
+        appendFailed = true;
         warn(`could not note chat-session id ${id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     },

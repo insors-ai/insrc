@@ -13,6 +13,7 @@
 import { correctWorkflowTarget } from '../workflow/gates.js';
 import type { WorkflowCorrectResult } from '../workflow/gates.js';
 import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
+import { ArtifactNotFoundError } from '../workflow/artifact-core/types.js';
 import { approvalActorOf } from '../workflow/artifact-core/approval-actor.js';
 import { lifecycleFor } from './lifecycle-registry.js';
 
@@ -40,11 +41,20 @@ export async function handleWorkflowCorrect(
 	} catch (err) {
 		return { error: `workflow.correct: ${(err as Error).message}` };
 	}
-	return (deps.correct ?? correctWorkflowTarget)({
-		repoPath,
-		artifactPath: p.artifactPath,
-		...(p.note !== undefined ? { note: p.note } : {}),
-		lifecycle,
-		actor,
-	});
+	try {
+		return await (deps.correct ?? correctWorkflowTarget)({
+			repoPath,
+			artifactPath: p.artifactPath,
+			...(p.note !== undefined ? { note: p.note } : {}),
+			lifecycle,
+			actor,
+		});
+	} catch (err) {
+		// correctWorkflowTarget throws the real, named ArtifactNotFoundError for a missing artifact rather than
+		// swallowing it into a refusal (gates-correct.test.ts). This plain-text IPC boundary carries only a message
+		// string to the MCP caller, so the name is folded into it here -- the same convention this file already
+		// uses for every other error reaching this point.
+		if (err instanceof ArtifactNotFoundError) return { error: `workflow.correct: ${err.name}: ${err.message}` };
+		throw err;
+	}
 }

@@ -74,6 +74,9 @@ export class ScratchFindView {
       },
     });
   }
+  caret(origin: HTMLElement | undefined): number {
+    return this.code.caret(origin) ?? this.view?.state.selection.from ?? 0;
+  }
   private valid(p: ScratchFindPresentation): boolean {
     return !this.disposed && !!this.view && this.view.state.doc === p.projection.document && this.deps.current(p);
   }

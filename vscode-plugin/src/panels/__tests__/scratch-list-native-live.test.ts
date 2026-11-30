@@ -13,11 +13,11 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
     const binary = target === 'floor' ? '/home/subho/.insrc/native-tools/VSCode-linux-x64/code' : '/usr/share/code/code';
     const version = target === 'floor' ? '1.141.0' : JSON.parse(await readFile('/usr/share/code/resources/app/package.json','utf8')).version as string;
     assert.match(version,/^\d+\.\d+\.\d+$/);
-    const fixture = `scratch-editor-${scenario}-host.ts`, h = await nativeScratchRun(`./${fixture}`, { workspace: scenario === 'authoring', timeoutMs: 180000 });
+    const fixture = `scratch-editor-${scenario}-host.ts`, h = await nativeScratchRun(`./${fixture}`, { workspace: scenario === 'authoring', timeoutMs: scenario === 'authoring' && process.env['INSRC_NATIVE_FIND_TESTS'] === '1' ? 360000 : 180000 });
     t.diagnostic(`Retained ${target} ${scenario} evidence: ${h.root}`);
     let daemon: Awaited<ReturnType<typeof startNativeSavedDaemon>> | undefined, display: Awaited<ReturnType<typeof startNativeScratchDisplay>> | undefined, error: unknown;
     const results: any[] = [];
-    const files = [fixture, 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-native-list-models.ts', 'scratch-saved-list-checks.ts', 'scratch-list-native-services.ts', 'scratch-owned-process.ts', 'scratch-proof-probe.ts', 'scratch-idle-native-assets.ts'];
+    const files = [fixture, 'scratch-native-runner.ts', 'scratch-native-cdp.ts', 'scratch-native-list-models.ts', 'scratch-saved-list-checks.ts', 'scratch-list-native-services.ts', 'scratch-owned-process.ts', 'scratch-proof-probe.ts', 'scratch-idle-native-assets.ts', 'scratch-find-native-checks.ts', 'scratch-native-find-controls.ts'];
     const sourceHashes = Object.fromEntries(await Promise.all(files.map(async file => [file, await digest(fileURLToPath(new URL(`./fixtures/${file}`, import.meta.url)))])));
     const toolHashes = { code: await digest(binary), node: await digest(process.execPath), xvfb: await digest('/home/subho/.insrc/native-tools/root/usr/bin/Xvfb'), xclip: await digest('/home/subho/.insrc/native-tools/root/usr/bin/xclip') };
     const { participantContext } = await import(new URL('../../../../scripts/test-harness/context.mjs', import.meta.url).href);
@@ -33,6 +33,7 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
       };
       if (scenario === 'authoring') {
         const r = await launch('authoring');
+        if(process.env['INSRC_NATIVE_FIND_TESTS']==='1')assert.equal(r.checks.nativeFind.passed,true);
         for (const key of ['create', 'wholeSavedSearch', 'savedOnlyWhileDirty', 'nativeSave', 'externalChange', 'clearAndOpen', 'cancelDelete', 'cleanDelete', 'lateReplyAfterClear', 'lateReplyAfterMutation', 'ipc']) assert.ok(r.checks?.savedDaemonIntegration?.[key], `Missing real-daemon check ${key}`);
         for (const key of ['openFollowsCurrentInitializedPane', 'lockedClosedChatSend', 'nativeLinkFieldPaste', 'failedRecoveryFallback', 'failedRecoveryDeleteCancelled', 'pendingValidationDeleteCancelled', 'pendingDeleteCancelled', 'dirtyDeleteCancelled', 'recoveryDeleteCancelled', 'cleanBrowseDelete']) assert.ok(r.checks?.[key], `Missing S001 authoring regression ${key}`);
       } else if (scenario === 'native') {
@@ -45,11 +46,11 @@ for (const scenario of ['authoring', 'native', 'lifecycle'] as const) {
         const reload = await launch('reload');
         for (const key of ['samePhysicalPanel', 'acceptedEditDrained', 'oldRecoveryRetained']) assert.equal(reload.checks.samePanelRendererRestart[key], true);
         for (const phase of ['idle', 'validation', 'result', 'receipt', 'apply', 'apply-ack']) {
-          const r = await launch(`pending_${phase}`); assert.equal(r.intentionalRestartCrash, true); assert.equal(r.checks.interruptedWhileBlocked.released, false); assert.equal(r.checks.interruptedWhileBlocked.deliveredAcks, 0);
+          const r = await launch(`pending_${phase}`); if(process.env['INSRC_NATIVE_FIND_TESTS']==='1'){assert.ok(r.checks.activeFind.length>0);assert.equal(r.checks.activeFind[0].before,'');} assert.equal(r.intentionalRestartCrash, true); assert.equal(r.checks.interruptedWhileBlocked.released, false); assert.equal(r.checks.interruptedWhileBlocked.deliveredAcks, 0);
           if (phase === 'idle') assert.equal(r.beforeIdleKill?.beforeDeadline, true);
           if (phase === 'validation' || phase === 'result') { assert.ok(r.proofLifecycle.some((e: any) => e.phase === 'result' && e.allowed)); assert.equal(r.proofLifecycle.some((e: any) => e.phase === 'accept' || e.phase === 'confirm'), false); assert.equal(r.checks.interruptedWhileBlocked.resumedWhileBusy, true); }
           if (phase === 'apply' || phase === 'apply-ack') { assert.ok(r.proofLifecycle.some((e: any) => e.phase === 'accept' && e.allowed)); assert.equal(r.proofLifecycle.some((e: any) => e.phase === 'confirm' && e.allowed), phase === 'apply-ack'); assert.equal(r.checks.browserProof.workerEvents.some((e: any) => e.type === 'confirm'), false); }
-          await launch(`verify_${phase}`);
+          const recovered=await launch(`verify_${phase}`);if(process.env['INSRC_NATIVE_FIND_TESTS']==='1'){assert.ok(recovered.checks.activeFind.length>0);assert.equal(recovered.checks.activeFind[0].before,'');}
         } assert.equal(results.length, 15);
       }
       assert.equal(await digest(binary),toolHashes.code,'Native binary changed during qualification');

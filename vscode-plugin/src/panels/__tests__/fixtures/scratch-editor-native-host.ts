@@ -1,3 +1,4 @@
+import {activateNativeFind} from './scratch-native-find-controls.js';
 /** Loaded only by an isolated VS Code --extensionTestsPath process. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -50,7 +51,7 @@ export async function run(): Promise<void> {
   });
   const emit = (message: object) => { for (const fn of receivers) fn({ ...message, paneSessionId: paneId }); };
   try {
-    await host.openDocument(note.id);
+    await host.openDocument(note.id);if(process.env['INSRC_NATIVE_FIND_TESTS']==='1')await activateNativeFind(Number(process.env['INSRC_NATIVE_DEBUG_PORT']));
     await until(() => frames.some(f => f.type === 'document-state'), 'Actual webview ready handshake');
     const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === uri.toString())!;
     assert.ok(doc); assert.equal(doc.isDirty, false);
@@ -92,7 +93,7 @@ export async function run(): Promise<void> {
     let pendingActions:unknown;
     if(!manual){
       await vscode.workspace.getConfiguration().update('files.autoSave','off',vscode.ConfigurationTarget.Global);
-      const pendingNote=await store.createScratch('Pending concurrent native actions','# Pending proof\n');const pendingResolved=await store.resolveScratch(pendingNote.id),pendingUri=vscode.Uri.file(pendingResolved.filePath);await host.openDocument(pendingNote.id);
+      const pendingNote=await store.createScratch('Pending concurrent native actions','# Pending proof\n');const pendingResolved=await store.resolveScratch(pendingNote.id),pendingUri=vscode.Uri.file(pendingResolved.filePath);await host.openDocument(pendingNote.id);if(process.env['INSRC_NATIVE_FIND_TESTS']==='1')await activateNativeFind(Number(process.env['INSRC_NATIVE_DEBUG_PORT']));
       const pendingDoc=await vscode.workspace.openTextDocument(pendingUri),session=paneId,selector=`[data-pane-session="${session}"] .ProseMirror[contenteditable="true"]`,position="el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);return true;";
       const typeAction=async(text:string,key?:{key:string;ctrl:boolean;shift?:boolean})=>nativeBrowserAction(Number(process.env['INSRC_NATIVE_DEBUG_PORT']),selector,{click:true,expression:position,text,...(key?{afterTextKeys:[key]}:{}),afterInputExpression:`return {probe:globalThis.__scratchIdleProbe,text:el.textContent,status:document.querySelector('.scratch-status')?.textContent};`});
       const ack=(seq:number)=>frames.some(f=>f.type==='apply-ack'&&f.paneSessionId===session&&f.draftSeq===seq);

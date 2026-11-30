@@ -1,3 +1,4 @@
+import {nativeFindChecks} from './scratch-find-native-checks.js';
 import { nativeScratchListModels } from './scratch-native-list-models.js';
 import { savedListNativeChecks } from './scratch-saved-list-checks.js';
 /** Isolated native authoring qualification, using production host/renderer UI. */
@@ -68,7 +69,7 @@ export async function run() {
   const saved=vscode.workspace.onDidSaveTextDocument(doc=>{void native.accepts(doc.uri).then(async ok=>{if(ok){const saved=await store.resolveScratch(basename(doc.uri.fsPath));await refresh.request({ref:saved.ref});}}).catch(error=>warnings.push(String(error)));});
   const openTrace:unknown[]=[];
   const observeOpen=(id:string)=>{const input=vscode.window.tabGroups.activeTabGroup.activeTab?.input;const snap={id,at:performance.now(),textEditor:vscode.window.activeTextEditor?.document.uri.toString(),tab:input instanceof vscode.TabInputCustom?{uri:input.uri.toString(),viewType:input.viewType}:input?.constructor?.name,panes:[...documents.values()].map(p=>({uri:p.uri,session:p.session,column:p.panel.viewColumn,active:p.panel.active,rendererInitialized:incoming.some(m=>m.type==='editor-initialized'&&m.paneSessionId===p.session&&m.success===true),initializationHeld:heldInitialization?.session===p.session}))};if(openTrace.length>=128)openTrace.shift();openTrace.push(snap);};
-  const open=async(id:string)=>{observeOpen(id);const poll=setInterval(()=>observeOpen(id),50);try{await native.openDocument(id);const session=[...documents.values()].find(p=>p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;}finally{clearInterval(poll);observeOpen(id);}};
+  const open=async(id:string)=>{observeOpen(id);const poll=setInterval(()=>observeOpen(id),50);try{await native.openDocument(id);const expected=vscode.Uri.file((await store.resolveScratch(id)).filePath).toString();const session=[...documents.values()].find(p=>p.uri===expected&&p.panel.active)?.session;assert.ok(session);return `main[data-pane-session="${session}"]`;}finally{clearInterval(poll);observeOpen(id);}};
   const act=(css:string,options:Parameters<typeof nativeBrowserAction>[2]={})=>nativeBrowserAction(port,css,options);
   const clipboardData=async(type:string,bytes:Buffer)=>{clipboard?.kill();clipboard=spawn(process.env['INSRC_XCLIP_BIN']!,['-quiet','-selection','clipboard','-t',type],{stdio:['pipe','ignore','pipe']});let failure='';clipboard.stderr?.on('data',b=>{failure+=String(b);});clipboard.stdin!.end(bytes);await new Promise(r=>setTimeout(r,100));assert.equal(clipboard.exitCode,null,failure);};
   const pick=async(pane:string,label:string,path:string)=>{
@@ -255,6 +256,10 @@ export async function run() {
     const lastPane=await open(failed.id);await act(`${lastPane} [aria-label="Lock scratchpad"]`,{click:true});await until(()=>stored===true,'Locked preference remembered');
     const locked=await store.createScratch('Remembered locked mode','# Locked new pane\n');const lockedPane=await open(locked.id);assert.equal(await act(`${lockedPane} .ProseMirror`,{expression:"return el.getAttribute('contenteditable');"}),'false');checks['rememberedMode']={editableNewPane:true,lockedNewPane:true};
     if(savedQualification){const integration:Record<string,unknown>={};checks['savedDaemonIntegration']=integration;await savedListNativeChecks({store,panels,native,refresh,chatHost,open,act,holdBrowseReply:models.holdBrowseReply,setTitlePrompt:prompt=>{titlePrompt=prompt;},calls:models.calls,checks:integration});}
+    if(process.env['INSRC_NATIVE_FIND_TESTS']==='1')checks['nativeFind']=await nativeFindChecks({store,native,open,act,incoming,proof,
+      prepareSend:async()=>{holdChatReady=true;chatPanel?.dispose();await until(()=>!chatPanel,'Cold Find Send chat closed');},
+      releaseSend:()=>{holdChatReady=false;chatTarget?.markReady();},
+      reveal:pane=>{const session=pane.match(/data-pane-session="([^"]+)"/)![1]!;documents.get(session)!.panel.reveal();},submitted:()=>submitted});
     completed=true;await evidence(true);
   } catch(error){
     let rendererFailureDiagnostics:unknown;

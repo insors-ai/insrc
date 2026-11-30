@@ -11,6 +11,7 @@ import { ScratchLockPreference } from '../../scratch-editor-lock.js';
 import {scratchProofProbe} from './scratch-proof-probe.js';
 import { scratchIdleProbeAssets } from './scratch-idle-native-assets.js';
 import { focusNativeScratchEditor, nativeBrowserAction } from './scratch-native-cdp.js';
+import {activateNativeFind} from './scratch-native-find-controls.js';
 import type { ScratchHostToEditor } from '../../scratch-editor-protocol.js';
 
 const tick = () => new Promise<void>(r => setTimeout(r, 30));
@@ -59,12 +60,14 @@ export async function run() {
   const probeAssets = await scratchIdleProbeAssets(process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!,root,probePhase??'observe',role);
   if(probeAssets)checks['probeAssets']=probeAssets.evidence;
   const host = registerScratchEditor({ api, extensionPath: probeAssets?.extensionPath ?? process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!, store, recovery, preference: new ScratchLockPreference({ get: <T>() => false as T, update: async () => {} }), warn: m => warnings.push(m) });
+  const activeFind:unknown[]=[];checks['activeFind']=activeFind;
+  const openWithFind=async(id:string)=>{await host.openDocument(id);if(process.env['INSRC_NATIVE_FIND_TESTS']==='1')activeFind.push(await activateNativeFind(port));};
   const text = async (uri: vscode.Uri, value: string) => { const doc = await vscode.workspace.openTextDocument(uri); const edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), value); assert.equal(await vscode.workspace.applyEdit(edit), true); return doc; };
   try {
     if (probePhase) {
       const type=probePhase,item=await store.createScratch(`Crash during ${type}`,'# Original interrupted file\n');
       const resolved=await store.resolveScratch(item.id),uri=vscode.Uri.file(resolved.filePath);
-      await host.openDocument(item.id);
+      await openWithFind(item.id);
       const marker=`Interrupted${type}`,selector='.scratch-pane .ProseMirror[contenteditable="true"]';
       const inspect="return {probe:globalThis.__scratchIdleProbe,text:el.textContent,editable:el.getAttribute('contenteditable'),status:document.querySelector('.scratch-status')?.textContent??''};";
       let visible=await nativeBrowserAction(port,selector,{expression:"el.focus();const node=(el.querySelector('h1,p')??el).firstChild;const range=document.createRange();range.setStart(node,0);range.collapse(true);getSelection().removeAllRanges();getSelection().addRange(range);return true;",text:marker,afterInputExpression:inspect});
@@ -99,7 +102,7 @@ export async function run() {
       assert.ok(['receipt', 'apply', 'apply-ack'].includes(type));
       const item = await store.createScratch(`Crash during ${type}`, '# Original interrupted file\n');
       const resolved = await store.resolveScratch(item.id), uri = vscode.Uri.file(resolved.filePath);
-      await host.openDocument(item.id);
+      await openWithFind(item.id);
       const waiting = { type, gate: deferred(), hit: false }; delay = waiting;
       const marker = `Interrupted_${type.replaceAll('-', '_')}`;
       await focusNativeScratchEditor(port, item.id, { insertText: marker });
@@ -129,7 +132,7 @@ export async function run() {
       const resolved = await store.resolveScratch(item.id), uri = vscode.Uri.file(resolved.filePath);
       assert.equal(await readFile(resolved.filePath, 'utf8'), item.source);
       const before = await recovery.list(uri.toString()); assert.equal(before.length, 1); assert.equal(before[0]!.draft.markdown, item.draft);
-      await host.openDocument(item.id);
+      await openWithFind(item.id);
       await until(() => frames.some(f => f.type === 'recovery' && f.markdown === item.draft), 'Fresh process exposes interrupted draft');
       assert.equal(await readFile(resolved.filePath, 'utf8'), item.source);
       const doc = await vscode.workspace.openTextDocument(uri); assert.equal(doc.getText(), item.source); assert.equal(doc.isDirty, false);
@@ -153,7 +156,7 @@ export async function run() {
       for (const item of manifest) {
         const resolved = await store.resolveScratch(item.id), uri = vscode.Uri.file(resolved.filePath);
         const before = await readFile(resolved.filePath, 'utf8');
-        await host.openDocument(item.id);
+        await openWithFind(item.id);
         await until(() => frames.some(f => f.type === 'recovery' && f.markdown.includes(item.marker)), `Reload retained ${item.type} draft`);
         assert.equal(await readFile(resolved.filePath, 'utf8'), before, 'Reload never saves or replays recovery');
         const pending = await recovery.list(uri.toString()); assert.ok(pending.some(p => p.draft.markdown.includes(item.marker)));
@@ -162,7 +165,7 @@ export async function run() {
       }
       const restartNote = await store.createScratch('Same-panel restart', '# Restart retained\n');
       const restartPath = await store.resolveScratch(restartNote.id), restartUri = vscode.Uri.file(restartPath.filePath);
-      await host.openDocument(restartNote.id);
+      await openWithFind(restartNote.id);
       let current = [...panes.values()].find(item => item.panel.active)!;
       const physical = current.panel, first = current.session;
       physical.webview.html += '<!-- trigger a fresh browser context on the same physical panel -->';
@@ -191,7 +194,7 @@ export async function run() {
       await evidence(true); return;
     }
     const note = await store.createScratch('Lifecycle matrix', '# Native lifecycle\n'), resolved = await store.resolveScratch(note.id), uri = vscode.Uri.file(resolved.filePath);
-    await host.openDocument(note.id);
+    await openWithFind(note.id);
     let doc = await vscode.workspace.openTextDocument(uri);
     assert.equal(doc.isDirty, false);
     await focusNativeScratchEditor(port, note.id, { insertText: 'Typed ' });
@@ -210,7 +213,7 @@ export async function run() {
     const tabs = vscode.window.tabGroups.all.flatMap(g => g.tabs.filter(t => t.input instanceof vscode.TabInputCustom && t.input.uri.toString() === uri.toString()));
     assert.equal(await vscode.window.tabGroups.close(tabs, true), true);
     await until(() => panes.size === 0, 'Native groups closed');
-    await host.openDocument(note.id);
+    await openWithFind(note.id);
     // Native EOL conversion must agree with renderer proposal/ack bytes.
     doc = await vscode.workspace.openTextDocument(uri);
     const eol = new vscode.WorkspaceEdit(); eol.set(uri, [vscode.TextEdit.setEndOfLine(vscode.EndOfLine.CRLF)]); assert.equal(await vscode.workspace.applyEdit(eol), true); assert.equal(await doc.save(), true);
@@ -240,7 +243,7 @@ export async function run() {
     for (const type of ['receipt', 'apply', 'apply-ack'] as const) {
       const item = await store.createScratch(`Delayed ${type}`, '# Original durable file\n');
       const path = await store.resolveScratch(item.id), target = vscode.Uri.file(path.filePath);
-      await host.openDocument(item.id);
+      await openWithFind(item.id);
       const phaseSessions=new Set(panes.keys());
       const waiting = { type, gate: deferred(), hit: false }; delay = waiting;
       const marker = `Pending_${type.replaceAll('-', '_')}`;

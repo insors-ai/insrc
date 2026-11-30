@@ -66,6 +66,21 @@ export class ScratchFindCode {
       cm.state.doc.toString() !== node.textContent) throw new Error('Code text or extension ownership changed.');
     return cm;
   }
+  /** Inner selections need not propagate to PM while the note is locked. */
+  caret(origin: HTMLElement | undefined): number | undefined {
+    const view = this.deps.view();
+    if (this.disposed || !view || !origin || !view.dom.contains(origin)) return undefined;
+    let position: number | undefined;
+    view.state.doc.descendants((node, at) => {
+      if (position !== undefined || !node.type.spec.code) return position === undefined;
+      const owner = view.nodeDOM(at);
+      if (!(owner instanceof HTMLElement) || !owner.contains(origin)) return false;
+      const cm = this.locate(at);
+      if (cm && cm.dom.contains(origin)) position = at + 1 + cm.state.selection.main.from;
+      return false;
+    });
+    return position;
+  }
   private paint(p: ScratchFindPresentation): void {
     if (!this.valid(p)) return;
     const positions = new Set(this.marks.map(mark => mark.nodePosition));

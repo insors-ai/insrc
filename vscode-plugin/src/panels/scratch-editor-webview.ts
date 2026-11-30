@@ -153,7 +153,7 @@ export class ScratchEditorPane {
       viewportChanged: () => this.find.viewportChanged(), documentChanged: map => this.find.documentChanged(map), revealed: p => this.find.revealed(p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
       document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
-      caret: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.selection.from) ?? 0,
+      caret: () => this.findView.caret(this.findOrigin),
       viewport: () => this.findView.viewport(), createWorker: () => {
         const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
         if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
@@ -602,7 +602,12 @@ export class ScratchEditorPane {
     // still a document action and must use the explicit acknowledgement barrier.
     // CodeMirror's contenteditable surface still uses document Undo/Redo.
     if (event.target instanceof Element && event.target.closest('input,textarea,select') &&
-      (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's')) return;
+      (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's')) {
+      // The VS Code preload prevents native undo and forwards it to the host.
+      // Keep textbox history local while leaving the browser default intact.
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())) event.stopPropagation();
+      return;
+    }
     if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !this.send.hidden && document.activeElement !== this.send) {
       this.captured = this.captureSelection();
       if (this.captured) { event.preventDefault(); event.stopPropagation(); this.send.focus(); }

@@ -61,7 +61,7 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 /** Real native renderer input for authoring tests. Expressions inspect/select
  * actual DOM; keyboard, mouse, paste and file-drop use Chromium input events. */
 export async function nativeBrowserAction(port: number, selector: string, options: {
-  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
+  expression?: string; afterInputExpression?: string; click?: boolean; hover?: boolean; text?: string; imeText?: string | undefined; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
 } = {}): Promise<any> {
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
@@ -85,7 +85,7 @@ export async function nativeBrowserAction(port: number, selector: string, option
     for(let n=0;n<100;n++) {
       if(n%5===0)await attachFrames();
       for(const context of [...contexts]) {
-        const found=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.hover||options.dropFile)})el.scrollIntoView({block:'center',inline:'center'});const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(()=>undefined);
+        const found=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,awaitPromise:true,expression:`(async()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.hover||options.dropFile)}){el.scrollIntoView({block:'center',inline:'center'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(()=>undefined);
         const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
         const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{contextId:context.id,returnByValue:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
         const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
@@ -101,12 +101,16 @@ export async function nativeBrowserAction(port: number, selector: string, option
         }
         const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;
-          const virtual=name==='End'?35:name==='Enter'?13:name==='Tab'?9:name==='Escape'?27:name===' '?32:name.toUpperCase().charCodeAt(0);
+          const special:Record<string,number>={Home:36,End:35,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Backspace:8,Delete:46,Enter:13,Tab:9,Escape:27,' ':32};
+          const virtual=special[name]??name.toUpperCase().charCodeAt(0);
           const modifiers=(key.ctrl?2:0)+(key.shift?8:0);
           await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers,...(!key.ctrl&&(name==='Enter'||name===' ')?{text:name==='Enter'?'\r':' ',unmodifiedText:name==='Enter'?'\r':' '}:{})},context.sessionId);
           await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers},context.sessionId);
         }};
         await dispatchKeys(options.keys??[]);
+        // Real renderer composition, not a script-created CompositionEvent.
+        // Protocol: ChromeDevTools/devtools-protocol pdl/domains/Input.pdl.
+        if(options.imeText!==undefined)await call('Input.imeSetComposition',{text:options.imeText,selectionStart:options.imeText.length,selectionEnd:options.imeText.length},context.sessionId);
         if(options.text!==undefined)await call('Input.insertText',{text:options.text},context.sessionId);
         await dispatchKeys(options.afterTextKeys??[]);
         if(options.dropFile){const data={items:[],files:[options.dropFile],dragOperationsMask:1};for(const type of ['dragEnter','dragOver','drop'])await call('Input.dispatchDragEvent',{type,...point,data},context.sessionId);}

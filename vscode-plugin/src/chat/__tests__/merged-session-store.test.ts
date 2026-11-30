@@ -718,6 +718,41 @@ test('createVerifiedStore: suppression needs BOTH a positive eviction record AND
   assert.ok(!store.activeChats(Date.now()).some((a) => a.id === old.id), 'activeChats suppressed only on positive eviction + omission');
 });
 
+test('createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallbackRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  let down = false; // fallback reads fail (unreadable head)
+  let headGone = false; // whether the fallback head file was actually deleted
+  const fallback: ChatSessionStore & { hasHead(id: string): boolean } = {
+    ...fallbackRaw,
+    get: (id) => (down ? undefined : fallbackRaw.get(id)),
+    list: () => (down ? [] : fallbackRaw.list()),
+    hasMessages: (id) => !down && fallbackRaw.hasMessages(id),
+    hasHead: () => !headGone,
+  };
+  const evicted = new Set<string>();
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted, evicted: () => evicted });
+  const old = local.create('claude');
+  addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s); // handoff + promoted
+  assert.ok(promoted.ids().has(old.id));
+  // The fallback copy becomes UNREADABLE and an eviction was recorded write-ahead, but the
+  // deletion never completed (the head file is still on disk):
+  down = true;
+  evicted.add(old.id);
+  assert.equal(store.get(old.id)?.transcript.length, 2, 'head still present: the eviction did not complete — the local copy is NOT suppressed');
+  assert.ok(store.list().some((c) => c.id === old.id));
+  assert.equal(store.hasMessages(old.id), true);
+  // Once the fallback head is actually gone, the durable record + omission suppress:
+  headGone = true;
+  assert.equal(store.get(old.id), undefined, 'fallback copy truly gone + durable record: suppressed');
+  assert.ok(!store.list().some((c) => c.id === old.id));
+  assert.equal(store.hasMessages(old.id), false);
+});
+
 test('createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-promo-'));
   try {

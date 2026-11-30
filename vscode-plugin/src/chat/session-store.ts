@@ -713,7 +713,7 @@ export interface PromotionLog {
 
 export interface VerifiedStoreDeps {
   readonly local: ChatSessionStore;
-  readonly fallback: ChatSessionStore;
+  readonly fallback: ChatSessionStore & { hasHead?(id: string): boolean };
   /**
    * Git verification of the local root (real check-ignore + ls-files). Consulted before EVERY
    * write routing — pass a THROTTLED checker (one shared cache!): the local store's writeGuard
@@ -771,6 +771,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   const isEvicted = (id: string): boolean => deps.evicted !== undefined && deps.evicted().has(id);
   /** True while the fallback still lists the id — a get() failure with the head still listed is a transient read error, not an eviction. */
   const fallbackListsId = (id: string): boolean => deps.fallback.list().some((c) => c.id === id);
+  /**
+   * True when the fallback copy is TRULY GONE: not listed AND no head file left. The durable
+   * eviction record alone is write-ahead INTENT — an aborted eviction or an unreadable head must
+   * not suppress the local copy. Stores without hasHead fall back to list omission alone.
+   */
+  const fallbackCopyGone = (id: string): boolean =>
+    !fallbackListsId(id) && (deps.fallback.hasHead === undefined || !deps.fallback.hasHead(id));
   /**
    * A row's identity for content merges: stable stringify (object keys sorted), so rows with the
    * same fields in a different property order are recognized as the same row, not a duplicate.
@@ -908,7 +915,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // fallback LIST omits the id too AND a positive eviction is recorded — a transient
         // read error (get fails but the head is still listed) or an orphan marker (recorded
         // but deletion failed) must not hide healthy local history.
-        if (!fallbackListsId(id) && isEvicted(id)) return undefined;
+        if (fallbackCopyGone(id) && isEvicted(id)) return undefined;
         return deduped(deps.local.get(id));
       }
       const l = deduped(deps.local.get(id));
@@ -920,12 +927,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     list: () => {
       const out = new Map<string, ChatSummary>();
       for (const c of deps.fallback.list()) out.set(c.id, c);
-      const fallbackIds = new Set(deps.fallback.list().map((c) => c.id));
       for (const c of deps.local.list()) {
         if (out.has(c.id)) continue; // the fallback copy wins when it is there
-        // Handed off: the local copy is suppressed only on a POSITIVE eviction (fallback no
-        // longer lists it AND durably recorded) — a transient fallback read failure must not hide it.
-        if (isPromoted(c.id) && !fallbackIds.has(c.id) && isEvicted(c.id)) continue;
+        // Handed off: the local copy is suppressed only when the fallback copy is TRULY GONE (not
+        // listed, no head file) AND the eviction is durably recorded — a transient fallback read
+        // failure or an aborted write-ahead eviction must not hide it.
+        if (isPromoted(c.id) && fallbackCopyGone(c.id) && isEvicted(c.id)) continue;
         out.set(c.id, c);
       }
       return [...out.values()].sort(byUpdatedDesc);
@@ -933,9 +940,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     hasMessages: (id) => {
       if (!isPromoted(id)) return deps.local.hasMessages(id) || deps.fallback.hasMessages(id);
       if (deps.fallback.hasMessages(id)) return true;
-      // Suppress the stale local copy only on POSITIVE eviction AND fallback-list omission —
-      // never on a read error or an incomplete registry.
-      if (!fallbackListsId(id) && isEvicted(id)) return false;
+      // Suppress the stale local copy only when the fallback copy is TRULY GONE and the eviction
+      // is positively recorded — never on a read error, an aborted eviction, or a partial registry.
+      if (fallbackCopyGone(id) && isEvicted(id)) return false;
       return deps.local.hasMessages(id);
     },
     append: (id, entry) =>
@@ -984,11 +991,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     activeChats: (nowMs) => {
       const out = new Map<string, ActiveChatEntry>();
       for (const a of deps.fallback.activeChats(nowMs)) out.set(a.id, a);
-      const fallbackIds = new Set(deps.fallback.list().map((c) => c.id));
       for (const a of deps.local.activeChats(nowMs)) {
         if (out.has(a.id)) continue; // the fallback copy wins when it is there
-        // Handed off: the local entry is suppressed only on a POSITIVE eviction AND fallback-list omission.
-        if (isPromoted(a.id) && !fallbackIds.has(a.id) && isEvicted(a.id)) continue;
+        // Handed off: the local entry is suppressed only when the fallback copy is TRULY GONE and
+        // the eviction is positively recorded.
+        if (isPromoted(a.id) && fallbackCopyGone(a.id) && isEvicted(a.id)) continue;
         out.set(a.id, a);
       }
       return [...out.values()];

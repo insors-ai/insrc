@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 10,
+        "contentHash": "caf5ac92e131bab2522a28586abeff7ad8769ee08d77d7677f29cb5192289327",
+        "at": "2026-11-30T09:36:09.215Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 10,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T09:48:38.865Z",
+        "override": {
+          "reason": "Automated design/code review endpoints are unavailable (being rewritten); approved on human in-chat yes after insrc_present, with gate evidence: BUILD rev 10 passed:true (tests + codex judge + tsc clean) on commit bcc0f46b0, review packet /tmp/.insrc/review-packet-d5a81e879d117e1f-s1.md covering review rounds rev3-rev9."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-a777f3e3-11b7-4554-8bc9-392b93d6b2b8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T06:21:21.704Z",
+    "epicCreatedAt": "2026-11-30T06:17:05.596Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d5a81e879d117e1f",
+    "storyId": "s1",
+    "revision": 10,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "bugfix (small), routed to issue stage: defect spanning workflow/tracker + gh tracker builtins; single caller chain github-adapter.ts:65 -> ghCreateIssueTyped; fix is localized (user-level issue types, preserve errors array, robust untyped-retry match).",
+    "epicSlug": "tracker-epic-story-issue-creation-fails",
+    "updatedAt": "2026-11-30T09:34:10.460Z"
+  },
+  "body": {
+    "focus": "GH #419 (ISSUE-d5a81e879d117e1f): Make tracker Epic/Story issue creation work on personal-account repositories. Verified root causes at HEAD: (1) ensureIssueTypes (src/workflow/tracker/setup.ts:269) only uses org APIs (org_issue_types_list GraphQL organization + POST orgs/{org}/issue-types in src/daemon/tools/builtins/gh/tracker.ts) — add user-level issue-types support for personal accounts; (2) DEFAULT_EPIC/STORY_ISSUE_TYPE (src/workflow/config/github.ts:96-97) are sent unconditionally via unit-issue.ts specs and ghCreateIssueTyped (registry-table.ts:239) always POSTs type first — only send type when the repo offers it; (3) errorOfFailure (tool-denied.ts:54) drops failure.original — preserve the API errors array; (4) isIssueTypeRejection (registry-table.ts:91) matches only the literal phrase \"issue type\" — match the structured errors[].field==\"type\" 422 signal so the untyped retry fires. Create must always succeed: typed when possible, untyped otherwise.",
+    "producesLld": false,
+    "commit": "bcc0f46b0",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "GH #419 rev9-review fixes (commit bcc0f46b0): retry status is accepted only from the leading -i header block of stdout (responseStatusOf, same boundary rule as the body parser) or a parenthesized (HTTP NNN) suffix on gh own error line — a headerless/statusless diagnostic can never authorize a second POST; setup reads owner type + repo/org type lists ONCE into a shared context shared by the scope checklist and the issue-types step (needsOrgCreate = same create-vs-enable decision), reports already before demanding admin:org on the unreadable path, and uses step-specific refresh actions. All tracker/gh/workflow-create tests green; tsc clean.",
+    "testRecord": {
+      "md": "docs/standalone/tracker-epic-story-issue-creation-fails-E20261130d5a81e87/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/plans/tool-registry-migration-record.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/builtins/gh/__tests__/gh-tracker-family.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/builtins/gh/__tests__/gh-tracker-mapped-ops.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/builtins/gh/tracker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/bugfix-tracker.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/github-adapter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/registry-table.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/setup.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/site-list.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/tool-denied.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/__tests__/tracker-push-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/registry-table.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/setup.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/tool-denied.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/builtins/gh/__tests__/gh-tracker-diagnostic.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/builtins/gh/helpers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/github.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/tracker-auto.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/tracker-tasks.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T09:34:10.460Z"
+      }
+    ]
+  },
+  "citations": []
+}

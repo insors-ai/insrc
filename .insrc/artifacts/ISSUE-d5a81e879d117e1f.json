@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796019392626-vx7air",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T06:17:05.596Z",
+    "epicCreatedAt": "2026-11-30T06:17:05.596Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 32969,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "d5a81e879d117e1f",
+    "epicSlug": "tracker-epic-story-issue-creation-fails",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ff5eeb77f4f8d8c23168abb1ff5e965f88a34b8117a5c6c6fc2edb7bbbeb5359",
+        "at": "2026-11-30T06:17:05.605Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T06:21:04.389Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "d5a81e879d117e1f",
+      "slug": "EPIC-d5a81e879d117e1f"
+    }
+  },
+  "body": {
+    "title": "Tracker Epic/Story issue creation fails on personal-account repositories (issue types are org-only)",
+    "reproduction": "On a repo whose owner is a personal GitHub account (not an organisation): run the tracker setup — the issue-types step cannot create Epic/Story (org issue-types API does not exist for personal accounts; token lacks admin:org so the step degrades to manual and the type list reads []). Then create an Epic or Story through the tracker (e.g. triage a bugfix on such a repo): ghCreateIssueTyped POSTs /repos/{owner}/{repo}/issues with type=Epic/Story, GitHub answers HTTP 422 (the repo has no such native type), isIssueTypeRejection does not match the error text, so the untyped retry never runs and issue creation hard-fails. Expected: the issue is created (untyped, or with a user-level type when available). Observed: the whole create fails.",
+    "rootCause": "Four compounding causes, verified at HEAD: (1) ensureIssueTypes (src/workflow/tracker/setup.ts:269) only knows org-level issue-type APIs — org_issue_types_list (GraphQL organization(login:)) and POST orgs/{org}/issue-types in src/daemon/tools/builtins/gh/tracker.ts:221-245 — there is no user-level (/user/issue-types) or repo-level path anywhere. (2) The defaults DEFAULT_EPIC_ISSUE_TYPE=Epic / DEFAULT_STORY_ISSUE_TYPE=Story (src/workflow/config/github.ts:96-97) are attached to every epic/story spec (src/workflow/tracker/unit-issue.ts:493-516) and ghCreateIssueTyped (src/workflow/tracker/registry-table.ts:239-258) always sends type first, with no check of whether the repo offers the type. (3) issue_create_typed sets diagnostic:stderr (src/daemon/tools/builtins/gh/tracker.ts:68), but errorOfFailure (src/workflow/tracker/tool-denied.ts:54-58) throws GhCommandError(kind, failure.message) and drops failure.original, so the API errors array is not preserved structurally. (4) isIssueTypeRejection (src/workflow/tracker/registry-table.ts:91-95) requires the literal phrase \"issue type(s)\" plus a 422-ish token in err.reason; a 422 whose body carries errors[].field==\"type\" does not reliably contain that phrase, so the single untyped retry at registry-table.ts:252 never fires.",
+    "fixIntent": "Make typed issue creation degrade gracefully on repos without org issue types: support user-level issue types for personal accounts in tracker setup (list/create via the user issue-types API when the owner is not an organisation), preserve the API errors array through the gh failure path, and make the untyped-retry detection match on the structured signal (errors[].field == \"type\") instead of a fragile phrase — or skip sending type altogether when the target repo does not offer it. The create must always succeed, typed when possible and untyped otherwise."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/tracker/setup.ts:269-292",
+      "quotedText": "ensureIssueTypes uses only table.ghListOrgIssueTypes(org) / table.ghCreateOrgIssueType(org, ...) — org-only; personal accounts degrade to manual/failed."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/gh/tracker.ts:221-245",
+      "quotedText": "org_issue_types_list (GraphQL organization) and org_issue_type_create (POST orgs/{org}/issue-types); no user/repo-level issue-types op exists in the OPS table."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/config/github.ts:95-97",
+      "quotedText": "DEFAULT_TASK_ISSUE_TYPE='Task'; DEFAULT_EPIC_ISSUE_TYPE='Epic'; DEFAULT_STORY_ISSUE_TYPE='Story'."
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/tracker/unit-issue.ts:493-516",
+      "quotedText": "epic/story/task issue specs carry issueType: cfg.epicIssueType / cfg.storyIssueType / cfg.taskIssueType unconditionally."
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/workflow/tracker/registry-table.ts:239-258",
+      "quotedText": "ghCreateIssueTyped tries create(issueType) first; the untyped retry runs only when isIssueTypeRejection(err) matches."
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/tracker/registry-table.ts:91-95",
+      "quotedText": "isIssueTypeRejection requires the literal \"issue type\" phrase AND a 422-ish token in err.reason — errors[].field==\"type\" alone does not match."
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/tracker/tool-denied.ts:54-58",
+      "quotedText": "errorOfFailure returns new GhCommandError(kind, failure.message) — failure.original (the stderr/API body kept via diagnostic:stderr) is dropped."
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/gh/tracker.ts:66-68",
+      "quotedText": "issue_create_typed ... diagnostic: 'stderr'"
+    }
+  ]
+}

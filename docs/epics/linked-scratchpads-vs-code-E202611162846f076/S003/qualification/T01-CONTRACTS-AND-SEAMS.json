@@ -1,0 +1,61 @@
+{
+  "task": "s3/t1",
+  "scope": "Private Find types/runtime message bounds, existing exact CM dependency declarations and real pinned public seam probe only; no find scanner, live projection, client, feature UI, native host/daemon or source/recovery protocol implementation.",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "approvalRecovery": {
+    "observation": "insrc_workflow_approve PLAN returned a transport timeout after300s; persisted lifecycle approval revision1 and all11task records were independently checked, and insrc_build_step admitted t1. No approval replay or manual lifecycle patch.",
+    "approvedAt": "2026-11-30T07:25:43.004Z"
+  },
+  "seams": {
+    "public": "Actual createScratchCrepe config.extensions + CM EditorView.findFromDOM, StateEffect/StateField, foldedRanges/foldEffect/unfoldEffect and PM metadata/decorations. Locked and editable runs retain strict original inner/outer document references, selections, Markdown and zero outer docChanged transactions.",
+    "readonlyNuance": "Identical decoration metadata does not necessarily call the vendor node-view update after an editable prop change. The first probe exposed an inner readonly property remaining true on unlock. A fresh presentation-only node decoration generation invokes the supported public node-view update, synchronizing readonly without source/selection edits. The Find presentation integration must retain this refresh requirement; no S001 or vendor patch was made.",
+    "caption": "Actual ScratchEditorPane owned figcaption supports precise CSS Highlight range and inert DOMRange-rect overlay outside ProseMirror, without source/draft/validation/Send or selection changes."
+  },
+  "dependencies": {
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "method": "Existing exact installed/lock versions made direct; offline package-lock-only verification, real runtime singleton and lock dedupe assertions. No framework upgrade or download."
+  },
+  "regressions": {
+    "initialRun": "a3e8c28a-202c-463f-9aa1-8e437a26d20c",
+    "passingRun": "6c88726d-6403-4358-b860-32fcd19a1487",
+    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/6c88726d-6403-4358-b860-32fcd19a1487/results.json",
+    "resultsSha256": "d9314f2ed097b01b96ec8e2040bc7b2f8775b43b30295900bea22e99cef6771d",
+    "pass": 7,
+    "fail": 0,
+    "skipped": 0,
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "limitations": [
+    "T1 public integration proof is production-browser evidence, not native VSCode Find/performance qualification. Later plan tasks own complete features and required native/full-bound qualification.",
+    "Existing native source/recovery/Send and S002 index/list behavior have not been rewritten; no disabled review endpoint used."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find.ts": "041d113427c054a146936a83da732391bfc5bc897b39f8ab3ccbbc4e6407405c",
+    "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": "0c931ee23615b564a97b647ac316508ade3b7d57acbfc498194bc1e09f4feab0",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-seams-browser.ts": "1b59370355b2931f6cad7fadd5d96b86d44c910987e8607d043ec14fc1d3d39d"
+  }
+}

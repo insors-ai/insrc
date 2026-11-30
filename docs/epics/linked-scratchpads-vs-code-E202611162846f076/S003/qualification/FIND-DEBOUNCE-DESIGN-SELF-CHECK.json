@@ -1,0 +1,36 @@
+{
+  "artifact": "LLD-2846f076fd5f785f-s3",
+  "revision": 5,
+  "status": "proposed; human LLD and subsequent PLAN approval required; no Find runtime changes implemented",
+  "recordedAt": "2026-11-30T16:59:06.272772+00:00",
+  "implementationCommit": "9958e07ab",
+  "registeredBuildOutcome": {
+    "revision": 20,
+    "task10Passed": false,
+    "mcpResponse": "300second response deadline; late canonical BUILD20 completion verified; no duplicate validation call"
+  },
+  "checks": [
+    "S001 BUILD69/24tasks/42namedtests and S002 BUILD47/16tasks/36namedtests read; ownership and completed records preserved.",
+    "All FindSession production call sites and timer/schedule/pump/close/fail/projection/worker code directly inspected. Fresh structured graph request timed out; no successful fresh graph bundle claimed.",
+    "Proposed wake keeps75/100ms deadlines, original timer fallback and0..1frame/timeout/token per pending debounce; stale/duplicate cancellation and frame-API failure specified.",
+    "No new public/daemon/worker protocol, service/dependency/config/persisted entity, source/proof/native action or S002 change. New runtime change confined to existing scratch-find-client.ts after LLD/PLAN approvals.",
+    "All original31namedPLANtests retained; two proposed debounce groups bring nextPLANtotal33 without changing11task IDs/issues or completed tasks1-9. Task11 remains gated by actualtask10pass.",
+    "HLD context, UX and sequence definitions compared byte-for-byte as structured values with prior approvedLLD4; unchanged. Generated local component HTML source checked for new nodes/edges and rendered in Chrome; screenshots retained. Interactive graph is larger than viewport and uses its existing pan/zoom controls. No new entity diagram needed; transient ownership cardinality documented in contract/model/diagram.",
+    "Five passing diagnostic floor repeats remain separate from failed mandatory qualification. Original failed-process cause remains unverified. Proposed wake is resilience, not proven root-cause repair or timing success. Full unchanged frozen-source both-host native/performance gates required."
+  ],
+  "visualEvidence": [
+    {
+      "path": "/tmp/.insrc/s003-find-debounce-components.png",
+      "sha256": "1a54620bf9d31b33e83df56acc93a8ad77e6e5b586e9d93d1249fb668c0e8f4c"
+    },
+    {
+      "path": "/tmp/.insrc/s003-find-debounce-components-fit.png",
+      "sha256": "37ebfcca24325f6c57ddd910ab393bdaad663c122113d911eb850f04300fbb96"
+    }
+  ],
+  "limits": [
+    "Fresh analyzer unavailable after300s timeout; current direct source and prior completed analysis used.",
+    "Failed mandatory process has no causal timer trace; five passing diagnostic baselines cannot identify the original cause.",
+    "No new foreground scheduling implementation or final-source both-host qualification has run."
+  ]
+}

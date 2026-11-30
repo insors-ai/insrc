@@ -596,21 +596,21 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 ## t10
 
-Run at 2026-11-28T05:30:09.056Z on commit `9afcc4c63`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-30T09:54:17.304Z on commit `5d881f90d`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **live: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: Retained actual UTM source2fca011a69ec3b0ce5e9e53e9074928baec02495: approved budget Story S001/evidence/t6-native-result.json, t6-supervisor.json and t6-audit.json; foundation S001/evidence/posix-20261128/macos-equivalence.json proves only separately validated controller tests differ from current production source.11/9/25 closed groups; live Node22.22.1/npm10.9.4, same-inode zero-network reuse and real installed native consumers; no daemon activation or release enablement.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-raw.tar.gz; native run 4c6116a7-17f9-4fb2-baf6-2b08aeee7003; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f
 
 **live: OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: Foundation S001/evidence/posix-20261128/linux-native-result.json, linux-supervisor.json, linux-audit.json and linux-raw-metadata.json: actual OrbStack Ubuntu22.04.5/glibc2.35 ARM64 source0938af2dcbc631960d64946fa3cd6a446b3aafef; live Node22.22.1/npm10.9.4, same-inode zero-network reuse,55202-file app-only payload/native consumers/fresh manager;11/9/25 matching zero-exit closed groups, no actors/leases. Current production paths unchanged; source pin retained.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-raw.tar.gz; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-original-foreground-closure.json; native run 8fce229d-e85b-45e0-943e-06f290dfa725; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f
 
 **live: unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | runtime policy pins all six official distribution identities without enabling targets | `src/installer/__tests__/runtime-policy.test.ts` |
+| pass | release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope | `src/installer/__tests__/publisher.test.ts` |
 | pass | native publication remains gated without exact target runtime and live qualification | `src/installer/__tests__/controller-store.test.ts` |
 | pass | native publisher denies unqualified output before publishing target artifacts | `src/installer/__tests__/controller-store.test.ts` |
 
@@ -618,5 +618,5 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Foundation S00
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/controller-store.test.ts` | 0 | 7 | 1.8 s |  |
-| `src/installer/__tests__/runtime-policy.test.ts` | 0 | 4 | 4.7 s |  |
+| `src/installer/__tests__/controller-store.test.ts` | 0 | 2 | 0.3 s |  |
+| `src/installer/__tests__/publisher.test.ts` | 0 | 1 | 0.2 s |  |

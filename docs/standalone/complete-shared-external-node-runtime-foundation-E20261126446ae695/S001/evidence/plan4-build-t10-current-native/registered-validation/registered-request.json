@@ -1,0 +1,40 @@
+{
+  "phase": "validate",
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "epicHash": "446ae69566d352dd",
+  "target": "s1/t10",
+  "summary": "Current-source UTM macOS ARM64 and USB-backed OrbStack Linux ARM64 Task 10 qualifications passed at c7fbec58ee2abbaff6ae19d92d3ba72462587d1f with matched source input fingerprints and 46 positive recorded command closures and original-home disposal per guest. Evidence at docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native preserves exact VM timestamps, platform outputs, Linux dash SIGINT/SIGTERM/SIGHUP, protected publication/recovery and same-inode zero-request reuse, fresh native app-only dev preparation, installed manager inspection and isolated writable SDK proof. Host v2 and Ollama were left running. This qualifies the shared external runtime foundation; Windows/x64 remain deferred, release enablement and S4/S5 daemon activation remain separate, and S4 receives the foundation after human BUILD approval.",
+  "tests": [
+    {
+      "name": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+      "reported": {
+        "result": "pass",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-raw.tar.gz; native run 4c6116a7-17f9-4fb2-baf6-2b08aeee7003; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f"
+      }
+    },
+    {
+      "name": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+      "reported": {
+        "result": "pass",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-raw.tar.gz; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-original-foreground-closure.json; native run 8fce229d-e85b-45e0-943e-06f290dfa725; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f"
+      }
+    },
+    {
+      "name": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publication remains gated without exact target runtime and live qualification"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publisher denies unqualified output before publishing target artifacts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "file": "Task10-Tests40.json",
+    "bytes": 3388,
+    "sha256": "abcdc775d828714ba0530e6014473050c703aeb19e09295f37efd6c1f611beae"
+  },
+  {
+    "file": "Task10-current-build-round.json",
+    "bytes": 727,
+    "sha256": "2668998411820ab717b5401186d840bcdc341964f1f07b26656d606579b1b828"
+  },
+  {
+    "file": "registered-request.json",
+    "bytes": 3139,
+    "sha256": "9f350be47eccd164267abe00bc1f3c7355d77db18bc35da9f427e943b6c36ec6"
+  },
+  {
+    "file": "registered-result.json",
+    "bytes": 14566,
+    "sha256": "5f1465fe571f32cba71d16eb9a1a8f2e78e62df03d65a56e040d6be0dbb63513"
+  },
+  {
+    "file": "settings-restored.json",
+    "bytes": 157,
+    "sha256": "9f47bc936358c967bddca2173f43783595aac9f4d0550e072f8b9e68902a7335"
+  }
+]

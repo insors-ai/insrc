@@ -730,11 +730,23 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     return safe;
   };
   const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
-  /** Copy the session into the write destination if it is not there yet (whole-transcript clone). */
+  const rowKey = (r: unknown): string => JSON.stringify(r);
+  /**
+   * Copy the session into the write destination: whole-transcript clone when the destination lacks
+   * it, otherwise a CONTENT UNION of the diverged copies (rows the destination lacks are appended),
+   * so a handoff can never hide source-only rows.
+   */
   const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
-    if (dest.get(id) !== undefined) return;
-    const s = src.get(id);
-    if (s !== undefined) dest.save({ ...s, transcript: [...s.transcript] });
+    const fromSrc = src.get(id);
+    if (fromSrc === undefined) return;
+    const inDest = dest.get(id);
+    if (inDest === undefined) {
+      dest.save({ ...fromSrc, transcript: [...fromSrc.transcript] });
+      return;
+    }
+    const seen = new Set(inDest.transcript.map(rowKey));
+    const extra = fromSrc.transcript.filter((r) => !seen.has(rowKey(r)));
+    if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
   };
   const writeTo = (id: string, op: (s: ChatSessionStore) => void): void => {
     if (isPromoted(id)) {

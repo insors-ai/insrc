@@ -438,6 +438,26 @@ test('createVerifiedStore: a refused append on an existing local session redirec
   }
 });
 
+test('createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  // the two roots hold DIVERGED copies of the same session
+  local.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('b', '2026-01-01T00:00:02.000Z')] });
+  fallback.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('c', '2026-01-01T00:00:03.000Z')] });
+  // unsafe append: handoff to the fallback must carry b over, not hide it
+  store.append('x1', r('d', '2026-01-01T00:00:04.000Z'));
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((x) => x.text).sort(),
+    ['a', 'b', 'c', 'd'],
+    'the handoff unions both copies — the local-only row b stays accessible',
+  );
+  assert.ok(promoted.ids().has('x1'));
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

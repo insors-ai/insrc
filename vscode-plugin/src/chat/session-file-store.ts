@@ -229,19 +229,22 @@ export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefi
  * tail is still left OUT of `rows`, but the file is NOT cut back — a read-only view of a root that
  * must not be mutated (a project-local dir that failed git verification).
  */
-export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number } {
+export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number; parsed: number } {
   const text = fs.readText(path);
-  if (text === undefined) return { rows: [], bytes: 0 };
+  if (text === undefined) return { rows: [], bytes: 0, parsed: 0 };
   const lines = text.split('\n');
   const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
   const rows: TranscriptEntry[] = [];
   const rowKeys = new Set<string>();
+  let parsed = 0; // complete lines parsed, duplicates INCLUDED — compared with head.rows
   let lastLineTorn = false;
   lines.forEach((line, i) => {
     try {
       const r = JSON.parse(line) as TranscriptEntry;
+      parsed++;
       // Reads dedupe by stable content too: a duplicated row (legacy file, crashed writer) is
-      // one row, so the cached session and head.rows never disagree over it.
+      // one row — but `parsed` still counts it, so an intact file with duplicates is NOT
+      // mistaken for a truncated one.
       const k = stableContentKey(r);
       if (rowKeys.has(k)) return;
       rowKeys.add(k);
@@ -257,10 +260,10 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   // so the on-disk size no longer matches and the next read re-reads instead of trusting a cache
   // built over the un-repaired file (a later safe-mode read repairs, never appends past the tear).
   const bytes = keep === text.length ? byteLength(text) : byteLength(text.slice(0, keep));
-  if (!repair || keep === text.length) return { rows, bytes };
+  if (!repair || keep === text.length) return { rows, bytes, parsed };
   log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
   fs.truncate(path, bytes);
-  return { rows, bytes };
+  return { rows, bytes, parsed };
 }
 
 /** The session a head and its rows make: the head's own fields without what the store added. */
@@ -321,12 +324,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
-      // A rows file with FEWER complete rows than the head records is DAMAGED (missing file, or
-      // truncation that lost a complete row) — never read as a smaller session: callers would
-      // treat it as complete and could hide the lost rows. (A torn LAST line is not damage: the
-      // head is written after the rows, so the torn row was never counted in head.rows.)
-      if (rows.length < (head.rows ?? 0)) {
+      const { rows, bytes, parsed } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
+      // A rows file with FEWER complete PHYSICAL lines than the head records is DAMAGED (missing
+      // file, or truncation that lost a complete row) — never read as a smaller session: callers
+      // would treat it as complete and could hide the lost rows. Duplicated lines still count
+      // (parsed, not the deduped rows.length), so an intact older file with duplicates stays
+      // readable. (A torn LAST line is not damage: the head is written after the rows, so the
+      // torn row was never counted in head.rows.)
+      if (parsed < (head.rows ?? 0)) {
         if (!warnedHeads.has(p.head)) {
           warnedHeads.add(p.head);
           log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${rows.length}; the session is treated as damaged`);
@@ -438,8 +443,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     let rowsOnDisk: number;
     if (whole) {
       // Whole-file writes dedupe within the batch too: an untracked object (or a stale short
-      // one) carrying [r, r] must not persist both.
+      // one) carrying [r, r] must not persist both — and the object is normalized to what was
+      // persisted, so a cached get() never returns the duplicates either.
       const deduped = dedupeRows(s.transcript);
+      if (deduped.length !== s.transcript.length) s.transcript = deduped;
       writeWhole(fs, p.rows, rowLines(deduped));
       tracked.set(s, { count: s.transcript.length });
       rowsOnDisk = deduped.length;
@@ -469,6 +476,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       });
       if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       rowsOnDisk = have.length + fresh.length;
+      // Normalize the object to what was persisted (deduped tail), so a cached get() never
+      // returns rows the file does not hold.
+      const tail = s.transcript.slice(count);
+      if (tail.length !== fresh.length) s.transcript = [...s.transcript.slice(0, count), ...fresh];
       // Advanced as soon as the rows are on disk: a head write that fails below must not make the
       // next save write them again.
       tracked.set(s, { count: s.transcript.length });

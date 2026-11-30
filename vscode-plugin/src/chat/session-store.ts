@@ -837,6 +837,19 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     },
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => {
+      // A single existing copy is deduplicated too — reads never return duplicate rows.
+      const deduped = (s: ChatSession | undefined): ChatSession | undefined => {
+        if (s === undefined) return undefined;
+        const seen = new Set<string>();
+        const out: typeof s.transcript = [];
+        for (const r of s.transcript) {
+          const k = rowKey(r);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          out.push(r);
+        }
+        return out.length === s.transcript.length ? s : { ...s, transcript: out };
+      };
       const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
         if (other === undefined) return base;
         // Union by stable row content so rows from EITHER side stay visible — never hide
@@ -870,10 +883,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // The fallback copy is gone: suppress the stale local copy ONLY on a positive eviction —
         // a transient fallback read error must not hide healthy local history.
         if (deps.evicted !== undefined && deps.evicted().has(id)) return undefined;
-        return deps.local.get(id);
+        return deduped(deps.local.get(id));
       }
-      const l = deps.local.get(id);
-      const f = deps.fallback.get(id);
+      const l = deduped(deps.local.get(id));
+      const f = deduped(deps.fallback.get(id));
       if (l === undefined) return f;
       if (f === undefined) return l;
       return union(l, f); // diverged copies (e.g. an incomplete handoff)

@@ -453,6 +453,20 @@ test('an untracked first save (append branch, no files yet) also dedupes its bat
   assert.equal(head.rows, 1, 'head.rows matches the disk');
 });
 
+test('a duplicate-row save normalizes the cached object too (same-store get() reads one row), and an intact legacy duplicate file stays readable', () => {
+  const { store, fake } = makeStore();
+  // First save carries [r, r]: disk gets one row, and the SAME store's cached get() must too.
+  const untracked: ChatSession = { id: 'u1', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [row(0), row(0)] };
+  store.save(untracked);
+  assert.equal(rowsOnDisk(fake, untracked.id).length, 1);
+  assert.equal(store.get(untracked.id)?.transcript.length, 1, 'the cached read is deduped as well');
+  // An intact OLDER file with two physical duplicate rows and head.rows=2 is NOT damaged.
+  const legacy: ChatSession = { id: 'u2', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [] };
+  fake.files.set(headPath('u2'), JSON.stringify({ ...legacy, v: 1, updatedAt: '2026-01-01T00:00:00.000Z', rows: 2, savedAt: '2026-01-01T00:00:00.000Z' }));
+  fake.files.set(rowsPath('u2'), `${JSON.stringify(row(0))}\n${JSON.stringify(row(0))}\n`);
+  assert.equal(store.get('u2')?.transcript.length, 1, 'legacy duplicate file reads as one row, not damaged');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

@@ -126,6 +126,12 @@ export interface FileStoreDeps {
    * anything there, and the caller (the verified store) redirects the write to the fallback.
    */
   readonly writeGuard?: ((sessionId: string) => boolean) | undefined;
+  /**
+   * ISSUE-b16c94b48deb035a: checked before an eviction DELETES a victim's files (write-ahead):
+   * return false to abort the deletion. Used to durably record the eviction FIRST and delete
+   * only when the record persisted.
+   */
+  readonly evictGuard?: ((sessionId: string) => boolean) | undefined;
 }
 
 
@@ -381,6 +387,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       .filter((h) => deps.writeGuard === undefined || deps.writeGuard(h.id));
     for (const head of oldestFirst.slice(0, total - maxSessions)) {
       const p = paths(head.id);
+      // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
+      // stay (a failed durable record must never be followed by a deletion).
+      if (deps.evictGuard !== undefined && !deps.evictGuard(head.id)) {
+        log?.warn(`[chat] not evicting ${head.id}: its evictGuard refused (eviction not durably recorded)`);
+        continue;
+      }
       try {
         fs.remove(p.head); // the head first: a session without a head is not a session
         fs.remove(p.rows);

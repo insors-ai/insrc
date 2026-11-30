@@ -304,6 +304,33 @@ test('known session ids: a FAILED append marks the registry unhealthy (the durab
   }
 });
 
+test('known session ids: one failed append is NOT masked by a later successful one (per-id tracking)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'ids.txt');
+    let failAppends = false;
+    const fs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => { if (failAppends) throw new Error('EACCES'); appendFileSync(p, d); },
+      existsSync: (p) => existsSync(p),
+    };
+    const r = createKnownSessionIds(file, fs, () => {});
+    r.note('a');
+    assert.equal(r.healthy(), true);
+    failAppends = true;
+    r.note('b'); // fails — outstanding
+    failAppends = false;
+    r.note('c'); // succeeds — must NOT clear b
+    assert.equal(r.healthy(), false, 'the failed append of b keeps the registry unhealthy');
+    r.note('b'); // retry succeeds durably
+    assert.equal(r.healthy(), true, 'once every failed append is durably persisted, health is restored');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // ---- the global known-session-ids registry (cross-project sweep protection) ----
 
 test('known session ids: note() appends once per id, persists, and a new instance reads them back', () => {

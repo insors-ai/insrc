@@ -477,6 +477,34 @@ test('a duplicate-row save normalizes the cached object too (same-store get() re
   assert.equal(makeStore({ fake }).store.get('u2'), undefined, 'a lost physical line is damaged, not a smaller session');
 });
 
+test('evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead)', () => {
+  const fake = fakeSessionFs();
+  const evicted: string[] = [];
+  const warns: string[] = [];
+  let recordOk = false;
+  let tick = 0;
+  const store = createFileChatSessionStore({
+    root: ROOT,
+    fs: fake.fs,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+    genId: () => `s${++nextId}`,
+    maxSessions: 1,
+    evictGuard: () => recordOk, // durably record first; delete only if that persisted
+    onEvict: (id) => evicted.push(id),
+    logger: { warn: (m) => warns.push(m) },
+  });
+  const a = store.create('claude');
+  recordOk = false; // the durable record will fail
+  store.create('codex'); // cap eviction of a: refused by the guard
+  assert.ok(fake.files.has(headPath(a.id)), 'the victim is NOT deleted when the eviction record failed');
+  assert.deepEqual(evicted, [], 'onEvict not called');
+  assert.ok(warns.some((w) => /evictGuard refused/.test(w)));
+  recordOk = true;
+  store.create('vibe'); // now the record persists -> deletion proceeds
+  assert.equal(fake.files.has(headPath(a.id)), false, 'deleted once the eviction is durably recorded');
+  assert.ok(evicted.includes(a.id), 'onEvict called for the durably-recorded eviction');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

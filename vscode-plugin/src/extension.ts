@@ -736,7 +736,15 @@ export function activate(context: vscode.ExtensionContext): void {
     // suppression survives extension reloads and is shared with other windows. (evictedIds, for
     // the sweeps, still records every store's evictions.)
     const fallbackEvictedIds = createKnownSessionIds(join(fallbackRoot, '.evicted.txt'), undefined, (msg) => panelLog.warn(msg));
-    const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => { fallbackEvictedIds.note(id); onSessionEvict(id); } });
+    const fallbackChatStore = createFileChatSessionStore({
+      root: fallbackRoot,
+      logger: panelLog,
+      maxSessions: 200,
+      // Write-ahead: durably record the eviction FIRST; delete the files only when the record
+      // persisted (registry healthy) — a reload must always see the eviction whose files are gone.
+      evictGuard: (id) => { fallbackEvictedIds.note(id); return fallbackEvictedIds.healthy(); },
+      onEvict: (id) => onSessionEvict(id),
+    });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates
     // are read, so a flip between them never hides sessions.

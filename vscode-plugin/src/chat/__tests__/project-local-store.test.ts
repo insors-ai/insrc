@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ensureGitInfoExclude, projectChatSessionsRoot, PROJECT_LOCAL_EXCLUDE_LINE } from '../project-local-store.js';
+import { createKnownSessionIds, ensureGitInfoExclude, projectChatSessionsRoot, PROJECT_LOCAL_EXCLUDE_LINE } from '../project-local-store.js';
 
 function tempProject(): string {
   return mkdtempSync(join(tmpdir(), 'insrc-proj-'));
@@ -74,5 +74,47 @@ test('ensureGitInfoExclude is a no-op outside a git repo and never throws', () =
     assert.equal(existsSync(join(root, '.git')), false, 'no .git created');
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- the global known-session-ids registry (cross-project sweep protection) ----
+
+test('known session ids: note() appends once per id, persists, and a new instance reads them back', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'chat-known-ids.txt');
+    const a = createKnownSessionIds(file);
+    a.note('s-1');
+    a.note('s-2');
+    a.note('s-1'); // duplicate: not appended again
+    assert.deepEqual([...a.ids()].sort(), ['s-1', 's-2']);
+    assert.equal(readFileSync(file, 'utf8'), 's-1\ns-2\n', 'append-only, one line per id');
+    // Another "window" (a new instance) sees the ids another project noted.
+    const b = createKnownSessionIds(file);
+    b.note('s-3');
+    assert.deepEqual([...b.ids()].sort(), ['s-1', 's-2', 's-3']);
+    assert.equal(readFileSync(file, 'utf8'), 's-1\ns-2\ns-3\n', 'existing lines preserved, never rewritten');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('known session ids: a missing file starts empty and a failure only warns, never throws', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const missing = join(dir, 'nope.txt');
+    const warnings: string[] = [];
+    const k = createKnownSessionIds(missing, undefined, (m) => warnings.push(m));
+    assert.equal(k.ids().size, 0);
+    k.note('s-1');
+    assert.ok(existsSync(missing), 'the file is created on the first note');
+    assert.equal(warnings.length, 0);
+    // An unwritable location degrades to a warning, not a crash.
+    const bad = createKnownSessionIds(join(dir, 'no-such-dir', 'x.txt'), undefined, (m) => warnings.push(m));
+    bad.note('s-9');
+    assert.equal(warnings.length, 1);
+    assert.deepEqual([...bad.ids()], ['s-9'], 'the id is still known in-process');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

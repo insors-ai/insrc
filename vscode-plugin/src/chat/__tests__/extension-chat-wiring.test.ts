@@ -271,8 +271,8 @@ test('the extension builds a session output on ~/.insrc/chat-output, passes it t
   assert.match(src, /import \{ createSessionOutput \} from '\.\/chat\/session-output\.js';/);
   assert.match(b, /const chatOutput = createSessionOutput\(\{ root: join\(PATHS\.insrc, 'chat-output'\), logger: panelLog \}\)/, 'one root under ~/.insrc');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,/, 'the registry keeps turn output in the session files');
-  assert.match(b, /onEvict: \(id\) => \{\s*void chatOutput\.remove\(id\)/, "an evicted session's files are removed");
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the sessions in the store and those the migration left behind');
+  assert.match(b, /const onSessionEvict = \(id: string\): void => \{\s*void chatOutput\.remove\(id\)/, "an evicted session's files are removed");
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.knownChatIds\.ids\(\), \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the merged store\'s sessions, the globally noted ids and those the migration left behind');
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/, 'stale files of sessions not in the store are swept at start');
   assert.match(src, /const CHAT_OUTPUT_MAX_AGE_MS = 30 \* 24 \* 60 \* 60 \* 1000;/, '30 days');
 });
@@ -283,22 +283,26 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(src, /import \{ createFileChatSessionStore, migrateChatSessionsFromMemento \} from '\.\/chat\/session-file-store\.js';/);
-  // One root for the migration and the store.
-  assert.match(b, /const chatSessionsRoot = join\(PATHS\.insrc, 'chat-sessions'\);/, 'the sessions directory is under ~/.insrc');
+  assert.match(src, /import \{ createMergedChatSessionStore, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
+  assert.match(src, /import \{ createKnownSessionIds, ensureGitInfoExclude, projectChatSessionsRoot \} from '\.\/chat\/project-local-store\.js';/);
+  // One root for the migration and the legacy store.
+  assert.match(b, /const chatSessionsRoot = join\(PATHS\.insrc, 'chat-sessions'\);/, 'the legacy sessions directory is under ~/.insrc');
   const migrate = b.indexOf('migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog })');
   const build = b.indexOf('createFileChatSessionStore({');
   const sweep = b.indexOf('.sweep({');
   assert.ok(migrate >= 0, 'the migration reads context.globalState and writes to the same root');
   assert.ok(build > migrate, 'the store is built after the migration');
   assert.ok(sweep > build, 'the sweep runs after both');
-  // The store: the same root, the cap and the onEvict.
-  const store = /createFileChatSessionStore\(\{([\s\S]*?)\n    \}\);/.exec(b);
-  assert.ok(store, 'the store construction is present');
-  assert.match(store![1]!, /root: chatSessionsRoot,/);
-  assert.match(store![1]!, /maxSessions: 200,/);
-  assert.match(store![1]!, /onEvict: \(id\) => \{\s*void chatOutput\.remove\(id\)/);
-  // The sweep keeps the store's ids and the ids the migration left in globalState.
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/);
+  // ISSUE-b16c94b48deb035a: two file stores — legacy global + project-local — merged for the panel.
+  assert.match(b, /ensureGitInfoExclude\(chatProjectRoot, undefined,/, 'the project-local .insrc/ is git-excluded via .git/info/exclude');
+  assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: onSessionEvict \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
+  assert.match(b, /createFileChatSessionStore\(\{ root: projectChatSessionsRoot\(chatProjectRoot\), logger: panelLog, maxSessions: 200, onEvict: onSessionEvict \}\)/, 'new sessions go to the project-local store, same cap and onEvict');
+  assert.match(b, /createMergedChatSessionStore\(projectChatStore, legacyChatStore\)/, 'the panel store merges project-local over legacy');
+  assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
+  assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
+  assert.match(b, /onEvict: onSessionEvict/, 'both stores share the evict hook');
+  // The sweep keeps the merged store's ids, the globally noted ids, and the ids the migration left in globalState.
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.knownChatIds\.ids\(\), \.\.\.migratedChats\.kept\]\);/);
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/);
   // The Memento store is no longer constructed by the extension, and nothing else writes chat keys.
   assert.equal(src.includes('createMementoChatSessionStore'), false);
@@ -330,10 +334,10 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   assert.match(seams![1]!, /\.then\(undefined, \(e: unknown\) => panelLog\.warn\(/, 'a failed open is logged, never thrown');
 
   // An evicted session loses its output files and its attachments; each failure is logged.
-  const store = /createFileChatSessionStore\(\{([\s\S]*?)\n    \}\);/.exec(b);
-  assert.ok(store, 'the store construction is present');
-  assert.match(store![1]!, /onEvict: \(id\) => \{\s*void chatOutput\.remove\(id\)\.catch\(/);
-  assert.match(store![1]!, /void chatAttachments\.removeSession\(id\)\.catch\(\(e: unknown\) => panelLog\.warn\(/);
+  const evict = /const onSessionEvict = \(id: string\): void => \{([\s\S]*?)\n    \};/.exec(b);
+  assert.ok(evict, 'the shared evict hook is present');
+  assert.match(evict![1]!, /void chatOutput\.remove\(id\)\.catch\(/);
+  assert.match(evict![1]!, /void chatAttachments\.removeSession\(id\)\.catch\(\(e: unknown\) => panelLog\.warn\(/);
 
   // The start-up sweeps share one keep set and one age.
   assert.equal((b.match(/const chatKeep = /g) ?? []).length, 1);

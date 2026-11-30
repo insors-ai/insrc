@@ -65,6 +65,48 @@ export function resolveGitDir(projectRoot: string, fs: ProjectLocalFs = nodeFs):
 }
 
 /**
+ * A process-wide, append-only registry of every session id any project-local store has written,
+ * kept in ONE global file (`knownIdsFile`, under ~/.insrc). The session heads themselves are
+ * project-local and invisible to other windows, but the chat-output / chat-attachments sweeps run
+ * against the GLOBAL roots, so their keep-set must name ids from every project — otherwise opening
+ * project B would age-sweep project A's retained output. `note(id)` appends once per id per process;
+ * the file is only ever appended to, never rewritten, so a concurrent window's append cannot be
+ * lost. Never throws: failures are reported through `warn` and degrade to "not noted".
+ */
+export interface KnownSessionIds {
+  /** All ids known so far (file + this process's notes). */
+  ids(): ReadonlySet<string>;
+  /** Record an id (no-op when already known). */
+  note(id: string): void;
+}
+
+export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): KnownSessionIds {
+  const known = new Set<string>();
+  try {
+    if (fs.existsSync(file)) {
+      for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+        const id = line.trim();
+        if (id !== '') known.add(id);
+      }
+    }
+  } catch (e) {
+    warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  return {
+    ids: () => new Set(known),
+    note(id) {
+      if (id === '' || known.has(id)) return;
+      known.add(id);
+      try {
+        fs.appendFileSync(file, `${id}\n`, 'utf8');
+      } catch (e) {
+        warn(`could not note chat-session id ${id}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    },
+  };
+}
+
+/**
  * Make sure `<projectRoot>/.git/info/exclude` carries the `.insrc/` line, creating the file (and
  * `info/`) when needed. Idempotent; a no-op outside a git repo. Never throws — a failure here must
  * not block activation, it is only reported through `warn`.

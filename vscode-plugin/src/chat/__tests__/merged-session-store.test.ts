@@ -118,6 +118,36 @@ test('activeChats() merges both stores, deduplicated by id with the primary winn
   assert.ok(primary.get(fresh.id) && legacy.get(old.id));
 });
 
+test('hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id', () => {
+  const { primary, legacy, merged } = pair();
+  const dup = legacy.create('claude');
+  addRow(legacy, dup.id, '2026-01-01T00:00:00.000Z'); // legacy copy HAS rows
+  primary.save({ ...dup, transcript: [] }); // primary copy has NONE
+  assert.equal(legacy.hasMessages(dup.id), true);
+  assert.equal(primary.hasMessages(dup.id), false);
+  assert.equal(merged.hasMessages(dup.id), false, 'the primary owns the id, so only its rows count');
+  // And the other way around: a legacy-owned id answers from the legacy store.
+  const old = legacy.create('codex');
+  addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  assert.equal(merged.hasMessages(old.id), true);
+});
+
+test('activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id', () => {
+  const { primary, legacy, merged } = pair();
+  const dup = legacy.create('claude');
+  addRow(legacy, dup.id, '2026-01-01T00:00:00.000Z');
+  legacy.setStatus(dup.id, 'working'); // legacy copy is active
+  primary.save({ ...dup, transcript: [{ role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' }] });
+  const p = primary.get(dup.id)!;
+  p.status = 'done';
+  p.lastActivityAt = 0; // long inactive -> purged from the primary's active list
+  primary.save(p);
+  const now = Date.now();
+  assert.equal(primary.activeChats(now).some((a) => a.id === dup.id), false, 'purged from the primary');
+  assert.equal(legacy.activeChats(now).some((a) => a.id === dup.id), true, 'still active in the legacy copy');
+  assert.equal(merged.activeChats(now).some((a) => a.id === dup.id), false, 'the primary owns the id: the legacy entry must not resurface');
+});
+
 test('list() is ordered by updatedAt descending across both stores', () => {
   const { legacy, merged } = pair();
   const old = legacy.create('claude');

@@ -607,10 +607,19 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
     draft: (provider, run) => primary.draft(provider, run),
     get: (id) => primary.get(id) ?? legacy.get(id),
     list: () => mergeById(primary.list(), legacy.list()).sort(byUpdatedDesc),
-    hasMessages: (id) => primary.hasMessages(id) || legacy.hasMessages(id),
+    // Precedence is by OWNERSHIP, not OR-ed: a primary-owned id is answered by the primary alone,
+    // so a legacy copy can neither add messages to an empty primary session nor resurface in the
+    // active list when the primary's own record is filtered out (e.g. done + purged).
+    hasMessages: (id) => ownerOf(id).hasMessages(id),
     append: (id, entry) => ownerOf(id).append(id, entry),
     save: (session) => ownerOf(session.id).save(session),
     setStatus: (id, status) => ownerOf(id).setStatus(id, status),
-    activeChats: (nowMs) => mergeById(primary.activeChats(nowMs), legacy.activeChats(nowMs)),
+    activeChats: (nowMs) => {
+      const primaryIds = new Set(primary.list().map((c) => c.id));
+      return [
+        ...primary.activeChats(nowMs),
+        ...legacy.activeChats(nowMs).filter((a) => !primaryIds.has(a.id)),
+      ];
+    },
   };
 }

@@ -81,8 +81,8 @@ import { randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
-import { createMergedChatSessionStore } from './chat/session-store.js';
-import { ensureGitInfoExclude, projectChatSessionsRoot } from './chat/project-local-store.js';
+import { createMergedChatSessionStore, type ChatSessionStore } from './chat/session-store.js';
+import { createKnownSessionIds, ensureGitInfoExclude, projectChatSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -690,7 +690,23 @@ export function activate(context: vscode.ExtensionContext): void {
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
-    const projectChatStore = createFileChatSessionStore({ root: projectChatSessionsRoot(chatProjectRoot), logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
+    const projectChatStoreRaw = createFileChatSessionStore({ root: projectChatSessionsRoot(chatProjectRoot), logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
+    // Project-local heads are invisible to other windows, but the output/attachment sweeps run
+    // against the GLOBAL roots: note every id the project store persists in one global registry so
+    // another project's sweep never ages out this project's retained session files.
+    const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
+    const projectChatStore: ChatSessionStore = {
+      ...projectChatStoreRaw,
+      create: (provider, run) => {
+        const s = projectChatStoreRaw.create(provider, run);
+        knownChatIds.note(s.id);
+        return s;
+      },
+      save: (s) => {
+        knownChatIds.note(s.id);
+        projectChatStoreRaw.save(s);
+      },
+    };
     const chatStore = createMergedChatSessionStore(projectChatStore, legacyChatStore);
     const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
     const chatProviders = createProviderRegistry({
@@ -701,7 +717,10 @@ export function activate(context: vscode.ExtensionContext): void {
       }),
     });
     // A session the migration left in globalState is not in the store yet: its files are kept too.
-    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...migratedChats.kept]);
+    // The sweep keep-set spans every session any window can see: the merged store (this project +
+    // the legacy global dir), the ids noted in the global registry (other projects' project-local
+    // sessions), and those the migration left in globalState.
+    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...knownChatIds.ids(), ...migratedChats.kept]);
     void chatOutput
       .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
       .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));

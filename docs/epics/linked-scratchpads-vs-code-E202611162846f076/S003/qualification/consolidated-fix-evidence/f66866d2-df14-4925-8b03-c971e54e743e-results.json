@@ -1,0 +1,47 @@
+{
+  "runId": "f66866d2-df14-4925-8b03-c971e54e743e",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 900000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+      "childId": "26d4eb09-cd41-48d1-b97c-6705019691cf",
+      "log": ".insrc/tmp/test-harness/runs/f66866d2-df14-4925-8b03-c971e54e743e/0-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/f66866d2-df14-4925-8b03-c971e54e743e/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/f66866d2-df14-4925-8b03-c971e54e743e/cleanup.json",
+  "incomplete": false
+}

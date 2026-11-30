@@ -1,0 +1,68 @@
+{
+  "passed": false,
+  "vscode": "1.141.0",
+  "privateDisplay": true,
+  "shortcuts": [],
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'2 of 4' !== '1 of 4'\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'2 of 4' !== '1 of 4'\n\n\tat Object.run (/tmp/insrc-scratch-host-3eJMmt/extension/out/fixture.cjs:2727:27)",
+  "probe": {
+    "count": "2 of 4",
+    "phase": "ready",
+    "disabled": true
+  },
+  "events": [
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "compositionstart",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "compositionend",
+      "trusted": false,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "compositionstart",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": true,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "composing": true,
+      "trusted": true,
+      "prevented": false
+    }
+  ]
+}

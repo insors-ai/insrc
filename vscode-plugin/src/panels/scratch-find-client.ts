@@ -1,7 +1,7 @@
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { SCRATCH_FIND, mapScratchFindRange, parseScratchFindReply, projectScratchFind,
   sameScratchFindStamp, scratchFindOffsetAtPosition, scratchFindQueryError,
-  type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState } from './scratch-find.js';
+  type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState, type ScratchFindTargetRange } from './scratch-find.js';
 
 export interface ScratchFindPort {
   post(request: ScratchFindRequest): void;
@@ -11,8 +11,25 @@ export interface ScratchFindPort {
 export interface ScratchFindPresentation {
   readonly projection: ScratchFindProjection;
   readonly result: Extract<ScratchFindReply, { kind: 'result' }>;
-  /** Remains true across viewport refreshes, until the view confirms reveal. */
+  /** Historical hint only. Effects must also consult the session's live permission. */
   readonly reveal: boolean;
+}
+export type ScratchFindOwnerMapping = (position: number) => { position: number; deleted: boolean };
+export type ScratchFindObservedPhase = 'scheduled' | 'debounce-fired' | 'projection-start' | 'projection-end' |
+  'worker-post' | 'worker-reply' | 'presentation' | 'reveal-check' | 'reveal-complete' | 'paint' | 'cancel' | 'failure';
+export interface ScratchFindObservation {
+  readonly phase: ScratchFindObservedPhase;
+  readonly at: number;
+  readonly session: string;
+  readonly revision: number;
+  readonly workerEpoch: number;
+  readonly docGeneration: number;
+  readonly queryGeneration: number;
+  readonly requestId?: number | undefined;
+  readonly due?: number | undefined;
+  readonly index?: number | undefined;
+  readonly current?: { from: number; to: number } | null | undefined;
+  readonly target?: ScratchFindTargetRange | undefined;
 }
 interface FindDependencies {
   session: string;
@@ -21,6 +38,8 @@ interface FindDependencies {
   viewport(): { from: number; to: number };
   createWorker(): ScratchFindPort;
   changed(state: ScratchFindState, presentation: ScratchFindPresentation | undefined): void;
+  /** Private, metadata-only diagnostic seam. Absent in release bootstrap. */
+  observe?: ((event: ScratchFindObservation) => void) | undefined;
 }
 /** Owns only live view state. Never serializes Markdown, validates a draft or
  * calls a host action. A port has one in-flight request and one desired state. */
@@ -44,6 +63,7 @@ export class ScratchFindSession {
   private presentation: ScratchFindPresentation | undefined;
   private target = -1;
   private anchor = 0;
+  private captionAnchor: { position: number; from: number; to: number; owner: ProseNode } | undefined;
   private reveal = false;
   constructor(private readonly deps: FindDependencies) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(deps.session)) throw new Error('Invalid Find session.');
@@ -54,6 +74,16 @@ export class ScratchFindSession {
     this.value = state; this.presentation = presentation; this.deps.changed(state, presentation);
   }
   private active(): boolean { return !this.disposed && this.value.phase !== 'closed'; }
+  observe(phase: ScratchFindObservedPhase, presentation?: ScratchFindPresentation, due?: number): void {
+    if (!this.deps.observe) return;
+    const result = presentation?.result;
+    try { const target = phase === 'paint' && presentation && result?.current ? mapScratchFindRange(presentation.projection, result.current)?.[0] : undefined;
+    this.deps.observe({ phase, at: performance.now(), session: this.deps.session, revision: this.revision,
+      workerEpoch: result?.workerEpoch ?? this.epoch, docGeneration: result?.docGeneration ?? this.docGeneration,
+      queryGeneration: result?.queryGeneration ?? this.queryGeneration, requestId: result?.requestId ?? this.inflight?.requestId,
+      due, index: result?.index, current: result?.current ? { from: result.current.from, to: result.current.to } : result?.current,
+      target: target ? { ...target } : undefined }); } catch { /* Observation never changes Find behavior. */ }
+  }
   /** Guard again after every asynchronous layout/reveal boundary. */
   isCurrent(presentation: ScratchFindPresentation): boolean {
     return this.active() && this.presentation === presentation &&
@@ -61,29 +91,39 @@ export class ScratchFindSession {
       presentation.result.workerEpoch === this.epoch && presentation.result.docGeneration === this.docGeneration &&
       presentation.result.queryGeneration === this.queryGeneration && presentation.result.requestId === this.sequence;
   }
-  revealed(presentation: ScratchFindPresentation): void { if (this.isCurrent(presentation)) this.reveal = false; }
+  canReveal(presentation: ScratchFindPresentation): boolean { this.observe('reveal-check', presentation); return this.reveal && presentation.reveal && this.isCurrent(presentation); }
+  revealed(presentation: ScratchFindPresentation): void { if (this.canReveal(presentation)) { this.reveal = false; this.observe('reveal-complete', presentation); } }
   open(): void {
     if (this.disposed || this.active()) return;
     this.value = { phase: 'empty', query: this.value.query };
-    this.anchor = this.deps.caret(); this.schedule(SCRATCH_FIND.queryDelayMs);
+    this.captionAnchor = undefined; this.anchor = this.deps.caret(); this.schedule(SCRATCH_FIND.queryDelayMs);
   }
   setQuery(query: string): void {
     if (!this.active() || query === this.value.query) return;
-    this.queryGeneration++; this.anchor = this.deps.caret();
+    this.queryGeneration++; this.captionAnchor = undefined; this.anchor = this.deps.caret();
     this.value = { phase: 'searching', query }; this.schedule(SCRATCH_FIND.queryDelayMs);
   }
   /** Called only for a changed Doc; callers may map the old current PM anchor
    * through their transaction mapping without creating a selection. */
-  documentChanged(mapPosition: (position: number) => number = position => position): void {
+  documentChanged(mapPosition: (position: number) => number = position => position,
+    mapOwner: ScratchFindOwnerMapping = position => ({ position: mapPosition(position), deleted: false })): void {
     if (!this.active()) return;
-    const old = this.presentation;
-    if (old && old.projection.document === this.deps.document()) return;
-    const range = old?.result.current && mapScratchFindRange(old.projection, old.result.current)?.[0];
-    this.anchor = range ? mapPosition(range.nodePosition < 0 ? range.from : range.nodePosition + (range.kind === 'code' ? range.from + 1 : 0)) : this.deps.caret();
+    const document = this.deps.document();
+    if (this.projection?.document === document) return;
+    // This logical anchor outlives the old presentation during coalesced edits.
+    // A caption has no interior PM positions: retain its local UTF16 offset
+    // only while the mapped owner and complete content still agree.
+    const caption = this.captionAnchor;
+    this.anchor = Math.max(0, Math.min(document?.content.size ?? 0, mapPosition(this.anchor)));
+    if (caption) {
+      const mapped = mapOwner(caption.position), owner = document?.nodeAt(mapped.position);
+      if (!mapped.deleted && owner?.eq(caption.owner)) this.captionAnchor = { ...caption, position: mapped.position, owner };
+      else { this.captionAnchor = undefined; this.anchor = Math.max(0, Math.min(document?.content.size ?? 0, mapped.position)); }
+    }
     this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false, true);
   }
   /** Source interaction owns scrolling until another explicit Find action. */
-  stopReveal(): void { this.reveal = false; }
+  stopReveal(): void { this.reveal = false; this.observe('cancel'); }
   private schedule(delay: number, reveal = true, retainPainted = false): void {
     const previous = retainPainted ? (this.value.phase === 'ready' || this.value.phase === 'no-match'
       ? { total: this.value.total, index: this.value.index } : this.value.phase === 'searching' ? this.value.previous : undefined) : undefined;
@@ -93,7 +133,8 @@ export class ScratchFindSession {
     if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
     if (error) { this.fail(error); return; }
     this.publish({ phase: 'searching', query, previous });
-    this.timer = setTimeout(() => { this.timer = undefined; this.desired = true; void this.pump(); }, delay);
+    this.observe('scheduled', undefined, performance.now() + delay);
+    this.timer = setTimeout(() => { this.timer = undefined; this.observe('debounce-fired'); this.desired = true; void this.pump(); }, delay);
   }
   move(delta: -1 | 1): void {
     if (!this.active() || this.value.phase !== 'ready') return;
@@ -120,14 +161,15 @@ export class ScratchFindSession {
     this.port?.terminate(); this.port = undefined; this.inflight = undefined;
   }
   private fail(message = 'Find is unavailable. Retry Find.'): void {
+    this.observe('failure');
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
-    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.needsScan = true;
+    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
     this.publish({ phase: 'unavailable', query: this.value.query, message });
   }
   close(): void {
     if (this.disposed) return;
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
-    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.needsScan = true;
+    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
     this.publish({ phase: 'closed', query: this.value.query });
   }
   dispose(): void { if (!this.disposed) { this.close(); this.disposed = true; this.publish({ phase: 'closed', query: '' }); } }
@@ -144,6 +186,7 @@ export class ScratchFindSession {
   }
   private send(request: ScratchFindRequest): void {
     this.inflight = request;
+    this.observe('worker-post');
     this.deadline = setTimeout(() => this.fail('Find timed out. Retry Find.'), SCRATCH_FIND.timeoutMs);
     this.port!.post(request);
   }
@@ -157,12 +200,15 @@ export class ScratchFindSession {
         const document = this.deps.document(); if (!document) throw new Error('Editor is unavailable.');
         this.preparing = true;
         let projection: ScratchFindProjection;
+        this.observe('projection-start');
         try { projection = await projectScratchFind(document, { current: () => this.active() && revision === this.revision && this.deps.document() === document }); }
         finally { this.preparing = false; }
         if (!this.active() || revision !== this.revision || this.deps.document() !== document) return;
+        this.observe('projection-end');
         this.projection = projection;
+        const caption = this.captionAnchor;
         this.send({ ...this.identity(), kind: 'scan', text: projection.text, query: this.value.query,
-          anchor: scratchFindOffsetAtPosition(projection, this.anchor) });
+          anchor: scratchFindOffsetAtPosition(projection, caption?.position ?? this.anchor) + (caption?.from ?? 0) });
       } else if (this.projection) {
         const viewport = this.deps.viewport();
         this.send({ ...this.identity(), kind: 'window', from: scratchFindOffsetAtPosition(this.projection, viewport.from),
@@ -191,6 +237,7 @@ export class ScratchFindSession {
     if (!pending || !sameScratchFindStamp(reply, pending) || reply.requestId !== pending.requestId) {
       this.fail(); return;
     }
+    this.observe('worker-reply');
     clearTimeout(this.deadline); this.deadline = undefined; this.inflight = undefined;
     if (reply.docGeneration !== this.docGeneration || reply.queryGeneration !== this.queryGeneration) { void this.pump(); return; }
     const projection = this.projection;
@@ -208,9 +255,19 @@ export class ScratchFindSession {
     // next publication; do not briefly paint or reveal this older window.
     if (this.desired) { void this.pump(); return; }
     this.target = reply.index;
+    const target = reply.current && mapScratchFindRange(projection, reply.current)?.[0];
+    this.captionAnchor = undefined;
+    if (target) {
+      this.anchor = target.kind === 'text' ? target.from : target.nodePosition + (target.kind === 'code' ? 1 + target.from : 0);
+      if (target.kind === 'caption') {
+        const owner = projection.document.nodeAt(target.nodePosition);
+        if (owner) this.captionAnchor = { position: target.nodePosition, from: target.from, to: target.to, owner };
+      }
+    }
     this.publish(reply.total ? { phase: 'ready', query: this.value.query, total: reply.total, index: reply.index }
       : { phase: 'no-match', query: this.value.query, total: 0, index: -1 },
       { projection, result: reply, reveal: this.reveal });
+    this.observe('presentation', this.presentation);
   }
 }
 

@@ -26,8 +26,8 @@ void(async()=>{
     const originalDoc=view.state.doc,originalSelection=view.state.selection,originalMarkdown=crepe.getMarkdown();
     const selected=window.getSelection(),anchor=selected?.anchorNode,offset=selected?.anchorOffset;
     let active:ScratchFindPresentation|undefined,refreshes=0,reveals=0,failures=0,transactions=0,mutations=0;
-    layer=new ScratchFindView({root,current:p=>session?session.isCurrent(p):p===active,unavailable:()=>{failures++;active=undefined;session?.unavailable();},
-      viewportChanged:()=>{refreshes++;session?.viewportChanged();},documentChanged:map=>session?.documentChanged(map),revealed:p=>{reveals++;session?.revealed(p);}});
+    layer=new ScratchFindView({root,current:p=>session?session.isCurrent(p):p===active,canReveal:p=>session?session.canReveal(p):p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;session?.unavailable();},
+      viewportChanged:()=>{refreshes++;session?.viewportChanged();},documentChanged:(map,owner)=>session?.documentChanged(map,owner),revealed:p=>{reveals++;session?.revealed(p);}});
     const probe=new Plugin({filterTransaction:tr=>{transactions++;if(tr.docChanged||tr.selectionSet||tr.steps.length)mutations++;return true;}});
     view.updateState(view.state.reconfigure({plugins:[...view.state.plugins,layer.plugin,probe]}));
     let requestId=0;

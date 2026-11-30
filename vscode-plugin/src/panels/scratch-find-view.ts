@@ -1,7 +1,7 @@
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
 import { mapScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
-import type { ScratchFindPresentation } from './scratch-find-client.js';
+import type { ScratchFindPresentation, ScratchFindOwnerMapping } from './scratch-find-client.js';
 import type { Mapping } from '@milkdown/kit/prose/transform';
 import { ScratchFindCode } from './scratch-find-code.js';
 
@@ -9,10 +9,12 @@ interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
   root: HTMLElement;
   current(presentation: ScratchFindPresentation): boolean;
+  canReveal(presentation: ScratchFindPresentation): boolean;
   unavailable(): void;
   viewportChanged(): void;
-  documentChanged(mapPosition: (position: number) => number): void;
+  documentChanged(mapPosition: (position: number) => number, mapOwner: ScratchFindOwnerMapping): void;
   revealed(presentation: ScratchFindPresentation): void;
+  painted?(presentation: ScratchFindPresentation): void;
 }
 interface Mark extends ScratchFindTargetRange { current: boolean }
 /** Presentation only. PM steps/selection/history and caption DOM are never
@@ -48,7 +50,7 @@ export class ScratchFindView {
     });
   };
   constructor(private readonly deps: FindViewDependencies) {
-    this.code = new ScratchFindCode({ view: () => this.view, current: p => this.valid(p), unavailable: () => this.refuse(), revealed: p => deps.revealed(p) });
+    this.code = new ScratchFindCode({ view: () => this.view, current: p => this.valid(p), canReveal: p => deps.canReveal(p), unavailable: () => this.refuse(), revealed: p => deps.revealed(p), painted: p => deps.painted?.(p) });
     this.overlay = document.createElement('div');
     this.overlay.className = 'scratch-find-overlay'; this.overlay.setAttribute('aria-hidden', 'true');
     deps.root.append(this.overlay);
@@ -81,7 +83,11 @@ export class ScratchFindView {
             });
             if (this.presentation || this.searching) this.holdPainted();
             this.decorationDocument = undefined;
-            this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position));
+            this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position), position => {
+              let deleted = false;
+              for (const mapping of mappings) { const next = mapping.mapResult(position, 1); position = next.pos; deleted ||= next.deleted; }
+              return { position, deleted };
+            });
           }
         }, destroy: () => { this.view = undefined; this.dispose(); } };
       },
@@ -162,11 +168,13 @@ export class ScratchFindView {
     try {
       this.paintCaptions();
       this.code.show(p, this.marks);
-      if (p.reveal) {
+      try { this.deps.painted?.(p); } catch { /* Diagnostics cannot refuse a valid result. */ }
+      if (this.deps.canReveal(p)) {
         const mark = this.marks.find(mark => mark.current);
         if (mark && mark.kind !== 'code') {
           const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
-          this.scrollRect(rect); if (!this.valid(p)) return;
+          if (!this.valid(p) || !this.deps.canReveal(p)) return;
+          this.scrollRect(rect); if (!this.valid(p) || !this.deps.canReveal(p)) return;
           this.paintCaptions(); this.deps.revealed(p);
         }
       }

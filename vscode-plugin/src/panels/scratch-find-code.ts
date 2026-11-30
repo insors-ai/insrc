@@ -37,8 +37,10 @@ export class ScratchFindCode {
   constructor(private readonly deps: {
     view(): ProseView | undefined;
     current(p: ScratchFindPresentation): boolean;
+    canReveal(p: ScratchFindPresentation): boolean;
     unavailable(): void;
     revealed(p: ScratchFindPresentation): void;
+    painted?(p: ScratchFindPresentation): void;
   }) {}
   private valid(p: ScratchFindPresentation): boolean {
     return !this.disposed && this.presentation === p && this.deps.current(p) && this.deps.view()?.state.doc === p.projection.document;
@@ -91,6 +93,7 @@ export class ScratchFindCode {
       if (!this.valid(p)) return;
       cm.dispatch({ effects: this.effect.of(marks) }); this.highlighted.add(cm);
     }
+    try { this.deps.painted?.(p); } catch { /* Optional observation has no editor authority. */ }
   }
   show(p: ScratchFindPresentation | undefined, marks: readonly ScratchFindMark[]): void {
     if (this.disposed) return;
@@ -99,7 +102,7 @@ export class ScratchFindCode {
     try {
       this.paint(p);
       const current = this.marks.filter(mark => mark.current);
-      if (p.reveal && current.length) {
+      if (this.deps.canReveal(p) && current.length) {
         this.revealAbort = new AbortController(); void this.reveal(p, current, this.revealAbort.signal);
       }
     } catch { this.deps.unavailable(); }
@@ -114,14 +117,14 @@ export class ScratchFindCode {
   private async reveal(p: ScratchFindPresentation, marks: readonly ScratchFindMark[], signal: AbortSignal): Promise<void> {
     const position = marks[0]!.nodePosition, from = Math.min(...marks.map(mark => mark.from)), to = Math.max(...marks.map(mark => mark.to));
     const until = performance.now() + SCRATCH_FIND.timeoutMs;
-    const current = (): boolean => !signal.aborted && this.valid(p);
+    const current = (): boolean => !signal.aborted && this.valid(p) && this.deps.canReveal(p);
     try {
       if (marks.some(mark => mark.nodePosition !== position)) throw new Error('Ambiguous current code owner.');
       if (!current()) return;
       const owner = this.owner(position), rect = owner.getBoundingClientRect();
       // A viewport-window reply may replace a pending reveal. Do not recenter
       // an already visible owner on every reply and fight CM's target scroll.
-      if (!this.locate(position) || rect.bottom < 0 || rect.top > innerHeight) owner.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if ((!this.locate(position) || rect.bottom < 0 || rect.top > innerHeight) && current()) owner.scrollIntoView({ block: 'center', behavior: 'instant' });
       let requested = false;
       while (current() && performance.now() < until) {
         const owner = this.owner(position), cm = this.locate(position);
@@ -131,6 +134,7 @@ export class ScratchFindCode {
         if (hidden) {
           const toggle = owner.querySelector<HTMLButtonElement>('button.preview-toggle-button');
           if (!toggle) throw new Error('Code preview cannot reveal its source.');
+          if (!current()) return;
           toggle.click();
         } else if (cm) {
           if (!requested) {

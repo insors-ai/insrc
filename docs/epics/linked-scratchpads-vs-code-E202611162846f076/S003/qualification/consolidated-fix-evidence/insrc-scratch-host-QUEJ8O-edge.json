@@ -1,0 +1,228 @@
+{
+  "passed": false,
+  "vscode": "1.141.0",
+  "privateDisplay": true,
+  "shortcuts": [
+    {
+      "locked": true,
+      "selector": ".ProseMirror",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "locked": true,
+      "selector": ".cm-content",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "locked": true,
+      "selector": ".scratch-find-bar input",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "locked": false,
+      "selector": ".ProseMirror",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "locked": false,
+      "selector": ".cm-content",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "locked": false,
+      "selector": ".scratch-find-bar input",
+      "search": {
+        "visible": true,
+        "focused": true
+      }
+    }
+  ],
+  "composition": {
+    "before": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true
+    },
+    "afterPointer": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true
+    },
+    "composing": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true
+    },
+    "committed": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": false
+    },
+    "method": "Trusted Chromium composition and pointer/key input; disabled-button click may commit composition, keyboard tested in fresh composition; no OS IME engine claim"
+  },
+  "events": [
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "compositionstart",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": true,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": true,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "composing": true,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "compositionend",
+      "trusted": false,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": false
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(result.events.some((event) => event.type === \"compositionend\" && event.trusted))\n",
+  "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(result.events.some((event) => event.type === \"compositionend\" && event.trusted))\n\n\tat Object.run (/tmp/insrc-scratch-host-QUEJ8O/extension/out/fixture.cjs:2753:27)",
+  "probe": {
+    "count": "4 of 4",
+    "phase": "ready",
+    "disabled": false
+  }
+}

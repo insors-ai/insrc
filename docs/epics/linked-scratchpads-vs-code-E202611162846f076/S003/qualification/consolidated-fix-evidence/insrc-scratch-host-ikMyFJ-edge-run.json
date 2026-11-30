@@ -1,0 +1,244 @@
+{
+  "target": "floor",
+  "result": {
+    "passed": false,
+    "vscode": "1.141.0",
+    "privateDisplay": true,
+    "shortcuts": [
+      {
+        "locked": true,
+        "selector": ".ProseMirror",
+        "search": {
+          "visible": true,
+          "focused": true
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".cm-content",
+        "search": {
+          "visible": true,
+          "focused": false
+        }
+      }
+    ],
+    "composition": {
+      "before": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true
+      },
+      "afterPointer": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true
+      },
+      "composing": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true
+      },
+      "committed": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": false
+      },
+      "method": "Trusted Chromium composition and pointer/key input; disabled-button click may commit composition, keyboard tested in fresh composition; no OS IME engine claim"
+    },
+    "pointerAfterCommit": true,
+    "error": "AssertionError [ERR_ASSERTION]: Native Find edge deadline",
+    "stack": "AssertionError [ERR_ASSERTION]: Native Find edge deadline\n\tat until (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2704:29)\n\tat async Object.run (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2746:9)",
+    "probe": {
+      "count": "4 of 4",
+      "phase": "ready",
+      "disabled": false
+    },
+    "events": [
+      {
+        "type": "keydown",
+        "key": "a",
+        "composing": false,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Next match (Enter)",
+        "disabled": true
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "a",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Escape",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Next match (Enter)",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Next match (Enter)",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Previous match (Shift+Enter)",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Previous match (Shift+Enter)",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      }
+    ],
+    "runtimeAssets": {
+      "fixture.cjs": "c789606c1ce56bbbe95e9d0e2c1bc48e938c7cd2c4555396c3ce6c1bd494ba70",
+      "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+      "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-ikMyFJ",
+    "intentionalRestartCrash": false,
+    "commandTrace": [],
+    "exitCode": -1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": " Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-ikMyFJ/find-edges/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:36011/devtools/browser/e8733f9a-d3a5-48db-9bca-e37060ebb9f4\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n(node:3643598) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nAssertionError [ERR_ASSERTION]: Native Find edge deadline\n\tat until (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2704:29)\n\tat async Object.run (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2746:9)\n"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: {\"passed\":false,\"vscode\":\"1.141.0\",\"privateDisplay\":true,\"shortcuts\":[{\"locked\":true,\"selector\":\".ProseMirror\",\"search\":{\"visible\":true,\"focused\":true}},{\"locked\":true,\"selector\":\".cm-content\",\"search\":{\"visible\":true,\"focused\":false}}],\"composition\":{\"before\":{\"count\":\"1 of 4\",\"phase\":\"ready\",\"disabled\":true},\"afterPointer\":{\"count\":\"1 of 4\",\"phase\":\"ready\",\"disabled\":true},\"composing\":{\"count\":\"1 of 4\",\"phase\":\"ready\",\"disabled\":true},\"committed\":{\"count\":\"1 of 4\",\"phase\":\"ready\",\"disabled\":false},\"method\":\"Trusted Chromium composition and pointer/key input; disabled-button click may commit composition, keyboard tested in fresh composition; no OS IME engine claim\"},\"pointerAfterCommit\":true,\"error\":\"AssertionError [ERR_ASSERTION]: Native Find edge deadline\",\"stack\":\"AssertionError [ERR_ASSERTION]: Native Find edge deadline\\n\\tat until (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2704:29)\\n\\tat async Object.run (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2746:9)\",\"probe\":{\"count\":\"4 of 4\",\"phase\":\"ready\",\"disabled\":false},\"events\":[{\"type\":\"keydown\",\"key\":\"a\",\"composing\":false,\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"compositionstart\",\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":true,\"target\":\"Next match (Enter)\",\"disabled\":true},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"click\",\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"a\",\"composing\":true,\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"Enter\",\"composing\":true,\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"Escape\",\"composing\":true,\"trusted\":true,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"compositionend\",\"trusted\":false,\"prevented\":false,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":true,\"target\":\"Next match (Enter)\",\"disabled\":false},{\"type\":\"click\",\"trusted\":true,\"prevented\":false,\"target\":\"Next match (Enter)\",\"disabled\":false},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":true,\"target\":\"Previous match (Shift+Enter)\",\"disabled\":false},{\"type\":\"click\",\"trusted\":true,\"prevented\":false,\"target\":\"Previous match (Shift+Enter)\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"Enter\",\"composing\":false,\"trusted\":true,\"prevented\":true,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"Enter\",\"composing\":false,\"trusted\":true,\"prevented\":true,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"keydown\",\"key\":\"Enter\",\"composing\":false,\"trusted\":true,\"prevented\":true,\"target\":\"Find in note\",\"disabled\":false},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":false,\"target\":null},{\"type\":\"click\",\"trusted\":true,\"prevented\":false,\"target\":null},{\"type\":\"keydown\",\"key\":\"F\",\"composing\":false,\"trusted\":true,\"prevented\":true,\"target\":null},{\"type\":\"pointerdown\",\"trusted\":true,\"prevented\":false,\"target\":null},{\"type\":\"click\",\"trusted\":true,\"prevented\":false,\"target\":null},{\"type\":\"keydown\",\"key\":\"F\",\"composing\":false,\"trusted\":true,\"prevented\":true,\"target\":null}],\"runtimeAssets\":{\"fixture.cjs\":\"c789606c1ce56bbbe95e9d0e2c1bc48e938c7cd2c4555396c3ce6c1bd494ba70\",\"scratch-validation-host-worker.js\":\"de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090\",\"scratch-editor/editor.js\":\"d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d\",\"scratch-editor/editor.css\":\"49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc\",\"scratch-editor/validator.js\":\"ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1\",\"scratch-editor/find-worker.js\":\"f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74\"},\"retainedRoot\":\"/tmp/insrc-scratch-host-ikMyFJ\",\"intentionalRestartCrash\":false,\"commandTrace\":[],\"exitCode\":-1,\"timedOut\":false,\"disposal\":{\"state\":\"confirmed\",\"reason\":\"closed\"},\"output\":\" Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-ikMyFJ/find-edges/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\\n\\nDevTools listening on ws://127.0.0.1:36011/devtools/browser/e8733f9a-d3a5-48db-9bca-e37060ebb9f4\\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\\npackage.json (LOSES): agentSessionsWorkspace\\nagentsWindowConfiguration\\nchatDebug\\nchatHooks\\nenvIsConnectionMetered\\nextensionsAny\\nnewSymbolNamesProvider\\ninteractive\\ncodeActionAI\\nactiveComment\\ncommentReveal\\ncontribCommentThreadAdditionalMenu\\ncontribCommentsViewThreadMenus\\ncontribChatEditorInlineGutterMenu\\ndocumentFiltersExclusive\\nembeddings\\nfindTextInFiles\\nfindTextInFiles2\\nlanguageModelToolSupportsModel\\nfindFiles2\\ntextSearchProvider\\nterminalDataWriteEvent\\nterminalExecuteCommandEvent\\nterminalSelection\\nterminalQuickFixProvider\\nmappedEditsProvider\\naiRelatedInformation\\naiSettingsSearch\\nchatParticipantAdditions\\ndefaultChatParticipant\\ncontribSourceControlInputBoxMenu\\nauthLearnMore\\nauthIssuers\\ntestObserver\\naiTextSearchProvider\\nchatParticipantPrivate\\nchatProvider\\ncontribDebugCreateConfiguration\\nchatReferenceDiagnostic\\ntextSearchProvider2\\nchatReferenceBinaryData\\nlanguageModelSystem\\nlanguageModelCapabilities\\nlanguageModelPricing\\ninlineCompletionsAdditions\\nchatStatusItem\\nchatInputNotification\\ntaskProblemMatcherStatus\\ncontribLanguageModelToolSets\\ntextDocumentChangeReason\\nresolvers\\ntaskExecutionTerminal\\ndataChannels\\nlanguageModelThinkingPart\\nchatSessionsProvider\\ndevDeviceId\\ncontribEditorContentMenu\\nchatPromptFiles\\nmcpServerDefinitions\\ntabInputMultiDiff\\nworkspaceTrust\\nenvironmentPower\\nterminalTitle\\ntoolInvocationApproveCombination\\nchatSessionCustomizationProvider\\nproduct.json (WINS): agentSessionsWorkspace\\nagentsWindowConfiguration\\ninteractive\\nterminalDataWriteEvent\\nterminalExecuteCommandEvent\\nterminalSelection\\nterminalQuickFixProvider\\nchatParticipantAdditions\\ndefaultChatParticipant\\nembeddings\\nchatProvider\\nmappedEditsProvider\\naiRelatedInformation\\naiSettingsSearch\\ncodeActionAI\\nfindTextInFiles\\nfindTextInFiles2\\ntextSearchProvider\\ntextSearchProvider2\\nactiveComment\\ncommentReveal\\ncontribSourceControlInputBoxMenu\\ncontribCommentEditorActionsMenu\\ncontribCommentThreadAdditionalMenu\\ncontribCommentsViewThreadMenus\\ncontribChatEditorInlineGutterMenu\\nextensionAffinity\\nnewSymbolNamesProvider\\nfindFiles2\\nchatReferenceDiagnostic\\nextensionsAny\\nauthLearnMore\\ntestObserver\\naiTextSearchProvider\\ndocumentFiltersExclusive\\nchatParticipantPrivate\\ncontribDebugCreateConfiguration\\ninlineCompletionsAdditions\\nchatReferenceBinaryData\\nlanguageModelSystem\\nlanguageModelCapabilities\\nlanguageModelThinkingPart\\nlanguageModelToolSupportsModel\\nchatStatusItem\\ntaskProblemMatcherStatus\\ncontribLanguageModelToolSets\\ntextDocumentChangeReason\\nresolvers\\ntaskExecutionTerminal\\ndataChannels\\nchatSessionsProvider\\nchatSessionCustomizationProvider\\ndevDeviceId\\ncontribEditorContentMenu\\ntokenInformation\\ntoolInvocationApproveCombination\\nchatPromptFiles\\nmcpServerDefinitions\\ntabInputMultiDiff\\nworkspaceTrust\\nchatHooks\\nchatDebug\\nenvIsConnectionMetered\\nenvironmentPower\\nterminalTitle\\nlanguageModelPricing\\nchatInputNotification\\nDELTA: authIssuers\\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\\n(node:3643598) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\\n(Use `exe --trace-deprecation ...` to show where the warning was created)\\nAssertionError [ERR_ASSERTION]: Native Find edge deadline\\n\\tat until (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2704:29)\\n\\tat async Object.run (/tmp/insrc-scratch-host-ikMyFJ/extension/out/fixture.cjs:2746:9)\\n\"}\n\nfalse !== true\n"
+}

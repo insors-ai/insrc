@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: native observation is context fenced without bringing a window forward or delivering input
+not ok 1 - native observation is context fenced without bringing a window forward or delivering input
+  ---
+  duration_ms: 5015.55313
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts:1:248'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'abort')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    failWebsocketConnection (node:internal/deps/undici/undici:11931:18)
+    closeWebSocketConnection (node:internal/deps/undici/undici:12207:9)
+    WebSocket.close (node:internal/deps/undici/undici:12868:9)
+    nativeBrowserAction (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts:134:139)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts:23:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5162.504745

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Find regression: readonly refresh cannot replay a source-cancelled reveal
+ok 1 - Find regression: readonly refresh cannot replay a source-cancelled reveal
+  ---
+  duration_ms: 1215.299258
+  type: 'test'
+  ...
+# Subtest: Find regression: pointer navigation is ignored during query composition
+ok 2 - Find regression: pointer navigation is ignored during query composition
+  ---
+  duration_ms: 0.158724
+  type: 'test'
+  ...
+# Subtest: Find control: Find reproductions do not change source or submit host actions
+ok 3 - Find control: Find reproductions do not change source or submit host actions
+  ---
+  duration_ms: 0.092893
+  type: 'test'
+  ...
+# Subtest: Find regression: Ctrl Shift F is left to workbench search
+ok 4 - Find regression: Ctrl Shift F is left to workbench search
+  ---
+  duration_ms: 0.06448
+  type: 'test'
+  ...
+# Subtest: Find observation rejects wrong occurrences stale identity and bounded evidence overflow
+not ok 5 - Find observation rejects wrong occurrences stale identity and bounded evidence overflow
+  ---
+  duration_ms: 5914.324298
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:1:2707'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Exact paint observation deadline {"started":483.90000000596046,"index":1,"total":3,"phases":[{"key":"scheduled[\"observe_test\",2,1,1,2,null]","count":1,"first":486.20000000298023,"last":486.20000000298023,"phase":"scheduled","at":486.20000000298023,"session":"observe_test","revision":2,"workerEpoch":1,"docGeneration":1,"queryGeneration":2,"due":561.1000000089407},{"key":"debounce-fired[\"observe_test\",2,1,1,2,null]","count":1,"first":566.9000000059605,"last":566.9000000059605,"phase":"debounce-fired","at":566.9000000059605,"session":"observe_test","revision":2,"workerEpoch":1,"docGeneration":1,"queryGeneration":2},{"key":"projection-start[\"observe_test\",2,2,1,2,null]","count":1,"first":567.4000000059605,"last":567.4000000059605,"phase":"projection-start","at":567.4000000059605,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2},{"key":"projection-end[\"observe_test\",2,2,1,2,null]","count":1,"first":567.8000000119209,"last":567.8000000119209,"phase":"projection-end","at":567.8000000119209,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2},{"key":"worker-post[\"observe_test\",2,2,1,2,1]","count":1,"first":567.8000000119209,"last":567.8000000119209,"phase":"worker-post","at":567.8000000119209,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":1},{"key":"worker-reply[\"observe_test\",2,2,1,2,1]","count":1,"first":571.9000000059605,"last":571.9000000059605,"phase":"worker-reply","at":571.9000000059605,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":1},{"key":"worker-post[\"observe_test\",2,2,1,2,2]","count":1,"first":572.5,"last":572.5,"phase":"worker-post","at":572.5,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2},{"key":"worker-reply[\"observe_test\",2,2,1,2,2]","count":1,"first":572.6000000089407,"last":572.6000000089407,"phase":"worker-reply","at":572.6000000089407,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2},{"key":"paint[\"observe_test\",2,2,1,2,2]","count":2,"first":574.1000000089407,"last":574.2000000029802,"phase":"paint","at":574.1000000089407,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2,"index":0,"current":{"from":12,"to":17},"target":{"kind":"text","nodePosition":-1,"from":14,"to":19}},{"key":"reveal-check[\"observe_test\",2,2,1,2,2]","count":5,"first":574.1000000089407,"last":574.4000000059605,"phase":"reveal-check","at":574.1000000089407,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2,"index":0,"current":{"from":12,"to":17}},{"key":"reveal-complete[\"observe_test\",2,2,1,2,2]","count":1,"first":574.4000000059605,"last":574.4000000059605,"phase":"reveal-complete","at":574.4000000059605,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2,"index":0,"current":{"from":12,"to":17}},{"key":"presentation[\"observe_test\",2,2,1,2,2]","count":1,"first":574.4000000059605,"last":574.4000000059605,"phase":"presentation","at":574.4000000059605,"session":"observe_test","revision":2,"workerEpoch":2,"docGeneration":1,"queryGeneration":2,"requestId":2,"index":0,"current":{"from":12,"to":17}}],"transitions":[{"at":485.90000000596046,"visibility":"visible","focus":true}],"frames":{"count":0},"expected":{"kind":"text","selector":".ProseMirror &gt; p","owner":0,"offset":0,"length":5,"match":"alpha"}}
+        at http://127.0.0.1:36257/fixture.js:138882:47</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    http://127.0.0.1:36257/fixture.js:138882:47</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async <anonymous> (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:8:609)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:15:114)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7291.715662

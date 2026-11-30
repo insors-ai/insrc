@@ -11,7 +11,7 @@ test('native full-bound Find paint navigation and active typing qualification on
  const target=process.env['INSRC_NATIVE_SAVED_TARGET'];assert.ok(target==='floor'||target==='current');
  const binary=target==='floor'?'/home/subho/.insrc/native-tools/VSCode-linux-x64/code':'/usr/share/code/code';
  const version=target==='floor'?'1.141.0':JSON.parse(await readFile('/usr/share/code/resources/app/package.json','utf8')).version;
- const sourceFiles=['scratch-find-performance-host.ts','scratch-editor-performance-host.ts','scratch-native-runner.ts','scratch-native-cdp.ts','scratch-native-find-controls.ts','scratch-list-native-services.ts','scratch-owned-process.ts','scratch-proof-probe.ts','scratch-idle-native-assets.ts','scratch-list-performance-data.ts'];
+ const sourceFiles=['scratch-find-performance-host.ts','scratch-find-sample-observer.ts','scratch-editor-performance-host.ts','scratch-native-runner.ts','scratch-native-cdp.ts','scratch-native-find-controls.ts','scratch-list-native-services.ts','scratch-owned-process.ts','scratch-proof-probe.ts','scratch-idle-native-assets.ts','scratch-list-performance-data.ts'];
  const sourceHashes=Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,await hash(fileURLToPath(new URL('./fixtures/'+file,import.meta.url)))])));
  const toolHashes={code:await hash(binary),node:await hash(process.execPath),xvfb:await hash('/home/subho/.insrc/native-tools/root/usr/bin/Xvfb')};
  const {participantContext}=await import(new URL('../../../../scripts/test-harness/context.mjs',import.meta.url).href),context=participantContext();

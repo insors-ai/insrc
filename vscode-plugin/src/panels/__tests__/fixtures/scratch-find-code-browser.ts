@@ -19,7 +19,7 @@ async function setup(id:string,installed=true){
   const nav=document.createElement('nav'),input=document.createElement('input');nav.append(input);root.append(nav);
   const surface=document.createElement('div');root.append(surface);
   let active:ScratchFindPresentation|undefined,reveals=0,failures=0,mutations=0;
-  const layer=new ScratchFindView({root,current:p=>p===active,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{},documentChanged:()=>{active=undefined;},revealed:()=>{reveals++;}});
+  const layer=new ScratchFindView({root,current:p=>p===active,canReveal:p=>p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{},documentChanged:()=>{active=undefined;},revealed:()=>{reveals++;}});
   const text='start\nouter {\n inner {\n  release needle\n }\n}\nend';
   const source='# Code Find\n\n```text\n'+text+'\n```\n\n'+Array.from({length:80},(_,i)=>`Padding paragraph ${i}.`).join('\n\n')+'\n\n```text\nlazy release needle\n```\n\n'+Array.from({length:80},(_,i)=>`More padding ${i}.`).join('\n\n')+'\n\n```text\nstale release needle\n```\n\n```latex\n\\text{release}\n```\n';
   const editor=createScratchCrepe({root:surface,defaultValue:source,featureConfigs:{[CrepeFeature.CodeMirror]:{extensions:installed?layer.code.extensions:[]}}});

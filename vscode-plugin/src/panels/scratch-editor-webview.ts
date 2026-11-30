@@ -149,8 +149,8 @@ export class ScratchEditorPane {
     this.findBar.element.id = `${options.paneSessionId}_find`;
     this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
     root.insertBefore(this.findBar.element, this.status);
-    this.findView = new ScratchFindView({ root, current: p => this.find.isCurrent(p), unavailable: () => this.find.unavailable(),
-      viewportChanged: () => this.find.viewportChanged(), documentChanged: map => this.find.documentChanged(map), revealed: p => this.find.revealed(p) });
+    this.findView = new ScratchFindView({ root, current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
+      viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
       document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
       caret: () => this.findView.caret(this.findOrigin),
@@ -164,6 +164,8 @@ export class ScratchEditorPane {
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
     this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
+    this.editorRoot.addEventListener('wheel', this.findScrollIntent, { passive: true, capture: true });
+    this.editorRoot.addEventListener('touchstart', this.findScrollIntent, { passive: true, capture: true });
     root.addEventListener('scroll', this.hideSend, true);
     root.addEventListener('paste', this.pasteFiles, true);
     root.addEventListener('drop', this.dropFiles, true);
@@ -558,6 +560,7 @@ export class ScratchEditorPane {
     if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
       !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
   };
+  private readonly findScrollIntent = (): void => { this.find.stopReveal(); this.findView.stopReveal(); };
   private readonly selectionChanged = (): void => {
     if (this.findSuppressSend || this.findBar.element.contains(document.activeElement)) { this.hideSend(); return; }
     // Keyboard navigation to the action may collapse the DOM selection. Keep
@@ -596,8 +599,10 @@ export class ScratchEditorPane {
     const target = event.target instanceof Element ? event.target : undefined;
     const otherField = target?.closest('input,textarea,select') && target !== this.findBar.query;
     const findTarget = !!target && (this.editorRoot.contains(target) || this.findBar.element.contains(target));
+    if (target && this.editorRoot.contains(target) && !target.closest('button,input,textarea,select') &&
+      !event.isComposing && event.keyCode !== 229 && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', ' '].includes(event.key)) this.findScrollIntent();
     if (!otherField && findTarget && !event.isComposing && event.keyCode !== 229 && !this.findBar.composing) {
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f' && this.findReady && !this.failed && this.deleting === undefined) {
+      if (event.ctrlKey !== event.metaKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f' && this.findReady && !this.failed && this.deleting === undefined) {
         event.preventDefault(); event.stopPropagation(); this.openFind(); return;
       }
       if (this.find.state.phase !== 'closed' && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.closeFind(); return; }
@@ -643,6 +648,8 @@ export class ScratchEditorPane {
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
+    this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
+    this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
     for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
     this.root.removeEventListener('paste', this.pasteFiles, true);

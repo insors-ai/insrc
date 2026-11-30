@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "setupTemplatesParsed": 1,
+  "nativeProductionDependencyBindings": 1,
+  "releaseObserverGlobalAbsent": true,
+  "sourceSha256": "0bcb3490c7fc61b88b46ef944439dfb538fc5b3251f08ab92761ab4483db389a",
+  "limit": "Static syntax/binding check complements actual observer positive/negative tests; it is not native timing qualification."
+}

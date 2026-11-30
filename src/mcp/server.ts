@@ -42,7 +42,7 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, pendingWorkflow, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, pendingWorkflow, type UnaryRpcDeps } from './daemon-stream.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
 import type { ZodRawShape } from 'zod';
@@ -918,6 +918,52 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 	);
 
 	registerAndRecord(
+		'insrc_workflow_correct',
+		{
+			title: 'insrc workflow correct (repair a hash-mismatched artifact)',
+			description:
+				'Repair ONE lifecycle-managed artifact whose stored revision.contentHash no longer matches ' +
+				'its real current content (a hash-mismatch: the artifact was hand-edited, or otherwise ' +
+				'written outside the governed write path, after approval) -- the "a person has to resolve ' +
+				'it" gap insrc_workflow_approve itself cannot pass, even with overrideReview, by design. ' +
+				'Call this ONLY after you have PRESENTED the artifact (its current content, and what the ' +
+				'correction will do) to the user and they have given an explicit in-chat yes NAMING this ' +
+				'specific correction (the same present-ask-approve discipline insrc_workflow_approve itself ' +
+				'requires) -- this tool does not prompt or verify that on its own.\n\n' +
+				'Refuses rather than guessing: when the artifact has no real hash-mismatch (nothing to ' +
+				'correct), when its conflict is a DIFFERENT reason (e.g. head-ahead-of-log -- already handled ' +
+				'by the existing adoption path on the artifact\'s next ordinary approve/review/complete, not ' +
+				'what this tool is for), when the artifact does not exist, or when its current status is not ' +
+				'eligible (e.g. a terminal status such as withdrawn/superseded/completed). On success, the ' +
+				'approving actor and the real apply-time are recorded as first-class fields on a new ' +
+				'ChangeLogEntry (operation: \'correct\') through the SAME History/sidecar mechanism every ' +
+				'other lifecycle operation already uses -- the correction itself is auditable, never a silent, ' +
+				'untracked fix. Does NOT change the artifact\'s own body/description: it corrects the stored ' +
+				'hash to match whatever content is ALREADY there; the human approving it is vouching for that ' +
+				'content, not for a reviewed diff. `repo` falls back to the registered repo that contains the ' +
+				'session workspace and is always sent to the daemon as an absolute path; the daemon refuses a ' +
+				'call whose repo is missing, not registered, or whose artifactPath is outside it. A relative ' +
+				'`artifactPath` is taken relative to the repo.',
+			annotations: {
+				readOnlyHint:   false,   // writes a new revision/ChangeLogEntry when it corrects
+				idempotentHint: true,    // a second call against an already-corrected artifact refuses (nothing to correct)
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The .md/.json artifact path to correct (same convention as insrc_workflow_approve).'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace. The daemon refuses a call whose repo is missing or not registered.')
+					.optional(),
+				note: z.string().min(1)
+					.describe('The human\'s own stated reason for the correction, recorded verbatim as the new ChangeLogEntry\'s outcome.summary.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleWorkflowCorrect(rawArgs),
+	);
+
+	registerAndRecord(
 		'insrc_present',
 		{
 			title: 'insrc present (declare the documents a turn shows for review)',
@@ -1120,6 +1166,52 @@ export async function handleWorkflowApprove(
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {
 		return err(`insrc_workflow_approve: ${e instanceof Error ? e.message : String(e)}`);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// insrc_workflow_correct dispatch — in-CLI controller-driven hash-mismatch repair.
+// ---------------------------------------------------------------------------
+
+export interface WorkflowCorrectArgs {
+	readonly artifactPath: string;
+	readonly repo?:        string | undefined;
+	readonly note?:        string | undefined;
+}
+
+/** Resolve the repo, resolve `artifactPath` against it, and forward to the daemon
+ *  `workflow.correct` IPC. Holds no correction logic. */
+export interface WorkflowCorrectDeps extends UnaryRpcDeps {
+	/** Test seam: the repo resolver (default: the session-aware resolveRepoPath). */
+	readonly resolveRepo?: ((explicit: string | undefined) => Promise<string | undefined>) | undefined;
+}
+
+export async function handleWorkflowCorrect(
+	args: WorkflowCorrectArgs,
+	deps: WorkflowCorrectDeps = {},
+): Promise<{ content: { type: 'text'; text: string }[]; isError?: boolean }> {
+	const err = (msg: string): { content: { type: 'text'; text: string }[]; isError: boolean } =>
+		({ content: [{ type: 'text', text: msg }], isError: true });
+
+	if (typeof args.artifactPath !== 'string' || args.artifactPath.length === 0) {
+		return err('insrc_workflow_correct: `artifactPath` is required.');
+	}
+	// The daemon is always told an absolute repo and an absolute path: it never resolves either against its own directory or environment.
+	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
+	if (repo === undefined || !isAbsolute(repo)) {
+		return err('insrc_workflow_correct: no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');
+	}
+	const refusal = repoSchemaRefusal(repo);
+	if (refusal !== undefined) return err(`insrc_workflow_correct: ${refusal}`);
+	try {
+		const result = await correctWorkflow({
+			repo,
+			artifactPath: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath),
+			...(args.note !== undefined ? { note: args.note } : {}),
+		}, deps);
+		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+	} catch (e) {
+		return err(`insrc_workflow_correct: ${e instanceof Error ? e.message : String(e)}`);
 	}
 }
 

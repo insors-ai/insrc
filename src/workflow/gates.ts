@@ -885,6 +885,53 @@ export interface WorkflowApproveResult {
 	readonly followOn?: readonly FollowOnOutcome[];
 }
 
+// ---------------------------------------------------------------------------
+// workflow.correct -- the governed, approval-gated repair of a hash-mismatched
+// artifact (s1: "Add a governed, approval-gated correction action for
+// lifecycle-managed artifacts").
+// ---------------------------------------------------------------------------
+
+export interface WorkflowCorrectRequest {
+	readonly repoPath:     string;
+	readonly artifactPath: string;
+	/** The human's own stated reason for the correction; recorded verbatim as the ChangeLogEntry's outcome.summary. */
+	readonly note?:        string | undefined;
+	/** The actor the service records; the approval gate itself when absent (same default every other lifecycle action here uses). */
+	readonly actor?:       Actor | undefined;
+	readonly lifecycle:    LifecycleService;
+}
+
+export type WorkflowCorrectResult =
+	| { readonly corrected: { readonly path: string; readonly priorHash: string; readonly newHash: string; readonly revision: number } }
+	| { readonly refused:   { readonly path: string; readonly reason: string } };
+
+/**
+ * Resolve ONE artifact's hash-mismatch via the 'correct' lifecycle operation, gated by the SAME present-ask-approve
+ * discipline every other lifecycle action requires (enforced one layer up, by the caller, before this ever runs --
+ * this function does not itself prompt). Refuses, rather than guessing, for every case 'correct' is not meant for:
+ * no real mismatch (nothing to fix), a different Integrity reason (e.g. head-ahead-of-log, already handled by the
+ * existing adoption path on the next ordinary approve/review/complete), a missing artifact, or an illegal status.
+ */
+export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promise<WorkflowCorrectResult> {
+	const jsonPath = jsonPathForMd(req.artifactPath);
+	const id = artifactIdOf(jsonPath);
+	const actor = req.actor ?? GATE_ACTOR;
+	const seen = await req.lifecycle.inspect(id);
+	if (seen === undefined) return { refused: { path: jsonPath, reason: `${id} has no stored artifact to correct` } };
+	if (seen.integrity.ok) return { refused: { path: jsonPath, reason: `${id} has no hash mismatch -- nothing to correct` } };
+	if (seen.integrity.reason !== 'hash-mismatch') {
+		return { refused: { path: jsonPath, reason: `${id} is in conflict (${seen.integrity.reason}), not a hash-mismatch -- this is already handled by the existing adoption path on the next ordinary approve/review/complete, not what 'correct' is for` } };
+	}
+	const priorHash = seen.lifecycle.revision.contentHash;
+	try {
+		const applied = await req.lifecycle.apply(id, 'correct', actor, req.note !== undefined ? { reason: req.note } : {});
+		return { corrected: { path: jsonPath, priorHash, newHash: applied.entry.revision?.contentHash ?? applied.lifecycle.revision.contentHash, revision: applied.entry.revision?.number ?? applied.lifecycle.revision.number } };
+	} catch (err) {
+		if (err instanceof IllegalTransitionError) return { refused: { path: jsonPath, reason: err.message } };
+		throw err;
+	}
+}
+
 /** Whether the artifact at `jsonPath` is missing, or exists but is NOT yet `completed` --
  *  i.e. still a potential obstacle to a unit's roll-up. A missing artifact is not an
  *  obstacle: `ensureUnitHeads` creates it fresh (as `completeThroughService` already does). */

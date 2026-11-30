@@ -1,0 +1,50 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * The `workflow.correct` handler: in-CLI, controller-driven repair of one hash-mismatched
+ * artifact via the 'correct' lifecycle operation. Runs through the repository's durable
+ * LifecycleService (sc4, s1), recording the request's person as the actor (the gate's own
+ * `insrc:approval` otherwise) -- the same convention `workflow.approve` already uses.
+ */
+
+import { correctWorkflowTarget } from '../workflow/gates.js';
+import type { WorkflowCorrectResult } from '../workflow/gates.js';
+import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
+import { approvalActorOf } from '../workflow/artifact-core/approval-actor.js';
+import { lifecycleFor } from './lifecycle-registry.js';
+
+export interface WorkflowCorrectDeps {
+	/** The repository's service. The daemon's registry by default. */
+	readonly lifecycleFor?: ((repoPath: string) => LifecycleService) | undefined;
+	readonly correct?:      typeof correctWorkflowTarget | undefined;
+}
+
+export async function handleWorkflowCorrect(
+	params: unknown,
+	deps: WorkflowCorrectDeps = {},
+): Promise<WorkflowCorrectResult | { error: string }> {
+	const p = (params ?? {}) as { repo?: string; artifactPath?: string; note?: string; actor?: unknown };
+	// The repository whose store is written is the one the call names (the daemon's dispatcher has checked it is absolute and registered
+	// and that artifactPath is inside it). It is never the daemon's INSRC_REPO and never found by walking up from the path.
+	const repoPath = p.repo ?? '';
+	if (repoPath.length === 0) return { error: 'workflow.correct: `repo` is required' };
+	if (typeof p.artifactPath !== 'string' || p.artifactPath.length === 0) return { error: 'workflow.correct: `artifactPath` is required' };
+	let lifecycle: LifecycleService;
+	let actor;
+	try {
+		actor = approvalActorOf(p.actor);
+		lifecycle = (deps.lifecycleFor ?? (r => lifecycleFor(r).service))(repoPath);
+	} catch (err) {
+		return { error: `workflow.correct: ${(err as Error).message}` };
+	}
+	return (deps.correct ?? correctWorkflowTarget)({
+		repoPath,
+		artifactPath: p.artifactPath,
+		...(p.note !== undefined ? { note: p.note } : {}),
+		lifecycle,
+		actor,
+	});
+}

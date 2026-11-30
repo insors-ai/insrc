@@ -28,7 +28,7 @@ import { PATHS } from '../shared/paths.js';
 import { getLogger } from '../shared/logger.js';
 import type { RunWorkflowResult, WorkflowProgress } from '../daemon/workflow-rpc.js';
 import type { RunStatus } from '../daemon/workflow-run-registry.js';
-import type { WorkflowApproveResult } from '../workflow/gates.js';
+import type { WorkflowApproveResult, WorkflowCorrectResult } from '../workflow/gates.js';
 import type { StepClient } from '../shared/step-context.js';
 import type { WorkflowPendingError, WorkflowPendingResult } from '../workflow/pending.js';
 import type { DocGenOutcome, RenderedDocumentShell, SerializableDocTypeRegistration } from '../docgen/types.js';
@@ -308,6 +308,15 @@ export function approveWorkflow(
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowApproveResult> {
 	return unaryRpc<WorkflowApproveResult>('workflow.approve', req, deps);
+}
+
+/** Forward a correction request to the daemon `workflow.correct` IPC (one artifact by path).
+ *  Pure forward -- correction logic lives daemon-side in correctWorkflowTarget. */
+export function correctWorkflow(
+	req: { repo: string; artifactPath: string; note?: string },
+	deps: UnaryRpcDeps = {},
+): Promise<WorkflowCorrectResult | { error: string }> {
+	return unaryRpc<WorkflowCorrectResult | { error: string }>('workflow.correct', req, deps);
 }
 
 /** Forward a pending-list request to the daemon `workflow.pending` IPC: the

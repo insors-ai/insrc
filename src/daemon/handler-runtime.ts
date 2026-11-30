@@ -559,6 +559,16 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return handleApprovePipeline(checked.params, (withTracker) => approveFollowOn(db, withTracker));
 		},
 
+		// In-CLI, controller-driven repair of one hash-mismatched artifact via the 'correct' lifecycle
+		// operation (s1). Refuses, never guesses, when there is no real mismatch, a different Integrity
+		// reason (e.g. head-ahead-of-log), or a missing artifact. Gated automatically by gateHandlers
+		// (its `kind: 'modifying'` repo-call-audit.ts entry) -- unlike workflow.approve, this handler
+		// needs no custom error envelope, so it does not self-gate.
+		'workflow.correct': async (params) => {
+			const { handleWorkflowCorrect } = await import('./workflow-correct.js');
+			return handleWorkflowCorrect(params);
+		},
+
 		// Story s10: the terminal's team and review operations, run here so the tracker and git are reached through the registry only.
 		'team.refresh': async (params) => (await import('./team-review-handlers.js')).handleTeamRefresh(params),
 		'team.claim': async (params) => (await import('./team-review-handlers.js')).handleTeamClaim(params),

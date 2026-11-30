@@ -66,12 +66,14 @@ INSRC_QUALIFICATION_PROFILE=slow-vm npm test -- --concurrency=1 'src/installer/_
 INSRC_QUALIFICATION_PROFILE=slow-vm node scripts/qualify-runtime-foundation.mjs --parent /path/to/evidence --baseline utm-macos
 ```
 
-The slow profile permits 40 minutes per ordinary build/file, four hours for a
-worker/manager, 30 seconds worker cleanup and 120 seconds manager cleanup.
-Native qualification has two-hour command caps, five hours of work, and a
-separate five-minute final drain. Its work deadline also aborts runtime I/O and
-independently owned preparation. Repeated drains share one cumulative allowance;
-every call still independently checks actual closure.
+The slow profile gives the test coordinator 40 minutes to build and 80 minutes
+per test file. Bootstrap test cases use that 80-minute allowance individually.
+Worker and manager runs have four hours, with 30 seconds for worker cleanup and
+120 seconds for manager cleanup. Native qualification allows two hours to build,
+three hours per command, five hours of total work, and a separate five-minute
+final drain. Its work deadline also aborts runtime I/O and independently owned
+preparation. Repeated drains share one cumulative allowance, and every call still
+independently checks actual closure.
 
 A local detached VM supervisor must retain the child handle and logs, permit
 at least **five hours fifteen minutes** for slow native work, cascading manager

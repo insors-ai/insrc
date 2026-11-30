@@ -590,9 +590,16 @@ export function createInMemoryChatSessionStore(deps?: {
  * never copied into the project dir; an unknown id is written to the primary.
  */
 export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: ChatSessionStore): ChatSessionStore {
-  /** The store that owns an existing id: primary when it has it, else legacy, else primary (a new id). */
-  const ownerOf = (id: string): ChatSessionStore =>
-    primary.get(id) !== undefined ? primary : legacy.get(id) !== undefined ? legacy : primary;
+  /**
+   * The store that owns an existing id: primary when it has it, else legacy, else primary (a new
+   * id). Resolved from the HEAD LISTS (`list()` reads heads only), never from `get()` — the history
+   * feed calls `hasMessages` per session, and `get()` parses (and can repair/truncate) the whole
+   * transcript file, which must not happen on a lightweight read path.
+   */
+  const ownerOf = (id: string): ChatSessionStore => {
+    if (primary.list().some((c) => c.id === id)) return primary;
+    return legacy.list().some((c) => c.id === id) ? legacy : primary;
+  };
   /** Merge two id-keyed lists, `first` winning on a shared id. */
   const mergeById = <T extends { readonly id: string }>(first: ReadonlyArray<T>, second: ReadonlyArray<T>): T[] => {
     const out = new Map<string, T>();
@@ -622,4 +629,18 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
       ];
     },
   };
+}
+
+/**
+ * ISSUE-b16c94b48deb035a (code review): whether evicting `id` from one store may delete its SHARED
+ * global assets (chat output / attachments are keyed by session id in global roots). A duplicate id
+ * can live in several stores — and in another project's project-local store, visible only through
+ * the known-ids registry — so assets are removed only when NO owner retains the head any more:
+ * none of the local `stores` has it and it is not in `knownIds`. Over-retention is the safe
+ * direction; the age-based sweep (keep-set includes the registry) reclaims genuinely gone sessions.
+ */
+export function shouldRemoveAssetsOnEvict(id: string, stores: readonly ChatSessionStore[], knownIds?: ReadonlySet<string>): boolean {
+  if (stores.some((s) => s.list().some((c) => c.id === id))) return false;
+  if (knownIds !== undefined && knownIds.has(id)) return false;
+  return true;
 }

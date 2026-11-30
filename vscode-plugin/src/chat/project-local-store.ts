@@ -1,12 +1,16 @@
 /**
  * ISSUE-b16c94b48deb035a — the project-local chat-session directory. New chat sessions are kept
- * under `<workspace>/.insrc/chat-sessions` (not the global `~/.insrc/chat-sessions`), and the
- * `.insrc/` folder is excluded through the repo's `.git/info/exclude`, so the project working
- * tree stays clean without touching a tracked `.gitignore`. vscode-free and fs-injectable so the
- * tests can drive it with the node fs against temp dirs.
+ * under `<workspace>/.insrc/chat-sessions` (not the global `~/.insrc/chat-sessions`), excluded
+ * from git through the ENCLOSING repo's `.git/info/exclude` with an ANCHORED pattern that names
+ * only the project-relative chat-session directory — never a bare `.insrc/`, which would also hide
+ * tracked workflow artifacts under `.insrc/artifacts/`. The effective rule is verified with real
+ * `git check-ignore` before any transcript is written; when exclusion cannot protect the path, the
+ * store falls back to the extension's private globalStorage location. vscode-free and fs-injectable
+ * so the tests can drive it with the node fs / real git against temp dirs.
  */
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 export interface ProjectLocalFs {
   statSync(path: string): { isDirectory(): boolean; isFile(): boolean } | undefined;
@@ -29,8 +33,17 @@ export function projectChatSessionsRoot(projectRoot: string): string {
   return join(projectRoot, '.insrc', 'chat-sessions');
 }
 
-/** The `.git/info/exclude` line that keeps the project-local `.insrc/` out of the working tree. */
-export const PROJECT_LOCAL_EXCLUDE_LINE = '.insrc/';
+/**
+ * The `.git/info/exclude` pattern that keeps ONLY this workspace's chat-session directory out of
+ * the working tree, anchored at the repo root: `/.insrc/chat-sessions/` for a root workspace, or
+ * `/<sub/dir>/.insrc/chat-sessions/` when the workspace is a repo subdirectory. Anchored, so it
+ * can never hide other `.insrc` content (e.g. the tracked `.insrc/artifacts/`).
+ */
+export function chatSessionsExcludePattern(repoRoot: string, workspaceRoot: string): string {
+  const rel = relative(repoRoot, workspaceRoot).split(sep).join('/');
+  const prefix = rel === '' ? '' : `/${rel}`;
+  return `${prefix}/.insrc/chat-sessions/`;
+}
 
 /**
  * The enclosing git repo root of `start` — the first ancestor (including `start` itself) that
@@ -81,68 +94,137 @@ export function resolveGitDir(repoRoot: string, fs: ProjectLocalFs = nodeFs): st
   return gitdir;
 }
 
+/** Runs a command and returns its exit status (injectable for tests). */
+export type RunStatus = (args: readonly string[], cwd: string) => number;
+
+const gitStatus: RunStatus = (args, cwd) => {
+  try {
+    execFileSync('git', args as string[], { cwd, stdio: 'ignore' });
+    return 0;
+  } catch (e) {
+    return typeof (e as { status?: unknown }).status === 'number' ? (e as { status: number }).status : 1;
+  }
+};
+
+/** True when git ignores `relPath` (repo-relative, posix) under `repoRoot` — a real `check-ignore`. */
+export function isGitIgnored(repoRoot: string, relPath: string, run: RunStatus = gitStatus): boolean {
+  try {
+    return run(['check-ignore', '-q', '--', relPath.split(sep).join('/')], repoRoot) === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Make sure the enclosing repo's `.git/info/exclude` carries the anchored chat-sessions pattern for
+ * this workspace, creating the file (and `info/`) when needed. Idempotent; a no-op outside a git
+ * repo. Never throws — a failure here must not block activation, it is only reported through `warn`.
+ */
+export function ensureGitInfoExclude(workspaceRoot: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): void {
+  try {
+    // The workspace may be a subdirectory of the repo: walk up to the root that carries .git.
+    const repoRoot = findRepoRoot(workspaceRoot, fs);
+    if (repoRoot === undefined) return;
+    const gitDir = resolveGitDir(repoRoot, fs);
+    if (gitDir === undefined) return;
+    const pattern = chatSessionsExcludePattern(repoRoot, workspaceRoot);
+    const infoDir = join(gitDir, 'info');
+    const excludeFile = join(infoDir, 'exclude');
+    fs.mkdirSync(infoDir, { recursive: true });
+    const current = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, 'utf8') : '';
+    if (current.split('\n').some((line) => line.trim() === pattern)) return;
+    const prefix = current === '' || current.endsWith('\n') ? '' : '\n';
+    fs.appendFileSync(excludeFile, `${prefix}${pattern}\n`, 'utf8');
+  } catch (e) {
+    warn(`could not add the chat-sessions exclude to .git/info/exclude: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+/**
+ * Where this project's NEW chat sessions are stored: `<workspace>/.insrc/chat-sessions` when the
+ * enclosing repo's ignore rules verifiably cover that path (checked with real `git check-ignore`
+ * AFTER writing the exclude — a tracked `.gitignore` negation can override info/exclude), else the
+ * approved private fallback (the extension's globalStorage), so transcripts are never written to a
+ * path git can stage. Outside any git repo the project-local path is used as-is (nothing stages it).
+ * Never throws.
+ */
+export function resolveProjectSessionsRoot(
+  workspaceRoot: string,
+  fallbackRoot: string,
+  fs: ProjectLocalFs = nodeFs,
+  run: RunStatus = gitStatus,
+  warn: (msg: string) => void = () => {},
+): string {
+  try {
+    const repoRoot = findRepoRoot(workspaceRoot, fs);
+    if (repoRoot === undefined) return projectChatSessionsRoot(workspaceRoot);
+    ensureGitInfoExclude(workspaceRoot, fs, warn);
+    const root = projectChatSessionsRoot(workspaceRoot);
+    const rel = relative(repoRoot, root);
+    // The pattern ends in '/', so it matches directories; probe a CHILD path — check-ignore on the
+    // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns.
+    if (isGitIgnored(repoRoot, `${rel}/probe.head.json`, run)) return root;
+    warn(`git does not ignore ${rel} under ${repoRoot}; storing chat sessions in the private fallback instead`);
+    return fallbackRoot;
+  } catch (e) {
+    warn(`could not verify the chat-sessions git exclusion: ${e instanceof Error ? e.message : String(e)}; using the private fallback`);
+    return fallbackRoot;
+  }
+}
+
 /**
  * A process-wide, append-only registry of every session id any project-local store has written,
  * kept in ONE global file (`knownIdsFile`, under ~/.insrc). The session heads themselves are
  * project-local and invisible to other windows, but the chat-output / chat-attachments sweeps run
  * against the GLOBAL roots, so their keep-set must name ids from every project — otherwise opening
- * project B would age-sweep project A's retained output. `note(id)` appends once per id per process;
- * the file is only ever appended to, never rewritten, so a concurrent window's append cannot be
- * lost. Never throws: failures are reported through `warn` and degrade to "not noted".
+ * project B would age-sweep project A's retained output. The file is only ever appended to, never
+ * rewritten, so a concurrent window's append cannot be lost. A FAILED append is NOT recorded as
+ * persisted and is retried on the next note; a failed initial read marks the registry unhealthy so
+ * callers can keep a partial keep-set out of destructive sweep decisions. Never throws.
  */
 export interface KnownSessionIds {
   /** All ids known so far (file + this process's notes). */
   ids(): ReadonlySet<string>;
-  /** Record an id (no-op when already known). */
+  /** Record an id; retries a previously failed append. */
   note(id: string): void;
+  /** False when the registry file could not be read at startup — `ids()` is then partial. */
+  healthy(): boolean;
 }
 
 export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): KnownSessionIds {
   const known = new Set<string>();
+  /** Ids confirmed persisted (read from the file or appended successfully) — failed appends retry. */
+  const persisted = new Set<string>();
+  let readHealthy = true;
   try {
     if (fs.existsSync(file)) {
       for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
         const id = line.trim();
-        if (id !== '') known.add(id);
+        if (id !== '') {
+          known.add(id);
+          persisted.add(id);
+        }
       }
     }
   } catch (e) {
+    readHealthy = false;
     warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
   }
   return {
     ids: () => new Set(known),
+    healthy: () => readHealthy,
     note(id) {
-      if (id === '' || known.has(id)) return;
+      if (id === '') return;
       known.add(id);
+      if (persisted.has(id)) return;
       try {
+        fs.mkdirSync(dirname(file), { recursive: true });
         fs.appendFileSync(file, `${id}\n`, 'utf8');
+        persisted.add(id);
       } catch (e) {
+        // NOT persisted: the next note/save retries the append instead of skipping it.
         warn(`could not note chat-session id ${id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     },
   };
-}
-
-/**
- * Make sure `<projectRoot>/.git/info/exclude` carries the `.insrc/` line, creating the file (and
- * `info/`) when needed. Idempotent; a no-op outside a git repo. Never throws — a failure here must
- * not block activation, it is only reported through `warn`.
- */
-export function ensureGitInfoExclude(projectRoot: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): void {
-  try {
-    // The workspace may be a subdirectory of the repo: walk up to the root that carries .git.
-    const repoRoot = findRepoRoot(projectRoot, fs);
-    if (repoRoot === undefined) return;
-    const gitDir = resolveGitDir(repoRoot, fs);
-    if (gitDir === undefined) return;
-    const infoDir = join(gitDir, 'info');
-    const excludeFile = join(infoDir, 'exclude');
-    fs.mkdirSync(infoDir, { recursive: true });
-    const current = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, 'utf8') : '';
-    if (current.split('\n').some((line) => line.trim() === PROJECT_LOCAL_EXCLUDE_LINE)) return;
-    const prefix = current === '' || current.endsWith('\n') ? '' : '\n';
-    fs.appendFileSync(excludeFile, `${prefix}${PROJECT_LOCAL_EXCLUDE_LINE}\n`, 'utf8');
-  } catch (e) {
-    warn(`could not add .insrc/ to .git/info/exclude: ${e instanceof Error ? e.message : String(e)}`);
-  }
 }

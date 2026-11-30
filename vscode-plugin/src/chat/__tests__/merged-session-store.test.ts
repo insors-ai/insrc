@@ -6,7 +6,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInMemoryChatSessionStore, createMergedChatSessionStore, type ChatSession, type ChatSessionStore } from '../session-store.js';
+import { mkdtempSync, readFileSync, appendFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInMemoryChatSessionStore, createMergedChatSessionStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore } from '../session-store.js';
+import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
 
 const ids = (prefix: string): { genId: () => string } => {
   let n = 0;
@@ -156,4 +160,49 @@ test('list() is ordered by updatedAt descending across both stores', () => {
   addRow(merged, fresh.id, '2026-01-02T00:00:00.000Z'); // older row
   const chats = merged.list();
   assert.deepEqual(chats.map((c) => c.id), [old.id, fresh.id], 'newest updatedAt first, across stores');
+});
+
+// ---- code review: shared-asset eviction guard (finding 3) ----
+
+test('shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head', () => {
+  const { primary, legacy } = pair();
+  const dup = legacy.create('claude');
+  addRow(legacy, dup.id, '2026-01-01T00:00:00.000Z');
+  primary.save({ ...dup, transcript: [{ role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' }] });
+  // Duplicate id in both stores: evicting one copy must NOT delete the shared assets.
+  assert.equal(shouldRemoveAssetsOnEvict(dup.id, [primary, legacy]), false, 'both stores own it');
+  // Only the primary retains it (legacy evicted): still no.
+  const onlyPrimary = createInMemoryChatSessionStore();
+  onlyPrimary.save(primary.get(dup.id)!);
+  assert.equal(shouldRemoveAssetsOnEvict(dup.id, [onlyPrimary, createInMemoryChatSessionStore()]), false, 'the primary still owns it');
+  // Nobody local has it, but the global registry knows it (another project's project-local head).
+  assert.equal(shouldRemoveAssetsOnEvict(dup.id, [createInMemoryChatSessionStore()], new Set([dup.id])), false, 'registry: another window may own it');
+  // True last-owner eviction: no store, no registry entry.
+  assert.equal(shouldRemoveAssetsOnEvict(dup.id, [createInMemoryChatSessionStore()], new Set(['other'])), true, 'no owner anywhere: cleanup may run');
+});
+
+// ---- code review: the history path must not read or repair transcript files (finding 4) ----
+
+test('merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-merged-'));
+  try {
+    const primary = createFileChatSessionStore({ root: join(root, 'project') });
+    const legacy = createFileChatSessionStore({ root: join(root, 'global') });
+    const merged = createMergedChatSessionStore(primary, legacy);
+    const s = merged.create('claude');
+    merged.append(s.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
+    merged.save(merged.get(s.id)!);
+    // A torn last line (interrupted save): get() would repair/truncate it; the history path must not.
+    const rowsPath = sessionPaths(join(root, 'project'), s.id).rows;
+    appendFileSync(rowsPath, '{"role":"user","text":"torn"'); // no newline, invalid tail
+    const before = readFileSync(rowsPath, 'utf8');
+    const list = merged.list();
+    const has = merged.hasMessages(s.id);
+    const after = readFileSync(rowsPath, 'utf8');
+    assert.equal(list.length, 1);
+    assert.equal(has, true, 'rows file is non-empty');
+    assert.equal(after, before, 'the rows file is byte-identical: no transcript read/repair on the history path');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

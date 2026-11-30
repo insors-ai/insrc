@@ -81,8 +81,8 @@ import { randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
-import { createMergedChatSessionStore, type ChatSessionStore } from './chat/session-store.js';
-import { createKnownSessionIds, ensureGitInfoExclude, projectChatSessionsRoot } from './chat/project-local-store.js';
+import { createMergedChatSessionStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
+import { createKnownSessionIds, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -677,24 +677,30 @@ export function activate(context: vscode.ExtensionContext): void {
     closeScratchEditor = closeEditor;
     context.subscriptions.push({ dispose: () => { void closeEditor().catch(() => panelLog.warn('Scratchpad editor disposal failed; pending recovery is retained.')); } });
     // ISSUE-b16c94b48deb035a: chat sessions live in the PROJECT now. NEW sessions are written only
-    // to <workspace>/.insrc/chat-sessions (kept out of git through .git/info/exclude, so the
-    // working tree stays clean), while the legacy global ~/.insrc/chat-sessions stays readable:
-    // the merged store lists both (deduplicated by id, project-local winning) and routes each
-    // write to the store that already owns the session. No schema change, no migration.
+    // to the project-local chat-sessions dir (kept out of git through an ANCHORED .git/info/exclude
+    // rule, verified with real `git check-ignore` before any transcript is written — when the
+    // ignore rules cannot protect the path, the store falls back to the extension's private
+    // globalStorage), while the legacy global ~/.insrc/chat-sessions stays readable: the merged
+    // store lists both (deduplicated by id, project-local winning) and routes each write to the
+    // store that already owns the session. No schema change, no migration.
     const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
-    ensureGitInfoExclude(chatProjectRoot, undefined, (msg) => panelLog.warn(msg));
+    const chatStoreRoot = resolveProjectSessionsRoot(chatProjectRoot, join(context.globalStorageUri.fsPath, 'chat-sessions'), undefined, undefined, (msg) => panelLog.warn(msg));
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
-    const onSessionEvict = (id: string): void => {
-      void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
-      void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
-    };
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
-    const projectChatStoreRaw = createFileChatSessionStore({ root: projectChatSessionsRoot(chatProjectRoot), logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
     // Project-local heads are invisible to other windows, but the output/attachment sweeps run
     // against the GLOBAL roots: note every id the project store persists in one global registry so
     // another project's sweep never ages out this project's retained session files.
     const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const projectChatStoreRaw = createFileChatSessionStore({ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const onSessionEvict = (id: string): void => {
+      // A duplicate id can be owned by the other store — or by another project's project-local
+      // store, visible only through the registry: delete the shared global assets only when NO
+      // owner retains the head any more.
+      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, legacyChatStore], knownChatIds.ids())) return;
+      void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
+      void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
+    };
     const projectChatStore: ChatSessionStore = {
       ...projectChatStoreRaw,
       create: (provider, run) => {
@@ -721,12 +727,18 @@ export function activate(context: vscode.ExtensionContext): void {
     // the legacy global dir), the ids noted in the global registry (other projects' project-local
     // sessions), and those the migration left in globalState.
     const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...knownChatIds.ids(), ...migratedChats.kept]);
-    void chatOutput
-      .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
-      .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));
-    void chatAttachments
-      .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
-      .catch((e: unknown) => panelLog.warn(`chat attachments sweep failed: ${String(e)}`));
+    // A partial registry (unreadable at startup) must stay out of destructive sweep decisions:
+    // skip the age-based sweeps this start rather than delete retained files against a partial keep-set.
+    if (knownChatIds.healthy()) {
+      void chatOutput
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
+        .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));
+      void chatAttachments
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
+        .catch((e: unknown) => panelLog.warn(`chat attachments sweep failed: ${String(e)}`));
+    } else {
+      panelLog.warn('known chat-session ids unreadable; skipping the age-based output/attachment sweep this start');
+    }
 
     // S006: edit-governance seams. All model access stays via the user's CLIs (k2); the
     // baseline shells local git (no new dependency, no cloud REST) and captures the exact

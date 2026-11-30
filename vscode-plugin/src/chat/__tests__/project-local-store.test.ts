@@ -1,32 +1,84 @@
 /**
- * ISSUE-b16c94b48deb035a — unit suite for the project-local chat-session dir helper:
- * projectChatSessionsRoot + ensureGitInfoExclude (`.git/info/exclude` handling, incl. the
- * worktree `gitdir:` file case). Driven against real temp dirs with the node fs.
+ * ISSUE-b16c94b48deb035a — unit suite for the project-local chat-session dir helpers:
+ * projectChatSessionsRoot, the ANCHORED git-exclude pattern + ensureGitInfoExclude (verified
+ * with real git: tracked .insrc/artifacts must stay addable, subdirectory workspaces covered,
+ * worktree gitdir/commondir incl. absolute commondir), resolveProjectSessionsRoot (check-ignore
+ * verification + private fallback), and the known-ids registry (retry failed appends, read health).
+ * Driven against real temp dirs with the node fs and real git.
  *
  * Run: npx tsx --test vscode-plugin/src/chat/__tests__/project-local-store.test.ts
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createKnownSessionIds, ensureGitInfoExclude, projectChatSessionsRoot, PROJECT_LOCAL_EXCLUDE_LINE } from '../project-local-store.js';
+import {
+  chatSessionsExcludePattern,
+  createKnownSessionIds,
+  ensureGitInfoExclude,
+  isGitIgnored,
+  projectChatSessionsRoot,
+  resolveProjectSessionsRoot,
+  type ProjectLocalFs,
+} from '../project-local-store.js';
 
 function tempProject(): string {
   return mkdtempSync(join(tmpdir(), 'insrc-proj-'));
+}
+
+const git = (cwd: string, args: string[]): number => {
+  try {
+    execFileSync('git', args, { cwd, stdio: 'ignore' });
+    return 0;
+  } catch (e) {
+    return typeof (e as { status?: unknown }).status === 'number' ? (e as { status: number }).status : 1;
+  }
+};
+
+/** A real git repo at a temp dir (with one commit so tracked files behave). */
+function tempRepo(): string {
+  const root = tempProject();
+  git(root, ['init', '-q']);
+  git(root, ['config', 'user.email', 't@t']);
+  git(root, ['config', 'user.name', 't']);
+  writeFileSync(join(root, 'README.md'), 'x\n');
+  git(root, ['add', 'README.md']);
+  git(root, ['commit', '-qm', 'init']);
+  return root;
 }
 
 test('projectChatSessionsRoot is <project>/.insrc/chat-sessions', () => {
   assert.equal(projectChatSessionsRoot('/repo/a'), join('/repo/a', '.insrc', 'chat-sessions'));
 });
 
-test('ensureGitInfoExclude appends .insrc/ to .git/info/exclude, creating info/ when needed', () => {
-  const root = tempProject();
+test('chatSessionsExcludePattern is anchored to the repo root and names ONLY the chat-session dir', () => {
+  assert.equal(chatSessionsExcludePattern('/repo', '/repo'), '/.insrc/chat-sessions/');
+  assert.equal(chatSessionsExcludePattern('/repo', '/repo/packages/sub'), '/packages/sub/.insrc/chat-sessions/');
+});
+
+test('ensureGitInfoExclude writes the anchored pattern; tracked .insrc/artifacts stays addable, chat-sessions ignored (real git)', () => {
+  const root = tempRepo();
   try {
-    mkdirSync(join(root, '.git'));
+    // The repo tracks .insrc/artifacts by design: stage one artifact first.
+    mkdirSync(join(root, '.insrc', 'artifacts'), { recursive: true });
+    writeFileSync(join(root, '.insrc', 'artifacts', 'old.json'), '{}\n');
+    git(root, ['add', '.insrc/artifacts/old.json']);
+    git(root, ['commit', '-qm', 'artifacts']);
+
     ensureGitInfoExclude(root);
     const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
-    assert.ok(exclude.split('\n').includes(PROJECT_LOCAL_EXCLUDE_LINE));
+    assert.ok(exclude.split('\n').includes('/.insrc/chat-sessions/'), 'anchored pattern written');
+    assert.ok(!exclude.split('\n').some((l) => l.trim() === '.insrc/'), 'no unanchored .insrc/ rule');
+
+    // Effective rules, verified with real git: chat-sessions ignored, artifacts NOT.
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/abc.head.json'), true, 'chat session files ignored');
+    assert.equal(isGitIgnored(root, '.insrc/artifacts/new.json'), false, 'tracked-artifact dir NOT hidden');
+    writeFileSync(join(root, '.insrc', 'artifacts', 'new.json'), '{}\n');
+    assert.equal(git(root, ['add', '.insrc/artifacts/new.json']), 0, 'git add of a NEW artifact still works');
+    // Another .insrc dir elsewhere in the repo is not hidden either.
+    assert.equal(isGitIgnored(root, 'docs/.insrc/x'), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -41,42 +93,42 @@ test('ensureGitInfoExclude is idempotent and preserves existing lines', () => {
     ensureGitInfoExclude(root);
     const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
     assert.ok(exclude.startsWith('# comment\nnode_modules/\n'), 'existing content kept');
-    assert.equal(exclude.split('\n').filter((l) => l.trim() === PROJECT_LOCAL_EXCLUDE_LINE).length, 1, 'added exactly once');
+    assert.equal(exclude.split('\n').filter((l) => l.trim() === '/.insrc/chat-sessions/').length, 1, 'added exactly once');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('ensureGitInfoExclude follows a worktree gitdir file (and commondir when present)', () => {
+test('ensureGitInfoExclude walks up: a workspace on a repo SUBDIRECTORY gets the subdir-anchored pattern at the repo root', () => {
+  const root = tempRepo();
+  try {
+    const sub = join(root, 'packages', 'sub');
+    mkdirSync(sub, { recursive: true });
+    ensureGitInfoExclude(sub);
+    const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
+    assert.ok(exclude.split('\n').includes('/packages/sub/.insrc/chat-sessions/'), 'anchored at the repo root for the subdir workspace');
+    assert.equal(isGitIgnored(root, 'packages/sub/.insrc/chat-sessions/x.head.json'), true, 'effective for the subdir path');
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/x.head.json'), false, 'the repo-root chat dir is NOT covered by the subdir pattern');
+    assert.equal(existsSync(join(sub, '.git')), false, 'no .git created in the subdir');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('ensureGitInfoExclude follows a worktree gitdir file + RELATIVE commondir', () => {
   const root = tempProject();
   const common = mkdtempSync(join(tmpdir(), 'insrc-common-'));
   const worktreeGit = mkdtempSync(join(tmpdir(), 'insrc-wt-'));
   try {
     writeFileSync(join(root, '.git'), `gitdir: ${worktreeGit}\n`);
-    // commondir is resolved relative to the worktree gitdir: point it back at `common`
     writeFileSync(join(worktreeGit, 'commondir'), join('..', common.split('/').pop()!));
     ensureGitInfoExclude(root);
     assert.ok(existsSync(join(common, 'info', 'exclude')), 'exclude written into the common dir');
-    assert.ok(readFileSync(join(common, 'info', 'exclude'), 'utf8').includes(PROJECT_LOCAL_EXCLUDE_LINE));
+    assert.ok(readFileSync(join(common, 'info', 'exclude'), 'utf8').includes('/.insrc/chat-sessions/'));
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(common, { recursive: true, force: true });
     rmSync(worktreeGit, { recursive: true, force: true });
-  }
-});
-
-test('ensureGitInfoExclude walks up: a workspace opened on a repo SUBDIRECTORY excludes at the repo root', () => {
-  const root = tempProject();
-  try {
-    mkdirSync(join(root, '.git'));
-    const sub = join(root, 'packages', 'sub');
-    mkdirSync(sub, { recursive: true });
-    ensureGitInfoExclude(sub); // workspace folder = the subdirectory
-    const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
-    assert.ok(exclude.split('\n').includes(PROJECT_LOCAL_EXCLUDE_LINE), 'excluded at the repo root (the pattern matches .insrc at any depth)');
-    assert.equal(existsSync(join(sub, '.git')), false, 'no .git created in the subdir');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
   }
 });
 
@@ -98,15 +150,54 @@ test('ensureGitInfoExclude honours an ABSOLUTE commondir path (not nested under 
 });
 
 test('ensureGitInfoExclude is a no-op outside a git repo and never throws', () => {
-  const root = tempProject();
+  // Fake fs with no .git anywhere (a real temp dir under /tmp could sit inside some ancestor repo).
+  const nowhere: ProjectLocalFs = {
+    statSync: () => undefined,
+    readFileSync: () => { throw new Error('none'); },
+    mkdirSync: () => { throw new Error('must not be called'); },
+    appendFileSync: () => { throw new Error('must not be called'); },
+    existsSync: () => false,
+  };
+  const warnings: string[] = [];
+  ensureGitInfoExclude('/any/where', nowhere, (m) => warnings.push(m));
+  assert.equal(warnings.length, 0, 'no warning, no write outside a repo');
+});
+
+test('resolveProjectSessionsRoot: project-local path when git verifiably ignores it', () => {
+  const root = tempRepo();
   try {
-    const warnings: string[] = [];
-    ensureGitInfoExclude(root, undefined, (m) => warnings.push(m));
-    assert.equal(warnings.length, 0);
-    assert.equal(existsSync(join(root, '.git')), false, 'no .git created');
+    const got = resolveProjectSessionsRoot(root, '/fallback/private');
+    assert.equal(got, projectChatSessionsRoot(root));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('resolveProjectSessionsRoot: a tracked .gitignore negation that overrides info/exclude falls back to the private root', () => {
+  const root = tempRepo();
+  try {
+    writeFileSync(join(root, '.gitignore'), '!.insrc/chat-sessions/\n'); // .gitignore outranks info/exclude
+    git(root, ['add', '.gitignore']);
+    git(root, ['commit', '-qm', 'negation']);
+    const warnings: string[] = [];
+    const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/x'), false, 'fixture: the negation really un-ignores the path');
+    assert.equal(got, '/fallback/private', 'falls back to the approved private location');
+    assert.equal(warnings.length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('resolveProjectSessionsRoot: outside a git repo the project-local path is used (nothing can stage it)', () => {
+  const nowhere: ProjectLocalFs = {
+    statSync: () => undefined,
+    readFileSync: () => { throw new Error('none'); },
+    mkdirSync: () => {},
+    appendFileSync: () => {},
+    existsSync: () => false,
+  };
+  assert.equal(resolveProjectSessionsRoot('/any/where', '/fallback/private', nowhere), join('/any/where', '.insrc', 'chat-sessions'));
 });
 
 // ---- the global known-session-ids registry (cross-project sweep protection) ----
@@ -121,6 +212,7 @@ test('known session ids: note() appends once per id, persists, and a new instanc
     a.note('s-1'); // duplicate: not appended again
     assert.deepEqual([...a.ids()].sort(), ['s-1', 's-2']);
     assert.equal(readFileSync(file, 'utf8'), 's-1\ns-2\n', 'append-only, one line per id');
+    assert.equal(a.healthy(), true);
     // Another "window" (a new instance) sees the ids another project noted.
     const b = createKnownSessionIds(file);
     b.note('s-3');
@@ -131,18 +223,79 @@ test('known session ids: note() appends once per id, persists, and a new instanc
   }
 });
 
-test('known session ids: a missing file starts empty and a failure only warns, never throws', () => {
+/** A fake fs whose append fails until `failAppends` is cleared — the one-time write failure. */
+function flakyFs(file: string, state: { failAppends: boolean }): ProjectLocalFs {
+  return {
+    statSync: () => undefined,
+    readFileSync: () => { throw new Error('no file'); },
+    mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+    appendFileSync: (p, data) => {
+      if (state.failAppends) throw new Error('disk full');
+      writeFileSync(p, data); // the real file, so a second instance can read it back
+      void file;
+    },
+    existsSync: (p) => existsSync(p),
+  };
+}
+
+test('known session ids: a FAILED append is retried on the next note, not skipped', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'sub', 'chat-known-ids.txt'); // parent missing on purpose
+    const state = { failAppends: true };
+    const warnings: string[] = [];
+    const a = createKnownSessionIds(file, flakyFs(file, state), (m) => warnings.push(m));
+    a.note('s-1'); // append fails (parent missing + flaky)
+    assert.equal(warnings.length, 1);
+    assert.deepEqual([...a.ids()], ['s-1'], 'still known in-process');
+    // Next save retries the append (parent is created), and it succeeds.
+    state.failAppends = false;
+    a.note('s-1');
+    assert.equal(warnings.length, 1, 'no new warning: the retry succeeded');
+    // A second instance (another window) can now see it — the sweep keep-set is complete.
+    const b = createKnownSessionIds(file);
+    assert.ok(b.ids().has('s-1'), 'persisted and visible to other windows');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'chat-known-ids.txt');
+    writeFileSync(file, 's-1\n');
+    const badFs: ProjectLocalFs = {
+      statSync: () => ({ isDirectory: () => false, isFile: () => true }),
+      readFileSync: () => { throw new Error('EIO'); },
+      mkdirSync: () => {},
+      appendFileSync: () => {},
+      existsSync: () => true,
+    };
+    const warnings: string[] = [];
+    const k = createKnownSessionIds(file, badFs, (m) => warnings.push(m));
+    assert.equal(k.healthy(), false, 'read failure marked unhealthy');
+    assert.equal(k.ids().size, 0, 'partial (empty) id set');
+    assert.equal(warnings.length, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('known session ids: a missing file starts empty and healthy, and a note failure only warns', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
   try {
     const missing = join(dir, 'nope.txt');
     const warnings: string[] = [];
     const k = createKnownSessionIds(missing, undefined, (m) => warnings.push(m));
     assert.equal(k.ids().size, 0);
+    assert.equal(k.healthy(), true);
     k.note('s-1');
     assert.ok(existsSync(missing), 'the file is created on the first note');
     assert.equal(warnings.length, 0);
-    // An unwritable location degrades to a warning, not a crash.
-    const bad = createKnownSessionIds(join(dir, 'no-such-dir', 'x.txt'), undefined, (m) => warnings.push(m));
+    // An unwritable location degrades to a warning, not a crash: a FILE blocks the parent mkdir.
+    writeFileSync(join(dir, 'blocker'), '');
+    const bad = createKnownSessionIds(join(dir, 'blocker', 'x.txt'), undefined, (m) => warnings.push(m));
     bad.note('s-9');
     assert.equal(warnings.length, 1);
     assert.deepEqual([...bad.ids()], ['s-9'], 'the id is still known in-process');

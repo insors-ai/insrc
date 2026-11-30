@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 26 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 29 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -158,3 +158,27 @@ Run at 2026-11-30T08:46:55.231Z on commit `29ba0d6f2`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.2 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.5 s |  |
+
+## t7
+
+Run at 2026-11-30T09:04:13.669Z on commit `705203883`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Find bar retains pane-local query and reports complete empty searching match and unavailable states**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Find bar exposes complete state counts composition errors and pane-local retained query | `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` |
+
+**integration: Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership | `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` | 0 | 2 | 2.5 s |  |

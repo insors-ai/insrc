@@ -115,6 +115,28 @@ export function isGitIgnored(repoRoot: string, relPath: string, run: RunStatus =
   }
 }
 
+/** Runs a command and returns its stdout (injectable for tests). */
+export type RunOutput = (args: readonly string[], cwd: string) => string;
+
+const gitOutput: RunOutput = (args, cwd) =>
+  execFileSync('git', args as string[], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
+/**
+ * Paths under `rel` (repo-relative) that git ALREADY TRACKS — ignore rules never untrack an
+ * existing file, so a root containing tracked transcripts is unsafe even when new files would be
+ * ignored. Undefined when the listing itself fails (then the root cannot be verified safe).
+ */
+export function trackedFilesUnder(repoRoot: string, rel: string, run: RunOutput = gitOutput): string[] | undefined {
+  try {
+    return run(['ls-files', '--', rel.split(sep).join('/')], repoRoot)
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l !== '');
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Make sure the enclosing repo's `.git/info/exclude` carries the anchored chat-sessions pattern for
  * this workspace, creating the file (and `info/`) when needed. Idempotent; a no-op outside a git
@@ -154,6 +176,7 @@ export function resolveProjectSessionsRoot(
   fs: ProjectLocalFs = nodeFs,
   run: RunStatus = gitStatus,
   warn: (msg: string) => void = () => {},
+  runOut: RunOutput = gitOutput,
 ): string {
   try {
     const repoRoot = findRepoRoot(workspaceRoot, fs);
@@ -165,9 +188,22 @@ export function resolveProjectSessionsRoot(
     // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns. Probe BOTH
     // file kinds the store writes: a higher-priority .gitignore can unignore the dir and re-ignore
     // only *.head.json, which would leave the *.rows.ndjson transcripts stageable.
-    if (isGitIgnored(repoRoot, `${rel}/probe.head.json`, run) && isGitIgnored(repoRoot, `${rel}/probe.rows.ndjson`, run)) return root;
-    warn(`git does not ignore ${rel} under ${repoRoot}; storing chat sessions in the private fallback instead`);
-    return fallbackRoot;
+    if (!isGitIgnored(repoRoot, `${rel}/probe.head.json`, run) || !isGitIgnored(repoRoot, `${rel}/probe.rows.ndjson`, run)) {
+      warn(`git does not ignore ${rel} under ${repoRoot}; storing chat sessions in the private fallback instead`);
+      return fallbackRoot;
+    }
+    // Ignore rules never UNTRACK an existing file: a root that already contains tracked session
+    // files is unsafe even when new files would be ignored.
+    const tracked = trackedFilesUnder(repoRoot, rel, runOut);
+    if (tracked === undefined) {
+      warn(`could not list tracked files under ${rel}; storing chat sessions in the private fallback instead`);
+      return fallbackRoot;
+    }
+    if (tracked.length > 0) {
+      warn(`${rel} already contains git-tracked files (${tracked.length}); storing chat sessions in the private fallback instead`);
+      return fallbackRoot;
+    }
+    return root;
   } catch (e) {
     warn(`could not verify the chat-sessions git exclusion: ${e instanceof Error ? e.message : String(e)}; using the private fallback`);
     return fallbackRoot;

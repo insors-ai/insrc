@@ -208,6 +208,28 @@ test('resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageabl
   }
 });
 
+test('resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is unsafe -> private fallback', () => {
+  const root = tempRepo();
+  try {
+    // Commit a session file into the chat-sessions dir (force-add past the ignore rule).
+    const dir = join(root, '.insrc', 'chat-sessions');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'abc.rows.ndjson'), '{"role":"user","text":"hi","at":"x"}\n');
+    git(root, ['add', '-f', '.insrc/chat-sessions/abc.rows.ndjson']);
+    git(root, ['commit', '-qm', 'tracked transcript']);
+    ensureGitInfoExclude(root); // write the exclude rule first
+    // The probes pass (new files would be ignored)...
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.rows.ndjson'), true);
+    // ...but the tracked file keeps the root unsafe: ignore rules never untrack.
+    const warnings: string[] = [];
+    const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
+    assert.equal(got, '/fallback/private', 'already-tracked transcripts force the private fallback');
+    assert.ok(warnings.some((w) => w.includes('git-tracked')), 'the reason is reported');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('resolveProjectSessionsRoot: outside a git repo the project-local path is used (nothing can stage it)', () => {
   const nowhere: ProjectLocalFs = {
     statSync: () => undefined,

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 56 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 56 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -246,3 +246,17 @@ Run at 2026-11-30T09:48:29.383Z on commit `0d189cf07`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts` | 0 | 1 | 6.6 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
+
+## t9
+
+Run at 2026-11-30T10:28:00.157Z on commit `0d2f6dda4`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**live: Floor and current native VSCode prove trusted Find entry live locked results folded code and focus**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE.json; floor60415add-0c4e-4518-a791-15bba22fe2e4 current3310cff1-66c5-4962-98fd-2601e9ecd483 all6nativecases pass0skip with confirmed owned cleanup; original authoring/native/15lifecycle roles plus active Find at all6interruption phases, fresh private query empty, pending native actions, held Save and cold chat explicit Send. Regression326a3b9d-7947-4aa3-95e0-6b933c097340:28pass0skip; host/webview tsc pass. Chromium CDP compositionend reports untrusted; raw flags retained, no DOM-generated event or OS IME engine qualification claimed.
+
+**live: Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE.json; floor60415add-0c4e-4518-a791-15bba22fe2e4 current3310cff1-66c5-4962-98fd-2601e9ecd483 all6nativecases pass0skip with confirmed owned cleanup; original authoring/native/15lifecycle roles plus active Find at all6interruption phases, fresh private query empty, pending native actions, held Save and cold chat explicit Send. Regression326a3b9d-7947-4aa3-95e0-6b933c097340:28pass0skip; host/webview tsc pass. Chromium CDP compositionend reports untrusted; raw flags retained, no DOM-generated event or OS IME engine qualification claimed.

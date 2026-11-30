@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 13,
-        "contentHash": "26557e536922175718ed799b23b158777d6d3e752e5cb013767612053b6a4a65",
-        "at": "2026-11-30T09:48:29.580Z",
+        "number": 14,
+        "contentHash": "a397a51a064b7561f1b23e2cf0a5c96d88bb1e3c599a52da5c476b81d1317549",
+        "at": "2026-11-30T10:28:00.395Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T09:48:29.383Z",
+    "updatedAt": "2026-11-30T10:28:00.157Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 13
+    "revision": 14
   },
   "body": {
     "tasks": [
@@ -1446,6 +1446,38 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "0d2f6dda4",
+        "ranAt": "2026-11-30T10:28:00.157Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE.json; floor60415add-0c4e-4518-a791-15bba22fe2e4 current3310cff1-66c5-4962-98fd-2601e9ecd483 all6nativecases pass0skip with confirmed owned cleanup; original authoring/native/15lifecycle roles plus active Find at all6interruption phases, fresh private query empty, pending native actions, held Save and cold chat explicit Send. Regression326a3b9d-7947-4aa3-95e0-6b933c097340:28pass0skip; host/webview tsc pass. Chromium CDP compositionend reports untrusted; raw flags retained, no DOM-generated event or OS IME engine qualification claimed."
+            }
+          },
+          {
+            "name": "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE.json; floor60415add-0c4e-4518-a791-15bba22fe2e4 current3310cff1-66c5-4962-98fd-2601e9ecd483 all6nativecases pass0skip with confirmed owned cleanup; original authoring/native/15lifecycle roles plus active Find at all6interruption phases, fresh private query empty, pending native actions, held Save and cold chat explicit Send. Regression326a3b9d-7947-4aa3-95e0-6b933c097340:28pass0skip; host/webview tsc pass. Chromium CDP compositionend reports untrusted; raw flags retained, no DOM-generated event or OS IME engine qualification claimed."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
       }
     ]
   },

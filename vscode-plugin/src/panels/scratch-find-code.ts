@@ -83,7 +83,10 @@ export class ScratchFindCode {
     try {
       if (marks.some(mark => mark.nodePosition !== position)) throw new Error('Ambiguous current code owner.');
       if (!current()) return;
-      this.owner(position).scrollIntoView({ block: 'center', behavior: 'instant' });
+      const owner = this.owner(position), rect = owner.getBoundingClientRect();
+      // A viewport-window reply may replace a pending reveal. Do not recenter
+      // an already visible owner on every reply and fight CM's target scroll.
+      if (!this.locate(position) || rect.bottom < 0 || rect.top > innerHeight) owner.scrollIntoView({ block: 'center', behavior: 'instant' });
       let requested = false;
       while (current() && performance.now() < until) {
         const owner = this.owner(position), cm = this.locate(position);

@@ -14,7 +14,12 @@
   --crepe-font-code: var(--vscode-editor-font-family, monospace);
 }
 body { margin: 0; background: var(--vscode-editor-background); color: var(--vscode-editor-foreground); }
-.scratch-pane > nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; padding: 8px; background: var(--vscode-editor-background, #fff); border-bottom: 1px solid var(--vscode-panel-border, #888); }
+.scratch-pane > nav { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: var(--vscode-editor-background, #fff); border-bottom: 1px solid var(--vscode-panel-border, #888); }
+.scratch-find-bar { position: sticky; top: var(--scratch-toolbar-height, 0px); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: var(--vscode-editorWidget-background, #eee); border-bottom: 1px solid var(--vscode-contrastBorder, var(--vscode-panel-border, #888)); }
+.scratch-find-bar input { box-sizing: border-box; min-width: 8em; width: 14em; max-width: 100%; flex: 1 1 10em; padding: 5px; color: var(--vscode-input-foreground, #222); background: var(--vscode-input-background, #fff); border: 1px solid var(--vscode-input-border, #888); }
+.scratch-find-bar input:focus-visible { outline: 2px solid var(--vscode-focusBorder, #0090ff); }
+.scratch-find-status { flex: 0 1 auto; overflow-wrap: anywhere; }
+.scratch-find-help { flex: 1 0 100%; color: var(--vscode-descriptionForeground, #666); }
 .scratch-pane button { color: var(--vscode-button-foreground, #fff); background: var(--vscode-button-background, #006ab1); border: 1px solid var(--vscode-contrastBorder, transparent); padding: 5px 9px; cursor: pointer; }
 .scratch-pane button:focus-visible { outline: 2px solid var(--vscode-focusBorder, #0090ff); outline-offset: 2px; }
 .scratch-pane button:disabled { opacity: .6; cursor: default; }

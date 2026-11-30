@@ -16,7 +16,7 @@ import { editorViewCtx } from '@milkdown/kit/core';
 import { Fragment, Slice } from '@milkdown/kit/prose/model';
 import { TextSelection } from '@milkdown/kit/prose/state';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
-import { $view } from '@milkdown/kit/utils';
+import { $view, $prose } from '@milkdown/kit/utils';
 import { imageSchema } from '@milkdown/kit/preset/commonmark';
 import { inlineImageView } from '@milkdown/kit/component/image-inline';
 import { imageBlockConfig, imageBlockView, imageBlockSchema } from '@milkdown/kit/component/image-block';
@@ -29,6 +29,9 @@ import { observeScratchMarkdown, scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION 
 import { createScratchBrowserValidator, type ScratchValidationClient, type ScratchValidationTicket } from './scratch-validation-client.js';
 import { ScratchActionFlush } from './scratch-action-flush.js';
 import { configureScratchSchema } from './scratch-markdown-codec.js';
+import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
+import { ScratchFindView } from './scratch-find-view.js';
+import { ScratchFindBar } from './scratch-find-bar.js';
 
 export interface ScratchPaneOptions {
   readonly paneSessionId: string;
@@ -72,6 +75,14 @@ export class ScratchEditorPane {
   private readonly displayedImages = new Map<string, Promise<string>>();
   private readonly assetRequests = new Map<string, { resolve: (value: { href: string; displayUrl: string }) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private readonly inbound: unknown[] = [];
+  private readonly find: ScratchFindSession;
+  private readonly findView: ScratchFindView;
+  private readonly findBar: ScratchFindBar;
+  private readonly findButton: HTMLButtonElement;
+  private readonly findResize: ResizeObserver;
+  private findReady = false;
+  private findOrigin: HTMLElement | undefined;
+  private findSuppressSend = false;
 
   constructor(private readonly root: HTMLElement, private readonly options: ScratchPaneOptions) {
     if (!parseScratchEditorMessage({ type: 'editor-ready', paneSessionId: options.paneSessionId })) throw new Error('Invalid editor session');
@@ -88,6 +99,8 @@ export class ScratchEditorPane {
       this.post({ type: 'open-text', paneSessionId: options.paneSessionId });
     });
     this.fallback.hidden = true; this.toolbar.append(this.fallback);
+    this.findButton = this.button('Find in note', 'Find', () => this.openFind()); this.findButton.disabled = true;
+    this.findButton.addEventListener('mousedown', event => event.preventDefault()); this.toolbar.append(this.findButton);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
     this.retainedSelection = document.createElement('textarea');
@@ -132,12 +145,29 @@ export class ScratchEditorPane {
       this.captured = this.captureSelection();
     });
     root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
+    this.findBar = new ScratchFindBar({ query: value => this.find.setQuery(value), move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
+    this.findBar.element.id = `${options.paneSessionId}_find`;
+    this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
+    root.insertBefore(this.findBar.element, this.status);
+    this.findView = new ScratchFindView({ root, current: p => this.find.isCurrent(p), unavailable: () => this.find.unavailable(),
+      viewportChanged: () => this.find.viewportChanged(), documentChanged: map => this.find.documentChanged(map), revealed: p => this.find.revealed(p) });
+    this.find = new ScratchFindSession({ session: options.paneSessionId,
+      document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
+      caret: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.selection.from) ?? 0,
+      viewport: () => this.findView.viewport(), createWorker: () => {
+        const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
+        if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
+        return createScratchFindWorker(source);
+      }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation); } });
+    this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
+    this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
     root.addEventListener('scroll', this.hideSend, true);
     root.addEventListener('paste', this.pasteFiles, true);
     root.addEventListener('drop', this.dropFiles, true);
     root.addEventListener('paste', this.pasteUrl, true);
+    root.addEventListener('pointerdown', this.findNoteIntent, true);
     this.toggle.disabled = true;
   }
   private clearActionFailure(): void { this.actionFailure = false; this.status.textContent = ''; this.status.setAttribute('role','status'); }
@@ -175,6 +205,7 @@ export class ScratchEditorPane {
     try { this.options.post(message); } catch { if (this.pendingSelection) this.retainedSelection.hidden = false; this.fail('Message delivery failed. Keep this pane open; the local draft may not be stored.'); }
   }
   private fail(message: string): void {
+    this.closeFind(false);
     clearTimeout(this.selectionTimer);
     if (this.pendingSelection) this.retainedSelection.hidden = false;
     this.flusher.cancel(message); this.cancelLock(message);
@@ -193,6 +224,8 @@ export class ScratchEditorPane {
     this.locked = value;
     this.root.dataset['locked'] = String(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.crepe?.setReadonly(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.findButton.disabled = !this.findReady || this.failed || this.deleting !== undefined;
+    if (this.find.current) this.findView.show(this.find.current);
     this.toggle.disabled = this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
     this.toggle.textContent = value ? '✎' : '🔒';
     const label = value ? 'Edit scratchpad' : 'Lock scratchpad'; this.toggle.title = label; this.toggle.setAttribute('aria-label', label);
@@ -269,6 +302,7 @@ export class ScratchEditorPane {
       return;
     }
     if (msg.type === 'delete-prepare') {
+      this.closeFind(false);
       this.deleting = msg.requestId; this.setLocked(this.locked); this.hideSend();
       this.post({ type: 'delete-ready', paneSessionId: this.options.paneSessionId, requestId: msg.requestId, docVersion: this.state.snapshot.version, draftSeq: this.state.draftSeq,
         clean: !this.failed && !this.state.hasPending && !this.state.conflicted && this.assetRequests.size === 0 && this.assetWork === 0 && !this.pendingSelection && !this.flusher.waiting && !this.lockTransition });
@@ -305,8 +339,10 @@ export class ScratchEditorPane {
   private async initialize(markdown: string): Promise<void> {
     try {
       this.crepe = createScratchCrepe({ root: this.editorRoot, defaultValue: markdown, features: { [CrepeFeature.TopBar]: false }, featureConfigs: {
+        [CrepeFeature.CodeMirror]: { extensions: this.findView.code.extensions },
         [CrepeFeature.ImageBlock]: { onUpload: file => this.uploadImage(file), inlineOnUpload: file => this.uploadImage(file), blockOnUpload: file => this.uploadImage(file), proxyDomURL: href => this.imageDisplay(href) },
       } });
+      this.crepe.editor.use($prose(() => this.findView.plugin));
       // Override Crepe's parallel/default uploader: every image goes through the
       // same bounded host-backed callbacks, with no blob/base64 source fallback.
       this.crepe.editor.config(ctx => ctx.update(uploadConfig.key, previous => ({ ...previous, enableHtmlFileUploader: true, uploader: async (files, schema) => {
@@ -374,7 +410,7 @@ export class ScratchEditorPane {
       const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(markdown, scratchMilkdownCodec(ctx)));
       this.setLocked(this.locked);
       if (!checked.allowed) { this.fail(checked.reason ?? 'Markdown cannot be safely edited. Open this file in the text editor.'); return; }
-      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; }
+      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findButton.disabled = false; }
     } catch { this.fail('Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
   }
   private assetError(error: unknown): void {
@@ -492,7 +528,28 @@ export class ScratchEditorPane {
       draftSeq: state.draftSeq, docVersion: state.snapshot.version, selectedText: selected.text });
   }
   private readonly hideSend = (): void => { this.selected = undefined; this.captured = undefined; this.send.hidden = true; };
+  private openFind(): void {
+    if (!this.findReady || this.failed || this.disposed || this.deleting !== undefined) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && this.editorRoot.contains(focused)) this.findOrigin = focused;
+    else if (this.find.state.phase === 'closed') this.findOrigin = this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
+    this.findSuppressSend = true; this.hideSend(); this.find.open(); this.findBar.query.focus(); this.findBar.query.select();
+  }
+  private closeFind(restore = true): void {
+    if (this.find.state.phase === 'closed') return;
+    this.find.close();
+    if (restore && !this.disposed) {
+      const origin = this.findOrigin?.isConnected ? this.findOrigin : this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
+      if (origin && this.editorRoot.contains(origin)) origin.focus({ preventScroll: true });
+    }
+    this.findOrigin = undefined;
+  }
+  private readonly findNoteIntent = (event: Event): void => {
+    if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
+      !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
+  };
   private readonly selectionChanged = (): void => {
+    if (this.findSuppressSend || this.findBar.element.contains(document.activeElement)) { this.hideSend(); return; }
     // Keyboard navigation to the action may collapse the DOM selection. Keep
     // the already captured snapshot; document-changing transactions invalidate it.
     const current = window.getSelection();
@@ -526,6 +583,21 @@ export class ScratchEditorPane {
     this.send.hidden = false;
   };
   private readonly keydown = (event: KeyboardEvent): void => {
+    const target = event.target instanceof Element ? event.target : undefined;
+    const otherField = target?.closest('input,textarea,select') && target !== this.findBar.query;
+    const findTarget = !!target && (this.editorRoot.contains(target) || this.findBar.element.contains(target));
+    if (!otherField && findTarget && !event.isComposing && event.keyCode !== 229 && !this.findBar.composing) {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f' && this.findReady && !this.failed && this.deleting === undefined) {
+        event.preventDefault(); event.stopPropagation(); this.openFind(); return;
+      }
+      if (this.find.state.phase !== 'closed' && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.closeFind(); return; }
+      if (target === this.findBar.query && event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); this.find.move(event.shiftKey ? -1 : 1); return; }
+    }
+    const saveShortcut = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's';
+    if ((this.findBar.composing || event.isComposing || event.keyCode === 229) && !saveShortcut) return;
+    const selecting = event.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key) ||
+      (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
+    if (selecting && target && this.editorRoot.contains(target) && !target.closest('button,input,textarea,select')) this.findSuppressSend = false;
     // Native form controls own editing history and focus navigation. Save is
     // still a document action and must use the explicit acknowledgement barrier.
     // CodeMirror's contenteditable surface still uses document Undo/Redo.
@@ -554,11 +626,13 @@ export class ScratchEditorPane {
   async dispose(): Promise<void> {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
+    this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
     for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
     this.root.removeEventListener('paste', this.pasteFiles, true);
     this.root.removeEventListener('drop', this.dropFiles, true);
     this.root.removeEventListener('paste', this.pasteUrl, true);
+    this.root.removeEventListener('pointerdown', this.findNoteIntent, true);
     this.root.removeEventListener('keydown', this.keydown, true); this.root.removeEventListener('scroll', this.hideSend, true);
     await this.initialization; this.observer?.deactivate(); if (this.crepe) await this.crepe.destroy();
     this.root.replaceChildren();

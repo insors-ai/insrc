@@ -54,7 +54,9 @@ export class ScratchFindView {
         if (tr.docChanged) { this.mappings.push(tr.mapping); return DecorationSet.empty; }
         return (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous;
       } },
-      props: { decorations: state => this.key.getState(state) ?? DecorationSet.empty },
+      // Readonly contenteditable=false surfaces still need a native focus
+      // target for whole-note shortcuts and Escape restoration.
+      props: { attributes: { tabindex: '0' }, decorations: state => this.key.getState(state) ?? DecorationSet.empty },
       view: view => {
         this.view = view;
         this.resize = new ResizeObserver(this.layout); this.resize.observe(view.dom);

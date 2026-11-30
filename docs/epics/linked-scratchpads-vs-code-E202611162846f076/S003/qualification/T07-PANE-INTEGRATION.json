@@ -1,0 +1,117 @@
+{
+  "task": "s3/t7",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "scope": "Pane Find bar, keyboard/IME/focus/Send lifecycle integration with existing private session/view components. No host protocol or saved-search change.",
+  "implementation": [
+    "Local accessible bar provides query, complete current/total, previous/next, close, no-match/searching/empty/unavailable and Retry. Native textbox history is retained; only query publication waits for compositionend. Invalid-query ARIA is distinct from worker unavailability. Last query remains local across close/reopen and clears on disposal.",
+    "Find routes before existing root form/history guard and inner CM keymaps; Ctrl/Cmd+F covers note, CM and bar, Enter/ShiftEnter navigate and Escape restores the latest still-live invoking note/CM focus. Readonly PM surfaces receive a view-only tabindex; close falls back to the note if a lazy invoking CM was disposed. Save remains on its existing explicit acknowledgment barrier, including query composition.",
+    "Activation hides unsubmitted selection capture without cancelling an already submitted explicit Send. Programmatic effects do not restore Send; later real note pointer/keyboard selection restores normal behavior. Picker/recovery fields retain their own key handling.",
+    "Session/view/CM extension registered before editor creation. Real live Doc replacements notify synchronous count/highlight invalidation; readonly refresh is metadata-only, failure/deletion closes Find, and disposal releases worker, URL, observers, event listeners, highlights and pending reveal waits. No flush/source serialization/native write is requested merely to Find.",
+    "Responsive sticky toolbar/bar wraps at280px. Browser checks actual resolved light/dark/high-contrast input colors, borders and focus outlines; helper text documents rendered-text/code/caption scope. Approved generated UX layout/states remain the design input; no new source/persistence relationship."
+  ],
+  "qualification": [
+    {
+      "run": "f6b9d46c-3e2e-47c8-8b3a-18f2b38f65cb",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/f6b9d46c-3e2e-47c8-8b3a-18f2b38f65cb/results.json",
+      "sha256": "f1eb1864ad1cdf944b9e8c2394a58bda7fe4f659c3e8d793f38c14e6f2dd16a2",
+      "counts": [
+        {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 0,
+          "fail": 2,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "run": "8cc4bc4a-cec7-4a93-849e-1a280220cd61",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/8cc4bc4a-cec7-4a93-849e-1a280220cd61/results.json",
+      "sha256": "59adedfa7efc1e76450740feb7817f20af8d98605ff79d9b387833b12051edb6",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    "Initial actual-pane test exposed non-focusable readonly PM surfaces and stale Escape origin when CtrlF reentered from CM while bar was already open; implemented view-only tabindex and updated origin tracking.",
+    "Integration self-check avoids recentering an already visible code owner on every viewport reply, allowing actual session reveal to finish across viewport refresh. Tightened stale-Send suppression to actual note selection intent.",
+    "One reopen assertion assumed a fixed match despite restored CM caret; final test checks successful query retention/full count while independent initial-anchor and wrap assertions remain."
+  ],
+  "limitations": [
+    "Synthetic browser keys prove routing/default ownership and real form/worker/source effects; trusted native VSCode key input and actual textbox Undo/Redo changes remain task9, not claimed here. Browser theme geometry/style assertions are not screenshot visual review. Full-bound performance remains task10."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "d570989117120c90a08dcd971516d357d3cf334b805ae94829323915f05c8f60",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "22382d06d3792900e7441435a64206182176a987a8340d50e299ce86f47e17d5",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "c765b2493d0aa0c587508f1c5fb72f4b0deab2c16ab2dc6d75f646763c5417ef",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "a287403648e4a6741a7c87a93c4de214930c121bf4e5dea7349cd09be7056aca",
+    "vscode-plugin/src/panels/scratch-editor.css": "9180c7778c20f414ae54a99791f27ce50f15122c36d1fb67a31119f660ed0bd6",
+    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "476a16fd2021b05784c8a71bc88caa99442a74e92c01ff46dcbf00bfe6b40f8d",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts": "e41bae70743ad8826d08d7adbb00159ae89b4a2689bf556cf17d22603151fa52"
+  }
+}

@@ -263,7 +263,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t10
 
-Run at 2026-11-30T14:05:40.199Z on commit `36d87ebbd`. Tests check: **passed**. 14 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-11-30T14:41:01.526Z on commit `4db91c411`. Tests check: **passed**. 14 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 **live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
 
@@ -327,8 +327,8 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.5 s |  |
 | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.6 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |

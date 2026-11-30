@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         }
       ],
       "attachments": []
@@ -30,9 +30,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "fe1fca796bfb6d5084d04da97c329805a3af78d2a864605f356febb9f57a1406",
-        "at": "2026-11-30T07:25:44.625Z",
+        "number": 2,
+        "contentHash": "4da459e1b7173d1cbbab2b8075795c8de69d72b40e94e7337f4ac99618e2fd2b",
+        "at": "2026-11-30T13:11:42.970Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -41,10 +41,10 @@
       },
       "signoffs": []
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
-    "planRevision": 1,
+    "planRevision": 2,
     "taskIds": [
       "t1",
       "t2",

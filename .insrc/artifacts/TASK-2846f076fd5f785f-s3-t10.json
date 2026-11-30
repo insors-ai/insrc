@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s3-t9",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#430",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "bdb0a44228f4a288bb9118303fa4cc204d59c400e21532f9fa91227b975025d9",
-        "at": "2026-11-30T07:25:44.618Z",
+        "number": 2,
+        "contentHash": "57ae1eeecdfaacedc2deaa747a8c26000338b1c241ee59717fd2acb0ec02c0d7",
+        "at": "2026-11-30T13:11:42.956Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,17 +64,23 @@
         "at": "2026-11-30T07:25:44.619Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Qualify full-bound find and concurrent typing latency",
-    "summary": "Run the approved cold/warm/dense full1MiB find/navigation measurements and S001 typing/action clocks with Find active on both native hosts after lifecycle qualification.",
-    "size": "M",
+    "summary": "Under approved LLD revision2/HLD6, repair obsolete unaccepted renderer validation scheduling, then rerun unchanged full1MiB Find/typing/action clocks on both native hosts. Keep existing task10 identity and failed evidence. Implement private browser facade in proposed vscode-plugin/src/panels/scratch-browser-validation.ts, retain existing createScratchBrowserValidator name and fixed ScratchValidationClient/proof engine/host behavior, adapt renderer types in vscode-plugin/src/panels/scratch-validation-client.ts, vscode-plugin/src/panels/scratch-markdown-milkdown.ts and vscode-plugin/src/panels/scratch-editor-webview.ts. Add only approved scheduling/proof regressions and qualification evidence.",
+    "size": "L",
     "order": 10,
     "acceptanceChecks": [
       "Full1MiB prose/code/caption/Unicode/long-line/dense1-character/zero-match and4096-byte-query corpora retain complete counts. Cold/warm query-to-painted count/current-highlight p95<=500ms includes75ms debounce/projection/worker/2RAFs; mounted navigation p95<=150ms and lazy reveal<=2s reported separately.",
       "With active Find and repeated query/navigation preserve <=150ms median trusted-keystroke-to-render and<=1500ms ordinary p95/latest sustained/burst/resumed canonical acknowledgement, unchanged300ms idle and explicit-action clocks; retain pending Save/Undo/Redo/lock/Send and interruption recovery.",
-      "Both floor/current complete unchanged workloads with no smaller note bound, omitted cold/slow/missing samples, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and owned cleanup; retain every failure. If a target fails, stop for correction/requalification rather than revise acceptance silently."
+      "Both floor/current complete unchanged workloads with no smaller note bound, omitted cold/slow/missing samples, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and owned cleanup; retain every failure. If a target fails, stop for correction/requalification rather than revise acceptance silently.",
+      "Renderer facade owns zero or one current fixed child worker/Blob generation, one active run plus newest queued request and exact candidate ticket owner. On new typing retire only active obsolete UNACCEPTED work: fence ownership before cleanup/rejection; unlisten/terminate/revoke and settle promises once. Replacement lazy at next eligible run after unchanged300ms typing gap or existing explicit expedite; no workers/full validation perkeystroke, continuous maxwait, parallel replacement pool or scheduler overlap. Keep confirmed warm base when no obsolete job exists.",
+      "Accepted ticket pins its exact child until unchanged exact canonical confirmation or existing explicit revoke/invalidate/disposal. Typing never kills accepted proof, overwrites pin or forwards another validation to pinned child. Pane requires acceptCandidate(ticket)===true before state.authorize; false delivery/ownership prevents authorization/apply and retains stagedtext. On pin release queued request must still match actual confirmed source/baseKey; never relabel stale source or manufacture intent.",
+      "Fresh child uses new epoch/empty verifier and full real current canonical base plus immutable latestdraft/expectedintent/identity through existing separately bounded messages. Preserve all codec/fidelity/source/version/ticket verification and independent fixed native host executor. Initialization-only ready is not reused for replacement readiness; each run awaits its owned child. Old ready/result/error/finally/control cannot alter replacement state or publish proof. Startup/control/timeout/cleanup failure terminalfailclosed, no automatic retry or synchronousvalidationfallback; retain draft and copyable recovery.",
+      "Meaningful tests cover retirement releasing obsolete promise/deadline, continuous typing and digest/current guards, initial/replacementready, workerURL/listenercleanup and partialexceptions, oldgeneration callbacks/repeatedrequestIds/forgedexacttickets, pin/typing/confirm/revoke/stalequeuedbase, rejectedaccept preventsauthorize, fullcodec coldcanonicalbase and actual browser Worker termination. Fake ports prove lifecycle only; real workers/native tests prove behavior. Existing Save/Undo/Redo/autosave/lock/Send/deletion/conflict/reload/interruption and S002savedlist/menu/store regressions rerun without authority changes.",
+      "Preserve original T10-PERFORMANCE.json and all25attempts/finalcurrent1681.2ms failure as immutable prior evidence before recording replacement qualification. Final both-host current-runtime40trustedforegroundtypingsamples each and all cold/warm/query/navigation/code/caption/lazy/Unicode/dense1044238hits/4096bytequery cohorts rerun serially on private displays. Retain every new failure/slow/missing/skipped/timeout attempt, rawsamples and exact source/runtime/bundle/corpus/tool hashes with ownedcleanup. No timer overrides, smaller corpus, percentile exclusion, best-of retry selection or performancewaiver. Task10 remainsfailed until mandatorygatespass.",
+      "Execution order within this existing L task: implement and pass facade/proof/lifecycle/realworker/fullcodec tests first; then run affected offline/typechecks, then native lifecycle and fullboundsperformance serially on bothversions. No partial task10 pass. Retain task10's existing stable normal prose spans/currentDOMRangeoverlay and redundant-PMmetadata suppression: source docChanged immediately invalidates navigation identity and disables controls, retains lastpainted count/window only as visibly searching, schedules without automaticreveal; sourcepointer/focus cancels pendingcode reveal. Explicit query/Next alone requests deliberate reveal. Historical tasks4/5text remains unchanged; this LLD2aligned task10check is the operative refinement."
     ],
     "tests": [
       {
@@ -88,6 +94,30 @@
       {
         "level": "live",
         "name": "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
+      },
+      {
+        "level": "unit",
+        "name": "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership"
+      },
+      {
+        "level": "unit",
+        "name": "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls"
+      },
+      {
+        "level": "unit",
+        "name": "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob"
+      },
+      {
+        "level": "integration",
+        "name": "Failed renderer proof acceptance prevents authorization and retains the staged draft"
+      },
+      {
+        "level": "integration",
+        "name": "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement"
+      },
+      {
+        "level": "integration",
+        "name": "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions"
       }
     ],
     "planTaskId": "t10"

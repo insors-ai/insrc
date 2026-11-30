@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 18,
-        "contentHash": "7310355a46cd4ab362e351aaad3d32463c921779b139fb3d0560c7292989cdd8",
-        "at": "2026-11-30T14:05:40.444Z",
+        "number": 19,
+        "contentHash": "93a7f6d948e6a52a22559f95e74363aaabaaab576a7bebe630e40920c6edfbc7",
+        "at": "2026-11-30T14:41:02.167Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T14:05:40.199Z",
+    "updatedAt": "2026-11-30T14:41:01.526Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 18
+    "revision": 19
   },
   "body": {
     "tasks": [
@@ -1481,8 +1481,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "36d87ebbd",
-        "ranAt": "2026-11-30T14:05:40.199Z",
+        "commit": "4db91c411",
+        "ranAt": "2026-11-30T14:41:01.526Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1642,7 +1642,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 503,
+            "durationMs": 525,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1699,7 +1699,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 470,
+            "durationMs": 462,
             "titles": [
               {
                 "title": "scratch resolver returns stable home/basename identity without reading content or writing",
@@ -1796,7 +1796,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 461,
+            "durationMs": 438,
             "titles": [
               {
                 "title": "renderer retirement releases obsolete work and preserves latest idle deadline without worker churn",
@@ -1833,7 +1833,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7005,
+            "durationMs": 7205,
             "titles": [
               {
                 "title": "real configured and host worker candidate reuse preserves fidelity and cold fallback",
@@ -1846,7 +1846,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6387,
+            "durationMs": 6587,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -2011,7 +2011,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 461,
+            "durationMs": 511,
             "titles": [
               {
                 "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
@@ -2056,7 +2056,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1852,
+            "durationMs": 1840,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",

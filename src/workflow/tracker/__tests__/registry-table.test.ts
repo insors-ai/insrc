@@ -126,7 +126,7 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#13', id: 1300, typed: false });
 			assert.equal(g.calls().length, 3);
 			// the prose form ("issue type is not enabled") still retries untyped
-			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*type=*', '', 1, 'HTTP 422: Validation Failed: issue type is not enabled'], ['*', '{\"number\":10,\"id\":1000}']]);
+			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*type=*', '', 1, 'gh: Validation Failed: issue type is not enabled (HTTP 422)'], ['*', '{\"number\":10,\"id\":1000}']]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#10', id: 1000, typed: false });
 			// any other failure throws without a second POST
 			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*', '', 1, 'HTTP 500: boom']]);
@@ -148,6 +148,20 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 				['*', '{\"number\":14,\"id\":1400}'],
 			]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#14', id: 1400, typed: false });
+			// a statusless gh: error with an earlier warning mentioning HTTP 422 must NOT retry: no authoritative status, no second POST
+			g = gh([
+				['*issue-types*', '[{"name":"Task"}]'],
+				['*type=*', '', 1, 'warning: an earlier request got HTTP 422\ngh: something went wrong'],
+			]);
+			await assert.rejects(table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), rejectedGh());
+			assert.equal(g.calls().length, 2, 'exactly one POST without an authoritative status');
+			// with -i the response's own status line on stdout authorizes the retry even when the gh: line has no status
+			g = gh([
+				['*issue-types*', '[{"name":"Task"}]'],
+				['*type=*', 'HTTP/2.0 422 Unprocessable Entity\r\nContent-Type: application/json\r\n\r\n{"message":"Validation Failed","errors":[{"field":"type"}]}', 1, 'gh: Validation Failed'],
+				['*', '{\"number\":15,\"id\":1500}'],
+			]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#15', id: 1500, typed: false });
 			// a 422 about another field whose message merely mentions "issue type" must NOT retry: the parsed errors array decides
 			g = gh([
 				['*issue-types*', '[{"name":"Task"}]'],

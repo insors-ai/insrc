@@ -51,6 +51,15 @@ const bad = (msg: string): ToolResult => rejectInput(ID, msg);
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const posInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
 
+/** Drop a leading `HTTP/2.0 NNN ...` status line + header block (gh api -i prints them before the body on stdout). */
+function stripHttpHeaders(stdout: string): string {
+  if (!/^HTTP\/\d/.test(stdout)) return stdout;
+  const sep = stdout.indexOf('\r\n\r\n');
+  if (sep >= 0) return stdout.slice(sep + 4);
+  const sep2 = stdout.indexOf('\n\n');
+  return sep2 >= 0 ? stdout.slice(sep2 + 2) : stdout;
+}
+
 /** The one JSON object gh printed, or a rejected failure that names what was expected. */
 function jsonObject(ctx: BuildContext, what: string): Record<string, unknown> | ToolResult {
   try {
@@ -69,13 +78,15 @@ const OPS: readonly OpDef[] = [
     fields: { owner, repo, title, body, labels: field.strs('Labels to apply.'), type: field.str('Native issue type.') },
     required: ['owner', 'repo', 'title', 'body'],
     args: [
-      lit('-X', 'POST'), apiPath('repos/', { field: 'owner' }, '/', { field: 'repo' }, '/issues'),
+      // -i: the response's own status line + headers come first on stdout, so a failure's status is this request's
+      // metadata, not a token sniffed from message text
+      lit('-i'), lit('-X', 'POST'), apiPath('repos/', { field: 'owner' }, '/', { field: 'repo' }, '/issues'),
       kvField('-f', 'title', 'title'), kvField('-f', 'body', 'body'), kvField('-f', 'labels[]', 'labels', true), kvField('-f', 'type', 'type'),
     ],
     out: {
       kind: 'custom', shape: shapeOf({ number: Type.Number(), id: Type.Number() }),
       build: async ctx => {
-        const j = jsonObject(ctx, 'created issue'); if (isFailure(j)) { return j; }
+        const j = jsonObject({ ...ctx, stdout: stripHttpHeaders(ctx.stdout) }, 'created issue'); if (isFailure(j)) { return j; }
         if (!posInt(j['number']) || !posInt(j['id'])) { return bad('gh api issue create returned no numeric number and id'); }
         return { number: j['number'], id: j['id'] };
       },

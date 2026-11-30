@@ -69,7 +69,7 @@ test('compatibility exception 1, a failed typed create is not retried untyped un
 
 test('a typed create rejected as an unknown issue type is retried once untyped and reports typed false', async () => {
 	const ops = createGithubTracker('o', 'r').issueOps;
-	for (const stderr of ['HTTP 422: Validation Failed: issue type not enabled', 'HTTP 422: Unprocessable Entity: unknown issue type "Task"']) {
+	for (const stderr of ['gh: Validation Failed: issue type not enabled (HTTP 422)', 'gh: Unprocessable Entity: unknown issue type "Task" (HTTP 422)']) {
 		const seen: boolean[] = [];
 		installExecStandIn((_cmd, args) => {
 			if (args.some(a => a.endsWith('/issue-types'))) return '[{"name":"Task"}]';   // the repo type list is readable and offers the type, so the typed POST is attempted
@@ -399,7 +399,7 @@ test('each issueOps operation runs the expected gh argv and fails with the kind 
 	assert.deepEqual(await ops.readBody('o/r#4'), { ok: true, value: 'b' });
 	const created = await run(() => ops.create({ title: 't', body: 'b', labels: ['a'], issueType: 'Task' }));
 	assert.deepEqual(created[0], ['api', 'repos/o/r/issue-types'], 'a typed create reads the repo issue types first');
-	assert.deepEqual(created[1], ['api', '-X', 'POST', 'repos/o/r/issues', '-f', 'title=t', '-f', 'body=b', '-f', 'labels[]=a', '-f', 'type=Task']);
+	assert.deepEqual(created[1], ['api', '-i', '-X', 'POST', 'repos/o/r/issues', '-f', 'title=t', '-f', 'body=b', '-f', 'labels[]=a', '-f', 'type=Task']);
 
 	// Failure results: the operations that report come back as ok:false with the kind and message of the gh failure; the
 	// boolean and swallowing ones keep their result.

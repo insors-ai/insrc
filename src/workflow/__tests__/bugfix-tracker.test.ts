@@ -363,7 +363,7 @@ test('integration: configured repo -> create records the ref, close reads it bac
 		installExecStandIn((cmd, args) => {
 			cmds.push([cmd, ...args]);
 			const a = args.join(' ');
-			if (cmd === 'gh' && a.includes('api') && a.includes('POST') && /repos\/[^ ]+\/issues$/.test(String(args[3] ?? ''))) {
+			if (cmd === 'gh' && a.includes('api') && a.includes('POST') && /repos\/[^ ]+\/issues/.test(a)) {
 				return JSON.stringify({ number: 42, id: 9001 });
 			}
 			return '';

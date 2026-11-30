@@ -68,7 +68,7 @@ function makeFakeGh(opts: FakeOpts = {}) {
 			if (path.endsWith('/comments')) return JSON.stringify({ id: 4242 });
 			if (path.endsWith('/issues')) {                             // issue create via api
 				const hasType = args.some(a => a.startsWith('type='));
-				if (hasType && opts.failOnType === true) throw new Error('422 issue type not enabled');
+				if (hasType && opts.failOnType === true) throw new Error('gh: Validation Failed: issue type not enabled (HTTP 422)');
 				counter += 1;
 				return JSON.stringify({ number: counter, id: 1000 + counter });
 			}

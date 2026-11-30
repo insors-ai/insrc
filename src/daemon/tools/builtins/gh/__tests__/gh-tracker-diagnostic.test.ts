@@ -79,6 +79,17 @@ test('gh-tracker-diagnostic.test.ts: the status comes from gh\'s OWN last error 
 	bin = installStandInBin('gh', `echo 'gh: issue type service returned HTTP 422 (HTTP 500)' 1>&2; exit 1`);
 	r = await executeTool('gh_tracker', CREATE, deps);
 	assert.equal(r.failure?.status, 500);
+	// a statusless gh: error plus an unrelated warning mentioning HTTP 422 yields NO status (never scanned from text)
+	bin.restore(); cleanup(bin.dir);
+	bin = installStandInBin('gh', `echo 'warning: an earlier request got HTTP 422' 1>&2; echo 'gh: something went wrong' 1>&2; exit 1`);
+	r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.failure?.status, undefined);
+	// with -i the response status line on stdout is the authoritative status
+	bin.restore(); cleanup(bin.dir);
+	bin = installStandInBin('gh', `printf 'HTTP/2.0 422 Unprocessable Entity\\r\\nContent-Type: application/json\\r\\n\\r\\n{"errors":[{"field":"type"}]}' ; echo 'gh: Validation Failed' 1>&2; exit 1`);
+	r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.failure?.status, 422);
+	assert.deepEqual(r.failure?.errorFields, ['type']);
 });
 
 test('gh-tracker-diagnostic.test.ts: a diagnostic text of 5000 characters is cut to 4000 in failure.original by the seam and failure.message is unchanged', async () => {

@@ -304,6 +304,39 @@ test('positive control: a confirmed org owner with admin:org and no existing typ
 	} finally { cleanup(dir); }
 });
 
+test('ready org repo with a repo-only token: no admin:org demanded (types already present at repo level)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // org owner, repo list complete, no admin:org
+	try {
+		const report = await runTrackerSetup(REPO);
+		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'already', 'no scopes required: types complete, no project');
+		assert.equal(stepFor(report, 'issue-types')?.status, 'already');
+	} finally { cleanup(dir); }
+});
+
+test('unknown owner with a repo-only token: no org-scope refresh offered', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], ownerTypeFail: true, login: 'octo' }).fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const scopes = stepFor(report, 'oauth-scopes');
+		assert.equal(scopes?.status, 'already');
+		assert.ok(!/admin:org/.test(scopes?.detail ?? '') && !/admin:org/.test(scopes?.action ?? ''));
+	} finally { cleanup(dir); }
+});
+
+test('org that genuinely needs types, base setup (no --project): refresh asks only for admin:org', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	installExecStandIn(fakeGh({ scopes: ['repo'], existingTypes: [], repoTypes: ['Task'] }).fn);   // org owner, repo partial, org list empty, no admin:org, no project
+	try {
+		const report = await runTrackerSetup(REPO);
+		const scopes = stepFor(report, 'oauth-scopes');
+		assert.equal(scopes?.status, 'manual');
+		assert.equal(scopes?.action, 'gh auth refresh -h github.com -s admin:org', 'no project scopes when the project step is skipped');
+		assert.equal(stepFor(report, 'issue-types')?.status, 'manual');
+	} finally { cleanup(dir); }
+});
+
 // ---------------------------------------------------------------------------
 // (c) missing config — the step writes it
 // ---------------------------------------------------------------------------

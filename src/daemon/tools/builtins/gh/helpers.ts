@@ -197,12 +197,40 @@ export const GH_UNKNOWN_OUTCOME = 'the outcome is unknown; check the current sta
  * network failure, a sign-in failure, a plain non-zero exit): gh's own text is kept, and no message says that
  * nothing changed or that a value was not set.
  */
-/** The `field` values of the first parseable API errors array in gh's raw stdout or stderr lines — undefined when no
- *  JSON body with a nonempty errors array is present. Parsed from the raw text, never from the capped display copy. */
+/** The first complete JSON object embedded in `text` (brace-matched, string/escape aware), so a pretty-printed
+ *  multiline body preceded by header lines or followed by a CLI error line still parses. undefined when none. */
+function firstJsonObject(text: string): unknown {
+  let i = text.indexOf('{');
+  while (i >= 0) {
+    let depth = 0, inStr = false, esc = false, end = -1;
+    for (let k = i; k < text.length; k++) {
+      const c = text[k]!;
+      if (inStr) {
+        if (esc) esc = false;
+        else if (c === '\\') esc = true;
+        else if (c === '"') inStr = false;
+      } else if (c === '"') inStr = true;
+      else if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) { end = k + 1; break; } }
+    }
+    if (end > 0) {
+      const v = parseJson(text.slice(i, end));
+      if (v !== undefined) return v;
+    }
+    i = text.indexOf('{', i + 1);
+  }
+  return undefined;
+}
+
+/** The `field` values of the first parseable API errors array in gh's raw stdout or stderr — undefined when no
+ *  JSON body with a nonempty errors array is present. Parsed from the raw text (whole-document, so multiline JSON
+ *  works), never from the capped display copy. */
 function errorFieldsOf(o: GhOutcome): readonly string[] | undefined {
   const bodies: unknown[] = [];
-  const stdoutJson = parseJson(o.stdout);
+  const stdoutJson = parseJson(o.stdout) ?? firstJsonObject(o.stdout);
   if (stdoutJson !== undefined) bodies.push(stdoutJson);
+  const stderrJson = firstJsonObject(o.stderr);
+  if (stderrJson !== undefined) bodies.push(stderrJson);
   for (const line of o.stderr.split(/\r?\n/)) {
     const t = line.trim();
     if (!t.startsWith('{')) continue;
@@ -244,19 +272,19 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const text = `${o.stderr}\n${o.stdout}`;
   const probeText = o.probe?.output ?? '';
   const msg = o.stderr.trim() || o.stdout.trim() || `exit ${o.code}`;
-  // the HTTP status of gh's OWN error line (the last `gh: ... (HTTP NNN)` line), carried separately from the printable
-  // text so callers can require an authoritative status instead of matching the first digits anywhere in the diagnostic
+  // the HTTP status, carried separately from the printable text. Priority: (1) the response's own status line
+  // (`HTTP/2.0 422 ...`, printed by `gh api -i` at the top of stdout) — metadata of THIS request, immune to message
+  // text; (2) the suffix of gh's own error line (`gh: <message> (HTTP <status>)`, last HTTP token of the last gh: line).
+  // With neither, status stays undefined and callers must NOT retry: arbitrary text is never scanned for digits.
   let status: number | undefined;
-  for (const line of o.stderr.split(/\r?\n/)) {
-    if (!/^gh:/i.test(line.trim())) continue;
-    // gh's own format is `gh: <message> (HTTP <status>)` — the status is the LAST HTTP token of the line, so a message
-    // quoting an earlier "HTTP 422" cannot spoof it
-    const ms = [...line.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
-    if (ms.length > 0) status = Number(ms[ms.length - 1]![1]);
-  }
+  const respLine = /^HTTP\/\d+(?:\.\d+)?\s+(\d{3})\b/im.exec(`${o.stdout}\n${o.stderr}`);
+  if (respLine !== null) status = Number(respLine[1]);
   if (status === undefined) {
-    const all = [...o.stderr.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
-    if (all.length > 0) status = Number(all[all.length - 1]![1]);
+    for (const line of o.stderr.split(/\r?\n/)) {
+      if (!/^gh:/i.test(line.trim())) continue;
+      const ms = [...line.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
+      if (ms.length > 0) status = Number(ms[ms.length - 1]![1]);
+    }
   }
   const statusField = status !== undefined ? { status } : {};
   // the API errors array's fields, parsed from the RAW streams before any display cap, so the structured signal

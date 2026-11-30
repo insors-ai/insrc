@@ -313,7 +313,7 @@ async function runAll(s: ReturnType<typeof setupWithPlan>) {
 	return [await autoPushEpicOnHld(s.hldJson), await autoPushStoryOnLld(s.lldJson), await autoPushTasksOnPlan(s.planJson)];
 }
 
-const API_ISSUES = 'api -X POST repos/acme/demo/issues';
+const API_ISSUES = 'api -i -X POST repos/acme/demo/issues';
 const LABEL = (name: string): string => `label create ${name} --repo acme/demo --force`;
 const UNIT = (suffix: string): string => `insrc:unit:${HASH}${suffix}`;
 /** The guard's listing of every issue carrying the unit label. */
@@ -410,7 +410,7 @@ test('a failing lookup in front of the create is a failed result, never a throw,
 		assert.match(r.status === 'failed' ? r.reason : '', /cannot look up the issue for epic/);
 		const shapes = gh.calls.filter(c => c[0] === 'gh').map(shapeOf);
 		assert.ok(shapes.some(x => x.startsWith('issue list ')), 'the lookup ran');
-		assert.ok(!shapes.some(x => x.startsWith('api -X POST repos/acme/demo/issues ')), 'and no issue was created');
+		assert.ok(!shapes.some(x => x.startsWith('api -i -X POST repos/acme/demo/issues ')), 'and no issue was created');
 		assert.deepEqual(trackerOf(s.hldJson), {}, 'nothing persisted');
 	} finally { s.cleanup(); }
 });

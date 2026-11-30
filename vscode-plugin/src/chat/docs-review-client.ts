@@ -191,6 +191,16 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       // workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath (code review round
       // 3 finding 1 -- the daemon handler rejects that call outright).
       for (const p of res.presentable) correctionDocIds.add(p.artifactId);
+      // Code review round 5 finding 4: correctionDocIds is additive-only by design (round 4 finding 1 --
+      // it must survive an unrelated pending() refresh), but that also means it never forgets an id that
+      // WAS a correction target and no longer is (the artifact got corrected and returned to ordinary
+      // review). Self-heals here: whenever a NAME this call was asked about IS an id already in the
+      // cache, but the fresh daemon answer no longer names that id presentable, the cache entry is stale
+      // and is removed -- content(id) then falls through to the ordinary routes again. This only
+      // reconciles ids this call actually re-checked; the real fix is calling this again, not clearing
+      // speculatively.
+      const stillPresentable = new Set(res.presentable.map((p) => p.artifactId));
+      for (const name of names) if (correctionDocIds.has(name) && !stillPresentable.has(name)) correctionDocIds.delete(name);
       return res.presentable.map((p) => ({ requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const }));
     },
 
@@ -209,12 +219,20 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
         const meta = (ev.meta ?? {}) as Record<string, unknown>;
         const state = typeof meta['approvedAt'] === 'string' ? 'approved'
           : typeof meta['rejectedAt'] === 'string' ? 'rejected' : 'pending';
-        return {
+        // A correction target NEVER uses renderedMarkdown, even when it exists: that file is read
+        // separately from disk (delivery/handlers.ts's renderedMarkdownOf), independent of record.body --
+        // exactly the kind of staleness a hash-mismatch represents (code review round 5 finding 2). An
+        // ordinary document-less record (e.g. AMD, never a correction target) keeps preferring it, since
+        // for THAT kind the rendered file is the intentional, canonical content, not a stale shadow of it.
+        const markdown = correctionDocIds.has(idOrPath)
+          ? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`
           // A kind with no markdown renderer (e.g. TASK) answers renderedMarkdown: null -- the body itself
           // is what the user actually has to review (a correction target's whole point), so it is rendered
           // directly as a fenced JSON block rather than a placeholder that hides it entirely (code review
           // round 4 finding 1).
-          markdown: ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`,
+          : ev.renderedMarkdown ?? `# ${ev.artifactId}\n\n\`\`\`json\n${JSON.stringify(ev.body ?? {}, null, 2)}\n\`\`\`\n`;
+        return {
+          markdown,
           openQuestions: [],
           blocked: false,
           state,

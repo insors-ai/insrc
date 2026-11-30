@@ -1473,7 +1473,11 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     const run = (): Promise<void> =>
       summary !== undefined
         ? openDoc(ctx, target.artifactId, { kind: summary.kind, reveal: true })
-        : openDoc(ctx, target.artifactId, { path: target.mdPath, readOnly: true, reveal: true });
+        // Code review round 5 finding 1: target.mdPath is '' for a document-less correction target (never
+        // undefined), and openDoc's own `opts.path ?? artifactId` only falls back on null/undefined -- an
+        // empty string reached workflow.artifactContent as-is and was refused outright. Omitting `path`
+        // entirely when it is empty reaches the SAME undefined fallback openDoc's own default already handles.
+        : openDoc(ctx, target.artifactId, { ...(target.mdPath !== '' ? { path: target.mdPath } : {}), readOnly: true, reveal: true });
     ctx.openQueue = ctx.openQueue.then(run);
     await ctx.openQueue;
   }

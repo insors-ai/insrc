@@ -471,3 +471,48 @@ test('code review round 4 finding 1: a pending() refresh never wipes what correc
   assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
   assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'));
 });
+
+test('code review round 5 finding 2: a correction target NEVER uses renderedMarkdown, even when it exists and differs from the live body', async () => {
+  const ev = {
+    artifactId: 'DEF-abc-s1',
+    kind: 'DEF',
+    meta: {},
+    body: { description: 'the LIVE body, already hash-mismatched' },
+    renderedMarkdown: '# DEF\n\nstale rendered text, out of sync with the body above\n',
+  };
+  const { client } = fakeIpc((m) => {
+    if (m === 'workflow.correctionPresentable') {
+      return { presentable: [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef' }] };
+    }
+    if (m === 'workflow.deliveryEvidence') return ev;
+    return { error: 'x' };
+  });
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  await c.correctionPresentable(['DEF-abc-s1']);
+  const out = await c.content('DEF-abc-s1');
+  assert.ok(out.markdown.includes('"description": "the LIVE body, already hash-mismatched"'), out.markdown);
+  assert.ok(!out.markdown.includes('stale rendered text'), out.markdown);
+});
+
+test('code review round 5 finding 4: correctionPresentable() self-heals -- an id that is no longer presentable on a RE-CHECK is removed from the cache, and content() falls through to the ordinary path again', async () => {
+  let mismatched = true;
+  const view = { renderedMarkdown: '# def', openQuestions: [], approvable: true };
+  const { client } = fakeIpc((m) => {
+    if (m === 'workflow.correctionPresentable') {
+      return { presentable: mismatched ? [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef' }] : [] };
+    }
+    if (m === 'workflow.artifactContent') return view;
+    if (m === 'workflow.deliveryEvidence') return { artifactId: 'DEF-abc-s1', kind: 'DEF', meta: {}, body: {}, renderedMarkdown: null };
+    return { error: 'x' };
+  });
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  await c.correctionPresentable(['DEF-abc-s1']);
+  const first = await c.content('DEF-abc-s1');
+  assert.ok(first.markdown.includes('```json'), 'routed through the document-less, canonical-head path while still mismatched');
+
+  // The artifact got corrected: a RE-CHECK of the SAME id now answers "not presentable".
+  mismatched = false;
+  await c.correctionPresentable(['DEF-abc-s1']);
+  const second = await c.content('DEF-abc-s1');
+  assert.equal(second.markdown, '# def', 'the stale cache entry was removed; content() falls through to the ordinary artifactContent path again');
+});

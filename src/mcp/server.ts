@@ -1289,35 +1289,30 @@ export async function handleInsrcPresent(
 		// id — the review pane opens those through the daemon's evidence read
 		// (ISSUE-6dbf14435972af7a).
 		const openable = pending.artifacts;
-		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
-		// ambiguous: it is reported as not presented rather than guessed at.
-		const presented = names.filter((n) => openable.filter((a) => namesPending(n, a)).length === 1);
-		let notPending = names.filter((n) => !presented.includes(n));
-		// insrc_present's own pending-approval list is curated for the IDE review pane's contract: it
-		// excludes TASK entirely and filters out an already-approved head -- neither restriction belongs
-		// on a correction target (insrc_workflow_correct's own present-ask-approve prerequisite), so a
-		// name the pending list does not recognize falls back to this check before being reported absent.
-		// name -> the headHash the correction fallback read, so insrc_workflow_correct's own caller can bind
+		// Code review round 5 finding 3: correction eligibility is checked for EVERY declared name FIRST,
+		// not only ones the primary pending list leaves unresolved -- the SAME reordering already applied
+		// to the VS Code review presenter (round 4 finding 2). Without this, a name both on the ordinary
+		// pending list AND genuinely hash-mismatched was answered `presented` via the primary match alone,
+		// with no correctionDigests entry, even though the presenter opens that SAME name as a correction
+		// target -- leaving insrc_workflow_correct's own caller with no digest to bind to what was actually
+		// shown. Tolerant of an older daemon that does not yet know this method, or any other
+		// malformed/error reply: every name simply falls through to the ordinary match in that case.
+		// name -> the headHash the correction check read, so insrc_workflow_correct's own caller can bind
 		// its eventual call back to this exact preview (code review round 4 finding 3). Additive: absent
 		// entirely when nothing used the fallback, so an existing caller reading only presented/notPending
 		// sees no shape change.
 		const correctionDigests: Record<string, string> = {};
-		if (notPending.length > 0) {
-			// Tolerant of an older daemon that does not yet know this method, or any other malformed/error reply:
-			// a name simply stays notPending rather than this whole call failing on a daemon-shape surprise.
-			let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string }[] } | { error: string };
-			try { mismatched = await correctionPresentableWorkflow({ repo, names: notPending }, deps); }
-			catch { mismatched = { error: 'unreachable' }; }
-			if (!('error' in mismatched) && Array.isArray(mismatched.presentable)) {
-				// Exact match on requestedName: this handler resolves each declared name individually and
-				// deterministically, so there is no ambiguity to guess at the way namesPending's broader
-				// matching handles the primary pending list.
-				for (const p of mismatched.presentable) correctionDigests[p.requestedName] = p.headHash;
-				const resolved = new Set(mismatched.presentable.map((p) => p.requestedName));
-				presented.push(...notPending.filter((n) => resolved.has(n)));
-				notPending = notPending.filter((n) => !resolved.has(n));
-			}
-		}
+		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string }[] } | { error: string };
+		try { mismatched = await correctionPresentableWorkflow({ repo, names }, deps); }
+		catch { mismatched = { error: 'unreachable' }; }
+		const corrected = !('error' in mismatched) && Array.isArray(mismatched.presentable) ? mismatched.presentable : [];
+		for (const p of corrected) correctionDigests[p.requestedName] = p.headHash;
+		const correctedNames = new Set(corrected.map((p) => p.requestedName));
+		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
+		// ambiguous: it is reported as not presented rather than guessed at. A name the correction check
+		// already resolved is presented through THAT answer and never re-matched against the primary list.
+		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
+		const notPending = names.filter((n) => !presented.includes(n));
 		return { content: [{ type: 'text', text: JSON.stringify({ presented, notPending, ...(Object.keys(correctionDigests).length > 0 ? { correctionDigests } : {}) }) }] };
 	} catch (e) {
 		return err(`insrc_present: ${e instanceof Error ? e.message : String(e)}`);

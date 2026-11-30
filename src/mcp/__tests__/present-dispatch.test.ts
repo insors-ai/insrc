@@ -220,11 +220,22 @@ test('insrc_present falls back to workflow.correctionPresentable for a name the 
 	} finally { await daemon.close(); }
 });
 
-test('insrc_present never calls workflow.correctionPresentable when every name is already presented by the pending list', async () => {
-	const daemon = await fakeDaemonByMethod({ 'workflow.pending': PENDING });
+test("insrc_present checks correction eligibility for EVERY name (code review round 5 finding 3), even one the pending list already presents, but a name correction does not resolve still opens through the ordinary pending match", async () => {
+	const daemon = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
 	try {
 		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
 		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] });
-		assert.deepEqual(daemon.seen, ['workflow.pending'], 'the fallback is skipped entirely once nothing is left unresolved');
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+	} finally { await daemon.close(); }
+});
+
+test('insrc_present: a name BOTH on the ordinary pending list AND genuinely hash-mismatched is presented with a correctionDigests entry -- the correction answer wins, consistent with the VS Code presenter (code review round 5 finding 3)', async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING, // LLD-abc-s5 is on the ordinary list too
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'LLD-abc-s5', artifactId: 'LLD-abc-s5', mdPath: '', headHash: 'deadbeef' }] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [], correctionDigests: { 'LLD-abc-s5': 'deadbeef' } });
 	} finally { await daemon.close(); }
 });

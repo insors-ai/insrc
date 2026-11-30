@@ -131,3 +131,23 @@ test('e48813af5ed4f9e0/s1: the presented list rides on docs-content, list-row op
   assert.deepEqual(afterDispose.payload['presented'], ['CR-abc-s7'], 'after dispose the presented list was cleared and the new quiet open starts fresh');
   host.dispose();
 });
+
+test('code review round 5 finding 1: openArtifact with an empty mdPath (a document-less correction target) calls content() with the artifact id, never an empty string', async () => {
+  const fc = fakeChannel();
+  const contentCalls: string[] = [];
+  const client: DocsReviewClient = {
+    async pending() { return []; }, // TASK is never on the ordinary pending list
+    async content(idOrPath: string): Promise<DocsContent> {
+      contentCalls.push(idOrPath);
+      return { markdown: '# body', openQuestions: [], blocked: false };
+    },
+    async decide(): Promise<ReviewDecisionResult> {
+      return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
+    },
+  };
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
+  host.openArtifact({ artifactId: 'TASK-abc-s1-t1', mdPath: '', quiet: true, presentKey: 'TASK-abc-s1-t1#1' });
+  await tick(); await tick();
+  assert.deepEqual(contentCalls, ['TASK-abc-s1-t1'], 'content() is called with the real artifact id, never the empty mdPath sentinel');
+  host.dispose();
+});

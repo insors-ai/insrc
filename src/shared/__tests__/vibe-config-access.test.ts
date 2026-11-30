@@ -1043,6 +1043,50 @@ test("upsertServer refuses to UPDATE an existing entry whose 'args' is already d
   assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML');
 });
 
+test('upsertServer refuses an update when an UNRELATED table intervenes between the entry and its own trailing [mcp_servers.args] sub-table -- TOML still attaches the sub-table to this entry, skipping over the unrelated table, not stopping at it (code review P1, round 3)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\n\n[other]\nkey = "value"\n\n[mcp_servers.args]\nmode = "one"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', args: ['probe.js'] });
+  assert.ok('kind' in result && result.kind === 'refused', 'refuses even though an unrelated [other] table sits between the entry and its own sub-table');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'the file is left completely untouched');
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')), 'the untouched file is still valid TOML');
+});
+
+test('upsertServer does NOT mistake text inside an unrelated multi-line string value for a real dotted-key conflict -- a line that merely LOOKS like "command.path = ..." inside a notes value never blocks updating the REAL command field (code review P2, round 3)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, [
+    '[[mcp_servers]]',
+    'name = "insrc"',
+    'command = "old"',
+    'notes = """',
+    'some text',
+    'command.path = "example"',
+    'more text',
+    '"""',
+    '',
+  ].join('\n'));
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', command: 'node' });
+  assert.ok('kind' in result && result.kind === 'written', 'the fake dotted-key text lives inside a string value, not a real line, so the update must succeed');
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /command\.path = "example"/, 'the multi-line string\'s own content, including its fake-looking line, survives verbatim');
+  assert.doesNotThrow(() => parseToml(finalText));
+});
+
+test("upsertServer does NOT refuse an update that only touches 'args' just because a DIFFERENT field ('command') is already dotted -- the collision check only fires for the field the merge is actually about to insert (code review P2, round 3)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand.path = "old"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.upsertServer({ name: 'insrc', args: ['x'] });
+  assert.ok('kind' in result && result.kind === 'written', "the update only inserts 'args', which has no conflict -- the unrelated dotted 'command.path' must not block it");
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /command\.path = "old"/, "the untouched dotted 'command.path' line survives");
+  assert.doesNotThrow(() => parseToml(finalText));
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

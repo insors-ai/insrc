@@ -235,7 +235,8 @@ export class ControllerStore {
     if (process.platform !== 'win32' && (lstatSync(root).mode & 0o7777) !== 0o700) {
       throw new InstallerError('runtime-invalid', 'Runtime finalization requires the exact root0700 permission-transition state');
     }
-    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.verificationMs);
+    // Finalization spans two bounded reads and a durable permission change.
+    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.networkMs);
     const signal = external ? AbortSignal.any([deadline, external]) : deadline;
     const { verifyRuntimeEntry } = await import('./runtime-store.js');
     const { closedRuntimeOperation } = await import('./runtime-acquire.js');

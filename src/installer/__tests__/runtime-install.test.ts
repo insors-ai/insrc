@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import io from 'node:fs/promises';
@@ -42,21 +43,30 @@ async function transport(): Promise<DownloadTransport> {
 }
 const noNetwork: DownloadTransport = async () => { throw Error('network must not be reached'); };
 
+function mockRuntimeClock(t: TestContext) {
+  let now = 0;
+  const deadlines: { expiresAt: number; controller: AbortController }[] = [];
+  t.mock.method(AbortSignal, 'timeout', (delay: number) => {
+    const controller = new AbortController();
+    deadlines.push({ expiresAt: now + delay, controller });
+    return controller.signal;
+  });
+  return (elapsed: number) => {
+    now += elapsed;
+    for (const deadline of deadlines) {
+      if (deadline.expiresAt <= now) deadline.controller.abort(new DOMException('Simulated elapsed operation budget', 'TimeoutError'));
+    }
+  };
+}
+
 test('runtime publication gives durable protection its work budget while reads and cancellation stay bounded', { skip: process.platform === 'win32' ? 'Windows native qualification is deferred' : false }, async t => {
   for (const expireWork of [false, true]) {
     const f = await setup(), open = io.open; let store: ControllerStore | undefined;
     try {
       store = ControllerStore.acquire(f.location);
       const stage = await stageRuntime(store, identity, { transport: await transport() });
-      let now = 0, advanced = false, phase: 'protection' | 'read' = 'protection';
-      const clocks: { expiresAt: number; controller: AbortController }[] = [];
-      const advance = (elapsed: number) => {
-        now += elapsed;
-        for (const clock of clocks) if (clock.expiresAt <= now) clock.controller.abort(new DOMException('Simulated elapsed operation budget', 'TimeoutError'));
-      };
-      t.mock.method(AbortSignal, 'timeout', (delay: number) => {
-        const controller = new AbortController(); clocks.push({ expiresAt: now + delay, controller }); return controller.signal;
-      });
+      let advanced = false, phase: 'protection' | 'read' = 'protection';
+      const advance = mockRuntimeClock(t);
       t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
         const handle = await open(...args);
         return new Proxy(handle, { get(file, key) {
@@ -183,8 +193,16 @@ test('runtime root-only interrupted native publication is retained and finalized
     });
     store.close(); store = ControllerStore.acquire(f.location);
     const changed: string[] = [];
+    const advance = mockRuntimeClock(t);
+    const verificationModes: number[] = [];
     t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
       const handle = await open(...args);
+      if (String(args[0]) === paths.completion && verificationModes.length < 2) {
+        // The transition and strict checks each fit their read budget, but exceed
+        // a single read budget together. Later launch resolution adds no delay.
+        verificationModes.push(fs.lstatSync(paths.root).mode & 0o7777);
+        advance(RUNTIME_LIMITS.verificationMs * 0.75);
+      }
       return new Proxy(handle, { get(file, key) {
         if (key === 'chmod') return async (value: number) => { changed.push(String(args[0])); return file.chmod(value); };
         const value = Reflect.get(file, key); return typeof value === 'function' ? value.bind(file) : value;
@@ -192,6 +210,7 @@ test('runtime root-only interrupted native publication is retained and finalized
     }); syncBuiltinESMExports();
     const runtime = await ensurePrivateRuntime(store, identity, { transport: noNetwork });
     assert.equal(runtime.node, join(paths.directory, identity.relativeExecutable));
+    assert.deepEqual(verificationModes, [0o700, 0o500]);
     assert.deepEqual(changed, [paths.root]);
     assert.equal(fs.lstatSync(paths.root).ino, before.ino);
     assert.equal(fs.lstatSync(paths.root).mode & 0o7777, 0o500);

@@ -1,0 +1,85 @@
+{
+  "archiveSha256": "d9ffcc7568be64d00135ea2bf41b0b250825008fa8ced950af596953ebcba11c",
+  "archiveBytes": 3198078,
+  "files": 73,
+  "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "target": {
+    "os": "linux",
+    "arch": "arm64",
+    "baseline": "ubuntu22.04-orbstack-arm64"
+  },
+  "startedAt": "2026-11-30T08:33:41.703Z",
+  "finishedAt": "2026-11-30T09:52:04.085Z",
+  "sourceDigests": {
+    "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+    "outputFingerprint": "e5d75937a010499ddb26b70b1e1a076047642f598f4aa539be1f44519dfcfc5b",
+    "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+  },
+  "runs": [
+    {
+      "prefix": "q4/iq-yMB2xL/.insrc/tmp/test-harness/runs/8fce229d-e85b-45e0-943e-06f290dfa725",
+      "children": 10,
+      "matchedOriginalIds": true,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      },
+      "nonzero": []
+    },
+    {
+      "prefix": "q4/iq-yMB2xL/source-worker-evidence",
+      "children": 25,
+      "matchedOriginalIds": true,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      },
+      "nonzero": []
+    },
+    {
+      "prefix": "src/.insrc/tmp/test-harness/runs/7146221a-f6b2-4bb9-a7ae-c4f9dd009409",
+      "children": 11,
+      "matchedOriginalIds": true,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      },
+      "nonzero": []
+    }
+  ],
+  "bootstrapTap": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "sourceWorkerClosureDigestsVerified": true,
+  "sourcePrepared": true,
+  "inventoryDigestVerified": true,
+  "applicationOnlyInventory": true,
+  "inventoryFiles": 55219,
+  "payloadBytes": 2226802475,
+  "publicManifestVersion": 1,
+  "receiptVersion": 2,
+  "releaseEnablement": false,
+  "daemonActivationTested": false,
+  "ollamaInstalledOrStarted": false,
+  "homeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/home/insrctest/i29-k5fi9haj/q4/iq-yMB2xL/hILnUh5",
+    "actorDisposition": "original-scope-confirmed-closed"
+  }
+}

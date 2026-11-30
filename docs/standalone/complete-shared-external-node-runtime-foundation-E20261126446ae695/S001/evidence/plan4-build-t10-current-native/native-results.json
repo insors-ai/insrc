@@ -1,0 +1,83 @@
+{
+  "qualificationSource": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "sourceInputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+  "bothNativeResults": "pass",
+  "platforms": {
+    "macos": {
+      "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+      "target": {
+        "os": "darwin",
+        "arch": "arm64",
+        "baseline": "macos27.2.1-utm-arm64"
+      },
+      "sourceDigests": {
+        "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+        "outputFingerprint": "dc80296b738ad43ef848c7a464837c252eef05464b11256023b10d10c508c8c2",
+        "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+      },
+      "startedAt": "2026-11-30T00:42:03.105Z",
+      "finishedAt": "2026-11-30T03:10:29.438Z",
+      "archiveSha256": "a2a16b097dcdbdd208c91971cdc8ccecc40613ba97fa34527a290974f8eca9d0",
+      "bootstrapTap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "inventoryFiles": 55099,
+      "payloadBytes": 1742985837,
+      "homeCleanup": {
+        "status": "disposed",
+        "capturedOriginalRoot": "/Users/insrc/i29-bzKFGI/q2/iq-bdcUem/hxFcy7n",
+        "actorDisposition": "original-scope-confirmed-closed"
+      },
+      "recordedOriginalCommandIdentities": 46,
+      "runId": "4c6116a7-17f9-4fb2-baf6-2b08aeee7003"
+    },
+    "linux": {
+      "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+      "target": {
+        "os": "linux",
+        "arch": "arm64",
+        "baseline": "ubuntu22.04-orbstack-arm64"
+      },
+      "sourceDigests": {
+        "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+        "outputFingerprint": "e5d75937a010499ddb26b70b1e1a076047642f598f4aa539be1f44519dfcfc5b",
+        "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+      },
+      "startedAt": "2026-11-30T08:33:41.703Z",
+      "finishedAt": "2026-11-30T09:52:04.085Z",
+      "archiveSha256": "d9ffcc7568be64d00135ea2bf41b0b250825008fa8ced950af596953ebcba11c",
+      "bootstrapTap": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "inventoryFiles": 55219,
+      "payloadBytes": 2226802475,
+      "homeCleanup": {
+        "status": "disposed",
+        "capturedOriginalRoot": "/home/insrctest/i29-k5fi9haj/q4/iq-yMB2xL/hILnUh5",
+        "actorDisposition": "original-scope-confirmed-closed"
+      },
+      "recordedOriginalCommandIdentities": 46,
+      "runId": "8fce229d-e85b-45e0-943e-06f290dfa725",
+      "nativeShell": "/usr/bin/dash",
+      "signals": [
+        "SIGINT",
+        "SIGTERM",
+        "SIGHUP"
+      ]
+    }
+  },
+  "scope": "Shared external Node runtime preparation and installed consumers for S1/S2; S4/T3 integration pending human foundation BUILD approval.",
+  "windowsAndX64Deferred": true,
+  "releaseEnablement": false,
+  "daemonActivationTested": false,
+  "ollamaInstalledOrStarted": false,
+  "previousFailedRunsRetained": true
+}

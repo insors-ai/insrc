@@ -1,0 +1,57 @@
+[
+  {
+    "file": "README.md",
+    "sha256": "f74909b584433a8ce92aca4ac776f0665c33639cc1b5113a08329bbe82d044de",
+    "bytes": 1912
+  },
+  {
+    "file": "linux-audit.json",
+    "sha256": "b98aeede6bfedc736212cf28f250003a6a2f739c4ade9e656e9fd897e964bed4",
+    "bytes": 2592
+  },
+  {
+    "file": "linux-original-foreground-closure.json",
+    "sha256": "9cef617e226b05d960c50a4597c2c954720e8db4f2a83c692e745db69471d0dd",
+    "bytes": 2385
+  },
+  {
+    "file": "linux-original-identities.json",
+    "sha256": "f8c8b529d85261589c4cfca5ee013d8bdb66ac4b8d31cb85f2917f3a273d3f26",
+    "bytes": 997
+  },
+  {
+    "file": "linux-prelaunch-error-closure.json",
+    "sha256": "b545cc749e5d639032b5e2db4cada60da9f0f240f49fc692d537bb58f1d42e05",
+    "bytes": 2385
+  },
+  {
+    "file": "linux-prelaunch-path-correction.json",
+    "sha256": "3223d012fa1d579ea0ab546092d5f211821d384da10231f1feac79c6c4b23b0b",
+    "bytes": 137
+  },
+  {
+    "file": "linux-raw.tar.gz",
+    "sha256": "d9ffcc7568be64d00135ea2bf41b0b250825008fa8ced950af596953ebcba11c",
+    "bytes": 3198078
+  },
+  {
+    "file": "macos-audit.json",
+    "sha256": "a2a682463073b9a91aaf9d7b123b464e0ede1fde537302361c9c4dd2e86cc5f9",
+    "bytes": 2583
+  },
+  {
+    "file": "macos-original-identities.json",
+    "sha256": "098029881de53d4b0663ee2a0322f655879fd2ae4ce0dea72e00efb718ed4949",
+    "bytes": 997
+  },
+  {
+    "file": "macos-raw.tar.gz",
+    "sha256": "a2a16b097dcdbdd208c91971cdc8ccecc40613ba97fa34527a290974f8eca9d0",
+    "bytes": 3196973
+  },
+  {
+    "file": "native-results.json",
+    "sha256": "27ef43a63937b49b041dcd5d1f2ace02404254db6cfcd2e35cea67c9633b568f",
+    "bytes": 3101
+  }
+]

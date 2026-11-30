@@ -301,6 +301,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
+      // A head that records rows but a missing/empty rows file is DAMAGED, not an empty session:
+      // reading it as empty would let callers treat the session as smaller than it is.
+      const rowsStat = fs.stat(p.rows);
+      if ((head.rows ?? 0) > 0 && (rowsStat === undefined || rowsStat.size === 0) && rows.length === 0) {
+        if (!warnedHeads.has(p.head)) {
+          warnedHeads.add(p.head);
+          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} is missing or empty; the session is treated as damaged`);
+        }
+        cache.delete(id);
+        return undefined;
+      }
       const session = sessionOf(head, rows);
       tracked.set(session, { count: rows.length });
       rowsSeen.set(id, bytes);

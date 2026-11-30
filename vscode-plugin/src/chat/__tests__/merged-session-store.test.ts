@@ -574,6 +574,35 @@ test('createVerifiedStore over REAL file stores: a corrupted (unreadable, unlist
   }
 });
 
+test('createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(root, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+    const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+    const seed = local.create('claude');
+    local.save({ ...seed, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('b', '2026-01-01T00:00:02.000Z')] });
+    fallback.save({ ...seed, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('c', '2026-01-01T00:00:03.000Z')] });
+    // Delete the local rows file: the intact head still records 2 rows — damaged, not empty.
+    const rowsPath = sessionPaths(join(root, 'local'), seed.id).rows;
+    const goodRows = readFileSync(rowsPath, 'utf8');
+    rmSync(rowsPath);
+    assert.equal(local.get(seed.id), undefined, 'intact head + missing rows file reads as DAMAGED (undefined), not as an empty session');
+    store.append(seed.id, r('d', '2026-01-01T00:00:04.000Z')); // fallback becomes [a,c,d]
+    assert.equal(promoted.ids().has(seed.id), false, 'an unreadable local source blocks promotion — every([]) is not completeness');
+    writeFileSync(rowsPath, goodRows); // rows file restored
+    assert.deepEqual(
+      store.get(seed.id)!.transcript.map((x) => x.text).sort(),
+      ['a', 'b', 'c', 'd'],
+      'after recovery the union read shows every row — b was never permanently hidden',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

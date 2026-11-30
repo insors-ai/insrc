@@ -1,0 +1,129 @@
+/**
+ * ISSUE-b16c94b48deb035a — unit suite for createMergedChatSessionStore: the project-local
+ * primary store plus the legacy global store, merged for reads and routed for writes.
+ *
+ * Run: npx tsx --test vscode-plugin/src/chat/__tests__/merged-session-store.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createInMemoryChatSessionStore, createMergedChatSessionStore, type ChatSession, type ChatSessionStore } from '../session-store.js';
+
+const ids = (prefix: string): { genId: () => string } => {
+  let n = 0;
+  return { genId: () => `${prefix}-${++n}` };
+};
+
+function pair(): { primary: ChatSessionStore; legacy: ChatSessionStore; merged: ChatSessionStore } {
+  const primary = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('p') });
+  const legacy = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('g') });
+  return { primary, legacy, merged: createMergedChatSessionStore(primary, legacy) };
+}
+
+const row = (at: string): ChatSession['transcript'][number] => ({ role: 'user', text: 'hi', at });
+
+/** Persist one transcript row on an already-saved session (append + save, as the panel does). */
+function addRow(store: ChatSessionStore, id: string, at: string): void {
+  const s = store.get(id);
+  assert.ok(s, `session ${id} must exist`);
+  store.append(id, row(at));
+  store.save(s);
+}
+
+/** A draft is not in the store yet: push the row on the object itself, then save (first save). */
+function saveDraftWithRow(store: ChatSessionStore, draft: ChatSession, at: string): void {
+  draft.transcript.push(row(at));
+  store.save(draft);
+}
+
+test('new sessions (create/draft + first save) go only to the project-local primary', () => {
+  const { primary, legacy, merged } = pair();
+  const d = merged.draft('claude');
+  assert.equal(primary.get(d.id), undefined, 'a draft is not persisted until saved');
+  assert.equal(merged.get(d.id), undefined, 'a draft is not readable through the merged store either');
+  saveDraftWithRow(merged, d, '2026-01-01T00:00:00.000Z');
+  assert.ok(primary.get(d.id), 'the first save lands in the project-local store');
+  assert.equal(legacy.get(d.id), undefined, 'nothing is written to the legacy global store');
+  assert.equal(legacy.list().length, 0);
+  assert.equal(merged.list().length, 1);
+  assert.equal(merged.hasMessages(d.id), true);
+});
+
+test('list() merges legacy + primary, deduplicated by id with the primary winning', () => {
+  const { primary, legacy, merged } = pair();
+  const old = legacy.create('claude');
+  addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  const fresh = merged.create('codex');
+  addRow(merged, fresh.id, '2026-01-01T00:00:01.000Z');
+  // A session under the same id in both stores: the primary's copy wins.
+  const dup = legacy.create('vibe');
+  addRow(legacy, dup.id, '2026-01-01T00:00:02.000Z');
+  primary.save({ ...dup, title: 'project copy' }); // same id in both stores
+  const chats = merged.list();
+  assert.equal(chats.length, 3, 'legacy-only + primary-only + shared (deduped)');
+  const shared = chats.find((c) => c.id === dup.id);
+  assert.equal(shared?.title, 'project copy', 'primary wins on a shared id');
+  assert.ok(chats.some((c) => c.id === old.id), 'legacy sessions stay listed');
+  assert.ok(chats.some((c) => c.id === fresh.id), 'project sessions are listed');
+});
+
+test('get()/hasMessages() fall back to the legacy store', () => {
+  const { legacy, merged } = pair();
+  const old = legacy.create('claude');
+  addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  assert.equal(merged.get(old.id)?.id, old.id, 'a legacy session is readable through the merged store');
+  assert.equal(merged.hasMessages(old.id), true);
+  assert.equal(merged.hasMessages('nope'), false);
+  const d = merged.draft('claude');
+  assert.equal(merged.hasMessages(d.id), false, 'an unsaved draft has no messages');
+});
+
+test('writes to an existing legacy session stay in the legacy store (no copy into the project)', () => {
+  const { primary, legacy, merged } = pair();
+  const old = legacy.create('claude');
+  addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  const s = merged.get(old.id);
+  assert.ok(s);
+  s.title = 'renamed legacy chat';
+  merged.save(s);
+  merged.append(old.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+  merged.setStatus(old.id, 'done');
+  assert.equal(primary.get(old.id), undefined, 'the legacy session is not copied to the project dir');
+  assert.equal(legacy.get(old.id)?.title, 'renamed legacy chat');
+  assert.equal(legacy.get(old.id)?.transcript.length, 2, 'append routed to the owning store');
+  assert.equal(legacy.get(old.id)?.status, 'done', 'setStatus routed to the owning store');
+});
+
+test('writes to a primary-owned session stay in the primary store', () => {
+  const { primary, legacy, merged } = pair();
+  const s0 = merged.create('claude');
+  addRow(merged, s0.id, '2026-01-01T00:00:00.000Z');
+  const s = merged.get(s0.id);
+  assert.ok(s);
+  s.title = 'renamed project chat';
+  merged.save(s);
+  assert.equal(primary.get(s0.id)?.title, 'renamed project chat');
+  assert.equal(legacy.get(s0.id), undefined);
+});
+
+test('activeChats() merges both stores, deduplicated by id with the primary winning', () => {
+  const { primary, legacy, merged } = pair();
+  const old = legacy.create('claude');
+  addRow(legacy, old.id, '2026-01-01T00:00:00.000Z');
+  legacy.setStatus(old.id, 'working');
+  const fresh = merged.create('codex');
+  addRow(merged, fresh.id, '2026-01-01T00:00:01.000Z');
+  merged.setStatus(fresh.id, 'working');
+  const actives = merged.activeChats();
+  assert.deepEqual(actives.map((a) => a.id).sort(), [fresh.id, old.id].sort());
+  assert.ok(primary.get(fresh.id) && legacy.get(old.id));
+});
+
+test('list() is ordered by updatedAt descending across both stores', () => {
+  const { legacy, merged } = pair();
+  const old = legacy.create('claude');
+  addRow(legacy, old.id, '2026-01-03T00:00:00.000Z'); // newer row
+  const fresh = merged.create('codex');
+  addRow(merged, fresh.id, '2026-01-02T00:00:00.000Z'); // older row
+  const chats = merged.list();
+  assert.deepEqual(chats.map((c) => c.id), [old.id, fresh.id], 'newest updatedAt first, across stores');
+});

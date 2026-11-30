@@ -3,9 +3,10 @@
  *
  * The persisted ChatSession record + the store interface every chat surface reads
  * (S005 history/provider, S006 edit-mode). Chat history is kept EXTENSION-LOCAL
- * (k3), never in the daemon graph/config store. The extension keeps it in files under
- * ~/.insrc/chat-sessions (session-file-store.ts); the Memento binding below is the store the
- * tests build on, and its keys are what the one-time migration out of globalState reads.
+ * (k3), never in the daemon graph/config store. The extension keeps NEW sessions in files under
+ * <workspace>/.insrc/chat-sessions and still reads the legacy global ~/.insrc/chat-sessions
+ * (session-file-store.ts, merged by createMergedChatSessionStore); the Memento binding below is
+ * the store the tests build on, and its keys are what the one-time migration out of globalState reads.
  * A missing/corrupt entry degrades to empty rather than throwing (durability NFR).
  *
  * vscode-free: the store depends only on the structural {@link MementoLike} shape,
@@ -576,4 +577,40 @@ export function createInMemoryChatSessionStore(deps?: {
     },
   };
   return createMementoChatSessionStore({ memento, ...(deps ?? {}) });
+}
+
+/**
+ * ISSUE-b16c94b48deb035a: a project-scoped view over the legacy global store. `primary` is the
+ * project-local store (`<workspace>/.insrc/chat-sessions`); `legacy` is the old global one
+ * (`~/.insrc/chat-sessions`). NEW sessions (create/draft and their first save) go only to the
+ * primary. Reads merge both, deduplicated by id with the primary winning, so history shows the
+ * current project's sessions plus everything already in the global dir — no migration, no
+ * per-session tag. A write (save/append/setStatus) is routed to the store that already owns the
+ * id (primary first, else legacy), so an existing global session is updated where it lives and is
+ * never copied into the project dir; an unknown id is written to the primary.
+ */
+export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: ChatSessionStore): ChatSessionStore {
+  /** The store that owns an existing id: primary when it has it, else legacy, else primary (a new id). */
+  const ownerOf = (id: string): ChatSessionStore =>
+    primary.get(id) !== undefined ? primary : legacy.get(id) !== undefined ? legacy : primary;
+  /** Merge two id-keyed lists, `first` winning on a shared id. */
+  const mergeById = <T extends { readonly id: string }>(first: ReadonlyArray<T>, second: ReadonlyArray<T>): T[] => {
+    const out = new Map<string, T>();
+    for (const e of second) out.set(e.id, e);
+    for (const e of first) out.set(e.id, e);
+    return [...out.values()];
+  };
+  const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
+  return {
+    // New sessions are always created in the project-local store.
+    create: (provider, run) => primary.create(provider, run),
+    draft: (provider, run) => primary.draft(provider, run),
+    get: (id) => primary.get(id) ?? legacy.get(id),
+    list: () => mergeById(primary.list(), legacy.list()).sort(byUpdatedDesc),
+    hasMessages: (id) => primary.hasMessages(id) || legacy.hasMessages(id),
+    append: (id, entry) => ownerOf(id).append(id, entry),
+    save: (session) => ownerOf(session.id).save(session),
+    setStatus: (id, status) => ownerOf(id).setStatus(id, status),
+    activeChats: (nowMs) => mergeById(primary.activeChats(nowMs), legacy.activeChats(nowMs)),
+  };
 }

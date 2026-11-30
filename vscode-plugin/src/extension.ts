@@ -81,6 +81,8 @@ import { randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
+import { createMergedChatSessionStore } from './chat/session-store.js';
+import { ensureGitInfoExclude, projectChatSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -640,10 +642,12 @@ export function activate(context: vscode.ExtensionContext): void {
   // registered outside the gate, can receive it.
   let docsReviewHost: DocsReviewHost | undefined;
   if (chatEnabled) {
-    // Chat sessions are kept in files under ~/.insrc/chat-sessions (ISSUE-c96a97a2): VS Code stores
-    // all of an extension's globalState as one value, so a session kept there was rewritten whole,
-    // with every other session, on each save. Sessions still in globalState are moved to the files
-    // first; one that could not be moved stays there and is tried again at the next start.
+    // Chat sessions are kept in files — NEW ones under <workspace>/.insrc/chat-sessions, with the
+    // legacy global ~/.insrc/chat-sessions still readable (ISSUE-b16c94b48deb035a; ISSUE-c96a97a2
+    // moved them out of globalState): VS Code stores all of an extension's globalState as one value,
+    // so a session kept there was rewritten whole, with every other session, on each save. Sessions
+    // still in globalState are moved to the legacy files first; one that could not be moved stays
+    // there and is tried again at the next start.
     // S005: the history is capped; save() evicts the oldest non-active sessions beyond the cap.
     // Each chat session's CLI output goes to ONE rolling file under ~/.insrc/chat-output (turns
     // are segments in it), so nothing is lost when a turn runs long or the window reloads. A
@@ -672,17 +676,22 @@ export function activate(context: vscode.ExtensionContext): void {
     const closeEditor = (): Promise<void> => scratchShutdown ??= scratchEditor.dispose();
     closeScratchEditor = closeEditor;
     context.subscriptions.push({ dispose: () => { void closeEditor().catch(() => panelLog.warn('Scratchpad editor disposal failed; pending recovery is retained.')); } });
+    // ISSUE-b16c94b48deb035a: chat sessions live in the PROJECT now. NEW sessions are written only
+    // to <workspace>/.insrc/chat-sessions (kept out of git through .git/info/exclude, so the
+    // working tree stays clean), while the legacy global ~/.insrc/chat-sessions stays readable:
+    // the merged store lists both (deduplicated by id, project-local winning) and routes each
+    // write to the store that already owns the session. No schema change, no migration.
+    const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
+    ensureGitInfoExclude(chatProjectRoot, undefined, (msg) => panelLog.warn(msg));
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
-    const chatStore = createFileChatSessionStore({
-      root: chatSessionsRoot,
-      logger: panelLog,
-      maxSessions: 200,
-      onEvict: (id) => {
-        void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
-        void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
-      },
-    });
+    const onSessionEvict = (id: string): void => {
+      void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
+      void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
+    };
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
+    const projectChatStore = createFileChatSessionStore({ root: projectChatSessionsRoot(chatProjectRoot), logger: panelLog, maxSessions: 200, onEvict: onSessionEvict });
+    const chatStore = createMergedChatSessionStore(projectChatStore, legacyChatStore);
     const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
     const chatProviders = createProviderRegistry({
       spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,

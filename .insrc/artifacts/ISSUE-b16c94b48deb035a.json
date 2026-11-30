@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796035232414-2m4cw9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T10:40:35.307Z",
+    "epicCreatedAt": "2026-11-30T10:40:35.307Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 2892,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "b16c94b48deb035a",
+    "epicSlug": "chat-history-dropdown-shows-sessions-from",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "1976e8e03ffdb9dd2ae91527d5ac292e74adcccfbaa6e2e5d6d067621d8bf4fa",
+        "at": "2026-11-30T11:05:00.000Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T10:51:36.779Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "d5a433047dc3439f",
+      "storyId": "s1",
+      "slug": "STORY-d5a433047dc3439f-s1"
+    }
+  },
+  "body": {
+    "title": "Chat history dropdown shows sessions from other projects",
+    "reproduction": "Open the insrc chat panel in project A, have a few chats (they appear in the history dropdown). Then open a VS Code window on project B and open the chat panel: the history dropdown still lists project A's sessions. Expected: only the current project's chats. Observed: all sessions from ~/.insrc/chat-sessions, because the store root is global and nothing tags a session with its project.",
+    "rootCause": "Chat sessions are kept in one global directory ~/.insrc/chat-sessions (extension.ts:675), shared by every VS Code window. ChatSession (session-store.ts:120) has no project field, and the history feed posts deps.store.list() filtered only by hasMessages (chat-panel.ts:768), so every window lists every project's sessions.",
+    "fixIntent": "Scope chat history to the current project by moving session storage into the project itself: new chat sessions are written only to `<workspace>/.insrc/chat-sessions` (excluded via the project's .git/info/exclude, so the repo working tree stays clean), while the history read merges the legacy global ~/.insrc/chat-sessions (extension.ts:675) with the project-local dir, deduplicating by session id with the project-local copy winning. No schema change and no migration: existing global sessions stay readable as-is, nothing is tagged or rewritten. The chatKeep sweep keep-set keeps scanning the global dir unchanged."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/extension.ts:675-688"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-store.ts:120-160"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:768"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:224"
+    }
+  ]
+}

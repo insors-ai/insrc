@@ -6,6 +6,7 @@ import { ScratchFindView } from '../../scratch-find-view.js';
 import { projectScratchFind, mapScratchFindRange, SCRATCH_FIND } from '../../scratch-find.js';
 import { ScratchFindIndex } from '../../scratch-find-worker.js';
 import type { ScratchFindPresentation } from '../../scratch-find-client.js';
+import { ScratchFindSession, createScratchFindWorker } from '../../scratch-find-client.js';
 import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
 const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
 const ensure=(condition:unknown,message:string):void=>{if(!condition)throw Error(message);};
@@ -13,6 +14,7 @@ void(async()=>{
   const root=document.createElement('main');document.body.append(root);
   const messages:ScratchEditorToHost[]=[];const pane=new ScratchEditorPane(root,{paneSessionId:'find_view',post:m=>messages.push(m)});
   let layer:ScratchFindView|undefined;
+  let session:ScratchFindSession|undefined;
   try {
     const markdown='# release\n\nre**lea**se\n\n'+('release '.repeat(1200))+'\n\n'+Array.from({length:60},(_,i)=>`Paragraph ${i} for scroll and layout.`).join('\n\n')+'\n\n![hidden release](data:image/png;base64,iVBORw0KGgo= "prefix release suffix")\n';
     await pane.receive({type:'document-state',paneSessionId:'find_view',version:1,digest:'a'.repeat(64),locked:true,markdown});
@@ -23,7 +25,8 @@ void(async()=>{
     const originalDoc=view.state.doc,originalSelection=view.state.selection,originalMarkdown=crepe.getMarkdown();
     const selected=window.getSelection(),anchor=selected?.anchorNode,offset=selected?.anchorOffset;
     let active:ScratchFindPresentation|undefined,refreshes=0,reveals=0,failures=0,transactions=0,mutations=0;
-    layer=new ScratchFindView({root,current:p=>p===active,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{refreshes++;},revealed:()=>{reveals++;}});
+    layer=new ScratchFindView({root,current:p=>session?session.isCurrent(p):p===active,unavailable:()=>{failures++;active=undefined;session?.unavailable();},
+      viewportChanged:()=>{refreshes++;session?.viewportChanged();},documentChanged:map=>session?.documentChanged(map),revealed:p=>{reveals++;session?.revealed(p);}});
     const probe=new Plugin({filterTransaction:tr=>{transactions++;if(tr.docChanged||tr.selectionSet||tr.steps.length)mutations++;return true;}});
     view.updateState(view.state.reconfigure({plugins:[...view.state.plugins,layer.plugin,probe]}));
     let requestId=0;
@@ -59,11 +62,28 @@ void(async()=>{
     const unauthorized=messages.filter(m=>['draft','validate-draft','send-selection','save','undo','redo'].includes(m.type));
     const invariants={sameMarkdown:crepe.getMarkdown()===originalMarkdown,sameDoc:view.state.doc===originalDoc,sameSelection:view.state.selection===originalSelection,
       domSelection:window.getSelection()?.anchorNode===anchor&&window.getSelection()?.anchorOffset===offset,focus:document.activeElement===input,mutations,unauthorized:unauthorized.length,failures,transactions};
-    active=await make('release',prose.total-1);layer.show(active);
+    const trusted:unknown=JSON.parse(document.head.querySelector('#scratch-find-source')!.textContent!);ensure(typeof trusted==='string','Fixed worker source');
+    let scans=0,windows=0;
+    session=new ScratchFindSession({session:'integrated_view',document:()=>view.state.doc,caret:()=>view.state.selection.from,viewport:()=>layer!.viewport(),
+      createWorker:()=>{const port=createScratchFindWorker(trusted as string);return {...port,
+        // Fixed fixture delay makes several real scroll frames overlap an
+        // actual worker response; production has no injected delay.
+        listen:(message,error)=>port.listen(value=>setTimeout(()=>message(value),60),error),
+        post:request=>{if(request.kind==='scan')scans++;else windows++;port.post(request);}};},
+      changed:(_state,p)=>{active=p;layer!.show(p);}});
+    const ready=async(after=0)=>{const until=performance.now()+4000;for(;;){const p=session!.current;if(p&&session!.isCurrent(p)&&p.result.requestId>after)return p;if(session!.state.phase==='unavailable'||performance.now()>until)throw Error('Integrated viewport: '+JSON.stringify(session!.state));await new Promise(resolve=>setTimeout(resolve,10));}};
+    window.scrollTo(0,0);session.open();session.setQuery('release');await ready();await frame();
+    const first=await ready(),firstOffset=first.result.ranges[0]!,firstWindow=first.result.ranges.length/2;
+    window.scrollBy(0,150);await frame();window.scrollBy(0,350);const shifted=await ready(first.result.requestId);await frame();
+    const finalWindow=await ready(first.result.requestId);
+    const integration={total:finalWindow.result.total,firstWindow,shifted:finalWindow.result.ranges[0]!>firstOffset,scans,windows,
+      bounded:firstWindow<1000&&finalWindow.result.ranges.length/2<1000,focus:document.activeElement===input};
     // Genuine document replacement clears metadata and overlays synchronously.
     crepe.setReadonly(false);view.dispatch(view.state.tr.insertText('user edit ',1));
     const docCleared=!root.querySelector('.scratch-find-caption')&&layer.key.getState(view.state)!.find().length===0;
+    const countCleared=session.state.phase==='searching'&&!('total'in session.state)&&!session.current;
+    session.close();
     layer.dispose();const disposed=!root.querySelector('.scratch-find-overlay');
-    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({prose,caption:captionEvidence,throttled,preciseAfterScroll,preciseAfterResize,sameCaption,cleared,docCleared,disposed,invariants,reveals});document.body.append(pre);
-  }finally{layer?.dispose();await pane.dispose();root.remove();}
+    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({prose,caption:captionEvidence,throttled,preciseAfterScroll,preciseAfterResize,sameCaption,cleared,docCleared,countCleared,disposed,invariants,reveals,integration});document.body.append(pre);
+  }finally{session?.dispose();layer?.dispose();await pane.dispose();root.remove();}
 })().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

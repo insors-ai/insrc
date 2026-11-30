@@ -2,6 +2,7 @@ import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
 import { mapScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
 import type { ScratchFindPresentation } from './scratch-find-client.js';
+import type { Mapping } from '@milkdown/kit/prose/transform';
 
 interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
@@ -9,6 +10,7 @@ interface FindViewDependencies {
   current(presentation: ScratchFindPresentation): boolean;
   unavailable(): void;
   viewportChanged(): void;
+  documentChanged(mapPosition: (position: number) => number): void;
   revealed(presentation: ScratchFindPresentation): void;
 }
 interface Mark extends ScratchFindTargetRange { current: boolean }
@@ -25,13 +27,18 @@ export class ScratchFindView {
   private frame: number | undefined;
   private resize: ResizeObserver | undefined;
   private disposed = false;
+  private mappings: Mapping[] = [];
   private readonly layout = (): void => {
-    if (this.frame !== undefined || this.disposed || !this.presentation) return;
+    if (this.frame !== undefined || this.disposed) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = undefined;
       const p = this.presentation;
-      if (!p || !this.valid(p)) { this.clearOverlay(); return; }
-      try { this.paintCaptions(); this.deps.viewportChanged(); } catch { this.refuse(); }
+      try {
+        if (p && this.valid(p)) this.paintCaptions(); else this.clearOverlay();
+        // A pending window has already invalidated the previous result. Still
+        // record newer viewport changes so only the latest window can paint.
+        this.deps.viewportChanged();
+      } catch { this.refuse(); }
     });
   };
   constructor(private readonly deps: FindViewDependencies) {
@@ -39,15 +46,22 @@ export class ScratchFindView {
     this.overlay.className = 'scratch-find-overlay'; this.overlay.setAttribute('aria-hidden', 'true');
     deps.root.append(this.overlay);
     this.plugin = new Plugin({ key: this.key,
-      state: { init: () => DecorationSet.empty, apply: (tr, previous) => tr.docChanged ? DecorationSet.empty :
-        (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous },
+      state: { init: () => DecorationSet.empty, apply: (tr, previous) => {
+        if (tr.docChanged) { this.mappings.push(tr.mapping); return DecorationSet.empty; }
+        return (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous;
+      } },
       props: { decorations: state => this.key.getState(state) ?? DecorationSet.empty },
       view: view => {
         this.view = view;
         this.resize = new ResizeObserver(this.layout); this.resize.observe(view.dom);
         window.addEventListener('scroll', this.layout, true); window.addEventListener('resize', this.layout);
         return { update: (next, previous) => {
-          if (next.state.doc !== previous.doc) { this.presentation = undefined; this.marks = []; this.clearOverlay(); }
+          if (this.disposed) { this.mappings = []; return; }
+          if (next.state.doc !== previous.doc) {
+            const mappings = this.mappings; this.mappings = [];
+            this.presentation = undefined; this.marks = []; this.clearOverlay();
+            this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position));
+          }
         }, destroy: () => { this.view = undefined; this.dispose(); } };
       },
     });
@@ -56,6 +70,21 @@ export class ScratchFindView {
     return !this.disposed && !!this.view && this.view.state.doc === p.projection.document && this.deps.current(p);
   }
   private clearOverlay(): void { this.overlay.replaceChildren(); }
+  /** Public PM coordinate lookup bounds the worker window to visible note
+   * positions; the separately returned current match stays navigable outside. */
+  viewport(): { from: number; to: number } {
+    const view = this.view; if (!view || this.disposed) return { from: 0, to: 0 };
+    const rect = view.dom.getBoundingClientRect();
+    let top = Math.max(0, rect.top + 1);
+    for (const control of this.deps.root.querySelectorAll<HTMLElement>(':scope > nav, :scope > .scratch-find-bar')) {
+      if (!control.hidden) top = Math.max(top, control.getBoundingClientRect().bottom + 1);
+    }
+    const bottom = Math.min(innerHeight - 1, rect.bottom - 1);
+    if (bottom < top || rect.right <= 0 || rect.left >= innerWidth) return { from: 0, to: 0 };
+    const from = view.posAtCoords({ left: Math.max(0, rect.left + 1), top })?.pos ?? 0;
+    const to = view.posAtCoords({ left: Math.min(innerWidth - 1, rect.right - 1), top: bottom })?.pos ?? view.state.doc.content.size;
+    return { from: Math.min(from, to), to: Math.min(view.state.doc.content.size, Math.max(from + 1, to)) };
+  }
   private refuse(): void { this.show(undefined); this.deps.unavailable(); }
   show(presentation: ScratchFindPresentation | undefined): void {
     if (this.disposed) return;

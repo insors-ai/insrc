@@ -26,8 +26,10 @@ test('prose and owned-caption Find presentation is precise bounded and view-only
   assert.equal(d.caption.text,'release');for(const key of ['precise','outsideEditor','inert','scrolled','focus'])assert.equal(d.caption[key],true,key);
   for(const key of ['sameMarkdown','sameDoc','sameSelection','domSelection','focus'])assert.equal(d.invariants[key],true,key);
   assert.equal(d.invariants.mutations,0);assert.equal(d.invariants.unauthorized,0);assert.equal(d.invariants.failures,0);assert.ok(d.invariants.transactions>0);
+  assert.equal(d.integration.total,1203);assert.equal(d.integration.scans,1);assert.ok(d.integration.windows>=2);
+  for(const key of ['shifted','bounded','focus'])assert.equal(d.integration[key],true,key+JSON.stringify(d.integration));
 });
 test('caption rectangle fallback survives scroll resize and clears stale document generations and disposal',async()=>{
-  const d=await get();for(const key of ['throttled','preciseAfterScroll','preciseAfterResize','sameCaption','cleared','docCleared','disposed'])assert.equal(d[key],true,key);
+  const d=await get();for(const key of ['throttled','preciseAfterScroll','preciseAfterResize','sameCaption','cleared','docCleared','countCleared','disposed'])assert.equal(d[key],true,key);
   assert.ok(d.reveals>=3);assert.equal(d.invariants.unauthorized,0);assert.equal(d.invariants.mutations,0);
 });

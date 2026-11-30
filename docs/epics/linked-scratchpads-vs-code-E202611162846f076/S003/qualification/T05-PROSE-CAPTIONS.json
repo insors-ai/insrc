@@ -62,16 +62,63 @@
           "todo": 0
         }
       ]
+    },
+    {
+      "run": "03f6b14c-0b60-430d-8c7c-dbf215f27a51",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/03f6b14c-0b60-430d-8c7c-dbf215f27a51/results.json",
+      "sha256": "18a8db1007b0a8ec2cfddd1c289dce5aca2a0b6a7781d5c7d516fe3584730a0b",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
+    },
+    {
+      "run": "83b7e497-15bd-469f-aa24-044f34b6bc2c",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/83b7e497-15bd-469f-aa24-044f34b6bc2c/results.json",
+      "sha256": "bb43e9da708586625218f6ad651beaa3e63c253ab14d4cd85757ab1546695936",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
     }
   ],
   "limitations": [
     "No native/UI/code-fold/performance claim at this task. Browser assertions check actual DOM/style geometry and invariants; no screenshot visual review claimed."
   ],
   "sourceHashes": {
-    "vscode-plugin/src/panels/scratch-find-view.ts": "5a72000aec329ed80aaee74204c86113ac5239d227313822325d0277ea6e4b7c",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "50a0d60b97ca9eb043e5dd85cb3cd3d769e1089e5b3b79cf118ca3883973cc76",
     "vscode-plugin/src/panels/scratch-editor.css": "2cf80fc06b8772887ce6870ad6eccdc018ef421261cb96d9f0ed9f076e44bee3",
-    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "f311c0fedc3297e93602efdfba77e2361df122bedcc13ea53ef1427bf06d2476",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "701aa9e6459b0a1f5cdf471ed7bf2aba6dbe475363fbcfbcd68a73e4a5dc2c0c"
+    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "7a6572d0d66fb591a47edb2f3924bc69f1a2ca1457b9c84d55629118e1102a13",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "459951cd5b0a126a15781bdc67a4006587ccf2c27a7649df013a102df9275c96"
   },
-  "corrections": "Initial browser expectations incorrectly demanded multiple projection ranges across contiguous marks and a single union rectangle after line wrapping. The approved projection merges contiguous marked text; final test instead proves multiple actual inline highlight spans and compares every visible Range fragment/box, including exact viewport clipping. Initial run retains failed expectation history; its production host/browser typechecks passed. Final browser run passes both named tests."
+  "corrections": "Initial browser expectations incorrectly demanded multiple projection ranges across contiguous marks and a single union rectangle after line wrapping. The approved projection merges contiguous marked text; final test instead proves multiple actual inline highlight spans and compares every visible Range fragment/box, including exact viewport clipping. Initial run retains failed expectation history; its production host/browser typechecks passed. Final browser run passes both named tests.",
+  "gateCorrection": "Initial t5 verdict required actual viewport-window replacement and immediate session count invalidation. Added public PM coordinate viewport() helper and documentChanged(mapping) callback, then integrated actual ScratchFindSession and packaged Blob worker in the existing real-pane fixture. Full match count1203, window replaces after real scrolls without another scan; actual document replacement synchronously enters searching without total/current and clears decorations. Delayed worker replies overlap multiple scroll frames; latest viewport remains eligible even while prior presentation is invalidated."
 }

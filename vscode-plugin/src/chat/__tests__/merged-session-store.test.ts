@@ -402,6 +402,36 @@ test('createVerifiedStore: a session-specific write-guard refusal on the (root-s
   }
 });
 
+test('createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
+  try {
+    let armed = false;
+    const local = createFileChatSessionStore({
+      root: join(root, 'local'),
+      genId: () => 'x1',
+      writeGuard: (id) => !(armed && id === 'x1'),
+    });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted });
+    store.create('claude'); // id x1, lands in the local root
+    store.append('x1', { role: 'user', text: 'r0', at: '2026-01-01T00:00:00.000Z' });
+    assert.equal(local.get('x1')?.transcript.length, 1);
+    armed = true; // a filename-specific exception unignores x1's files mid-session
+    store.append('x1', { role: 'assistant', text: 'r1', at: '2026-01-01T00:00:01.000Z' });
+    assert.deepEqual(
+      fallback.get('x1')?.transcript.map((r) => r.text),
+      ['r0', 'r1'],
+      'the redirected append persisted the row exactly once — no duplicate from the refused local attempt',
+    );
+    assert.equal(local.get('x1')?.transcript.length, 1, 'the refused append rolled its row back in the local cache');
+    assert.ok(promoted.ids().has('x1'), 'the handoff is recorded');
+    assert.equal(store.get('x1')?.transcript.length, 2, 'readable through the verified store');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

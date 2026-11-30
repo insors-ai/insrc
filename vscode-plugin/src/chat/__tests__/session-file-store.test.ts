@@ -352,7 +352,27 @@ test('writeGuard false (a root that failed git verification): every write is ref
   assert.deepEqual(rowsOnDisk(fake, s.id).length, 1, 'the refused append added no row');
   guard = true;
   store.append(s.id, row(2));
-  assert.equal(rowsOnDisk(fake, s.id).length, 3, 'guard off again: writes land (the refused append kept its row in memory and persists now — nothing is lost)');
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 'guard off again: writes land (the refused append rolled its row back — no duplicate)');
+});
+
+test('cap eviction never deletes a session whose own write guard refuses (over-retention is the safe direction)', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  let armedFor: string | undefined;
+  const store = createFileChatSessionStore({
+    root: ROOT,
+    fs: fake.fs,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+    genId: () => `s${++nextId}`,
+    maxSessions: 2,
+    writeGuard: (id) => id !== armedFor,
+  });
+  const victim = store.create('claude');
+  const other = store.create('claude');
+  armedFor = victim.id; // a filename-specific exception unignores exactly the victim's files
+  store.create('claude'); // over the cap: eviction runs, but must skip the guarded victim
+  assert.ok(fake.files.has(headPath(victim.id)), 'the guarded victim is NOT evicted');
+  assert.equal(fake.files.has(headPath(other.id)), false, 'the unguarded oldest is evicted instead');
 });
 
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {

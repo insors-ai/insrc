@@ -324,6 +324,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     if (heads.length <= maxSessions) return;
     const oldestFirst = heads
       .filter((h) => h.id !== keepId)
+      // ISSUE-b16c94b48deb035a: never evict a session whose own write guard refuses — its files
+      // may be git-stageable, and deleting them is a mutation. Over-retention is the safe direction.
+      .filter((h) => deps.writeGuard === undefined || deps.writeGuard(h.id))
       // E202611031bd72813:S001 t3: never evict an active/waiting session or one with unresolved
       // requests — only done chats are evictable (the list may stay over the cap meanwhile).
       .filter((h) => (h.status === undefined || h.status === 'done') && !(h.pendingRequests ?? []).some((r) => !r.resolved))
@@ -453,7 +456,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const s = get(id);
       if (s === undefined) return; // missing or damaged: a no-op, as in the Memento store
       s.transcript.push(entry);
-      save(s);
+      try {
+        save(s);
+      } catch (e) {
+        // A refused write must not leave the row in the cached object: a redirected write would
+        // seed the destination from this object and then append the row again — a duplicate.
+        s.transcript.pop();
+        throw e;
+      }
     },
     save,
     activeChats(nowMs?: number): ReadonlyArray<ActiveChatEntry> {
@@ -482,9 +492,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const s = get(id);
       if (s === undefined) return; // missing or damaged: a no-op, as in the Memento store
       // mutate in place: this store keys row bookkeeping off object identity
+      const prevStatus = s.status;
+      const prevActivity = s.lastActivityAt;
       s.status = status;
       s.lastActivityAt = Math.max(s.lastActivityAt ?? 0, Date.now());
-      save(s);
+      try {
+        save(s);
+      } catch (e) {
+        s.status = prevStatus;
+        s.lastActivityAt = prevActivity;
+        throw e;
+      }
     },
   };
 }

@@ -8,10 +8,10 @@ const settle = async (): Promise<void> => { for (let i=0;i<20;i++) await Promise
 const digest='a'.repeat(64), draftDigest='d'.repeat(64);
 const request=(seq=1):ScratchValidationRequest=>({source:'# Base\n',draft:`# Draft ${seq}\n`,baseKey:`1:${digest}`,expectedIntent:digest,identity:{paneSessionId:'pane',draftSeq:seq,editId:`edit_${seq}`,baseVersion:1,baseDigest:digest}});
 function harness() {
-  const ports:Array<{client:ScratchValidationClient;messages:Record<string,unknown>[];receive(value:unknown):void;error():void;disposed:number;terminated:number;unlistened:number;throwAccept:boolean}>=[];
+  const ports:Array<{client:ScratchValidationClient;messages:Record<string,unknown>[];receive(value:unknown):void;error():void;disposed:number;terminated:number;unlistened:number;throwAccept:boolean;throwControl:string}>=[];
   const facade=new ScratchBrowserValidator(failed=>{
-    const p={messages:[] as Record<string,unknown>[],receive:(_v:unknown)=>{},error:()=>{},disposed:0,terminated:0,unlistened:0,throwAccept:false,client:undefined as unknown as ScratchValidationClient};ports.push(p);
-    p.client=new ScratchValidationClient({post:value=>{const m=value as Record<string,unknown>;if(p.throwAccept&&m['type']==='accept')throw new Error('accept delivery failed');p.messages.push(m);},listen:(message,error)=>{p.receive=message;p.error=()=>{try{error();}finally{failed(new Error('Owned worker failed; draft retained.'));}};return()=>{p.unlistened++;};},terminate:()=>{p.terminated++;}});
+    const p={messages:[] as Record<string,unknown>[],receive:(_v:unknown)=>{},error:()=>{},disposed:0,terminated:0,unlistened:0,throwAccept:false,throwControl:'',client:undefined as unknown as ScratchValidationClient};ports.push(p);
+    p.client=new ScratchValidationClient({post:value=>{const m=value as Record<string,unknown>;if(p.throwAccept&&m['type']==='accept')throw new Error('accept delivery failed');if(p.throwControl===m['type'])throw new Error('control delivery failed');p.messages.push(m);},listen:(message,error)=>{p.receive=message;p.error=()=>{try{error();}finally{failed(new Error('Owned worker failed; draft retained.'));}};return()=>{p.unlistened++;};},terminate:()=>{p.terminated++;}});
     return {client:p.client,dispose:()=>{p.disposed++;p.client.dispose();}};
   });
   const ready=(i:number)=>{const p=ports[i]!;p.receive({type:'ready',epoch:p.messages[0]!['epoch'],codecVersion:SCRATCH_CODEC_VERSION});};
@@ -58,7 +58,7 @@ test('replacement epochs startup errors timeouts and disposal fence stale callba
 });
 test('failed proof control delivery cannot accept or confirm a renderer candidate',async()=>{
  const h=harness();h.ready(0);await h.facade.ready;
- try {const job=h.facade.run(request());await settle();h.reply(0);const {ticket}=await job;assert.ok(ticket);h.ports[0]!.throwAccept=true;assert.equal(h.facade.acceptCandidate(ticket),false);assert.equal(h.facade.available,false);await assert.rejects(h.facade.run(request(2)),/acceptance failed/);assert.equal(h.facade.confirmCandidate(ticket,{...ticket.identity,version:2,digest:draftDigest,markdown:request().draft}),false);}finally{h.facade.dispose();}
+ try {const job=h.facade.run(request());await settle();h.reply(0);const {ticket}=await job;assert.ok(ticket);h.ports[0]!.throwAccept=true;assert.equal(h.facade.acceptCandidate(ticket),false);assert.equal(h.facade.available,false);await assert.rejects(h.facade.run(request(2)),/control failed/);assert.equal(h.facade.confirmCandidate(ticket,{...ticket.identity,version:2,digest:draftDigest,markdown:request().draft}),false);}finally{h.facade.dispose();}
 });
 test('a crash while an accepted proof is pinned promptly rejects the newest queued caller',async()=>{
  const h=harness();h.ready(0);await h.facade.ready;
@@ -67,21 +67,30 @@ test('a crash while an accepted proof is pinned promptly rejects the newest queu
   assert.equal(h.facade.available,false);assert.equal(h.ports[0]!.disposed,1);assert.equal(h.facade.confirmCandidate(ticket,{...ticket.identity,version:2,digest:draftDigest,markdown:request().draft}),false);
  } finally {h.facade.dispose();}
 });
+test('failed discard control cannot pin a dead client or leave later callers queued forever',async()=>{
+ const h=harness();h.ready(0);await h.facade.ready;
+ try {const first=h.facade.run(request());await settle();h.reply(0);const {ticket}=await first;assert.ok(ticket);assert.equal(h.facade.acceptCandidate(ticket),true);
+  h.ports[0]!.throwControl='discard';h.facade.discardCandidate();let state='pending';
+  const later=h.facade.run(request(2)).then(()=>{state='resolved';},()=>{state='rejected';});await settle();assert.equal(state,'rejected','A failed control must terminally reject new callers, not retain its dead pin');await later;
+ }finally{h.facade.dispose();}
+});
 test('browser factory cleans partial startup and termination failures exactly once without replacement',async t=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'Worker');let mode='normal';const instances:FakeWorker[]=[];const created:string[]=[],revoked:string[]=[];
  class FakeWorker extends EventTarget {
   terminated=0;removed=0;
   constructor(_url:unknown){super();if(mode==='constructor')throw new Error('constructor failed');instances.push(this);}
   override addEventListener(...args:Parameters<EventTarget['addEventListener']>):void{super.addEventListener(...args);if(mode==='listen')throw new Error('listen failed');}
-  override removeEventListener(...args:Parameters<EventTarget['removeEventListener']>):void{this.removed++;super.removeEventListener(...args);}
+  override removeEventListener(...args:Parameters<EventTarget['removeEventListener']>):void{this.removed++;super.removeEventListener(...args);if(mode==='remove')throw new Error('remove failed');}
   postMessage(value:Record<string,unknown>):void {if(value['type']==='init')queueMicrotask(()=>this.dispatchEvent(new MessageEvent('message',{data:{type:'ready',epoch:value['epoch'],codecVersion:SCRATCH_CODEC_VERSION}})));}
   terminate():void{this.terminated++;if(mode==='terminate')throw new Error('terminate failed');}
  }
  Object.defineProperty(globalThis,'Worker',{configurable:true,writable:true,value:FakeWorker});
- t.mock.method(URL,'createObjectURL',()=>{const url=`blob:owned-${created.length}`;created.push(url);return url;});t.mock.method(URL,'revokeObjectURL',(url:string)=>{revoked.push(url);});
+ t.mock.method(URL,'createObjectURL',()=>{const url=`blob:owned-${created.length}`;created.push(url);return url;});t.mock.method(URL,'revokeObjectURL',(url:string)=>{revoked.push(url);if(mode==='revoke')throw new Error('revoke failed');});
+ let settled=0;const originalRun=ScratchValidationClient.prototype.run;
+ t.mock.method(ScratchValidationClient.prototype,'run',function(this:ScratchValidationClient,value:ScratchValidationRequest){const pending=originalRun.call(this,value);void pending.then(()=>{settled++;},()=>{settled++;});return pending;});
  try {
   mode='constructor';assert.throws(()=>createScratchBrowserValidator('fixed'),/constructor/);mode='listen';assert.throws(()=>createScratchBrowserValidator('fixed'),/listen/);
-  mode='normal';const client=createScratchBrowserValidator('fixed');await client.ready;mode='terminate';const job=client.run(request());const rejected=assert.rejects(job,/superseded/);await settle();client.discardCandidate();await rejected;await assert.rejects(client.run(request(2)),/terminate failed/);client.dispose();
-  assert.deepEqual(revoked,created);assert.deepEqual(instances.map(w=>w.terminated),[1,1]);assert.deepEqual(instances.map(w=>w.removed),[3,3]);
+  for(const fault of ['terminate','remove','revoke']){mode='normal';const client=createScratchBrowserValidator('fixed');await client.ready;mode=fault;const job=client.run(request());const rejected=assert.rejects(job,/superseded/);await settle();client.discardCandidate();await rejected;await settle();assert.equal(settled,instances.length-1,'Cleanup failure must settle the fixed child run promise too');await assert.rejects(client.run(request(2)),new RegExp(fault+' failed'));client.dispose();}
+  assert.deepEqual(revoked,created);assert.deepEqual(instances.map(w=>w.terminated),[1,1,1,1]);assert.deepEqual(instances.map(w=>w.removed),[3,3,3,3]);
  } finally {if(original)Object.defineProperty(globalThis,'Worker',original);else Reflect.deleteProperty(globalThis,'Worker');}
 });

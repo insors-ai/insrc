@@ -2,7 +2,7 @@ import { ScratchValidationClient, scratchValidationRequestFits } from './scratch
 import type { ScratchValidator, ScratchValidationRequest, ScratchValidationResult, ScratchValidationTicket, ScratchValidationConfirmation } from './scratch-validation-client.js';
 
 interface Executor { readonly client: ScratchValidator; dispose(): void }
-interface Owner extends Executor { readonly generation: number }
+interface Owner extends Executor { readonly generation: number; started: boolean }
 interface Job { readonly request: ScratchValidationRequest; resolve(value: ScratchValidationResult): void; reject(error: Error): void }
 interface Running { readonly owner: Owner; readonly job: Job }
 interface Candidate { readonly owner: Owner; readonly ticket: ScratchValidationTicket; accepted: boolean }
@@ -30,11 +30,11 @@ export class ScratchBrowserValidator implements ScratchValidator {
     const executor = this.create(error => {
       if (this.owner?.generation === generation && !this.failure) this.fail(error);
     });
-    const owner = { ...executor, generation };
+    const owner = { ...executor, generation, started: false };
     this.owner = owner;
-    void owner.client.ready.catch(error => {
-      if (this.owner === owner && !this.failure) this.fail(error);
-    });
+    void owner.client.ready.then(() => {
+      if (this.owner === owner && !this.failure) owner.started = true;
+    }, error => { if (this.owner === owner && !this.failure) this.fail(error); });
     return owner;
   }
   run(request: ScratchValidationRequest): Promise<ScratchValidationResult> {
@@ -84,7 +84,16 @@ export class ScratchBrowserValidator implements ScratchValidator {
     return error;
   }
   private control<T>(action: () => T): T | undefined {
-    try { return action(); } catch (error) { this.fail(error); return undefined; }
+    const owner = this.owner;
+    try {
+      const result = action();
+      // Fixed-client control methods catch delivery errors themselves. Detect
+      // their terminal stop too, including void discard/invalidate controls.
+      if (owner && this.owner === owner && owner.started && !owner.client.available) {
+        this.fail(new Error('Background validation control failed; draft retained.')); return undefined;
+      }
+      return result;
+    } catch (error) { this.fail(error); return undefined; }
   }
   discardCandidate(revokeAccepted = false, paneSessionId?: string): void {
     if (this.failure) return;
@@ -133,6 +142,8 @@ export function createScratchBrowserValidator(trustedBundle: string): ScratchVal
   return new ScratchBrowserValidator(failed => {
     const url = URL.createObjectURL(new Blob([trustedBundle], { type: 'text/javascript' }));
     let worker: Worker | undefined, detached: (() => void) | undefined, closed = false;
+    let cleanupError: Error | undefined;
+    const remember = (error: unknown): void => { cleanupError ??= error instanceof Error ? error : new Error('Background validation cleanup failed; draft retained.'); };
     const cleanup = (): void => {
       if (closed) return;
       closed = true;
@@ -149,11 +160,19 @@ export function createScratchBrowserValidator(trustedBundle: string): ScratchVal
           let listening = true;
           detached = () => { if (!listening) return; listening = false; try { owned.removeEventListener('message', receive); } finally { try { owned.removeEventListener('error', failure); } finally { owned.removeEventListener('messageerror', failure); } } };
           owned.addEventListener('message', receive); owned.addEventListener('error', failure); owned.addEventListener('messageerror', failure);
-          return detached;
+          // Never throw into the fixed client's stop(): it must finish
+          // rejecting ready/active/queued promises even if cleanup fails.
+          return () => { try { detached?.(); } catch (error) { remember(error); } };
         },
-        terminate: cleanup,
+        terminate: () => { try { cleanup(); } catch (error) { remember(error); } },
       });
-      return { client, dispose: () => { try { client.dispose(); } finally { cleanup(); } } };
+      return { client, dispose: () => {
+        try { client.dispose(); } catch (error) { remember(error); }
+        try { cleanup(); } catch (error) { remember(error); }
+        // The facade fails closed only after the fixed client has settled all
+        // of its promises; uncertain teardown never permits a replacement.
+        if (cleanupError) throw cleanupError;
+      } };
     } catch (error) { try { cleanup(); } catch { /* preserve startup failure */ } throw error; }
   });
 }

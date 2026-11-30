@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 11,
-        "contentHash": "d383fafb04cfacb3a5618edcc70358d1e45708f5255dc67c26ff98cc0354f8ea",
-        "at": "2026-11-30T09:14:14.755Z",
+        "number": 12,
+        "contentHash": "6f70b96ea8ac07c684f84836e7914a45cb9b46c9ee4fe4c4bf150562c78f4a56",
+        "at": "2026-11-30T09:34:43.360Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T09:14:14.468Z",
+    "updatedAt": "2026-11-30T09:34:42.812Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 11
+    "revision": 12
   },
   "body": {
     "tasks": [
@@ -638,6 +638,799 @@
               },
               {
                 "title": "Find disposal before asynchronous editor creation prevents late observers and listeners",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "9c31fe697",
+        "ranAt": "2026-11-30T09:34:42.812Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+                "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+                "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+                "title": "Find bar exposes complete state counts composition errors and pane-local retained query",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+                "title": "whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+                "title": "Find disposal before asynchronous editor creation prevents late observers and listeners",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+                "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+                "title": "Find client rejects stale identities and creation failures with independent pane ownership",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+                "title": "fixed packaged Find worker boots under production CSP and releases its own resources",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+                "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+                "title": "Later typing retained through action flush failure and pane disposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
+                "title": "Actual Milkdown immediate render and resumed typing during delayed validation",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts",
+                "title": "scratch final qualification accounts for every task acceptance check and full-bound native sample",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/store.test.ts",
+                "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1791,
+            "titles": [
+              {
+                "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "compiled private worker assets ship and RPC read paths contain no note or query logging",
+                "result": "pass"
+              },
+              {
+                "title": "private list methods are main-owned registry entries and daemon-store audit never requires home repo registration",
+                "result": "pass"
+              },
+              {
+                "title": "structured errors retain private-session masking without exposing error detail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/query.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 598,
+            "titles": [
+              {
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              },
+              {
+                "title": "query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss",
+                "result": "pass"
+              },
+              {
+                "title": "full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts",
+                "result": "pass"
+              },
+              {
+                "title": "scan pins rows metadata and counts to one generation while a writer publishes replacements",
+                "result": "pass"
+              },
+              {
+                "title": "cancellation and iterator failures close readers and never silently return an incomplete successful scan",
+                "result": "pass"
+              },
+              {
+                "title": "asynchronous cancellation is observed between bounded scan batches with the pinned iterator released",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/scratchpads/__tests__/store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 726,
+            "titles": [
+              {
+                "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness",
+                "result": "pass"
+              },
+              {
+                "title": "private cache injected ENOSPC after row writes aborts rows metadata and freshness together",
+                "result": "pass"
+              },
+              {
+                "title": "private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication",
+                "result": "pass"
+              },
+              {
+                "title": "derived schema and corrupt row recovery clear only private namespaces and preserve source recovery and graph data",
+                "result": "pass"
+              },
+              {
+                "title": "private namespaces participate in GraphStore capacity backup compaction health and close reopen lifecycle",
+                "result": "pass"
+              },
+              {
+                "title": "private cache refuses reads publication and rebuild after GraphStore reports lock loss",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 376,
+            "titles": [
+              {
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route refuses disposed replacement stale source and rejected delivery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection readiness timeout is bounded and disposed targets cannot post",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation uses the shared refresh boundary without suppressing opening when refresh fails",
+                "result": "pass"
+              },
+              {
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "New refuses oversized generated source before publication refresh or native open",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 402,
+            "titles": [
+              {
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 23998,
+            "titles": [
+              {
+                "title": "Later typing retained through action flush failure and pane disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6973,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart drains accepted native work before its new canonical snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3442,
+            "titles": [
+              {
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch refused draft stays recovery-only after the older edit acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference preserves its committed default when persistence and restoration fail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 490,
+            "titles": [
+              {
+                "title": "scratch final qualification accounts for every task acceptance check and full-bound native sample",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 519,
+            "titles": [
+              {
+                "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery isolates origins and exact clearing never removes a newer revision",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery storage and transport failures never acknowledge unpersisted or falsely applied drafts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery disposal finishes accepted edits and retains unapplied text after failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery reload discovers pending text without modifying canonical source or replaying edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery rejects symlinks, corrupt and oversized records without deleting evidence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery preserves the unscheduled parent needed to apply a coalesced descendant",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery serializes concurrent revision publication across store instances",
+                "result": "pass"
+              },
+              {
+                "title": "scratch recovery remains durable throughout a delayed acknowledgement and survives pane disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9056,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1342,
+            "titles": [
+              {
+                "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
+                "result": "pass"
+              },
+              {
+                "title": "Find client rejects stale identities and creation failures with independent pane ownership",
+                "result": "pass"
+              },
+              {
+                "title": "fixed packaged Find worker boots under production CSP and releases its own resources",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1593,
+            "titles": [
+              {
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3400,
+            "titles": [
+              {
+                "title": "Find bar exposes complete state counts composition errors and pane-local retained query",
+                "result": "pass"
+              },
+              {
+                "title": "whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership",
+                "result": "pass"
+              },
+              {
+                "title": "Find disposal before asynchronous editor creation prevents late observers and listeners",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4818,
+            "titles": [
+              {
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2564,
+            "titles": [
+              {
+                "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
+                "result": "pass"
+              },
+              {
+                "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7002,
+            "titles": [
+              {
+                "title": "Actual Milkdown immediate render and resumed typing during delayed validation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1928,
+            "titles": [
+              {
+                "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
                 "result": "pass"
               }
             ],

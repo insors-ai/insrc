@@ -1,0 +1,54 @@
+{
+  "task": "s3/t3",
+  "scope": "Fixed unprivileged scan/index/window worker only; no browser client/CSP integration/UI or native/daemon/source protocol change.",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "implementation": [
+    "Escaped literal RegExp with fixed Unicode/case-insensitive/global flags returns exact UTF16 non-overlapping offsets; no locale/NFKC normalization or arbitrary regex syntax.",
+    "Complete offsets retained in Uint32 pages bounded at16MiB; full1MiB dense corpus has1048576matches. Binary index/viewport lookup returns<=1000window matches plus current; no source text retained for navigation. Window buffers are separate from private index pages.",
+    "Worker lifetime owner/session/epoch plus monotonic request and document/query stamps reject old/cross-pane messages. A new scan drops old index, and malformed/error paths fail closed without false no-match.",
+    "Endpoint boots only in a worker global with postMessage and no document; exported pure engine/index tests in Node do not boot an endpoint. Fixed imports have no native/file/network/LLM functions. Actual production browser worker/CSP boot is later task4."
+  ],
+  "regressions": {
+    "passingRun": "c02aae9f-8133-4577-bc1d-6fc336af638c",
+    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/c02aae9f-8133-4577-bc1d-6fc336af638c/results.json",
+    "resultsSha256": "7978818b9f266101b362511b801e3c415932354ce383a3a3341cb051cd0bd0d0",
+    "pass": 14,
+    "fail": 0,
+    "skipped": 0,
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "coverage": [
+    "Independent expected offsets for regex-looking, spaces, astral Unicode, Kelvin/i case folding, non-normalized accents, non-overlap and structural separator cases.",
+    "Dense full-size exact count, every4096-page boundary and final match, index allocation bound, complete tail navigation, positive/negative wrap and bounded immutable result windows.",
+    "Generation/epoch/request rejection, scan replacement, zero-match, malformed request and missing-current-index errors; existing t1/t2/public browser/state/typecheck tests pass."
+  ],
+  "limitations": [
+    "Unit reference evidence is not a browser worker bootstrap/native Find/performance claim. Worker client, CSP packaging and interactive feature remain later tasks."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "579081ac30d6a9b5f911bb0bc645ee4f347634a36874a0d82a077a786b72ef66",
+    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "64dd7ab9dff873b7e3a504de3283dd9751fb52a253ccd7eabf80849711de7c75"
+  }
+}

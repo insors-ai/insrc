@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-17591fa3-8252-4ba9-aa1b-b30403a5ee3c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T07:25:44.605Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Highlight and reveal real folded CodeMirror matches",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#426",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1fdc2ec33c4a6124dffb69f00498948dc054496ad7580497153820291596f6e9",
+        "at": "2026-11-30T07:25:44.605Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T07:25:44.606Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Highlight and reveal real folded CodeMirror matches",
+    "summary": "Integrate proposed public CodeMirror StateField/ViewPlugin for code highlights and current-match unfold/scroll, retaining opaque/lazy nodeview ownership.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Use only the owning PM nodeDOM and public CM discovery/configured extension registration; require exact live code text equality and validate code-relative ranges. PM inline decorations alone are not evidence of code highlighting.",
+      "Count folded/lazy content from PM and unfold every existing folded range hiding/intersecting the target via public effects. Bound lazy-view initialization/reveal waits and recheck Doc/query/navigation/lifetime after every await; preserve locked/editable mode, selection and query focus.",
+      "Mounted and offscreen/nested-fold source scenarios must work in actual pinned editor; genuine mapping/reveal failure becomes unavailable/Retry, not successful navigation or a skip. Never add heading folding, use vendor private fields or mutate source to reveal."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable"
+      },
+      {
+        "level": "integration",
+        "name": "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

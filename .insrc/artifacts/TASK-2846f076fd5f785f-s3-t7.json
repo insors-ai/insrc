@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b0a8a554-30b7-4aba-9852-04493de3b22f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T07:25:44.608Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Wire find bar keyboard and pane lifecycle",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#427",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a6272cee3e32a785e0afd694f17fa4ec495c5fe201a834c0b60110f74fdc9e0e",
+        "at": "2026-11-30T07:25:44.608Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T07:25:44.609Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire find bar keyboard and pane lifecycle",
+    "summary": "Integrate proposed local model/views before ScratchEditorPane editor creation, adding Find toolbar entry, accessible query/count/navigation/close/retry states and theme-responsive styles.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Ctrl/Cmd+F from note/inner CM/find targets opens whole-note Find; pointer Find works. Close clears highlights/index and terminates worker but retains the last query string for reopening in the same live pane; only disposal/reload clears that string. Count/current wrap, empty/searching/ready/no-match/unavailable wording and disabled navigation match approved UX.",
+      "Enter/ShiftEnter navigate, Escape closes/restores still-live invoking focus, Tab uses accessible controls; IME owns composing keys until compositionend. Existing native textbox Undo/Redo, picker/recovery fields and S001 Ctrl/Cmd+S barrier remain correct.",
+      "Activation hides ordinary Send/capture without cancelling already submitted explicit Send. Programmatic highlights/reveal never select text or expose Send; later genuine note selection preserves normal behavior. Find requests no flush, native write, lock transition, source serialization or saved-index query.",
+      "Handle initialization/failure, docChanged replacement/undo/redo, two panes, lock/delete and teardown with latest-generation guards. Controls wrap at narrow widths and remain visible/focusable under light/dark/high contrast; relevant generated UX remains aligned."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Find bar retains pane-local query and reports complete empty searching match and unavailable states"
+      },
+      {
+        "level": "integration",
+        "name": "Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

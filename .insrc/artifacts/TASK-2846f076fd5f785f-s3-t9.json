@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2a2ff924-0439-4cfe-875a-e15c22105f0b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T07:25:44.614Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Qualify trusted native Find on floor and current hosts",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#429",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "14757a7635cbef0c96e2626a0577d866bfea5e2a2c1f8f4c5b0da4d89206735f",
+        "at": "2026-11-30T07:25:44.614Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T07:25:44.616Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify trusted native Find on floor and current hosts",
+    "summary": "Extend existing private-display owned VSCode fixtures with S003 and affected authoring/lifecycle/recovery/keyboard paths, executed serially on both supported targets.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Non-skipped actual floor/current native runs prove whole-note Ctrl/Cmd+F from PM and inner CM, live locked/unsaved counts/navigation, real folded/lazy code, Escape/focus, IME/form ownership, pending Save/Undo/Redo/lock/Send and no automatic context.",
+      "Affected S001/S002 authoring, pending/dirty/recovered draft deletion, reload/recovery/multipane and delayed/interrupted authority paths still preserve all source/draft bytes; no source-size, lifecycle or qualification relaxation.",
+      "Use private Linux displays only; record actual source/runtime/tool/corpus/version hashes and confirmed owned-process cleanup, preserving every failed attempt. Synthetic meta-key checks do not claim native macOS/Windows qualification."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus"
+      },
+      {
+        "level": "live",
+        "name": "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

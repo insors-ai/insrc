@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0b6900da-e0eb-44df-9886-ad8503f9a786",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T07:25:44.611Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Prove production browser and cross-story regressions",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#428",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "444989ee5f99fd2067341c309f29dc18c430d611fed3259901c5949de7704086",
+        "at": "2026-11-30T07:25:44.611Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T07:25:44.612Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove production browser and cross-story regressions",
+    "summary": "Extend actual production Chrome/Milkdown/CM fixtures for find behavior and run affected existing S001/S002 host/browser regression coverage.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Actual production bundle proves unsaved/locked/editable PM/code/caption matching, exact counts beyond1000visible marks, wrap/clear/close, Unicode/boundaries, real nested/lazy CM folds and caption fallback; zero source write/draft/validation/history/Send effects for view-only actions.",
+      "Exercise stale/reordered worker/window/reveal replies, errors/timeouts/Retry, two panes, external replace, Undo/Redo, IME and native form keyboard ownership. Retain all source-byte, live-version/sequence, focus, range and message assertions; fake DOM alone cannot pass editor behavior.",
+      "Run affected editor state/idle/native adapter/recovery/Send, host/store/menu/list/browser/deletion regressions to preserve completed S001/S002. Both TS configs, local CSP, fixed worker loading and fixture-only instrumentation boundaries pass."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Production find browser covers full corpus races windowing folded code captions and no-write invariants"
+      },
+      {
+        "level": "integration",
+        "name": "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

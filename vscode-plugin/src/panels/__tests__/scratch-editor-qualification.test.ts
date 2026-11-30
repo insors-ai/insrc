@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { runInProcessGroup } from '../../../../src/shared/process-group.js';
 
 // An audit check of the captured Story evidence, not another performance run.
 // Budget failure is an expected valid record; missing samples or a false
@@ -56,8 +58,15 @@ test('scratch final qualification accounts for every task acceptance check and f
   assert.deepEqual(currentRevision.lld,revision.lld);assert.deepEqual(currentRevision.plan,revision.plan);
   assert.equal(Object.keys(currentRevision.runtimeSourceSha256).length,25);
   for(const [path,hash] of Object.entries(currentRevision.runtimeSourceSha256)) {
-    const bytes=await readFile(new URL('../../../../'+path,import.meta.url));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,`Runtime changed since native qualification: ${path}`);
+    // This audits S001's historical evidence. S003 changes these runtime files
+    // and has mandatory fresh native/performance gates of its own (t9–t11).
+    // Preserve the original hashes, verifying the exact qualified Git source;
+    // never relabel the historical native samples as current S003 evidence.
+    const source = await runInProcessGroup('git', ['show', `${currentRevision.runtimeUnchangedSince}:${path}`], {
+      cwd: fileURLToPath(new URL('../../../../', import.meta.url)), timeoutMs: 10_000,
+    });
+    assert.equal(source.exitCode,0,source.stderr);assert.equal(source.timedOut,false);
+    assert.equal(createHash('sha256').update(source.stdout).digest('hex'),hash,`Historical qualified source mismatch: ${path}`);
   }
   const results=[];
   for(const [target,version] of [['floor','1.141.0'],['current','1.146.0']]) {

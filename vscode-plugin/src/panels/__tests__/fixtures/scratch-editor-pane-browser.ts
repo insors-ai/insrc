@@ -60,8 +60,8 @@ async function run(): Promise<unknown> {
     await third.pane.receive({ type: 'document-state', paneSessionId: 'third', version: 2, digest: 'c'.repeat(64), markdown: '# Host change\n', locked: true });
     const host = { markdown: third.pane['crepe']!.getMarkdown(), drafts: drafts(third.sent) };
     const bad = await create('unsupported', '---\ntitle: keep this\n---\n\n# Original\n');
-    const unsupported = { alert: bad.root.querySelector('[role=alert]')?.textContent, fallback: !bad.root.querySelector<HTMLButtonElement>('nav button:last-child')!.hidden, drafts: drafts(bad.sent), readonly: bad.pane['crepe']?.readonly };
-    bad.root.querySelector<HTMLButtonElement>('nav button:last-child')!.click();
+    const unsupported = { alert: bad.root.querySelector('[role=alert]')?.textContent, fallback: !bad.root.querySelector<HTMLButtonElement>('button[aria-label="Open this file in the text editor"]')!.hidden, drafts: drafts(bad.sent), readonly: bad.pane['crepe']?.readonly };
+    bad.root.querySelector<HTMLButtonElement>('button[aria-label="Open this file in the text editor"]')!.click();
     const fallback = bad.sent.at(-1);
     const oversized = await create('oversized');
     await oversized.pane.receive({ type: 'conflict', paneSessionId: 'oversized', draftSeq: 0, message: 'Document exceeds rich editor transport limits; original source is retained. Use the text editor.' });

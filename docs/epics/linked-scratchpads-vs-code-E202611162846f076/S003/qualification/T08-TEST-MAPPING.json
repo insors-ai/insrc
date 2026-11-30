@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+        "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+        "title": "production Find restores exact code highlights after source-bound rejection without rescanning source"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+        "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+        "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+        "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+        "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+        "title": "Find bar exposes complete state counts composition errors and pane-local retained query"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+        "title": "whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+        "title": "Find disposal before asynchronous editor creation prevents late observers and listeners"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "Find client rejects stale identities and creation failures with independent pane ownership"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "fixed packaged Find worker boots under production CSP and releases its own resources"
+      }
+    ]
+  },
+  {
+    "name": "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+        "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+        "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+        "title": "Later typing retained through action flush failure and pane disposal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
+        "title": "Actual Milkdown immediate render and resumed typing during delayed validation"
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+        "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity"
+      },
+      {
+        "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+        "title": "scratch resolver returns stable home/basename identity without reading content or writing"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+        "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts",
+        "title": "scratch final qualification accounts for every task acceptance check and full-bound native sample"
+      },
+      {
+        "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+        "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation"
+      },
+      {
+        "file": "src/scratchpads/__tests__/store.test.ts",
+        "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness"
+      },
+      {
+        "file": "src/scratchpads/__tests__/query.test.ts",
+        "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+        "title": "scratch synchronization modules pass host and browser production typechecks"
+      }
+    ]
+  }
+]

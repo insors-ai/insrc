@@ -25,13 +25,15 @@ export class ScratchFindCode {
   readonly extensions = [this.field, ViewPlugin.define(view => {
     if (this.disposed) return {};
     this.views.add(view);
-    queueMicrotask(() => { const p = this.presentation; if (p && this.valid(p)) { try { this.paint(p); } catch { this.deps.unavailable(); } } });
-    return { destroy: () => { this.views.delete(view); this.highlighted.delete(view); } };
+    this.refresh();
+    return { update: update => { if (update.docChanged) this.refresh(); },
+      destroy: () => { this.views.delete(view); this.highlighted.delete(view); } };
   })];
   private presentation: ScratchFindPresentation | undefined;
   private marks: readonly ScratchFindMark[] = [];
   private disposed = false;
   private revealAbort: AbortController | undefined;
+  private refreshTimer: ReturnType<typeof setTimeout> | undefined;
   constructor(private readonly deps: {
     view(): ProseView | undefined;
     current(p: ScratchFindPresentation): boolean;
@@ -40,6 +42,16 @@ export class ScratchFindCode {
   }) {}
   private valid(p: ScratchFindPresentation): boolean {
     return !this.disposed && this.presentation === p && this.deps.current(p) && this.deps.view()?.state.doc === p.projection.document;
+  }
+  private refresh(): void {
+    if (this.disposed || this.refreshTimer !== undefined) return;
+    // A rejected inner edit and its PM resynchronization both clear the CM
+    // field while the outer Doc remains unchanged. Wait until the rejection
+    // microtasks settle, then restore only a still-current, exact-text view.
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = undefined; const p = this.presentation;
+      if (p && this.valid(p)) { try { this.paint(p); } catch { this.deps.unavailable(); } }
+    }, 0);
   }
   private owner(position: number): HTMLElement {
     const view = this.deps.view(), node = view?.state.doc.nodeAt(position), dom = view?.nodeDOM(position);
@@ -130,6 +142,7 @@ export class ScratchFindCode {
     } catch { if (current()) this.deps.unavailable(); }
   }
   clear(): void {
+    clearTimeout(this.refreshTimer); this.refreshTimer = undefined;
     this.revealAbort?.abort(); this.revealAbort = undefined;
     this.presentation = undefined; this.marks = [];
     for (const cm of this.highlighted) if (this.views.has(cm)) cm.dispatch({ effects: this.effect.of([]) });

@@ -1,0 +1,144 @@
+{
+  "task": "s3/t8",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "scope": "Actual emitted editor.js/CSS plus fixed workers under production CSP; extended production corpus and all affected non-live editor/host/store/menu/list/deletion regressions. Native and full-bound latency gates remain tasks9/10.",
+  "fix": "Reproduced source-bound rejection losing code highlight while PM Doc/count stayed correct (66c22ba0 production regression failed). Public CM ViewPlugin now observes inner doc changes and schedules a coalesced view-only refresh after PM rejection/resynchronization microtasks. Exact current Doc/text guards remain; owned timer cancels on clear/dispose. Reproducer now restores exact release highlight with no source scan, draft, validation, source mutation or count change.",
+  "corpus": "Emitted production bundle covers1206matches with1000window bound and navigation to1206th;16independent literal/Unicode/boundary queries (inline marks, heading/table/link/code/caption, Unicode folds/astral/decomposed text, hardbreak/cell boundaries and hidden URL/alt/math exclusion), rapid query replacement, close and versioned external replacement including Undo/Redo-shaped snapshots. No runtime source import substitutes for editor.js.",
+  "regressions": [
+    {
+      "run": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/7961c77f-6804-4587-8daf-5bd279c7f3e7/results.json",
+      "sha256": "21c31a87c42c6595a71180e525d102792818b58d0a73f591f4163b8ca6d18eaa",
+      "counts": {
+        "tests": 208,
+        "pass": 205,
+        "fail": 3,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "run": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/375b272b-eb72-4964-98bf-4d30c900c4e8/results.json",
+      "sha256": "0252e24817f491598675b3d6c05a89f4debe8646afb63aeba55113cb4304eed0",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "run": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab/results.json",
+      "sha256": "1c140c2233cc825f0c719c28c786ff9878214b5c7458fdfeb03254c3df83c2e8",
+      "counts": {
+        "tests": 52,
+        "pass": 52,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    }
+  ],
+  "latestPerFile": {
+    "files": 54,
+    "counts": {
+      "tests": 260,
+      "pass": 260,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "meaning": "Union of latest result per selected file; not a claim of one green54file run. Initial broad208case run had3fixture/audit failures;9case targeted correction passed,52backend cases passed. Production component bytes unchanged across targeted fixture corrections.",
+    "filesAndRuns": {
+      "vscode-plugin/src/chat/__tests__/scratch-host.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/chat/__tests__/scratch-store.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-card.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
+      "src/daemon/__tests__/scratchpad-list-rpc.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/ingest-worker.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/projection.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/query-service.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/query.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/reconcile.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/scratchpads/__tests__/store.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/shared/__tests__/scratchpad-files.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/shared/__tests__/scratchpad-identity.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab",
+      "src/shared/__tests__/scratchpad-list.test.ts": "fe3267d6-24cb-4fa4-8d29-c2bd7fd69cab"
+    }
+  },
+  "corrections": [
+    "Old S001 fallback fixture assumed last toolbar button; now selects explicit fallback aria-label, preserving fallback behavior with new Find control.",
+    "Dense corpus navigation waits for actual current worker result/index and current identity rather than optimistic bar count before reply.",
+    "S001 audit is historical: preserved original evidence/hashes and verified its25 source blobs at recorded qualified Git revision8dbbe9af8. It does not claim current S003 runtime is native-qualified; S003t9/t10/t11 remain mandatory."
+  ],
+  "limitations": [
+    "Trusted native VSCode keyboard, actual native form history, full-bound performance and packaged-current-runtime final audit are not inferred from these browser/backend results. They remain later task gates."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-code.ts": "2d6fdb953c61aced01befd6f5130acdab8145a5dfc3b49ac24f554e2698c17c6",
+    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "ebcb358c70067bf5874f280f3b280e09ab3f301daa5b6977e3bb6f49d617bdb4",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts": "0e7ea2e72d95c8fd4823fcf06fe531042d4fa6632b9a6f5ac5a5d0488bcb270d",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts": "7d638c4d984856f2b1175b19b111e0c0833a4604c6eefcf2d9856524af4bb87b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "a2b902528bf2cfcea401bdeb7e785ae565229ad1724954f008f680291821c04e",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "2127014eefa9bc1248b9514621b463bc7c501af2475a5f868e16be0a530502dc"
+  }
+}

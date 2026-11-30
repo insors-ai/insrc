@@ -328,11 +328,14 @@ export function pendingWorkflow(
 	return unaryRpc<WorkflowPendingResult | WorkflowPendingError>('workflow.pending', req, deps);
 }
 
-/** One name resolved to an openable, hash-mismatched record: `artifactId` is the name as the caller gave
- *  it, `mdPath` its rendered document (empty for a document-less kind such as TASK). */
+/** One declared name resolved to an openable, hash-mismatched record: `requestedName` is exactly the name
+ *  the caller declared, `artifactId` the RESOLVED canonical id (never the caller's own alias -- a path name
+ *  cannot itself be used for an evidence read). `mdPath` is always '': a correction target is never opened
+ *  from its rendered document, which can be stale relative to the canonical head. */
 export interface CorrectionPresentable {
-	readonly artifactId: string;
-	readonly mdPath:      string;
+	readonly requestedName: string;
+	readonly artifactId:    string;
+	readonly mdPath:        '';
 }
 
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a

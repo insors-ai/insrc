@@ -37,14 +37,8 @@ import type { HldContextSlice, LldArtifact } from './artifacts/lld.js';
 import type { PlanArtifact } from './artifacts/plan.js';
 import { decodeArtifactHead, emptyLifecycle } from './artifact-core/decode.js';
 import { checkHeadIntegrity, checkIntegrity } from './artifact-core/lifecycle.js';
-import { deriveMdPath } from './pending.js';
-import type { ArtifactKind } from './path-scheme.js';
-
-/** The kinds `deriveMdPath` (pending.ts) can resolve a rendered document for -- every other kind (TASK, TASKS,
- *  STORY, EPIC, AMD, DIAG, ...) is document-less, per `ArtifactKind` (path-scheme.ts). */
-const PATH_SCHEME_KINDS = ['SPEC', 'DEF', 'HLD', 'LLD', 'PLAN', 'BUILD', 'CR', 'EXT', 'ISSUE', 'TESTS', 'RECEIPTS'] as const;
 import type { LifecycleService } from './artifact-core/lifecycle-service.js';
-import { IllegalTransitionError, LifecycleConflictError, ReviewRequiredError } from './artifact-core/types.js';
+import { ArtifactNotFoundError, IllegalTransitionError, LifecycleConflictError, ReviewRequiredError } from './artifact-core/types.js';
 import type { Actor, IntegrityReason, Review } from './artifact-core/types.js';
 import { ArtifactIds } from './artifact-ids.js';
 import { isSpecBody } from './artifacts/spec.js';
@@ -930,11 +924,17 @@ function isWithinRepo(repoPath: string, candidate: string): boolean {
  * recognize, so a caller following insrc_workflow_correct's own present-ask-approve contract can actually
  * satisfy it. Returns undefined for anything else (missing, unreadable, or no real mismatch) -- never throws.
  */
-export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string; readonly mdPath: string } | undefined {
+export function hashMismatchedArtifact(repoPath: string, name: string): { readonly artifactId: string; readonly jsonPath: string } | undefined {
 	let jsonPath: string;
 	try {
 		if (name.endsWith('.md') || name.endsWith('.html')) {
-			jsonPath = jsonPathForMd(isAbsolute(name) ? name : join(repoPath, name));
+			const absolute = isAbsolute(name) ? name : join(repoPath, name);
+			// jsonPathForMd reads the INPUT file's own marker to resolve it; that read must itself stay inside
+			// the repo (a symlink in-repo but pointing at an external file would otherwise have its marker
+			// read as trusted content before the resolved jsonPath is ever checked below) -- code review round
+			// 3 finding 3. Checked before jsonPathForMd ever opens the file, not only on what it resolves to.
+			if (!isWithinRepo(repoPath, absolute)) return undefined;
+			jsonPath = jsonPathForMd(absolute);
 		} else {
 			// A bare artifact id, or a '<id>.json' name -- both name the SAME canonical hash-flat store entry
 			// (ARTIFACTS_DIR), never a path a caller would construct by hand for this kind of name.
@@ -943,8 +943,8 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 		}
 	} catch { return undefined; }
 	// This is registered read-only (repo-call-audit.ts), so the repo gate's own path-containment check
-	// (repo-call-gate.ts, modifying calls only) never runs for it; a crafted name (a '.md' marker pointing
-	// elsewhere, or an id containing '..') must not let this read outside the repo it was asked about.
+	// (repo-call-gate.ts, modifying calls only) never runs for it; the RESOLVED path (what the marker, or the
+	// bare id, maps to) is checked again here, independent of the input check above.
 	if (!isWithinRepo(repoPath, jsonPath)) return undefined;
 	if (!existsSync(jsonPath)) return undefined;
 	const id = artifactIdOf(jsonPath);
@@ -952,14 +952,14 @@ export function hashMismatchedArtifact(repoPath: string, name: string): { readon
 		const decoded = decodeArtifactHead(id, readFileSync(jsonPath, 'utf8'));
 		const view = { description: decoded.artifact.description, payload: decoded.artifact.payload, lifecycle: decoded.artifact.lifecycle };
 		if (checkHeadIntegrity(view).ok) return undefined;
-		// A TASK (or any other document-less kind) has no rendered .md of its own -- '' here is the SAME
-		// document-less convention pending.ts's own toDescriptor already uses for AMD, so a reader (the VS Code
-		// review presenter, insrc_present) opens it the one way every document-less record is already opened:
-		// by id, through the evidence read (workflow.deliveryEvidence), not a markdown panel.
-		const kind = ArtifactIds.parse(id)?.kind;
-		const mdPath = kind !== undefined && (PATH_SCHEME_KINDS as readonly string[]).includes(kind)
-			? deriveMdPath(repoPath, kind as ArtifactKind, decoded.head.meta) : '';
-		return { artifactId: id, jsonPath, mdPath };
+		// A correction preview is never the rendered .md -- that render can be, and here specifically IS,
+		// stale relative to the canonical JSON head (that staleness is how a hash-mismatch exists at all).
+		// Every correction target is therefore opened the SAME document-less way pending.ts's own
+		// toDescriptor already opens an AMD amendment: by id, through the evidence read
+		// (workflow.deliveryEvidence), which renders straight from this same canonical head, never a
+		// markdown file that could disagree with what 'correct' is actually about to certify (code review
+		// round 3 finding 1).
+		return { artifactId: id, jsonPath };
 	} catch { return undefined; }
 }
 
@@ -974,15 +974,29 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	const jsonPath = jsonPathForMd(req.artifactPath);
 	const id = artifactIdOf(jsonPath);
 	const actor = req.actor ?? GATE_ACTOR;
-	// store.readWithHistory throws ArtifactNotFoundError for a missing artifact -- surfaced as-is, not swallowed into a refusal.
-	const stored = await req.lifecycle.store.readWithHistory(id);
-	const view = { description: stored.description, payload: stored.payload, lifecycle: stored.lifecycle };
-	const priorHash = stored.lifecycle.revision.contentHash;
-	// The raw file hash of THIS read -- carried into apply()'s own locked re-check (lifecycle-service.ts) as
-	// TransitionDetail.expectedHeadHash, so a head that changed between this unlocked snapshot and the locked
-	// write refuses instead of certifying content this precheck never actually looked at (code review round 2
-	// finding 2). Best-effort: a read failure here still lets the rest of this function run on `stored` alone.
-	const priorHeadHash = (() => { try { return headHashOf(readFileSync(artifactJsonPath(req.repoPath, id), 'utf8')); } catch { return undefined; } })();
+	// ONE raw read -- the content view, the integrity check and the digest carried into apply()'s locked
+	// re-check all come from these SAME bytes. Two separate reads (readWithHistory, then a second raw read
+	// for the digest) left a window where the file could change between them: the digest would then bind
+	// the write to content this precheck never actually looked at (code review round 3 finding 2, a second
+	// instance of the same class of gap round 2 finding 2 closed one level up). A read failure here throws
+	// (ArtifactNotFoundError for a missing artifact, surfaced as-is) rather than silently proceeding without
+	// the digest -- this precheck fails closed, never open.
+	const realJsonPath = artifactJsonPath(req.repoPath, id);
+	let rawBytes: string;
+	try {
+		rawBytes = readFileSync(realJsonPath, 'utf8');
+	} catch (err) {
+		if ((err as NodeJS.ErrnoException).code === 'ENOENT') throw new ArtifactNotFoundError(`no head for ${id} at ${realJsonPath}`);
+		throw err;
+	}
+	const decoded = decodeArtifactHead(id, rawBytes);
+	const changeLog = await req.lifecycle.store.history.log(id);
+	const view = { description: decoded.artifact.description, payload: decoded.artifact.payload, lifecycle: decoded.artifact.lifecycle };
+	const priorHash = decoded.artifact.lifecycle.revision.contentHash;
+	// Carried into apply()'s own locked re-check (lifecycle-service.ts) as TransitionDetail.expectedHeadHash,
+	// so a head that changed between this unlocked snapshot and the locked write refuses rather than
+	// certifying content this precheck never actually reviewed.
+	const priorHeadHash = headHashOf(rawBytes);
 	// checkHeadIntegrity alone -- the head's OWN stored hash against its real current content -- is the ONLY
 	// discrepancy 'correct' exists to fix. checkIntegrity's other reasons (head-ahead-of-log, log-ahead-of-head, or
 	// a head/log hash-tail mismatch that is not a head-content mismatch) can also surface as 'hash-mismatch' once
@@ -990,14 +1004,14 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	// 'correct' to a discrepancy it was never meant to touch.
 	const ownIntegrity = checkHeadIntegrity(view);
 	if (ownIntegrity.ok) {
-		const overall = checkIntegrity(view, stored.changeLog);
+		const overall = checkIntegrity(view, changeLog);
 		if (overall.ok) return { refused: { path: jsonPath, reason: `${id} has no hash mismatch -- nothing to correct` } };
 		return { refused: { path: jsonPath, reason: `${id} is in conflict (${overall.reason}), not a head-content hash-mismatch -- this is already handled by the existing adoption path on the next ordinary approve/review/complete, not what 'correct' is for` } };
 	}
 	try {
 		const applied = await req.lifecycle.apply(id, 'correct', actor, {
 			...(req.note !== undefined ? { reason: req.note } : {}),
-			...(priorHeadHash !== undefined ? { expectedHeadHash: priorHeadHash } : {}),
+			expectedHeadHash: priorHeadHash,
 		});
 		// applied.lifecycle is apply()'s own reconciled result (ApplyResult's `stored`), exactly what is now persisted --
 		// the one authoritative source; entry.revision is the raw log entry's own snapshot, which can read a stale 0

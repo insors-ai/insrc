@@ -274,7 +274,7 @@ test('t2: content() still throws on the daemon { error } arm — unavailable sta
   assert.equal(empty.blocked, false);
 });
 
-test('t2: source-scan — docs-review-client calls exactly its four daemon methods', async () => {
+test('t2: source-scan — docs-review-client calls exactly its five daemon methods', async () => {
   const src = readFileSync(
     join(import.meta.dirname, '..', 'docs-review-client.ts'),
     'utf8',
@@ -282,8 +282,8 @@ test('t2: source-scan — docs-review-client calls exactly its four daemon metho
   const methods = [...src.matchAll(/'(workflow\.[A-Za-z.]+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(
     [...new Set(methods)],
-    ['workflow.artifactContent', 'workflow.deliveryEvidence', 'workflow.pending', 'workflow.reviewDecision'],
-    'the list, the content, the evidence read for document-less ids (ISSUE-6dbf14435972af7a) and the one decision call; approve and resolveComment are no longer called from here',
+    ['workflow.artifactContent', 'workflow.correctionPresentable', 'workflow.deliveryEvidence', 'workflow.pending', 'workflow.reviewDecision'],
+    'the list, the content, the correction-presentable fallback (code review round 1 finding 1), the evidence read for document-less ids (ISSUE-6dbf14435972af7a) and the one decision call; approve and resolveComment are no longer called from here',
   );
 });
 
@@ -429,4 +429,23 @@ test("docs review client: pendingDocuments returns each pending document's id an
   // The daemon's error is thrown, as pending() throws it.
   const bad = fakeIpc(() => ({ error: 'workflow.pending: `repo` is required' }));
   await assert.rejects(() => createDocsReviewClient(bad.client).pendingDocuments(), /repo` is required/);
+});
+
+test("code review round 3 finding 1: correctionPresentable() seeds the document-less id cache so content(id) reads workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath", async () => {
+  const ev = { artifactId: 'TASK-abc-s1-t1', kind: 'TASK', meta: {}, body: { title: 'redrafted' }, renderedMarkdown: null };
+  const { client, calls } = fakeIpc((m, params) => {
+    if (m === 'workflow.correctionPresentable') {
+      return { presentable: [{ requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '' }] };
+    }
+    if (m === 'workflow.deliveryEvidence') return ev;
+    if (m === 'workflow.artifactContent') return { error: 'artifactContent must not be called for a correction target' };
+    return { error: 'x' };
+  });
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  const resolved = await c.correctionPresentable(['TASK-abc-s1-t1']);
+  assert.deepEqual(resolved, [{ requestedName: 'TASK-abc-s1-t1', id: 'TASK-abc-s1-t1', mdPath: '' }]);
+  const out = await c.content('TASK-abc-s1-t1');
+  assert.equal(out.markdown, '# TASK-abc-s1-t1\n\n(no rendered document)');
+  assert.ok(calls.some((x) => x.method === 'workflow.deliveryEvidence'));
+  assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'), 'artifactContent is never reached for a correction target');
 });

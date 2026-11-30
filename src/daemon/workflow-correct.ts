@@ -59,17 +59,22 @@ export async function handleWorkflowCorrect(
 	}
 }
 
-/** One name insrc_present's pending list did not recognize, resolved to an openable record: `artifactId` is
- *  what the caller named, `mdPath` is its rendered document (empty for a document-less kind such as TASK --
- *  the same convention pending.ts's own PendingArtifact already uses for an AMD amendment). */
+/** One declared name insrc_present's pending list did not recognize, resolved to an openable record.
+ *  `requestedName` is exactly the name the caller declared (for matching back against the declaration --
+ *  never guessed at, since this handler resolves each requested name individually and deterministically);
+ *  `artifactId` is the RESOLVED canonical id (never the caller's own alias -- a path name cannot itself be
+ *  used for an evidence read, code review round 3 finding 1). `mdPath` is always empty: a correction
+ *  target is never opened from its rendered document, which can be, and is, stale relative to the
+ *  canonical head (gates.ts's own hashMismatchedArtifact). */
 export interface CorrectionPresentable {
-	readonly artifactId: string;
-	readonly mdPath:      string;
+	readonly requestedName: string;
+	readonly artifactId:    string;
+	readonly mdPath:        '';
 }
 
 /**
  * The `workflow.correctionPresentable` handler: which of a declared insrc_present name actually identify a
- * hash-mismatched artifact, and where each one opens. insrc_present's own pending-approval list is curated
+ * hash-mismatched artifact, and its real canonical id. insrc_present's own pending-approval list is curated
  * for the IDE review pane's contract (excludes TASK entirely, filters out an already-approved head) --
  * neither restriction belongs on a correction target, so insrc_present (and the VS Code review presenter,
  * through the SAME shape as its own PendingDocument) fall back to this read-only check for a name the
@@ -87,7 +92,7 @@ export function handleWorkflowCorrectionPresentable(params: unknown): { readonly
 	const presentable: CorrectionPresentable[] = [];
 	for (const name of names) {
 		const found = hashMismatchedArtifact(repoPath, name);
-		if (found !== undefined) presentable.push({ artifactId: name, mdPath: found.mdPath });
+		if (found !== undefined) presentable.push({ requestedName: name, artifactId: found.artifactId, mdPath: '' });
 	}
 	return { presentable };
 }

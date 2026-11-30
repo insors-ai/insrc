@@ -287,7 +287,7 @@ test('a declared name the pending list does not carry falls back to correctionPr
     pendingDocuments: async () => [doc('LLD-aaa-S001')],
     correctionPresentable: async (names) => {
       fallbackCalls.push(names);
-      return names.includes('TASK-abc-s1-t1') ? [{ id: 'TASK-abc-s1-t1', mdPath: '' }] : [];
+      return names.includes('TASK-abc-s1-t1') ? [{ requestedName: 'TASK-abc-s1-t1', id: 'TASK-abc-s1-t1', mdPath: '' as const }] : [];
     },
     open: (t) => void opened.push(`${t.artifactId}@${t.mdPath}`),
     log: { warn: () => {}, error: () => {} },
@@ -299,6 +299,24 @@ test('a declared name the pending list does not carry falls back to correctionPr
   assert.deepEqual(opened, [`LLD-aaa-S001@${ROOT}/docs/standalone/x/LLD-aaa-S001.md`, 'TASK-abc-s1-t1@']);
   // The fallback is asked only for what the primary lookup left unresolved, never the whole declaration.
   assert.deepEqual(fallbackCalls, [['TASK-abc-s1-t1', 'TASK-abc-s1-t9']]);
+});
+
+test('correctionPresentable: the open call uses the RESOLVED canonical id, never the declared path alias (code review round 3 finding 1)', async () => {
+  const opened: { artifactId: string; mdPath: string }[] = [];
+  const presenter = createReviewPresenter({
+    pendingDocuments: async () => [],
+    correctionPresentable: async (names) =>
+      names.includes('docs/standalone/x/TASK.json')
+        ? [{ requestedName: 'docs/standalone/x/TASK.json', id: 'TASK-abc-s1-t1', mdPath: '' as const }]
+        : [],
+    open: (t) => void opened.push({ artifactId: t.artifactId, mdPath: t.mdPath }),
+    log: { warn: () => {}, error: () => {} },
+  });
+  const out = await presenter.begin().declared(['docs/standalone/x/TASK.json']);
+  assert.deepEqual(out.opened, ['docs/standalone/x/TASK.json']);
+  // The declared name was a path alias; the real open must carry the resolved canonical id, not that alias --
+  // a path cannot itself be used for the evidence read content() needs for a document-less record.
+  assert.deepEqual(opened, [{ artifactId: 'TASK-abc-s1-t1', mdPath: '' }]);
 });
 
 test('correctionPresentable is never called when the pending list already resolves every declared name', async () => {

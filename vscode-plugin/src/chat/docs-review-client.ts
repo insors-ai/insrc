@@ -74,12 +74,16 @@ export interface DocsReviewClient {
    */
   pendingDocuments(): Promise<Array<{ readonly id: string; readonly mdPath: string }>>;
   /**
-   * Code review round 2 finding 1: which of `names` is a hash-mismatched artifact pendingDocuments()
-   * never carries (a TASK, or an already-approved head -- exactly a correction target), with where each
-   * one opens. `workflow.correctionPresentable` -> `pendingDocuments()`'s own {id, mdPath} shape, so the
-   * review presenter's fallback needs no extra mapping.
+   * Which of `names` is a hash-mismatched artifact pendingDocuments() never carries (a TASK, or an
+   * already-approved head -- exactly a correction target). `requestedName` is exactly the declared name
+   * this result answers (resolved individually and deterministically server-side, so the presenter matches
+   * it exactly rather than guessing); `id` is the RESOLVED canonical artifact id -- a declared path alias
+   * is never itself usable for the evidence read content() needs (code review round 3 finding 1). `mdPath`
+   * is always '': a correction target is never opened from its rendered document, which can be stale
+   * relative to the canonical head that is what 'correct' is actually about to certify -- content() is
+   * told so (this call seeds its document-less id cache), so it reads the canonical head instead.
    */
-  correctionPresentable(names: readonly string[]): Promise<Array<{ readonly id: string; readonly mdPath: string }>>;
+  correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: '' }>>;
   /**
    * One artifact's verbatim rendered body + open questions + block state. The arg is the
    * artifact's id (the sc3 summary drops mdPath, so the client resolves the .md path the
@@ -169,14 +173,19 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       return res.artifacts.map((a) => ({ id: a.artifactId, mdPath: a.mdPath }));
     },
 
-    async correctionPresentable(names: readonly string[]): Promise<Array<{ readonly id: string; readonly mdPath: string }>> {
+    async correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: '' }>> {
       if (names.length === 0) return [];
-      const res = await client.rpc<{ presentable: readonly { artifactId: string; mdPath: string }[] } | DaemonError>(
+      const res = await client.rpc<{ presentable: readonly { requestedName: string; artifactId: string; mdPath: '' }[] } | DaemonError>(
         'workflow.correctionPresentable',
         { ...where(), names },
       );
       if (isError(res)) throw new Error(res.error);
-      return res.presentable.map((p) => ({ id: p.artifactId, mdPath: p.mdPath }));
+      // Every correction target is document-less by design (gates.ts's own hashMismatchedArtifact never
+      // returns a real mdPath): seed noDocIds so content(id) reads the canonical head through
+      // workflow.deliveryEvidence, never workflow.artifactContent with an empty mdPath (code review round
+      // 3 finding 1 -- the daemon handler rejects that call outright).
+      for (const p of res.presentable) noDocIds.add(p.artifactId);
+      return res.presentable.map((p) => ({ requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const }));
     },
 
     async content(idOrPath: string): Promise<DocsContent> {

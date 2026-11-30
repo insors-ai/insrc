@@ -9,7 +9,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
@@ -142,11 +142,11 @@ test('workflow.correctionPresentable: a TASK (a kind insrc_present\'s own pendin
 
 		const byId = handleWorkflowCorrectionPresentable({ repo, names: [id] });
 		assert.ok('presentable' in byId, JSON.stringify(byId));
-		if ('presentable' in byId) assert.deepEqual(byId.presentable, [{ artifactId: id, mdPath: '' }]);
+		if ('presentable' in byId) assert.deepEqual(byId.presentable, [{ requestedName: id, artifactId: id, mdPath: '' }]);
 
 		const byPath = handleWorkflowCorrectionPresentable({ repo, names: [`${id}.json`] });
 		assert.ok('presentable' in byPath, JSON.stringify(byPath));
-		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [{ artifactId: `${id}.json`, mdPath: '' }]);
+		if ('presentable' in byPath) assert.deepEqual(byPath.presentable, [{ requestedName: `${id}.json`, artifactId: id, mdPath: '' }]);
 	});
 });
 
@@ -180,6 +180,32 @@ test('workflow.correctionPresentable never inspects an artifact outside the name
 			const byTraversalId = handleWorkflowCorrectionPresentable({ repo: repoA, names: [traversalId] });
 			assert.ok('presentable' in byTraversalId, JSON.stringify(byTraversalId));
 			if ('presentable' in byTraversalId) assert.deepEqual(byTraversalId.presentable, []);
+		});
+	});
+});
+
+test('workflow.correctionPresentable never follows an in-repo symlink whose target is outside the repo, even when the marker it carries names a real local mismatched artifact (code review round 3 finding 3)', async () => {
+	await withRepo(async (repoA) => {
+		await withRepo(async (repoB) => {
+			// A real, local, hash-mismatched TASK repoA genuinely has.
+			const localId = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
+			writeFileSync(artifactJsonPath(repoA, localId), handEditedHead(localId, 'description', taskBody('hand-edited'), { staleHash: true }));
+
+			// An external file OUTSIDE repoA, carrying a marker that names that same real local id.
+			const external = join(repoB, 'external.md');
+			writeFileSync(external, `<!-- insrc:artifact ${localId} -->\n# external\n`);
+
+			// An in-repo symlink, at a path jsonPathForMd's own docs/standalone resolution accepts, pointing at
+			// the external file -- reading its marker must never be trusted just because the symlink itself
+			// sits inside the repo; the INPUT path's real (symlink-resolved) location is what is checked.
+			const linkDir = join(repoA, 'docs', 'standalone', 'x');
+			mkdirSync(linkDir, { recursive: true });
+			const link = join(linkDir, 'LLD.md');
+			symlinkSync(external, link);
+
+			const result = handleWorkflowCorrectionPresentable({ repo: repoA, names: [link] });
+			assert.ok('presentable' in result, JSON.stringify(result));
+			if ('presentable' in result) assert.deepEqual(result.presentable, [], 'the external marker is never read as trusted input');
 		});
 	});
 });

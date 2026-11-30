@@ -20,13 +20,24 @@ export interface PendingDocument {
   readonly mdPath: string;
 }
 
+/** One declared name resolved to an openable correction target: `requestedName` is exactly the name this
+ *  result answers (the dep resolves each requested name individually and deterministically, so the
+ *  presenter matches it exactly rather than guessing the way it does against the broader pending list);
+ *  `id` is the RESOLVED canonical artifact id (never the caller's own alias -- code review round 3 finding
+ *  1); `mdPath` is always '' (a correction target is never opened from its rendered document). */
+export interface CorrectionPresentable {
+  readonly requestedName: string;
+  readonly id:            string;
+  readonly mdPath:        '';
+}
+
 export interface ReviewPresenterDeps {
   pendingDocuments(): Promise<readonly PendingDocument[]>;
   /** Code review round 2 finding 1: insrc_present's own pending list excludes TASK entirely and filters out an
    *  already-approved head -- neither restriction belongs on a correction target. Called only for a declared
    *  name `pendingDocuments()` did not recognize, with exactly those leftover names; optional, so an older
    *  daemon (or a presenter that never needs this) can omit it with no change in behavior. */
-  correctionPresentable?(names: readonly string[]): Promise<readonly PendingDocument[]>;
+  correctionPresentable?(names: readonly string[]): Promise<readonly CorrectionPresentable[]>;
   open(target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey: string }): void;
   readonly log: ChatPanelLogger;
 }
@@ -142,13 +153,15 @@ export function createReviewPresenter(deps: ReviewPresenterDeps): ReviewPresente
                   // already-approved head -- exactly a correction target) falls back to this check before
                   // being reported absent. Tolerant of a daemon/presenter that omits the dep, or that errors:
                   // a name simply stays notPending, the same as any other unresolved declaration.
-                  let fallback: readonly PendingDocument[] | undefined;
+                  let fallback: readonly CorrectionPresentable[] | undefined;
                   if (leftover.length > 0 && deps.correctionPresentable !== undefined) {
                     try { fallback = await deps.correctionPresentable(leftover); } catch { fallback = undefined; }
                   }
                   for (const name of leftover) {
-                    const matches = fallback?.filter((d) => namesDocument(name, d)) ?? [];
-                    const doc = matches.length === 1 ? matches[0] : undefined;
+                    // Exact match on requestedName: the dep resolves each requested name individually and
+                    // deterministically, so there is no ambiguity to guess at the way namesDocument's
+                    // broader matching handles the primary pending list.
+                    const doc = fallback?.find((d) => d.requestedName === name);
                     if (doc === undefined) {
                       outcome.notPending.push(name);
                       continue;

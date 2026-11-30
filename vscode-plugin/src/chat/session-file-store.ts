@@ -479,10 +479,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // head.rows records the PHYSICAL lines on disk (duplicates included), so losing a physical
       // line later is always detected as damage — not masked by deduplicated counting.
       rowsOnDisk = disk.parsed + fresh.length;
-      // Normalize the object to what was persisted (deduped tail), so a cached get() never
-      // returns rows the file does not hold.
-      const tail = s.transcript.slice(count);
-      if (tail.length !== fresh.length) s.transcript = [...s.transcript.slice(0, count), ...fresh];
+      // Normalize the object by collapsing duplicates WITHIN its own transcript — rows another
+      // writer persisted stay in the object (they are on disk); only true self-duplicates go.
+      const normalized = dedupeRows(s.transcript);
+      if (normalized.length !== s.transcript.length) s.transcript = normalized;
       // Advanced as soon as the rows are on disk: a head write that fails below must not make the
       // next save write them again.
       tracked.set(s, { count: s.transcript.length });

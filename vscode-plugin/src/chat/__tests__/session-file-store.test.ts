@@ -390,7 +390,8 @@ test('a stale tracked object saving a row another writer already persisted does 
   void store.get(s.id); // the verified store's save() calls get() first, refreshing rowsSeen
   held.transcript.push(row(1)); // the held object adds the SAME row
   store.save(held); // via the verified store this is exactly get()-then-save()
-  assert.deepEqual(rowsOnDisk(fake, s.id), [row(0), row(1)], 'the already-persisted row is not duplicated');
+  assert.deepEqual(rowsOnDisk(fake, s.id), [row(0), row(1)], 'the already-persisted row is not duplicated on disk');
+  assert.deepEqual(held.transcript, [row(0), row(1)], 'the supplied object keeps the row (it IS on disk) — only true self-duplicates are collapsed');
 });
 
 test('a save whose fresh rows are all duplicates leaves head.rows matching the disk (the session stays readable)', () => {

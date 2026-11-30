@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * One-tool-registry epic, s7/t9: the gh_tracker family (sixteen ops): exact argv, schemas, class and limit of each op,
+ * One-tool-registry epic, s7/t9: the gh_tracker family (seventeen ops): exact argv, schemas, class and limit of each op,
  * multi-page, empty and malformed output of the paginated listings, the task query's page info, and project_create.
  * Run: npx tsx --test src/daemon/tools/builtins/gh/__tests__/gh-tracker-family.test.ts
  */
@@ -49,6 +49,8 @@ const ROWS: Row[] = [
 	{ input: { op: 'org_issue_type_create', org: 'my-org', name: 'Epic', color: 'blue', description: 'd' }, argv: 'api -X POST orgs/my-org/issue-types -f name=Epic -F is_enabled=true -f color=blue -f description=d', stdout: '{}', data: { op: 'org_issue_type_create', created: true }, cls: 'common', limit: 30 },
 	{ input: { op: 'repo_issue_types_list', owner: 'octo', repo: 'r' }, argv: 'api repos/octo/r/issue-types', stdout: '[{"name":"Task"},{"name":"Epic"}]', data: { op: 'repo_issue_types_list', names: ['Task', 'Epic'] }, cls: 'none', limit: 30 },
 	{ input: { op: 'repo_issue_types_list', owner: 'octo', repo: 'r' }, argv: 'api repos/octo/r/issue-types', stdout: '[]', data: { op: 'repo_issue_types_list', names: [] }, cls: 'none', limit: 30 },
+	{ input: { op: 'account_type', login: 'octo' }, argv: 'api users/octo', stdout: '{"login":"octo","type":"User"}', data: { op: 'account_type', type: 'User' }, cls: 'none', limit: 30 },
+	{ input: { op: 'account_type', login: 'insors-ai' }, argv: 'api users/insors-ai', stdout: '{"login":"insors-ai","type":"Organization"}', data: { op: 'account_type', type: 'Organization' }, cls: 'none', limit: 30 },
 	{ input: { op: 'current_login' }, argv: 'api user', stdout: '{"login":"me","id":1}', data: { op: 'current_login', login: 'me' }, cls: 'none', limit: 30 },
 	{ input: { op: 'user_by_host', host: 'github.example.com:8443', login: 'octo' }, argv: 'api --hostname github.example.com:8443 users/octo', stdout: '{"login":"octo","node_id":"U_1"}', data: { op: 'user_by_host', login: 'octo', node_id: 'U_1' }, cls: 'none', limit: 30 },
 	{ input: { op: 'tasks_query', q: 'repo:o/r is:issue is:open', first: 30 }, argv: `api graphql -f query=${GQL_SEARCH} -f q=repo:o/r is:issue is:open -F first=30`, stdout: '{"data":{"search":{"issueCount":1,"pageInfo":{"hasNextPage":true,"endCursor":"C1"},"nodes":[{"number":1}]}}}', data: { op: 'tasks_query', issueCount: 1, pageInfo: { hasNextPage: true, endCursor: 'C1' }, nodes: [{ number: 1 }] }, cls: 'none', limit: 60 },
@@ -70,7 +72,7 @@ test('gh-tracker-family.test.ts: each of the 15 ops builds its exact argv, accep
 		assert.ok(Value.Check(ghTrackerTool.outputSchema, r.data), `${label}: the data fits the output union`);
 	}
 	assert.deepEqual([...seen].sort(), ghTrackerTool.ops.map(o => o.name).sort());
-	assert.equal(ghTrackerTool.ops.length, 16);
+	assert.equal(ghTrackerTool.ops.length, 17);
 });
 
 test('gh-tracker-family.test.ts: owner, repo and org are name fields and numbers are positive integers; a bad value is refused by the input schema', () => {

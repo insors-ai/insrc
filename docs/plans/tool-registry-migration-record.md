@@ -33,6 +33,7 @@ deleted, and `scripts/forbidden-spawn-scan.mjs --fail` runs in the build. Sectio
 | `ghAttachMilestone` | `gh_issue_edit` (milestone) | registry-table.test.ts |
 | `ghTokenScopes` | `gh_tracker` `token_scopes` | registry-table.test.ts |
 | `ghListOrgIssueTypes` | `gh_tracker` `org_issue_types_list` | registry-table.test.ts |
+| `ghAccountType` | `gh_tracker` `account_type` | registry-table.test.ts |
 | `ghListRepoIssueTypes` | `gh_tracker` `repo_issue_types_list` | registry-table.test.ts |
 | `ghCreateOrgIssueType` | `gh_tracker` `org_issue_type_create` | registry-table.test.ts |
 | `ghCreateProject` | `gh_tracker` `project_create` | registry-table.test.ts |

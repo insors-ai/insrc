@@ -102,9 +102,12 @@ const PROJECT_ITEM_CAP = 200;
 
 type OwnerRepo = { readonly owner: string; readonly repo: string };
 
-/** True when the repo owner IS the authenticated login, i.e. a personal account (logins are unique per host).
- *  Never throws: an unreadable login answer just means "not known to be personal". */
+/** True when the repo owner is a personal account. Authoritative signal is the owner's account type
+ *  (users/{owner} answers 'User' vs 'Organization'); login equality is only a fallback for an unreadable answer,
+ *  because a collaborator's login differs from a personal owner's. Never throws. */
 async function ownerIsPersonal(table: RegistryTable, owner: string): Promise<boolean> {
+	const t = await table.ghAccountType(owner);
+	if (t !== undefined) return t.toLowerCase() === 'user';
 	try {
 		return (await table.ghCurrentLogin()).toLowerCase() === owner.toLowerCase();
 	} catch {
@@ -324,7 +327,11 @@ async function ensureIssueTypes(authOk: boolean, hasAdminOrg: boolean, remote: O
 		}
 		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'done', detail: `created: ${created.join(', ')} (repo-level view: ${repoTypes.join(', ') || 'none'})` };
 	}
-	// repo list unreadable: fall back to the org-level path
+	// repo list unreadable: a known personal owner still must not be sent down the org-only path
+	if (await ownerIsPersonal(table, org)) {
+		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: `owner '${org}' is a personal account (no org issue types exist) and the repo-level type list is unreadable — create Epic/Story in the account's Issue types settings, or set epicIssueType/storyIssueType in the repo config to a type the repo offers` };
+	}
+	// otherwise fall back to the org-level path
 	if (!hasAdminOrg) {
 		return { key: TYPES_KEY, title: TYPES_TITLE, status: 'manual', detail: 'creating org issue types needs the `admin:org` scope', action: SCOPE_REFRESH };
 	}

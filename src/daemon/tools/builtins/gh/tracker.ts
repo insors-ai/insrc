@@ -340,10 +340,25 @@ const OPS: readonly OpDef[] = [
       },
     },
   },
+  // (17) account_type: User vs Organization — the authoritative owner-type answer (login equality is not: a collaborator's login differs from a personal owner's)
+  {
+    name: 'account_type', command: ['api'], cls: 'none', limitS: 30,
+    fields: { login: field.name('Account login.') },
+    required: ['login'],
+    args: [apiPath('users/', { field: 'login' })],
+    out: {
+      kind: 'custom', shape: shapeOf({ type: Type.String() }),
+      build: async ctx => {
+        const j = jsonObject(ctx, 'user'); if (isFailure(j)) { return j; }
+        if (typeof j['type'] !== 'string' || j['type'].length === 0) { return bad('gh api users returned no account type'); }
+        return { type: j['type'] };
+      },
+    },
+  },
 ];
 
 export const ghTrackerTool = defineGhFamily({
   id: ID,
-  description: 'GitHub operations for the workflow tracker through fixed endpoints: create an issue with a native type, link a sub-issue, read an issue id, list issue comments, number and title listings (every page), post a comment and get its id, create a milestone, read the token scopes, list or create org issue types, list the issue types a repo offers, read the current login or a user by host, query tasks by search, and create a project board.',
+  description: 'GitHub operations for the workflow tracker through fixed endpoints: create an issue with a native type, link a sub-issue, read an issue id, list issue comments, number and title listings (every page), post a comment and get its id, create a milestone, read the token scopes, list or create org issue types, list the issue types a repo offers, read the account type, the current login or a user by host, query tasks by search, and create a project board.',
   ops: OPS,
 });

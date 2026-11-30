@@ -146,6 +146,14 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			assert.equal(g.calls().length, 1);
 		});
 
+		it('ghAccountType: the account type of a login; undefined when gh fails', async () => {
+			const g = gh([['*users\/octo*', '{"login":"octo","type":"User"}']]);
+			assert.equal(await table().ghAccountType('octo'), 'User');
+			assert.match(g.calls()[0]!, /users\/octo/);
+			gh([fail404('*users*')]);
+			assert.equal(await table().ghAccountType('octo'), undefined);
+		});
+
 		it('ghListRepoIssueTypes: the repo issue-type names; undefined (never []) when the read fails', async () => {
 			const g = gh([['*issue-types*', '[{"name":"Epic"},{"name":"Story"}]']]);
 			assert.deepEqual(await table().ghListRepoIssueTypes('o', 'r'), ['Epic', 'Story']);

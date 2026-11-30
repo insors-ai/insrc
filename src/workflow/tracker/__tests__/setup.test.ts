@@ -38,7 +38,8 @@ interface FakeOpts {
 	readonly existingTypes?: readonly string[];  // GraphQL issueTypes nodes
 	readonly orgIsNull?:     boolean;    // GraphQL organization is null (personal account)
 	readonly repoTypes?:     readonly string[];  // REST repos/acme/demo/issue-types answer; undefined = the read fails
-	readonly login?:         string;     // `gh api user` login; default 'acme' (== owner, i.e. a personal account)
+	readonly login?:         string;     // `gh api user` login; default 'acme'
+	readonly ownerType?:     'User' | 'Organization';  // `gh api users/acme` account type; default 'Organization'
 }
 
 function fakeGh(o: FakeOpts = {}) {
@@ -59,6 +60,7 @@ function fakeGh(o: FakeOpts = {}) {
 			if (o.scopesFail === true) throw new Error('api failed');
 			return `HTTP/2.0 200 OK\r\nX-Oauth-Scopes: ${scopes.join(', ')}\r\nContent-Type: application/json\r\n\r\n{"login":"acme"}`;
 		}
+		if (a === 'api users/acme') return JSON.stringify({ login: 'acme', type: o.ownerType ?? 'Organization' });
 		if (a.startsWith('api graphql')) {
 			if (o.orgIsNull === true) return JSON.stringify({ data: { organization: null } });
 			return JSON.stringify({ data: { organization: { issueTypes: { nodes: existingTypes.map(name => ({ name })) } } } });
@@ -156,7 +158,7 @@ test('missing scopes: issue-types + project are manual carrying the refresh comm
 
 test('personal account with repo-level Epic/Story types: issue-types is already (no admin:org needed)', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // no admin:org; owner is a personal account
+	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, ownerType: 'User', repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // no admin:org; owner is a personal account
 	try {
 		const report = await runTrackerSetup(REPO);
 		const types = stepFor(report, 'issue-types');
@@ -167,7 +169,7 @@ test('personal account with repo-level Epic/Story types: issue-types is already 
 
 test('personal account without Epic/Story in the repo list: issue-types is manual naming what the repo offers', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, repoTypes: ['Task'] }).fn);
+	installExecStandIn(fakeGh({ scopes: ['repo'], orgIsNull: true, ownerType: 'User', repoTypes: ['Task'] }).fn);
 	try {
 		const report = await runTrackerSetup(REPO);
 		const types = stepFor(report, 'issue-types');
@@ -185,7 +187,7 @@ test('personal account without Epic/Story in the repo list: issue-types is manua
 
 test('personal account WITH admin:org scope and partial repo list: manual with personal guidance, zero org POSTs', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	const f = fakeGh({ repoTypes: ['Task'] });   // all scopes incl. admin:org; login defaults to 'acme' == owner → personal
+	const f = fakeGh({ ownerType: 'User', repoTypes: ['Task'] });   // all scopes incl. admin:org; owner is a personal account
 	installExecStandIn(f.fn);
 	try {
 		const report = await runTrackerSetup(REPO);
@@ -214,7 +216,7 @@ test('org owner with readable EMPTY repo list but org-level Epic/Story: manual (
 
 test('personal account, repo list complete, only the project scope: every step done/already, manualRemaining 0', async () => {
 	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
-	installExecStandIn(fakeGh({ scopes: ['project'], repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // login 'acme' == owner → personal; no admin:org needed
+	installExecStandIn(fakeGh({ scopes: ['project'], ownerType: 'User', repoTypes: ['Task', 'Epic', 'Story'] }).fn);   // personal owner; no admin:org needed
 	try {
 		const report = await runTrackerSetup(REPO);
 		assert.equal(stepFor(report, 'oauth-scopes')?.status, 'already');
@@ -222,6 +224,32 @@ test('personal account, repo list complete, only the project scope: every step d
 		assert.equal(types?.status, 'already');
 		assert.match(types?.detail ?? '', /repo-level/);
 		assert.equal(report.manualRemaining, 0);
+	} finally { cleanup(dir); }
+});
+
+test('collaborator on a personal repo (login differs from owner): still detected via account type, zero org POSTs', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ ownerType: 'User', login: 'octo', repoTypes: ['Task'] });   // scopes incl. admin:org; the authenticated user is NOT the owner
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.match(types?.detail ?? '', /personal account/);
+		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs');
+	} finally { cleanup(dir); }
+});
+
+test('personal owner with UNREADABLE repo list and admin:org present: manual personal guidance, zero org POSTs', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ ownerType: 'User' });   // repoTypes undefined → the repo-level read fails; all scopes incl. admin:org
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'manual');
+		assert.match(types?.detail ?? '', /personal account/);
+		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs even with admin:org');
 	} finally { cleanup(dir); }
 });
 

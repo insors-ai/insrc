@@ -1,5 +1,5 @@
 /**
- * The site list of the tracker move (Story s10, finished by s9): the 32 wrapper rows of the replacement table each have a registry test, no production file
+ * The site list of the tracker move (Story s10, finished by s9): the 33 wrapper rows of the replacement table each have a registry test, no production file
  * imports a deleted wrapper from github.ts, the forbidden-spawn scan finds nothing, and the migration record lists every row, site and daemon method.
  * Run: npx tsx --test-force-exit src/workflow/tracker/__tests__/site-list.test.ts
  */
@@ -23,7 +23,7 @@ const WRAPPERS = [
 	'ghAuthOk', 'ghCreateLabel', 'ghCreateIssue', 'ghCreateIssueTyped', 'ghLinkSubIssue', 'ghGetIssueId', 'ghGetIssueBody', 'ghEditIssueBody',
 	'ghComment', 'ghListIssueComments', 'ghPostCommentReturningId', 'ghCloseIssue', 'ghGetIssueState', 'ghFindIssueByLabels',
 	'ghFindIssueByLabelsStrict', 'ghListIssuesByLabelsStrict', 'ghListIssuesByTitleTokenStrict', 'ghEnsureMilestone', 'ghAttachMilestone',
-	'ghTokenScopes', 'ghListOrgIssueTypes', 'ghListRepoIssueTypes', 'ghCreateOrgIssueType', 'ghCreateProject', 'ghFindProjectByTitle', 'ghAddProjectSingleSelectField',
+	'ghTokenScopes', 'ghListOrgIssueTypes', 'ghAccountType', 'ghListRepoIssueTypes', 'ghCreateOrgIssueType', 'ghCreateProject', 'ghFindProjectByTitle', 'ghAddProjectSingleSelectField',
 	'ghListRepoIssueUrls', 'ghAddProjectItem', 'ghCurrentLogin', 'queryTasks', 'listMyOpenTasks', 'gitOriginOwnerRepo',
 ];
 const ADAPTER_ROWS = ['readAssignees', 'readAssignee', 'setAssignee', 'addAssignee', 'openPullRequestOf', 'openSignoffRequest', 'readSignoffState', 'readSignoffRequest', 'gitIsTracked', 'gitHasChanges', 'gitLastCommitOf'];
@@ -41,7 +41,7 @@ function sources(dir: string): string[] {
 }
 
 test('site-list.test.ts: every site of the replacement table is a row with a tool and a registry test, and the scan finds none outside the exemptions', () => {
-	assert.equal(WRAPPERS.length, 32);
+	assert.equal(WRAPPERS.length, 33);
 
 	// the table has a row for each of them and for each adapter row, and no other row
 	const rows = Object.keys(createRegistryTable(workflowToolDeps('/tmp'))).sort();

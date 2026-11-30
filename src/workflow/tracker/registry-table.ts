@@ -373,6 +373,12 @@ function buildRegistryTable(deps: ToolDeps) {
 			return d === undefined ? [] : opData(d, 'org_issue_types_list')['names'] as string[];
 		},
 
+		/** The account type of a login ('User' or 'Organization'); undefined when gh fails. */
+		async ghAccountType(login: string): Promise<string | undefined> {
+			const d = soft(await run(ghTrackerTool, { op: 'account_type', login }, deps), undefined);
+			return d === undefined ? undefined : opData(d, 'account_type')['type'] as string;
+		},
+
 		/** Names of the native issue types a repo offers (REST repos/{owner}/{repo}/issue-types — the only list that works
 		 *  on personal-account repos). Three states: a successful list (possibly EMPTY — the repo offers no native types),
 		 *  and undefined when the read failed, so an unreadable list is never confused with an authoritative empty one. */

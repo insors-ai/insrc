@@ -1,3 +1,4 @@
+import { checkScratchMarkdownEdit, scratchSourceCodec } from '../scratch-markdown.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
@@ -67,9 +68,20 @@ test('scratch exact configured codec and real blob worker agree under packaged C
       .replaceAll('vscode-webview://fixture', origin);
     assert.match(html, /connect-src 'none'; worker-src blob:/); await writeFile(join(dir, 'index.html'), html);
     child = runInProcessGroup(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking', '--no-first-run', `--user-data-dir=${join(dir, 'profile')}`, origin], { signal: abort.signal, timeoutMs: 60_000 });
-    const data = await Promise.race([evidence, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Worker parity/CSP evidence timed out')), 50_000); }), child.then(r => { throw new Error('Chrome closed before worker evidence: ' + r.stderr.slice(-2000)); })]) as { error?: string; rows: { schema: boolean; serializer: boolean; admission: boolean; intent: boolean }[]; wrongIntent: boolean; violations: string[]; lifecycle: { created: number; terminated: number; urlsCreated: number; urlsRevoked: number }; rejectedAfterDispose: boolean; comparator: { foreignSchema: boolean; foreignChildren: boolean; headingId: boolean; changedLevel: boolean; foreignIntentRefused: number } };
+    const data = await Promise.race([evidence, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Worker parity/CSP evidence timed out')), 50_000); }), child.then(r => { throw new Error('Chrome closed before worker evidence: ' + r.stderr.slice(-2000)); })]) as { error?: string; rows: { schema: boolean; serializer: boolean; admission: boolean; intent: boolean }[]; whitespace: { source: string; draft: string; expected: boolean; allowed: boolean; accepted: boolean; exact: boolean; schema: boolean; serializer: boolean; intent: boolean; refusalHasNoTicket: boolean }[]; whitespaceBounds: { bytes: number; allowed: boolean; exact: boolean; overflowRefused: boolean }; wrongIntent: boolean; violations: string[]; lifecycle: { created: number; terminated: number; urlsCreated: number; urlsRevoked: number }; rejectedAfterDispose: boolean; comparator: { foreignSchema: boolean; foreignChildren: boolean; headingId: boolean; changedLevel: boolean; foreignIntentRefused: number } };
     assert.equal(data.error, undefined, JSON.stringify(data));
     assert.equal(data.rows.length, 21); for (const row of data.rows) assert.deepEqual(row, { schema: true, serializer: true, admission: true, intent: true });
+    assert.equal(data.whitespace.length, 8);
+    for (const row of data.whitespace) {
+      assert.equal(row.allowed, row.expected, JSON.stringify(row));
+      assert.equal(row.accepted, row.expected, JSON.stringify(row));
+      assert.equal(row.exact, row.expected, JSON.stringify(row));
+      assert.equal(row.schema && row.refusalHasNoTicket, true, JSON.stringify(row));
+      assert.equal(row.intent, row.expected, JSON.stringify(row));
+      if (row.allowed) assert.equal(row.serializer, true, JSON.stringify(row));
+      if (row.allowed) assert.equal(checkScratchMarkdownEdit(row.source, row.draft, scratchSourceCodec, scratchSourceCodec.parse(row.draft)).allowed, true, JSON.stringify(row));
+    }
+    assert.deepEqual(data.whitespaceBounds, { bytes: SCRATCH_NOTE_BYTES, allowed: true, exact: true, overflowRefused: true });
     assert.equal(data.wrongIntent, false); assert.deepEqual(data.violations, []);
     assert.deepEqual(data.lifecycle, { created: 1, terminated: 1, urlsCreated: 1, urlsRevoked: 1 }); assert.equal(data.rejectedAfterDispose, true);
     assert.deepEqual(data.comparator, { foreignSchema: false, foreignChildren: false, headingId: true, changedLevel: false, foreignIntentRefused: 2 });

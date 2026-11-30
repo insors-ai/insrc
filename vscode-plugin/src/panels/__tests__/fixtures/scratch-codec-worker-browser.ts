@@ -4,7 +4,8 @@ import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION } from '../../scratch-markdown-milkdown.js';
 import { scratchCodecProof, scratchIntentDigest } from '../../scratch-markdown-codec.js';
 import { createScratchBrowserValidator } from '../../scratch-validation-client.js';
-import { checkScratchMarkdownEdit } from '../../scratch-markdown.js';
+import { preserveScratchEol, checkScratchMarkdownEdit } from '../../scratch-markdown.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { supportedScratchMarkdown, unsupportedScratchMarkdown } from './scratch-markdown-corpus.js';
 const workerErrors: string[] = [];
 const lifecycle = { created: 0, terminated: 0, urlsCreated: 0, urlsRevoked: 0 };
@@ -54,8 +55,49 @@ async function run(): Promise<unknown> {
         intent: result.proof?.sourceIntent === proof.sourceIntent && result.proof?.draftIntent === proof.draftIntent,
         admission: result.allowed === expected.allowed });
     }
+    const whitespace = [];
+    const schema = view.state.schema;
+    const base = '# Dirty\n';
+    const cases = [
+      ...['Retain dirty ', ' a', '  a  ', ' ', '\tword\t', 'Literal &copy; <tag> _ \\ 😀 '].map(value => ({ value, marked: false, allowed: true })),
+      { value: ' marked ', marked: true, allowed: false },
+      { value: 'a \nb', marked: false, allowed: false },
+    ];
+    for (const [index, item] of cases.entries()) {
+      const marks = item.marked ? live.parse('**x**\n').firstChild!.firstChild!.marks : [];
+      const actual = schema.node('doc', null, [schema.node('paragraph', null, schema.text(item.value, marks)),
+        schema.node('heading', { level: 1 }, schema.text('Dirty'))]);
+      const source = index === 1 ? '# Dirty\r\n' : base;
+      const draft = preserveScratchEol(source, live.serialize(actual));
+      const expectedIntent = await scratchIntentDigest(actual, schema);
+      const baseDigest = await scratchBrowserDigest(source);
+      const identity = { paneSessionId: 'whitespace_' + index, draftSeq: index + 1, editId: 'edit_' + (index + 1), baseVersion: 1, baseDigest };
+      const admission = await worker.run({ source, draft, expectedIntent, identity, baseKey: '1:' + baseDigest, qualification: true });
+      const accepted = admission.allowed ? worker.acceptCandidate(admission.ticket) : false;
+      const proof = await scratchCodecProof(live, source, actual);
+      whitespace.push({ source, draft, expected: item.allowed, allowed: admission.allowed, accepted,
+        exact: live.equivalent(actual, live.parse(draft)),
+        schema: admission.proof?.schema === proof.schema,
+        serializer: admission.proof?.draftSerialized === proof.draftSerialized,
+        intent: admission.proof?.draftIntent === proof.draftIntent,
+        refusalHasNoTicket: admission.allowed || admission.ticket === undefined });
+      worker.discardCandidate(true); // explicit fixture revocation, never simulated host acknowledgement
+      const forgedIdentity = { ...identity, draftSeq: index + 100, editId: 'edit_' + (index + 100) };
+      const forged = await worker.run({ source, draft, expectedIntent: '0'.repeat(64), identity: forgedIdentity, baseKey: '1:' + baseDigest });
+      if (forged.allowed || forged.ticket) throw new Error('Forged whitespace intent acquired proof');
+    }
+    // Same actual configured serializer at the maximum final UTF8 note bound.
+    const count = 1024 * 1024, prefix = '😀'.repeat(Math.floor((count - 7) / 4)) + 'x'.repeat((count - 7) % 4);
+    const boundedDocument = (extra: string) => schema.node('doc', null, [schema.node('paragraph', null, schema.text(prefix + extra + ' '))]);
+    const bounded = boundedDocument(''), boundedDraft = live.serialize(bounded);
+    const boundResult = await worker.run({ source: 'base\n', draft: boundedDraft, expectedIntent: await scratchIntentDigest(bounded, schema), baseKey: 'bound' });
+    let overflowRefused = false;
+    try { const over = boundedDocument('x'); await worker.run({ source: 'base\n', draft: live.serialize(over), expectedIntent: await scratchIntentDigest(over, schema), baseKey: 'overflow' }); }
+    catch { overflowRefused = true; }
+    const whitespaceBounds = { bytes: new TextEncoder().encode(boundedDraft).byteLength,
+      allowed: boundResult.allowed, exact: live.equivalent(bounded, live.parse(boundedDraft)), overflowRefused };
     const wrongIntent = await worker.run({ source: 'Safe\n', draft: 'Safe\n', expectedIntent: '0'.repeat(64), baseKey: '1:' + 'a'.repeat(64) });
-    result = { rows, wrongIntent: wrongIntent.allowed, violations, lifecycle, comparator };
+    result = { rows, whitespace, whitespaceBounds, wrongIntent: wrongIntent.allowed, violations, lifecycle, comparator };
   } finally { worker.dispose(); await editor.destroy(); }
   let rejectedAfterDispose = false;
   try { await worker.run({ source: 'Safe\n', draft: 'Safe\n', expectedIntent: '0'.repeat(64), baseKey: '1:a' }); } catch { rejectedAfterDispose = true; }

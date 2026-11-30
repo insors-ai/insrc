@@ -1,7 +1,7 @@
 /** The parsing half of the pinned editor configuration. No EditorView/DOM is
  * created here; both the pane and its worker use these exact vendor schemas. */
 import { Clock, Container, Ctx, type MilkdownPlugin } from '@milkdown/kit/ctx';
-import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx } from '@milkdown/kit/core';
+import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core';
 import { schema as commonmarkSchema, remarkAddOrderInListPlugin, remarkInlineLinkPlugin,
   remarkLineBreak, remarkHtmlTransformer, remarkMarker, remarkPreserveEmptyLinePlugin } from '@milkdown/kit/preset/commonmark';
 import { schema as gfmSchema, remarkGFMPlugin } from '@milkdown/kit/preset/gfm';
@@ -25,6 +25,14 @@ class ParsingRegistration extends Editor {
 }
 
 export function configureScratchSchema(ctx: Ctx): void {
+  // Milkdown's text override emits raw trailing spaces, which Markdown parsing
+  // drops. Keep the installed default's contextual escaping and canonical
+  // references without mutating vendor handlers shared by other contexts.
+  ctx.update(remarkStringifyOptionsCtx, options => {
+    const handlers = { ...options.handlers };
+    delete handlers.text;
+    return { ...options, handlers };
+  });
   // Crepe's default block-image codec replaces alt text with a resize ratio.
   // This shared override preserves standard alt/title semantics in both hosts.
   ctx.update(imageBlockSchema.key, original => context => {

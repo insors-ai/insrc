@@ -795,9 +795,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // source-only rows.
     const fromLocal = deps.local.get(id);
     const inFallback = deps.fallback.get(id);
+    // An UNREADABLE local source (get() undefined while list() still shows the id) must not be
+    // mistaken for an absent one — that would promote an incomplete copy and hide its rows once
+    // reads recover.
+    const localLists = deps.local.list().some((c) => c.id === id);
     const complete =
       inFallback !== undefined &&
-      (fromLocal === undefined || fromLocal.transcript.every((r) => inFallback.transcript.some((x) => rowKey(x) === rowKey(r))));
+      (!localLists || (fromLocal !== undefined && fromLocal.transcript.every((r) => inFallback.transcript.some((x) => rowKey(x) === rowKey(r)))));
     if (complete) deps.promoted?.note(id);
     else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };

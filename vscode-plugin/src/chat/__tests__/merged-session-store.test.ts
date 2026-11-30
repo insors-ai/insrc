@@ -522,6 +522,28 @@ test('createVerifiedStore: a FAILED union seed followed by a successful fallback
   assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'b', 'c', 'd', 'e']);
 });
 
+test('createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy', () => {
+  const localRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  let unreadable = false;
+  const local: ChatSessionStore = { ...localRaw, get: (id) => (unreadable ? undefined : localRaw.get(id)) };
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  localRaw.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('b', '2026-01-01T00:00:02.000Z')] });
+  fallback.save({ ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('c', '2026-01-01T00:00:03.000Z')] });
+  unreadable = true; // local still LISTED, but get() fails (transient read error)
+  store.append('x1', r('d', '2026-01-01T00:00:04.000Z')); // fallback becomes [a,c,d]
+  assert.equal(promoted.ids().has('x1'), false, 'unreadable source is not treated as absent — no incomplete promotion');
+  unreadable = false; // reads recover
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((x) => x.text).sort(),
+    ['a', 'b', 'c', 'd'],
+    'after recovery the union read shows every row — b was never permanently hidden',
+  );
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

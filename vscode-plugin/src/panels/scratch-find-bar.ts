@@ -29,7 +29,7 @@ export class ScratchFindBar {
     this.retry = button('Retry Find', 'Retry', actions.retry);
     const close = button('Close Find (Escape)', '×', actions.close);
     const help = document.createElement('small'); help.className = 'scratch-find-help';
-    help.textContent = 'Note text, literal code and image captions. Markdown formatting, URLs and hidden metadata are excluded.';
+    help.textContent = 'Literal · Case-insensitive. Note text, code and image captions; Markdown formatting, URLs and hidden metadata are excluded.';
     this.element.append(this.query, this.status, this.previous, this.next, this.retry, close, help);
   }
   update(state: ScratchFindState): void {

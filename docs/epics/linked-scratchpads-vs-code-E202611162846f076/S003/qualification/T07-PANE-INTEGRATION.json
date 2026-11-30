@@ -95,23 +95,49 @@
           "todo": 0
         }
       ]
+    },
+    {
+      "run": "c7343f6e-5cdd-4018-80a3-3b0e59d3bd85",
+      "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/c7343f6e-5cdd-4018-80a3-3b0e59d3bd85/results.json",
+      "sha256": "f71aa4e4b42205e8df38a2cf882d69caa5b03fb2598817a856ee6dd5347ff841",
+      "counts": [
+        {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      ]
     }
   ],
   "corrections": [
     "Initial actual-pane test exposed non-focusable readonly PM surfaces and stale Escape origin when CtrlF reentered from CM while bar was already open; implemented view-only tabindex and updated origin tracking.",
     "Integration self-check avoids recentering an already visible code owner on every viewport reply, allowing actual session reveal to finish across viewport refresh. Tightened stale-Send suppression to actual note selection intent.",
-    "One reopen assertion assumed a fixed match despite restored CM caret; final test checks successful query retention/full count while independent initial-anchor and wrap assertions remain."
+    "One reopen assertion assumed a fixed match despite restored CM caret; final test checks successful query retention/full count while independent initial-anchor and wrap assertions remain.",
+    "First race fixture attempted a prototype wrapper, but Crepe create is an instance arrow method; corrected to a bounded instance barrier. Removed an invalid expectation that defensive no-op removeEventListener calls count as registrations; test asserts zero late registrations and live resources."
   ],
   "limitations": [
     "Synthetic browser keys prove routing/default ownership and real form/worker/source effects; trusted native VSCode key input and actual textbox Undo/Redo changes remain task9, not claimed here. Browser theme geometry/style assertions are not screenshot visual review. Full-bound performance remains task10."
   ],
   "sourceHashes": {
-    "vscode-plugin/src/panels/scratch-find-bar.ts": "d570989117120c90a08dcd971516d357d3cf334b805ae94829323915f05c8f60",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "b3ee0e5955e3a45582389ad32372f29e25adf3ed8b4406792fb21bfa8efb9576",
     "vscode-plugin/src/panels/scratch-editor-webview.ts": "22382d06d3792900e7441435a64206182176a987a8340d50e299ce86f47e17d5",
-    "vscode-plugin/src/panels/scratch-find-view.ts": "c765b2493d0aa0c587508f1c5fb72f4b0deab2c16ab2dc6d75f646763c5417ef",
-    "vscode-plugin/src/panels/scratch-find-code.ts": "a287403648e4a6741a7c87a93c4de214930c121bf4e5dea7349cd09be7056aca",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "a98a55e84ba3627f3e816600b3b14fe7b3aa449aaf1d4b2649fe909f178ee86f",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "c59117600197af1ed9c3a20bc20acc560d8e89e7ecd1d0e1ba5b7f94e2714986",
     "vscode-plugin/src/panels/scratch-editor.css": "9180c7778c20f414ae54a99791f27ce50f15122c36d1fb67a31119f660ed0bd6",
-    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "476a16fd2021b05784c8a71bc88caa99442a74e92c01ff46dcbf00bfe6b40f8d",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts": "e41bae70743ad8826d08d7adbb00159ae89b4a2689bf556cf17d22603151fa52"
-  }
+    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "a95b6c728f9097d933c06963c62d1c221b6b2d2431e6e1963f65e2cffb166bd3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts": "e41bae70743ad8826d08d7adbb00159ae89b4a2689bf556cf17d22603151fa52",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-disposal-browser.ts": "a8565ce11857b0a5e64a240fca46773ae2ca36d8fb03bd87ec5bedf3d0fad40c"
+  },
+  "gateCorrection": "t7 initial verdict found late PM plugin attachment after disposal during asynchronous initialization. PM view factory and CM ViewPlugin now refuse registration when disposed. Actual pane regression pauses its public Crepe instance create method, waits for validator readiness, disposes before EditorView creation, resumes real create and verifies zero late Find observer/listener/CM registrations, empty root and disposed query/session. No worker/native source protocol changed. Help copy now explicitly matches approved mock literal/case-insensitive scope."
 }

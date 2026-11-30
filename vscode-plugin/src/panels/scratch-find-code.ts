@@ -23,6 +23,7 @@ export class ScratchFindCode {
   private readonly views = new Set<EditorView>();
   private readonly highlighted = new Set<EditorView>();
   readonly extensions = [this.field, ViewPlugin.define(view => {
+    if (this.disposed) return {};
     this.views.add(view);
     queueMicrotask(() => { const p = this.presentation; if (p && this.valid(p)) { try { this.paint(p); } catch { this.deps.unavailable(); } } });
     return { destroy: () => { this.views.delete(view); this.highlighted.delete(view); } };

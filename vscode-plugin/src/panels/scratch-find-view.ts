@@ -58,6 +58,7 @@ export class ScratchFindView {
       // target for whole-note shortcuts and Escape restoration.
       props: { attributes: { tabindex: '0' }, decorations: state => this.key.getState(state) ?? DecorationSet.empty },
       view: view => {
+        if (this.disposed) return {};
         this.view = view;
         this.resize = new ResizeObserver(this.layout); this.resize.observe(view.dom);
         window.addEventListener('scroll', this.layout, true); window.addEventListener('resize', this.layout);

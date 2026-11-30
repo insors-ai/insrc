@@ -195,7 +195,7 @@ test('personal account WITH admin:org scope and partial repo list: manual with p
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
 		assert.match(types?.detail ?? '', /personal account/);
-		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), `no org issue-type POSTs: ${f.calls.map(c => c.join(' ')).join(' | ')}`);
+		assert.ok(!f.calls.some(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types'))), `no org issue-type POSTs: ${f.calls.map(c => c.join(' ')).join(' | ')}`);
 		// the scope step does not demand admin:org from a personal account
 		const scopes = stepFor(report, 'oauth-scopes');
 		assert.equal(scopes?.status, 'already', 'all required scopes (project only) are present');
@@ -211,7 +211,7 @@ test('org owner with readable EMPTY repo list but org-level Epic/Story: manual (
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
 		assert.match(types?.detail ?? '', /not enabled for acme\/demo/);
-		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs');
+		assert.ok(!f.calls.some(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types'))), 'no org issue-type POSTs');
 	} finally { cleanup(dir); }
 });
 
@@ -237,7 +237,7 @@ test('collaborator on a personal repo (login differs from owner): still detected
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
 		assert.match(types?.detail ?? '', /personal account/);
-		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs');
+		assert.ok(!f.calls.some(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types'))), 'no org issue-type POSTs');
 	} finally { cleanup(dir); }
 });
 
@@ -250,7 +250,7 @@ test('personal owner with UNREADABLE repo list and admin:org present: manual per
 		const types = stepFor(report, 'issue-types');
 		assert.equal(types?.status, 'manual');
 		assert.match(types?.detail ?? '', /personal account/);
-		assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), 'no org issue-type POSTs even with admin:org');
+		assert.ok(!f.calls.some(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types'))), 'no org issue-type POSTs even with admin:org');
 	} finally { cleanup(dir); }
 });
 
@@ -286,9 +286,22 @@ test('collaborator with UNREADABLE owner lookup: unknown owner type never reache
 			const types = stepFor(report, 'issue-types');
 			assert.equal(types?.status, 'manual');
 			assert.match(types?.detail ?? '', /could not determine whether owner/);
-			assert.ok(!f.calls.some(c => c.join(' ').includes('POST') && c.join(' ').includes('/orgs/')), `no org issue-type POSTs (repoTypes=${JSON.stringify(repoTypes)})`);
+			assert.ok(!f.calls.some(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types'))), `no org issue-type POSTs (repoTypes=${JSON.stringify(repoTypes)})`);
 		} finally { cleanup(dir); }
 	}
+});
+
+test('positive control: a confirmed org owner with admin:org and no existing types DOES get org POSTs (the zero-POST assertions above are not vacuous)', async () => {
+	const { dir } = withCfg({ repos: { [REPO]: { type: 'github', owner: 'acme', repo: 'demo', pushTasks: true, commitArtifacts: true } } });
+	const f = fakeGh({ existingTypes: [] });   // org owner (default), repo list unreadable, org list empty, admin:org present
+	installExecStandIn(f.fn);
+	try {
+		const report = await runTrackerSetup(REPO);
+		const types = stepFor(report, 'issue-types');
+		assert.equal(types?.status, 'done');
+		const orgPosts = f.calls.filter(c => c.includes('POST') && c.some(a => a.startsWith('orgs/') && a.includes('/issue-types')));
+		assert.equal(orgPosts.length, 2, 'Epic and Story are created at the org level');
+	} finally { cleanup(dir); }
 });
 
 // ---------------------------------------------------------------------------

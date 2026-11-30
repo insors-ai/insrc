@@ -74,6 +74,11 @@ test('gh-tracker-diagnostic.test.ts: the status comes from gh\'s OWN last error 
 	r = await executeTool('gh_tracker', CREATE, deps);
 	assert.equal(r.failure?.status, 422);
 	assert.deepEqual(r.failure?.errorFields, ['type'], 'the errors array fields are carried from the raw body');
+	// within one gh: line the status is the LAST HTTP token: a message quoting an earlier HTTP 422 cannot spoof a 500
+	bin.restore(); cleanup(bin.dir);
+	bin = installStandInBin('gh', `echo 'gh: issue type service returned HTTP 422 (HTTP 500)' 1>&2; exit 1`);
+	r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.failure?.status, 500);
 });
 
 test('gh-tracker-diagnostic.test.ts: a diagnostic text of 5000 characters is cut to 4000 in failure.original by the seam and failure.message is unchanged', async () => {

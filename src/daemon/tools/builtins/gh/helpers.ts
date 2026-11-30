@@ -249,8 +249,10 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   let status: number | undefined;
   for (const line of o.stderr.split(/\r?\n/)) {
     if (!/^gh:/i.test(line.trim())) continue;
-    const m = /\bHTTP\s+(\d{3})\b/i.exec(line);
-    if (m !== null) status = Number(m[1]);
+    // gh's own format is `gh: <message> (HTTP <status>)` — the status is the LAST HTTP token of the line, so a message
+    // quoting an earlier "HTTP 422" cannot spoof it
+    const ms = [...line.matchAll(/\bHTTP\s+(\d{3})\b/gi)];
+    if (ms.length > 0) status = Number(ms[ms.length - 1]![1]);
   }
   if (status === undefined) {
     const all = [...o.stderr.matchAll(/\bHTTP\s+(\d{3})\b/gi)];

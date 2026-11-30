@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "1ca289f771e31ba9bcd0794d972bfb2169e52099aa7402616d2d9488e3db0df9",
-        "at": "2026-11-30T07:53:39.771Z",
+        "number": 4,
+        "contentHash": "83394982ee4ab1cd9b574993455109b7de963d37226a9d8fae8cbb29d453ba06",
+        "at": "2026-11-30T07:59:19.376Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T07:53:39.564Z",
+    "updatedAt": "2026-11-30T07:59:19.194Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 3
+    "revision": 4
   },
   "body": {
     "tasks": [
@@ -236,6 +236,90 @@
               },
               {
                 "title": "real projection work slices include final assembly for full-bound long and fragmented documents",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "55f1f3be8",
+        "ranAt": "2026-11-30T07:59:19.194Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Literal Unicode scan returns complete non-overlapping counts and exact offsets without regex interpretation",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
+                "title": "literal worker index preserves Unicode and treats regex-looking queries as data",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Worker index pages windows wrap and navigation remain bounded for dense full-bound matches",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
+                "title": "dense full-bound index retains every match within pages and returns bounded non-detaching windows",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
+                "title": "worker engine binds epochs generations and request IDs and replaces its index without rescanning windows",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7860,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 387,
+            "titles": [
+              {
+                "title": "literal worker index preserves Unicode and treats regex-looking queries as data",
+                "result": "pass"
+              },
+              {
+                "title": "dense full-bound index retains every match within pages and returns bounded non-detaching windows",
+                "result": "pass"
+              },
+              {
+                "title": "worker engine binds epochs generations and request IDs and replaces its index without rescanning windows",
                 "result": "pass"
               }
             ],

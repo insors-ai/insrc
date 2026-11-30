@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 56 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+**Totals:** 56 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -260,3 +260,21 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 **live: Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send**
 
 Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE-ROUND2.json (committed871463601; previous T09-NATIVE.json and failed gate retained). Floor a58b6c14-453b-4bbd-a26f-e39b3d7f98b2 + current98759a6a-18cc-44cf-be91-106ca4e3d75c each3pass0skip, full original15lifecycle roles active Find at6crash boundaries. New native checks: trusted composing Enter/Escape/ArrowDown isComposing=true preventDefault=false; no scan/navigation/close before commit. Real held independent result for unadmitted lock-only draft: Lock cannot apply until release, confirms after exact latest draft admitted, remains dirty/disk unchanged until explicit queryCtrlS. Toolbar click retains exact code caret3of5. Regression57460567-df2c-41f7-ac66-d70699e0165d28pass0skip; webviewtscpass. All raw flags/hashes/tool/corpus/runtime/cleanup/failures retained; no OSIMEengine or Mac/Windows claim.
+
+## t10
+
+Run at 2026-11-30T11:42:51.371Z on commit `668c0746f`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+no test files to run; reported as failed by the builder: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts
+
+**live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final Find hosts in187d882e(floor) and3917ab89(current) each pass20cold/40warm full1MiB complete oracle counts,4096byte Unicode/dense/zero cases, foreground trusted input through2RAFs and observed fresh/warm workers. Overall current testcase fails later typing, not this completed role.
+
+**live: Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final both-target Find roles pass separate20prose/20code/20caption mounted cohorts <=150ms p95 and5genuinely lazy full1MiB reveal samples <=2s. All25performance-role attempts/raw failures/profile and every sample retained, including slow navigation maxima; no dropped rows.
+
+**live: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts**
+
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final floor187d882e:40foreground samples pass, ordinaryp95=1148.2ms,resumed=1331.2ms. Final current3917ab89:40visible/focused trusted samples retained; ordinaryp95=1331.6ms,medianrender147.6ms, but resumed sample39=1681.2ms >1500ms. Production timers unmodified. Prior failures1527.4ms resumed and1976.2ms ordinary also retained. Full current-source native matrices07065893floor and0dd87230current pass3functional cases each/all15lifecycle roles; Task10 is not complete.

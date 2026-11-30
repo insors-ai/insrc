@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "1f16fabf40f60ad0765c3103b67bc8f744d7d3c90620cb305f0bbe5d7e2a1652",
-        "at": "2026-11-30T10:43:24.524Z",
+        "number": 16,
+        "contentHash": "36cdc639c635ca5e87a7c9ec2de259ee301b788442d993c9d9d30707e9e3ab63",
+        "at": "2026-11-30T11:42:51.614Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T10:43:24.285Z",
+    "updatedAt": "2026-11-30T11:42:51.371Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 15
+    "revision": 16
   },
   "body": {
     "tasks": [
@@ -1478,6 +1478,49 @@
         ],
         "files": [],
         "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t10",
+        "commit": "668c0746f",
+        "ranAt": "2026-11-30T11:42:51.371Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final Find hosts in187d882e(floor) and3917ab89(current) each pass20cold/40warm full1MiB complete oracle counts,4096byte Unicode/dense/zero cases, foreground trusted input through2RAFs and observed fresh/warm workers. Overall current testcase fails later typing, not this completed role."
+            }
+          },
+          {
+            "name": "Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final both-target Find roles pass separate20prose/20code/20caption mounted cohorts <=150ms p95 and5genuinely lazy full1MiB reveal samples <=2s. All25performance-role attempts/raw failures/profile and every sample retained, including slow navigation maxima; no dropped rows."
+            }
+          },
+          {
+            "name": "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json; final floor187d882e:40foreground samples pass, ordinaryp95=1148.2ms,resumed=1331.2ms. Final current3917ab89:40visible/focused trusted samples retained; ordinaryp95=1331.6ms,medianrender147.6ms, but resumed sample39=1681.2ms >1500ms. Production timers unmodified. Prior failures1527.4ms resumed and1976.2ms ordinary also retained. Full current-source native matrices07065893floor and0dd87230current pass3functional cases each/all15lifecycle roles; Task10 is not complete."
+            }
+          }
+        ],
+        "files": [],
+        "note": "no test files to run; reported as failed by the builder: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
       }
     ]
   },

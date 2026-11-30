@@ -43,3 +43,6 @@ body { margin: 0; background: var(--vscode-editor-background); color: var(--vsco
 .scratch-owned-image-inline { display: inline-block; margin: 0; vertical-align: middle; }
 .scratch-owned-image figcaption { color: var(--vscode-descriptionForeground); }
 .scratch-owned-image.ProseMirror-selectednode { outline: 2px solid var(--vscode-focusBorder); }
+
+/* Retained Find paint is explicitly stale until the current scan completes. */
+.scratch-find-searching .scratch-find-match, .scratch-find-searching .scratch-find-overlay { opacity: .45; }

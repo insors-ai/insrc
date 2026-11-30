@@ -99,6 +99,6 @@ test('fixed packaged Find worker boots under production CSP and releases its own
 test('source edits and note interaction retain complete Find counts without stealing scrolling',async context=>{
   context.mock.timers.enable({apis:['setTimeout']});const h=harness(),s=h.session;s.open();s.setQuery('alpha');context.mock.timers.tick(75);await settle();const p=h.ports[0]!;p.deliver();p.deliver();assert.equal(s.current!.reveal,true);
   s.stopReveal();s.viewportChanged();p.deliver();assert.equal(s.current!.reveal,false);
-  h.setDocument('alpha latest alpha');s.documentChanged();context.mock.timers.tick(100);await settle();p.deliver();p.deliver();assert.equal(s.state.phase,'ready');assert.equal(s.current!.result.total,2);assert.equal(s.current!.reveal,false);
+  const old=s.current!;h.setDocument('alpha latest alpha');s.documentChanged();assert.equal(s.isCurrent(old),false);assert.equal(s.current,undefined);assert.deepEqual(s.state,{phase:'searching',query:'alpha',previous:{total:3,index:0}});s.move(1);assert.equal(s.current,undefined);context.mock.timers.tick(100);await settle();p.deliver();p.deliver();assert.equal(s.state.phase,'ready');assert.equal(s.current!.result.total,2);assert.equal(s.current!.reveal,false);
   s.move(1);p.deliver();assert.equal(s.current!.reveal,true,'Explicit navigation regains reveal authority');s.dispose();
 });

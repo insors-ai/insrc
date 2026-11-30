@@ -2,6 +2,7 @@ import { ScratchEditorPane } from '../../scratch-editor-webview.js';
 import type { Crepe } from '@milkdown/crepe';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { Plugin } from '@milkdown/kit/prose/state';
+import { ScratchFindBar } from '../../scratch-find-bar.js';
 import { ScratchFindView } from '../../scratch-find-view.js';
 import { projectScratchFind, mapScratchFindRange, SCRATCH_FIND } from '../../scratch-find.js';
 import { ScratchFindIndex } from '../../scratch-find-worker.js';
@@ -67,13 +68,14 @@ void(async()=>{
       domSelection:window.getSelection()?.anchorNode===anchor&&window.getSelection()?.anchorOffset===offset,focus:document.activeElement===input,mutations,unauthorized:unauthorized.length,failures,transactions};
     const trusted:unknown=JSON.parse(document.head.querySelector('#scratch-find-source')!.textContent!);ensure(typeof trusted==='string','Fixed worker source');
     let scans=0,windows=0;
+    const bar=new ScratchFindBar({query:q=>session!.setQuery(q),move:d=>session!.move(d),close:()=>session!.close(),retry:()=>session!.retry()});root.prepend(bar.element);
     session=new ScratchFindSession({session:'integrated_view',document:()=>view.state.doc,caret:()=>view.state.selection.from,viewport:()=>layer!.viewport(),
       createWorker:()=>{const port=createScratchFindWorker(trusted as string);return {...port,
         // Fixed fixture delay makes several real scroll frames overlap an
         // actual worker response; production has no injected delay.
         listen:(message,error)=>port.listen(value=>setTimeout(()=>message(value),60),error),
         post:request=>{if(request.kind==='scan')scans++;else windows++;port.post(request);}};},
-      changed:(_state,p)=>{active=p;layer!.show(p);}});
+      changed:(state,p)=>{active=p;bar.update(state);layer!.show(p,state.phase==='searching'&&state.previous!==undefined);}});
     const ready=async(after=0)=>{const until=performance.now()+4000;for(;;){const p=session!.current;if(p&&session!.isCurrent(p)&&p.result.requestId>after)return p;if(session!.state.phase==='unavailable'||performance.now()>until)throw Error('Integrated viewport: '+JSON.stringify(session!.state));await new Promise(resolve=>setTimeout(resolve,10));}};
     window.scrollTo(0,0);session.open();session.setQuery('release');await ready();await frame();
     const first=await ready(),firstOffset=first.result.ranges[0]!,firstWindow=first.result.ranges.length/2;
@@ -81,12 +83,30 @@ void(async()=>{
     const finalWindow=await ready(first.result.requestId);
     const integration={total:finalWindow.result.total,firstWindow,shifted:finalWindow.result.ranges[0]!>firstOffset,scans,windows,
       bounded:firstWindow<1000&&finalWindow.result.ranges.length/2<1000,focus:document.activeElement===input};
-    // Genuine document replacement clears metadata and overlays synchronously.
+    // Source edits retain a mapped painted window, but no old authority.
+    const painted=await ready(),beforePaint=layer.key.getState(view.state)!.find();
+    ensure(beforePaint.length>0,'Need a real painted window before editing');
+    const oldStart=beforePaint[0]!.from,beforeScans=scans;
     crepe.setReadonly(false);view.dispatch(view.state.tr.insertText('user edit ',1));
-    const docCleared=!root.querySelector('.scratch-find-caption')&&layer.key.getState(view.state)!.find().length===0;
-    const countCleared=session.state.phase==='searching'&&!('total'in session.state)&&!session.current;
+    const docRetained=layer.key.getState(view.state)!.find().length>0&&layer.key.getState(view.state)!.find()[0]!.from===oldStart+10;
+    const countRetained=session.state.phase==='searching'&&session.state.previous?.total===1203&&!session.current&&!session.isCurrent(painted);
+    const searchingVisible=root.classList.contains('scratch-find-searching')&&bar.status.textContent==='Searching… (previous: '+(painted.result.index+1)+' of 1203)'&&bar.element.getAttribute('aria-busy')==='true';
+    const disabled=[...bar.element.querySelectorAll<HTMLButtonElement>('button')].slice(0,2).every(b=>b.disabled);
+    const pendingScans=scans;session.move(1);ensure(scans===pendingScans&&!session.current,'Searching navigation cannot act');
+    view.dispatch(view.state.tr.insertText('again ',1));
+    ensure(layer.key.getState(view.state)!.find().length>0&&bar.status.textContent!.includes('1203'),'Repeated typing retains passive paint/count');
+    const renewed=await ready(painted.result.requestId);
+    const renewedCurrent=renewed.result.total===1203&&!renewed.reveal&&!root.classList.contains('scratch-find-searching')&&!bar.element.querySelector<HTMLButtonElement>('button')!.disabled&&scans>beforeScans;
+    session.setQuery('prefix');await ready();
+    ensure(root.querySelector('.scratch-find-caption'),'Paint caption before source edit');
+    view.dispatch(view.state.tr.insertText('caption shift ',1));
+    const captionRetained=!!root.querySelector('.scratch-find-caption')&&root.classList.contains('scratch-find-searching');
+    await ready();
+    session.setQuery('unmatched');
+    const queryCleared=!root.classList.contains('scratch-find-searching')&&layer.key.getState(view.state)!.find().length===0&&bar.status.textContent==='Searching…';
     session.close();
+    const closeCleared=layer.key.getState(view.state)!.find().length===0&&!root.classList.contains('scratch-find-searching');
     layer.dispose();const disposed=!root.querySelector('.scratch-find-overlay');
-    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({prose,caption:captionEvidence,throttled,preciseAfterScroll,preciseAfterResize,sameCaption,cleared,docCleared,countCleared,disposed,invariants,reveals,integration});document.body.append(pre);
+    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({prose,caption:captionEvidence,throttled,preciseAfterScroll,preciseAfterResize,sameCaption,cleared,docRetained,countRetained,searchingVisible,disabled,renewedCurrent,captionRetained,queryCleared,closeCleared,disposed,invariants,reveals,integration});document.body.append(pre);
   }finally{session?.dispose();layer?.dispose();await pane.dispose();root.remove();}
 })().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

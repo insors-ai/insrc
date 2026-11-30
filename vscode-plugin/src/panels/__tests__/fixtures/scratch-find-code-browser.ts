@@ -63,6 +63,18 @@ void(async()=>{
     stage='mismatch refusal';ensure(a.view.state.doc===originalDoc,'Unfocused mismatch fixture changed PM source');const beforeFailure=a.failures();const targets=mapScratchFindRange(mismatch.projection,mismatch.result.current!)!.map(mark=>({...mark,current:true}));ensure(cm.state.doc.toString()!==a.view.state.doc.nodeAt(a.positions[0]!)!.textContent,'Fault injection must genuinely diverge inner text');a.layer.code.show(mismatch,targets);ensure(a.failures()>beforeFailure,'Mismatched code text must be refused synchronously');
     const mismatchRefused=!a.root.querySelector('.scratch-find-current')&&a.view.state.doc===originalDoc;
     const result={modes,lazy,preview,stale,foreignRefused,mismatchRefused,sameMarkdown:a.editor.getMarkdown()===originalMarkdown,sameDoc:a.view.state.doc===originalDoc,sameSelection:a.view.state.selection===originalSelection,mutations:a.mutations(),failures:a.failures()};
+    // Reuse the already mounted first owner after recording the independent
+    // mismatch invariants. Restore its injected inner divergence first.
+    stage='passive source edit';
+    cm.dispatch({changes:{from:0,to:cm.state.doc.length,insert:a.text}});
+    const painted={...await a.presentation(0),reveal:false};a.show(painted);
+    ensure(cm.contentDOM.querySelector('.scratch-find-current')?.textContent==='release','Paint code before source edit');
+    const beforeReveal=a.reveals(),beforeFail=a.failures();
+    a.view.dispatch(a.view.state.tr.insertText('x',a.positions[0]!+1));
+    const retained=a.root.classList.contains('scratch-find-searching')&&cm.contentDOM.querySelector('.scratch-find-current')?.textContent==='release';
+    await delay(150);
+    ensure(retained&&a.reveals()===beforeReveal&&a.failures()===beforeFail,'Retain only mapped mounted code paint with reveal authority cancelled');
+    a.show(undefined);ensure(!a.root.querySelector('.scratch-find-current')&&!a.root.classList.contains('scratch-find-searching'),'Closing clears passive code paint');
     const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(result);document.body.append(pre);
   }finally{await b?.dispose();await a.dispose();}
 })().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

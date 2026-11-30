@@ -25,6 +25,7 @@ export class ScratchFindView {
   private view: EditorView | undefined;
   private presentation: ScratchFindPresentation | undefined;
   private marks: Mark[] = [];
+  private searching = false;
   private readonly overlay: HTMLDivElement;
   private frame: number | undefined;
   private resize: ResizeObserver | undefined;
@@ -39,7 +40,7 @@ export class ScratchFindView {
       this.frame = undefined;
       const p = this.presentation;
       try {
-        if (p && this.valid(p)) this.paintCaptions(); else this.clearOverlay();
+        if (this.searching || p && this.valid(p)) this.paintCaptions(); else this.clearOverlay();
         // A pending window has already invalidated the previous result. Still
         // record newer viewport changes so only the latest window can paint.
         this.deps.viewportChanged();
@@ -53,7 +54,7 @@ export class ScratchFindView {
     deps.root.append(this.overlay);
     this.plugin = new Plugin({ key: this.key,
       state: { init: () => DecorationSet.empty, apply: (tr, previous) => {
-        if (tr.docChanged) { this.mappings.push(tr.mapping); return DecorationSet.empty; }
+        if (tr.docChanged) { this.mappings.push(tr.mapping); return previous.map(tr.mapping, tr.doc); }
         return (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous;
       } },
       // Readonly contenteditable=false surfaces still need a native focus
@@ -68,13 +69,28 @@ export class ScratchFindView {
           if (this.disposed) { this.mappings = []; return; }
           if (next.state.doc !== previous.doc) {
             const mappings = this.mappings; this.mappings = [];
-            this.presentation = undefined; this.marks = []; this.clearOverlay(); this.decorationDocument = undefined;
-            this.code.clear();
+            // Mapping preserves only surviving painted ranges. These are a
+            // passive snapshot, never a new result or navigation identity.
+            for (const mapping of mappings) this.marks = this.marks.flatMap(mark => {
+              if (mark.kind === 'text') {
+                const from = mapping.map(mark.from, 1), to = mapping.map(mark.to, -1);
+                return to > from ? [{ ...mark, from, to }] : [];
+              }
+              const owner = mapping.mapResult(mark.nodePosition, 1);
+              return owner.deleted ? [] : [{ ...mark, nodePosition: owner.pos }];
+            });
+            if (this.presentation || this.searching) this.holdPainted();
+            this.decorationDocument = undefined;
             this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position));
           }
         }, destroy: () => { this.view = undefined; this.dispose(); } };
       },
     });
+  }
+  private holdPainted(): void {
+    this.presentation = undefined; this.searching = true;
+    this.deps.root.classList.add('scratch-find-searching');
+    this.code.searching(); this.paintCaptions();
   }
   stopReveal(): void { this.code.stopReveal(); }
   caret(origin: HTMLElement | undefined): number {
@@ -100,8 +116,10 @@ export class ScratchFindView {
     return { from: Math.min(from, to), to: Math.min(view.state.doc.content.size, Math.max(from + 1, to)) };
   }
   private refuse(): void { this.show(undefined); this.deps.unavailable(); }
-  show(presentation: ScratchFindPresentation | undefined): void {
+  show(presentation: ScratchFindPresentation | undefined, retainPainted = false): void {
     if (this.disposed) return;
+    if (!presentation && retainPainted) { if (!this.searching) this.holdPainted(); return; }
+    this.searching = false; this.deps.root.classList.remove('scratch-find-searching');
     this.clearOverlay(); this.presentation = undefined; this.marks = [];
     this.code.clear();
     const view = this.view; if (!view) return;
@@ -165,11 +183,14 @@ export class ScratchFindView {
     const range = document.createRange(); range.setStart(caption.firstChild, mark.from); range.setEnd(caption.firstChild, mark.to); return range;
   }
   private paintCaptions(): void {
-    const p = this.presentation; if (!p || !this.valid(p)) { this.clearOverlay(); return; }
+    const p = this.presentation; if (!this.searching && (!p || !this.valid(p))) { this.clearOverlay(); return; }
     const fragment = document.createDocumentFragment();
     for (const mark of this.marks) if (mark.kind === 'caption' || mark.kind === 'text' && mark.current) {
       let range: Range;
-      if (mark.kind === 'caption') range = this.captionRange(mark);
+      if (mark.kind === 'caption') {
+        try { range = this.captionRange(mark); }
+        catch (error) { if (this.searching) continue; throw error; }
+      }
       else {
         const view = this.view!, from = view.domAtPos(mark.from), to = view.domAtPos(mark.to);
         if (!view.dom.contains(from.node) || !view.dom.contains(to.node)) throw new Error('Prose range owner changed.');
@@ -182,7 +203,7 @@ export class ScratchFindView {
         fragment.append(box);
       }
     }
-    if (this.valid(p)) this.overlay.replaceChildren(fragment);
+    if (this.searching || p && this.valid(p)) this.overlay.replaceChildren(fragment);
   }
   private scrollRect(rect: { top: number; bottom: number }): void {
     let top = 8;
@@ -200,6 +221,7 @@ export class ScratchFindView {
     this.code.dispose();
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.resize?.disconnect(); window.removeEventListener('scroll', this.layout, true); window.removeEventListener('resize', this.layout);
+    this.deps.root.classList.remove('scratch-find-searching');
     this.overlay.remove(); this.view = undefined; this.decorationDocument = undefined; this.decorationSignature = '';
   }
 }

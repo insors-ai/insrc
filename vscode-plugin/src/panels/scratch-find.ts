@@ -33,7 +33,8 @@ export type ScratchFindPhase = 'closed' | 'empty' | 'searching' | 'ready' | 'no-
 /** Close retains only the query in its still-live pane; disposal clears it.
  * Only a current complete scan can enter ready/no-match from searching. */
 export type ScratchFindState =
-  | { readonly phase: 'closed' | 'empty' | 'searching'; readonly query: string }
+  | { readonly phase: 'closed' | 'empty'; readonly query: string }
+  | { readonly phase: 'searching'; readonly query: string; readonly previous?: { readonly total: number; readonly index: number } | undefined }
   | { readonly phase: 'ready'; readonly query: string; readonly total: number; readonly index: number }
   | { readonly phase: 'no-match'; readonly query: string; readonly total: 0; readonly index: -1 }
   | { readonly phase: 'unavailable'; readonly query: string; readonly message: string };

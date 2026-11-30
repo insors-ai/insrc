@@ -42,6 +42,6 @@ export class ScratchFindBar {
     this.query.setAttribute('aria-invalid', String(state.phase === 'unavailable' && scratchFindQueryError(state.query) !== undefined));
     this.element.setAttribute('aria-busy', String(state.phase === 'searching'));
     this.status.textContent = state.phase === 'ready' ? `${state.index + 1} of ${state.total}` : state.phase === 'no-match' ? 'No matches' :
-      state.phase === 'searching' ? 'Searching…' : state.phase === 'unavailable' ? state.message : 'Type to find in note';
+      state.phase === 'searching' ? (state.previous ? `Searching… (previous: ${state.previous.index + 1} of ${state.previous.total})` : 'Searching…') : state.phase === 'unavailable' ? state.message : 'Type to find in note';
   }
 }

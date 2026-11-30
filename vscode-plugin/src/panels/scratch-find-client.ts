@@ -80,17 +80,19 @@ export class ScratchFindSession {
     if (old && old.projection.document === this.deps.document()) return;
     const range = old?.result.current && mapScratchFindRange(old.projection, old.result.current)?.[0];
     this.anchor = range ? mapPosition(range.nodePosition < 0 ? range.from : range.nodePosition + (range.kind === 'code' ? range.from + 1 : 0)) : this.deps.caret();
-    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false);
+    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false, true);
   }
   /** Source interaction owns scrolling until another explicit Find action. */
   stopReveal(): void { this.reveal = false; }
-  private schedule(delay: number, reveal = true): void {
+  private schedule(delay: number, reveal = true, retainPainted = false): void {
+    const previous = retainPainted ? (this.value.phase === 'ready' || this.value.phase === 'no-match'
+      ? { total: this.value.total, index: this.value.index } : this.value.phase === 'searching' ? this.value.previous : undefined) : undefined;
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
     this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = reveal;
     const query = this.value.query, error = scratchFindQueryError(query);
     if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
     if (error) { this.fail(error); return; }
-    this.publish({ phase: 'searching', query });
+    this.publish({ phase: 'searching', query, previous });
     this.timer = setTimeout(() => { this.timer = undefined; this.desired = true; void this.pump(); }, delay);
   }
   move(delta: -1 | 1): void {

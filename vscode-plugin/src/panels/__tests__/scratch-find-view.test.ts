@@ -29,7 +29,7 @@ test('prose and owned-caption Find presentation is precise bounded and view-only
   assert.equal(d.integration.total,1203);assert.equal(d.integration.scans,1);assert.ok(d.integration.windows>=2);
   for(const key of ['shifted','bounded','focus'])assert.equal(d.integration[key],true,key+JSON.stringify(d.integration));
 });
-test('caption rectangle fallback survives scroll resize and clears stale document generations and disposal',async()=>{
-  const d=await get();for(const key of ['throttled','preciseAfterScroll','preciseAfterResize','sameCaption','cleared','docCleared','countCleared','disposed'])assert.equal(d[key],true,key);
+test('caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal',async()=>{
+  const d=await get();for(const key of ['throttled','preciseAfterScroll','preciseAfterResize','sameCaption','cleared','docRetained','countRetained','searchingVisible','disabled','renewedCurrent','captionRetained','queryCleared','closeCleared','disposed'])assert.equal(d[key],true,key);
   assert.ok(d.reveals>=3);assert.equal(d.invariants.unauthorized,0);assert.equal(d.invariants.mutations,0);
 });

@@ -158,7 +158,7 @@ export class ScratchEditorPane {
         const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
         if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
         return createScratchFindWorker(source);
-      }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation); } });
+      }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
     this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
     this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);

@@ -13,7 +13,7 @@ export class ScratchFindCode {
   private readonly field = StateField.define<DecorationSet>({
     create: () => Decoration.none,
     update: (previous, tr) => {
-      if (tr.docChanged) return Decoration.none;
+      if (tr.docChanged) return previous.map(tr.changes);
       for (const effect of tr.effects) if (effect.is(this.effect)) return Decoration.set(effect.value.map(mark =>
         Decoration.mark({ class: mark.current ? 'scratch-find-match scratch-find-current' : 'scratch-find-match' }).range(mark.from, mark.to)), true);
       return previous;
@@ -103,6 +103,12 @@ export class ScratchFindCode {
         this.revealAbort = new AbortController(); void this.reveal(p, current, this.revealAbort.signal);
       }
     } catch { this.deps.unavailable(); }
+  }
+  /** Keep only already mounted, transaction-mapped decoration fields. No old
+   * presentation may paint a new view or resume an asynchronous reveal. */
+  searching(): void {
+    this.stopReveal(); clearTimeout(this.refreshTimer); this.refreshTimer = undefined;
+    this.presentation = undefined; this.marks = [];
   }
   stopReveal(): void { this.revealAbort?.abort(); this.revealAbort = undefined; }
   private async reveal(p: ScratchFindPresentation, marks: readonly ScratchFindMark[], signal: AbortSignal): Promise<void> {

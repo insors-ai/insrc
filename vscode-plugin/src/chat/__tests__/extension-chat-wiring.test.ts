@@ -300,6 +300,7 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot/, 'activation-time git verification (anchored exclude + actual-name probes + no tracked transcripts)');
   assert.match(b, /const isLocalRootSafe = \(\) => resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot;/, 'the write store re-verifies the local root (throttled) in-session');
   assert.match(b, /const localChatStore = createFileChatSessionStore\(\{ root: projectLocalRoot,/, 'candidate A: the project-local root');
+  assert.match(b, /repairOnRead: \(\) => isLocalRootSafe\(\)/, 'reads of an unsafe local root never repair (truncate) its files');
   assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{ root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?promoted: promotedIds,/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe (throttled in-session re-check); handoffs recorded in the promotion log');
   assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');

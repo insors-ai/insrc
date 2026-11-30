@@ -689,9 +689,11 @@ export interface VerifiedStoreDeps {
  * the (throttled) git verification says it is safe, else to the private fallback — so an in-session
  * ignore-rule change (branch switch, .gitignore edit) redirects writes instead of staging
  * transcripts. Reads try local first, then fallback. An id handed off to the fallback is recorded
- * in `promoted`: afterwards the fallback copy is authoritative, and if it is ever evicted the stale
- * local source does NOT resurface. Seeding copies the source object's full transcript, and the
- * panel's own save(session) writes that object whole — no row is dropped.
+ * in `promoted`: from then on the fallback is that session's HOME — writes keep going there (even
+ * after the local root verifies safe again, so appends stay readable where reads look) and reads
+ * prefer it; if the fallback copy is ever evicted the stale local source does NOT resurface.
+ * Seeding copies the source object's full transcript, and the panel's own save(session) writes
+ * that object whole — no row is dropped.
  */
 export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   const now = deps.now ?? Date.now;
@@ -719,6 +721,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (s !== undefined) dest.save({ ...s, transcript: [...s.transcript] });
   };
   const writeTo = (id: string, op: (s: ChatSessionStore) => void): void => {
+    if (isPromoted(id)) {
+      // Already handed off: the fallback stays the session's home (reads prefer it there, so writes
+      // must too — routing back to a recovered local root would make appends invisible), and a stale
+      // local copy is never re-seeded into the fallback after a fallback eviction.
+      op(deps.fallback);
+      return;
+    }
     const dest = target();
     const src = dest === deps.local ? deps.fallback : deps.local;
     try {

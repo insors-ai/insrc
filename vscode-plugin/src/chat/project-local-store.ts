@@ -38,7 +38,7 @@ export function projectChatSessionsRoot(projectRoot: string): string {
  * check-ignore`: the head, the rows, and the temporary file `writeWhole` renames over the target
  * (`<name>.<pid>.<seq>.tmp`). A per-file gitignore exception can unignore exactly one of these.
  */
-export const SESSION_PROBE_NAMES = ['probe.head.json', 'probe.rows.ndjson', 'probe.rows.ndjson.0.1.tmp'] as const;
+export const SESSION_PROBE_NAMES = ['probe.head.json', 'probe.rows.ndjson', 'probe.head.json.0.1.tmp', 'probe.rows.ndjson.0.1.tmp'] as const;
 
 /** Canonicalize a path, never throwing: a missing/unavailable workspace falls back to the path as given. */
 export function canonicalPath(p: string, realpath: (x: string) => string = realpathSync): string {

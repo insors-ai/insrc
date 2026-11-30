@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, appendFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
@@ -271,6 +271,78 @@ test('createVerifiedStore over REAL file stores: continuation keeps every row; l
     assert.equal(readFileSync(fallbackRows, 'utf8').trim().split('\n').length, 2, 'both rows in the fallback — nothing dropped');
     assert.equal(store.get(seed.id)?.title, 'continued');
     assert.equal(readFileSync(localRows, 'utf8'), before, 'the unsafe local root stayed byte-identical');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again', () => {
+  const localRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  // Count writes into the local root, so "routed away" is observed, not inferred from row counts
+  // (the in-memory store hands out shared objects).
+  let localWrites = 0;
+  const local: ChatSessionStore = {
+    ...localRaw,
+    save: (s) => { localWrites++; localRaw.save(s); },
+    append: (id, e) => { localWrites++; localRaw.append(id, e); },
+    setStatus: (id, st) => { localWrites++; localRaw.setStatus(id, st); },
+  };
+  const promoted = memPromotionLog();
+  let safe = false;
+  let clock = 0;
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, now: () => clock, recheckMs: 1_000, promoted });
+  const old = localRaw.create('claude');
+  addRow(localRaw, old.id, '2026-01-01T00:00:00.000Z');
+  // Continuing it while unsafe seeds the fallback and records the handoff.
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s);
+  assert.ok(promoted.ids().has(old.id), 'handoff recorded');
+  assert.equal(localWrites, 0, 'the unsafe-period continuation never wrote to the local root');
+  // The local root verifies safe again (the throttled re-check fires).
+  safe = true;
+  clock += 2_000;
+  addRow(store, old.id, '2026-01-01T00:00:02.000Z');
+  assert.equal(localWrites, 0, 'the promoted session is NOT rerouted to the recovered local root');
+  assert.equal(fallback.get(old.id)?.transcript.length, 3, 'the append landed where reads look: the fallback home');
+  assert.equal(store.get(old.id)?.transcript.length, 3, 'the promoted write stays readable');
+  assert.ok(store.list().some((c) => c.id === old.id));
+  // a NEW session after recovery does go to the local root again
+  const fresh = store.create('codex');
+  assert.ok(localRaw.get(fresh.id), 'new sessions use the recovered local root');
+  assert.equal(fallback.get(fresh.id), undefined);
+});
+
+test('createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
+  try {
+    let safe = false;
+    const local = createFileChatSessionStore({ root: join(root, 'local'), repairOnRead: () => safe });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted });
+    const seed = local.create('claude');
+    local.append(seed.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
+    // A torn tail, as an interrupted save leaves it.
+    const localRows = sessionPaths(join(root, 'local'), seed.id).rows;
+    const whole = readFileSync(localRows, 'utf8');
+    const torn = `${whole}{"role":"assistant","text":"hal`;
+    writeFileSync(localRows, torn);
+    // Read + continue through the verified store while the local root is unsafe.
+    const s = store.get(seed.id)!;
+    assert.equal(s.transcript.length, 1, 'the torn line is left out of the rows');
+    assert.equal(readFileSync(localRows, 'utf8'), torn, 'the unsafe local rows file is NOT truncated by the read');
+    s.transcript.push({ role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+    store.save(s);
+    const fallbackRows = sessionPaths(join(root, 'fallback'), seed.id).rows;
+    assert.equal(readFileSync(fallbackRows, 'utf8').trim().split('\n').length, 2, 'the fallback got the complete rows only');
+    assert.equal(readFileSync(localRows, 'utf8'), torn, 'still byte-identical after the seeded save');
+    // Once the root verifies safe again, a read repairs the local file.
+    safe = true;
+    const local2 = createFileChatSessionStore({ root: join(root, 'local'), repairOnRead: () => safe });
+    assert.equal(local2.get(seed.id)?.transcript.length, 1);
+    assert.equal(readFileSync(localRows, 'utf8'), whole, 'safe again: the torn tail is cut back');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

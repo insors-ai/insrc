@@ -208,6 +208,25 @@ test('resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageabl
   }
 });
 
+test('resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole rename source) is stageable -> private fallback', () => {
+  const root = tempRepo();
+  try {
+    // Unignore the dir, re-ignore every real file kind EXCEPT the head temp-write file.
+    writeFileSync(join(root, '.gitignore'),
+      '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*.head.json\n/.insrc/chat-sessions/*.rows.ndjson\n/.insrc/chat-sessions/*.rows.ndjson.*.tmp\n');
+    git(root, ['add', '.gitignore']);
+    git(root, ['commit', '-qm', 'head-tmp-exception']);
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.head.json.0.1.tmp'), false, 'fixture: the head temp probe is NOT ignored');
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.rows.ndjson.0.1.tmp'), true, 'fixture: the rows temp probe IS ignored');
+    const warnings: string[] = [];
+    const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
+    assert.equal(got, '/fallback/private', 'temp write files count too: a rename source git can stage means unsafe');
+    assert.ok(warnings.some((w) => w.includes('probe.head.json.0.1.tmp')), 'the failing probe is named');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is unsafe -> private fallback', () => {
   const root = tempRepo();
   try {

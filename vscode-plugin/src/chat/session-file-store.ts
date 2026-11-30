@@ -109,6 +109,13 @@ export interface FileStoreDeps {
   readonly maxSessions?: number;
   readonly onEvict?: ((sessionId: string) => void) | undefined;
   readonly logger?: FileStoreLogger;
+  /**
+   * ISSUE-b16c94b48deb035a: whether a READ may repair a torn last line (cut the rows file back to
+   * the last complete line). Default true. A store over a root that failed git verification passes
+   * `() => false`-style wiring so that reading — including reads that seed another store — never
+   * mutates a potentially git-tracked transcript.
+   */
+  readonly repairOnRead?: (() => boolean) | undefined;
 }
 
 export const HEAD_SUFFIX = '.head.json';
@@ -190,9 +197,11 @@ export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefi
  * A rows file's rows in file order, and the file's size once read. A last line that is incomplete
  * (no trailing newline, or not JSON: a save was interrupted) is left out and the file is cut back
  * to the end of the last complete line, so a later append starts on a clean line. A line in the
- * middle that is not JSON is skipped and the file is left as it is.
+ * middle that is not JSON is skipped and the file is left as it is. With `repair` false the torn
+ * tail is still left OUT of `rows`, but the file is NOT cut back — a read-only view of a root that
+ * must not be mutated (a project-local dir that failed git verification).
  */
-export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number } {
+export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number } {
   const text = fs.readText(path);
   if (text === undefined) return { rows: [], bytes: 0 };
   const lines = text.split('\n');
@@ -209,8 +218,11 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   });
   let keep = text.length - tail.length;
   if (lastLineTorn) keep -= (lines[lines.length - 1] ?? '').length + 1;
-  if (keep === text.length) return { rows, bytes: byteLength(text) };
-  const bytes = byteLength(text.slice(0, keep));
+  // `bytes` is the LOGICAL size (the complete rows): with repair off the file keeps its torn tail,
+  // so the on-disk size no longer matches and the next read re-reads instead of trusting a cache
+  // built over the un-repaired file (a later safe-mode read repairs, never appends past the tear).
+  const bytes = keep === text.length ? byteLength(text) : byteLength(text.slice(0, keep));
+  if (!repair || keep === text.length) return { rows, bytes };
   log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
   fs.truncate(path, bytes);
   return { rows, bytes };
@@ -274,7 +286,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const { rows, bytes } = readRows(fs, p.rows, log);
+      const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.() ?? true);
       const session = sessionOf(head, rows);
       tracked.set(session, { count: rows.length });
       rowsSeen.set(id, bytes);

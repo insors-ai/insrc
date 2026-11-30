@@ -716,7 +716,9 @@ export function activate(context: vscode.ExtensionContext): void {
       },
     });
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    // While the local root fails git verification, reads of it must not repair a torn rows file:
+    // that would mutate a potentially git-tracked transcript (repair resumes once it verifies safe).
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: () => isLocalRootSafe() });
     const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates

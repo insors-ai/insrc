@@ -295,6 +295,34 @@ test('a damaged head reads as no session and is left out of list; a rows file wi
   fake.failOn = undefined;
 });
 
+test('repairOnRead false (a root that failed git verification): a torn last line is left out of the rows but the file is NOT cut back', () => {
+  const fake = fakeSessionFs();
+  const warns: string[] = [];
+  let tick = 0;
+  const mk = (repair: () => boolean): ChatSessionStore => createFileChatSessionStore({
+    root: ROOT,
+    fs: fake.fs,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+    genId: () => `s${++nextId}`,
+    logger: { warn: (m) => warns.push(m) },
+    repairOnRead: repair,
+  });
+  const store = mk(() => true);
+  const s = store.create('claude');
+  store.append(s.id, row(0));
+  const whole = fake.files.get(rowsPath(s.id))!;
+  const torn = `${whole}{"role":"assistant","text":"half`;
+  fake.files.set(rowsPath(s.id), torn);
+  // Unsafe root: the read must not mutate the (potentially git-tracked) file.
+  const ro = mk(() => false);
+  assert.deepEqual(ro.get(s.id)!.transcript, [row(0)], 'the torn line is left out of the rows');
+  assert.equal(fake.files.get(rowsPath(s.id)), torn, 'the file is NOT cut back while the root is unsafe');
+  // Safe again: the read repairs — the file is cut back to the last complete line.
+  const rw = mk(() => true);
+  assert.deepEqual(rw.get(s.id)!.transcript, [row(0)]);
+  assert.equal(fake.files.get(rowsPath(s.id)), whole, 'safe again: the torn tail is cut back');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';

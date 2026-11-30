@@ -6,7 +6,7 @@
  * tests can drive it with the node fs against temp dirs.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 export interface ProjectLocalFs {
   statSync(path: string): { isDirectory(): boolean; isFile(): boolean } | undefined;
@@ -33,11 +33,28 @@ export function projectChatSessionsRoot(projectRoot: string): string {
 export const PROJECT_LOCAL_EXCLUDE_LINE = '.insrc/';
 
 /**
- * Resolve the git dir of `projectRoot`: `.git` as a directory, or a `gitdir: <path>` file
- * (worktrees/submodules), following `commondir` when present. Undefined when not a git repo.
+ * The enclosing git repo root of `start` — the first ancestor (including `start` itself) that
+ * carries a `.git` entry — so a workspace opened on a repo SUBDIRECTORY still gets excluded.
+ * Undefined outside any git repo.
  */
-export function resolveGitDir(projectRoot: string, fs: ProjectLocalFs = nodeFs): string | undefined {
-  const dotGit = join(projectRoot, '.git');
+export function findRepoRoot(start: string, fs: ProjectLocalFs = nodeFs): string | undefined {
+  let dir = start;
+  for (;;) {
+    if (fs.statSync(join(dir, '.git')) !== undefined) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+/**
+ * Resolve the git dir of `repoRoot` (a directory that carries `.git`): `.git` as a directory, or a
+ * `gitdir: <path>` file (worktrees/submodules), following `commondir` when present. Undefined when
+ * the path is not a git repo. Absolute `gitdir:`/`commondir` paths are honoured (via `resolve`,
+ * which — unlike `join` — does not nest an absolute path under the base).
+ */
+export function resolveGitDir(repoRoot: string, fs: ProjectLocalFs = nodeFs): string | undefined {
+  const dotGit = join(repoRoot, '.git');
   const st = fs.statSync(dotGit);
   if (st === undefined) return undefined;
   if (st.isDirectory()) return dotGit;
@@ -50,13 +67,13 @@ export function resolveGitDir(projectRoot: string, fs: ProjectLocalFs = nodeFs):
     return undefined;
   }
   if (gitdir === undefined || gitdir === '') return undefined;
-  if (!gitdir.startsWith('/')) gitdir = join(projectRoot, gitdir);
+  gitdir = resolve(repoRoot, gitdir);
   // A linked worktree points at its own gitdir; info/exclude lives in the common dir.
   const commonFile = join(gitdir, 'commondir');
   if (fs.existsSync(commonFile)) {
     try {
       const common = fs.readFileSync(commonFile, 'utf8').trim();
-      if (common !== '') return join(gitdir, common);
+      if (common !== '') return resolve(gitdir, common);
     } catch {
       /* fall through to the worktree's own gitdir */
     }
@@ -113,7 +130,10 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
  */
 export function ensureGitInfoExclude(projectRoot: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): void {
   try {
-    const gitDir = resolveGitDir(projectRoot, fs);
+    // The workspace may be a subdirectory of the repo: walk up to the root that carries .git.
+    const repoRoot = findRepoRoot(projectRoot, fs);
+    if (repoRoot === undefined) return;
+    const gitDir = resolveGitDir(repoRoot, fs);
     if (gitDir === undefined) return;
     const infoDir = join(gitDir, 'info');
     const excludeFile = join(infoDir, 'exclude');

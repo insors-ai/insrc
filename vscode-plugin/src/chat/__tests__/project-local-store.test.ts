@@ -65,6 +65,38 @@ test('ensureGitInfoExclude follows a worktree gitdir file (and commondir when pr
   }
 });
 
+test('ensureGitInfoExclude walks up: a workspace opened on a repo SUBDIRECTORY excludes at the repo root', () => {
+  const root = tempProject();
+  try {
+    mkdirSync(join(root, '.git'));
+    const sub = join(root, 'packages', 'sub');
+    mkdirSync(sub, { recursive: true });
+    ensureGitInfoExclude(sub); // workspace folder = the subdirectory
+    const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
+    assert.ok(exclude.split('\n').includes(PROJECT_LOCAL_EXCLUDE_LINE), 'excluded at the repo root (the pattern matches .insrc at any depth)');
+    assert.equal(existsSync(join(sub, '.git')), false, 'no .git created in the subdir');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('ensureGitInfoExclude honours an ABSOLUTE commondir path (not nested under the worktree gitdir)', () => {
+  const root = tempProject();
+  const common = mkdtempSync(join(tmpdir(), 'insrc-common-'));
+  const worktreeGit = mkdtempSync(join(tmpdir(), 'insrc-wt-'));
+  try {
+    writeFileSync(join(root, '.git'), `gitdir: ${worktreeGit}\n`);
+    writeFileSync(join(worktreeGit, 'commondir'), `${common}\n`); // absolute
+    ensureGitInfoExclude(root);
+    assert.ok(existsSync(join(common, 'info', 'exclude')), 'exclude written into the absolute common dir');
+    assert.equal(existsSync(join(worktreeGit, 'info', 'exclude')), false, 'NOT nested under the worktree gitdir');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(common, { recursive: true, force: true });
+    rmSync(worktreeGit, { recursive: true, force: true });
+  }
+});
+
 test('ensureGitInfoExclude is a no-op outside a git repo and never throws', () => {
   const root = tempProject();
   try {

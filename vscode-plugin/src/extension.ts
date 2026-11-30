@@ -706,12 +706,14 @@ export function activate(context: vscode.ExtensionContext): void {
     // continuity across a root flip, uncapped, its own eviction also guarded below.
     const otherProjectStore = createFileChatSessionStore({ root: otherProjectRoot, logger: panelLog, onEvict: (id) => onSessionEvict(id) });
     const onSessionEvict = (id: string): void => {
-      // An unreadable registry is a PARTIAL keep-set: never delete shared assets on this start.
+      // Refresh FIRST (ids() re-reads the file and updates health): an unreadable registry is a
+      // PARTIAL keep-set — never delete shared assets while it is unhealthy.
+      const known = knownChatIds.ids();
       if (!knownChatIds.healthy()) return;
       // A duplicate id can be owned by another store — or by another project's project-local
       // store, visible only through the registry: delete the shared global assets only when NO
       // owner retains the head any more.
-      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], knownChatIds.ids())) return;
+      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], known)) return;
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
@@ -745,7 +747,8 @@ export function activate(context: vscode.ExtensionContext): void {
     // The sweep keep-set spans every session any window can see: the merged store (this project +
     // the legacy global dir), the ids noted in the global registry (other projects' project-local
     // sessions), and those the migration left in globalState.
-    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...knownChatIds.ids(), ...migratedChats.kept]);
+    const registryIds = knownChatIds.ids(); // refreshes the registry read + its health flag
+    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...registryIds, ...migratedChats.kept]);
     // A partial registry (unreadable at startup) must stay out of destructive sweep decisions:
     // skip the age-based sweeps this start rather than delete retained files against a partial keep-set.
     if (knownChatIds.healthy()) {

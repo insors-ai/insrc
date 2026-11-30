@@ -272,7 +272,8 @@ test('the extension builds a session output on ~/.insrc/chat-output, passes it t
   assert.match(b, /const chatOutput = createSessionOutput\(\{ root: join\(PATHS\.insrc, 'chat-output'\), logger: panelLog \}\)/, 'one root under ~/.insrc');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,/, 'the registry keeps turn output in the session files');
   assert.match(b, /const onSessionEvict = \(id: string\): void => \{[\s\S]*?void chatOutput\.remove\(id\)/, "an evicted session's files are removed after the last-owner guard");
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.knownChatIds\.ids\(\), \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the merged store\'s sessions, the globally noted ids and those the migration left behind');
+  assert.match(b, /const registryIds = knownChatIds\.ids\(\);/, 'the registry is refreshed (read + health) before the keep-set is built');
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the merged store\'s sessions, the globally noted ids and those the migration left behind');
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/, 'stale files of sessions not in the keep-set are swept at start (registry healthy)');
   assert.match(src, /const CHAT_OUTPUT_MAX_AGE_MS = 30 \* 24 \* 60 \* 60 \* 1000;/, '30 days');
 });
@@ -303,10 +304,10 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
   assert.match(b, /for \(const c of projectChatStoreRaw\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of otherProjectStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
-  assert.match(b, /if \(!knownChatIds\.healthy\(\)\) return;/, 'an unhealthy (partial) registry never feeds the eviction guard');
-  assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[projectChatStoreRaw, otherProjectStore, legacyChatStore\], knownChatIds\.ids\(\)\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
+  assert.match(b, /const known = knownChatIds\.ids\(\);\s*if \(!knownChatIds\.healthy\(\)\) return;/, 'eviction refreshes the registry FIRST (ids() sets health), then refuses while unhealthy');
+  assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[projectChatStoreRaw, otherProjectStore, legacyChatStore\], known\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
   // The sweep keeps the merged store's ids, the globally noted ids, and the ids the migration left in globalState.
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.knownChatIds\.ids\(\), \.\.\.migratedChats\.kept\]\);/);
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/);
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/);
   // The Memento store is no longer constructed by the extension, and nothing else writes chat keys.
   assert.equal(src.includes('createMementoChatSessionStore'), false);

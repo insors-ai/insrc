@@ -189,7 +189,7 @@ export interface KnownSessionIds {
   ids(): ReadonlySet<string>;
   /** Record an id; retries a previously failed append. */
   note(id: string): void;
-  /** False when the registry file could not be read at startup — `ids()` is then partial. */
+  /** False when the LAST registry read failed — `ids()` may then be partial, so destructive sweep/eviction decisions must be skipped. */
   healthy(): boolean;
 }
 
@@ -197,43 +197,35 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
   const known = new Set<string>();
   /** Ids confirmed persisted (read from the file or appended successfully) — failed appends retry. */
   const persisted = new Set<string>();
+  /** Health of the LAST read attempt: a failed read disables destructive sweep/eviction decisions. */
   let readHealthy = true;
-  try {
-    if (fs.existsSync(file)) {
-      for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-        const id = line.trim();
-        if (id !== '') {
-          known.add(id);
-          persisted.add(id);
-        }
-      }
-    }
-  } catch (e) {
-    readHealthy = false;
-    warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
-  }
-  return {
-    // Re-read the file on every call (unioned with this process's notes): another window's
-    // later registration becomes visible to this window's keep-set/eviction decisions without
-    // a restart. A failed re-read falls back to the cached set.
-    ids: () => {
-      const out = new Set(known);
-      if (readHealthy) {
-        try {
-          if (fs.existsSync(file)) {
-            for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-              const id = line.trim();
-              if (id !== '') {
-                out.add(id);
-                persisted.add(id);
-              }
-            }
+  /** One registry read: merges the file into the cached sets (so discovered ids survive later failed reads) and updates health. */
+  const refresh = (report: boolean): void => {
+    try {
+      if (fs.existsSync(file)) {
+        for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+          const id = line.trim();
+          if (id !== '') {
+            known.add(id);
+            persisted.add(id);
           }
-        } catch {
-          /* keep the cached set */
         }
       }
-      return out;
+      readHealthy = true;
+    } catch (e) {
+      readHealthy = false;
+      if (report) warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  refresh(true);
+  return {
+    // Re-read the file on every call: another window's later registration becomes visible to this
+    // window's keep-set/eviction decisions without a restart. Ids discovered by a successful read
+    // are cached, so a later failed read degrades to the cached set AND marks the registry
+    // unhealthy, keeping it out of destructive decisions.
+    ids: () => {
+      refresh(false);
+      return new Set(known);
     },
     healthy: () => readHealthy,
     note(id) {

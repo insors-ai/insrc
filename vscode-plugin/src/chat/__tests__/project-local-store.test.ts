@@ -295,6 +295,42 @@ test('known session ids: ids() re-reads the file, so another window\'s LATER not
   }
 });
 
+test('known session ids: a failed FRESH read marks unhealthy but keeps previously discovered ids cached', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'chat-known-ids.txt');
+    const state = { failReads: false };
+    const fs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => {
+        if (state.failReads) throw new Error('EIO');
+        return readFileSync(p, 'utf8');
+      },
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    const warnings: string[] = [];
+    const a = createKnownSessionIds(file, fs, (m) => warnings.push(m));
+    a.note('s-1');
+    const b = createKnownSessionIds(file); // another window
+    b.note('s-2');
+    assert.ok(a.ids().has('s-2'), 'fresh read sees the other window');
+    assert.equal(a.healthy(), true);
+    // Now reads start failing: discovered ids stay cached, health flips to unhealthy.
+    state.failReads = true;
+    const ids = a.ids();
+    assert.ok(ids.has('s-1') && ids.has('s-2'), 'cached ids survive the failed read');
+    assert.equal(a.healthy(), false, 'a failed read disables destructive decisions');
+    // And a successful read restores health.
+    state.failReads = false;
+    a.ids();
+    assert.equal(a.healthy(), true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
   try {

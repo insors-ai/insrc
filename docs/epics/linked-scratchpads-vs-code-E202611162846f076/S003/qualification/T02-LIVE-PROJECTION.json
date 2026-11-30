@@ -1,0 +1,57 @@
+{
+  "task": "s3/t2",
+  "scope": "Live immutable PM projection and exact range/caret mappings only. No scanner/worker client/presentation/UI or source/native/daemon changes.",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "implementation": [
+    "Iterative bounded traversal and16K text chunks preserve Unicode scalars and yield at4ms budget checks. Publication binds captured immutable Doc and checks current ownership before/after every yield.",
+    "Rendered text, code and exact owned captions form mapped runs; structural/hardbreak/atom boundaries are explicit and excluded metadata is not projected. Adjacent marked text maps to contiguous PM positions.",
+    "Exact ranges refuse structural gaps and surrogate splits; code/caption offsets are relative to the correct owning node. Caret/viewport mapping uses ordered segments and no Markdown serialization/DOM/file/canonical snapshot."
+  ],
+  "regressions": {
+    "initialRun": "912e7577-b8e4-40dc-89fb-bc412fd80f22",
+    "initialIssue": "Node test lacked the standard EventTarget globals required by the configured browser-worker parser. Test context adapted with native EventTarget; actual production schema/parser retained.",
+    "passingRun": "64a4ba15-2a80-401f-8e8f-49c1a2ffde31",
+    "results": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/64a4ba15-2a80-401f-8e8f-49c1a2ffde31/results.json",
+    "resultsSha256": "9f59df2ca1c2f64d338eec1eef6bc8ae694928810ee54ddda3828d4173050d4f",
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "coverage": [
+    "Actual configured model maps inline formatting, links, table cells, code and caption offsets while excluding hidden URLs/path/alt and math atoms.",
+    "Full1MiB ASCII and multibyte notes preserve complete text; frozen immutable documents with a throwing toJSON catch serialization/mutation.",
+    "Injected clock/current/yield confirms cooperative supersession; over-bound projection and malformed/surrogate/structural ranges fail explicitly.",
+    "T1 actual public editor probe and existing renderer/state/both-TS-config regressions also pass."
+  ],
+  "limitations": [
+    "4ms yield checkpoints are structurally/unit verified; real full-bound renderer/find/typing latency remains task10 qualification, not claimed here.",
+    "No S003 scanner, interactive Find or native Find qualification yet."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find.ts": "30765c02f5a0d5068ff400830bc2f600b2385526c207a9da247b5f4731e85e2a",
+    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "b01acd7becb3e75400ef80ab515c027292f6ef2ae1cf36a7d78c9da594fd1cc9"
+  }
+}

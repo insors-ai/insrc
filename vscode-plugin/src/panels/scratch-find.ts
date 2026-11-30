@@ -1,6 +1,7 @@
 /** Pane-private Find data contracts. These messages never cross the native
  * document/validation/chat bridge. Live PM Doc identity is retained by the
  * owning client, not serialized to this unprivileged worker. */
+import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { scratchUtf8Bytes } from './scratch-editor-protocol.js';
 
 export const SCRATCH_FIND = Object.freeze({
@@ -103,4 +104,115 @@ export function parseScratchFindReply(value: unknown): ScratchFindReply | undefi
     } else return undefined;
     return value as unknown as ScratchFindReply;
   } catch { return undefined; }
+}
+
+/** Offsets are UTF-16, as used by PM, CM and RegExp indices. A NUL separates
+ * unjoinable rendered runs; NUL is forbidden in a Find query. */
+export interface ScratchFindSegment {
+  readonly from: number; readonly to: number;
+  readonly kind: 'text' | 'code' | 'caption';
+  /** Absolute PM text start, or the owning code/caption node position. */
+  readonly position: number;
+  /** Code/caption-relative text offset. Zero for ordinary PM text. */
+  readonly offset: number;
+}
+export interface ScratchFindProjection {
+  readonly document: ProseNode; readonly text: string;
+  readonly segments: readonly ScratchFindSegment[];
+}
+export interface ScratchFindTargetRange extends ScratchFindRange {
+  readonly kind: ScratchFindSegment['kind'];
+  /** -1 for absolute PM text ranges; owning node position otherwise. */
+  readonly nodePosition: number;
+}
+export class ScratchFindSuperseded extends Error {
+  constructor() { super('Find projection superseded.'); this.name = 'ScratchFindSuperseded'; }
+}
+interface ProjectionFrame { node: ProseNode; position: number; index: number; offset: number; code: number | undefined; entered: boolean; textOffset: number }
+/** Never parses or serializes Markdown, reads DOM/files, or touches host state.
+ * Captured immutable nodes may be walked while the renderer moves on; only the
+ * exact captured Doc may be published by the owning client. */
+export async function projectScratchFind(document: ProseNode, options: {
+  current(): boolean;
+  now?: (() => number) | undefined;
+  yieldWork?: (() => Promise<void>) | undefined;
+}): Promise<ScratchFindProjection> {
+  const now = options.now ?? (() => performance.now());
+  const yieldWork = options.yieldWork ?? (() => new Promise<void>(resolve => setTimeout(resolve, 0)));
+  const segments: { from: number; to: number; kind: ScratchFindSegment['kind']; position: number; offset: number }[] = [];
+  const parts: string[] = []; let length = 0, bytes = 0, separated = true, began = now();
+  const check = (): void => { if (!options.current()) throw new ScratchFindSuperseded(); };
+  const append = (text: string): void => {
+    bytes += scratchUtf8Bytes(text);
+    if (bytes > SCRATCH_FIND.projectionBytes) throw new Error('Find projection exceeds its supported size.');
+    parts.push(text); length += text.length;
+  };
+  const boundary = (): void => { if (!separated) { append('\0'); separated = true; } };
+  const emit = (text: string, kind: ScratchFindSegment['kind'], position: number, offset: number): void => {
+    const from = length; append(text); const previous = segments.at(-1);
+    const adjacent = previous && previous.to === from && previous.kind === kind &&
+      (kind === 'text' ? previous.position + (previous.to - previous.from) === position : previous.position === position && previous.offset + (previous.to - previous.from) === offset);
+    if (adjacent) previous.to = length;
+    else segments.push({ from, to: length, kind, position, offset });
+    separated = false;
+  };
+  const stack: ProjectionFrame[] = [{ node: document, position: -1, index: 0, offset: 0, code: undefined, entered: false, textOffset: 0 }];
+  check();
+  while (stack.length) {
+    check(); const frame = stack.at(-1)!, node = frame.node;
+    if (!frame.entered) { frame.entered = true; if (node.isBlock) boundary(); if (node.type.spec.code) frame.code = frame.position + 1; }
+    const caption = node.type.name === 'image' || node.type.name === 'image-block';
+    if (node.isText || caption) {
+      const value: unknown = node.isText ? node.text : node.attrs['caption'] ?? node.attrs['title'] ?? '';
+      if (typeof value !== 'string') throw new Error('Find caption is not supported text.');
+      if (caption && frame.textOffset === 0) boundary();
+      if (frame.textOffset < value.length) {
+        const from = frame.textOffset; let end = Math.min(value.length, from + 16384);
+        // Do not turn a split surrogate pair into two replacement characters
+        // while counting UTF-8 or introduce a false query boundary.
+        if (end < value.length && /[\uD800-\uDBFF]/.test(value[end - 1]!)) end--;
+        const piece = value.slice(from, end);
+        const kind = caption ? 'caption' : frame.code === undefined ? 'text' : 'code';
+        emit(piece, kind, kind === 'text' ? frame.position + from : caption ? frame.position : frame.code! - 1,
+          kind === 'text' ? 0 : caption ? from : frame.position - frame.code! + from);
+        frame.textOffset = end;
+      } else { if (caption || node.isBlock) boundary(); stack.pop(); }
+    } else if (node.isLeaf) { boundary(); stack.pop(); }
+    else if (frame.index < node.childCount) {
+      const child = node.child(frame.index++), position = frame.position + 1 + frame.offset; frame.offset += child.nodeSize;
+      stack.push({ node: child, position, index: 0, offset: 0, code: frame.code, entered: false, textOffset: 0 });
+    } else { if (node.isBlock) boundary(); stack.pop(); }
+    if (now() - began >= SCRATCH_FIND.sliceMs) { await yieldWork(); check(); began = now(); }
+  }
+  check();
+  // A terminal separator is harmless and prevents joining a later append to
+  // an older run; it is not counted as searchable content by the worker.
+  return { document, text: parts.join(''), segments };
+}
+const scalarBoundary = (text: string, at: number): boolean => at === 0 || at === text.length ||
+  !(/[\uDC00-\uDFFF]/.test(text[at]!) && /[\uD800-\uDBFF]/.test(text[at - 1]!));
+/** Maps only exact searchable content: a forged range crossing a separator or
+ * splitting a surrogate is refused, rather than highlighted in another node. */
+export function mapScratchFindRange(projection: ScratchFindProjection, match: ScratchFindRange): readonly ScratchFindTargetRange[] | undefined {
+  if (!range(match) || match.to > projection.text.length || !scalarBoundary(projection.text, match.from) || !scalarBoundary(projection.text, match.to)) return undefined;
+  const all = projection.segments; let low = 0, high = all.length;
+  while (low < high) { const mid = (low + high) >>> 1; if (all[mid]!.to <= match.from) low = mid + 1; else high = mid; }
+  const mapped: ScratchFindTargetRange[] = []; let cursor = match.from;
+  for (let i = low; i < all.length && cursor < match.to; i++) {
+    const s = all[i]!; if (s.from > cursor || s.to <= cursor) return undefined;
+    const end = Math.min(s.to, match.to), relative = cursor - s.from;
+    const from = s.kind === 'text' ? s.position + relative : s.offset + relative;
+    mapped.push({ kind: s.kind, nodePosition: s.kind === 'text' ? -1 : s.position, from, to: from + end - cursor }); cursor = end;
+  }
+  return cursor === match.to ? mapped : undefined;
+}
+/** Maps an existing PM caret/viewport position to the nearest following live
+ * projected position. Atomic captions count only before their owning node. */
+export function scratchFindOffsetAtPosition(projection: ScratchFindProjection, position: number): number {
+  const all = projection.segments; let low = 0, high = all.length;
+  const start = (s: ScratchFindSegment): number => s.kind === 'code' ? s.position + 1 + s.offset : s.position;
+  const end = (s: ScratchFindSegment): number => s.kind === 'caption' ? s.position + 1 : start(s) + s.to - s.from;
+  while (low < high) { const mid = (low + high) >>> 1; if (end(all[mid]!) <= position) low = mid + 1; else high = mid; }
+  const s = all[low]; if (!s) return projection.text.length;
+  return s.from + (s.kind === 'caption' ? 0 : Math.max(0, Math.min(s.to - s.from, position - start(s))));
 }

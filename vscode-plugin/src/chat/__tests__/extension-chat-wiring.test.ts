@@ -284,8 +284,8 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(src, /import \{ createFileChatSessionStore, migrateChatSessionsFromMemento \} from '\.\/chat\/session-file-store\.js';/);
-  assert.match(src, /import \{ createMergedChatSessionStore, createReadOnlyFacade, shouldRemoveAssetsOnEvict, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
-  assert.match(src, /import \{ createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot \} from '\.\/chat\/project-local-store\.js';/);
+  assert.match(src, /import \{ createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
+  assert.match(src, /import \{ canonicalPath, createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot \} from '\.\/chat\/project-local-store\.js';/);
   // One root for the migration and the legacy store.
   assert.match(b, /const chatSessionsRoot = join\(PATHS\.insrc, 'chat-sessions'\);/, 'the legacy sessions directory is under ~/.insrc');
   const migrate = b.indexOf('migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog })');
@@ -295,19 +295,20 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.ok(build > migrate, 'the store is built after the migration');
   assert.ok(sweep > build, 'the sweep runs after both');
   // ISSUE-b16c94b48deb035a: two file stores — legacy global + project-local — merged for the panel.
-  assert.match(b, /const projectStorageKey = createHash\('sha256'\)\.update\(realpathSync\(chatProjectRoot\)\)\.digest\('hex'\)\.slice\(0, 16\);/, 'the fallback key is the canonical workspace path');
+  assert.match(b, /const projectStorageKey = createHash\('sha256'\)\.update\(canonicalPath\(chatProjectRoot\)\)\.digest\('hex'\)\.slice\(0, 16\);/, 'the fallback key is the canonical workspace path');
   assert.match(b, /const fallbackRoot = join\(context\.globalStorageUri\.fsPath, 'chat-sessions', projectStorageKey\);/, 'the private fallback is keyed by the WORKSPACE identity — sibling folders of one repo never share fallback history');
-  assert.match(b, /resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot/, 'the project-local root is used only when git verifiably ignores it (private fallback otherwise)');
-  assert.match(b, /const otherProjectStore = chatStoreRoot === projectLocalRoot/, 'both project-side candidates are read, so a root flip never hides sessions');
-  assert.match(b, /: createReadOnlyFacade\(createFileChatSessionStore\(\{ root: projectLocalRoot, readOnly: true/, 'an UNVERIFIED project-local root is read-only: continuations persist through the verified target, never into the unsafe path');
-  assert.match(b, /createMergedChatSessionStore\(noteIds\(projectChatStoreRaw\), createMergedChatSessionStore\(otherProjectStore, legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');
+  assert.match(b, /resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot/, 'activation-time git verification (anchored exclude + actual-name probes + no tracked transcripts)');
+  assert.match(b, /const isLocalRootSafe = \(\) => resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot;/, 'the write store re-verifies the local root (throttled) in-session');
+  assert.match(b, /const localChatStore = createFileChatSessionStore\(\{ root: projectLocalRoot,/, 'candidate A: the project-local root');
+  assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{ root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
+  assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?promoted: promotedIds,/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe (throttled in-session re-check); handoffs recorded in the promotion log');
+  assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');
   assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
-  assert.match(b, /createFileChatSessionStore\(\{ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'new sessions go to the verified project-local store, same cap and onEvict');
-  assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
+    assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
-  assert.match(b, /for \(const c of projectChatStoreRaw\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of otherProjectStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
+  assert.match(b, /for \(const c of localChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of fallbackChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
   assert.match(b, /const known = knownChatIds\.ids\(\);\s*if \(!knownChatIds\.healthy\(\)\) return;/, 'eviction refreshes the registry FIRST (ids() sets health), then refuses while unhealthy');
-  assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[projectChatStoreRaw, otherProjectStore, legacyChatStore\], known\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
+  assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[localChatStore, fallbackChatStore, legacyChatStore\], known\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
   // The sweep keeps the merged store's ids, the globally noted ids, and the ids the migration left in globalState.
   assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/);
   assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)/);

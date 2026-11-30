@@ -927,34 +927,6 @@ test('E202611031bd72813:S001 t1: file store setStatus persists status+lastActivi
   store.setStatus('nope', 'working'); // unknown id: no-op, never throws
 });
 
-test('ISSUE-b16c94b48deb035a: a readOnly store refuses writes and never truncates a torn rows file', () => {
-  const fake = fakeSessionFs();
-  const warns: string[] = [];
-  const ro = createFileChatSessionStore({ root: ROOT, fs: fake.fs, readOnly: true, logger: { warn: (m) => warns.push(m) } });
-  // seed a session through a writable twin over the same fake
-  const rw = createFileChatSessionStore({ root: ROOT, fs: fake.fs, now: () => new Date().toISOString(), genId: () => 'ro-1' });
-  const s0 = rw.create('claude');
-  rw.append(s0.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
-  rw.save(rw.get(s0.id)!);
-  // tear the last row line (interrupted save)
-  const rp = rowsPath(s0.id);
-  fake.files.set(rp, fake.files.get(rp)!.toString('utf8') + '{"role":"user","text":"torn"');
-  const before = fake.files.get(rp)!.toString('utf8');
-  // read-only get(): parses fine rows, does NOT truncate the torn tail
-  const got = ro.get(s0.id);
-  assert.equal(got?.transcript.length, 1, 'only the complete row is read');
-  assert.equal(fake.files.get(rp)!.toString('utf8'), before, 'no repair write in read-only mode');
-  // writes are refused and logged (assert on the FILES: the cached object may be mutated in memory,
-  // but nothing may reach the read-only root)
-  ro.append(s0.id, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' });
-  const s1 = ro.get(s0.id)!;
-  s1.title = 'nope';
-  ro.save(s1);
-  ro.setStatus(s0.id, 'done');
-  assert.equal(fake.files.get(rp)!.toString('utf8'), before, 'append/save/setStatus never wrote rows');
-  assert.ok(!fake.files.get(headPath(s0.id))!.toString('utf8').includes('nope'), 'the head file is unchanged');
-  assert.ok(warns.some((w) => w.includes('read-only')), 'each refused write is logged');
-});
 
 test('E202611031bd72813:S001 t3: file store activeChats applies the 30-min purge and skips old heads; evictBeyondCap never evicts active/unresolved sessions', () => {
   const { store, fake } = makeStore();

@@ -81,8 +81,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
-import { createMergedChatSessionStore, createReadOnlyFacade, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
-import { createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
+import { createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
+import { canonicalPath, createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -684,20 +684,25 @@ export function activate(context: vscode.ExtensionContext): void {
     // store lists both (deduplicated by id, project-local winning) and routes each write to the
     // store that already owns the session. No schema change, no migration.
     const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
-    // The fallback is keyed by the canonical WORKSPACE path — the same identity the project-local
-    // root uses — so sibling workspace folders of one repo never share fallback history. BOTH
-    // project-side candidates are read, so a flip between them never hides sessions.
-    const projectStorageKey = createHash('sha256').update(realpathSync(chatProjectRoot)).digest('hex').slice(0, 16);
+    // The fallback is keyed by the canonical WORKSPACE path (never throws on a missing workspace) —
+    // the same identity the project-local root uses — so sibling workspace folders of one repo
+    // never share fallback history.
+    const projectStorageKey = createHash('sha256').update(canonicalPath(chatProjectRoot)).digest('hex').slice(0, 16);
     const projectLocalRoot = projectChatSessionsRoot(chatProjectRoot);
     const fallbackRoot = join(context.globalStorageUri.fsPath, 'chat-sessions', projectStorageKey);
-    const chatStoreRoot = resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
-    const otherProjectRoot = chatStoreRoot === projectLocalRoot ? fallbackRoot : projectLocalRoot;
+    // Activation-time verification (writes the anchored exclude, probes the ACTUAL file names,
+    // rejects already-tracked transcripts); the write store re-verifies throttled in-session.
+    resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
+    const isLocalRootSafe = () => resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, () => {}, undefined) === projectLocalRoot;
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
     // Project-local heads are invisible to other windows, but the output/attachment sweeps run
     // against the GLOBAL roots: note every id a project-side store persists in one global registry
     // so another project's sweep never ages out this project's retained session files.
     const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
+    // Durable handoff record: ids promoted to the private fallback must not resurface from a stale
+    // local copy after the fallback copy is evicted.
+    const promotedIds = createKnownSessionIds(join(fallbackRoot, '.promoted.txt'), undefined, (msg) => panelLog.warn(msg));
     const noteIds = (raw: ChatSessionStore): ChatSessionStore => ({
       ...raw,
       create: (provider, run) => {
@@ -711,14 +716,18 @@ export function activate(context: vscode.ExtensionContext): void {
       },
     });
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    const projectChatStoreRaw = createFileChatSessionStore({ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
-    // The other project-side candidate (fallback dir, or the UNVERIFIED project-local dir when git
-    // could not prove it ignored): read for continuity across a root flip. An unverified root gets
-    // a read-only facade — its existing sessions stay readable (no torn-row repair there), but every
-    // write/continuation is persisted through the verified write target, never into the unsafe path.
-    const otherProjectStore = chatStoreRoot === projectLocalRoot
-      ? noteIds(createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, onEvict: (id) => onSessionEvict(id) }))
-      : createReadOnlyFacade(createFileChatSessionStore({ root: projectLocalRoot, readOnly: true, logger: panelLog }), noteIds(projectChatStoreRaw));
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
+    // in-session ignore-rule change redirects them), else to the private fallback. Both candidates
+    // are read, so a flip between them never hides sessions.
+    const writeStore = createVerifiedStore({
+      local: localChatStore,
+      fallback: fallbackChatStore,
+      isLocalSafe: isLocalRootSafe,
+      warn: (msg) => panelLog.warn(msg),
+      promoted: promotedIds,
+    });
     // Positive-death set for the age-based sweeps: only ids evicted through the guarded hook are
     // eligible for deletion. Absence from the keep-set is NOT evidence of death (another workspace's
     // head may be invisible here), so unknown files are always preserved.
@@ -731,17 +740,17 @@ export function activate(context: vscode.ExtensionContext): void {
       // A duplicate id can be owned by another store — or by another project's project-local
       // store, visible only through the registry: delete the shared global assets only when NO
       // owner retains the head any more.
-      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], known)) return;
+      if (!shouldRemoveAssetsOnEvict(id, [localChatStore, fallbackChatStore, legacyChatStore], known)) return;
       evictedIds.add(id); // positively dead: the age-based sweeps may now reclaim its files
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
-    // Write target first (wins duplicates), then the other project-side candidate, then legacy global.
-    const chatStore = createMergedChatSessionStore(noteIds(projectChatStoreRaw), createMergedChatSessionStore(otherProjectStore, legacyChatStore));
+    // Write target first (wins duplicates), then the private fallback, then legacy global.
+    const chatStore = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
     // Backfill the registry with heads the project-side stores ALREADY hold (written before the
     // registry existed, or whose append failed before a restart): they must be protected too.
-    for (const c of projectChatStoreRaw.list()) knownChatIds.note(c.id);
-    for (const c of otherProjectStore.list()) knownChatIds.note(c.id);
+    for (const c of localChatStore.list()) knownChatIds.note(c.id);
+    for (const c of fallbackChatStore.list()) knownChatIds.note(c.id);
     const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
     const chatProviders = createProviderRegistry({
       spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,
@@ -921,6 +930,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const reviewClient = createDocsReviewClient(client, { repo: () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath });
     const reviewPresenter = createReviewPresenter({
       pendingDocuments: () => reviewClient.pendingDocuments(),
+      correctionPresentable: (names) => reviewClient.correctionPresentable(names),
       open: (target) => docsReviewHost?.openArtifact({ ...target, quiet: true }),
       log: panelLog,
     });

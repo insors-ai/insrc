@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, appendFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createInMemoryChatSessionStore, createMergedChatSessionStore, createReadOnlyFacade, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore } from '../session-store.js';
+import { createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
 
 const ids = (prefix: string): { genId: () => string } => {
@@ -189,75 +189,88 @@ test('nested merge (write target > other project-side candidate > legacy global)
   assert.equal(legacy.get(d.id), undefined);
 });
 
-// ---- code review rev9: read-only facade for an unverified root (finding 1) ----
+// ---- code review rev14: verified store (throttled git check, fallback redirect, promotion log) ----
 
-test('createReadOnlyFacade: reads come from the unverified root, writes persist through the verified target', () => {
-  const unverified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('u') });
-  const verified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('v') });
-  const old = unverified.create('claude');
-  addRow(unverified, old.id, '2026-01-01T00:00:00.000Z');
-  const facade = createReadOnlyFacade(unverified, verified);
-  // reads see the unverified root's session
-  assert.equal(facade.get(old.id)?.id, old.id);
-  assert.equal(facade.hasMessages(old.id), true);
-  assert.ok(facade.list().some((c) => c.id === old.id));
-  // a continuation (save/append) goes to the VERIFIED store, never back into the unverified root
-  const s = facade.get(old.id)!;
-  s.title = 'continued';
-  facade.save(s);
-  facade.append(old.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
-  facade.setStatus(old.id, 'done');
-  assert.equal(verified.get(old.id)?.title, 'continued', 'continuation persisted through the verified destination');
-  assert.equal(verified.get(old.id)?.transcript.length, 2);
-  assert.equal(unverified.get(old.id)?.title, old.title, 'the unverified root is untouched by writes');
-  assert.equal(unverified.get(old.id)?.transcript.length, 1);
-  // new sessions are created in the verified store
-  const d = facade.draft('codex');
-  assert.ok(verified.list().length >= 1);
-  assert.equal(unverified.get(d.id), undefined);
+function memPromotionLog(): PromotionLog & { ids(): ReadonlySet<string> } {
+  const set = new Set<string>();
+  return { ids: () => new Set(set), note: (id) => set.add(id) };
+}
+
+test('createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  let safe = true;
+  let clock = 0;
+  const warnings: string[] = [];
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, now: () => clock, recheckMs: 30_000, warn: (m) => warnings.push(m) });
+  // safe: new sessions land in local
+  const s1 = store.create('claude');
+  assert.ok(local.get(s1.id), 'safe: write went to the local root');
+  assert.equal(fallback.get(s1.id), undefined);
+  // in-session rule change: verification now fails (throttled re-check fires after recheckMs)
+  safe = false;
+  clock += 31_000;
+  const s2 = store.create('codex');
+  assert.equal(local.get(s2.id), undefined, 'unsafe: write redirected away from the local root');
+  assert.ok(fallback.get(s2.id), 'unsafe: write went to the private fallback');
+  assert.ok(warnings.some((w) => w.includes('failed git verification')));
+  // reads see both
+  assert.equal(store.list().length, 2);
+  // throttling: within recheckMs the verdict is not re-asked
+  let checks = 0;
+  const store2 = createVerifiedStore({ local, fallback, isLocalSafe: () => { checks++; return true; }, now: () => clock, recheckMs: 30_000 });
+  store2.create('vibe');
+  store2.create('vibe');
+  assert.equal(checks, 1, 'verification is throttled');
 });
 
-test('createReadOnlyFacade: append/setStatus BEFORE the first save are not lost (the session is seeded into the verified store)', () => {
-  const unverified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('u') });
-  const verified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('v') });
-  const old = unverified.create('claude');
-  addRow(unverified, old.id, '2026-01-01T00:00:00.000Z');
-  const facade = createReadOnlyFacade(unverified, verified);
-  // continuation WITHOUT an intervening save: append + setStatus must still land in the verified store
-  facade.append(old.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
-  facade.setStatus(old.id, 'done');
-  const inWrite = verified.get(old.id);
-  assert.ok(inWrite, 'the session was seeded into the verified store');
-  assert.equal(inWrite?.transcript.length, 2, 'the appended row is not lost');
-  assert.equal(inWrite?.status, 'done');
-  assert.equal(unverified.get(old.id)?.transcript.length, 1, 'the unverified root is untouched');
+test('createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1 });
+  const promoted = memPromotionLog();
+  let safe = false; // local root unsafe from the start
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted });
+  // an old session lives in the (unsafe) local root
+  const old = local.create('claude');
+  addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+  // continuing it writes through to the fallback and records the handoff
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s);
+  assert.ok(fallback.get(old.id), 'continuation persisted in the fallback');
+  assert.equal(fallback.get(old.id)?.transcript.length, 2, 'no row dropped (whole-object save)');
+  assert.ok(promoted.ids().has(old.id), 'handoff recorded durably');
+  // the capped fallback evicts the continuation (cap 1) when another chat is created
+  const other = store.create('codex');
+  assert.equal(fallback.get(old.id), undefined, 'fallback copy evicted by the cap');
+  // the stale local copy must NOT resurface
+  assert.equal(store.get(old.id), undefined, 'promoted id: evicted fallback copy does not resurface from local');
+  assert.ok(!store.list().some((c) => c.id === old.id), 'promoted id is not listed from the stale local copy');
+  assert.ok(store.list().some((c) => c.id === other.id));
 });
 
-test('createReadOnlyFacade over REAL file stores: get -> append -> save keeps every row (object-identity handoff)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'insrc-facade-'));
+test('createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-verified-'));
   try {
-    const unverified = createFileChatSessionStore({ root: join(root, 'unverified'), readOnly: true });
-    const verified = createFileChatSessionStore({ root: join(root, 'verified') });
-    // seed a session in the unverified root through a writable twin
-    const seed = createFileChatSessionStore({ root: join(root, 'unverified') });
-    const s0 = seed.create('claude');
-    seed.append(s0.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
-    seed.save(seed.get(s0.id)!);
-    const unverifiedRows = sessionPaths(join(root, 'unverified'), s0.id).rows;
-    const before = readFileSync(unverifiedRows, 'utf8');
-
-    const facade = createReadOnlyFacade(unverified, verified);
-    // the panel's flow: get the session, append a row, save the same object
-    const s = facade.get(s0.id)!;
-    facade.append(s0.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+    const local = createFileChatSessionStore({ root: join(root, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(root, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+    // seed an old session in the local root
+    const seed = local.create('claude');
+    local.append(seed.id, { role: 'user', text: 'hi', at: '2026-01-01T00:00:00.000Z' });
+    local.save(local.get(seed.id)!);
+    const localRows = sessionPaths(join(root, 'local'), seed.id).rows;
+    const before = readFileSync(localRows, 'utf8');
+    // panel flow through the verified store: get, mutate, save
+    const s = store.get(seed.id)!;
+    s.transcript.push({ role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
     s.title = 'continued';
-    facade.save(s);
-    const verifiedRows = sessionPaths(join(root, 'verified'), s0.id).rows;
-    const rows = readFileSync(verifiedRows, 'utf8');
-    assert.equal(rows.trim().split('\n').length, 2, 'both rows persisted in the verified store — the append was not dropped');
-    assert.ok(rows.includes('answer'));
-    assert.equal(verified.get(s0.id)?.title, 'continued');
-    assert.equal(readFileSync(unverifiedRows, 'utf8'), before, 'the unverified root stayed byte-identical');
+    store.save(s);
+    const fallbackRows = sessionPaths(join(root, 'fallback'), seed.id).rows;
+    assert.equal(readFileSync(fallbackRows, 'utf8').trim().split('\n').length, 2, 'both rows in the fallback — nothing dropped');
+    assert.equal(store.get(seed.id)?.title, 'continued');
+    assert.equal(readFileSync(localRows, 'utf8'), before, 'the unsafe local root stayed byte-identical');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

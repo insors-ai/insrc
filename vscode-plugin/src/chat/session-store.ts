@@ -663,46 +663,101 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
 }
 
 /**
- * ISSUE-b16c94b48deb035a (code review rev9): a read-only facade over `read` whose WRITES go to
- * `write`. Used for an UNVERIFIED storage root (e.g. a project-local dir git could not prove
- * ignored): its existing sessions stay readable, but continuing one persists through the verified
- * destination — never back into the unverified root — and the read-only file store underneath never
- * repairs (truncates) torn rows there.
+ * ISSUE-b16c94b48deb035a (code review rev14): durable handoff record — append-only id set (same
+ * shape as the known-ids registry): an id promoted to the fallback must never resurface from its
+ * stale local source after the fallback copy is evicted.
  */
-export function createReadOnlyFacade(read: ChatSessionStore, write: ChatSessionStore): ChatSessionStore {
-  /**
-   * A continuation of a session that lives only in the unverified root must first be copied into
-   * the verified write store — otherwise write.append/setStatus would silently no-op on the
-   * missing id and the write would be lost. The copy is a clone, so the read store's cached object
-   * stays pristine (the unverified root is never written).
-   */
-  const ensureInWrite = (id: string): void => {
-    if (write.get(id) !== undefined) return;
-    const src = read.get(id);
-    if (src !== undefined) write.save({ ...src, transcript: [...src.transcript] });
+export interface PromotionLog {
+  ids(): ReadonlySet<string>;
+  note(id: string): void;
+}
+
+export interface VerifiedStoreDeps {
+  readonly local: ChatSessionStore;
+  readonly fallback: ChatSessionStore;
+  /** Throttled git verification of the local root (real check-ignore + ls-files). */
+  readonly isLocalSafe: () => boolean;
+  readonly now?: () => number;
+  /** Re-verify at most this often; default 30 s. */
+  readonly recheckMs?: number;
+  readonly warn?: (msg: string) => void;
+  readonly promoted?: PromotionLog | undefined;
+}
+
+/**
+ * ISSUE-b16c94b48deb035a: a write store over two candidate roots. WRITES go to the local root while
+ * the (throttled) git verification says it is safe, else to the private fallback — so an in-session
+ * ignore-rule change (branch switch, .gitignore edit) redirects writes instead of staging
+ * transcripts. Reads try local first, then fallback. An id handed off to the fallback is recorded
+ * in `promoted`: afterwards the fallback copy is authoritative, and if it is ever evicted the stale
+ * local source does NOT resurface. Seeding copies the source object's full transcript, and the
+ * panel's own save(session) writes that object whole — no row is dropped.
+ */
+export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
+  const now = deps.now ?? Date.now;
+  const recheckMs = deps.recheckMs ?? 30_000;
+  let safe = true;
+  let lastCheck = -Infinity;
+  const localSafe = (): boolean => {
+    if (now() - lastCheck >= recheckMs) {
+      lastCheck = now();
+      try {
+        safe = deps.isLocalSafe();
+      } catch {
+        safe = false;
+      }
+      if (!safe) deps.warn?.('the project-local chat dir failed git verification; routing new writes to the private fallback');
+    }
+    return safe;
   };
+  const target = (): ChatSessionStore => (localSafe() ? deps.local : deps.fallback);
+  const isPromoted = (id: string): boolean => deps.promoted?.ids().has(id) ?? false;
+  /** Copy the session into the write destination if it is not there yet (whole-transcript clone). */
+  const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
+    if (dest.get(id) !== undefined) return;
+    const s = src.get(id);
+    if (s !== undefined) dest.save({ ...s, transcript: [...s.transcript] });
+  };
+  const writeTo = (id: string, op: (s: ChatSessionStore) => void): void => {
+    const dest = target();
+    const src = dest === deps.local ? deps.fallback : deps.local;
+    try {
+      seed(id, dest, src);
+    } catch {
+      /* destination unavailable: the delegated op no-ops/logs on its own */
+    }
+    if (dest === deps.fallback) deps.promoted?.note(id);
+    op(dest);
+  };
+  const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
-    create: (provider, run) => write.create(provider, run),
-    draft: (provider, run) => write.draft(provider, run),
-    // Once seeded, get() hands out the WRITE store's object: the file store keys its row
-    // bookkeeping off object identity, so every later append/save must land on that same object
-    // (a clone would be treated as an untracked whole-file replacement and drop appended rows).
-    get: (id) => {
-      ensureInWrite(id);
-      return write.get(id) ?? read.get(id);
+    create: (provider, run) => target().create(provider, run),
+    draft: (provider, run) => target().draft(provider, run),
+    get: (id) => (isPromoted(id) ? deps.fallback.get(id) : deps.local.get(id) ?? deps.fallback.get(id)),
+    list: () => {
+      const out = new Map<string, ChatSummary>();
+      for (const c of deps.fallback.list()) out.set(c.id, c);
+      for (const c of deps.local.list()) {
+        if (isPromoted(c.id)) continue; // handed off: the fallback copy (if still there) is authoritative
+        out.set(c.id, c); // local wins
+      }
+      return [...out.values()].sort(byUpdatedDesc);
     },
-    list: () => read.list(),
-    hasMessages: (id) => read.hasMessages(id) || write.hasMessages(id),
-    append: (id, entry) => {
-      ensureInWrite(id);
-      write.append(id, entry);
+    hasMessages: (id) => (isPromoted(id) ? deps.fallback.hasMessages(id) : deps.local.hasMessages(id) || deps.fallback.hasMessages(id)),
+    append: (id, entry) => writeTo(id, (s) => s.append(id, entry)),
+    save: (session) => writeTo(session.id, (s) => s.save(session)),
+    setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
+    activeChats: (nowMs) => {
+      const localIds = new Set(deps.local.list().map((c) => c.id));
+      const out = new Map<string, ActiveChatEntry>();
+      for (const a of deps.fallback.activeChats(nowMs)) out.set(a.id, a);
+      for (const a of deps.local.activeChats(nowMs)) {
+        if (isPromoted(a.id)) continue;
+        out.set(a.id, a);
+        localIds.delete(a.id);
+      }
+      return [...out.values()];
     },
-    save: (session) => write.save(session),
-    setStatus: (id, status) => {
-      ensureInWrite(id);
-      write.setStatus(id, status);
-    },
-    activeChats: (nowMs) => read.activeChats(nowMs),
   };
 }
 

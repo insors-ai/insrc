@@ -9,7 +9,7 @@
  * so the tests can drive it with the node fs / real git against temp dirs.
  */
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 export interface ProjectLocalFs {
@@ -31,6 +31,22 @@ const nodeFs: ProjectLocalFs = {
 /** The directory this project's NEW chat sessions are written to. */
 export function projectChatSessionsRoot(projectRoot: string): string {
   return join(projectRoot, '.insrc', 'chat-sessions');
+}
+
+/**
+ * The ACTUAL file names the session store writes under its root, probed with real `git
+ * check-ignore`: the head, the rows, and the temporary file `writeWhole` renames over the target
+ * (`<name>.<pid>.<seq>.tmp`). A per-file gitignore exception can unignore exactly one of these.
+ */
+export const SESSION_PROBE_NAMES = ['probe.head.json', 'probe.rows.ndjson', 'probe.rows.ndjson.0.1.tmp'] as const;
+
+/** Canonicalize a path, never throwing: a missing/unavailable workspace falls back to the path as given. */
+export function canonicalPath(p: string, realpath: (x: string) => string = realpathSync): string {
+  try {
+    return realpath(p);
+  } catch {
+    return p;
+  }
 }
 
 /**
@@ -185,12 +201,14 @@ export function resolveProjectSessionsRoot(
     const root = projectChatSessionsRoot(workspaceRoot);
     const rel = relative(repoRoot, root);
     // The pattern ends in '/', so it matches directories; probe CHILD paths — check-ignore on the
-    // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns. Probe BOTH
-    // file kinds the store writes: a higher-priority .gitignore can unignore the dir and re-ignore
-    // only *.head.json, which would leave the *.rows.ndjson transcripts stageable.
-    if (!isGitIgnored(repoRoot, `${rel}/probe.head.json`, run) || !isGitIgnored(repoRoot, `${rel}/probe.rows.ndjson`, run)) {
-      warn(`git does not ignore ${rel} under ${repoRoot}; storing chat sessions in the private fallback instead`);
-      return fallbackRoot;
+    // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns. Probe the
+    // ACTUAL file kinds the store writes (head, rows, temp-write), because a higher-priority
+    // .gitignore can unignore exactly one of them.
+    for (const probe of SESSION_PROBE_NAMES) {
+      if (!isGitIgnored(repoRoot, `${rel}/${probe}`, run)) {
+        warn(`git does not ignore ${rel}/${probe} under ${repoRoot}; storing chat sessions in the private fallback instead`);
+        return fallbackRoot;
+      }
     }
     // Ignore rules never UNTRACK an existing file: a root that already contains tracked session
     // files is unsafe even when new files would be ignored.

@@ -1087,6 +1087,49 @@ test("upsertServer does NOT refuse an update that only touches 'args' just becau
   assert.doesNotThrow(() => parseToml(finalText));
 });
 
+test("commit refuses rather than write a generated candidate that does not itself re-parse as valid TOML, as a final backstop independent of every text-scan heuristic above -- live-confirmed against text-scan blind spots a line-based/regex check cannot fully close (code review P1, round 4: a TOML \\x two-digit hex escape the key decoder doesn't reject, and a literal Unicode line-separator inside a header's trailing comment the header regex's `.` doesn't match)", () => {
+  const hexEscapePreamble = writeConfig(mkdtempSync(join(tmpdir(), 'insrc-vibe-config-')), '"\\x6dcp_servers".other = "value"\n');
+  {
+    const access = createVibeConfigAccess(hexEscapePreamble, nodeVibeConfigFs);
+    const originalText = readFileSync(hexEscapePreamble, 'utf8');
+    const result = access.upsertServer({ name: 'insrc', command: 'node' });
+    assert.ok('kind' in result && result.kind === 'refused', 'a hex-escaped preamble key that already defines mcp_servers must still refuse, even though the preamble scan\'s own key decoder does not recognize the escape');
+    assert.equal(readFileSync(hexEscapePreamble, 'utf8'), originalText);
+    assert.doesNotThrow(() => parseToml(readFileSync(hexEscapePreamble, 'utf8')));
+  }
+
+  const hexEscapeCommand = writeConfig(mkdtempSync(join(tmpdir(), 'insrc-vibe-config-')), '[[mcp_servers]]\nname = "insrc"\n"\\x63ommand".path = "old"\n');
+  {
+    const access = createVibeConfigAccess(hexEscapeCommand, nodeVibeConfigFs);
+    const originalText = readFileSync(hexEscapeCommand, 'utf8');
+    const result = access.upsertServer({ name: 'insrc', command: 'node' });
+    assert.ok('kind' in result && result.kind === 'refused', 'a hex-escaped dotted "command" key must still refuse');
+    assert.equal(readFileSync(hexEscapeCommand, 'utf8'), originalText);
+    assert.doesNotThrow(() => parseToml(readFileSync(hexEscapeCommand, 'utf8')));
+  }
+
+  const unicodeLineSep = writeConfig(mkdtempSync(join(tmpdir(), 'insrc-vibe-config-')), `[[mcp_servers]]\nname = "insrc"\n\n[mcp_servers.args] # notes${' '}continued\nmode = "one"\n`);
+  {
+    const access = createVibeConfigAccess(unicodeLineSep, nodeVibeConfigFs);
+    const originalText = readFileSync(unicodeLineSep, 'utf8');
+    const result = access.upsertServer({ name: 'insrc', args: ['x'] });
+    assert.ok('kind' in result && result.kind === 'refused', 'a header comment containing a literal U+2028 line separator must still refuse');
+    assert.equal(readFileSync(unicodeLineSep, 'utf8'), originalText);
+    assert.doesNotThrow(() => parseToml(readFileSync(unicodeLineSep, 'utf8')));
+  }
+});
+
+test("upsertServer refuses an EXPLICIT clear of a field that is already defined via a dotted key, rather than silently reporting 'unchanged' and leaving the real value in place -- parseEntries' own typeof guard hides the dotted value as undefined, which would otherwise make the clear look like a no-op (code review P2, round 4)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand.path = "old"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: undefined });
+  assert.ok('kind' in result && result.kind === 'refused', "an explicit clear of a dotted 'command' must refuse, not silently report 'unchanged'");
+  assert.equal(readFileSync(path, 'utf8'), originalText);
+  assert.doesNotThrow(() => parseToml(readFileSync(path, 'utf8')));
+});
+
 test('upsertServer clearing a field (explicit undefined) removes only that field\'s own line, leaving the rest of the section untouched', () => {
   const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
   const path = writeConfig(root, [

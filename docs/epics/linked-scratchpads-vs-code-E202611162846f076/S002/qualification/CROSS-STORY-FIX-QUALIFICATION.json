@@ -1,0 +1,60 @@
+{
+  "scope": "S002/t10 maintenance: cross-story self-review CS1 and CS2. Admitted by insrc_build_step implement, user requested both fixes. No new ISSUE; S002 build remains open.",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1"
+    ],
+    "findings": [
+      "S001 retains native TextDocument authority, exact-URI open/delete, pending/dirty/recovered-draft safety, explicit bounded Send and its accepted 1 MiB source limit.",
+      "CS1 changes only when best-effort menu delivery settles: reconcile and browse still complete before source refresh resolves; the chat readiness handshake no longer holds that queue. Existing exact-target and revision checks drop obsolete menus.",
+      "CS2 validates final generated UTF-8 note bytes, including H1 wrapper or explicit body, against existing shared capability before mkdir/temp-file creation. No truncation, schema, identity, persistence ownership or recovery protocol change."
+    ],
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
+    ]
+  },
+  "fixes": {
+    "CS1": "Run best-effort menu refresh outside the awaited mutation queue, catch failures, and skip delivery initiation after disposal. Regression composes real refresh/host/chat-target and verifies two source refreshes finish before chat readiness, both browse passes see an open fence, and only the latest menu is posted.",
+    "CS2": "Refuse final source exceeding shared maxNoteBytes before filesystem operations. Coverage includes multibyte H1 exact/over bound, explicit-body exact/over bound, no truncation, and real New/store filesystem refusal without source/temp publication, reconcile or native open."
+  },
+  "runtimeSourceHashes": {
+    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
+    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475"
+  },
+  "regressions": {
+    "beforeFixRun": "fdf4facf-3ecc-4c75-a602-320d0eacbc0e",
+    "beforeFix": "Three new regression cases fail against original source.",
+    "intermediateRun": "ecba0d03-937c-4b8c-9711-57f11d848d1b",
+    "intermediate": "New cases pass; two existing tests assumed synchronous menu completion. Updated them to await independently settling delivery before inspecting warnings/results; retained all original assertions.",
+    "passingRun": "bccae6de-2c3e-4725-8048-216a21a4840d",
+    "results": "/home/subho/.insrc/scratchpad-cross-story/.insrc/tmp/test-harness/runs/bccae6de-2c3e-4725-8048-216a21a4840d/results.json",
+    "resultsSha256": "78771e8a7f6beacd6d92a7dbf5f77224edaf14b6b85fe8c1b46fa0a67f2fd615",
+    "pass": 103,
+    "fail": 0,
+    "skipped": 0,
+    "files": 8,
+    "runtime": {
+      "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+      "version": "v22.22.1"
+    },
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "selfCheck": "Inspected production diff, confirmed unchanged reconciliation failure fence/generation admission, old menu lifetime/revision guards, asynchronous rejection handling and pre-publication refusal. Regression suite includes production Chromium list, host/webview typechecks, private native-fixture bundling and native editor adapter lifecycle coverage.",
+  "designArtifacts": "No data model, relationship ownership, message DTO or UX layout changes. Existing error surface reports refusal. No diagram or mock regeneration necessary.",
+  "limits": [
+    "Real VS Code floor/current and timing qualification were not rerun for these two isolated fixes. Previous evidence remains historical, not represented as measurements of this source revision.",
+    "No changes to review endpoints or known BUILD/CR-sibling pending filter; human BUILD approval remains separate."
+  ],
+  "humanBuildApprovalPending": true
+}

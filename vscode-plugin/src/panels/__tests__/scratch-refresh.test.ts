@@ -1,13 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createScratchHost } from '../../chat/scratch-host.js';
+import { createScratchChatTarget } from '../../chat/scratch-chat-target.js';
 import { createScratchRefresh } from '../scratch-refresh.js';
 import { createScratchListClient, createScratchListFence } from '../../chat/scratch-list-client.js';
 import { SCRATCHPAD_LIST_CAPABILITIES, type ScratchpadListResult } from '../../../../src/shared/scratchpad-list.js';
+// Menu delivery is best effort and settles independently of source refresh.
+const settleConsumers = () => new Promise<void>(resolve => setImmediate(resolve));
 const dependencies = () => ({ fence: createScratchListFence(), invalidate() {}, list: { reconcile: async (input: { requestId: string }) => ({ protocolVersion: 1 as const, requestId: input.requestId, indexEpoch: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', generation: 1, status: 'ready' as const }) } });
 test('scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI', async () => {
   let browse = 0, menu = 0; const warnings: string[] = [];
   const refresh = createScratchRefresh({ ...dependencies(), browse: async () => { browse++; throw new Error('browse unavailable'); }, menu: async () => { menu++; throw new Error('menu unavailable'); }, warn: message => warnings.push(message) });
-  await Promise.all([refresh.request(), refresh.request(), refresh.request()]);
+  await Promise.all([refresh.request(), refresh.request(), refresh.request()]); await settleConsumers();
   assert.equal(browse, 1); assert.equal(menu, 1); assert.equal(warnings.length, 2);
   refresh.dispose(); await refresh.request(); assert.equal(browse, 1); assert.equal(menu, 1);
 });
@@ -100,13 +104,41 @@ test('save delete and Retry retain available-note results in a degraded corpus w
   }, warn: message => warnings.push(message) });
   try {
     const oldToken = fence.capture(), beforeDelete = result('old');
-    await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'healthy.md' } });
-    ids = ['healthy.md']; await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'deleted.md' }, deleted: true });
+    await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'healthy.md' } }); await settleConsumers();
+    ids = ['healthy.md']; await refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'deleted.md' }, deleted: true }); await settleConsumers();
     assert.equal(fence.accepts(oldToken, beforeDelete), false);
     assert.equal(fence.accepts(fence.capture(), beforeDelete), false);
-    await refresh.request();
+    await refresh.request(); await settleConsumers();
     assert.equal(seen.length, 6); assert.deepEqual(warnings, []);
     assert.ok(seen.every(value => value.status === 'degraded' && !value.complete && value.unavailableCount === 1));
     assert.ok(seen.slice(2).every(value => value.entries.length === 1 && value.entries[0]!.ref.stableId === 'healthy.md'));
   } finally { refresh.dispose(); browse.dispose(); menu.dispose(); }
+});
+
+
+test('unready chat cannot delay mutation reconciliation or browse and only the latest menu crosses readiness', async () => {
+  const deps = dependencies(), posted: unknown[] = [];
+  const target = createScratchChatTarget(async () => true);
+  let generation = 0, browsed = 0, completed = false;
+  const drain = async () => { for (let turn = 0; turn < 100; turn++) await Promise.resolve(); };
+  const host = createScratchHost({ store: {} as never, panels: {} as never, promptTitle: async () => undefined,
+    chat: { capture: () => target, disposed: () => target.disposed(), ready: () => target.ready(), open() {}, post: message => { posted.push(message); } },
+    list: { async query(input) {
+      return { protocolVersion: 1, requestId: input.requestId, indexEpoch: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', generation, status: 'ready', complete: true,
+        entries: [], totalMatches: 0, totalNotes: 0, unavailableCount: 0, reconciledAt: 1, issueCounts: {} };
+    } } as Pick<import('../../../../src/shared/scratchpad-list.js').ScratchpadListReadModel, 'query'>,
+  });
+  const refresh = createScratchRefresh({ ...deps, invalidate: () => host.invalidateList(),
+    list: { async reconcile(input) { return { ...await deps.list.reconcile(input), generation: ++generation }; } },
+    browse: async () => { assert.notEqual(deps.fence.capture(), undefined); browsed++; }, menu: () => host.refreshList(), warn: () => {} });
+  try {
+    const first = refresh.request().then(() => { completed = true; }); await drain();
+    assert.equal(completed, true, 'Source refresh must finish before chat readiness');
+    await first; completed = false;
+    const second = refresh.request({ ref: { repo: 'insrc:scratchpads:home', stableId: 'saved-b.md' } }).then(() => { completed = true; });
+    await drain(); assert.equal(completed, true); assert.equal(generation, 2); assert.equal(browsed, 2);
+    assert.notEqual(deps.fence.capture(), undefined); assert.deepEqual(posted, []);
+    target.markReady(); await second; await drain();
+    assert.equal(posted.length, 1, 'The pre-mutation menu must be dropped after readiness');
+  } finally { target.dispose(); refresh.dispose(); await drain(); }
 });

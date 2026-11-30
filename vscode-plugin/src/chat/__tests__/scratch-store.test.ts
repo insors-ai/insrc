@@ -15,6 +15,7 @@ import {
   nodeScratchFs,
 } from '../scratch-store.js';
 import { eacces, eexist, fakeScratchFs } from './fake-scratch-fs.js';
+import { SCRATCHPAD_LIST_CAPABILITIES } from '../../../../src/shared/scratchpad-list.js';
 import { HOME_SCRATCHPAD_SCOPE } from '../scratch-identity.js';
 
 const ROOT = '/root/scratches';
@@ -840,4 +841,19 @@ test('scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+
+test('scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating', async () => {
+  const { fake, store } = setup(), bound = SCRATCHPAD_LIST_CAPABILITIES.maxNoteBytes;
+  const title = '😀'.repeat(bound / 4);
+  const refused = (error: unknown): boolean => error instanceof ScratchRefused && error.reason === 'oversized';
+  await assert.rejects(store.createScratch(title), refused);
+  await assert.rejects(store.createScratch('Short title', 'x'.repeat(bound + 1)), refused);
+  assert.equal(fake.calls.length, 0, 'Refused input must not mkdir, write or publish');
+  const exactTitle = title.slice(0, -2), created = await store.createScratch(exactTitle);
+  const saved = await store.readScratch(created.id);
+  assert.equal(created.size, bound); assert.equal(saved.content, `# ${exactTitle}\n\n`);
+  const body = 'é'.repeat(bound / 2), withBody = await store.createScratch('Explicit body', body);
+  assert.equal((await store.readScratch(withBody.id)).content, body);
 });

@@ -1,3 +1,8 @@
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createScratchStore } from '../scratch-store.js';
+import { SCRATCHPAD_LIST_CAPABILITIES } from '../../../../src/shared/scratchpad-list.js';
 import { fakeScratchList } from './fake-scratch-list.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -167,4 +172,24 @@ test('scratch host distinguishes created but open failed from create failure and
   await flush(); assert.ok(warnings.some(message => message.includes('renderer failed'))); assert.ok(warnings.some(message => message.includes('browse failed'))); assert.ok(warnings.some(message => message.includes('close refused')));
   assert.deepEqual([...SCRATCH_INTENT_TYPES].sort(), ['scratch-browse', 'scratch-delete', 'scratch-new', 'scratch-open', 'scratch-open-menu', 'send-to-chat']);
   assert.equal(store.calls.some(call => call.startsWith('delete:')), false, 'host cannot bypass native guarded deletion');
+});
+
+
+test('New refuses oversized generated source before publication refresh or native open', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'insrc-new-bound-'));
+  try {
+    const store = createScratchStore({ root }), chat = fakeChat(), panels = fakePanels();
+    let refreshed = 0;
+    const host = createScratchHost({ store, panels, chat, list: fakeScratchList(store),
+      promptTitle: async () => '😀'.repeat(SCRATCHPAD_LIST_CAPABILITIES.maxNoteBytes / 4), refresh: async () => { refreshed++; } });
+    host.onMessage({ type: 'scratch-new' });
+    const deadline = Date.now() + 5_000;
+    while (!chat.posted.some(message => message.type === 'scratch-list' && message.error?.includes('create failed'))) {
+      assert.ok(Date.now() < deadline, 'New must report refusal');
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    const response = chat.posted.find(message => message.type === 'scratch-list');
+    assert.ok(response?.type === 'scratch-list' && response.error?.includes('1 MiB'));
+    assert.deepEqual(await readdir(root), []); assert.deepEqual(panels.calls, []); assert.equal(refreshed, 0);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });

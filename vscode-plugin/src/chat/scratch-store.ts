@@ -25,6 +25,7 @@ import { randomBytes } from 'node:crypto';
 import { join, relative, resolve, sep } from 'node:path';
 import { errCode } from './async-util.js';
 import { HOME_SCRATCHPAD_SCOPE, type ScratchpadRef } from './scratch-identity.js';
+import { SCRATCHPAD_LIST_CAPABILITIES } from '../../../src/shared/scratchpad-list.js';
 import { createScratchSourceReader, nodeScratchReadFs, ScratchStoreError, ScratchRefused, ScratchNotFound, type ScratchReadFs, type ScratchReadHandle } from '../../../src/shared/scratchpad-files.js';
 export { ScratchStoreError, ScratchRefused, ScratchNotFound } from '../../../src/shared/scratchpad-files.js';
 
@@ -201,9 +202,10 @@ export function createScratchStore(deps: ScratchStoreDeps): ScratchStore {
 
   const createScratch = async (title: string, body?: string | undefined): Promise<ScratchEntry> => {
     if (typeof title !== 'string' || title.trim() === '') throw new ScratchRefused('a scratchpad needs a non-empty title');
+    const content = Buffer.from(body ?? `# ${title}\n\n`, 'utf8');
+    if (content.byteLength > SCRATCHPAD_LIST_CAPABILITIES.maxNoteBytes) throw new ScratchRefused('Scratchpad exceeds the supported 1 MiB note size', 'oversized');
     await ensureRoot();
     const base = `${stampOf(now())}-${slugify(title)}`;
-    const content = Buffer.from(body ?? `# ${title}\n\n`, 'utf8');
     const temp = join(root, `.tmp-${process.pid}-${randomBytes(6).toString('hex')}`);
     try {
       await fs.writeFile(temp, content);

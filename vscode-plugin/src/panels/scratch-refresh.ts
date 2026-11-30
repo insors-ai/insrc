@@ -41,7 +41,12 @@ export function createScratchRefresh(deps: {
             // unavailable state instead of accepting a resurrected stale row.
             try { await deps.browse(); } catch { deps.warn('Scratchpad browse refresh failed.'); }
             if (stopped) break;
-            try { await deps.menu(); } catch { deps.warn('Scratchpad menu refresh failed.'); }
+            // Menu delivery may await the chat's ready handshake. It is best
+            // effort: a loading chat must not hold the source mutation queue or
+            // delay opening a newly created note. The host guards stale menu
+            // results across invalidation and chat replacement.
+            void Promise.resolve().then(() => { if (!stopped) return deps.menu(); })
+              .catch(() => { if (!stopped) deps.warn('Scratchpad menu refresh failed.'); });
           }
           if (failure && !stopped) throw failure;
         } finally { running = undefined; }

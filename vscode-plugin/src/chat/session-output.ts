@@ -740,11 +740,13 @@ export function createSessionOutput(deps: SessionOutputDeps): SessionOutput {
           const gen = m2 === null ? -1 : Number(m2[1]);
           // An archive of a KEPT session is pruned by age like any other file — UNLESS a reader
           // still pins it (in-memory here, or a durable `.pin.<gen>.` marker from any process).
-          if (keep.has(base)) {
-            // A kept session's unpinned archive is age-pruned like any other file; only a live
-            // pin protects it. (When `dead` is set, kept still wins: retained beats dead.)
-            const pinnedHere = [...pinned.keys()].some((k) => k.startsWith(`${base}:${gen}:`)) || names.some((n) => n.startsWith(`${base}.pin.${gen}.`));
-            if (pinnedHere) continue;
+          // A live pin always protects. Otherwise: in classic mode (no `dead`) a kept session's
+          // unpinned archive is age-pruned like any other file; in positive-death mode (`dead`
+          // set) ONLY dead ids are eligible — retained sessions' archives are preserved too.
+          const pinnedHere = [...pinned.keys()].some((k) => k.startsWith(`${base}:${gen}:`)) || names.some((n) => n.startsWith(`${base}.pin.${gen}.`));
+          if (pinnedHere) continue;
+          if (dead !== undefined && !dead.has(base)) continue;
+          if (dead === undefined && keep.has(base)) {
             bySession.set(base, [...(bySession.get(base) ?? []), name]);
             continue;
           }

@@ -673,17 +673,34 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
  * repairs (truncates) torn rows there.
  */
 export function createReadOnlyFacade(read: ChatSessionStore, write: ChatSessionStore): ChatSessionStore {
+  /**
+   * A continuation of a session that lives only in the unverified root must first be copied into
+   * the verified write store — otherwise write.append/setStatus would silently no-op on the
+   * missing id and the write would be lost. The copy is a clone, so the read store's cached object
+   * stays pristine (the unverified root is never written).
+   */
+  const ensureInWrite = (id: string): void => {
+    if (write.get(id) !== undefined) return;
+    const src = read.get(id);
+    if (src !== undefined) write.save({ ...src, transcript: [...src.transcript] });
+  };
   return {
     create: (provider, run) => write.create(provider, run),
     draft: (provider, run) => write.draft(provider, run),
     get: (id) => read.get(id) ?? write.get(id),
     list: () => read.list(),
     hasMessages: (id) => read.hasMessages(id) || write.hasMessages(id),
-    append: (id, entry) => write.append(id, entry),
+    append: (id, entry) => {
+      ensureInWrite(id);
+      write.append(id, entry);
+    },
     // Clone on save: the read store's cached object must stay pristine (the unverified root is
     // never written, and its in-memory objects must not observe the continuation either).
     save: (session) => write.save({ ...session, transcript: [...session.transcript] }),
-    setStatus: (id, status) => write.setStatus(id, status),
+    setStatus: (id, status) => {
+      ensureInWrite(id);
+      write.setStatus(id, status);
+    },
     activeChats: (nowMs) => read.activeChats(nowMs),
   };
 }

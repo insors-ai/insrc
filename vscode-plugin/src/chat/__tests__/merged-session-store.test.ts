@@ -217,6 +217,22 @@ test('createReadOnlyFacade: reads come from the unverified root, writes persist 
   assert.equal(unverified.get(d.id), undefined);
 });
 
+test('createReadOnlyFacade: append/setStatus BEFORE the first save are not lost (the session is seeded into the verified store)', () => {
+  const unverified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('u') });
+  const verified = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('v') });
+  const old = unverified.create('claude');
+  addRow(unverified, old.id, '2026-01-01T00:00:00.000Z');
+  const facade = createReadOnlyFacade(unverified, verified);
+  // continuation WITHOUT an intervening save: append + setStatus must still land in the verified store
+  facade.append(old.id, { role: 'assistant', text: 'answer', at: '2026-01-01T00:00:01.000Z' });
+  facade.setStatus(old.id, 'done');
+  const inWrite = verified.get(old.id);
+  assert.ok(inWrite, 'the session was seeded into the verified store');
+  assert.equal(inWrite?.transcript.length, 2, 'the appended row is not lost');
+  assert.equal(inWrite?.status, 'done');
+  assert.equal(unverified.get(old.id)?.transcript.length, 1, 'the unverified root is untouched');
+});
+
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----
 
 test('merged history feed: one list() + N hasMessages costs O(1) head scans per store', () => {

@@ -824,16 +824,27 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     },
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => {
-      if (isPromoted(id)) return deps.fallback.get(id);
+      const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
+        if (other === undefined) return base;
+        // Union by stable row content so rows from EITHER side stay visible — never hide
+        // fallback-only or local-only rows.
+        const seen = new Set(base.transcript.map(rowKey));
+        const extra = other.transcript.filter((r) => !seen.has(rowKey(r)));
+        return extra.length > 0 ? { ...base, transcript: [...base.transcript, ...extra] } : base;
+      };
+      if (isPromoted(id)) {
+        const f = deps.fallback.get(id);
+        // After a fallback eviction the stale local copy must NOT resurface.
+        if (f === undefined) return undefined;
+        // While the fallback copy exists, rows added to the local copy after promotion (e.g. by
+        // another window) must still be visible.
+        return union(f, deps.local.get(id));
+      }
       const l = deps.local.get(id);
       const f = deps.fallback.get(id);
       if (l === undefined) return f;
       if (f === undefined) return l;
-      // Diverged copies (e.g. an incomplete handoff): union by stable row content so rows from
-      // EITHER side stay visible — never hide fallback-only or local-only rows.
-      const seen = new Set(l.transcript.map(rowKey));
-      const extra = f.transcript.filter((r) => !seen.has(rowKey(r)));
-      return extra.length > 0 ? { ...l, transcript: [...l.transcript, ...extra] } : l;
+      return union(l, f); // diverged copies (e.g. an incomplete handoff)
     },
     list: () => {
       const out = new Map<string, ChatSummary>();
@@ -845,7 +856,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       return [...out.values()].sort(byUpdatedDesc);
     },
     hasMessages: (id) => (isPromoted(id) ? deps.fallback.hasMessages(id) : deps.local.hasMessages(id) || deps.fallback.hasMessages(id)),
-    append: (id, entry) => writeTo(id, (s) => s.append(id, entry)),
+    append: (id, entry) =>
+      writeTo(id, (s) => {
+        // Content-aware: a row already present (e.g. a retried append, or a row the union seed
+        // already carried over) is not appended again.
+        const cur = s.get(id);
+        if (cur === undefined) return; // missing or damaged: a no-op, as the file store does
+        if (cur.transcript.some((r) => rowKey(r) === rowKey(entry))) return;
+        s.append(id, entry);
+      }),
     save: (session) =>
       writeTo(session.id, (s) => {
         // A save of an object the destination does not track (e.g. read from the other root while

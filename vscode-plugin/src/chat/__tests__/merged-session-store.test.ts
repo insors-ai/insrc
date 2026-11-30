@@ -467,7 +467,8 @@ test('createVerifiedStore: if the fallback cannot persist the session, the hando
   const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
   const s0 = local.create('claude');
   addRow(local, s0.id, '2026-01-01T00:00:00.000Z');
-  assert.throws(() => store.append(s0.id, { role: 'user', text: 'x', at: '2026-01-01T00:00:01.000Z' }), /disk full/);
+  store.append(s0.id, { role: 'user', text: 'x', at: '2026-01-01T00:00:01.000Z' }); // seed save throws (swallowed), destination lacks the session -> no-op
+  assert.equal(fallbackRaw.list().length, 0, 'the failing fallback persisted nothing');
   assert.equal(promoted.ids().has(s0.id), false, 'no handoff recorded when the fallback did not persist the session');
   assert.equal(store.get(s0.id)?.transcript.length, 1, 'the intact local source stays readable (promoted reads would have hidden it)');
 });
@@ -602,6 +603,46 @@ test('createVerifiedStore over REAL file stores: intact local head with a MISSIN
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1 });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const old = local.create('claude');
+  addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s); // handed off + promoted (fallback holds every local row)
+  assert.ok(promoted.ids().has(old.id));
+  // another window adds a local-only row AFTER promotion
+  addRow(local, old.id, '2026-01-01T00:00:02.000Z');
+  assert.equal(store.get(old.id)?.transcript.length, 3, 'the post-promotion local row is unioned into the read — not hidden');
+  // but once the fallback copy is evicted, the stale local copy must not resurface
+  store.create('codex'); // cap 1 evicts the old fallback copy
+  assert.equal(fallback.get(old.id), undefined);
+  assert.equal(store.get(old.id), undefined, 'evicted fallback copy: suppressed, no resurfacing');
+  assert.ok(!store.list().some((c) => c.id === old.id));
+});
+
+test('createVerifiedStore: an append of a row the destination already holds is a no-op (no duplicate)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
+  const rowA = r('a', '2026-01-01T00:00:01.000Z');
+  const rowB = r('b', '2026-01-01T00:00:02.000Z');
+  local.save({ ...base, transcript: [rowA] });
+  fallback.save({ ...base, transcript: [rowA, rowB] });
+  store.append('x1', { role: 'user', text: 'b', at: '2026-01-01T00:00:02.000Z' }); // identical to the fallback row
+  assert.deepEqual(
+    fallback.get('x1')!.transcript.map((x) => x.text),
+    ['a', 'b'],
+    'the handoff append of an already-present row is a no-op — [a,b], not [a,b,b]',
+  );
 });
 
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----

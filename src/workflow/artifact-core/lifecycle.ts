@@ -190,8 +190,6 @@ export interface TransitionDetail {
 	readonly reason?:        string | undefined;
 	/** A unit's completion freezes a dependent record whatever its status. */
 	readonly cascade?:       boolean | undefined;
-	/** For 'correct': the artifact's own CURRENT description/payload, so nextLifecycle can recompute revision.contentHash via contentHash() against what is actually on disk -- not whatever the stale revision already claims. */
-	readonly correct?:      { readonly description: string; readonly payload: { readonly body: unknown; readonly citations: unknown } } | undefined;
 }
 
 
@@ -211,8 +209,14 @@ function need<T>(value: T | undefined, op: string, what: string): T {
 	return value;
 }
 
-/** The next lifecycle for one operation; pure and synchronous. `transition` is the async form the sc4 sketch names. */
-export function nextLifecycle(a: Pick<Artifact<unknown>, 'id' | 'lifecycle'>, op: Operation, by: Actor, at: string, detail: TransitionDetail = {}): Lifecycle {
+/** The next lifecycle for one operation; pure and synchronous. `transition` is the async form the sc4 sketch names.
+ *  `description`/`payload` are optional on every operation but 'correct' (every other case never reads them) --
+ *  'correct' reads them directly off `a` itself (never a caller-supplied value, which could diverge from the real
+ *  artifact) so its recomputed revision.contentHash is always a hash of what `a` actually, structurally IS. */
+export function nextLifecycle(
+	a: Pick<Artifact<unknown>, 'id' | 'lifecycle'> & { readonly description?: string | undefined; readonly payload?: { readonly body: unknown; readonly citations: unknown } | undefined },
+	op: Operation, by: Actor, at: string, detail: TransitionDetail = {},
+): Lifecycle {
 	if (!isLifecycleOperation(op)) throw new IllegalTransitionError(`'${op}' is a content operation, not a lifecycle operation`);
 	const lc = a.lifecycle;
 	const step = LIFECYCLE_TABLE[op];
@@ -277,8 +281,8 @@ export function nextLifecycle(a: Pick<Artifact<unknown>, 'id' | 'lifecycle'>, op
 			return { ...rest, status };
 		}
 		case 'correct': {
-			const c = need(detail.correct, op, "the artifact's current description and payload");
-			return { ...lc, status, revision: { number: revision + 1, contentHash: contentHash(c.description, c.payload), at, by } };
+			if (a.description === undefined || a.payload === undefined) throw new IllegalTransitionError(`${op} needs the artifact's current description and payload`);
+			return { ...lc, status, revision: { number: revision + 1, contentHash: contentHash(a.description, a.payload), at, by } };
 		}
 		default:
 			return { ...lc, status };

@@ -63,19 +63,21 @@ describe("the 'correct' lifecycle operation", () => {
 		assert.equal(LIFECYCLE_TABLE['correct'].to, 'same');
 	});
 
-	it("nextLifecycle(op='correct') recomputes revision.contentHash via contentHash() and checkHeadIntegrity reports {ok:true} afterward", () => {
+	it("nextLifecycle(op='correct') recomputes revision.contentHash from a's OWN description/payload (never a caller-supplied value), and checkHeadIntegrity reports {ok:true} afterward", () => {
 		const lc: Lifecycle = { ...emptyLifecycle(1), status: 'approved', revision: { number: 1, contentHash: 'stale-hash-from-before-a-hand-edit', at: 't0', by } };
 		const description = 'a task description';
 		const payload = { body: { summary: 'the corrected body' }, citations: [] };
-		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: lc };
-		const next = nextLifecycle(base, 'correct', by, 't1', { correct: { description, payload } });
+		// `a` carries the artifact's own real description/payload directly -- the same way LifecycleService.apply() already
+		// passes its own `head` (an Artifact<HeadPayload>) to nextLifecycle for every other operation.
+		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: lc, description, payload };
+		const next = nextLifecycle(base, 'correct', by, 't1');
 		assert.equal(next.status, 'approved');
 		assert.equal(next.revision.number, 2);
 		assert.equal(next.revision.contentHash, contentHash(description, payload));
 		assert.equal(checkHeadIntegrity({ description, payload, lifecycle: next }).ok, true);
 	});
 
-	it("nextLifecycle(op='correct') without detail.correct throws IllegalTransitionError", () => {
+	it("nextLifecycle(op='correct') without a's description/payload throws IllegalTransitionError", () => {
 		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: { ...emptyLifecycle(1), status: 'approved' } };
 		assert.throws(() => nextLifecycle(base, 'correct', by, 't1'), IllegalTransitionError);
 	});

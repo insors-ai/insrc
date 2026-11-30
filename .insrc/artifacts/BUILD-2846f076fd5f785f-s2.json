@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 44,
-        "contentHash": "d564cb2932e603114d7150641537d92e474d54258c6fe219be7a807dfe3a7cda",
-        "at": "2026-11-29T20:32:16.140Z",
+        "number": 45,
+        "contentHash": "a924a73409f5f9eb2e3210849e3ed00018d538ce41a0829215989e21253bef37",
+        "at": "2026-11-30T04:53:44.980Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
-    "revision": 44,
-    "updatedAt": "2026-11-29T20:27:35.786Z",
+    "revision": 45,
+    "updatedAt": "2026-11-30T04:51:11.633Z",
     "authoredBy": "controller",
     "epicSlug": "linked-scratchpads-vs-code"
   },
@@ -74,7 +74,7 @@
       },
       {
         "id": "t10",
-        "passed": true
+        "passed": false
       },
       {
         "id": "t11",
@@ -97,7 +97,7 @@
         "passed": true
       }
     ],
-    "summary": "Epic impact: S001 Markdown source/sc1 identity, native document ownership, independent configured/host/source validation, canonical acknowledgement, recovery, lock/Send and captured actions remain intact. S002 saved-note menu/browse retains private exhaustive full-corpus literal search, bounded safe cards and additive negotiated IPC. All three self-review defects are fixed under existing t8/t9/t10 and formally revalidated: epoch changes retire and renegotiate client lanes without losing mutation floors; committed degraded generations retain usable partial results after Save/Delete/Retry; failed initialization/publication retries via one disposed/replaced ingestion owner with concurrent control requests coalesced. Current t13 native6cohorts and correctly ordered t14 post-native timing formally pass. Final floor/current query p95366/377ms, visible-results553/565ms, ordinary typing ack1151/1099ms, latest resumed1402/1304ms; original bounds/budgets unchanged. Real production VSIX and worker/DTO packaging, compatibility, source/runtime/tool/corpus hashes and cleanup audited; all34planned names and14prior tasks verified before this final t15 gate. Current generated ledger/evidence committed; this gate's regenerated result will also be committed before handoff. Historical failures, superseded timing and the earlier unresolved authoring stall remain disclosed. See qualification/FINAL-AUDIT.json and SELF-REVIEW-FIX-QUALIFICATION.json. No removed review endpoint, CR fabrication, deprecated-fork gate or unrelated source changes. Human BUILD approval remains separate; existing framework CR-sibling discovery blocker is unchanged. The controller will commit the exact tool-generated TESTS JSON/log/Markdown at the durable test-completion checkpoint before this read-only verdict examines the handoff (validate.ts persists tests before invoking the judge). No ledger content or signoffs are edited. Previous completed accounting refusals are archived in T15-ACCOUNTING-REFUSALS.json; FINAL-GATE will be created only after this current registered verdict returns. Its own final BUILD outcome will then be committed before human handoff.",
+    "summary": "Epic impact: S001 retains native TextDocument ownership, exact-URI open/delete, dirty/pending/recovery protections, explicit bounded Send and the accepted 1 MiB source bound. S002 keeps its saved-only index, generation fence, current-query browse refresh and exact chat lifetime guards. Cross-story maintenance fixes CS1 by making menu delivery best effort outside the awaited mutation queue, and CS2 by refusing final UTF-8 generated source over the shared note limit before any filesystem operation. Three new regression cases failed before the fixes; 103 selected tests now pass with zero skips, including production Chromium list behavior, host/webview typechecks, private native-fixture bundling and native editor adapter lifecycle checks. Evidence: S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json. Previous full native/timing/package evidence is retained historically; those cohorts were not rerun for these isolated fixes. No review endpoint, approval filter, schema, source ownership or recovery protocol changes.",
     "testRecord": {
       "md": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md"
     },
@@ -107,1074 +107,1081 @@
           "file": "src/shared/__tests__/scratchpad-identity.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/scratchpad-list.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/scratchpad-identity.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/scratchpad-list.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/scratch-identity.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/scratchpad-files.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/scratchpad-files.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/fake-scratch-fs.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/scratch-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/projection.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/projection.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-card.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-card.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/db/graph/store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/fixtures/crash-cache.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/store.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/scratchpad-index-worker.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/fixtures/ingest-worker.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/ingest-worker.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/reconcile.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/reconcile.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/index.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/scratchpad-index.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/query.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/query.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/__tests__/worker-stores.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/scratchpad-query-worker.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/scratchpad-query-workers.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/supervisor.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/workers.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/query-service.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/query-service.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/handler-runtime.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/repo-call-audit.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/scratchpad-list-rpc.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/server.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/channel.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/method-class.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/ipc-error.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/types.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/ipc-lane.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/shared/ipc-client.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/fake-scratch-list.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/scratch-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/scratch-list-client.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/extension.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-authoring-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-panels.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-editor-native.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-refresh.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/chat-panel.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/protocol.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-list-protocol.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-list-view.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-list-webview.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "src/scratchpads/__tests__/fixtures/saved-list-daemon.mjs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-lifecycle-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-native-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-native-services.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-list-models.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-saved-list-checks.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-authoring.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-lifecycle.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-native.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-authoring.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-lifecycle.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-native.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-list-performance-live.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-reopen-failed.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-floor-blocked.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/DEF-2846f076fd5f785f.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t1.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t10.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t11.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t12.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t13.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t14.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t15.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t3.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t4.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t5.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t6.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t7.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t8.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s2-t9.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-2846f076fd5f785f-s2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-2846f076fd5f785f-s2.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/LLD-2846f076fd5f785f-s2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/component-dependency.html"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/er-model.html"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/sequence-diagram.html"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/ux-mock.html"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/PLAN-2846f076fd5f785f-s2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/PLAN.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-markdown.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-validation-client.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-validation-engine.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-SCHEDULING-DIAGNOSIS.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-proof-probe.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-current-post-maintenance.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-floor-post-maintenance.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-OPEN-REPRODUCTION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/FINAL-AUDIT.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/FINAL-GATE.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/FINAL-AUDIT-PRE-SELF-REVIEW.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/FINAL-GATE-PRE-SELF-REVIEW.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/NATIVE-QUALIFICATION-PRE-SELF-REVIEW.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION-PRE-SELF-REVIEW.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/SELF-REVIEW-FIX-QUALIFICATION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-authoring-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-lifecycle-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-native-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-authoring-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-lifecycle-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-floor-native-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-current-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-floor-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/native-current-authoring-self-review-failed.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/POST-MAINTENANCE-QUALIFICATION-PRE-ORDER-FIX.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/T14-ORDER-REFUSAL.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-current-post-native-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/performance-floor-post-native-self-review.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/SELF-REVIEW-VALIDATION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/T15-ACCOUNTING-REFUSALS.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T20:27:35.786Z"
+        "timestamp": "2026-11-30T04:51:11.633Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T04:51:11.633Z"
       }
     ],
-    "commit": "e1ceb3293"
+    "commit": "b810a5291"
   },
   "citations": []
 }

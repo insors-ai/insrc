@@ -8,7 +8,7 @@
 **LLD run:** `wf-1795966054724-kg2aon`
 **LLD effective hash:** `6a3ff5cbf2ff...`
 
-Retain the existing15-task S002 plan and implemented saved-note list/search contracts. Extend unfinished t14 with approved narrow native validation/cache and open-readiness maintenance, then requalify S001 safety and full-corpus timing on both supported VSCode versions before t15 packaging and human BUILD approval. Keep all original budgets and failed evidence; no relaxed safety checks or source limits.
+Retain the existing15-task S002 plan and implemented saved-note list/search contracts. Extend unfinished t14 with approved narrow native validation/cache and open-readiness maintenance, then requalify S001 safety and full-corpus timing on both supported VSCode versions before t15 packaging and human BUILD approval. Keep all original budgets and failed evidence; no relaxed safety checks or source limits. Additive cross-story maintenance retains the original 15 tasks and 34 named tests. CS1 remains in t10; new t16 consumes the existing 1 MiB note limit at New publication with two additional named tests, keeping native ownership and admitted source bytes unchanged. The code is tested, but the initial t10 validation refused combined scope; this PLAN revision needs human approval before task admission and split validation. Existing acceptance, including native/performance obligations, is not weakened.
 
 ## Contents
 
@@ -21,14 +21,13 @@ Retain the existing15-task S002 plan and implemented saved-note list/search cont
 
 **Stories covered:** `s1`
 
-S001 owns native Milkdown rendering, locks/selection Send, sc1 identity, recovery, native Save/Undo/Redo and versioned synchronization. Its approved acceptance-only LLD preserves300msidle,150msmedian render and1500msordinary p95/latest sustained/burst/resumed ack,1MiBsource/2MiBmessages. S002 reuses all these surfaces and must requalify them under its new scan/ingestion load. The user explicitly authorizes proposing a narrow exception to S002's original no-native-changes scope: scheduling/performance and exact-pane open-readiness maintenance only. No transfer of sc1 ownership or feature redesign, no weakening validation, no new renderer/undo protocol. Existing built task records and failures remain historical; changes require revised LLD and plan human approval before build.
+S001 is completed and owns Milkdown, native TextDocument lifecycle, exact URI safety, recovery, click-only Send, sc1 and the 1 MiB UTF-8 supported source bound. S002 consumes these unchanged. CS1 isolates best-effort menu readiness from source reconciliation without removing lifetime guards. CS2 consumes the existing note bound at New's publication boundary, preserving exact admitted bytes and refusing over-bound source before filesystem operations; it does not modify native document/recovery/Send protocols. Original 15 tasks, evidence and acceptance remain intact; the additional maintenance task separately owns this guard. No new source model or shared relationship change.
 
 **Sources:**
 - docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md
 - docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md
 - docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md
 - docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json
 
 ## 2. Tasks
 
@@ -47,8 +46,9 @@ S001 owns native Milkdown rendering, locks/selection Send, sc1 identity, recover
 | 11 | **`t11`** Switch recent chat menu to ten saved notes | S | approved r1 | `t9`, `t10` | unit: Recent menu has10saved entries with New Browse error and lifetime-safe refresh; integration: Menu preserves native open and six scratch intents plus click-only bounded Send | [[c1]] [[c6]] [[c7]] |
 | 12 | **`t12`** Build persistent searchable twenty-card list UI | M | approved r1 | `t9`, `t10` | unit: List search debounce clear request races and refresh preserve query caret and focus; integration: Production browser cards cap20show128character titles3preview lines and safe keyboard delete/open; integration: Untrusted note query and error text remains inert under nonce CSP with distinct count and failure states | [[c1]] [[c3]] [[c5]] [[c6]] [[c7]] |
 | 13 | **`t13`** Requalify production UI with real daemon and native editors | M | approved r1 | `t8`, `t10`, `t11`, `t12` | live: Real floor and current VSCode plus temporary daemon prove saved search menu native open and safe delete; live: Fresh S001 authoring lifecycle draft recovery lock Send and textbox shortcut regressions pass through S002 integration | [[c3]] [[c5]] [[c6]] [[c8]] |
-| 14 | **`t14`** Maintain native validation readiness and qualify concurrent search typing | L | approved r1 | `t13` | unit: Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced; integration: Exact initialized custom-pane readiness survives native placement while captured action and source recovery guards remain strict; smoke: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained; smoke: Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets | [[c5]] [[c8]] [[c11]] [[c12]] [[c13]] |
-| 15 | **`t15`** Verify packaging migration and complete S002 task accounting | M | approved r1 | `t13`, `t14` | integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets; smoke: Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks | [[c1]] [[c4]] [[c5]] [[c8]] [[c13]] |
+| 14 | **`t14`** Maintain native validation readiness and qualify concurrent search typing | L | draft r2 | `t13` | unit: Document-scoped exact verified bases survive ordinary supersession while stale jobs candidates accepted handoffs and external changes stay fenced; integration: Exact initialized custom-pane readiness survives native placement while captured action and source recovery guards remain strict; smoke: Full-corpus query1000msp95 and last-keystroke-visible1500msp95 pass with raw cold warm superseded and failed samples retained; smoke: Concurrent search ingestion and20full-bound notes preserve S001typing and main-thread responsiveness budgets | [[c5]] [[c8]] [[c11]] [[c12]] [[c13]] |
+| 15 | **`t15`** Verify packaging migration and complete S002 task accounting | M | draft r2 | `t13`, `t14` | integration: Production backend extension VSIX and additive compatibility packaging contain required DTOs and worker assets; smoke: Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks | [[c1]] [[c4]] [[c5]] [[c8]] [[c13]] |
+| 16 | **`t16`** Enforce the existing note-size bound before New publication | S | — | `t2`, `t10` | unit: Creation enforces shared UTF-8 note bound including wrapper and explicit body before filesystem operations without truncation; integration: New refuses unsupported generated source without publication reconciliation or native open | [[c1]] [[c3]] [[c8]] [[c14]] |
 
 ### 2.1 TASK-2846f076fd5f785f-s2-t1 — Define closed protocol1DTOs and preserve sc1 identity
 
@@ -186,6 +186,15 @@ Verify full backend/extension build, production VSIX and worker/DTO assets, addi
 - Commit current generated BUILD/TESTS/qualification records and companion files before human handoff so tracker attachments reference committed content. Cross-check runtime/evidence hashes; never manually patch lifecycle/ledger approval data.
 - Audit all34named tests after t14maintenance, including its new unit/integration cases and fresh affected t13 qualification. Match source/runtime/tool/corpus hashes and owned-process cleanup; historical32-test totals or pre-change native passes are not final evidence.
 
+### 2.16 TASK-2846f076fd5f785f-s2-t16 — Enforce the existing note-size bound before New publication
+
+Consume the shared 1 MiB UTF-8 supported-note limit in ScratchStore.createScratch before mkdir, temporary write or exclusive publication. Count the complete generated H1 wrapper or explicit body; surface refusal through the existing New error path. This is maintenance of S001/S002 source compatibility, with no native lifecycle or sc1 ownership change.
+
+**Acceptance checks:**
+- Final UTF-8 source exceeding shared maxNoteBytes is refused as oversized before any filesystem operation, including generated H1 wrapper and explicit body. No silent truncation or unsupported note publication; existing valid note bytes and exclusive publication remain unchanged.
+- Exact-limit multibyte generated titles and explicit bodies are admitted byte-for-byte; one-byte and wrapper-induced overflow are refused. Real New/store refusal leaves no source/temp files, calls no reconciliation or native open, and reports a clear error.
+- Retain S001 native document/recovery/Send and S002 reconciliation/lifetime contracts unchanged. Validate CS1 under t10 and CS2 under this task; retain failed scope verdict and earlier evidence. Final handoff accounts for original 15 tasks/34 named tests plus t16/two named tests; prior native/performance results are historical unless rerun.
+
 ## 3. Test-strategy coverage
 
 | LLD strategy item | Covered by |
@@ -237,3 +246,4 @@ Verify full backend/extension build, production VSIX and worker/DTO assets, addi
 - **[[c11]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#3-contract-details` — "Approved scoped dependency maintenance: exact document/executor/epoch/key/bytes verified base, pane-specific handoffs, unchanged proofs and budgets."
 - **[[c12]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#7-error-paths` — "Diagnose exact custom-pane readiness and late cancelled jobs; preserve canonical/action/recovery guards."
 - **[[c13]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#8-test-strategy` — "New deterministic cache/readiness coverage and fresh both-host native/timing qualification after maintenance; retain historical failures."
+- **[[c14]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#3-contract-details` — "Existing maxNoteBytes1048576 and shared S001 source compatibility bound, consumed by New before publication; no new limit or transfer of lifecycle ownership."

@@ -1,5 +1,5 @@
 {
-  "scope": "S002/t10 maintenance: cross-story self-review CS1 and CS2. Admitted by insrc_build_step implement, user requested both fixes. No new ISSUE; S002 build remains open.",
+  "scope": "Cross-story fixes CS1 and CS2 implemented at user request. Initial existing S002/t10 admission covered reconciliation; validation passed tests/typecheck/acceptances but rejected combined source-creation scope. Revised PLAN pending human approval adds t16 for CS2 while preserving t1-t15.",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -56,5 +56,21 @@
     "Real VS Code floor/current and timing qualification were not rerun for these two isolated fixes. Previous evidence remains historical, not represented as measurements of this source revision.",
     "No changes to review endpoints or known BUILD/CR-sibling pending filter; human BUILD approval remains separate."
   ],
-  "humanBuildApprovalPending": true
+  "humanBuildApprovalPending": true,
+  "formalValidation": {
+    "task": "s2/t10",
+    "passed": false,
+    "testsPassed": true,
+    "typecheckClean": true,
+    "allAcceptanceChecksSatisfied": true,
+    "scopeRespected": false,
+    "reason": "Commit b810a5291 also adds a creation-size rejection in vscode-plugin/src/chat/scratch-store.ts:206 and associated tests; this changes source-creation policy beyond t10's reconciliation and refresh scope.",
+    "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+    "taskRoundLog": ".insrc/artifacts/TASKS-2846f076fd5f785f-s2.log.jsonl"
+  },
+  "pendingPlan": {
+    "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/PLAN.md",
+    "purpose": "Preserve original 15 tasks/34 tests, add t16 consuming existing source-size contract at creation with two named tests; no new ISSUE or acceptance weakening. Human approval required before task admission and split validation.",
+    "approved": false
+  }
 }

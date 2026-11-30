@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1795966901425-97fe24",
+    "runId": "wf-1796014475245-g2725t",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-29T15:43:32.915Z",
+    "createdAt": "2026-11-30T04:56:42.710Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 106820,
+    "elapsedMs": 121492,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
@@ -25,40 +25,28 @@
     "lldEffectiveHash": "6a3ff5cbf2ff1b4fcad2dfccd261c71a154dd373bb83d02ed9422e22fff3c58e",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "49a61a6fee9028ff6f02b0220667f6987e8da2e9a89b63bf04015ae6d32d5e0b",
-        "at": "2026-11-29T15:43:34.304Z",
+        "number": 3,
+        "contentHash": "cef2e7b799da1f5d17a3eaa51f0c1ee4990f8da5d793bee52c54c606b096af41",
+        "at": "2026-11-30T04:56:44.670Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 2,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-29T15:58:38.528Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 2,
-    "rangeBase": "7c8f4ad7700b1e36c359146cf5295e8202456276"
+    "revision": 3
   },
   "body": {
     "summary": {
-      "audience": "product",
-      "prose": "Retain the existing15-task S002 plan and implemented saved-note list/search contracts. Extend unfinished t14 with approved narrow native validation/cache and open-readiness maintenance, then requalify S001 safety and full-corpus timing on both supported VSCode versions before t15 packaging and human BUILD approval. Keep all original budgets and failed evidence; no relaxed safety checks or source limits."
+      "audience": "technical",
+      "prose": "Retain the existing15-task S002 plan and implemented saved-note list/search contracts. Extend unfinished t14 with approved narrow native validation/cache and open-readiness maintenance, then requalify S001 safety and full-corpus timing on both supported VSCode versions before t15 packaging and human BUILD approval. Keep all original budgets and failed evidence; no relaxed safety checks or source limits. Additive cross-story maintenance retains the original 15 tasks and 34 named tests. CS1 remains in t10; new t16 consumes the existing 1 MiB note limit at New publication with two additional named tests, keeping native ownership and admitted source bytes unchanged. The code is tested, but the initial t10 validation refused combined scope; this PLAN revision needs human approval before task admission and split validation. Existing acceptance, including native/performance obligations, is not weakened."
     },
     "tasks": [
       {
@@ -547,6 +535,38 @@
             "name": "Final task acceptance and native timing evidence audit matches current runtime corpus and tool hashes without skipped mandatory checks"
           }
         ]
+      },
+      {
+        "id": "t16",
+        "title": "Enforce the existing note-size bound before New publication",
+        "summary": "Consume the shared 1 MiB UTF-8 supported-note limit in ScratchStore.createScratch before mkdir, temporary write or exclusive publication. Count the complete generated H1 wrapper or explicit body; surface refusal through the existing New error path. This is maintenance of S001/S002 source compatibility, with no native lifecycle or sc1 ownership change.",
+        "size": "S",
+        "order": 16,
+        "dependsOn": [
+          "t2",
+          "t10"
+        ],
+        "acceptanceChecks": [
+          "Final UTF-8 source exceeding shared maxNoteBytes is refused as oversized before any filesystem operation, including generated H1 wrapper and explicit body. No silent truncation or unsupported note publication; existing valid note bytes and exclusive publication remain unchanged.",
+          "Exact-limit multibyte generated titles and explicit bodies are admitted byte-for-byte; one-byte and wrapper-induced overflow are refused. Real New/store refusal leaves no source/temp files, calls no reconciliation or native open, and reports a clear error.",
+          "Retain S001 native document/recovery/Send and S002 reconciliation/lifetime contracts unchanged. Validate CS1 under t10 and CS2 under this task; retain failed scope verdict and earlier evidence. Final handoff accounts for original 15 tasks/34 named tests plus t16/two named tests; prior native/performance results are historical unless rerun."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c8",
+          "c14"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Creation enforces shared UTF-8 note bound including wrapper and explicit body before filesystem operations without truncation"
+          },
+          {
+            "level": "integration",
+            "name": "New refuses unsupported generated source without publication reconciliation or native open"
+          }
+        ]
       }
     ],
     "testStrategyCoverage": [
@@ -792,13 +812,12 @@
       "storiesCovered": [
         "s1"
       ],
-      "findings": "S001 owns native Milkdown rendering, locks/selection Send, sc1 identity, recovery, native Save/Undo/Redo and versioned synchronization. Its approved acceptance-only LLD preserves300msidle,150msmedian render and1500msordinary p95/latest sustained/burst/resumed ack,1MiBsource/2MiBmessages. S002 reuses all these surfaces and must requalify them under its new scan/ingestion load. The user explicitly authorizes proposing a narrow exception to S002's original no-native-changes scope: scheduling/performance and exact-pane open-readiness maintenance only. No transfer of sc1 ownership or feature redesign, no weakening validation, no new renderer/undo protocol. Existing built task records and failures remain historical; changes require revised LLD and plan human approval before build.",
+      "findings": "S001 is completed and owns Milkdown, native TextDocument lifecycle, exact URI safety, recovery, click-only Send, sc1 and the 1 MiB UTF-8 supported source bound. S002 consumes these unchanged. CS1 isolates best-effort menu readiness from source reconciliation without removing lifetime guards. CS2 consumes the existing note bound at New's publication boundary, preserving exact admitted bytes and refusing over-bound source before filesystem operations; it does not modify native document/recovery/Send protocols. Original 15 tasks, evidence and acceptance remain intact; the additional maintenance task separately owns this guard. No new source model or shared relationship change.",
       "sources": [
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/PERFORMANCE-BLOCKED.json"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md"
       ]
     }
   },
@@ -880,6 +899,12 @@
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#8-test-strategy",
       "quotedText": "New deterministic cache/readiness coverage and fresh both-host native/timing qualification after maintenance; retain historical failures."
+    },
+    {
+      "id": "c14",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md#3-contract-details",
+      "quotedText": "Existing maxNoteBytes1048576 and shared S001 source compatibility bound, consumed by New before publication; no new limit or transfer of lifecycle ownership."
     }
   ]
 }

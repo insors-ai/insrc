@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 44,
-        "contentHash": "c68c53175c0d800027213a56144bb100df7dbae2d164c4ec7a4b9f9c78d0fcd9",
-        "at": "2026-11-29T20:27:35.972Z",
+        "number": 45,
+        "contentHash": "2ea541d7fb6eb827db47889ad907afb82cc6e2922a28f3361d08923a5c626307",
+        "at": "2026-11-30T04:51:11.827Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-29T20:27:35.786Z",
+    "updatedAt": "2026-11-30T04:51:11.633Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 44
+    "revision": 45
   },
   "body": {
     "tasks": [
@@ -1354,8 +1354,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "e18eb8f55",
-        "ranAt": "2026-11-29T19:48:29.670Z",
+        "commit": "b810a5291",
+        "ranAt": "2026-11-30T04:51:11.633Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1386,6 +1386,11 @@
               {
                 "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
                 "title": "committed degraded acknowledgement releases only its generation floor while indexing remains suppressed",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+                "title": "unready chat cannot delay mutation reconciliation or browse and only the latest menu crosses readiness",
                 "result": "pass"
               }
             ],
@@ -1445,6 +1450,16 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
                 "title": "save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "New refuses oversized generated source before publication refresh or native open",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1455,7 +1470,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 340,
+            "durationMs": 356,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1500,6 +1515,10 @@
               {
                 "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
                 "result": "pass"
+              },
+              {
+                "title": "New refuses oversized generated source before publication refresh or native open",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -1508,7 +1527,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6776,
+            "durationMs": 6464,
             "titles": [
               {
                 "title": "shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers",
@@ -1542,10 +1561,107 @@
             "otherFailures": []
           },
           {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 408,
+            "titles": [
+              {
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6435,
+            "durationMs": 6357,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -1710,7 +1826,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1764,
+            "durationMs": 1707,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
@@ -1723,7 +1839,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 417,
+            "durationMs": 464,
             "titles": [
               {
                 "title": "persistent browse mounts once waits for ready and preserves current search on data refresh without reopening closed UI",
@@ -1772,7 +1888,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 330,
+            "durationMs": 327,
             "titles": [
               {
                 "title": "scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI",
@@ -1800,6 +1916,10 @@
               },
               {
                 "title": "save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations",
+                "result": "pass"
+              },
+              {
+                "title": "unready chat cannot delay mutation reconciliation or browse and only the latest menu crosses readiness",
                 "result": "pass"
               }
             ],

@@ -113,7 +113,7 @@ Run at 2026-11-30T08:17:11.984Z on commit `2c89afb95`. Tests check: **passed**. 
 
 ## t5
 
-Run at 2026-11-30T08:27:03.825Z on commit `03f775d55`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-30T08:33:28.341Z on commit `8c5e383a1`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor**
 
@@ -132,5 +132,5 @@ Run at 2026-11-30T08:27:03.825Z on commit `03f775d55`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 1.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.1 s |  |

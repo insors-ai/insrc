@@ -74,5 +74,52 @@
     "approved": true,
     "approvedAt": "2026-11-30T05:17:39.959Z",
     "taskIssue": "insors-ai/insrc#418"
+  },
+  "splitValidation": {
+    "t10": {
+      "passed": true,
+      "verdict": {
+        "taskId": "t10",
+        "passed": true,
+        "checks": [
+          {
+            "check": "Preserve S001 native delete/open exact-URI behavior; pending/dirty/conflicted/recovered drafts cancel deletion, with no daemon unlink,auto-save or recovery discard.",
+            "satisfied": true,
+            "evidence": "scratch-editor-native.ts validates exact URIs, checks dirty/pending/conflicted/recovery state, confirms renderer readiness, and closes only matching tabs before local store deletion. Cancellation bypasses deletion and refresh. The daemon-passed native tests exercise dirty, pending, staged, recovered, unconfirmed-renderer and cancelled-close cases while asserting source retention."
+          },
+          {
+            "check": "Known-deleted id cannot reappear after failed refresh or stale reply; generation-scoped suppression clears only on authoritative confirmation. Cancelled deletion preserves source,row,query and focus.",
+            "satisfied": true,
+            "evidence": "scratch-refresh.ts closes the shared fence before reconciliation, retains failed refs for retry, and commits only the current token. scratch-list-client.ts rejects blocked, obsolete-token and below-floor replies. Named unit tests assert rejection across both consumers, including a stale result containing deleted.md. Panel and production Chromium tests verify cancelled deletion retains source, query, row nodes and focus; the daemon reports these tests passed."
+          },
+          {
+            "check": "Coalesce concurrent saves/refresh, respect ready/disposed/recreated panel lifetimes and distinguish created-but-open-failed or deleted-but-refresh-failed outcomes.",
+            "satisfied": true,
+            "evidence": "The coordinator deduplicates refs, shares its running promise, drains subsequent requests and guards disposal. Reconciliation precedes browse/menu refresh; chat readiness settles independently with revision and target-lifetime guards. Creation and deletion retain distinct post-mutation failure messages. All named required test cases exist and exercise their stated behavior, including completion races, readiness, replacement and failure paths; daemon results show passes."
+          }
+        ],
+        "scopeRespected": true,
+        "reason": "The implementation and daemon-passed required tests satisfy t10; approved PLAN revision 3 separately assigns the creation-size guard to t16.",
+        "testsPassed": true,
+        "typecheckClean": true
+      },
+      "typecheck": true,
+      "tests": true
+    },
+    "t16": {
+      "status": "admitted; existing tested implementation reused; daemon validation next",
+      "implementationCommit": "b810a5291",
+      "issue": "insors-ai/insrc#418",
+      "namedTestCount": 2
+    }
+  },
+  "taskAccounting": {
+    "originalTasks": 15,
+    "originalNamedTests": 34,
+    "additionalTasks": 1,
+    "additionalNamedTests": 2,
+    "originalTasksCurrentlyPassed": 15,
+    "t16": "pending daemon verdict",
+    "sourceHashesUnchangedFromPassing103TestRun": true
   }
 }

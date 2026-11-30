@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 126 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 124 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -280,7 +280,7 @@ Run at 2026-11-29T19:45:35.129Z on commit `e18eb8f55`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-11-30T04:51:11.633Z on commit `b810a5291`. Tests check: **passed**. 18 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-30T05:22:53.156Z on commit `4db63d3a0`. Tests check: **passed**. 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: Mutation reconciliation precedes current menu and browse refresh without stale delete resurrection**
 
@@ -307,19 +307,16 @@ Run at 2026-11-30T04:51:11.633Z on commit `b810a5291`. Tests check: **passed**. 
 | pass | browse actions use exact native identity and cancelled deletion leaves query rows shell and focus-bearing nodes untouched | `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` |
 | pass | production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling | `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` |
 | pass | save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` |
-| pass | scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` |
-| pass | New refuses oversized generated source before publication refresh or native open | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.5 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.4 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` | 0 | 10 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-panel.test.ts` | 0 | 10 | 0.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts` | 0 | 8 | 0.3 s |  |
 
 ## t11

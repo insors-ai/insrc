@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 
 import { artifactJsonPath } from '../../storage.js';
 import { checkHeadIntegrity, contentHash } from '../lifecycle.js';
+import { LifecycleService } from '../lifecycle-service.js';
 import { IllegalTransitionError, LifecycleConflictError } from '../types.js';
 import type { ChangeLogEntry } from '../types.js';
 import { H, alice, artifact, bob, kit } from './store-kit.js';
@@ -92,10 +93,16 @@ describe("LifecycleService.apply resolves a hash-mismatch via 'correct'", () => 
 		try {
 			const id = await seeded(k, 1);
 			handEdit(k, id, 'corrected by hand');
-			const result = await service(k, stubEvidence([])).apply(id, 'correct', bob);
-			assert.equal(result.entry.actor.id, bob.id);
-			assert.equal(typeof result.entry.timestamp, 'string');
-			assert.ok(result.entry.timestamp.length > 0);
+			// ChangeLogEntry.timestamp comes from the Kit's own fixed, monotonically-advancing clock (clock(),
+			// store-kit.ts) regardless of which LifecycleService instance issues the call -- the genuine freshness
+			// check is that this entry's own timestamp is LATER than every entry already logged before it, not an
+			// arbitrary, stale or copied value.
+			const priorLatestMs = Math.max(...(await logOf(k, id)).map(e => Date.parse(e.timestamp)));
+			const result = await new LifecycleService({ store: k.store, evidence: stubEvidence([]) }).apply(id, 'correct', bob);
+			assert.deepEqual(result.entry.actor, bob, "the entry's actor is the EXACT caller-supplied Actor, not just a matching id");
+			const entryMs = Date.parse(result.entry.timestamp);
+			assert.ok(Number.isFinite(entryMs), 'the timestamp parses as a real date');
+			assert.ok(entryMs > priorLatestMs, `the timestamp (${result.entry.timestamp}) is strictly later than every prior entry's own (latest: ${new Date(priorLatestMs).toISOString()}), not an arbitrary or stale value`);
 			assert.equal(result.entry.revision?.number, 1);
 		} finally { k.done(); }
 	});

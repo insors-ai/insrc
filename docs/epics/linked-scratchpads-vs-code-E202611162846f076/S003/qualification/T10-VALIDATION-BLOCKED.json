@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-11-30T14:19:53.318063+00:00",
+  "task": "2846f076fd5f785f/s3/t10",
+  "implementationCommit": "36d87ebbd",
+  "qualification": {
+    "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONTROL-FAILURE-QUALIFICATION.json",
+    "sha256": "920c142c151c4cb23b05fc648446f435806b52d0894a537cfa2d149f9b2b11a7",
+    "measuredAndExecutedChecksPassed": true
+  },
+  "registeredRetry": {
+    "testsRecordRevision": 18,
+    "commit": "36d87ebbd",
+    "testsPassed": true,
+    "namedGroups": 9,
+    "executedFiles": 7,
+    "transportResult": "timed out awaiting tools/call after300s",
+    "newTerminalVerdictRecorded": false
+  },
+  "authoritativeBuild": {
+    "revision": 17,
+    "t10Passed": false,
+    "explanation": "Last terminal verdict is the earlier real control/cleanup failure. Those defects were subsequently reproduced/fixed and final source fullyrequalified; current semantic verdict has not been recorded."
+  },
+  "deadlineEvidence": {
+    "source": "src/daemon/steps/build-step/phases/validate.ts",
+    "judgeDeadlineMs": 300000,
+    "judgeSilenceMs": 300000,
+    "observedMcpWholeCallLimitMs": 300000,
+    "checksStartedUnixMs": 1796047509912,
+    "judgeStartedUnixMs": 1796047540461,
+    "checksBeforeJudgeMs": 30549
+  },
+  "blockingIssue": {
+    "artifactId": "ISSUE-ccf85890d1e5dd27",
+    "path": "docs/standalone/make-build-validation-outcomes-retrievable-across-E20261130ccf85890/ISSUE.md",
+    "status": "draft awaiting humanapproval; no framework implementation"
+  },
+  "remaining": [
+    "Authoritative corrected task10verdict",
+    "Task11 package/finalaudit/validation",
+    "Human BUILDapproval/completion"
+  ],
+  "invariants": "No manual ledger pass, deadline/accuracy/acceptance waiver, disabled review endpoint call or unapprovedframeworkpatch."
+}

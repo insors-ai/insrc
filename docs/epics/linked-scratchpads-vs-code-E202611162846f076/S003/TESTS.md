@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 92 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 70 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -263,19 +263,19 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t10
 
-Run at 2026-11-30T13:36:41.642Z on commit `c1106f7bb`. Tests check: **passed**. 36 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-11-30T14:05:40.199Z on commit `36d87ebbd`. Tests check: **passed**. 14 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 **live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SCHEDULING-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONTROL-FAILURE-QUALIFICATION.json
 
 **live: Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SCHEDULING-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONTROL-FAILURE-QUALIFICATION.json
 
 **live: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SCHEDULING-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONTROL-FAILURE-QUALIFICATION.json
 
 **unit: Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership**
 
@@ -289,6 +289,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | :--- | :--- | :--- |
 | pass | accepted renderer proof pins its exact owner through typing confirmation and queued base changes | `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` |
 | pass | a crash while an accepted proof is pinned promptly rejects the newest queued caller | `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` |
+| pass | failed discard control cannot pin a dead client or leave later callers queued forever | `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` |
 
 **unit: Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob**
 
@@ -315,65 +316,19 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` |
-| pass | shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` |
 | pass | scratch resolver returns stable home/basename identity without reading content or writing | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` |
-| pass | Captured Save Send Undo Redo lock barriers and native Save reentrancy | `vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts` |
-| pass | Later typing retained through action flush failure and pane disposal | `vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts` |
-| pass | candidate proofs require successful full edits and retain one immutable handoff | `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` |
-| pass | validation intent is closed identity only and never authorizes an unstaged or mismatched draft | `vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts` |
-| pass | actual configured and independent workers overlap and captured Save waits for both exact successes | `vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts` |
-| pass | scratch pending drafts require exact current-generation authorization and explicit refusal | `vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts` |
 | pass | scratch native adapter drains captured save and routes undo redo to the exact active custom document | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
-| pass | scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures | `vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts` |
-| pass | scratch production browser bundle boots under local CSP with no initial write and locked explicit Send | `vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts` |
-| pass | scratch editor protocol accepts every declared variant and rejects extra keys across channels | `vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts` |
 | pass | scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts | `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` |
-| pass | scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
-| pass | scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo | `vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts` |
-| pass | Find session fences live Docs queries navigation worker lifetimes timeout Retry and close | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
-| pass | actual nested CodeMirror folds reveal exact current Find highlights while locked and editable | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` |
-| pass | private Find contracts enforce closed bounded Unicode requests and never enter host channels | `vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts` |
-| pass | Find bar exposes complete state counts composition errors and pane-local retained query | `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` |
-| pass | emitted production Find matches Unicode literal corpus and versioned replacements under local CSP | `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` |
-| pass | live projection maps Unicode inline marks prose tables literal code and owned captions exactly | `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` |
-| pass | prose and owned-caption Find presentation is precise bounded and view-only in the actual pane | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` |
-| pass | literal worker index preserves Unicode and treats regex-looking queries as data | `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` |
-| pass | Independent background host admission verified-base cache and stale apply recheck | `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` |
-| pass | Actual Milkdown immediate render and resumed typing during delayed validation | `vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts` |
 | pass | production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling | `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` |
-| pass | scratch rejected-size staging leaves recoverable state and generation unchanged | `vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.7 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts` | 0 | 1 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts` | 0 | 1 | 23.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 6 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts` | 0 | 7 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts` | 0 | 1 | 3.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts` | 0 | 3 | 0.5 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.5 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts` | 0 | 4 | 3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts` | 0 | 1 | 1.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts` | 0 | 4 | 0.6 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts` | 0 | 1 | 2.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts` | 0 | 4 | 1.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` | 0 | 3 | 3.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts` | 0 | 5 | 1.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` | 0 | 3 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` | 0 | 3 | 0.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts` | 0 | 1 | 6.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts` | 0 | 2 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.9 s |  |

@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796043788290-hwcm1i",
+    "runId": "wf-1796054935135-9d6l9o",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-30T13:06:31.347Z",
+    "createdAt": "2026-11-30T16:13:00.447Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,50 +15,38 @@
         }
       ]
     },
-    "elapsedMs": 193291,
+    "elapsedMs": 234212,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s3",
-    "lldRunId": "wf-1796041800967-bsoqnr",
-    "lldEffectiveHash": "8f720536b1f9d9dcb490068434fc0aecf887850142e1270f32d716ef7ecdc07d",
+    "lldRunId": "wf-1796054354437-91d8j2",
+    "lldEffectiveHash": "1fae0a716ee60988e9b7fb989dda6293e56170954b967d780c333395f3ea652d",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "de1c249973b98d00cb71c3e3b31842aef09eb3629318f016ae1ffa31d4661cee",
-        "at": "2026-11-30T13:06:34.171Z",
+        "number": 3,
+        "contentHash": "6c37d35c27dbae95ee55f520129c9c5a5b101e57f2c22dff87ae9d001c32d3c7",
+        "at": "2026-11-30T16:13:04.259Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 2,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-30T13:11:40.858Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 2,
-    "rangeBase": "ff29bac116ffdfcbed06d821799cfabdae0162f6"
+    "revision": 3
   },
   "body": {
     "summary": {
-      "audience": "technical",
-      "prose": "Preserve S003's completed Find work and all original task/test identities, and repair renderer validation scheduling under the still-open task10. The build adds a renderer-only lifetime owner with protected accepted proofs, fail-closed recovery and six focused tests, then reruns the unchanged full-size native timing and action workloads on both required VS Code versions. The 300 ms typing gap and 1.5 s acknowledgement limit remain mandatory; task11 audits final packaging and evidence before separate human BUILD approval."
+      "prose": "Keep the existing Find implementation and completed task history while finishing open task10's shared serializer compatibility repair under approved LLD4/HLD7. Restore installed contextual text escaping, preserve exact source/proof/native authority, and rerun frozen-source safety, codec parity, regression, native lifecycle and full-size timing on both supported versions. The same11taskIDs and all29existingnamedtests remain, with two additional task10serializer regression groups; task11 follows only after complete qualification.",
+      "audience": "technical"
     },
     "tasks": [
       {
@@ -346,7 +334,7 @@
       {
         "id": "t10",
         "title": "Qualify full-bound find and concurrent typing latency",
-        "summary": "Under approved LLD revision2/HLD6, repair obsolete unaccepted renderer validation scheduling, then rerun unchanged full1MiB Find/typing/action clocks on both native hosts. Keep existing task10 identity and failed evidence. Implement private browser facade in proposed vscode-plugin/src/panels/scratch-browser-validation.ts, retain existing createScratchBrowserValidator name and fixed ScratchValidationClient/proof engine/host behavior, adapt renderer types in vscode-plugin/src/panels/scratch-validation-client.ts, vscode-plugin/src/panels/scratch-markdown-milkdown.ts and vscode-plugin/src/panels/scratch-editor-webview.ts. Add only approved scheduling/proof regressions and qualification evidence.",
+        "summary": "Under approved LLD4/HLD7, retain task10's implemented scheduling/control/passive-Find-paint corrections and repair confirmed ordinary text-edge serialization loss through existing public configureScratchSchema in vscode-plugin/src/panels/scratch-markdown-codec.ts. Copy options/handler map and remove only Milkdown's text override, using installed contextual default escaping with no custom encoder/dependency. Preserve fixed client/engine/host algorithms, exact fidelity/native authority, wire/schema/version2 and original1MiB/2MiB/300ms/latency workloads. Add the two approved serializer regression groups, then fully requalify frozen final source on both hosts; retain all failure history and original task identity.",
         "size": "L",
         "order": 10,
         "dependsOn": [
@@ -361,7 +349,12 @@
           "Fresh child uses new epoch/empty verifier and full real current canonical base plus immutable latestdraft/expectedintent/identity through existing separately bounded messages. Preserve all codec/fidelity/source/version/ticket verification and independent fixed native host executor. Initialization-only ready is not reused for replacement readiness; each run awaits its owned child. Old ready/result/error/finally/control cannot alter replacement state or publish proof. Startup/control/timeout/cleanup failure terminalfailclosed, no automatic retry or synchronousvalidationfallback; retain draft and copyable recovery.",
           "Meaningful tests cover retirement releasing obsolete promise/deadline, continuous typing and digest/current guards, initial/replacementready, workerURL/listenercleanup and partialexceptions, oldgeneration callbacks/repeatedrequestIds/forgedexacttickets, pin/typing/confirm/revoke/stalequeuedbase, rejectedaccept preventsauthorize, fullcodec coldcanonicalbase and actual browser Worker termination. Fake ports prove lifecycle only; real workers/native tests prove behavior. Existing Save/Undo/Redo/autosave/lock/Send/deletion/conflict/reload/interruption and S002savedlist/menu/store regressions rerun without authority changes.",
           "Preserve original T10-PERFORMANCE.json and all25attempts/finalcurrent1681.2ms failure as immutable prior evidence before recording replacement qualification. Final both-host current-runtime40trustedforegroundtypingsamples each and all cold/warm/query/navigation/code/caption/lazy/Unicode/dense1044238hits/4096bytequery cohorts rerun serially on private displays. Retain every new failure/slow/missing/skipped/timeout attempt, rawsamples and exact source/runtime/bundle/corpus/tool hashes with ownedcleanup. No timer overrides, smaller corpus, percentile exclusion, best-of retry selection or performancewaiver. Task10 remainsfailed until mandatorygatespass.",
-          "Execution order within this existing L task: implement and pass facade/proof/lifecycle/realworker/fullcodec tests first; then run affected offline/typechecks, then native lifecycle and fullboundsperformance serially on bothversions. No partial task10 pass. Retain task10's existing stable normal prose spans/currentDOMRangeoverlay and redundant-PMmetadata suppression: source docChanged immediately invalidates navigation identity and disables controls, retains lastpainted count/window only as visibly searching, schedules without automaticreveal; sourcepointer/focus cancels pendingcode reveal. Explicit query/Next alone requests deliberate reveal. Historical tasks4/5text remains unchanged; this LLD2aligned task10check is the operative refinement."
+          "Execution order within this existing L task: implement and pass facade/proof/lifecycle/realworker/fullcodec tests first; then run affected offline/typechecks, then native lifecycle and fullboundsperformance serially on bothversions. No partial task10 pass. Retain task10's existing stable normal prose spans/currentDOMRangeoverlay and redundant-PMmetadata suppression: source docChanged immediately invalidates navigation identity and disables controls, retains lastpainted count/window only as visibly searching, schedules without automaticreveal; sourcepointer/focus cancels pendingcode reveal. Explicit query/Next alone requests deliberate reveal. Historical tasks4/5text remains unchanged; this LLD2aligned task10check is the operative refinement.",
+          "Approved LLD4 serializer repair changes production runtime only in vscode-plugin/src/panels/scratch-markdown-codec.ts configureScratchSchema using public remarkStringifyOptionsCtx. Return a new options object and shallow handlers-map copy, delete only text override and retain all other options/handler references and existing image schema override. Both existing live Crepe and createScratchBackgroundCodec registration paths use it. No vendor internals, blanket regex/entity rewrite, new dependency/service/flag/API, or mutation of shared vendor maps.",
+          "The installed default text handler supplies contextual canonical escaping: actual ordinary 'Retain dirty ' paragraph before '# Dirty\\n' reparses with its final space and passes exact configured intent plus independent unchanged host source spelling checks. Canonical &#x20;/&#x9; spellings are used by the installed handler; decimal aliases remain rejected as negative controls. Cover ordinary unmarked leading/trailing/repeated/whitespace-only spaces/tabs, Unicode/CRLF, literal ampersands/entity-like text, Markdown punctuation/backslashes, captions, links/destinations and inline/fenced code without silent text/mark changes.",
+          "Keep scratchDocumentIntent/scratchIntentDigest/sameScratchDocument predicates, fixed ScratchValidationClient class body, scratchValidationEngine, native host source codec/verifier, schema/proof fields and SCRATCH_CODEC_VERSION=2 unchanged. Configured editor/worker schema/serializer/intent proof hashes must agree on fresh same-release assets. Marked-edge/synthetic multiline vendor transformations that alter exact intent remain refused with canonical source and full copyable draft retained; forged intent produces no ticket/apply. Opening/lock/selection and Find-only operations produce no source write.",
+          "Meaningful ownership/parity/negative and UTF8 escaped-bound tests must pass before qualification: independent handler-map copies and preserved other handlers/options, real live editor plus real configured worker, unchanged native-source codec, original reproduction, forged intent, unsupported mark/newline transformations, just-admitted/overflow serialized note and encoded message under unchanged1MiB/2MiB guards. No clipping, source-limit reduction, expansion exemption or synchronous proof fallback.",
+          "Retain BUILDround19/current-authoring failure and all prior timing/scheduling/control/Find-paint reports and decimal/hex/default-handler diagnostic outcomes as immutable prior evidence. Freeze final runtime/test source after approved config and regressions; safety/realworker/fullcodec -> all affected offline/typechecks -> original floor authoring/native/lifecycle -> floor full1MiB Find/40trustedtyping -> original current authoring/native/lifecycle -> current sameperformance, serial private displays. Keep original native dirty-cancellation click/text input unchanged; it must produce actual dirty canonical native document and protected deletion. Include every cold/slow/missing/failed/skipped/timeout attempt and exact hashes/cleanup. A failing mandatory target stops for correction, not a selected passing retry; complete both-host qualification required before task10 pass or task11 admission."
         ],
         "derivedFrom": [
           "c2",
@@ -370,7 +363,11 @@
           "c8",
           "c9",
           "c10",
-          "c11"
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15"
         ],
         "tests": [
           {
@@ -408,6 +405,14 @@
           {
             "level": "integration",
             "name": "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions"
+          },
+          {
+            "level": "unit",
+            "name": "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps"
+          },
+          {
+            "level": "integration",
+            "name": "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
           }
         ]
       },
@@ -427,7 +432,8 @@
           "Production VSIX contains local fixed find worker and required assets, pinned compatible CM runtime and no fixture instrumentation; both TS configs/builds, CSP and offline/additive/older-daemon compatibility pass. Plain note/recovery bytes and shared IPC unchanged; revert extension assets with no data migration.",
           "Generated UX/sequence still render and match final implementation; maintain structured definitions through the workflow if behavior/relationships change. BUILD summary starts 'Epic impact:' and names S001/S002; record actual platform/evidence limits and do not call disabled reviews.",
           "Commit implementation and qualification evidence before final handoff; commit final tool-generated validation/approval records after the gate writes them. Do not require a newly generated gate timestamp to be committed before the same gate can finish. Human BUILD approval and completion remain separate.",
-          "Final audit uses approved LLD2 and PLAN2, checks current generated UX/sequence/component companions against implementation, and includes facade/worker/positiveproofacceptance assets in runtimehash/package review. Retain tasks1-9 and original named-test histories without resetting build outcomes; record all newly added task10test outcomes. Plan/design approval does not qualify timing or approveBUILD."
+          "Final audit uses approved LLD4 and current revised PLAN, checks current generated UX/sequence/component companions against implementation, and includes facade/worker/positiveproofacceptance assets in runtimehash/package review. Retain tasks1-9 and original named-test histories without resetting build outcomes; record all newly added task10test outcomes. Plan/design approval does not qualify timing or approveBUILD.",
+          "Final audit retains all original29namedtests plus two approved task10serializer tests (31total), exact current source/codec/bundle/runtime hashes and both-host results. Package and rollback review includes shared text serializer configuration and same-release configured worker assets; canonical standard references remain Markdown-readable but an older rich codec may refuse safely. No automatic reference stripping, source rewrite or reinterpretation of historical qualification as final-source success."
         ],
         "derivedFrom": [
           "c1",
@@ -438,7 +444,10 @@
           "c8",
           "c9",
           "c10",
-          "c11"
+          "c11",
+          "c12",
+          "c13",
+          "c15"
         ],
         "tests": [
           {
@@ -587,6 +596,30 @@
         "coveredByTaskIds": [
           "t10"
         ]
+      },
+      {
+        "lldStrategyItem": "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "After unit/safety/actual-codec/realworker and all affected regressions/typechecks pass on frozen final source, run original floor authoring/native/lifecycle, floor133Find/40typing, current authoring/native/lifecycle and current133Find/40typing serially on private displays. Original dirty-cancellation input must produce an actual dirty native document and deletion cancellation without changing click/text/size/clock workloads.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Preserve original25timing attempts and1681.2ms failure plus scheduling/control/Find-paint reports, current-authoring rejection and all diagnostic/prototype outcomes. Record exact source/runtime/bundle/tool/corpus hashes, all raw/cold/slow/missing/failed samples, resource bounds and cleanup. No best-of pass selection, timeout-as-pass, sample removal, source changes between final stages or task10 pass before complete both-host gates.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
       }
     ],
     "epicImpact": {
@@ -595,7 +628,7 @@
         "s1",
         "s2"
       ],
-      "findings": "S001 completed24tasks/42namedtests owns canonical TextDocument sc1, Milkdown/Crepe, source fidelity, exact-version proof handoffs, independent renderer/host validation, durable native recovery and click-only Send; keep1MiB/2MiB/300ms/150ms render/1500ms acknowledgement bounds. Native host verifier/document-owned executor unchanged. S002 completed16tasks/36namedtests owns saved-only list/index, cap10/cap20/3linepreview, guarded deletion and cross-story menu nonblocking-delivery/overbound-New fixes; no list/index mutation. These historical passing records are not fresh qualification. S003tasks1-9passed, task10failed current resumed1681.2ms while Find gates and floor timing passed; task11pending. Preserve all IDs/failed timing records and requalify both required hosts on current final runtime. Existing Find behavior/source isolation must remain. Planning re-read S001/S002/S003 BUILD lifecycle heads and summaries: S001/S002 remain completed with24/16 passingtasks; S003 t1-t9passed/t10failed/t11notstarted. LLDrevision2 is nowapproved and is the operative contract; preserve all23original named tests, add focused scheduling tests underexistingtask10 and requirefreshfinalruntime evidence without relabelling historicalpasses.",
+      "findings": "S001 completed24tasks/42namedtests owns canonical TextDocument sc1, Milkdown/Crepe, source fidelity, exact-version proof handoffs, independent renderer/host validation, durable native recovery and click-only Send; keep1MiB/2MiB/300ms/150ms render/1500ms acknowledgement bounds. Native host verifier/document-owned executor unchanged. S002 completed16tasks/36namedtests owns saved-only list/index, cap10/cap20/3linepreview, guarded deletion and cross-story menu nonblocking-delivery/overbound-New fixes; no list/index mutation. These historical passing records are not fresh qualification. S003tasks1-9passed, task10failed current resumed1681.2ms while Find gates and floor timing passed; task11pending. Preserve all IDs/failed timing records and requalify both required hosts on current final runtime. Existing Find behavior/source isolation must remain. HLD7 is approved. S001 shared configureScratchSchema and configured worker are touched only to restore installed contextual default text escaping for confirmed ordinary trailing-space loss; fixed intent/proof/host/native/source ownership stays intact. S002 saved-only list, bounds and delete protections remain unchanged. S003task10 scheduling/control/Find-paint corrections are committed, but BUILDround19 failed current native authoring fidelity and incomplete current performance. Preserve original1681.2ms and every later failure/report; final qualification runs after repair on both versions. Planning reads the freshly approved LLD4 and HLD7, preserves original11taskIDs/tasks1-9/history and29namedtests, and adds only two approved task10 serializer regression subjects. The small runtime repair remains in S001-owned shared configuration under the explicit HLD7 permission; task10 stays L because safety/native/performance qualification remains integral. No new ISSUE or source/host predicate change.",
       "sources": [
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
@@ -603,7 +636,11 @@
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-DIAGNOSIS.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-DEFAULT-TEXT-PROTOTYPE.json"
       ]
     }
   },
@@ -648,7 +685,7 @@
       "id": "c7",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#7-test-strategy",
-      "quotedText": "Approved revision2 test strategy retains original Find/native/full1MiB subjects and adds renderer retirement/proof/readiness/failure/cold-base coverage; all20unique subjects mapped."
+      "quotedText": "Approved LLD4 test strategy retains all prior Find/native/full1MiB/scheduling subjects and adds shared-handler ownership, exact live/worker/host codec/refusal/bounds checks and explicit final-source two-host order; all24unique subjects mapped."
     },
     {
       "id": "c8",
@@ -660,7 +697,7 @@
       "id": "c9",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#3-contract-details",
-      "quotedText": "Approved LLDrevision2 createScratchBrowserValidator facade, lazy unaccepted retirement, exact accepted ticket pin, positive accept beforeauthorize and independent host/client proof invariants."
+      "quotedText": "Approved LLD4 retains createScratchBrowserValidator facade, lazy unaccepted retirement, exact accepted ticket pin, positive accept beforeauthorize and independent host/client proof invariants."
     },
     {
       "id": "c10",
@@ -673,6 +710,30 @@
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#8-migration",
       "quotedText": "Repair stays under existingopen task10, preserves tasks1-9/history/IDs and T10failed1681.2ms evidence, requires fresh both-host qualification and task11finalaudit beforeBUILDapproval."
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#3-contract-details",
+      "quotedText": "LLD4 configureScratchSchema uses public remarkStringifyOptionsCtx, copies options/handler map, removes only text override and restores installed contextual canonical text escaping. Preserve other handlers, fixed predicates/native source authority and wire/schema/version2."
+    },
+    {
+      "id": "c13",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#7-test-strategy",
+      "quotedText": "Two approved regression subjects cover immutable configuration ownership and exact live/worker/native-source canonical whitespace fidelity with unsupported transforms refused; complete final-source both-host native/performance order and existing thresholds retained."
+    },
+    {
+      "id": "c14",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#6-error-paths",
+      "quotedText": "Existing exact intent/source-spelling/protected-span checks reject marked/newline transformations and decimal aliases; preserve canonical source and copyable draft. Escaped UTF8 overflow remains refused under unchanged1MiB/2MiB bounds."
+    },
+    {
+      "id": "c15",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#8-migration",
+      "quotedText": "Approved HLD7/LLD4 permit only open task10 shared configured serializer compatibility repair; preserve task IDs/history/failures, require separate PLAN/build gates and current two-host qualification, no on-open rewrite, and safe older-rich-codec refusal on rollback."
     }
   ]
 }

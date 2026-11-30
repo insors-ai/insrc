@@ -147,6 +147,12 @@ export class LifecycleService {
 			} else if (op === 'review' && detail.review !== undefined) {
 				const counts = detail.review.counts;
 				outcome = { result: detail.review.verdict, summary: `reviewed by the ${detail.review.party}: ${detail.review.verdict}`, data: { counts } };
+			} else if (op === 'correct') {
+				// Marks this write as resolving the storage layer's own, unconditional prior-head integrity check
+				// (store.ts's writeUnlocked, independent of INTEGRITY_CHECKED above) -- without result:'conflict-resolved'
+				// that check refuses ANY write to a head whose stored hash already disagrees with its own content,
+				// which is exactly the state 'correct' exists to repair.
+				outcome = { result: 'conflict-resolved', summary: detail.reason ?? "reconciled a stale revision.contentHash with the artifact's current content" };
 			}
 
 			written = lifecycle;

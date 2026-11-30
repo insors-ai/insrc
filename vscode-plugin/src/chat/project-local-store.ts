@@ -213,7 +213,28 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
     warn(`could not read the known chat-session ids: ${e instanceof Error ? e.message : String(e)}`);
   }
   return {
-    ids: () => new Set(known),
+    // Re-read the file on every call (unioned with this process's notes): another window's
+    // later registration becomes visible to this window's keep-set/eviction decisions without
+    // a restart. A failed re-read falls back to the cached set.
+    ids: () => {
+      const out = new Set(known);
+      if (readHealthy) {
+        try {
+          if (fs.existsSync(file)) {
+            for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+              const id = line.trim();
+              if (id !== '') {
+                out.add(id);
+                persisted.add(id);
+              }
+            }
+          }
+        } catch {
+          /* keep the cached set */
+        }
+      }
+      return out;
+    },
     healthy: () => readHealthy,
     note(id) {
       if (id === '') return;

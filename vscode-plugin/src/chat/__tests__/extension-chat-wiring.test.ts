@@ -302,6 +302,7 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /createFileChatSessionStore\(\{ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'new sessions go to the verified project-local store, same cap and onEvict');
   assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
+  assert.match(b, /for \(const c of projectChatStoreRaw\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of otherProjectStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
   assert.match(b, /if \(!knownChatIds\.healthy\(\)\) return;/, 'an unhealthy (partial) registry never feeds the eviction guard');
   assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[projectChatStoreRaw, otherProjectStore, legacyChatStore\], knownChatIds\.ids\(\)\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
   // The sweep keeps the merged store's ids, the globally noted ids, and the ids the migration left in globalState.

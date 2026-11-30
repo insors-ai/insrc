@@ -279,6 +279,22 @@ test('known session ids: a FAILED append is retried on the next note, not skippe
   }
 });
 
+test('known session ids: ids() re-reads the file, so another window\'s LATER note is visible without a restart', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'chat-known-ids.txt');
+    const a = createKnownSessionIds(file);
+    a.note('s-1');
+    assert.deepEqual([...a.ids()], ['s-1']);
+    // Another window starts and notes a new id AFTER this instance was created.
+    const b = createKnownSessionIds(file);
+    b.note('s-2');
+    assert.ok(a.ids().has('s-2'), 'the running instance sees the other window\'s registration');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
   try {

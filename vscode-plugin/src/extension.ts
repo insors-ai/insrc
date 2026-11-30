@@ -729,6 +729,10 @@ export function activate(context: vscode.ExtensionContext): void {
     });
     // Write target first (wins duplicates), then the other project-side candidate, then legacy global.
     const chatStore = createMergedChatSessionStore(noteIds(projectChatStoreRaw), createMergedChatSessionStore(noteIds(otherProjectStore), legacyChatStore));
+    // Backfill the registry with heads the project-side stores ALREADY hold (written before the
+    // registry existed, or whose append failed before a restart): they must be protected too.
+    for (const c of projectChatStoreRaw.list()) knownChatIds.note(c.id);
+    for (const c of otherProjectStore.list()) knownChatIds.note(c.id);
     const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
     const chatProviders = createProviderRegistry({
       spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,

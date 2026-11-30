@@ -22,3 +22,19 @@ the T10 native qualification checks.
 IDs, timestamps, disposition and archive hashes. Both archives retain the
 original supervisor artifacts, runtime report, and coordinator journals and
 TAP. The earlier native success remains tied to its original source commit.
+
+## Serial OrbStack retry
+
+Linux ARM64 run `b9bca7bc-cc76-49f3-bc55-e226c1ea492f` passed on
+`24f81149b95b4535b3bfe1d6fe735647c3b14d19`, with UTM stopped and the host
+regression closed. The native shell was `dash`. Its cancellation fixture
+exercised SIGINT, SIGTERM and SIGHUP. Live acquisition, interrupted-publication
+recovery, same-inode zero-request reuse, app-only source preparation, manager
+inspection, and the isolated writable SDK all passed. The managed home was
+disposed, all 46 original command identities reconcile, and the foreground
+OrbStack shell exited 0. The VM was stopped normally.
+
+[Linux audit](linux-serial-audit.json) pins the input and output fingerprints
+and each member of [the raw archive](linux-serial-pass.tar.gz). The archive
+retains the original supervisor, runtime report, TAP and source-worker closure,
+receipt and inventory.

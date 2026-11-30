@@ -23,7 +23,7 @@ import type {
 
 export type LifecycleOperation =
 	| 'request-review' | 'review' | 'approve' | 'reject' | 'open-signoff' | 'signoff-changes' | 'signed-off'
-	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override';
+	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct';
 
 export interface Step {
 	readonly from: readonly Status[];
@@ -50,6 +50,8 @@ export const LIFECYCLE_TABLE: Readonly<Record<LifecycleOperation, Step>> = Objec
 	'mark-stale':      { from: NON_TERMINAL, to: 'same' },
 	'ack-stale':       { from: NON_TERMINAL, to: 'same' },
 	'record-override': { from: ['approved', 'in-signoff', 'signed-off'], to: 'same' },
+	/** Reconciles a stale revision.contentHash with the artifact's REAL current content (review r-s1, hash-mismatch repair) -- status-preserving like 'mark-stale'/'ack-stale', and deliberately excluded from `INTEGRITY_CHECKED` in lifecycle-service.ts so it can run against an artifact that check already refuses every other operation on. */
+	'correct':         { from: NON_TERMINAL, to: 'same' },
 });
 
 export const LIFECYCLE_OPERATIONS = Object.keys(LIFECYCLE_TABLE) as readonly LifecycleOperation[];
@@ -188,6 +190,8 @@ export interface TransitionDetail {
 	readonly reason?:        string | undefined;
 	/** A unit's completion freezes a dependent record whatever its status. */
 	readonly cascade?:       boolean | undefined;
+	/** For 'correct': the artifact's own CURRENT description/payload, so nextLifecycle can recompute revision.contentHash via contentHash() against what is actually on disk -- not whatever the stale revision already claims. */
+	readonly correct?:      { readonly description: string; readonly payload: { readonly body: unknown; readonly citations: unknown } } | undefined;
 }
 
 
@@ -271,6 +275,10 @@ export function nextLifecycle(a: Pick<Artifact<unknown>, 'id' | 'lifecycle'>, op
 			need(detail.reason, op, 'a reason');
 			const { stale: _cleared, ...rest } = lc;
 			return { ...rest, status };
+		}
+		case 'correct': {
+			const c = need(detail.correct, op, "the artifact's current description and payload");
+			return { ...lc, status, revision: { number: revision + 1, contentHash: contentHash(c.description, c.payload), at, by } };
 		}
 		default:
 			return { ...lc, status };

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LIFECYCLE_OPERATIONS, LIFECYCLE_TABLE, assertLegalStatusChange, nextLifecycle } from '../lifecycle.js';
+import { LIFECYCLE_OPERATIONS, LIFECYCLE_TABLE, assertLegalStatusChange, checkHeadIntegrity, contentHash, nextLifecycle } from '../lifecycle.js';
 import type { LifecycleOperation } from '../lifecycle.js';
 import { IllegalTransitionError } from '../types.js';
 import type { Actor, Lifecycle, Operation, Status } from '../types.js';
@@ -13,7 +13,7 @@ const ref = { entityId: 'x', type: 'ISSUE', relation: 'cites' as const };
 
 describe('lifecycle table', () => {
 	it('every lifecycle operation from every status lands where the closed table says or throws IllegalTransitionError', () => {
-		assert.equal(LIFECYCLE_OPERATIONS.length, 14);
+		assert.equal(LIFECYCLE_OPERATIONS.length, 15);
 		assert.equal(STATUSES.length, 10);
 		for (const op of LIFECYCLE_OPERATIONS) {
 			for (const from of STATUSES) {
@@ -53,5 +53,30 @@ describe('Operation union', () => {
 	it("includes 'correct' as a valid literal", () => {
 		const op: Operation = 'correct';
 		assert.equal(op, 'correct');
+	});
+});
+
+describe("the 'correct' lifecycle operation", () => {
+	it("LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'", () => {
+		// NON_TERMINAL is private to lifecycle.ts; 'mark-stale'/'ack-stale'/'withdraw' etc already share that same array.
+		assert.deepEqual(LIFECYCLE_TABLE['correct'].from, LIFECYCLE_TABLE['mark-stale'].from);
+		assert.equal(LIFECYCLE_TABLE['correct'].to, 'same');
+	});
+
+	it("nextLifecycle(op='correct') recomputes revision.contentHash via contentHash() and checkHeadIntegrity reports {ok:true} afterward", () => {
+		const lc: Lifecycle = { ...emptyLifecycle(1), status: 'approved', revision: { number: 1, contentHash: 'stale-hash-from-before-a-hand-edit', at: 't0', by } };
+		const description = 'a task description';
+		const payload = { body: { summary: 'the corrected body' }, citations: [] };
+		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: lc };
+		const next = nextLifecycle(base, 'correct', by, 't1', { correct: { description, payload } });
+		assert.equal(next.status, 'approved');
+		assert.equal(next.revision.number, 2);
+		assert.equal(next.revision.contentHash, contentHash(description, payload));
+		assert.equal(checkHeadIntegrity({ description, payload, lifecycle: next }).ok, true);
+	});
+
+	it("nextLifecycle(op='correct') without detail.correct throws IllegalTransitionError", () => {
+		const base = { id: 'TASK-0123456789abcdef-s1-t1', lifecycle: { ...emptyLifecycle(1), status: 'approved' } };
+		assert.throws(() => nextLifecycle(base, 'correct', by, 't1'), IllegalTransitionError);
 	});
 });

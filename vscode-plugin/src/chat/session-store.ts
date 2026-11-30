@@ -675,11 +675,13 @@ export interface PromotionLog {
 export interface VerifiedStoreDeps {
   readonly local: ChatSessionStore;
   readonly fallback: ChatSessionStore;
-  /** Throttled git verification of the local root (real check-ignore + ls-files). */
+  /**
+   * Git verification of the local root (real check-ignore + ls-files). Consulted before EVERY
+   * write routing — pass a THROTTLED checker (one shared cache!): the local store's writeGuard
+   * and read-repair switch must read the SAME cached verdict, or the router and the guard could
+   * disagree and a write would be refused instead of redirected (and silently dropped).
+   */
   readonly isLocalSafe: () => boolean;
-  readonly now?: () => number;
-  /** Re-verify at most this often; default 30 s. */
-  readonly recheckMs?: number;
   readonly warn?: (msg: string) => void;
   readonly promoted?: PromotionLog | undefined;
 }
@@ -696,20 +698,18 @@ export interface VerifiedStoreDeps {
  * that object whole — no row is dropped.
  */
 export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
-  const now = deps.now ?? Date.now;
-  const recheckMs = deps.recheckMs ?? 30_000;
-  let safe = true;
-  let lastCheck = -Infinity;
+  // No cache of our own: isLocalSafe is the caller's (shared, throttled) verdict, consulted on
+  // every routing so the router and the local store's writeGuard can never disagree.
+  let wasSafe = true;
   const localSafe = (): boolean => {
-    if (now() - lastCheck >= recheckMs) {
-      lastCheck = now();
-      try {
-        safe = deps.isLocalSafe();
-      } catch {
-        safe = false;
-      }
-      if (!safe) deps.warn?.('the project-local chat dir failed git verification; routing new writes to the private fallback');
+    let safe: boolean;
+    try {
+      safe = deps.isLocalSafe();
+    } catch {
+      safe = false;
     }
+    if (!safe && wasSafe) deps.warn?.('the project-local chat dir failed git verification; routing new writes to the private fallback');
+    wasSafe = safe;
     return safe;
   };
   const target = (): ChatSessionStore => (localSafe() ? deps.local : deps.fallback);

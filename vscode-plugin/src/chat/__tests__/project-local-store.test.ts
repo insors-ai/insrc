@@ -15,6 +15,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  areSessionFilesIgnored,
   chatSessionsExcludePattern,
   createKnownSessionIds,
   ensureGitInfoExclude,
@@ -221,7 +222,25 @@ test('resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole re
     const warnings: string[] = [];
     const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
     assert.equal(got, '/fallback/private', 'temp write files count too: a rename source git can stage means unsafe');
-    assert.ok(warnings.some((w) => w.includes('probe.head.json.0.1.tmp')), 'the failing probe is named');
+    assert.ok(warnings.some((w) => /probe-[0-9a-f]+\.head\.json\.\d+\.\d+\.tmp/.test(w)), 'the failing (randomly-named) head-temp probe is named');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a filename-specific gitignore exception evades the random probes but is caught by the write-time guard on the REAL names', () => {
+  const root = tempRepo();
+  try {
+    // Unignore the dir, ignore everything in it, then re-allow ONE specific transcript name —
+    // the random dir-level probes stay ignored, so activation-time verification passes...
+    writeFileSync(join(root, '.gitignore'), '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*\n!/.insrc/chat-sessions/live.rows.ndjson\n');
+    git(root, ['add', '.gitignore']);
+    git(root, ['commit', '-qm', 'one-name-exception']);
+    const got = resolveProjectSessionsRoot(root, '/fallback/private');
+    assert.equal(got, projectChatSessionsRoot(root), 'dir-level verification passes: no probe is stageable, nothing is tracked');
+    // ...but the write-time guard checks the ACTUAL names of the session being written:
+    assert.equal(areSessionFilesIgnored(root, 'live'), false, 'live.rows.ndjson is stageable: the write of session "live" is refused');
+    assert.equal(areSessionFilesIgnored(root, 'other'), true, 'every other session name is fully ignored');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -200,28 +200,27 @@ test('createVerifiedStore: writes go to the local root while git verification ho
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
   let safe = true;
-  let clock = 0;
   const warnings: string[] = [];
-  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, now: () => clock, recheckMs: 30_000, warn: (m) => warnings.push(m) });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, warn: (m) => warnings.push(m) });
   // safe: new sessions land in local
   const s1 = store.create('claude');
   assert.ok(local.get(s1.id), 'safe: write went to the local root');
   assert.equal(fallback.get(s1.id), undefined);
   // in-session rule change: verification now fails (throttled re-check fires after recheckMs)
   safe = false;
-  clock += 31_000;
   const s2 = store.create('codex');
   assert.equal(local.get(s2.id), undefined, 'unsafe: write redirected away from the local root');
   assert.ok(fallback.get(s2.id), 'unsafe: write went to the private fallback');
   assert.ok(warnings.some((w) => w.includes('failed git verification')));
   // reads see both
   assert.equal(store.list().length, 2);
-  // throttling: within recheckMs the verdict is not re-asked
+  // the verifier is consulted before EVERY write (throttling is the shared delegate's job —
+  // the router must never hold a verdict of its own that the local writeGuard cannot see)
   let checks = 0;
-  const store2 = createVerifiedStore({ local, fallback, isLocalSafe: () => { checks++; return true; }, now: () => clock, recheckMs: 30_000 });
+  const store2 = createVerifiedStore({ local, fallback, isLocalSafe: () => { checks++; return true; } });
   store2.create('vibe');
   store2.create('vibe');
-  assert.equal(checks, 1, 'verification is throttled');
+  assert.equal(checks, 2, 'consulted per write, no cache of its own');
 });
 
 test('createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction', () => {
@@ -290,8 +289,7 @@ test('createVerifiedStore: a promoted session keeps the fallback as its home aft
   };
   const promoted = memPromotionLog();
   let safe = false;
-  let clock = 0;
-  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, now: () => clock, recheckMs: 1_000, promoted });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted });
   const old = localRaw.create('claude');
   addRow(localRaw, old.id, '2026-01-01T00:00:00.000Z');
   // Continuing it while unsafe seeds the fallback and records the handoff.
@@ -300,9 +298,8 @@ test('createVerifiedStore: a promoted session keeps the fallback as its home aft
   store.save(s);
   assert.ok(promoted.ids().has(old.id), 'handoff recorded');
   assert.equal(localWrites, 0, 'the unsafe-period continuation never wrote to the local root');
-  // The local root verifies safe again (the throttled re-check fires).
+  // The local root verifies safe again.
   safe = true;
-  clock += 2_000;
   addRow(store, old.id, '2026-01-01T00:00:02.000Z');
   assert.equal(localWrites, 0, 'the promoted session is NOT rerouted to the recovered local root');
   assert.equal(fallback.get(old.id)?.transcript.length, 3, 'the append landed where reads look: the fallback home');

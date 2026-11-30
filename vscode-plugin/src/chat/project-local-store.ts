@@ -9,8 +9,10 @@
  * so the tests can drive it with the node fs / real git against temp dirs.
  */
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { sessionFileName } from './session-output.js';
 
 export interface ProjectLocalFs {
   statSync(path: string): { isDirectory(): boolean; isFile(): boolean } | undefined;
@@ -34,11 +36,16 @@ export function projectChatSessionsRoot(projectRoot: string): string {
 }
 
 /**
- * The ACTUAL file names the session store writes under its root, probed with real `git
+ * The ACTUAL file kinds the session store writes under its root, probed with real `git
  * check-ignore`: the head, the rows, and the temporary file `writeWhole` renames over the target
- * (`<name>.<pid>.<seq>.tmp`). A per-file gitignore exception can unignore exactly one of these.
+ * (`<name>.<pid>.<seq>.tmp`). The probe NAMES are randomized on every verification — fixed names
+ * could be unignored one by one by a filename-specific gitignore exception while real transcripts
+ * stay stageable, so each probe carries a fresh random stem no exception can name.
  */
-export const SESSION_PROBE_NAMES = ['probe.head.json', 'probe.rows.ndjson', 'probe.head.json.0.1.tmp', 'probe.rows.ndjson.0.1.tmp'] as const;
+export function sessionProbeNames(rand: () => string = () => randomBytes(6).toString('hex')): string[] {
+  const stem = `probe-${rand()}`;
+  return [`${stem}.head.json`, `${stem}.rows.ndjson`, `${stem}.head.json.0.1.tmp`, `${stem}.rows.ndjson.0.1.tmp`];
+}
 
 /** Canonicalize a path, never throwing: a missing/unavailable workspace falls back to the path as given. */
 export function canonicalPath(p: string, realpath: (x: string) => string = realpathSync): string {
@@ -131,6 +138,42 @@ export function isGitIgnored(repoRoot: string, relPath: string, run: RunStatus =
   }
 }
 
+/**
+ * True when git ignores EVERY given repo-relative path under `repoRoot` — one batched
+ * `git check-ignore` call (it prints exactly the ignored paths; exits 1 when none are).
+ */
+export function areGitPathsIgnored(repoRoot: string, relPaths: readonly string[], run: RunOutput = gitOutput): boolean {
+  if (relPaths.length === 0) return true;
+  const posix = relPaths.map((p) => p.split(sep).join('/'));
+  try {
+    // One batched call: check-ignore prints exactly the ignored paths (exit 0 when at least one
+    // is ignored, exit 1 when none is — which throws here and means not verifiably safe).
+    const out = run(['check-ignore', '--', ...posix], repoRoot);
+    const ignored = new Set(out.split('\n').map((l) => l.trim()).filter((l) => l !== ''));
+    return posix.every((p) => ignored.has(p));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * ISSUE-b16c94b48deb035a: write-time guard for ONE session — the ACTUAL file names that session
+ * writes (head, rows, and both `writeWhole` temp names), checked with a real `git check-ignore`.
+ * The activation-time probes use random stems, so a filename-specific gitignore exception can
+ * only be caught here, against the real names. Outside any git repo nothing can stage the files.
+ */
+export function areSessionFilesIgnored(workspaceRoot: string, sessionId: string, fs: ProjectLocalFs = nodeFs, run: RunOutput = gitOutput): boolean {
+  const repoRoot = findRepoRoot(workspaceRoot, fs);
+  if (repoRoot === undefined) return true;
+  const rel = relative(repoRoot, projectChatSessionsRoot(workspaceRoot));
+  const base = `${rel}/${sessionFileName(sessionId)}`;
+  return areGitPathsIgnored(
+    repoRoot,
+    [`${base}.head.json`, `${base}.rows.ndjson`, `${base}.head.json.${process.pid}.1.tmp`, `${base}.rows.ndjson.${process.pid}.1.tmp`],
+    run,
+  );
+}
+
 /** Runs a command and returns its stdout (injectable for tests). */
 export type RunOutput = (args: readonly string[], cwd: string) => string;
 
@@ -204,7 +247,7 @@ export function resolveProjectSessionsRoot(
     // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns. Probe the
     // ACTUAL file kinds the store writes (head, rows, temp-write), because a higher-priority
     // .gitignore can unignore exactly one of them.
-    for (const probe of SESSION_PROBE_NAMES) {
+    for (const probe of sessionProbeNames()) {
       if (!isGitIgnored(repoRoot, `${rel}/${probe}`, run)) {
         warn(`git does not ignore ${rel}/${probe} under ${repoRoot}; storing chat sessions in the private fallback instead`);
         return fallbackRoot;

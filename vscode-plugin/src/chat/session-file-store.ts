@@ -118,11 +118,12 @@ export interface FileStoreDeps {
   readonly repairOnRead?: (() => boolean) | undefined;
   /**
    * ISSUE-b16c94b48deb035a: checked before EVERY write (save/append/setStatus/create, and the
-   * cap eviction inside save). When it returns false the write is refused (logged, no-op) — a
+   * cap eviction inside save), with the session id — so the guard can check-ignore the ACTUAL
+   * file names that write. When it returns false the write is refused (logged, no-op) — a
    * store over a root that failed git verification must not persist anything there, whatever
    * cached verdict the caller routed on.
    */
-  readonly writeGuard?: (() => boolean) | undefined;
+  readonly writeGuard?: ((sessionId: string) => boolean) | undefined;
 }
 
 export const HEAD_SUFFIX = '.head.json';
@@ -340,7 +341,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   };
 
   const save = (incoming: ChatSession): void => {
-    if (deps.writeGuard !== undefined && !deps.writeGuard()) {
+    if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
       log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
       return;
     }

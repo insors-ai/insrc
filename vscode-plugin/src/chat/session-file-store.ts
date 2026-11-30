@@ -182,9 +182,9 @@ export function writeWhole(fs: SessionFilesFs, path: string, data: string): void
  * A session's head: every field it carries except the transcript, so a field added to ChatSession
  * later is kept without a change here.
  */
-export function headOf(s: ChatSession, savedAt: string): SessionHead {
+export function headOf(s: ChatSession, savedAt: string, rowsOnDisk?: number): SessionHead {
   const { transcript, ...fields } = s;
-  return { ...fields, v: 1, updatedAt: updatedAtOf(s), rows: transcript.length, savedAt };
+  return { ...fields, v: 1, updatedAt: updatedAtOf(s), rows: rowsOnDisk ?? transcript.length, savedAt };
 }
 
 /** A head file's record, or undefined when the file is missing, not JSON, or not a session head. */
@@ -360,7 +360,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         fs.remove(p.head); // the head first: a session without a head is not a session
         fs.remove(p.rows);
       } catch (err) {
+        // A FAILED deletion is not an eviction: do not report it (a promoted id's healthy local
+        // copy must not be suppressed over it).
         log?.warn(`[chat] files of evicted session ${head.id} not removed: ${err instanceof Error ? err.message : String(err)}`);
+        continue;
       }
       cache.delete(head.id);
       rowsSeen.delete(head.id);
@@ -412,9 +415,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       t === undefined
         ? headStat !== undefined || rowsStat !== undefined
         : s.transcript.length < t.count || (t.count > 0 && (headStat === undefined || onDisk < seen));
+    let rowsOnDisk: number;
     if (whole) {
       writeWhole(fs, p.rows, rowLines(s.transcript));
       tracked.set(s, { count: s.transcript.length });
+      rowsOnDisk = s.transcript.length;
     } else {
       const count = t?.count ?? 0;
       let fresh = s.transcript.slice(count);
@@ -424,20 +429,31 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         stale.add(s);
         if (cache.get(s.id)?.session === s) cache.delete(s.id);
       }
-      // Append only this object's rows the file does NOT already hold (by content): a row another
-      // writer persisted must not be duplicated — the dedupe cannot rely on onDisk > seen, since
-      // a get() between the other writer's append and this save refreshes rowsSeen.
-      if (fresh.length > 0 && t !== undefined) {
-        const onDiskKeys = new Set(readRows(fs, p.rows, log).rows.map(stableContentKey));
-        fresh = fresh.filter((r) => !onDiskKeys.has(stableContentKey(r)));
+      // Append only this object's rows the file does NOT already hold (by content), and dedupe
+      // within the batch too: a row another writer persisted — or this object repeats — must not
+      // be duplicated. The disk-content check cannot rely on onDisk > seen, since a get() between
+      // the other writer's append and this save refreshes rowsSeen.
+      const have = t !== undefined ? readRows(fs, p.rows, log).rows : [];
+      const onDiskKeys = new Set(have.map(stableContentKey));
+      const batchKeys = new Set<string>();
+      if (t !== undefined) {
+        fresh = fresh.filter((r) => {
+          const k = stableContentKey(r);
+          if (onDiskKeys.has(k) || batchKeys.has(k)) return false;
+          batchKeys.add(k);
+          return true;
+        });
       }
       if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
+      rowsOnDisk = have.length + fresh.length;
       // Advanced as soon as the rows are on disk: a head write that fails below must not make the
       // next save write them again.
       tracked.set(s, { count: s.transcript.length });
     }
     rowsSeen.set(s.id, fs.stat(p.rows)?.size ?? 0);
-    writeWhole(fs, p.head, JSON.stringify(headOf(s, now())));
+    // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
+    // fresh reader would treat the session as damaged (rows file shorter than head.rows).
+    writeWhole(fs, p.head, JSON.stringify(headOf(s, now(), rowsOnDisk)));
     remember(s, p);
     if (headStat === undefined) {
       try {

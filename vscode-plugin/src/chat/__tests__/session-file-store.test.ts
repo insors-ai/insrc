@@ -393,6 +393,42 @@ test('a stale tracked object saving a row another writer already persisted does 
   assert.deepEqual(rowsOnDisk(fake, s.id), [row(0), row(1)], 'the already-persisted row is not duplicated');
 });
 
+test('a save whose fresh rows are all duplicates leaves head.rows matching the disk (the session stays readable)', () => {
+  const { store, fake } = makeStore();
+  const s = store.create('claude');
+  store.append(s.id, row(0));
+  const held = store.get(s.id)!;
+  void store.get(s.id); // the verified store's save() calls get() first
+  held.transcript.push(row(0)); // identical content again — deduped within the batch too
+  store.save(held);
+  assert.equal(rowsOnDisk(fake, s.id).length, 1, 'disk holds one row');
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 1, 'head.rows matches the rows actually on disk, not the object length');
+  const reread = makeStore({ fake }).store;
+  assert.equal(reread.get(s.id)?.transcript.length, 1, 'a fresh store reads the session (not damaged)');
+});
+
+test('onEvict fires only when the eviction actually removed the files', () => {
+  const fake = fakeSessionFs();
+  const evicted: string[] = [];
+  let tick = 0;
+  const store = createFileChatSessionStore({
+    root: ROOT,
+    fs: fake.fs,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(),
+    genId: () => `s${++nextId}`,
+    maxSessions: 1,
+    onEvict: (id) => evicted.push(id),
+  });
+  store.create('claude');
+  fake.failOn = (c) => (c.op === 'remove' ? new Error('EPERM') : undefined);
+  store.create('codex'); // cap eviction of the first: the deletion FAILS
+  assert.deepEqual(evicted, [], 'a failed deletion is not reported as an eviction');
+  fake.failOn = undefined;
+  store.create('vibe'); // now the deletions succeed
+  assert.equal(evicted.length, 2, 'successful evictions are reported');
+});
+
 test('an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id', () => {
   const fake = fakeSessionFs();
   const id = 'weird/id: with spaces & ünï.json';
@@ -580,12 +616,13 @@ test('with maxSessions set, a save that creates a new session removes the sessio
   assert.deepEqual(c.evicted, [s2.id, s1.id, s3.id, extra1.id]);
   assert.deepEqual(c.store.list().map((x) => x.id).sort(), [extra2.id, s4.id].sort());
 
-  // A failing remove is logged, onEvict is still called, and the save succeeds.
+  // A failing remove is logged, onEvict is NOT called (a failed deletion is not an eviction),
+  // and the save succeeds.
   c.fake.failOn = (call) => (call.op === 'remove' ? new Error('EBUSY') : undefined);
   const s5 = mk(c.store, 'fifth');
   c.fake.failOn = undefined;
   assert.ok(c.fake.files.has(headPath(s5.id)), 'the save succeeded');
-  assert.equal(c.evicted.at(-1), extra2.id);
+  assert.equal(c.evicted.at(-1), extra1.id, 'the failed deletion of extra2 was not reported');
   assert.ok(c.warns.some((w) => /not removed: EBUSY/.test(w)));
   // A throwing onEvict does not break the save either.
   const angry = createFileChatSessionStore({ root: ROOT, fs: c.fake.fs, maxSessions: 1, genId: () => `s${++nextId}`, onEvict: () => { throw new Error('boom'); } });

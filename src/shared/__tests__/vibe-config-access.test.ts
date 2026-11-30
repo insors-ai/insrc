@@ -1219,3 +1219,27 @@ test('upsertServer refuses rather than silently reporting \'unchanged\' when the
   assert.ok('kind' in result && result.kind === 'refused', 'a request exactly matching the FIRST duplicate must still refuse, not silently report unchanged');
   assert.equal(readFileSync(path, 'utf8'), originalText, 'an ambiguous duplicate is never silently treated as a no-op');
 });
+
+test('removeServer preserves a standalone comment that documents the NEXT [[mcp_servers]] entry, rather than deleting it along with the PRECEDING entry being removed -- a comment conventionally documents the header that follows it, not the one before (code review finding 1, round 7)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n\n# docs server: read-only endpoint\n[[mcp_servers]]\nname = "docs"\ncommand = "d"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /# docs server: read-only endpoint\n\[\[mcp_servers]]\nname = "docs"/, 'the comment documenting docs survives, immediately preceding its own header');
+  assert.doesNotMatch(finalText, /name = "insrc"/, 'insrc itself is still gone');
+});
+
+test('removeServer preserves a standalone comment that documents an UNRELATED table following the removed entry\'s own sub-table, rather than deleting it along with that sub-table (code review finding 1, round 7)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n\n[mcp_servers.env]\nFOO = "bar"\n\n# documents the other table below\n[other]\nkey = "value"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const finalText = readFileSync(path, 'utf8');
+  assert.match(finalText, /# documents the other table below\n\[other]\nkey = "value"/, 'the comment documenting [other] survives, immediately preceding its own header');
+  const parsed = parseToml(finalText) as { mcp_servers?: unknown; other?: { key?: string } };
+  assert.equal(parsed.mcp_servers, undefined, 'insrc and its own env sub-table are both gone');
+  assert.equal(parsed.other?.key, 'value');
+});

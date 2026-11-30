@@ -308,26 +308,55 @@ function preambleDefinesMcpServers(lines: readonly string[], sections: readonly 
  *  span into two "sections" and corrupt whichever one gets edited. Every
  *  key line (inside or outside a tracked section) therefore has its entire
  *  value span, via valueEndLineIndex, consumed as one unit before the next
- *  line is even tested against HEADER_RE. */
+ *  line is even tested against HEADER_RE.
+ *
+ *  A comment or blank line is NOT committed into the current section's own
+ *  body/endIndex as soon as it is seen -- it is buffered in `pending` until
+ *  either a REAL key line for this same section follows (proving it truly
+ *  belongs here, e.g. a comment between two of the section's own fields)
+ *  or EOF is reached with nothing further (the section is still the last
+ *  thing in the file, so a trailing comment has nowhere else to belong).
+ *  If a NEW header is encountered first, `pending` is discarded without
+ *  being committed, leaving those lines un-owned by either section --
+ *  review r7 finding 1, live-confirmed: a comment conventionally documents
+ *  the header that FOLLOWS it, not the one before, so the original
+ *  eager-commit behavior (absorb every line up to the next header into the
+ *  PRECEDING section) deleted a comment documenting the next server or
+ *  table whenever the entry it immediately preceded was removed. Leaving
+ *  such lines un-owned means neither section's own removable span ever
+ *  includes them, so they survive untouched regardless of which section a
+ *  caller later removes or replaces. */
 function parseSections(lines: readonly string[]): TomlSection[] {
   const sections: TomlSection[] = [];
   let current: TomlSection | undefined;
+  let pending: number[] = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i]!;
     const header = HEADER_RE.exec(line);
     if (header !== null) {
+      pending = [];
       current = { segments: splitDottedKey(header[2]!), isArray: header[1] === '[[', headerIndex: i, endIndex: i + 1, body: [] };
       sections.push(current);
       i += 1;
       continue;
     }
     const key = lineKeySegments(line);
-    const end = key === undefined ? i : valueEndLineIndex(lines, i, key.valueStart);
+    if (key === undefined) {
+      pending.push(i);
+      i += 1;
+      continue;
+    }
+    const end = valueEndLineIndex(lines, i, key.valueStart);
     if (current !== undefined) {
+      for (const p of pending) { current.body.push(lines[p]!); current.endIndex = p + 1; }
+      pending = [];
       for (let j = i; j <= end; j++) { current.body.push(lines[j]!); current.endIndex = j + 1; }
     }
     i = end + 1;
+  }
+  if (current !== undefined) {
+    for (const p of pending) { current.body.push(lines[p]!); current.endIndex = p + 1; }
   }
   return sections;
 }
@@ -408,32 +437,41 @@ function entryBodyLines(entry: VibeConfigEntry): string[] {
 
 /** Decode a basic (double-quoted) TOML string's own escapes EXACTLY as the
  *  real smol-toml dependency's own grammar does (verified against its own
- *  source, `node_modules/smol-toml/dist/primitive.js`): the named ones TOML
- *  defines (`\b \t \n \f \r \" \\`), its two Unicode forms (`\uXXXX` 4 hex
- *  digits, `\UXXXXXXXX` 8 hex digits), PLUS the two forms that are not real
- *  TOML spec but that smol-toml leniently accepts anyway -- `\xHH` (2 hex
- *  digits, review r5 finding 2, live-confirmed: smol-toml decodes
- *  `"\x63ommand"` to the key `command`) and `\e` (decodes to U+001B ESC,
- *  review r6 finding 1, live-confirmed: smol-toml decodes
- *  `"mcp_s\ervers"` to `"mcp_s\x1brvers"`). smol-toml's own grammar accepts
- *  EXACTLY these 11 forms and nothing else -- any other escape is a parse
- *  error there, so this decoder's own `default` branch (reached only for an
- *  escape none of the recognized cases match) must never invent a
- *  plausible-looking decoded character for one: `\e`, decoded through the
- *  OLD default behavior (append the escaped character itself, dropping the
- *  backslash) rather than ESC, happened to reconstruct the exact literal
- *  text "mcp_servers" from an unrelated quoted key -- a coincidental
- *  collision with a MANAGED key name that made `removeServer`'s ownership
- *  scan treat an unrelated table as mcp_servers' own sub-table and delete
- *  it. The `default` branch now keeps the escape sequence's own original,
- *  un-decoded text (backslash included) rather than guessing: a real
- *  backslash can only ever appear in valid TOML content as part of a
- *  recognized escape (any other appearance is itself a parse error this
- *  module only ever runs against already-confirmed-parseable text), so a
- *  literal un-decoded `\` in this decoder's OWN output can never coincide
- *  with any real, fully-decoded key or value text -- eliminating this
- *  whole class of accidental-collision bug regardless of which further
- *  escape form a future smol-toml version might add. */
+ *  source, `node_modules/smol-toml/dist/primitive.js`): the named ones
+ *  (`\b \t \n \f \r \e \" \\`) plus the hex-digit forms (`\xHH` 2 hex
+ *  digits, `\uXXXX` 4 hex digits, `\UXXXXXXXX` 8 hex digits) -- `\e` and
+ *  `\x` are TOML 1.1 spec (not merely smol-toml's own leniency; confirmed
+ *  against <https://toml.io/en/v1.1.0#string>), this module's own prior
+ *  comment calling them non-standard was itself wrong (review r7 finding
+ *  2). smol-toml's own grammar accepts EXACTLY these 11 forms and nothing
+ *  else -- any other escape is a parse error there, so this decoder is
+ *  only ever invoked (via `splitDottedKey`/`lineKeySegments`, from
+ *  `parseSections`/`mergeEntryBody`/etc.) on text some caller has already
+ *  confirmed parses with the real parser; every escape it actually
+ *  encounters in practice must therefore be one of these 11, making the
+ *  `default` branch below effectively unreachable on real input.
+ *
+ *  That branch still matters precisely because "effectively unreachable"
+ *  is not a proof: review r6 finding 1 found that the OLD default behavior
+ *  (decode an unrecognized escape by appending the escaped character
+ *  itself, dropping the backslash) decoded `\e` -- a form this decoder did
+ *  not yet recognize at the time -- to `'e'`, which for the quoted key
+ *  `"mcp_s\ervers"` coincidentally reconstructed the exact literal text
+ *  "mcp_servers", the array's own MANAGED key name, out of an unrelated
+ *  quoted key; `removeServer`'s ownership scan then treated an unrelated
+ *  table as mcp_servers' own sub-table and deleted it. The fix is not
+ *  simply "recognize `\e` too" (today's fix would just become tomorrow's
+ *  bug for the NEXT unrecognized form) -- the `default` branch itself now
+ *  keeps the escape's own un-decoded text (backslash included) rather
+ *  than guessing a character, so ANY escape form this decoder does not
+ *  yet recognize decodes to something that still contains a literal `\`
+ *  and can never equal a managed key name (`mcp_servers`, `name`,
+ *  `command`, `args`) or any other key this module compares a decoded
+ *  segment against, none of which legitimately contain a backslash
+ *  themselves. This does not claim a decoded backslash is impossible in
+ *  general -- the recognized `\\` escape decodes to a real backslash too
+ *  -- only that it can never appear in the SPECIFIC fixed set of ASCII
+ *  identifiers this module matches decoded segments against. */
 function decodeTomlBasicString(inner: string): string {
   let out = '';
   for (let i = 0; i < inner.length; i++) {

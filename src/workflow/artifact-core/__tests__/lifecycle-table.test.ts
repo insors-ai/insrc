@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LIFECYCLE_OPERATIONS, LIFECYCLE_TABLE, assertLegalStatusChange, nextLifecycle } from '../lifecycle.js';
 import type { LifecycleOperation } from '../lifecycle.js';
 import { IllegalTransitionError } from '../types.js';
-import type { Actor, Lifecycle, Status } from '../types.js';
+import type { Actor, Lifecycle, Operation, Status } from '../types.js';
 import { emptyLifecycle } from '../decode.js';
 
 const STATUSES: readonly Status[] = ['draft', 'pending-review', 'approved', 'in-signoff', 'changes-requested', 'signed-off', 'rejected', 'completed', 'withdrawn', 'superseded'];
@@ -46,5 +46,12 @@ describe('lifecycle table', () => {
 			if (legal) assert.equal(call().status, 'withdrawn'); else assert.throws(call, IllegalTransitionError);
 		}
 		assert.equal(nextLifecycle({ id: 'PLAN-0123456789abcdef-s1', lifecycle: { ...lc, status: 'approved' } }, 'supersede', by, 't', { supersededBy: ref }).status, 'superseded');
+	});
+});
+
+describe('Operation union', () => {
+	it("includes 'correct' as a valid literal", () => {
+		const op: Operation = 'correct';
+		assert.equal(op, 'correct');
 	});
 });

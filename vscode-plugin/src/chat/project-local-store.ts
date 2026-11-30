@@ -201,26 +201,33 @@ export function trackedFilesUnder(repoRoot: string, rel: string, run: RunOutput 
 
 /**
  * Make sure the enclosing repo's `.git/info/exclude` carries the anchored chat-sessions pattern for
- * this workspace, creating the file (and `info/`) when needed. Idempotent; a no-op outside a git
- * repo. Never throws — a failure here must not block activation, it is only reported through `warn`.
+ * this workspace, creating the file (and `info/`) when needed. Idempotent. Returns TRUE only when
+ * the pattern is verifiably present in the exclude file afterwards (re-read after writing) — the
+ * caller must treat false as "the anchored rule is NOT in place" and fall back. Outside a git repo
+ * it is a no-op returning false. Never throws — a failure is reported through `warn` and returned.
  */
-export function ensureGitInfoExclude(workspaceRoot: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): void {
+export function ensureGitInfoExclude(workspaceRoot: string, fs: ProjectLocalFs = nodeFs, warn: (msg: string) => void = () => {}): boolean {
   try {
     // The workspace may be a subdirectory of the repo: walk up to the root that carries .git.
     const repoRoot = findRepoRoot(workspaceRoot, fs);
-    if (repoRoot === undefined) return;
+    if (repoRoot === undefined) return false;
     const gitDir = resolveGitDir(repoRoot, fs);
-    if (gitDir === undefined) return;
+    if (gitDir === undefined) return false;
     const pattern = chatSessionsExcludePattern(repoRoot, workspaceRoot);
     const infoDir = join(gitDir, 'info');
     const excludeFile = join(infoDir, 'exclude');
     fs.mkdirSync(infoDir, { recursive: true });
     const current = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, 'utf8') : '';
-    if (current.split('\n').some((line) => line.trim() === pattern)) return;
-    const prefix = current === '' || current.endsWith('\n') ? '' : '\n';
-    fs.appendFileSync(excludeFile, `${prefix}${pattern}\n`, 'utf8');
+    if (!current.split('\n').some((line) => line.trim() === pattern)) {
+      const prefix = current === '' || current.endsWith('\n') ? '' : '\n';
+      fs.appendFileSync(excludeFile, `${prefix}${pattern}\n`, 'utf8');
+    }
+    // Verify by re-reading: the rule must actually be present, not merely written.
+    const after = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, 'utf8') : '';
+    return after.split('\n').some((line) => line.trim() === pattern);
   } catch (e) {
     warn(`could not add the chat-sessions exclude to .git/info/exclude: ${e instanceof Error ? e.message : String(e)}`);
+    return false;
   }
 }
 
@@ -246,7 +253,13 @@ export function resolveProjectSessionsRoot(
       warn(`no git repository found above ${workspaceRoot}; storing chat sessions in the private fallback instead`);
       return fallbackRoot;
     }
-    ensureGitInfoExclude(workspaceRoot, fs, warn);
+    // The ANCHORED .git/info/exclude rule is REQUIRED — a mere `git check-ignore` pass is not enough,
+    // because a tracked .gitignore negation could satisfy the probes while the info/exclude install
+    // failed. Only a verified-present rule lets the local root be used.
+    if (!ensureGitInfoExclude(workspaceRoot, fs, warn)) {
+      warn(`the anchored chat-sessions rule is not present in .git/info/exclude under ${repoRoot}; storing chat sessions in the private fallback instead`);
+      return fallbackRoot;
+    }
     const root = projectChatSessionsRoot(workspaceRoot);
     const rel = relative(repoRoot, root);
     // The pattern ends in '/', so it matches directories; probe CHILD paths — check-ignore on the

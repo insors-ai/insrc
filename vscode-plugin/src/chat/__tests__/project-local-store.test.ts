@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -68,7 +68,7 @@ test('ensureGitInfoExclude writes the anchored pattern; tracked .insrc/artifacts
     git(root, ['add', '.insrc/artifacts/old.json']);
     git(root, ['commit', '-qm', 'artifacts']);
 
-    ensureGitInfoExclude(root);
+    assert.equal(ensureGitInfoExclude(root), true, 'the anchored pattern is verified present after the call');
     const exclude = readFileSync(join(root, '.git', 'info', 'exclude'), 'utf8');
     assert.ok(exclude.split('\n').includes('/.insrc/chat-sessions/'), 'anchored pattern written');
     assert.ok(!exclude.split('\n').some((l) => l.trim() === '.insrc/'), 'no unanchored .insrc/ rule');
@@ -160,7 +160,7 @@ test('ensureGitInfoExclude is a no-op outside a git repo and never throws', () =
     existsSync: () => false,
   };
   const warnings: string[] = [];
-  ensureGitInfoExclude('/any/where', nowhere, (m) => warnings.push(m));
+  assert.equal(ensureGitInfoExclude('/any/where', nowhere, (m) => warnings.push(m)), false, 'outside a repo no rule can be verified -> false');
   assert.equal(warnings.length, 0, 'no warning, no write outside a repo');
 });
 
@@ -263,6 +263,31 @@ test('resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is uns
     const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
     assert.equal(got, '/fallback/private', 'already-tracked transcripts force the private fallback');
     assert.ok(warnings.some((w) => w.includes('git-tracked')), 'the reason is reported');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('resolveProjectSessionsRoot: when the anchored info/exclude install FAILS, the private fallback is used even though check-ignore probes pass via .gitignore', () => {
+  const root = tempRepo();
+  try {
+    // A tracked .gitignore already covers the path, so the probes pass on its strength...
+    writeFileSync(join(root, '.gitignore'), '.insrc/chat-sessions/\n');
+    git(root, ['add', '.gitignore']);
+    git(root, ['commit', '-qm', 'gitignore']);
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.head.json'), true, 'probes pass via .gitignore');
+    // ...but the exclude install fails (failing append):
+    const failingFs: ProjectLocalFs = {
+      statSync: (p) => { try { return statSync(p); } catch { return undefined; } },
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: () => { throw new Error('EACCES'); },
+      existsSync: (p) => existsSync(p),
+    };
+    const warnings: string[] = [];
+    const got = resolveProjectSessionsRoot(root, '/fallback/private', failingFs, undefined, (m) => warnings.push(m));
+    assert.equal(got, '/fallback/private', 'the anchored info/exclude rule is REQUIRED — a .gitignore pass alone is not enough');
+    assert.ok(warnings.some((w) => w.includes('anchored chat-sessions rule')), 'the reason is reported');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

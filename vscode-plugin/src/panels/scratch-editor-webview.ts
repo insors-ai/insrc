@@ -163,6 +163,7 @@ export class ScratchEditorPane {
     this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
+    this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
     root.addEventListener('scroll', this.hideSend, true);
     root.addEventListener('paste', this.pasteFiles, true);
     root.addEventListener('drop', this.dropFiles, true);
@@ -532,7 +533,7 @@ export class ScratchEditorPane {
     if (!this.findReady || this.failed || this.disposed || this.deleting !== undefined) return;
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && this.editorRoot.contains(focused)) this.findOrigin = focused;
-    else if (this.find.state.phase === 'closed') this.findOrigin = this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
+    else if (!this.findOrigin?.isConnected || !this.editorRoot.contains(this.findOrigin)) this.findOrigin = this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
     this.findSuppressSend = true; this.hideSend(); this.find.open(); this.findBar.query.focus(); this.findBar.query.select();
   }
   private closeFind(restore = true): void {
@@ -542,8 +543,10 @@ export class ScratchEditorPane {
       const origin = this.findOrigin?.isConnected ? this.findOrigin : this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
       if (origin && this.editorRoot.contains(origin)) origin.focus({ preventScroll: true });
     }
-    this.findOrigin = undefined;
   }
+  private readonly rememberFindOrigin = (event: FocusEvent): void => {
+    if (event.target instanceof HTMLElement && !event.target.closest('input,textarea,select,button')) this.findOrigin = event.target;
+  };
   private readonly findNoteIntent = (event: Event): void => {
     if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
       !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
@@ -632,6 +635,7 @@ export class ScratchEditorPane {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
+    this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
     for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
     this.root.removeEventListener('paste', this.pasteFiles, true);

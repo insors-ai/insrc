@@ -1,0 +1,3920 @@
+{
+  "task": "s3/t9",
+  "round": 2,
+  "passed": true,
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+    ]
+  },
+  "prior": {
+    "path": "/home/subho/.insrc/scratchpad-s003-build/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T09-NATIVE.json",
+    "sha256": "0d783a5e1a47b32dcc2188c4ab6aeef5a573ca08d247bc402f910ada3edccc15"
+  },
+  "corrections": [
+    "Native source focus is remembered within the pane for toolbar Find, including readonly CM caret; reference/listener clears on disposal. Both targets assert exact3of5 after actual button click.",
+    "Native composing Enter Escape ArrowDown events all arrive trusted with isComposing=true and defaultPrevented=false, leaving count1of1 and worker scan count unchanged until protocol composition commit.",
+    "Actual independent host result is held for a new lock-only draft. Native Lock requests and pauses editing but cannot apply it until proof release. Exact latest draft then applies before successful mode confirmation, retaining dirty state and unchanged disk. Explicit native query CtrlS saves afterward.",
+    "Native helper does not scroll already-visible targets; scrolling a fixed selection Send popup hid it. All actual click/key/IME inputs remain Chromium protocol, not script events."
+  ],
+  "native": [
+    {
+      "path": "/tmp/insrc-scratch-host-TWAWx5/S002-native-result.json",
+      "sha256": "b5a9e360f56a8025e8c107bdbe88baa1edb965d5bece7c41b418bfff5b2cae30",
+      "passed": true,
+      "target": "floor",
+      "scenario": "authoring",
+      "version": "1.141.0",
+      "sourceHashes": {
+        "scratch-editor-authoring-host.ts": "1e40d7052258cc4cebbaa1da25196c132a440ccaa7f198c16394c5803bded130",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160544-remembered-editing.md",
+          "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+        },
+        {
+          "file": "20261130-160547-rejected-paste.md",
+          "sha256": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb"
+        },
+        {
+          "file": "20261130-160550-link-input-paste.md",
+          "sha256": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+        },
+        {
+          "file": "20261130-160555-recovery-failure.md",
+          "sha256": "2fe1ca089232e4f9bfe723372d95ccd7a363f3fca6ed0a87f2eb668863cbcad3"
+        },
+        {
+          "file": "20261130-160557-large-selection.md",
+          "sha256": "dc00f0ff5c790bbc5fa86a1f536a3cc34f3411a1a3e715120dfc64506fe7803d"
+        },
+        {
+          "file": "20261130-160558-dirty-cancellation.md",
+          "sha256": "e4dbceac777e07f1ab79e1538e72aa5d18422e320c190aa0868bc8a75975c08f"
+        },
+        {
+          "file": "20261130-160559-pending-cancellation.md",
+          "sha256": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+        },
+        {
+          "file": "20261130-160600-validation-cancellation.md",
+          "sha256": "83cc054695e95c4d8a233b2869e242773a2ff53204a0f02b883538c7d195ff3b"
+        },
+        {
+          "file": "20261130-160601-recovery-cancellation.md",
+          "sha256": "bf8cecce4dfa4eaee6863847d0f5b8c2c6d4a6f7c799d845930734f85df5881e"
+        },
+        {
+          "file": "20261130-160601-unlink-failure.md",
+          "sha256": "53b933c5e2d29d663202f5a499f94622f041bd564371c794cd3ac12f14224ab0"
+        },
+        {
+          "file": "20261130-160602-remembered-locked-mode.md",
+          "sha256": "cafa09a8a90a0858436c06768fc4ee151081f70677ca6881b49a22910f93e647"
+        },
+        {
+          "file": "20261130-160608-native-find-s003.md",
+          "sha256": "ecf02141171d4d66906fd5b95b45be537b7138280001c26f7bc466b5a3b8c8c6"
+        }
+      ],
+      "coordinator": {
+        "runId": "a58b6c14-453b-4bbd-a26f-e39b3d7f98b2",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "281df8377609f2becb9de702ff7b280b080c8e66da68602dcc487069083fb3ec",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "nativeFind": {
+              "passed": true,
+              "initiallyLazy": true,
+              "lockedCompleteCount": 5,
+              "focusRestored": true,
+              "queryUndoRedo": true,
+              "compositionHeld": true,
+              "compositionMethod": "Chromium Input.imeSetComposition + Input.insertText; raw event trust flags retained, no script-created events; no OS IME engine qualification claimed",
+              "liveBeforeAdmission": true,
+              "pendingSave": true,
+              "pendingLock": true,
+              "sourceUndoRedo": true,
+              "pendingExplicitSend": true,
+              "noAutomaticSubmit": true,
+              "sourceBytesPreserved": true,
+              "finalSourceSha256": "ecf02141171d4d66906fd5b95b45be537b7138280001c26f7bc466b5a3b8c8c6",
+              "originalSourceSha256": "3a462119ba76e00e5b233ea09b29a502fc5a3c8d73e89d6b55ceec52cdfeb552",
+              "probe": {
+                "events": [
+                  {
+                    "type": "click",
+                    "target": "<h1 id=\"release-note\">release note</h1>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 506.6000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\"><div contenteditable=\"false\" class=\"pr",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 525.1000000089407,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 564.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 565.4000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 566.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Enter",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 13,
+                    "at": 694.1000000089407,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 786,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span title=\"Fold line\">\u2304</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 863.2000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span title=\"Fold line\">\u2304</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 916.2999999970198,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span class=\"\u037cp\">function</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 964.4000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"tr",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 965.1000000089407,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 1112.2000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Find in note\" aria-label=\"Find in note\" aria-controls=\"7f1a9699-f319-44fe-b659-19c2545d2d76_find\" aria-expanded=\"false\">Find</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1168.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1317.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1319.1000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1320.4000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1359.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1360.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1361.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "z",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 90,
+                    "at": 1496.9000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "historyUndo",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1497,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "y",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 89,
+                    "at": 1534.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "historyRedo",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1534.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1650.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "compositionstart",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1651.9000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertCompositionText",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 0,
+                    "at": 1652,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Enter",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 13,
+                    "at": 1670.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertLineBreak",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1670.4000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 27,
+                    "at": 1671,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "ArrowDown",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 40,
+                    "at": 1671.6000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertCompositionText",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 0,
+                    "at": 1870.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "compositionend",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": false,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1870.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Edit scratchpad\" aria-label=\"Edit scratchpad\" aria-pressed=\"false\">\u270e</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2001.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose <span class=\"scratch-find-match\">release</span></p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2084.9000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\"><div contenteditable=\"false\" class=\"pro",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 2086.1000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2087.9000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 2109.5,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2133.9000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 2134.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2135.6000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "s",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 83,
+                    "at": 2448.2999999970198,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 2595.6000000089407,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2618.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "z",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 90,
+                    "at": 2619.1000000089407,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3034.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "y",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 89,
+                    "at": 3035.2000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3451.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 3452.1000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3453.1000000089407,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 3472.5,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3501.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 3502.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3503.4000000059605,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Lock scratchpad\" aria-label=\"Lock scratchpad\" aria-pressed=\"true\">\ud83d\udd12</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3801.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3979.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "s",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 83,
+                    "at": 3979.9000000059605,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Edit scratchpad\" aria-label=\"Edit scratchpad\" aria-pressed=\"false\">\u270e</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4028.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release <span class=\"scratch-find-match scratch-find-current\">lock-only</span></p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4106.79999999702,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "Home",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 36,
+                    "at": 4107.79999999702,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 4108.70000000298,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Send selection to chat\" aria-label=\"Send selection to chat\" class=\"scratch-selection-send\" style=\"left: 132px; top: 298px;\">\u27a4 Send</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4151.100000008941,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Find in note\" aria-label=\"Find in note\" aria-controls=\"7f1a9699-f319-44fe-b659-19c2545d2d76_find\" aria-expanded=\"true\">Find</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4268,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Lock scratchpad\" aria-label=\"Lock scratchpad\" aria-pressed=\"true\">\ud83d\udd12</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4321.79999999702,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4368.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 4369.5,
+                    "prevented": true
+                  }
+                ],
+                "scans": [
+                  {
+                    "query": "release",
+                    "at": 643.7000000029802,
+                    "request": 1
+                  },
+                  {
+                    "query": "release",
+                    "at": 1041.5,
+                    "request": 7
+                  },
+                  {
+                    "query": "release",
+                    "at": 1245,
+                    "request": 10
+                  },
+                  {
+                    "query": "alpha",
+                    "at": 1438.7000000029802,
+                    "request": 12
+                  },
+                  {
+                    "query": "alpha",
+                    "at": 1610.4000000059605,
+                    "request": 14
+                  },
+                  {
+                    "query": "release",
+                    "at": 1947.2999999970198,
+                    "request": 16
+                  },
+                  {
+                    "query": "live-only",
+                    "at": 2211.5,
+                    "request": 19
+                  },
+                  {
+                    "query": "lock-only",
+                    "at": 3579.6000000089407,
+                    "request": 21
+                  }
+                ],
+                "live": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-YVnV1l/S002-native-result.json",
+      "sha256": "4ba345e62235edddde6a709b12b715d1b5f0c2c3c1dc499ab824307048ac456e",
+      "passed": true,
+      "target": "floor",
+      "scenario": "native",
+      "version": "1.141.0",
+      "sourceHashes": {
+        "scratch-editor-native-host.ts": "af08b7c196d57a70c7c2bed8ac6d398b0e605ec73371324105bb744cdd101a1a",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160619-native-lifecycle-2268011.md",
+          "sha256": "0b40d3f3f7f833210e95cb00eaaf90e04b6d40f57f6ea4fd49bcd6b4530cf0de"
+        },
+        {
+          "file": "20261130-160622-pending-concurrent-native-actions.md",
+          "sha256": "f7fa668afd1060482936496122eb81ffe74a7601dc198cc01c3eedb37852700a"
+        }
+      ],
+      "coordinator": {
+        "runId": "a58b6c14-453b-4bbd-a26f-e39b3d7f98b2",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "nativeSave": true,
+          "nativeUndo": true,
+          "nativeRedo": true,
+          "pendingActions": {
+            "session": "ca926332-dffd-48ad-b90f-2e77aea2feb0",
+            "save": true,
+            "undo": true,
+            "redo": true,
+            "autosave": true,
+            "willSave": true,
+            "browser": {
+              "lastInputAt": 1796034983316,
+              "trustedInputs": 4,
+              "allTrusted": true,
+              "validates": 4,
+              "held": null,
+              "workerEvents": [
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 1
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 1,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 1
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 1
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 2
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 2,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 2
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 2
+                },
+                {
+                  "direction": "send",
+                  "type": "invalidate"
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 3
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 3,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 3
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 3
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 4
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 4,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 4
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 4
+                }
+              ],
+              "actionInputs": [
+                {
+                  "key": "s",
+                  "at": 1796034982753,
+                  "lastInputAt": 1796034982749,
+                  "status": "Waiting for a typing gap\u2026"
+                },
+                {
+                  "key": "z",
+                  "at": 1796034982817,
+                  "lastInputAt": 1796034982815,
+                  "status": "Waiting for a typing gap\u2026"
+                },
+                {
+                  "key": "Z",
+                  "at": 1796034983236,
+                  "lastInputAt": 1796034983235,
+                  "status": "Waiting for a typing gap\u2026"
+                }
+              ]
+            },
+            "source": "# Pending proofSavedRedoCandidateAutoLatest\n",
+            "savedInput": {
+              "probe": {
+                "lastInputAt": 1796034982749,
+                "trustedInputs": 1,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null,
+                "workerEvents": [],
+                "actionInputs": [
+                  {
+                    "key": "s",
+                    "at": 1796034982753,
+                    "lastInputAt": 1796034982749,
+                    "status": "Waiting for a typing gap\u2026"
+                  }
+                ]
+              },
+              "text": "Pending proofSaved",
+              "status": ""
+            }
+          },
+          "runtimeAssets": {
+            "fixture.cjs": "4322fc15ddcf93a009c762c174e55c110238f6c9f0f61bf300d741149406da08",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {}
+        }
+      ]
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-XzdU1o/S002-native-result.json",
+      "sha256": "0bbc435aaed467ce8321ca497d2f8df70cdf0aad65dc1eb572eb4b62fe8cd722",
+      "passed": true,
+      "target": "floor",
+      "scenario": "lifecycle",
+      "version": "1.141.0",
+      "sourceHashes": {
+        "scratch-editor-lifecycle-host.ts": "c719818cb80ab089283cca1feea43be6a82d7adaed8cbc40825153bdacdfcfaf",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160630-lifecycle-matrix.md",
+          "sha256": "e04d460392eb54396e9cdf39e74f0ba2259a496e0f19aa7941155adc1a85be55"
+        },
+        {
+          "file": "20261130-160634-delayed-receipt.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160635-delayed-apply.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160638-delayed-apply-ack.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160644-same-panel-restart.md",
+          "sha256": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+        },
+        {
+          "file": "20261130-160650-crash-during-idle.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160656-crash-during-validation.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160703-crash-during-result.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160709-crash-during-receipt.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160716-crash-during-apply.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160723-crash-during-apply-ack.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        }
+      ],
+      "coordinator": {
+        "runId": "a58b6c14-453b-4bbd-a26f-e39b3d7f98b2",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "role": "peer",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": []
+          }
+        },
+        {
+          "passed": true,
+          "role": "main",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              },
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ]
+          }
+        },
+        {
+          "passed": true,
+          "role": "reload",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              }
+            ],
+            "samePanelRendererRestart": {
+              "samePhysicalPanel": true,
+              "cleanInitialized": true,
+              "acceptedEditDrained": true,
+              "oldAcknowledgementNotDelivered": true,
+              "oldRecoveryRetained": true,
+              "hostSessions": [
+                "3eed2a8d-b7c4-4ff0-bdf7-375194826731",
+                "ad478219-ce82-4105-9c7c-710547f44c7d",
+                "ff43d044-c4fe-45a3-99f6-32f75611cb0c"
+              ]
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_idle",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "beforeIdleKill": {
+            "lastInputAt": 1796035011571,
+            "killAt": 1796035011579,
+            "elapsedMs": 8,
+            "beforeDeadline": true
+          },
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "idle",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 468,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035011571,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null,
+                "workerEvents": [],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": false
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_idle",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "idle",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 468,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_validation",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "validation",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 487,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035018025,
+                "trustedInputs": 3,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "validation",
+                  "requestId": 1
+                },
+                "workerEvents": [
+                  {
+                    "direction": "send",
+                    "type": "validate",
+                    "requestId": 1
+                  },
+                  {
+                    "direction": "send",
+                    "type": "discard"
+                  }
+                ],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": true
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_validation",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "validation",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 487,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_result",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "result",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 479,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035024553,
+                "trustedInputs": 3,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "result",
+                  "requestId": 1,
+                  "allowed": true
+                },
+                "workerEvents": [
+                  {
+                    "direction": "send",
+                    "type": "validate",
+                    "requestId": 1
+                  },
+                  {
+                    "direction": "send",
+                    "type": "discard"
+                  }
+                ],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": true
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_result",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "result",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 479,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_receipt",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "receipt",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_receipt",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "receipt",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_apply",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "apply",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 470,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_apply",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "apply",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 470,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_apply-ack",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "apply-ack",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 478,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": true,
+              "attemptedAcks": 1,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_apply-ack",
+          "vscode": "1.141.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "apply-ack",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 478,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-hS1zp0/S002-native-result.json",
+      "sha256": "4e5dc6b6684e14590b57468e82a5e20898b506f7cab87b76fff1c1414fc0befe",
+      "passed": true,
+      "target": "current",
+      "scenario": "authoring",
+      "version": "1.148.0",
+      "sourceHashes": {
+        "scratch-editor-authoring-host.ts": "1e40d7052258cc4cebbaa1da25196c132a440ccaa7f198c16394c5803bded130",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160821-remembered-editing.md",
+          "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+        },
+        {
+          "file": "20261130-160823-rejected-paste.md",
+          "sha256": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb"
+        },
+        {
+          "file": "20261130-160827-link-input-paste.md",
+          "sha256": "0ae06c8101b40759fd5096a085ec8225e13e0da441e512f61ba436d7c04c0d67"
+        },
+        {
+          "file": "20261130-160829-recovery-failure.md",
+          "sha256": "2fe1ca089232e4f9bfe723372d95ccd7a363f3fca6ed0a87f2eb668863cbcad3"
+        },
+        {
+          "file": "20261130-160831-large-selection.md",
+          "sha256": "dc00f0ff5c790bbc5fa86a1f536a3cc34f3411a1a3e715120dfc64506fe7803d"
+        },
+        {
+          "file": "20261130-160832-dirty-cancellation.md",
+          "sha256": "e4dbceac777e07f1ab79e1538e72aa5d18422e320c190aa0868bc8a75975c08f"
+        },
+        {
+          "file": "20261130-160833-pending-cancellation.md",
+          "sha256": "b5c2f8c365ad4a11825f4afa4c69d7b8a4d5df41c5a32cd1cafdc25abd5173da"
+        },
+        {
+          "file": "20261130-160834-validation-cancellation.md",
+          "sha256": "83cc054695e95c4d8a233b2869e242773a2ff53204a0f02b883538c7d195ff3b"
+        },
+        {
+          "file": "20261130-160835-recovery-cancellation.md",
+          "sha256": "bf8cecce4dfa4eaee6863847d0f5b8c2c6d4a6f7c799d845930734f85df5881e"
+        },
+        {
+          "file": "20261130-160835-unlink-failure.md",
+          "sha256": "53b933c5e2d29d663202f5a499f94622f041bd564371c794cd3ac12f14224ab0"
+        },
+        {
+          "file": "20261130-160836-remembered-locked-mode.md",
+          "sha256": "cafa09a8a90a0858436c06768fc4ee151081f70677ca6881b49a22910f93e647"
+        },
+        {
+          "file": "20261130-160841-native-find-s003.md",
+          "sha256": "ecf02141171d4d66906fd5b95b45be537b7138280001c26f7bc466b5a3b8c8c6"
+        }
+      ],
+      "coordinator": {
+        "runId": "98759a6a-18cc-44cf-be91-106ca4e3d75c",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "281df8377609f2becb9de702ff7b280b080c8e66da68602dcc487069083fb3ec",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "nativeFind": {
+              "passed": true,
+              "initiallyLazy": true,
+              "lockedCompleteCount": 5,
+              "focusRestored": true,
+              "queryUndoRedo": true,
+              "compositionHeld": true,
+              "compositionMethod": "Chromium Input.imeSetComposition + Input.insertText; raw event trust flags retained, no script-created events; no OS IME engine qualification claimed",
+              "liveBeforeAdmission": true,
+              "pendingSave": true,
+              "pendingLock": true,
+              "sourceUndoRedo": true,
+              "pendingExplicitSend": true,
+              "noAutomaticSubmit": true,
+              "sourceBytesPreserved": true,
+              "finalSourceSha256": "ecf02141171d4d66906fd5b95b45be537b7138280001c26f7bc466b5a3b8c8c6",
+              "originalSourceSha256": "3a462119ba76e00e5b233ea09b29a502fc5a3c8d73e89d6b55ceec52cdfeb552",
+              "probe": {
+                "events": [
+                  {
+                    "type": "click",
+                    "target": "<h1 id=\"release-note\">release note</h1>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 494.20000000298023,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\"><div contenteditable=\"false\" class=\"pr",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 511.79999999701977,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 550.3999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 551.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 552.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Enter",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 13,
+                    "at": 687.2999999970198,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 777.7000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span title=\"Fold line\">\u2304</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 857.2000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span title=\"Fold line\">\u2304</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 913.5,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<span class=\"\u037cp\">function</span>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 962.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"tr",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 963.3999999910593,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 1100.8999999910593,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Find in note\" aria-label=\"Find in note\" aria-controls=\"e68f71b4-dbbc-40dd-9f32-19143f6eec89_find\" aria-expanded=\"false\">Find</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1146.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1295.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1297,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1298.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1335.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1335.8999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1337,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "z",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 90,
+                    "at": 1471.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "historyUndo",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1471.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "y",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 89,
+                    "at": 1508.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "historyRedo",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1508.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 1631.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "compositionstart",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1632.7000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertCompositionText",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 0,
+                    "at": 1632.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Enter",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 13,
+                    "at": 1653.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertLineBreak",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1653.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 27,
+                    "at": 1653.8999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "ArrowDown",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 40,
+                    "at": 1654.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertCompositionText",
+                    "trusted": true,
+                    "composing": true,
+                    "keyCode": 0,
+                    "at": 1849.8999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "compositionend",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": false,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1850,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Edit scratchpad\" aria-label=\"Edit scratchpad\" aria-pressed=\"false\">\u270e</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 1979.2000000029802,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose <span class=\"scratch-find-match\">release</span></p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2063,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\"><div contenteditable=\"false\" class=\"pro",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 2063.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2065.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 2085.7999999970198,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2112.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 2112.8999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2113.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "s",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 83,
+                    "at": 2421.7000000029802,
+                    "prevented": true
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 2570.3999999910593,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 2596.3999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "z",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 90,
+                    "at": 2597,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3012.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "y",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 89,
+                    "at": 3013.5,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release</p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3472.0999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 3472.5999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><h1 id=\"release-n",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3473.3999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "f",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 70,
+                    "at": 3492.2999999970198,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3511.7999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "a",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 65,
+                    "at": 3512.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "beforeinput",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "insertText",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3513.5999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Lock scratchpad\" aria-label=\"Lock scratchpad\" aria-pressed=\"true\">\ud83d\udd12</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 3825.2999999970198,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4006.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "s",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 83,
+                    "at": 4007.0999999940395,
+                    "prevented": true
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Edit scratchpad\" aria-label=\"Edit scratchpad\" aria-pressed=\"false\">\u270e</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4056.8999999910593,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<p>Prose release live-only release <span class=\"scratch-find-match scratch-find-current\">lock-only</span></p>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4129.5999999940395,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "Home",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 36,
+                    "at": 4130.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contentedita",
+                    "key": "End",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 35,
+                    "at": 4131.399999991059,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Send selection to chat\" aria-label=\"Send selection to chat\" class=\"scratch-selection-send\" style=\"left: 132px; top: 298px;\">\u27a4 Send</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4179.20000000298,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Find in note\" aria-label=\"Find in note\" aria-controls=\"e68f71b4-dbbc-40dd-9f32-19143f6eec89_find\" aria-expanded=\"true\">Find</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4279,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<button type=\"button\" title=\"Lock scratchpad\" aria-label=\"Lock scratchpad\" aria-pressed=\"true\">\ud83d\udd12</button>",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4346,
+                    "prevented": false
+                  },
+                  {
+                    "type": "click",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 0,
+                    "at": 4412.5,
+                    "prevented": false
+                  },
+                  {
+                    "type": "keydown",
+                    "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"false\">",
+                    "key": "Escape",
+                    "inputType": "",
+                    "trusted": true,
+                    "composing": false,
+                    "keyCode": 27,
+                    "at": 4413.399999991059,
+                    "prevented": true
+                  }
+                ],
+                "scans": [
+                  {
+                    "query": "release",
+                    "at": 629.5999999940395,
+                    "request": 1
+                  },
+                  {
+                    "query": "release",
+                    "at": 1039.8999999910593,
+                    "request": 7
+                  },
+                  {
+                    "query": "release",
+                    "at": 1223.0999999940395,
+                    "request": 10
+                  },
+                  {
+                    "query": "alpha",
+                    "at": 1414.3999999910593,
+                    "request": 12
+                  },
+                  {
+                    "query": "alpha",
+                    "at": 1584.2999999970198,
+                    "request": 14
+                  },
+                  {
+                    "query": "release",
+                    "at": 1926.5,
+                    "request": 16
+                  },
+                  {
+                    "query": "live-only",
+                    "at": 2189.7999999970198,
+                    "request": 19
+                  },
+                  {
+                    "query": "lock-only",
+                    "at": 3589.7999999970198,
+                    "request": 21
+                  }
+                ],
+                "live": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-sjWPsh/S002-native-result.json",
+      "sha256": "ddf651a8019dad3c1d8f6582ecb245dae983ab5b9973d1cf4f683e11d51ea60e",
+      "passed": true,
+      "target": "current",
+      "scenario": "native",
+      "version": "1.148.0",
+      "sourceHashes": {
+        "scratch-editor-native-host.ts": "af08b7c196d57a70c7c2bed8ac6d398b0e605ec73371324105bb744cdd101a1a",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160852-native-lifecycle-2278899.md",
+          "sha256": "0b40d3f3f7f833210e95cb00eaaf90e04b6d40f57f6ea4fd49bcd6b4530cf0de"
+        },
+        {
+          "file": "20261130-160855-pending-concurrent-native-actions.md",
+          "sha256": "f7fa668afd1060482936496122eb81ffe74a7601dc198cc01c3eedb37852700a"
+        }
+      ],
+      "coordinator": {
+        "runId": "98759a6a-18cc-44cf-be91-106ca4e3d75c",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "nativeSave": true,
+          "nativeUndo": true,
+          "nativeRedo": true,
+          "pendingActions": {
+            "session": "a0c72f38-4335-4255-a109-2a75d577297a",
+            "save": true,
+            "undo": true,
+            "redo": true,
+            "autosave": true,
+            "willSave": true,
+            "browser": {
+              "lastInputAt": 1796035136896,
+              "trustedInputs": 4,
+              "allTrusted": true,
+              "validates": 4,
+              "held": null,
+              "workerEvents": [
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 1
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 1,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 1
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 1
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 2
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 2,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 2
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 2
+                },
+                {
+                  "direction": "send",
+                  "type": "invalidate"
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 3
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 3,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 3
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 3
+                },
+                {
+                  "direction": "send",
+                  "type": "validate",
+                  "requestId": 4
+                },
+                {
+                  "direction": "receive",
+                  "type": "result",
+                  "requestId": 4,
+                  "allowed": true,
+                  "candidate": true
+                },
+                {
+                  "direction": "send",
+                  "type": "accept",
+                  "requestId": 4
+                },
+                {
+                  "direction": "send",
+                  "type": "confirm",
+                  "requestId": 4
+                }
+              ],
+              "actionInputs": [
+                {
+                  "key": "s",
+                  "at": 1796035136328,
+                  "lastInputAt": 1796035136324,
+                  "status": "Waiting for a typing gap\u2026"
+                },
+                {
+                  "key": "z",
+                  "at": 1796035136391,
+                  "lastInputAt": 1796035136389,
+                  "status": "Waiting for a typing gap\u2026"
+                },
+                {
+                  "key": "Z",
+                  "at": 1796035136803,
+                  "lastInputAt": 1796035136801,
+                  "status": "Waiting for a typing gap\u2026"
+                }
+              ]
+            },
+            "source": "# Pending proofSavedRedoCandidateAutoLatest\n",
+            "savedInput": {
+              "probe": {
+                "lastInputAt": 1796035136324,
+                "trustedInputs": 1,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null,
+                "workerEvents": [],
+                "actionInputs": [
+                  {
+                    "key": "s",
+                    "at": 1796035136328,
+                    "lastInputAt": 1796035136324,
+                    "status": "Waiting for a typing gap\u2026"
+                  }
+                ]
+              },
+              "text": "Pending proofSaved",
+              "status": ""
+            }
+          },
+          "runtimeAssets": {
+            "fixture.cjs": "4322fc15ddcf93a009c762c174e55c110238f6c9f0f61bf300d741149406da08",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {}
+        }
+      ]
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-GMt0Za/S002-native-result.json",
+      "sha256": "827df0ebcb1ad474f4c68c65fb2358cef3370994a533237fdf4ec9fab952ca21",
+      "passed": true,
+      "target": "current",
+      "scenario": "lifecycle",
+      "version": "1.148.0",
+      "sourceHashes": {
+        "scratch-editor-lifecycle-host.ts": "c719818cb80ab089283cca1feea43be6a82d7adaed8cbc40825153bdacdfcfaf",
+        "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+        "scratch-native-cdp.ts": "9450b280dea7b3e5d017202bf4c8da21d396b372ae8650b85c6a4f5c32ffe271",
+        "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+        "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+        "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+        "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+        "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+        "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+        "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+        "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e"
+      },
+      "toolHashes": {
+        "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+        "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+        "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+        "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+      },
+      "corpus": [
+        {
+          "file": "20261130-160904-lifecycle-matrix.md",
+          "sha256": "e04d460392eb54396e9cdf39e74f0ba2259a496e0f19aa7941155adc1a85be55"
+        },
+        {
+          "file": "20261130-160909-delayed-apply.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160909-delayed-receipt.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160911-delayed-apply-ack.md",
+          "sha256": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+        },
+        {
+          "file": "20261130-160917-same-panel-restart.md",
+          "sha256": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+        },
+        {
+          "file": "20261130-160924-crash-during-idle.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160931-crash-during-validation.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160938-crash-during-result.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160949-crash-during-receipt.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-160956-crash-during-apply.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        },
+        {
+          "file": "20261130-161007-crash-during-apply-ack.md",
+          "sha256": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+        }
+      ],
+      "coordinator": {
+        "runId": "98759a6a-18cc-44cf-be91-106ca4e3d75c",
+        "inputFingerprint": "16f612da4e5e3cadf96711626bcdfce6dfff950e4fda2f27bc93eccb8c433ded",
+        "outputFingerprint": "130657b0650b5f7888473dda95af753926276cf4cb7053576d471bd6dcec624a"
+      },
+      "roles": [
+        {
+          "passed": true,
+          "role": "peer",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": []
+          }
+        },
+        {
+          "passed": true,
+          "role": "main",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              },
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ]
+          }
+        },
+        {
+          "passed": true,
+          "role": "reload",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              },
+              {
+                "before": "",
+                "phase": "no-match",
+                "query": "Original",
+                "count": "No matches"
+              }
+            ],
+            "samePanelRendererRestart": {
+              "samePhysicalPanel": true,
+              "cleanInitialized": true,
+              "acceptedEditDrained": true,
+              "oldAcknowledgementNotDelivered": true,
+              "oldRecoveryRetained": true,
+              "hostSessions": [
+                "d8e3c26d-fcd3-4ea5-b26b-7674bda1a8f1",
+                "95f65362-7786-4798-a2a4-45e9ed1c906a",
+                "94637529-eee4-4fac-a9a3-c412ef682af4"
+              ]
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_idle",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "beforeIdleKill": {
+            "lastInputAt": 1796035165179,
+            "killAt": 1796035165192,
+            "elapsedMs": 13,
+            "beforeDeadline": true
+          },
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "idle",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 468,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035165179,
+                "trustedInputs": 2,
+                "allTrusted": true,
+                "validates": 0,
+                "held": null,
+                "workerEvents": [],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": false
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_idle",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "idle",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 468,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedidleOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_validation",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "validation",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 487,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035172571,
+                "trustedInputs": 3,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "validation",
+                  "requestId": 1
+                },
+                "workerEvents": [
+                  {
+                    "direction": "send",
+                    "type": "validate",
+                    "requestId": 1
+                  },
+                  {
+                    "direction": "send",
+                    "type": "discard"
+                  }
+                ],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": true
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_validation",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "validation",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 487,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_result",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "result",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 479,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+              "probe": {
+                "lastInputAt": 1796035179762,
+                "trustedInputs": 3,
+                "allTrusted": true,
+                "validates": 1,
+                "held": {
+                  "type": "insrc-qualification",
+                  "phase": "result",
+                  "requestId": 1,
+                  "allowed": true
+                },
+                "workerEvents": [
+                  {
+                    "direction": "send",
+                    "type": "validate",
+                    "requestId": 1
+                  },
+                  {
+                    "direction": "send",
+                    "type": "discard"
+                  }
+                ],
+                "actionInputs": []
+              },
+              "resumedWhileBusy": true
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_result",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "result",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 479,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_receipt",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "receipt",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "status": "Waiting for a typing gap\u2026",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_receipt",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "receipt",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 475,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_receiptriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_apply",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "apply",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 470,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": false,
+              "attemptedAcks": 0,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_apply",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "apply",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 470,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_applyriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "pending_apply-ack",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": true,
+          "timedOut": false,
+          "exitCode": -1,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "interruptedWhileBlocked": {
+              "type": "apply-ack",
+              "released": false,
+              "hostDisposed": false,
+              "recordBytes": 478,
+              "bound": 2129920,
+              "status": "Draft retained; waiting for document update.",
+              "nativeDirty": true,
+              "attemptedAcks": 1,
+              "deliveredAcks": 0,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          }
+        },
+        {
+          "passed": true,
+          "role": "verify_apply-ack",
+          "vscode": "1.148.0",
+          "platform": "linux",
+          "runtimeAssets": {
+            "fixture.cjs": "9270b0f1bd58114340a8124bd258fca632237c101ef0365a771250151d71a289",
+            "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+            "scratch-editor/editor.js": "73876242e2cd11cb8d9df8aed904d7ae0dbf76699f9ff5bcc6e65a99c6c632c7",
+            "scratch-editor/editor.css": "995026aab635ce7390d2b0406349f78ec9b3083a03f6f053efacc287cb4f3bcb",
+            "scratch-editor/validator.js": "f998eead473e801a2d76a3de20af920c1d61749323c676315e0820c04474af01",
+            "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+          },
+          "disposal": {
+            "state": "confirmed",
+            "reason": "closed"
+          },
+          "intentionalRestartCrash": false,
+          "timedOut": false,
+          "exitCode": 0,
+          "checks": {
+            "activeFind": [
+              {
+                "before": "",
+                "phase": "ready",
+                "query": "Original",
+                "count": "1 of 1"
+              }
+            ],
+            "pendingCrashRecovery": {
+              "type": "apply-ack",
+              "exactDraft": true,
+              "sourceUnchanged": true,
+              "noReplay": true,
+              "cleanCanonical": true,
+              "recordBytes": 478,
+              "bound": 2129920,
+              "source": "# Original interrupted file\n",
+              "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "coordinatorRuns": [
+    {
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/a58b6c14-453b-4bbd-a26f-e39b3d7f98b2/results.json",
+      "sha256": "78730a99316bde22f9cdb5fbdce289e1b4bbf48afea4a2b2d7df81e258fc7ea3",
+      "run": "a58b6c14-453b-4bbd-a26f-e39b3d7f98b2",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/98759a6a-18cc-44cf-be91-106ca4e3d75c/results.json",
+      "sha256": "85f5be3e17419e51fbe5ae3ce470ddec7f855247ee12540346be3cbf7bd5be77",
+      "run": "98759a6a-18cc-44cf-be91-106ca4e3d75c",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/57460567-df2c-41f7-ac66-d70699e0165d/results.json",
+      "sha256": "fc6e250153b0faf5ee7fb49e5c370b0d958ca386a55a0ee779f61201f5dfcf50",
+      "run": "57460567-df2c-41f7-ac66-d70699e0165d",
+      "counts": {
+        "tests": 28,
+        "pass": 28,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    }
+  ],
+  "additionalFailedAttempts": [
+    {
+      "path": "/tmp/insrc-scratch-host-XgcAfg/S002-native-result.json",
+      "sha256": "e3c3aed3ffe824d5876d0d1ba8949cb6f672181e09e7dc9d85730ee773688733",
+      "run": "4b5f5034-6bfd-425d-8499-1d6a2f097f2d",
+      "error": "Error: Native selector not found: main[data-pane-session=\"278b0a4b-633c-470c-9ea5-fe44f396ae7b\"] .scratch-selection-send",
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      }
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-mJpvgR/S002-native-result.json",
+      "sha256": "25c733542ebb0f5d7124b48582849ed487da4d3e7d4f683f559bb272dd332e04",
+      "run": "40738b5e-95dc-432a-a616-6f0810b96794",
+      "error": "Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n  '# release note\\n' +\n    '\\n' +\n+   'Prose release live-only release\\n' +\n-   'Prose release live-only release lock-only\\n' +\n    '\\n' +\n    'Native padding 0.\\n' +\n    '\\n' +\n    'Native padding 1.\\n' +\n    '\\n' +\n; native Find diagnostic {\"state\":{\"phase\":\"ready\",\"count\":\"1 of 1\",\"query\":\"lock-only\",\"focus\":false,\"editable\":\"false\",\"ready\":true,\"text\":\"release noteProse release live-only release lock-onlyNative padding 0.Native padding 1.Native padding 2.Native padding 3\",\"marks\":1,\"cm\":true},\"probe\":{\"events\":[{\"type\":\"click\",\"target\":\"<h1 id=\\\"release-note\\\">release note</h1>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":509.09999999403954,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"false\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\"><div contenteditable=\\\"false\\\" class=\\\"pr\",\"key\":\"f\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":70,\"at\":531,\"prevented\":true},{\"type\":\"click\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":573.5999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":574.3999999910593,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":575.3999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Enter\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":13,\"at\":713.7999999970198,\"prevented\":true},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Escape\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":27,\"at\":810.8999999910593,\"prevented\":true},{\"type\":\"click\",\"target\":\"<span title=\\\"Fold line\\\">\u2304</span>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":898.7999999970198,\"prevented\":true},{\"type\":\"click\",\"target\":\"<span title=\\\"Fold line\\\">\u2304</span>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":959.7999999970198,\"prevented\":true},{\"type\":\"click\",\"target\":\"<span class=\\\"\u037cp\\\">function</span>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1003.0999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div spellcheck=\\\"false\\\" autocorrect=\\\"off\\\" autocapitalize=\\\"off\\\" writingsuggestions=\\\"false\\\" translate=\\\"no\\\" contenteditable=\\\"true\\\" class=\\\"cm-content\\\" role=\\\"textbox\\\" aria-multiline=\\\"tr\",\"key\":\"f\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":70,\"at\":1004.2000000029802,\"prevented\":true},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Escape\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":27,\"at\":1147.5999999940395,\"prevented\":true},{\"type\":\"click\",\"target\":\"<button type=\\\"button\\\" title=\\\"Find in note\\\" aria-label=\\\"Find in note\\\" aria-controls=\\\"999f6d46-0fca-4421-ba44-1aa4107e8c8f_find\\\" aria-expanded=\\\"false\\\">Find</button>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1196.0999999940395,\"prevented\":false},{\"type\":\"click\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1329.5,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":1330.2000000029802,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1331.2000000029802,\"prevented\":false},{\"type\":\"click\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1363.5,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":1364.0999999940395,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1365.2000000029802,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"z\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":90,\"at\":1495.5999999940395,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"historyUndo\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1495.5999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"y\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":89,\"at\":1533.3999999910593,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"historyRedo\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1533.3999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":1649.8999999910593,\"prevented\":false},{\"type\":\"compositionstart\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1651.3999999910593,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertCompositionText\",\"trusted\":true,\"composing\":true,\"keyCode\":0,\"at\":1651.3999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Enter\",\"inputType\":\"\",\"trusted\":true,\"composing\":true,\"keyCode\":13,\"at\":1669.3999999910593,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertLineBreak\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":1669.3999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Escape\",\"inputType\":\"\",\"trusted\":true,\"composing\":true,\"keyCode\":27,\"at\":1670.0999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"ArrowDown\",\"inputType\":\"\",\"trusted\":true,\"composing\":true,\"keyCode\":40,\"at\":1670.5999999940395,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertCompositionText\",\"trusted\":true,\"composing\":true,\"keyCode\":0,\"at\":1871.7999999970198,\"prevented\":false},{\"type\":\"compositionend\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":false,\"composing\":false,\"keyCode\":0,\"at\":1872,\"prevented\":false},{\"type\":\"click\",\"target\":\"<button type=\\\"button\\\" title=\\\"Edit scratchpad\\\" aria-label=\\\"Edit scratchpad\\\" aria-pressed=\\\"false\\\">\u270e</button>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2013.0999999940395,\"prevented\":false},{\"type\":\"click\",\"target\":\"<p>Prose <span class=\\\"scratch-find-match\\\">release</span></p>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2096.7999999970198,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\"><div contenteditable=\\\"false\\\" class=\\\"pro\",\"key\":\"End\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":35,\"at\":2097.7000000029802,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><div contentedita\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2099.8999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><div contentedita\",\"key\":\"f\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":70,\"at\":2122.2999999970198,\"prevented\":true},{\"type\":\"click\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2146.2000000029802,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":2146.8999999910593,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2147.8999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"s\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":83,\"at\":2464.0999999940395,\"prevented\":true},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"Escape\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":27,\"at\":2612,\"prevented\":true},{\"type\":\"click\",\"target\":\"<p>Prose release live-only release</p>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":2646.5999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><div contentedita\",\"key\":\"z\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":90,\"at\":2647.3999999910593,\"prevented\":true},{\"type\":\"click\",\"target\":\"<p>Prose release</p>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3063.0999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><h1 id=\\\"release-n\",\"key\":\"y\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":89,\"at\":3063.5999999940395,\"prevented\":true},{\"type\":\"click\",\"target\":\"<p>Prose release live-only release</p>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3480.8999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><h1 id=\\\"release-n\",\"key\":\"End\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":35,\"at\":3481.5999999940395,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><h1 id=\\\"release-n\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3482.5999999940395,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<div contenteditable=\\\"true\\\" tabindex=\\\"0\\\" translate=\\\"no\\\" class=\\\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\\\" role=\\\"textbox\\\" data-dragging=\\\"false\\\"><div contentedita\",\"key\":\"f\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":70,\"at\":3502,\"prevented\":true},{\"type\":\"click\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3529.3999999910593,\"prevented\":false},{\"type\":\"keydown\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"a\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":65,\"at\":3530.2999999970198,\"prevented\":false},{\"type\":\"beforeinput\",\"target\":\"<input type=\\\"text\\\" aria-label=\\\"Find in note\\\" autocomplete=\\\"off\\\" spellcheck=\\\"false\\\" aria-invalid=\\\"false\\\">\",\"key\":\"\",\"inputType\":\"insertText\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3531.2000000029802,\"prevented\":false},{\"type\":\"click\",\"target\":\"<button type=\\\"button\\\" title=\\\"Lock scratchpad\\\" aria-label=\\\"Lock scratchpad\\\" aria-pressed=\\\"true\\\">\ud83d\udd12</button>\",\"key\":\"\",\"inputType\":\"\",\"trusted\":true,\"composing\":false,\"keyCode\":0,\"at\":3831.0999999940395,\"prevented\":false}],\"scans\":[{\"query\":\"release\",\"at\":653.2999999970198,\"request\":1},{\"query\":\"release\",\"at\":1080.8999999910593,\"request\":7},{\"query\":\"release\",\"at\":1272.5999999940395,\"request\":10},{\"query\":\"alpha\",\"at\":1442.3999999910593,\"request\":12},{\"query\":\"alpha\",\"at\":1609.5,\"request\":14},{\"query\":\"release\",\"at\":1948.5999999940395,\"request\":16},{\"query\":\"live-only\",\"at\":2223.7999999970198,\"request\":19},{\"query\":\"lock-only\",\"at\":3607.7999999970198,\"request\":21}],\"focus\":\"<body role=\\\"document\\\" class=\\\"vscode-dark\\\" data-vscode-theme-kind=\\\"vscode-dark\\\" data-vscode-theme-name=\\\"Dark 2026\\\" data-vscode-theme-id=\\\"Dark 2026\\\"><main id=\\\"scratch-editor\\\" data-pane-session=\\\"999f6d46-0fca-4421-ba44-1aa4107e8c8f\\\" class=\\\"scratch-pane\\\" data-locked=\\\"true\\\" style=\\\"--scratch-toolbar-heigh\",\"phase\":\"ready\",\"html\":\"<div contenteditable=\\\"false\\\" class=\\\"prosemirror-virtual-cursor prosemirror-virtual-cursor-animation\\\" style=\\\"height: 20px; left: 514.953px; top: 152px;\\\"></div><h1 id=\\\"release-note\\\">release note</h1><p>Prose release live-only release <span class=\\\"scratch-find-match scratch-find-current\\\">lock-only</span></p><p>Native padding 0.</p><p>Native padding 1.</p><p>Native padding 2.</p><p>Native padding 3.</p><p>Native padding 4.</p><p>Native padding 5.</p><p>Native padding 6.</p><p>Native padding 7.</p><p>Native padding 8.</p><p>Native padding 9.</p><p>Native padding 10.</p><p>Native padding 11.</p><p>Native padding 12.</p><p>Native padding 13.</p><p>Native padding 14.</p><p>Native padding 15.</p><p>Native padding 16.</p><p>Native padding 17.</p><p>Native padding 18.</p><p>Native padding 19.</p><p>Native padding 20.</p><p>Native padding 21.</p><p>Native padding 22.</p><p>Native padding 23.</p><p>Native padding 24.</p><p>Native padding 25.</p><p>Native padding 26.</p><p>Native padding 27.</p><p>Native padding 28.</p><p>Native padding 29.</p><p>Native padding 30.</p><p>Native padding 31.</p><p>Native padding 32.</p><p>Native padding 33.</p><p>Native padding 34.</p><p>Native padding 35.</p><p>N\",\"headings\":[{\"tag\":\"H1\",\"r\":\"{\\\"x\\\":132,\\\"y\\\":215,\\\"width\\\":606,\\\"height\\\":54,\\\"top\\\":215,\\\"right\\\":738,\\\"bottom\\\":269,\\\"left\\\":132}\"}],\"viewport\":[885,775],\"root\":\"{\\\"x\\\":12,\\\"y\\\":12,\\\"width\\\":846,\\\"height\\\":2047.734375,\\\"top\\\":12,\\\"right\\\":858,\\\"bottom\\\":2059.734375,\\\"left\\\":12}\"}}",
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      }
+    }
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "43d3009f495c5ee2ca28f50f24866bff402ae521eb6cbdc7814ff61adb9798d4",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "b8301bcbd08ba37025045ca1a37da837c9ef36fccceece01a4b318db4716387c",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "eff1a14d524bc61d956fdab9a4496a29df7f365edca805572c4f4dcbb31dc1f2",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "b3ee0e5955e3a45582389ad32372f29e25adf3ed8b4406792fb21bfa8efb9576",
+    "vscode-plugin/src/panels/scratch-find.ts": "73f24a830c118d478c86dfa2e838968f71cd53a7648f74c510277bd2ff140f5f",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "9e077b656a9035d7439f2907eb5e8b31bde99cd792d6a6573ad6f7ad01af48d1",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "1aa7948f7eeefdbd26271aa1a555c001540dfdaf973d4b13a07f5b421661c165"
+  },
+  "limits": [
+    "Actual Linux VSCode floor1.141.0 and current1.148.0, private displays and owned processes only; no native macOS/Windows qualification.",
+    "IME uses real Chromium Input.imeSetComposition and Input.insertText. Start and composition beforeinput are trusted; Chromium reports commit compositionend untrusted. All raw flags retained. No DOM-created composition events, no OS IME-engine qualification claimed.",
+    "Earlier authoring leaves four groups; independent Find scenario restores single editor group via VSCode command before real clicks. Native helper waits2RAFs after scrolling before measuring click coordinates.",
+    "Full1MiB Find and active typing latency remain task10; no performance success claimed here."
+  ],
+  "selfCheck": "Original fixed source contracts, no migration/new public IPC or daemon Find query. The original ten failures and prior gate gaps remain recorded; two further fixture failures are retained above. All original native roles and active Find at six real crash boundaries remain required. Host/webview typechecks and28case regression pass. Task10timing and task11packaging are not claimed."
+}

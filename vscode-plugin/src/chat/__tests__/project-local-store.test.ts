@@ -189,6 +189,25 @@ test('resolveProjectSessionsRoot: a tracked .gitignore negation that overrides i
   }
 });
 
+test('resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageable -> private fallback', () => {
+  const root = tempRepo();
+  try {
+    // .gitignore outranks info/exclude: unignore the dir, re-ignore ONLY the head files.
+    writeFileSync(join(root, '.gitignore'), '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*.head.json\n');
+    git(root, ['add', '.gitignore']);
+    git(root, ['commit', '-qm', 'head-only']);
+    // Fixture sanity: the head probe IS ignored, the rows probe is NOT (transcripts stageable).
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.head.json'), true, 'head probe ignored');
+    assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.rows.ndjson'), false, 'rows transcripts stageable');
+    const warnings: string[] = [];
+    const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
+    assert.equal(got, '/fallback/private', 'both file kinds must be ignored; otherwise the private fallback');
+    assert.equal(warnings.length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('resolveProjectSessionsRoot: outside a git repo the project-local path is used (nothing can stage it)', () => {
   const nowhere: ProjectLocalFs = {
     statSync: () => undefined,

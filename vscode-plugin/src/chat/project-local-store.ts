@@ -161,9 +161,11 @@ export function resolveProjectSessionsRoot(
     ensureGitInfoExclude(workspaceRoot, fs, warn);
     const root = projectChatSessionsRoot(workspaceRoot);
     const rel = relative(repoRoot, root);
-    // The pattern ends in '/', so it matches directories; probe a CHILD path — check-ignore on the
-    // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns.
-    if (isGitIgnored(repoRoot, `${rel}/probe.head.json`, run)) return root;
+    // The pattern ends in '/', so it matches directories; probe CHILD paths — check-ignore on the
+    // bare (possibly nonexistent) dir itself does not evaluate trailing-slash patterns. Probe BOTH
+    // file kinds the store writes: a higher-priority .gitignore can unignore the dir and re-ignore
+    // only *.head.json, which would leave the *.rows.ndjson transcripts stageable.
+    if (isGitIgnored(repoRoot, `${rel}/probe.head.json`, run) && isGitIgnored(repoRoot, `${rel}/probe.rows.ndjson`, run)) return root;
     warn(`git does not ignore ${rel} under ${repoRoot}; storing chat sessions in the private fallback instead`);
     return fallbackRoot;
   } catch (e) {

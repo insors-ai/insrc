@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796023119004-f7q7pp",
+    "runId": "wf-1796043788290-hwcm1i",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-30T07:22:39.410Z",
+    "createdAt": "2026-11-30T13:06:31.347Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,50 +15,38 @@
         }
       ]
     },
-    "elapsedMs": 233303,
+    "elapsedMs": 193291,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s3",
-    "lldRunId": "wf-1796020247463-kvcaff",
-    "lldEffectiveHash": "6a3ff5cbf2ff1b4fcad2dfccd261c71a154dd373bb83d02ed9422e22fff3c58e",
+    "lldRunId": "wf-1796041800967-bsoqnr",
+    "lldEffectiveHash": "8f720536b1f9d9dcb490068434fc0aecf887850142e1270f32d716ef7ecdc07d",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "c11e78a686745736b58d04c326cb9dfe21b2d986afb0c096884fdb661436527d",
-        "at": "2026-11-30T07:22:41.453Z",
+        "number": 2,
+        "contentHash": "de1c249973b98d00cb71c3e3b31842aef09eb3629318f016ae1ffa31d4661cee",
+        "at": "2026-11-30T13:06:34.171Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 1,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-11-30T07:25:43.004Z"
-      }
+      "signoffs": []
     },
-    "revision": 1,
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "rangeBase": "4e7fe21cc7674955df9818ed461e94a1fa3c33ad"
+    "revision": 2
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Build pane-local Find on the existing Milkdown note editor, searching live rendered text/code/captions with an independent bounded worker and precise view-only highlights. Eleven ordered tasks qualify public editor APIs first, implement projection/scan/session/presentation and keyboard ownership, then prove actual browser/native behavior and full1MiB performance while preserving completed S001/S002 source, recovery, Send and saved-search contracts. The final audit retains all required evidence and human BUILD approval; no implementation or performance success is claimed by this PLAN."
+      "prose": "Preserve S003's completed Find work and all original task/test identities, and repair renderer validation scheduling under the still-open task10. The build adds a renderer-only lifetime owner with protected accepted proofs, fail-closed recovery and six focused tests, then reruns the unchanged full-size native timing and action workloads on both required VS Code versions. The 300 ms typing gap and 1.5 s acknowledgement limit remain mandatory; task11 audits final packaging and evidence before separate human BUILD approval."
     },
     "tasks": [
       {
@@ -346,8 +334,8 @@
       {
         "id": "t10",
         "title": "Qualify full-bound find and concurrent typing latency",
-        "summary": "Run the approved cold/warm/dense full1MiB find/navigation measurements and S001 typing/action clocks with Find active on both native hosts after lifecycle qualification.",
-        "size": "M",
+        "summary": "Under approved LLD revision2/HLD6, repair obsolete unaccepted renderer validation scheduling, then rerun unchanged full1MiB Find/typing/action clocks on both native hosts. Keep existing task10 identity and failed evidence. Implement private browser facade in proposed vscode-plugin/src/panels/scratch-browser-validation.ts, retain existing createScratchBrowserValidator name and fixed ScratchValidationClient/proof engine/host behavior, adapt renderer types in vscode-plugin/src/panels/scratch-validation-client.ts, vscode-plugin/src/panels/scratch-markdown-milkdown.ts and vscode-plugin/src/panels/scratch-editor-webview.ts. Add only approved scheduling/proof regressions and qualification evidence.",
+        "size": "L",
         "order": 10,
         "dependsOn": [
           "t9"
@@ -355,13 +343,22 @@
         "acceptanceChecks": [
           "Full1MiB prose/code/caption/Unicode/long-line/dense1-character/zero-match and4096-byte-query corpora retain complete counts. Cold/warm query-to-painted count/current-highlight p95<=500ms includes75ms debounce/projection/worker/2RAFs; mounted navigation p95<=150ms and lazy reveal<=2s reported separately.",
           "With active Find and repeated query/navigation preserve <=150ms median trusted-keystroke-to-render and<=1500ms ordinary p95/latest sustained/burst/resumed canonical acknowledgement, unchanged300ms idle and explicit-action clocks; retain pending Save/Undo/Redo/lock/Send and interruption recovery.",
-          "Both floor/current complete unchanged workloads with no smaller note bound, omitted cold/slow/missing samples, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and owned cleanup; retain every failure. If a target fails, stop for correction/requalification rather than revise acceptance silently."
+          "Both floor/current complete unchanged workloads with no smaller note bound, omitted cold/slow/missing samples, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and owned cleanup; retain every failure. If a target fails, stop for correction/requalification rather than revise acceptance silently.",
+          "Renderer facade owns zero or one current fixed child worker/Blob generation, one active run plus newest queued request and exact candidate ticket owner. On new typing retire only active obsolete UNACCEPTED work: fence ownership before cleanup/rejection; unlisten/terminate/revoke and settle promises once. Replacement lazy at next eligible run after unchanged300ms typing gap or existing explicit expedite; no workers/full validation perkeystroke, continuous maxwait, parallel replacement pool or scheduler overlap. Keep confirmed warm base when no obsolete job exists.",
+          "Accepted ticket pins its exact child until unchanged exact canonical confirmation or existing explicit revoke/invalidate/disposal. Typing never kills accepted proof, overwrites pin or forwards another validation to pinned child. Pane requires acceptCandidate(ticket)===true before state.authorize; false delivery/ownership prevents authorization/apply and retains stagedtext. On pin release queued request must still match actual confirmed source/baseKey; never relabel stale source or manufacture intent.",
+          "Fresh child uses new epoch/empty verifier and full real current canonical base plus immutable latestdraft/expectedintent/identity through existing separately bounded messages. Preserve all codec/fidelity/source/version/ticket verification and independent fixed native host executor. Initialization-only ready is not reused for replacement readiness; each run awaits its owned child. Old ready/result/error/finally/control cannot alter replacement state or publish proof. Startup/control/timeout/cleanup failure terminalfailclosed, no automatic retry or synchronousvalidationfallback; retain draft and copyable recovery.",
+          "Meaningful tests cover retirement releasing obsolete promise/deadline, continuous typing and digest/current guards, initial/replacementready, workerURL/listenercleanup and partialexceptions, oldgeneration callbacks/repeatedrequestIds/forgedexacttickets, pin/typing/confirm/revoke/stalequeuedbase, rejectedaccept preventsauthorize, fullcodec coldcanonicalbase and actual browser Worker termination. Fake ports prove lifecycle only; real workers/native tests prove behavior. Existing Save/Undo/Redo/autosave/lock/Send/deletion/conflict/reload/interruption and S002savedlist/menu/store regressions rerun without authority changes.",
+          "Preserve original T10-PERFORMANCE.json and all25attempts/finalcurrent1681.2ms failure as immutable prior evidence before recording replacement qualification. Final both-host current-runtime40trustedforegroundtypingsamples each and all cold/warm/query/navigation/code/caption/lazy/Unicode/dense1044238hits/4096bytequery cohorts rerun serially on private displays. Retain every new failure/slow/missing/skipped/timeout attempt, rawsamples and exact source/runtime/bundle/corpus/tool hashes with ownedcleanup. No timer overrides, smaller corpus, percentile exclusion, best-of retry selection or performancewaiver. Task10 remainsfailed until mandatorygatespass.",
+          "Execution order within this existing L task: implement and pass facade/proof/lifecycle/realworker/fullcodec tests first; then run affected offline/typechecks, then native lifecycle and fullboundsperformance serially on bothversions. No partial task10 pass. Retain task10's existing stable normal prose spans/currentDOMRangeoverlay and redundant-PMmetadata suppression: source docChanged immediately invalidates navigation identity and disables controls, retains lastpainted count/window only as visibly searching, schedules without automaticreveal; sourcepointer/focus cancels pendingcode reveal. Explicit query/Next alone requests deliberate reveal. Historical tasks4/5text remains unchanged; this LLD2aligned task10check is the operative refinement."
         ],
         "derivedFrom": [
           "c2",
           "c3",
           "c7",
-          "c8"
+          "c8",
+          "c9",
+          "c10",
+          "c11"
         ],
         "tests": [
           {
@@ -375,6 +372,30 @@
           {
             "level": "live",
             "name": "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
+          },
+          {
+            "level": "unit",
+            "name": "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership"
+          },
+          {
+            "level": "unit",
+            "name": "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls"
+          },
+          {
+            "level": "unit",
+            "name": "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob"
+          },
+          {
+            "level": "integration",
+            "name": "Failed renderer proof acceptance prevents authorization and retains the staged draft"
+          },
+          {
+            "level": "integration",
+            "name": "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement"
+          },
+          {
+            "level": "integration",
+            "name": "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions"
           }
         ]
       },
@@ -393,7 +414,8 @@
           "All11tasks have acceptance evidence and complete mapped named-test results; ac1-ac3 map to actual current source/runtime/tool/corpus and required native/timing outcomes, with no skipped mandatory cases. Historical S001/S002 evidence is not relabelled S003.",
           "Production VSIX contains local fixed find worker and required assets, pinned compatible CM runtime and no fixture instrumentation; both TS configs/builds, CSP and offline/additive/older-daemon compatibility pass. Plain note/recovery bytes and shared IPC unchanged; revert extension assets with no data migration.",
           "Generated UX/sequence still render and match final implementation; maintain structured definitions through the workflow if behavior/relationships change. BUILD summary starts 'Epic impact:' and names S001/S002; record actual platform/evidence limits and do not call disabled reviews.",
-          "Commit implementation and qualification evidence before final handoff; commit final tool-generated validation/approval records after the gate writes them. Do not require a newly generated gate timestamp to be committed before the same gate can finish. Human BUILD approval and completion remain separate."
+          "Commit implementation and qualification evidence before final handoff; commit final tool-generated validation/approval records after the gate writes them. Do not require a newly generated gate timestamp to be committed before the same gate can finish. Human BUILD approval and completion remain separate.",
+          "Final audit uses approved LLD2 and PLAN2, checks current generated UX/sequence/component companions against implementation, and includes facade/worker/positiveproofacceptance assets in runtimehash/package review. Retain tasks1-9 and original named-test histories without resetting build outcomes; record all newly added task10test outcomes. Plan/design approval does not qualify timing or approveBUILD."
         ],
         "derivedFrom": [
           "c1",
@@ -401,7 +423,10 @@
           "c5",
           "c6",
           "c7",
-          "c8"
+          "c8",
+          "c9",
+          "c10",
+          "c11"
         ],
         "tests": [
           {
@@ -490,6 +515,66 @@
         "coveredByTaskIds": [
           "t11"
         ]
+      },
+      {
+        "lldStrategyItem": "Renderer retirement settles obsolete run without waiting for its CPU result and keeps lasttyping+300ms deadline; continuous typing starts no full proof or replacement worker.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Failed accept control delivery cannot call state.authorize or apply source; retained-draft failure is visible. Accepted pin release validates queued actual canonical source/base before replay; stale old-base job cannot be rebound.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Use actual browser Worker with deterministic test-only long synchronous task to prove terminate prevents obsolete completion/publication; marker protocol absent from production bundle. Do not treat void terminate as a join.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Production worker actual cold rebuild full1MiB canonical base/currentdraft with all supported/adversarial syntax rejects unsafe changes, and accepted handoff confirmation permits next valid edit without stale proof.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Run original Find/native/source/action/recovery and saved-list suites against final runtime; no source/history/selection/Send mutation from search.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "Retain queryp95<=500ms, mountednavp95<=150ms andlazy<=2s for cold/warm/prose/code/caption/dense1044238matches/Unicode/4096bytequery/zero/coldreplacement while typing with real foreground focus.",
+        "coveredByTaskIds": [
+          "t10"
+        ]
       }
     ],
     "epicImpact": {
@@ -498,15 +583,15 @@
         "s1",
         "s2"
       ],
-      "findings": "S001 is completed (24 tasks,42 named tests recorded) and owns the Milkdown/Crepe TextDocument editor, sc1 identity, live renderer drafts, exact-version admission, durable recovery, lock, explicit selection Send and native Save/Undo/Redo. It admits full1MiB notes/2MiB messages, stages typing immediately, performs independent configured/host validation after300ms idle, and retains accepted150ms median render/1500ms canonical-ack budgets. S003 must use live renderer document identity without serializing or flushing merely to search, introducing docChanged transactions, touching recovery or changing undo/save authority. S002 is completed (16 tasks,36 named tests), owns saved-only whole-corpus list search/ten-recents/twenty-cards and its private daemon projection, generation fences and guarded deletion. Its cross-story fixes keep menu readiness outside awaited mutation reconciliation and refuse over-bound New source before filesystem operations. S003 must not call the saved index, reopen the mutation queue or change those native/source bounds. S001/S002 prior native/timing evidence and known historical failures are not fresh evidence of S003; new browser/native and active-find performance qualification is required. No change to shared contract ownership or persistence is proposed. Planning rechecked both BUILD lifecycle heads: S001 and S002 remain completed with all24/16 tasks passing; approved S003 LLD revision1 is the input. The new work will be additive to existing pane integration, with no source/registry/recovery/daemon schema or S002 query/mutation changes. Early public API/browser qualification precedes dependence on CM view/fold/caption behavior, and both-version native plus active-find timing gates remain mandatory, not inferred from historical records.",
+      "findings": "S001 completed24tasks/42namedtests owns canonical TextDocument sc1, Milkdown/Crepe, source fidelity, exact-version proof handoffs, independent renderer/host validation, durable native recovery and click-only Send; keep1MiB/2MiB/300ms/150ms render/1500ms acknowledgement bounds. Native host verifier/document-owned executor unchanged. S002 completed16tasks/36namedtests owns saved-only list/index, cap10/cap20/3linepreview, guarded deletion and cross-story menu nonblocking-delivery/overbound-New fixes; no list/index mutation. These historical passing records are not fresh qualification. S003tasks1-9passed, task10failed current resumed1681.2ms while Find gates and floor timing passed; task11pending. Preserve all IDs/failed timing records and requalify both required hosts on current final runtime. Existing Find behavior/source isolation must remain. Planning re-read S001/S002/S003 BUILD lifecycle heads and summaries: S001/S002 remain completed with24/16 passingtasks; S003 t1-t9passed/t10failed/t11notstarted. LLDrevision2 is nowapproved and is the operative contract; preserve all23original named tests, add focused scheduling tests underexistingtask10 and requirefreshfinalruntime evidence without relabelling historicalpasses.",
       "sources": [
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/qualification/CROSS-STORY-FIX-QUALIFICATION.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json"
       ]
     }
   },
@@ -551,13 +636,31 @@
       "id": "c7",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#7-test-strategy",
-      "quotedText": "Ten unit/integration/live/smoke subjects including actual browser/native floor/current, full1MiB find and preserved S001 typing clocks."
+      "quotedText": "Approved revision2 test strategy retains original Find/native/full1MiB subjects and adds renderer retirement/proof/readiness/failure/cold-base coverage; all20unique subjects mapped."
     },
     {
       "id": "c8",
       "kind": "analyze-bundle",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/DESIGN-SELF-CHECK.json",
       "quotedText": "Completed design analyzer plus direct pinned public PM/CM/caption/fold/API verification, current source recheck and disclosed graph/runtime qualification limits."
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#3-contract-details",
+      "quotedText": "Approved LLDrevision2 createScratchBrowserValidator facade, lazy unaccepted retirement, exact accepted ticket pin, positive accept beforeauthorize and independent host/client proof invariants."
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#6-error-paths",
+      "quotedText": "Renderer readiness/epoch/cleanup/queue/confirm/control failure paths and fullproof failclosed recovery. Tests/migration preserve1500ms,300ms,1MiB,2MiB and currentfailedhistory."
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md#8-migration",
+      "quotedText": "Repair stays under existingopen task10, preserves tasks1-9/history/IDs and T10failed1681.2ms evidence, requires fresh both-host qualification and task11finalaudit beforeBUILDapproval."
     }
   ]
 }

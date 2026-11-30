@@ -390,8 +390,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
       // stay (a failed durable record must never be followed by a deletion).
       if (deps.evictGuard !== undefined && !deps.evictGuard(head.id)) {
-        log?.warn(`[chat] not evicting ${head.id}: its evictGuard refused (eviction not durably recorded)`);
-        continue;
+        // (Pre-checked in save(); defense here.) Refuse loudly — never delete without the record.
+        throw new WriteRefusedError(head.id, deps.root);
       }
       try {
         fs.remove(p.head); // the head first: a session without a head is not a session
@@ -419,14 +419,20 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
     // ISSUE-b16c94b48deb035a: the cap eviction is a mutation of OTHER sessions' files — if any
     // would-be victim's own write guard refuses, refuse the whole save BEFORE touching any file.
-    if (maxSessions !== undefined && deps.writeGuard !== undefined) {
+    if (maxSessions !== undefined && (deps.writeGuard !== undefined || deps.evictGuard !== undefined)) {
       const evictable = evictableHeads(incoming.id);
       const total = evictable.length + 1;
       if (total > maxSessions) {
-        const guarded = evictable.slice(0, total - maxSessions).find((h) => !deps.writeGuard!(h.id));
+        const victims = evictable.slice(0, total - maxSessions);
+        const guarded = deps.writeGuard !== undefined ? victims.find((h) => !deps.writeGuard!(h.id)) : undefined;
         if (guarded !== undefined) {
           log?.warn(`[chat] refusing to write session ${incoming.id}: evicting ${guarded.id} would delete files its git guard protects in ${deps.root}`);
           throw new WriteRefusedError(guarded.id, deps.root);
+        }
+        const unrecorded = deps.evictGuard !== undefined ? victims.find((h) => !deps.evictGuard!(h.id)) : undefined;
+        if (unrecorded !== undefined) {
+          log?.warn(`[chat] refusing to write session ${incoming.id}: eviction of ${unrecorded.id} could not be durably recorded in ${deps.root}`);
+          throw new WriteRefusedError(unrecorded.id, deps.root);
         }
       }
     }

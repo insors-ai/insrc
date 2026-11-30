@@ -495,10 +495,11 @@ test('evictGuard aborts a deletion whose eviction was not durably recorded (writ
   });
   const a = store.create('claude');
   recordOk = false; // the durable record will fail
-  store.create('codex'); // cap eviction of a: refused by the guard
-  assert.ok(fake.files.has(headPath(a.id)), 'the victim is NOT deleted when the eviction record failed');
+  const before = new Map(fake.files);
+  assert.throws(() => store.create('codex'), WriteRefusedError, 'an eviction whose record failed refuses the whole save BEFORE any file is touched');
+  assert.ok(fake.files.has(headPath(a.id)), 'the victim is NOT deleted');
+  assert.deepEqual([...fake.files.keys()].sort(), [...before.keys()].sort(), 'the file set is unchanged');
   assert.deepEqual(evicted, [], 'onEvict not called');
-  assert.ok(warns.some((w) => /evictGuard refused/.test(w)));
   recordOk = true;
   store.create('vibe'); // now the record persists -> deletion proceeds
   assert.equal(fake.files.has(headPath(a.id)), false, 'deleted once the eviction is durably recorded');

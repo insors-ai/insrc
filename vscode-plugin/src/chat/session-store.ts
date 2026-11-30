@@ -890,9 +890,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // another window) must still be visible.
           return union(f, deps.local.get(id));
         }
-        // The fallback copy is gone: suppress the stale local copy ONLY on a positive eviction —
-        // a transient fallback read error must not hide healthy local history.
-        if (isEvicted(id)) return undefined;
+        // The fallback copy is gone from get(): suppress the stale local copy ONLY when the
+        // fallback LIST omits the id too AND a positive eviction is recorded — a transient
+        // read error (get fails but the head is still listed) or an orphan marker (recorded
+        // but deletion failed) must not hide healthy local history.
+        const fallbackLists = deps.fallback.list().some((c) => c.id === id);
+        if (!fallbackLists && isEvicted(id)) return undefined;
         return deduped(deps.local.get(id));
       }
       const l = deduped(deps.local.get(id));
@@ -904,11 +907,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     list: () => {
       const out = new Map<string, ChatSummary>();
       for (const c of deps.fallback.list()) out.set(c.id, c);
+      const fallbackIds = new Set(deps.fallback.list().map((c) => c.id));
       for (const c of deps.local.list()) {
         if (out.has(c.id)) continue; // the fallback copy wins when it is there
-        // Handed off: the local copy is suppressed only on a POSITIVE eviction — a transient
-        // fallback read failure must not hide it.
-        if (isPromoted(c.id) && isEvicted(c.id)) continue;
+        // Handed off: the local copy is suppressed only on a POSITIVE eviction (fallback no
+        // longer lists it AND durably recorded) — a transient fallback read failure must not hide it.
+        if (isPromoted(c.id) && !fallbackIds.has(c.id) && isEvicted(c.id)) continue;
         out.set(c.id, c);
       }
       return [...out.values()].sort(byUpdatedDesc);

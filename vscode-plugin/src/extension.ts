@@ -742,7 +742,12 @@ export function activate(context: vscode.ExtensionContext): void {
       maxSessions: 200,
       // Write-ahead: durably record the eviction FIRST; delete the files only when the record
       // persisted (registry healthy) — a reload must always see the eviction whose files are gone.
-      evictGuard: (id) => { fallbackEvictedIds.note(id); return fallbackEvictedIds.healthy(); },
+      evictGuard: (id) => {
+        fallbackEvictedIds.note(id);
+        // Per-id check: delete only if THIS id is now durably in the file (a global unhealthy
+        // flag from another id's failed append must not block it, and a failed note must abort).
+        return fallbackEvictedIds.ids().has(id);
+      },
       onEvict: (id) => onSessionEvict(id),
     });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an

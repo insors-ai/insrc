@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "6f70b96ea8ac07c684f84836e7914a45cb9b46c9ee4fe4c4bf150562c78f4a56",
-        "at": "2026-11-30T09:34:43.360Z",
+        "number": 13,
+        "contentHash": "26557e536922175718ed799b23b158777d6d3e752e5cb013767612053b6a4a65",
+        "at": "2026-11-30T09:48:29.580Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T09:34:42.812Z",
+    "updatedAt": "2026-11-30T09:48:29.383Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 12
+    "revision": 13
   },
   "body": {
     "tasks": [
@@ -647,8 +647,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "9c31fe697",
-        "ranAt": "2026-11-30T09:34:42.812Z",
+        "commit": "0d189cf07",
+        "ranAt": "2026-11-30T09:48:29.383Z",
         "testsPassed": true,
         "tests": [
           {
@@ -714,6 +714,11 @@
               {
                 "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
                 "title": "fixed packaged Find worker boots under production CSP and releases its own resources",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
                 "result": "pass"
               }
             ],
@@ -798,7 +803,7 @@
             "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1791,
+            "durationMs": 1728,
             "titles": [
               {
                 "title": "compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation",
@@ -823,7 +828,7 @@
             "file": "src/scratchpads/__tests__/query.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 598,
+            "durationMs": 575,
             "titles": [
               {
                 "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
@@ -856,7 +861,7 @@
             "file": "src/scratchpads/__tests__/store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 726,
+            "durationMs": 601,
             "titles": [
               {
                 "title": "private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness",
@@ -889,7 +894,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 376,
+            "durationMs": 356,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -946,7 +951,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 402,
+            "durationMs": 465,
             "titles": [
               {
                 "title": "scratch resolver returns stable home/basename identity without reading content or writing",
@@ -1043,7 +1048,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 23998,
+            "durationMs": 23541,
             "titles": [
               {
                 "title": "Later typing retained through action flush failure and pane disposal",
@@ -1056,7 +1061,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6973,
+            "durationMs": 6427,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -1221,7 +1226,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3442,
+            "durationMs": 2967,
             "titles": [
               {
                 "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
@@ -1246,7 +1251,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 490,
+            "durationMs": 408,
             "titles": [
               {
                 "title": "scratch final qualification accounts for every task acceptance check and full-bound native sample",
@@ -1259,7 +1264,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 519,
+            "durationMs": 430,
             "titles": [
               {
                 "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
@@ -1304,7 +1309,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 9056,
+            "durationMs": 8395,
             "titles": [
               {
                 "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
@@ -1321,7 +1326,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1342,
+            "durationMs": 1322,
             "titles": [
               {
                 "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
@@ -1342,7 +1347,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1593,
+            "durationMs": 1510,
             "titles": [
               {
                 "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
@@ -1359,7 +1364,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3400,
+            "durationMs": 3213,
             "titles": [
               {
                 "title": "Find bar exposes complete state counts composition errors and pane-local retained query",
@@ -1380,7 +1385,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4818,
+            "durationMs": 6129,
             "titles": [
               {
                 "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
@@ -1388,6 +1393,10 @@
               },
               {
                 "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              },
+              {
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
                 "result": "pass"
               }
             ],
@@ -1397,7 +1406,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2564,
+            "durationMs": 2033,
             "titles": [
               {
                 "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
@@ -1414,7 +1423,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7002,
+            "durationMs": 6636,
             "titles": [
               {
                 "title": "Actual Milkdown immediate render and resumed typing during delayed validation",
@@ -1427,7 +1436,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1928,
+            "durationMs": 1831,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 55 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 56 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -186,7 +186,7 @@ Run at 2026-11-30T09:14:14.468Z on commit `b87c10bcc`. Tests check: **passed**. 
 
 ## t8
 
-Run at 2026-11-30T09:34:42.812Z on commit `9c31fe697`. Tests check: **passed**. 25 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-11-30T09:48:29.383Z on commit `0d189cf07`. Tests check: **passed**. 26 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: Production find browser covers full corpus races windowing folded code captions and no-write invariants**
 
@@ -204,6 +204,7 @@ Run at 2026-11-30T09:34:42.812Z on commit `9c31fe697`. Tests check: **passed**. 
 | pass | Find session fences live Docs queries navigation worker lifetimes timeout Retry and close | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
 | pass | Find client rejects stale identities and creation failures with independent pane ownership | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
 | pass | fixed packaged Find worker boots under production CSP and releases its own resources | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` |
+| pass | emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback | `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` |
 
 **integration: Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass**
 
@@ -227,21 +228,21 @@ Run at 2026-11-30T09:34:42.812Z on commit `9c31fe697`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.8 s |  |
+| `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.7 s |  |
 | `src/scratchpads/__tests__/query.test.ts` | 0 | 6 | 0.6 s |  |
-| `src/scratchpads/__tests__/store.test.ts` | 0 | 6 | 0.7 s |  |
+| `src/scratchpads/__tests__/store.test.ts` | 0 | 6 | 0.6 s |  |
 | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts` | 0 | 1 | 24 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts` | 0 | 4 | 3.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts` | 0 | 1 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 9.1 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts` | 0 | 1 | 23.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts` | 0 | 4 | 3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts` | 0 | 1 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 3 | 1.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` | 0 | 3 | 3.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 2 | 4.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts` | 0 | 1 | 7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts` | 0 | 3 | 3.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts` | 0 | 1 | 6.6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |

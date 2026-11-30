@@ -739,6 +739,7 @@ export function activate(context: vscode.ExtensionContext): void {
       local: localChatStore,
       fallback: fallbackChatStore,
       isLocalSafe: isLocalRootSafe,
+      evicted: () => evictedIds,
       warn: (msg) => panelLog.warn(msg),
       promoted: promotedIds,
     });

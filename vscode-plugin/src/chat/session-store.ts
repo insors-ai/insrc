@@ -566,6 +566,7 @@ export function createInMemoryChatSessionStore(deps?: {
   now?: () => string;
   genId?: () => string;
   maxSessions?: number;
+  onEvict?: ((sessionId: string) => void) | undefined;
 }): ChatSessionStore {
   const map = new Map<string, unknown>();
   const memento: MementoLike = {
@@ -701,6 +702,12 @@ export interface VerifiedStoreDeps {
   readonly isLocalSafe: () => boolean;
   readonly warn?: (msg: string) => void;
   readonly promoted?: PromotionLog | undefined;
+  /**
+   * Positively evicted ids (the fallback store's onEvict). Only a POSITIVE eviction suppresses
+   * the stale local copy of a promoted id — a transient fallback READ error must not hide
+   * healthy local history.
+   */
+  readonly evicted?: (() => ReadonlySet<string>) | undefined;
 }
 
 /**
@@ -834,11 +841,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       };
       if (isPromoted(id)) {
         const f = deps.fallback.get(id);
-        // After a fallback eviction the stale local copy must NOT resurface.
-        if (f === undefined) return undefined;
-        // While the fallback copy exists, rows added to the local copy after promotion (e.g. by
-        // another window) must still be visible.
-        return union(f, deps.local.get(id));
+        if (f !== undefined) {
+          // While the fallback copy exists, rows added to the local copy after promotion (e.g. by
+          // another window) must still be visible.
+          return union(f, deps.local.get(id));
+        }
+        // The fallback copy is gone: suppress the stale local copy ONLY on a positive eviction —
+        // a transient fallback read error must not hide healthy local history.
+        if (deps.evicted !== undefined && deps.evicted().has(id)) return undefined;
+        return deps.local.get(id);
       }
       const l = deps.local.get(id);
       const f = deps.fallback.get(id);
@@ -850,12 +861,18 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const out = new Map<string, ChatSummary>();
       for (const c of deps.fallback.list()) out.set(c.id, c);
       for (const c of deps.local.list()) {
-        if (isPromoted(c.id)) continue; // handed off: the fallback copy (if still there) is authoritative
-        out.set(c.id, c); // local wins
+        if (out.has(c.id)) continue; // the fallback copy wins when it is there
+        // Handed off: the local copy is suppressed only on a POSITIVE eviction — a transient
+        // fallback read failure must not hide it.
+        if (isPromoted(c.id) && deps.evicted !== undefined && deps.evicted().has(c.id)) continue;
+        out.set(c.id, c);
       }
       return [...out.values()].sort(byUpdatedDesc);
     },
-    hasMessages: (id) => (isPromoted(id) ? deps.fallback.hasMessages(id) : deps.local.hasMessages(id) || deps.fallback.hasMessages(id)),
+    hasMessages: (id) =>
+      isPromoted(id)
+        ? deps.fallback.hasMessages(id) || (deps.evicted === undefined || !deps.evicted().has(id)) && deps.local.hasMessages(id)
+        : deps.local.hasMessages(id) || deps.fallback.hasMessages(id),
     append: (id, entry) =>
       writeTo(id, (s) => {
         // Content-aware: a row already present (e.g. a retried append, or a row the union seed

@@ -225,10 +225,11 @@ test('createVerifiedStore: writes go to the local root while git verification ho
 
 test('createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
-  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1 });
+  const evicted = new Set<string>();
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1, onEvict: (id) => evicted.add(id) });
   const promoted = memPromotionLog();
   let safe = false; // local root unsafe from the start
-  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => evicted });
   // an old session lives in the (unsafe) local root
   const old = local.create('claude');
   addRow(local, old.id, '2026-01-01T00:00:00.000Z');
@@ -607,9 +608,10 @@ test('createVerifiedStore over REAL file stores: intact local head with a MISSIN
 
 test('createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
-  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1 });
+  const evicted = new Set<string>();
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f'), maxSessions: 1, onEvict: (id) => evicted.add(id) });
   const promoted = memPromotionLog();
-  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted, evicted: () => evicted });
   const old = local.create('claude');
   addRow(local, old.id, '2026-01-01T00:00:00.000Z');
   const s = store.get(old.id)!;
@@ -643,6 +645,33 @@ test('createVerifiedStore: an append of a row the destination already holds is a
     ['a', 'b'],
     'the handoff append of an already-present row is a no-op — [a,b], not [a,b,b]',
   );
+});
+
+test('createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallbackRaw = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  let fallbackDown = false;
+  let hideId: string | undefined;
+  const fallback: ChatSessionStore = {
+    ...fallbackRaw,
+    get: (id) => (fallbackDown ? undefined : fallbackRaw.get(id)),
+    list: () => fallbackRaw.list().filter((c) => !fallbackDown || c.id !== hideId),
+  };
+  const evicted = new Set<string>();
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => false, promoted, evicted: () => evicted });
+  const old = local.create('claude');
+  hideId = old.id;
+  addRow(local, old.id, '2026-01-01T00:00:00.000Z');
+  const s = store.get(old.id)!;
+  s.transcript.push({ role: 'assistant', text: 'a1', at: '2026-01-01T00:00:01.000Z' });
+  store.save(s);
+  assert.ok(promoted.ids().has(old.id));
+  fallbackDown = true; // transient read error on the fallback (NOT an eviction)
+  assert.equal(store.get(old.id)?.transcript.length, 2, 'the healthy local copy is read — a read error is not an eviction');
+  evicted.add(old.id); // POSITIVE eviction (fallback copy gone) while the read still fails
+  assert.equal(store.get(old.id), undefined, 'positive eviction suppresses the stale local copy');
+  assert.ok(!store.list().some((c) => c.id === old.id), 'and it is not listed either');
 });
 
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----

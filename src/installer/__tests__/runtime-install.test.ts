@@ -324,17 +324,28 @@ test('runtime publication retains postpublication root close uncertainty until i
 test('runtime canonical stat failures are actionable coded errors and never trigger download or mutation', async t => {
   const f = await setup(), stat = io.lstat; let store: ControllerStore | undefined;
   const paths = runtimeStorePaths(f.home, identity); let requests = 0;
+  const denied = Object.assign(Error('injected denied canonical stat'), { code: 'EACCES' });
+  const assertStatDenied = (error: unknown) => {
+    assert.ok(error instanceof InstallerError); assert.equal(error.code, 'runtime-invalid');
+    assert.equal(error.message, `Cannot inspect shared Node runtime at "${paths.root}"; retain the entry and request operator assistance`);
+    assert.equal(error.cause, denied);
+    return true;
+  };
   try {
     store = ControllerStore.acquire(f.location);
     t.mock.method(io, 'lstat', async (...args: Parameters<typeof stat>) => {
-      if (String(args[0]) === paths.root) throw Object.assign(Error('injected denied canonical stat'), { code: 'EACCES' });
+      if (String(args[0]) === paths.root) throw denied;
       return stat(...args);
     }); syncBuiltinESMExports();
-    await assert.rejects(ensurePrivateRuntime(store, identity, { transport: async () => { requests++; throw Error('unexpected network'); } }), (error: unknown) => {
-      assert.ok(error instanceof InstallerError); assert.equal(error.code, 'runtime-invalid');
-      assert.equal(error.message, `Cannot inspect shared Node runtime at "${paths.root}"; retain the entry and request operator assistance`);
-      assert.equal((error.cause as NodeJS.ErrnoException).code, 'EACCES'); return true;
-    });
+    await assert.rejects(ensurePrivateRuntime(store, identity, { transport: async () => { requests++; throw Error('unexpected network'); } }), assertStatDenied);
+    if (process.platform !== 'win32') {
+      const statSync = fs.lstatSync;
+      t.mock.method(fs, 'lstatSync', (...args: Parameters<typeof statSync>) => {
+        if (String(args[0]) === paths.root) throw denied;
+        return statSync(...args);
+      }); syncBuiltinESMExports();
+      await assert.rejects(store.finalizeRuntime(identity), assertStatDenied);
+    }
     assert.equal(requests, 0); assert.equal(fs.existsSync(join(f.home, 'runtimes')), false);
     assert.deepEqual(fs.readdirSync(join(f.home, 'install')).filter(n => n.startsWith('runtime-stage-')), []);
   } finally { t.mock.restoreAll(); syncBuiltinESMExports(); store?.close(); await f.clean(); }

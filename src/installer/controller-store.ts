@@ -232,8 +232,13 @@ export class ControllerStore {
   async finalizeRuntime(identity: RuntimeIdentity, external?: AbortSignal): Promise<void> {
     this.assertHeld();
     const root = runtimeStorePaths(this.location.home, identity).root;
-    if (process.platform !== 'win32' && (lstatSync(root).mode & 0o7777) !== 0o700) {
-      throw new InstallerError('runtime-invalid', 'Runtime finalization requires the exact root0700 permission-transition state');
+    if (process.platform !== 'win32') {
+      let mode: number;
+      try { mode = lstatSync(root).mode; }
+      catch (cause) { throw new InstallerError('runtime-invalid', `Cannot inspect shared Node runtime at "${root}"; retain the entry and request operator assistance`, { cause }); }
+      if ((mode & 0o7777) !== 0o700) {
+        throw new InstallerError('runtime-invalid', 'Runtime finalization requires the exact root0700 permission-transition state');
+      }
     }
     // Finalization spans two bounded reads and a durable permission change.
     const deadline = AbortSignal.timeout(RUNTIME_LIMITS.networkMs);

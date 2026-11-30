@@ -1,5 +1,5 @@
 {
-  "scope": "Cross-story fixes CS1 and CS2 implemented at user request. Initial existing S002/t10 admission covered reconciliation; validation passed tests/typecheck/acceptances but rejected combined source-creation scope. Revised PLAN pending human approval adds t16 for CS2 while preserving t1-t15.",
+  "scope": "Cross-story fixes CS1 and CS2 implemented at user request in b810a5291. Initial t10 scope refusal is retained. Human-approved PLAN revision3 assigns CS1 to t10 and CS2 to t16 (#418); current calls validate those scopes separately without changing acceptance or source ownership.",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -70,7 +70,9 @@
   },
   "pendingPlan": {
     "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/PLAN.md",
-    "purpose": "Preserve original 15 tasks/34 tests, add t16 consuming existing source-size contract at creation with two named tests; no new ISSUE or acceptance weakening. Human approval required before task admission and split validation.",
-    "approved": false
+    "purpose": "Approved additive PLAN revision: existing t10 owns CS1 reconciliation; new t16 owns CS2 creation-size guard. Original 15 tasks/34 tests unchanged; t16 adds two named tests. Split daemon validation pending.",
+    "approved": true,
+    "approvedAt": "2026-11-30T05:17:39.959Z",
+    "taskIssue": "insors-ai/insrc#418"
   }
 }

@@ -32,3 +32,8 @@ local `AGENTS.md` and `CLAUDE.md` edits predate this issue. They are absent
 from the committed story range, the harness build inputs, and the detached
 UTM checkout. The first gate passed its tests and typecheck and asked for
 this scope evidence.
+
+The registered build passed typecheck, both daemon-run timing test files and
+scope validation after the source proof was recorded. See the
+[registered result](registered-result.json). The temporary repo command
+settings were restored.

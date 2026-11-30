@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "f52e7dc00db5f78b4141d4a173bf50506413cdfec0073be3118e037933a1736b",
-        "at": "2026-11-30T20:19:42.467Z",
+        "number": 2,
+        "contentHash": "2ebf887fd1ff7865be45b9d6ff68a2f47d77c11e3b131b0a87c8972587dde6c0",
+        "at": "2026-11-30T20:21:26.734Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,18 +23,18 @@
     "epicHash": "4293ac813c837915",
     "storyId": "s1",
     "createdAt": "2026-11-30T20:19:42.441Z",
-    "updatedAt": "2026-11-30T20:19:42.441Z",
+    "updatedAt": "2026-11-30T20:21:26.724Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-30T19:03:46.366Z",
     "epicSlug": "raise-slow-vm-bootstrap-qualification-time",
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "tasks": [
       {
         "taskId": "s1",
-        "commit": "53904a24a",
-        "ranAt": "2026-11-30T20:19:42.441Z",
+        "commit": "7c4ecf1e6",
+        "ranAt": "2026-11-30T20:21:26.724Z",
         "testsPassed": true,
         "tests": [
           {
@@ -80,7 +80,7 @@
             "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 590,
+            "durationMs": 609,
             "titles": [
               {
                 "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",

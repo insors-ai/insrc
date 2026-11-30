@@ -585,13 +585,14 @@ test('createVerifiedStore over REAL file stores: intact local head with a MISSIN
     const seed = local.create('claude');
     local.save({ ...seed, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('b', '2026-01-01T00:00:02.000Z')] });
     fallback.save({ ...seed, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('c', '2026-01-01T00:00:03.000Z')] });
-    // Delete the local rows file: the intact head still records 2 rows — damaged, not empty.
+    // Truncate the local rows file to its first row: the intact head still records 2 rows —
+    // damaged, not a smaller session.
     const rowsPath = sessionPaths(join(root, 'local'), seed.id).rows;
     const goodRows = readFileSync(rowsPath, 'utf8');
-    rmSync(rowsPath);
-    assert.equal(local.get(seed.id), undefined, 'intact head + missing rows file reads as DAMAGED (undefined), not as an empty session');
+    writeFileSync(rowsPath, `${goodRows.split('\n')[0]}\n`);
+    assert.equal(local.get(seed.id), undefined, 'head records 2 rows but rows file holds 1: DAMAGED (undefined), never a smaller session');
     store.append(seed.id, r('d', '2026-01-01T00:00:04.000Z')); // fallback becomes [a,c,d]
-    assert.equal(promoted.ids().has(seed.id), false, 'an unreadable local source blocks promotion — every([]) is not completeness');
+    assert.equal(promoted.ids().has(seed.id), false, 'a truncated local source blocks promotion');
     writeFileSync(rowsPath, goodRows); // rows file restored
     assert.deepEqual(
       store.get(seed.id)!.transcript.map((x) => x.text).sort(),

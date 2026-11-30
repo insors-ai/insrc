@@ -301,13 +301,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const { rows, bytes } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
-      // A head that records rows but a missing/empty rows file is DAMAGED, not an empty session:
-      // reading it as empty would let callers treat the session as smaller than it is.
-      const rowsStat = fs.stat(p.rows);
-      if ((head.rows ?? 0) > 0 && (rowsStat === undefined || rowsStat.size === 0) && rows.length === 0) {
+      // A rows file with FEWER complete rows than the head records is DAMAGED (missing file, or
+      // truncation that lost a complete row) — never read as a smaller session: callers would
+      // treat it as complete and could hide the lost rows. (A torn LAST line is not damage: the
+      // head is written after the rows, so the torn row was never counted in head.rows.)
+      if (rows.length < (head.rows ?? 0)) {
         if (!warnedHeads.has(p.head)) {
           warnedHeads.add(p.head);
-          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} is missing or empty; the session is treated as damaged`);
+          log?.warn(`[chat] ${p.head} records ${head.rows} rows but ${p.rows} holds only ${rows.length}; the session is treated as damaged`);
         }
         cache.delete(id);
         return undefined;

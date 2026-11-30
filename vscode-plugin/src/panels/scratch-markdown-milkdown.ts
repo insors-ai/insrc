@@ -13,7 +13,7 @@ import { scratchConfiguredCodec, scratchIntentDigest } from './scratch-markdown-
 import type { ScratchSnapshot } from './scratch-editor-state.js';
 import { ScratchIdleValidation } from './scratch-idle-validation.js';
 import { scratchEditId } from './scratch-editor-protocol.js';
-import type { ScratchValidationClient, ScratchValidationTicket } from './scratch-validation-client.js';
+import type { ScratchValidator, ScratchValidationTicket } from './scratch-validation-client.js';
 
 export const SCRATCH_HOST_TRANSACTION = 'insrcScratchHostSnapshot';
 function hostTransaction(transaction: Transaction): boolean {
@@ -36,7 +36,7 @@ export interface ScratchObservationOptions {
   readonly canStage: (draft: string) => boolean;
   readonly rejected: (message: string) => void;
   readonly eligible: (sequence: number, base: ScratchSnapshot) => boolean;
-  readonly validator: ScratchValidationClient;
+  readonly validator: ScratchValidator;
   readonly failed: (message: string) => void;
   readonly timing?: ((phase: 'capture' | 'intent' | 'validation', milliseconds: number) => void) | undefined;
 }
@@ -47,7 +47,7 @@ export function scratchMilkdownCodec(ctx: Ctx): ScratchMarkdownCodec<ProseNode> 
  * roundtrip and inventories run only after a real typing gap, in the worker. */
 export async function observeScratchMarkdown(editor: Editor, options: ScratchObservationOptions, onDraft: (draft: ScratchObservedDraft) => void): Promise<{ activate(): void; deactivate(): void; refresh(): void; expedite(sequence: number): boolean }> {
   let active = false;
-  const scheduler = new ScratchIdleValidation<Candidate, Awaited<ReturnType<ScratchValidationClient['run']>>>({
+  const scheduler = new ScratchIdleValidation<Candidate, Awaited<ReturnType<ScratchValidator['run']>>>({
     source: options.source,
     eligible: (candidate, base) => active && options.eligible(candidate.draftSeq, base),
     validate: async (candidate, base, current) => {

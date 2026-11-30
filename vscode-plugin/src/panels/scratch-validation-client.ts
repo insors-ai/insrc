@@ -29,6 +29,17 @@ export interface ScratchValidationRequest {
 }
 export interface ScratchCodecProof { readonly schema: string; readonly sourceIntent: string; readonly sourceSerialized: string; readonly draftIntent: string; readonly draftSerialized: string }
 export interface ScratchValidationResult { readonly allowed: boolean; readonly reason?: string | undefined; readonly proof?: ScratchCodecProof | undefined; readonly ticket?: ScratchValidationTicket | undefined }
+/** Internal common surface; host clients retain their fixed executor. */
+export interface ScratchValidator {
+  readonly ready: Promise<void>;
+  readonly available: boolean;
+  run(request: ScratchValidationRequest): Promise<ScratchValidationResult>;
+  discardCandidate(revokeAccepted?: boolean, paneSessionId?: string): void;
+  acceptCandidate(ticket: ScratchValidationTicket | undefined): boolean;
+  confirmCandidate(ticket: ScratchValidationTicket | undefined, confirmation: ScratchValidationConfirmation): boolean;
+  invalidateBase(): void;
+  dispose(): void;
+}
 export interface ScratchValidationPort {
   post(message: unknown): void;
   listen(message: (value: unknown) => void, error: () => void): () => void;
@@ -173,18 +184,4 @@ export class ScratchValidationClient {
   dispose(): void { this.stop('Background validation disposed; draft retained.'); }
 }
 
-/** Only host-supplied fixed bundle bytes may be passed here. Never note text. */
-export function createScratchBrowserValidator(trustedBundle: string): ScratchValidationClient {
-  const url = URL.createObjectURL(new Blob([trustedBundle], { type: 'text/javascript' }));
-  let worker: Worker;
-  try { worker = new Worker(url); } catch (error) { URL.revokeObjectURL(url); throw error; }
-  return new ScratchValidationClient({
-    post: value => worker.postMessage(value),
-    listen: (message, error) => {
-      const onMessage = (event: MessageEvent): void => message(event.data);
-      worker.addEventListener('message', onMessage); worker.addEventListener('error', error); worker.addEventListener('messageerror', error);
-      return () => { worker.removeEventListener('message', onMessage); worker.removeEventListener('error', error); worker.removeEventListener('messageerror', error); };
-    },
-    terminate: () => { worker.terminate(); URL.revokeObjectURL(url); },
-  });
-}
+export { createScratchBrowserValidator } from './scratch-browser-validation.js';

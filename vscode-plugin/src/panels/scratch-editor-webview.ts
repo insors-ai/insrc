@@ -26,7 +26,7 @@ import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, type
 import { ScratchRendererState } from './scratch-editor-state.js';
 import { checkScratchMarkdown } from './scratch-markdown.js';
 import { observeScratchMarkdown, scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION } from './scratch-markdown-milkdown.js';
-import { createScratchBrowserValidator, type ScratchValidationClient, type ScratchValidationTicket } from './scratch-validation-client.js';
+import { createScratchBrowserValidator, type ScratchValidator, type ScratchValidationTicket } from './scratch-validation-client.js';
 import { ScratchActionFlush } from './scratch-action-flush.js';
 import { configureScratchSchema } from './scratch-markdown-codec.js';
 import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
@@ -51,7 +51,7 @@ export class ScratchEditorPane {
   private crepe: Crepe | undefined;
   private state: ScratchRendererState | undefined;
   private observer: Awaited<ReturnType<typeof observeScratchMarkdown>> | undefined;
-  private validator: ScratchValidationClient | undefined;
+  private validator: ScratchValidator | undefined;
   private candidateProof: ScratchValidationTicket | undefined;
   private readonly flusher = new ScratchActionFlush(
     () => ({ sequence: this.state?.draftSeq ?? 0, pending: this.state?.hasPending ?? false, unavailable: !this.state || this.failed || this.disposed || !!this.deleting || !!this.state.conflicted }),
@@ -397,7 +397,11 @@ export class ScratchEditorPane {
       }, result => {
         if (this.disposed || this.failed) return;
         if (result.kind === 'proposal') {
-          this.candidateProof = result.ticket; this.validator?.acceptCandidate(result.ticket);
+          this.candidateProof = result.ticket;
+          if (!this.validator?.acceptCandidate(result.ticket)) {
+            this.candidateProof = undefined; this.validator?.discardCandidate(true);
+            this.fail('Background proof acceptance failed. Local editor text is retained.'); return;
+          }
           if (this.state!.authorize(result.draftSeq, result.baseVersion, result.baseDigest, result.ticket?.digest)) { if (!this.actionFailure) this.status.textContent = 'Updating document…'; }
           else { this.candidateProof = undefined; this.validator?.discardCandidate(true); }
         } else {

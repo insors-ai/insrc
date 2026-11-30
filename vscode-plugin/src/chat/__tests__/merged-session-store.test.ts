@@ -162,6 +162,30 @@ test('list() is ordered by updatedAt descending across both stores', () => {
   assert.deepEqual(chats.map((c) => c.id), [old.id, fresh.id], 'newest updatedAt first, across stores');
 });
 
+test('nested merge (write target > other project-side candidate > legacy global): continuity across a root flip', () => {
+  const write = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('w') });
+  const other = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('o') });
+  const legacy = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('g') });
+  const merged = createMergedChatSessionStore(write, createMergedChatSessionStore(other, legacy));
+  // A session retained in the fallback candidate (previous root) stays visible and is not lost.
+  const inOther = other.create('claude');
+  addRow(other, inOther.id, '2026-01-01T00:00:00.000Z');
+  // Same id in write + other + legacy: the write target wins.
+  const dup = legacy.create('codex');
+  addRow(legacy, dup.id, '2026-01-01T00:00:00.000Z');
+  other.save({ ...dup, title: 'other copy' });
+  write.save({ ...dup, title: 'write-target copy' });
+  const chats = merged.list();
+  assert.ok(chats.some((c) => c.id === inOther.id), 'the fallback candidate is still listed (no hidden sessions)');
+  assert.equal(chats.find((c) => c.id === dup.id)?.title, 'write-target copy', 'write target wins duplicates');
+  // New sessions go to the write target only.
+  const d = merged.draft('vibe');
+  saveDraftWithRow(merged, d, '2026-01-01T00:00:01.000Z');
+  assert.ok(write.get(d.id));
+  assert.equal(other.get(d.id), undefined);
+  assert.equal(legacy.get(d.id), undefined);
+});
+
 // ---- code review: shared-asset eviction guard (finding 3) ----
 
 test('shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head', () => {

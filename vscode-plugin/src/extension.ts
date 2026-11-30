@@ -82,7 +82,7 @@ import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
 import { createMergedChatSessionStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
-import { createKnownSessionIds, resolveProjectSessionsRoot } from './chat/project-local-store.js';
+import { createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
 import { createProviderRegistry, nodeSpawner, defaultBinaryProbe, deriveChatTitle } from './chat/cli-adapter.js';
@@ -684,36 +684,51 @@ export function activate(context: vscode.ExtensionContext): void {
     // store lists both (deduplicated by id, project-local winning) and routes each write to the
     // store that already owns the session. No schema change, no migration.
     const chatProjectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
-    const chatStoreRoot = resolveProjectSessionsRoot(chatProjectRoot, join(context.globalStorageUri.fsPath, 'chat-sessions'), undefined, undefined, (msg) => panelLog.warn(msg));
+    // The fallback is keyed by the project's repo key, so projects that fall back never share
+    // history; BOTH project-side candidates are read, so a flip between them never hides sessions.
+    const chatRepoKey = repoKeyOf(chatProjectRoot, {
+      gitTopLevel: (cwd) => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || undefined,
+      realpath: (p) => realpathSync(p),
+    });
+    const projectLocalRoot = projectChatSessionsRoot(chatProjectRoot);
+    const fallbackRoot = join(context.globalStorageUri.fsPath, 'chat-sessions', chatRepoKey);
+    const chatStoreRoot = resolveProjectSessionsRoot(chatProjectRoot, fallbackRoot, undefined, undefined, (msg) => panelLog.warn(msg));
+    const otherProjectRoot = chatStoreRoot === projectLocalRoot ? fallbackRoot : projectLocalRoot;
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
     const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
     // Project-local heads are invisible to other windows, but the output/attachment sweeps run
-    // against the GLOBAL roots: note every id the project store persists in one global registry so
-    // another project's sweep never ages out this project's retained session files.
+    // against the GLOBAL roots: note every id a project-side store persists in one global registry
+    // so another project's sweep never ages out this project's retained session files.
     const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     const projectChatStoreRaw = createFileChatSessionStore({ root: chatStoreRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    // The other project-side candidate (fallback dir or the unverified project-local dir): read for
+    // continuity across a root flip, uncapped, its own eviction also guarded below.
+    const otherProjectStore = createFileChatSessionStore({ root: otherProjectRoot, logger: panelLog, onEvict: (id) => onSessionEvict(id) });
     const onSessionEvict = (id: string): void => {
-      // A duplicate id can be owned by the other store — or by another project's project-local
+      // An unreadable registry is a PARTIAL keep-set: never delete shared assets on this start.
+      if (!knownChatIds.healthy()) return;
+      // A duplicate id can be owned by another store — or by another project's project-local
       // store, visible only through the registry: delete the shared global assets only when NO
       // owner retains the head any more.
-      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, legacyChatStore], knownChatIds.ids())) return;
+      if (!shouldRemoveAssetsOnEvict(id, [projectChatStoreRaw, otherProjectStore, legacyChatStore], knownChatIds.ids())) return;
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
-    const projectChatStore: ChatSessionStore = {
-      ...projectChatStoreRaw,
+    const noteIds = (raw: ChatSessionStore): ChatSessionStore => ({
+      ...raw,
       create: (provider, run) => {
-        const s = projectChatStoreRaw.create(provider, run);
+        const s = raw.create(provider, run);
         knownChatIds.note(s.id);
         return s;
       },
       save: (s) => {
         knownChatIds.note(s.id);
-        projectChatStoreRaw.save(s);
+        raw.save(s);
       },
-    };
-    const chatStore = createMergedChatSessionStore(projectChatStore, legacyChatStore);
+    });
+    // Write target first (wins duplicates), then the other project-side candidate, then legacy global.
+    const chatStore = createMergedChatSessionStore(noteIds(projectChatStoreRaw), createMergedChatSessionStore(noteIds(otherProjectStore), legacyChatStore));
     const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
     const chatProviders = createProviderRegistry({
       spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,

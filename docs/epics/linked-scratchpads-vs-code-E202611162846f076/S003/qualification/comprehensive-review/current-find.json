@@ -1,0 +1,5276 @@
+{
+  "passed": true,
+  "target": "current",
+  "version": "1.148.0",
+  "fixture": "scratch-find-performance-host.ts",
+  "sourceHashes": {
+    "scratch-find-performance-host.ts": "98da698a9d81b1d309540c19bc5babc313b6660ff3ea5a710c5d1fd6ff5f7afc",
+    "scratch-editor-performance-host.ts": "07efcca61dd7f285202db69fafd265d4f353be81b9d6bafb042f78ef0fdcd211",
+    "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+    "scratch-native-cdp.ts": "8eb8ab55342001bb5af6da90f94a69e0ed58758656509b4b7ef9db3422b634ab",
+    "scratch-native-find-controls.ts": "a0b295f5dd899a263ca5ef7722d274b320b0362c913d3d90fd77a81cc16f478e",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "scratch-list-performance-data.ts": "de73c54989a1e21f502360694a1bdda5b4a046709ce7f080b57ab919a320ddcf"
+  },
+  "toolHashes": {
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9"
+  },
+  "coordinator": {
+    "runId": "ef051434-649b-4b6f-8885-41f58a843e3d",
+    "inputFingerprint": "8b389678162b61776c5a3a487afe79d36aa27ed2174b50cc06200df246a3b5c2",
+    "outputFingerprint": "cafe4f2a3fd62de6ce8f8430c2c0c0bc99134adea78c209456e1d991246e7ba1"
+  },
+  "result": {
+    "passed": true,
+    "hardware": {
+      "vscode": "1.148.0",
+      "electron": "43.8.10",
+      "node": "v24.22.1",
+      "platform": "linux",
+      "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+      "totalmem": 65501945856,
+      "load": [
+        2.68,
+        2.81,
+        2.73
+      ],
+      "privateDisplay": true
+    },
+    "bytes": 1048576,
+    "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae",
+    "semanticSha256": "6c14ceb02e7c2b937b517770c3e2c705c1d20af2ffd1b32bf59f48f6613dc1f3",
+    "queries": [
+      {
+        "query": "probe",
+        "expected": 5
+      },
+      {
+        "query": "a",
+        "expected": 1044238
+      },
+      {
+        "query": "k",
+        "expected": 2
+      },
+      {
+        "query": "😀",
+        "expected": 1
+      },
+      {
+        "query": "café",
+        "expected": 1
+      },
+      {
+        "query": "café",
+        "expected": 1
+      },
+      {
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expected": 1
+      },
+      {
+        "query": "absent-needle",
+        "expected": 0
+      }
+    ],
+    "probe": {
+      "phase": "observe",
+      "baseEditor": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+      "baseWorker": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "instrumentedEditor": "9811a4775cfbf05c2e9ba843131b34f7acd87347fa618684feec706f8b8b19f7",
+      "instrumentedWorker": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged.",
+      "observedEditor": "f977672d883410edb77fe5edec7eceafcc9e5ead07c60021f0be9031eda0f465",
+      "observationOnly": true
+    },
+    "rows": [
+      {
+        "cohort": "cold",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1167,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 167.6000000089407,
+        "workers": 1
+      },
+      {
+        "cohort": "cold",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 1496.4000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 204.59999999403954,
+        "workers": 2
+      },
+      {
+        "cohort": "cold",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 1802.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 165.30000001192093,
+        "workers": 3
+      },
+      {
+        "cohort": "cold",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2030.4000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 154,
+        "workers": 4
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2245.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.3999999910593,
+        "workers": 5
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2462.2000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 172.20000000298023,
+        "workers": 6
+      },
+      {
+        "cohort": "cold",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2695.7000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.40000000596046,
+        "workers": 7
+      },
+      {
+        "cohort": "cold",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 2915,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 169,
+        "workers": 8
+      },
+      {
+        "cohort": "cold",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 3148.2000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 153.20000000298023,
+        "workers": 9
+      },
+      {
+        "cohort": "cold",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 3461.7000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 206.20000000298023,
+        "workers": 10
+      },
+      {
+        "cohort": "cold",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 3728.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.6000000089407,
+        "workers": 11
+      },
+      {
+        "cohort": "cold",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 3945.1000000089407,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.8999999910593,
+        "workers": 12
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 4162.9000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 171,
+        "workers": 13
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 4394.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.6000000089407,
+        "workers": 14
+      },
+      {
+        "cohort": "cold",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 4611,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.30000001192093,
+        "workers": 15
+      },
+      {
+        "cohort": "cold",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 4826.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 157.69999998807907,
+        "workers": 16
+      },
+      {
+        "cohort": "cold",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 5046.9000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 154,
+        "workers": 17
+      },
+      {
+        "cohort": "cold",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 5371.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 196.5,
+        "workers": 18
+      },
+      {
+        "cohort": "cold",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 5628.600000008941,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.09999999403954,
+        "workers": 19
+      },
+      {
+        "cohort": "cold",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 5847.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 170.19999998807907,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 6048.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 152.69999998807907,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 6221.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 162.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 6395.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 154.69999998807907,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 6569.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 148.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 6742.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 158.19999998807907,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 7022.4000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 195.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 7243.9000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.40000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 7413.9000000059605,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 153.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 7587.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 163.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 7762.100000008941,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 7943.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 157.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 8118.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 164.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 8297.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 153.8999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 8584.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 215.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 8810.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 8994.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 9168.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 148.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 9344.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 9523.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 160.6000000089407,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 9704.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 162.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 9880.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 153.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 10152.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 198.3999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 10382.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 151.8999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 10561,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 155.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 10741.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 159.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 10919.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 164.5,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 11096.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 170,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 11276.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 157.59999999403954,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 11455,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 162.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 11718.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 198.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 11950.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 149.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 12127.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 12307.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 160.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 12484.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 166,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 12659.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 157.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "absent-needle",
+        "kind": "query",
+        "total": 0,
+        "label": "No matches",
+        "passed": true,
+        "started": 12840.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 159.70000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 13018.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 148.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 13287.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 196.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "label": "1 of 2",
+        "passed": true,
+        "started": 13517.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 150.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "warm",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "label": "1 of 1",
+        "passed": true,
+        "started": 13697.300000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 153,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-setup",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 13955.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 194.8999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "2 of 1044238",
+        "passed": true,
+        "started": 14256.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.900000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "3 of 1044238",
+        "passed": true,
+        "started": 14409,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 42,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "4 of 1044238",
+        "passed": true,
+        "started": 14567,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 313.80000001192093,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "5 of 1044238",
+        "passed": true,
+        "started": 14979.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 37.5,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "6 of 1044238",
+        "passed": true,
+        "started": 15130.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 37.1000000089407,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "7 of 1044238",
+        "passed": true,
+        "started": 15280.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 37,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "8 of 1044238",
+        "passed": true,
+        "started": 15428.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 38.70000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "9 of 1044238",
+        "passed": true,
+        "started": 15581.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 35.599999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "10 of 1044238",
+        "passed": true,
+        "started": 15745.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 38.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "11 of 1044238",
+        "passed": true,
+        "started": 15889.800000011921,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 44.099999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "12 of 1044238",
+        "passed": true,
+        "started": 16055.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 45.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "13 of 1044238",
+        "passed": true,
+        "started": 16230.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 36.099999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "14 of 1044238",
+        "passed": true,
+        "started": 16411.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 56.599999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "15 of 1044238",
+        "passed": true,
+        "started": 16603.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 47.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "16 of 1044238",
+        "passed": true,
+        "started": 16770.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 47.1000000089407,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "17 of 1044238",
+        "passed": true,
+        "started": 16928,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 39,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "18 of 1044238",
+        "passed": true,
+        "started": 17090.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 42.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "19 of 1044238",
+        "passed": true,
+        "started": 17244.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 39.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "20 of 1044238",
+        "passed": true,
+        "started": 17401.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 49,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted",
+        "query": "a",
+        "kind": "navigation",
+        "total": 1044238,
+        "label": "21 of 1044238",
+        "passed": true,
+        "started": 17578.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 55.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "lazy-setup",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 17660.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 222.90000000596046,
+        "workers": 20
+      },
+      {
+        "cohort": "lazy",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 17903.80000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 64.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 17989.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 60.8999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18082.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 34.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18148.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 35,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18217.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 66.6000000089407,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18307.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.5,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18373.80000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 42.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18441.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 42.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18508.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 41.70000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18575.80000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 40.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18642.80000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 40.3999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18708.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 42.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18774.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18839.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.5,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 18906.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.70000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 18973.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.599999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 19037.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 46,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 19103.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 46.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 19168.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 48.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 19233.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 49.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-code",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 19299.80000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 50.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "caption-setup",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "3 of 5",
+        "passed": true,
+        "started": 19365.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 51.5,
+        "workers": 20
+      },
+      {
+        "cohort": "caption-setup",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 19435.30000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 48.19999998807907,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 19502,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 48.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 19573,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 43.70000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 19644.30000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 39.5,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 19714.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 35.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 19784.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 65.29999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 19876.20000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 40.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 19942.90000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 40.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20010.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 39.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20081.30000001192,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 35.3999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20147.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 53,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20217,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 50.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20288.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 45.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20356.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 44.099999994039536,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20426,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 41.20000000298023,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20494.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 38.6000000089407,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20563.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 36.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20631.60000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 35.3999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20701.10000000894,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 49.3999999910593,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "5 of 5",
+        "passed": true,
+        "started": 20770.70000000298,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 46.400000005960464,
+        "workers": 20
+      },
+      {
+        "cohort": "mounted-caption",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "4 of 5",
+        "passed": true,
+        "started": 20838.40000000596,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 44.79999999701977,
+        "workers": 20
+      },
+      {
+        "cohort": "lazy-setup",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1045.2999999970198,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 161.90000000596046,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 1226,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 66.20000000298023,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy-setup",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1007.8000000119209,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 250.09999999403954,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 1282,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 60.20000000298023,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy-setup",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1042.2000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 156.70000000298023,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 1227,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 55.79999999701977,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy-setup",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1028.5,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 161.80000001192093,
+        "workers": 1
+      },
+      {
+        "cohort": "lazy",
+        "query": "probe",
+        "kind": "navigation",
+        "total": 5,
+        "label": "2 of 5",
+        "passed": true,
+        "started": 1201.6000000089407,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "elapsedMs": 72.8999999910593,
+        "workers": 1
+      }
+    ],
+    "resources": [
+      {
+        "workers": 20,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048683,
+            "queryBytes": 1,
+            "requestId": 3
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048684,
+            "queryBytes": 1,
+            "requestId": 5
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 4,
+            "requestId": 7
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 5,
+            "requestId": 9
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 11
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 13
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 16
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 17
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 19
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 21
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 23
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 25
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 27
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 29
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 32
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 33
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 35
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 37
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 39
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 41
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 43
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 45
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 47
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 48
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 50
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 52
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 54
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 56
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 58
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 60
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 62
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 63
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 65
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 67
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 69
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 71
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 73
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 75
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 77
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 78
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 80
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 82
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 84
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 86
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 88
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 90
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 92
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 93
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 95
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 97
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 99
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 5,
+            "requestId": 101
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048692,
+            "queryBytes": 6,
+            "requestId": 103
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052782,
+            "queryBytes": 4096,
+            "requestId": 105
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048699,
+            "queryBytes": 13,
+            "requestId": 107
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 5,
+            "requestId": 108
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 110
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 112
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 4,
+            "requestId": 114
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 116
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23107,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 271,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 6
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 7
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 8
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 239,
+            "requestId": 9
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 10
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 11
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 12
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 13
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 14
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 15
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 16
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 17
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 18
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 19
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 20
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 21
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 22
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 23
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 24
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 25
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 26
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 27
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 28
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 29
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 30
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 31
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 32
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 33
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 34
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 35
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 36
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 37
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 38
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 39
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 40
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 41
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 42
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 43
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 44
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 45
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 46
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 47
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 48
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 49
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 50
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 51
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 52
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 53
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 54
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 55
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 56
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 57
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 58
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 59
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 60
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 61
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 62
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 63
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 64
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 65
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 66
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 67
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 68
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 69
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 70
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 71
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 72
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 73
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 74
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 75
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 76
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 77
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 78
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 79
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 80
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 81
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 82
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 83
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 84
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 85
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 86
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 87
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 88
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 89
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 90
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 91
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 92
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 93
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 94
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 95
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 96
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 97
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 98
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 99
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 100
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 101
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 102
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 103
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 104
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 245,
+            "requestId": 105
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 245,
+            "requestId": 106
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 214,
+            "requestId": 107
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 337,
+            "requestId": 108
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 109
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23111,
+            "requestId": 110
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 111
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 255,
+            "requestId": 112
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 255,
+            "requestId": 113
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 114
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 115
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23111,
+            "requestId": 116
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 117
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 118
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 119
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 279,
+            "requestId": 120
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 121
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 122
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 123
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 124
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 125
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 126
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 127
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 128
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 129
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 130
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 131
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 132
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 133
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 134
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 135
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 136
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 137
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 138
+          }
+        ]
+      },
+      {
+        "workers": 20,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048683,
+            "queryBytes": 1,
+            "requestId": 3
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048684,
+            "queryBytes": 1,
+            "requestId": 5
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 4,
+            "requestId": 7
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 5,
+            "requestId": 9
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 11
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 13
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 16
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 17
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 19
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 21
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 23
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 25
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 27
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 29
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 32
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 33
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 35
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 37
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 39
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 41
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 43
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 45
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 47
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 48
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 50
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 52
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 54
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 56
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 58
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 60
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 62
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 63
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 65
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 67
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 69
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 71
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 73
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 75
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 77
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 78
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 80
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 82
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 84
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 86
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 88
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 90
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048698,
+            "queryBytes": 13,
+            "requestId": 92
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 5,
+            "requestId": 93
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 95
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048686,
+            "queryBytes": 1,
+            "requestId": 97
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 4,
+            "requestId": 99
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 5,
+            "requestId": 101
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048692,
+            "queryBytes": 6,
+            "requestId": 103
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052782,
+            "queryBytes": 4096,
+            "requestId": 105
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048699,
+            "queryBytes": 13,
+            "requestId": 107
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 5,
+            "requestId": 108
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 110
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 112
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048690,
+            "queryBytes": 4,
+            "requestId": 114
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 1,
+            "requestId": 116
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 5,
+            "requestId": 139
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23107,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 271,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 6
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 7
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 8
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 239,
+            "requestId": 9
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 10
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 11
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 12
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 13
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 14
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 15
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 16
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 17
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 18
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 19
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 20
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 21
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 22
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 23
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 24
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 25
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 26
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 27
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 28
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 29
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 30
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 31
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 32
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 33
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 34
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 35
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 36
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 37
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 38
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 39
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 40
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 41
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 42
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 43
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 44
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 45
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 46
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 47
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 48
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 49
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 50
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 51
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 52
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 53
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 54
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 55
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 56
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 57
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 58
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 59
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 60
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 61
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 62
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 63
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 64
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 65
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 66
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 67
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 68
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 69
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 70
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 71
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 72
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 73
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 74
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 75
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 76
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 77
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 78
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 79
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 80
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 81
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 82
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 83
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 84
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 85
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 86
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 87
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 88
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 89
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 90
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 91
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 213,
+            "requestId": 92
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 336,
+            "requestId": 93
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 94
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23110,
+            "requestId": 95
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 274,
+            "requestId": 96
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 97
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 254,
+            "requestId": 98
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 99
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 100
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 101
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 102
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 103
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 104
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 245,
+            "requestId": 105
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 245,
+            "requestId": 106
+          },
+          {
+            "kind": "result",
+            "total": 0,
+            "window": 0,
+            "bytes": 214,
+            "requestId": 107
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 337,
+            "requestId": 108
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 109
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23111,
+            "requestId": 110
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 111
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 255,
+            "requestId": 112
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 255,
+            "requestId": 113
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 114
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 115
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23111,
+            "requestId": 116
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 117
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 118
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 275,
+            "requestId": 119
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 279,
+            "requestId": 120
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 121
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 122
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 123
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 124
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 125
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 126
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4043,
+            "requestId": 127
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 128
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 129
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 130
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 131
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 132
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 133
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 134
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 135
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 136
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 137
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 178,
+            "bytes": 4044,
+            "requestId": 138
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 337,
+            "requestId": 139
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 0,
+            "bytes": 228,
+            "requestId": 140
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 241,
+            "requestId": 141
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 251,
+            "requestId": 142
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 143
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 144
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 145
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 146
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 147
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 148
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 149
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 150
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 151
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 152
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 153
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 154
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 155
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 156
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 157
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 158
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 159
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 160
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 161
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 162
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 163
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 164
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 165
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 166
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 167
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 168
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 169
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 170
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 171
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 172
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 173
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 174
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 175
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 176
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 177
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 178
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 179
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 180
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 181
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 182
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 183
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 184
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 185
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 186
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 333,
+            "requestId": 187
+          }
+        ]
+      },
+      {
+        "workers": 1,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 247,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 6
+          }
+        ]
+      },
+      {
+        "workers": 1,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 247,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 5
+          }
+        ]
+      },
+      {
+        "workers": 1,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 247,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 6
+          }
+        ]
+      },
+      {
+        "workers": 1,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 247,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 4,
+            "bytes": 329,
+            "requestId": 6
+          }
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "id": "20261130-224935-full-find-0.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      },
+      {
+        "id": "20261130-224956-full-find-1.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      },
+      {
+        "id": "20261130-224957-full-find-2.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      },
+      {
+        "id": "20261130-224959-full-find-3.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      },
+      {
+        "id": "20261130-225000-full-find-4.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      }
+    ],
+    "clocks": "Same renderer performance.now: capture-phase trusted input/keydown through complete count and visible exact current decoration after two RAFs. Includes75ms debounce/projection/worker. Cold destroys/recreates worker; lazy reveal measured separately. All failures/slow samples retained.",
+    "cohorts": {
+      "cold": {
+        "count": 20,
+        "p95Ms": 204.59999999403954,
+        "maxMs": 206.20000000298023
+      },
+      "warm": {
+        "count": 40,
+        "p95Ms": 198.20000000298023,
+        "maxMs": 215.90000000596046
+      },
+      "mounted": {
+        "count": 20,
+        "p95Ms": 56.599999994039536,
+        "maxMs": 313.80000001192093
+      },
+      "mounted-code": {
+        "count": 20,
+        "p95Ms": 60.8999999910593,
+        "maxMs": 66.6000000089407
+      },
+      "mounted-caption": {
+        "count": 20,
+        "p95Ms": 53,
+        "maxMs": 65.29999999701977
+      },
+      "lazy": {
+        "count": 5,
+        "p95Ms": 72.8999999910593,
+        "maxMs": 72.8999999910593
+      }
+    },
+    "budgets": {
+      "queryP95Ms": 500,
+      "mountedP95Ms": 150,
+      "lazyMaxMs": 2000
+    },
+    "runtimeAssets": {
+      "fixture.cjs": "6b45e4bb88824691c92f7679118da551621b49128bd7ce1e6713f872430ec6c7",
+      "scratch-validation-host-worker.js": "bc70f41b9045b0508112fe58806ad44326c24266cca9f4b10c8a0b9f718d9403",
+      "scratch-editor/editor.js": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-nKi9Ji",
+    "intentionalRestartCrash": false,
+    "commandTrace": [],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "tings.json (correlationId: undefined)\n\u001b[90m[main 2026-11-30T17:20:01.851Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-11-30T17:20:01.851Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-11-30T17:20:01.852Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-nKi9Ji/find-performance/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-nKi9Ji/find-performance/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-11-30T17:20:01.853Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-nKi9Ji/find-performance/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-30T17:20:01.853Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-nKi9Ji/find-performance/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-11-30T17:20:03.850Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 3424560]: received exit event with code 0\n\u001b[90m[main 2026-11-30T17:20:03.850Z]\u001b[0m Extension host with pid 3424560 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-11-30T17:20:03.850Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-11-30T17:20:03.852Z]\u001b[0m IPC Object URL: Removed channel vscode:4ab80d91-d12d-4d07-a086-e18e2c33f54b.\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 3424518]: attempting to kill the process...\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 3424518]: successfully killed the process\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-11-30T17:20:03.853Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-11-30T17:20:03.854Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-11-30T17:20:03.854Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-11-30T17:20:03.854Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-11-30T17:20:03.854Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-11-30T17:20:03.858Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 3424518]: received exit event with code 0\n\u001b[90m[main 2026-11-30T17:20:03.858Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35807/devtools/browser/0cbeb5d2-5949-4f9d-98be-ede32d9a3b76\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:3424560) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

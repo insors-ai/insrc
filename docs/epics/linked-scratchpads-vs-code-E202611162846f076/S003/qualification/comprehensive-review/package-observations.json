@@ -1,0 +1,31 @@
+{
+  "archive": "/tmp/.insrc/s003-full-review.vsix",
+  "sha256": "2b32d05b86b840afd2cb8dcefa9895e256ae9aa4763e454d96020872f8492a22",
+  "assets": {
+    "scratch-editor/editor.js": {
+      "bytes": 2888032,
+      "sha256": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+      "matchesHistoricalNativeBase": true,
+      "fixtureMarkers": false
+    },
+    "scratch-editor/validator.js": {
+      "bytes": 1155787,
+      "sha256": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "matchesHistoricalNativeBase": true,
+      "fixtureMarkers": false
+    },
+    "scratch-editor/find-worker.js": {
+      "bytes": 4897,
+      "sha256": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74",
+      "matchesHistoricalNativeBase": true,
+      "fixtureMarkers": false
+    },
+    "scratch-validation-host-worker.js": {
+      "bytes": 410187,
+      "sha256": "b5a110ffe402882a726aecf1cb16f0720135e0fde5ea56b0ed04ee84983b295d",
+      "matchesHistoricalNativeBase": null,
+      "fixtureMarkers": false
+    }
+  },
+  "comparisonLimit": "Browser asset byte equality with prior frozen source native base only; not final current-source qualification."
+}

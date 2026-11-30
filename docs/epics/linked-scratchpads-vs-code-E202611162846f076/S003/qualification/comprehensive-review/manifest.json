@@ -1,0 +1,102 @@
+{
+  "recordedAt": "2026-11-30T17:34:37.584285+00:00",
+  "classification": "Immutable review/diagnostic snapshots; not production code, passing build gate or replacement qualification.",
+  "sourceSnapshots": "The .ts.txt files are diagnostic source snapshots. Promote reviewed cases through the approved build; never import docs evidence as runtime.",
+  "files": [
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/review.txt",
+      "source": "/tmp/.insrc/s003-comprehensive-review.txt",
+      "sha256": "a09d21ab0d378a5b2883489173f44accc0251abf4e28ed067738d4a8c9b72701"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/index.json",
+      "source": "/tmp/.insrc/s003-comprehensive-review.json",
+      "sha256": "d0387217332532fa139fcd6f0a2146f594389b839f6dbd6d372f4a090ba8d6b3"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/graph.json",
+      "source": "/tmp/.insrc/s003-full-review-graph.json",
+      "sha256": "a95efa9fd52595e64eae55749985324686b061d6a5aa7993399cbe9b897b1dc5"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/browser-observations.json",
+      "source": "/tmp/.insrc/s003-full-review-browser-observations.json",
+      "sha256": "b8f96dab4b79b66710580f54c5458357fa849b065ed09b46c48ac3f97427728f"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/package-observations.json",
+      "source": "/tmp/.insrc/s003-full-review-package-observations.json",
+      "sha256": "b45ca9bd69c0342c489453a176076add9bfe608575acf50514e19d9c9565c46c"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/source-probes.tap",
+      "source": "/tmp/.insrc/s003-full-review-source-probes-final.tap",
+      "sha256": "a5c27e2f8632a3f672ad2ce00959ff10919fa540bbc82c37ee1a9fa6ce8aed28"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/source-probes.test.ts.txt",
+      "source": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts",
+      "sha256": "6e6fb1828d31ae88fbfd6d2b7d6061895531f5f1f365ecc49e22c69bea821bd5"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/browser-probes.test.ts.txt",
+      "source": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-browser.test.ts",
+      "sha256": "f4a392609b559e21de072d8d8be96f8a479a7e7cc9573afaa3a42e97801a5533"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/browser-fixture.ts.txt",
+      "source": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/fixtures/s003-review-browser.ts",
+      "sha256": "993a9b2338247575c079824c8325fcfff7d6c5c6b727669f68511176b4c68b02"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/baseline-results.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/df140ece-a67a-4b38-888e-105e2d7de987/results.json",
+      "sha256": "1c175175ac624506f05d0f9acfc20a42b17ba28461eb177b23f1699b3c323fd2"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/baseline-cleanup.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/df140ece-a67a-4b38-888e-105e2d7de987/cleanup.json",
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/browser-counterexamples-results.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/2085ba3a-133c-4fcd-9bbe-3e30251e0453/results.json",
+      "sha256": "0369b3bbc71d94a9437298160014720bba136a4996f583d5987980c6faeabd44"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/browser-counterexamples-cleanup.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/2085ba3a-133c-4fcd-9bbe-3e30251e0453/cleanup.json",
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-native-results.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/bd25c379-ae1d-4cd3-b53a-8ab77357da66/results.json",
+      "sha256": "e46c69744c43163d96d74b19ba43575f6c551fc2a204cf793bdeed2a926c39d8"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-native-cleanup.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/bd25c379-ae1d-4cd3-b53a-8ab77357da66/cleanup.json",
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-performance-results.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/ef051434-649b-4b6f-8885-41f58a843e3d/results.json",
+      "sha256": "ee64eb8e8f5bcf05abbee7992750985db55feeff0bccba687ed7a491218b0291"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-performance-cleanup.json",
+      "source": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/ef051434-649b-4b6f-8885-41f58a843e3d/cleanup.json",
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-find.json",
+      "source": "/tmp/insrc-scratch-host-nKi9Ji/S003-performance-result.json",
+      "sha256": "d92fabb5733abc01811639f8247e6cc73d260e7f03ef278d6831d94339f8c6c7"
+    },
+    {
+      "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/current-typing.json",
+      "source": "/tmp/insrc-scratch-host-icl0ke/S003-performance-result.json",
+      "sha256": "71d0a39d75f0d06cbb2f0335bbb0bf462ce827021910ebfeba1076e51afdb62a"
+    }
+  ]
+}

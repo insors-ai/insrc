@@ -1,0 +1,16 @@
+/** Review-only counterexamples. Not an implementation or a passing build gate. */
+import test, { type TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import { Schema } from '@milkdown/kit/prose/model';
+import { ScratchFindSession } from '../scratch-find-client.js';
+import { scratchFindEngine } from '../scratch-find-worker.js';
+import type { ScratchFindReply } from '../scratch-find.js';
+const schema = new Schema({nodes:{doc:{content:'block+'},paragraph:{content:'text*',group:'block'},'image-block':{group:'block',atom:true,attrs:{caption:{default:''}}},text:{group:'inline'}}});
+const documentOf = (prefix='lead') => schema.node('doc',null,[schema.node('paragraph',null,schema.text(prefix)),schema.node('image-block',{caption:'alpha alpha alpha'})]);
+const settle=async()=>{for(let i=0;i<16;i++)await Promise.resolve();};
+function harness(){let doc=documentOf();const replies:ScratchFindReply[]=[];let receive=(value:unknown)=>{void value;};const engine=scratchFindEngine(reply=>replies.push(reply));const session=new ScratchFindSession({session:'review',document:()=>doc,caret:()=>1,viewport:()=>({from:0,to:doc.content.size}),changed:()=>{},createWorker:()=>({post:engine,listen:message=>{receive=message;return()=>{};},terminate:()=>{}})});return{session,change:()=>{doc=documentOf('xlead');},drain:()=>{let bound=20;while(replies.length&&bound-->0)receive(replies.shift());assert.ok(bound>0);}};}
+async function ready(context:TestContext){context.mock.timers.enable({apis:['setTimeout']});const h=harness();h.session.open();h.session.setQuery('alpha');context.mock.timers.tick(75);await settle();h.drain();assert.equal(h.session.state.phase,'ready');return h;}
+test('control: rapid navigation accumulates the pending target',async context=>{const h=await ready(context);try{h.session.move(1);h.session.move(1);h.drain();assert.equal(h.session.current!.result.index,2);}finally{h.session.dispose();}});
+test('policy: unrelated source edit retains the current occurrence inside a caption',async context=>{const h=await ready(context);try{h.session.move(1);h.session.move(1);h.drain();assert.equal(h.session.current!.result.index,2);h.change();h.session.documentChanged(at=>at+1);context.mock.timers.tick(100);await settle();h.drain();assert.equal(h.session.current!.result.index,2,'caption-local current offset must survive an unrelated leading edit');}finally{h.session.dispose();}});
+test('policy: completed reveal is not replayable through current presentation',async context=>{const h=await ready(context);try{const p=h.session.current!;assert.equal(p.reveal,true);h.session.revealed(p);assert.equal(h.session.isCurrent(p),true);assert.equal(h.session.current!.reveal,false,'pane readonly refresh must not replay an already consumed reveal');}finally{h.session.dispose();}});
+test('policy: source interaction revokes reveal in the presentation reused by readonly refresh',async context=>{const h=await ready(context);try{const p=h.session.current!;h.session.stopReveal();assert.equal(h.session.isCurrent(p),true);assert.equal(h.session.current!.reveal,false,'pane setLocked reuses this current presentation');}finally{h.session.dispose();}});

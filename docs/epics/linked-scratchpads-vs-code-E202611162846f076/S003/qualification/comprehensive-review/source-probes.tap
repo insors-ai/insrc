@@ -1,0 +1,84 @@
+TAP version 13
+# (node:3413656) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: control: rapid navigation accumulates the pending target
+ok 1 - control: rapid navigation accumulates the pending target
+  ---
+  duration_ms: 3.181319
+  type: 'test'
+  ...
+# Subtest: policy: unrelated source edit retains the current occurrence inside a caption
+not ok 2 - policy: unrelated source edit retains the current occurrence inside a caption
+  ---
+  duration_ms: 2.234851
+  type: 'test'
+  location: '/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:1:2071'
+  failureType: 'testCodeFailure'
+  error: |-
+    caption-local current offset must survive an unrelated leading edit
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:14:338)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: policy: completed reveal is not replayable through current presentation
+not ok 3 - policy: completed reveal is not replayable through current presentation
+  ---
+  duration_ms: 0.52746
+  type: 'test'
+  location: '/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:1:2548'
+  failureType: 'testCodeFailure'
+  error: |-
+    pane readonly refresh must not replay an already consumed reveal
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:15:255)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: policy: source interaction revokes reveal in the presentation reused by readonly refresh
+not ok 4 - policy: source interaction revokes reveal in the presentation reused by readonly refresh
+  ---
+  duration_ms: 0.527559
+  type: 'test'
+  location: '/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:1:2937'
+  failureType: 'testCodeFailure'
+  error: |-
+    pane setLocked reuses this current presentation
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts:16:245)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.491193

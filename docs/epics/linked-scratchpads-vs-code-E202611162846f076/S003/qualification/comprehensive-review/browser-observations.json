@@ -1,0 +1,28 @@
+{
+  "replay": {
+    "originallyScrolled": 11888,
+    "before": 0,
+    "after": 11888,
+    "revoked": true,
+    "presentationStillRequestsReveal": true
+  },
+  "shortcut": {
+    "prevented": true,
+    "opened": true
+  },
+  "ime": {
+    "indexBefore": 0,
+    "indexDuring": 1,
+    "buttonEnabled": true,
+    "stillComposing": true
+  },
+  "sourceUnchanged": true,
+  "messages": [
+    {
+      "type": "editor-initialized",
+      "paneSessionId": "review_browser",
+      "success": true,
+      "message": ""
+    }
+  ]
+}

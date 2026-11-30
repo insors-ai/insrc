@@ -1,0 +1,1121 @@
+{
+  "outputs": [
+    {
+      "type": "symbol.locate",
+      "completeness": {
+        "complete": true,
+        "total": 6,
+        "returned": 6,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established"
+      },
+      "names": [
+        "ScratchFindSession",
+        "ScratchFindView",
+        "ScratchFindCode",
+        "ScratchFindIndex",
+        "ScratchBrowserValidator",
+        "ScratchIdleValidation"
+      ],
+      "hits": [
+        {
+          "entityId": "73d7e7a2ad2d39b9a2649d6602697cb6",
+          "name": "ScratchBrowserValidator",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-browser-validation.ts",
+          "startLine": 14,
+          "endLine": 138
+        },
+        {
+          "entityId": "0270cb99a8954caf900109c8bb01c3cb",
+          "name": "ScratchFindSession",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-client.ts",
+          "startLine": 27,
+          "endLine": 215
+        },
+        {
+          "entityId": "87ba6a93607deaa6feb34be5b822c240",
+          "name": "ScratchFindCode",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-code.ts",
+          "startLine": 11,
+          "endLine": 174
+        },
+        {
+          "entityId": "e659bd9924a8003945f810da8cbb1c24",
+          "name": "ScratchFindView",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-view.ts",
+          "startLine": 21,
+          "endLine": 227
+        },
+        {
+          "entityId": "6cac1be931cd2e6f42f64034280bb445",
+          "name": "ScratchFindIndex",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-worker.ts",
+          "startLine": 8,
+          "endLine": 53
+        },
+        {
+          "entityId": "33c09cdbe6e5c6bf0133e626af90b107",
+          "name": "ScratchIdleValidation",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-idle-validation.ts",
+          "startLine": 15,
+          "endLine": 67
+        }
+      ]
+    },
+    {
+      "type": "usage.example",
+      "completeness": {
+        "complete": false,
+        "total": 0,
+        "returned": 0,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet"
+      },
+      "subject": "ScratchFindSession",
+      "targetEntityId": "0270cb99a8954caf900109c8bb01c3cb",
+      "callers": [],
+      "origin": {
+        "counts": {},
+        "note": "No callers are listed."
+      }
+    },
+    {
+      "type": "import.graph",
+      "completeness": {
+        "complete": false,
+        "total": 8,
+        "returned": 8,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet"
+      },
+      "summary": {
+        "target": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-client.ts",
+        "topImporters": [
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-editor-webview.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-view.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          },
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-code.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          }
+        ],
+        "topImportees": [
+          {
+            "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find.ts",
+            "edges": 1,
+            "evidence": {
+              "extracted": 1
+            }
+          }
+        ],
+        "totalInDegree": 7,
+        "totalOutDegree": 1
+      }
+    },
+    {
+      "type": "data-model.trace",
+      "completeness": {
+        "complete": false,
+        "total": 1,
+        "returned": 1,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet"
+      },
+      "subject": "ScratchFindSession",
+      "nodes": [
+        {
+          "entityId": "0270cb99a8954caf900109c8bb01c3cb",
+          "name": "ScratchFindSession",
+          "kind": "class",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-client.ts",
+          "startLine": 27,
+          "fields": [],
+          "extendsList": [],
+          "subclasses": [],
+          "topCallers": []
+        }
+      ],
+      "notFoundNote": ""
+    },
+    {
+      "type": "test.locate",
+      "completeness": {
+        "complete": true,
+        "total": 153,
+        "returned": 153,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established"
+      },
+      "subject": "scratch-find",
+      "hits": [
+        {
+          "entityId": "34cdf84028bc6203253266498dcc25d9",
+          "name": "findKotlinc",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/jetbrains-plugin/__tests__/issue-anchored-gradle.test.ts",
+          "startLine": 28
+        },
+        {
+          "entityId": "f93fb23461b3dffb11926bbe80e76e3a",
+          "name": "assertCarriesFindings",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/steps/__tests__/analyze-step-answer-prompt-missing.test.ts",
+          "startLine": 116
+        },
+        {
+          "entityId": "bb5f3e8be9cfc2eec9bfae5889a5b45d",
+          "name": "findBuildMd",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/steps/build-step/__tests__/build-step.test.ts",
+          "startLine": 593
+        },
+        {
+          "entityId": "e34454c883293208538973088cfac447",
+          "name": "findChildProcessImports",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/tools/__tests__/child-process-inventory.test.ts",
+          "startLine": 47
+        },
+        {
+          "entityId": "c35df237649f7f5cc61e15d2dd1d2f5f",
+          "name": "find",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/tools/builtins/jira/__tests__/jira-inputs.test.ts",
+          "startLine": 73
+        },
+        {
+          "entityId": "41c0c024a35f960568dbda74c641f997",
+          "name": "workerFindsLocksLost",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/db/graph/__tests__/store-health-threads.test.ts",
+          "startLine": 50
+        },
+        {
+          "entityId": "2b4e3c1873ffe21b15aa307729b70861",
+          "name": "findEntity",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/java.test.ts",
+          "startLine": 29
+        },
+        {
+          "entityId": "61189118e1df5ab51b4c931270dcbb3d",
+          "name": "findRelations",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/java.test.ts",
+          "startLine": 33
+        },
+        {
+          "entityId": "2c795e6cf26aa756b26e033a69513bba",
+          "name": "findEntity",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/kotlin.test.ts",
+          "startLine": 40
+        },
+        {
+          "entityId": "ddd6dddb3fd4e8541fb715f15629f57e",
+          "name": "findRelations",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/kotlin.test.ts",
+          "startLine": 44
+        },
+        {
+          "entityId": "b9dee3105497a50694488c7e8cedd374",
+          "name": "findEntity",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/scala.test.ts",
+          "startLine": 29
+        },
+        {
+          "entityId": "36d36ac557d95ba0c5016beca7e4cd21",
+          "name": "findRelations",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/indexer/parser/__tests__/scala.test.ts",
+          "startLine": 33
+        },
+        {
+          "entityId": "e17ff9fdfca48565836196bd12c8bd5f",
+          "name": "findCredentials",
+          "kind": "method",
+          "file": "/home/subho/work/dev/insors/insrc/src/shared/__tests__/keystore-vault.test.ts",
+          "startLine": 63
+        },
+        {
+          "entityId": "a84996bf88d57407d86b9f284e5ada0a",
+          "name": "finding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/convert/__tests__/convert-lifecycle-backfill.test.ts",
+          "startLine": 17
+        },
+        {
+          "entityId": "7d3d71537104d1930f10089af14031ce",
+          "name": "finding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/convert/__tests__/legacy-view.test.ts",
+          "startLine": 12
+        },
+        {
+          "entityId": "e1b621be20aeeaf06165236995fd6ae3",
+          "name": "find",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/delivery/__tests__/graph.test.ts",
+          "startLine": 68
+        },
+        {
+          "entityId": "dd51da299852d16fe99ed21d0a8654e2",
+          "name": "finding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/reconciliation.test.ts",
+          "startLine": 48
+        },
+        {
+          "entityId": "5fc3cc7896aa0853d343182a0536390a",
+          "name": "finding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/review-report.test.ts",
+          "startLine": 48
+        },
+        {
+          "entityId": "4acb6ee5fe59d869652eb90c2841a4b8",
+          "name": "plainFinding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/security-finding.test.ts",
+          "startLine": 24
+        },
+        {
+          "entityId": "b9869d59357d11df2fb2c2946032cf0f",
+          "name": "securityFinding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/security-finding.test.ts",
+          "startLine": 26
+        },
+        {
+          "entityId": "78753d24650cbb626262d8cc46fda487",
+          "name": "finding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/security-review/__tests__/run-security-review-orchestrator.test.ts",
+          "startLine": 84
+        },
+        {
+          "entityId": "a32a179c321bbc13d5c7677b95c9fce4",
+          "name": "codeFinding",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/security-review/__tests__/run-security-review.test.ts",
+          "startLine": 106
+        },
+        {
+          "entityId": "0921483dbdecb4ede720baf499999c06",
+          "name": "scratch",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/team/__tests__/sighting-store.test.ts",
+          "startLine": 43
+        },
+        {
+          "entityId": "1fbbe19b9869a7100b1f9f0b9206e43a",
+          "name": "scratch",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/team/__tests__/starter-policy.test.ts",
+          "startLine": 22
+        },
+        {
+          "entityId": "6a0aca9c34e57972dd2bbc3ba32c7b48",
+          "name": "fakeFind",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/tracker/__tests__/title-token.test.ts",
+          "startLine": 35
+        },
+        {
+          "entityId": "dc95a15b0c8464ab231eaabc7a8ef89f",
+          "name": "find",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/tracker/__tests__/unit-issue-kit.ts",
+          "startLine": 53
+        },
+        {
+          "entityId": "a45d7bee0569a5beda3a87dc641887c7",
+          "name": "find",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts",
+          "startLine": 4186
+        },
+        {
+          "entityId": "73df585ae279d94e1e4eb52dfefe8590",
+          "name": "fakeScratchFs",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/fake-scratch-fs.ts",
+          "startLine": 52
+        },
+        {
+          "entityId": "f77c4be16661d003dc7bc6db736d44e4",
+          "name": "fakeScratchList",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/fake-scratch-list.ts",
+          "startLine": 5
+        },
+        {
+          "entityId": "e9340f947afe4455ae41b6d633a27811",
+          "name": "findByClass",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+          "startLine": 93
+        },
+        {
+          "entityId": "62d7c21d2d10e69c9c717c340b97bd4d",
+          "name": "findByTag",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/render-registry.test.ts",
+          "startLine": 98
+        },
+        {
+          "entityId": "6ba0a82d83b744c4cffe4f3940025023",
+          "name": "findAll",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/delivery/__tests__/board-webview-harness.ts",
+          "startLine": 67
+        },
+        {
+          "entityId": "84e00331b59575db591a6addcce05907",
+          "name": "scratchBrowserDigest",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-digest.ts",
+          "startLine": 2
+        },
+        {
+          "entityId": "cdb0132118feaa881868c372b2c88e62",
+          "name": "runScratchBrowser",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts",
+          "startLine": 11
+        },
+        {
+          "entityId": "712ec98439a55fc9ecae81c2dc61a80e",
+          "name": "openWithFind",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-lifecycle-host.ts",
+          "startLine": 64
+        },
+        {
+          "entityId": "20e07cb200bbfe33659cb953be1b562d",
+          "name": "nativeFindChecks",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-native-checks.ts",
+          "startLine": 12
+        },
+        {
+          "entityId": "3769191bf54d8ad3440dd545140c1388",
+          "name": "scratchHostWorkerBytes",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-host-worker-bundle.ts",
+          "startLine": 6
+        },
+        {
+          "entityId": "9e026e90fd1e9b0b4dbcf6044f029663",
+          "name": "scratchIdleProbeAssets",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-native-assets.ts",
+          "startLine": 7
+        },
+        {
+          "entityId": "fc5bf5817afa8c90a0625c78dd72ccdd",
+          "name": "startNativeScratchDisplay",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-native-services.ts",
+          "startLine": 44
+        },
+        {
+          "entityId": "5cb80b1a53aa09208992c84a2b448ae7",
+          "name": "scratchHash",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts",
+          "startLine": 7
+        },
+        {
+          "entityId": "643fc2b91e05fa50ce52e3dcecf3f197",
+          "name": "fullBoundScratchSource",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts",
+          "startLine": 8
+        },
+        {
+          "entityId": "4dfac5cbf2a8b60b78ef3d0a01939372",
+          "name": "focusNativeScratchEditor",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts",
+          "startLine": 3
+        },
+        {
+          "entityId": "56c48513820ae05ba88640e4f9d13153",
+          "name": "activateNativeFind",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-find-controls.ts",
+          "startLine": 4
+        },
+        {
+          "entityId": "d4aeaee6de18441e67bd153eed2e3d38",
+          "name": "nativeScratchListModels",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-list-models.ts",
+          "startLine": 10
+        },
+        {
+          "entityId": "6763bee962f172691dc4f777918ef58e",
+          "name": "nativeScratchRun",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+          "startLine": 13
+        },
+        {
+          "entityId": "f08e00f8d28b68ead3c68be5e9d1bce9",
+          "name": "startScratchOwnedProcess",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts",
+          "startLine": 13
+        },
+        {
+          "entityId": "9f71606a2c273269bdf61e9b5e55089e",
+          "name": "scratchProofProbe",
+          "kind": "function",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-proof-probe.ts",
+          "startLine": 4
+        },
+        {
+          "name": "scratchpad-list-rpc.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/__tests__/scratchpad-list-rpc.test.ts"
+        },
+        {
+          "name": "scratchpad-index-worker.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/scratchpad-index-worker.test.ts"
+        },
+        {
+          "name": "scratchpad-query-workers.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/daemon/threads/__tests__/scratchpad-query-workers.test.ts"
+        },
+        {
+          "name": "scratchpad-files.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/shared/__tests__/scratchpad-files.test.ts"
+        },
+        {
+          "name": "scratchpad-identity.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/shared/__tests__/scratchpad-identity.test.ts"
+        },
+        {
+          "name": "scratchpad-list.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/shared/__tests__/scratchpad-list.test.ts"
+        },
+        {
+          "name": "finding.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/finding.test.ts"
+        },
+        {
+          "name": "security-finding.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/review-round/__tests__/security-finding.test.ts"
+        },
+        {
+          "name": "anchor-finder.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/src/workflow/team/__tests__/anchor-finder.test.ts"
+        },
+        {
+          "name": "fake-scratch-fs.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/fake-scratch-fs.ts"
+        },
+        {
+          "name": "fake-scratch-list.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/fake-scratch-list.ts"
+        },
+        {
+          "name": "scratch-host.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/scratch-host.test.ts"
+        },
+        {
+          "name": "scratch-list-client.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts"
+        },
+        {
+          "name": "scratch-store.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/chat/__tests__/scratch-store.test.ts"
+        },
+        {
+          "name": "scratch-actions-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts"
+        },
+        {
+          "name": "scratch-browser-digest.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-digest.ts"
+        },
+        {
+          "name": "scratch-browser-runner.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts"
+        },
+        {
+          "name": "scratch-candidate-browser-worker.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser-worker.ts"
+        },
+        {
+          "name": "scratch-candidate-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser.ts"
+        },
+        {
+          "name": "scratch-candidate-host-worker.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-host-worker.ts"
+        },
+        {
+          "name": "scratch-candidate-probe.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-probe.ts"
+        },
+        {
+          "name": "scratch-codec-worker-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-codec-worker-browser.ts"
+        },
+        {
+          "name": "scratch-concurrent-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-concurrent-browser.ts"
+        },
+        {
+          "name": "scratch-editor-assets-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts"
+        },
+        {
+          "name": "scratch-editor-authoring-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-authoring-host.ts"
+        },
+        {
+          "name": "scratch-editor-lifecycle-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-lifecycle-host.ts"
+        },
+        {
+          "name": "scratch-editor-native-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-native-host.ts"
+        },
+        {
+          "name": "scratch-editor-pane-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts"
+        },
+        {
+          "name": "scratch-editor-performance-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts"
+        },
+        {
+          "name": "scratch-editor-state-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-state-browser.ts"
+        },
+        {
+          "name": "scratch-failure-controls-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts"
+        },
+        {
+          "name": "scratch-find-client-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts"
+        },
+        {
+          "name": "scratch-find-code-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts"
+        },
+        {
+          "name": "scratch-find-disposal-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-disposal-browser.ts"
+        },
+        {
+          "name": "scratch-find-native-checks.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-native-checks.ts"
+        },
+        {
+          "name": "scratch-find-pane-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts"
+        },
+        {
+          "name": "scratch-find-performance-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts"
+        },
+        {
+          "name": "scratch-find-production-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts"
+        },
+        {
+          "name": "scratch-find-production-interactions-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-interactions-browser.ts"
+        },
+        {
+          "name": "scratch-find-rejected-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts"
+        },
+        {
+          "name": "scratch-find-seams-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-seams-browser.ts"
+        },
+        {
+          "name": "scratch-find-view-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts"
+        },
+        {
+          "name": "scratch-host-worker-bundle.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-host-worker-bundle.ts"
+        },
+        {
+          "name": "scratch-idle-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-browser.ts"
+        },
+        {
+          "name": "scratch-idle-native-assets.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-native-assets.ts"
+        },
+        {
+          "name": "scratch-list-native-services.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-native-services.ts"
+        },
+        {
+          "name": "scratch-list-performance-data.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts"
+        },
+        {
+          "name": "scratch-list-performance-host.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-host.ts"
+        },
+        {
+          "name": "scratch-markdown-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-browser.ts"
+        },
+        {
+          "name": "scratch-markdown-corpus.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-corpus.ts"
+        },
+        {
+          "name": "scratch-native-cdp.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts"
+        },
+        {
+          "name": "scratch-native-find-controls.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-find-controls.ts"
+        },
+        {
+          "name": "scratch-native-list-models.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-list-models.ts"
+        },
+        {
+          "name": "scratch-native-runner.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
+        },
+        {
+          "name": "scratch-owned-process.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts"
+        },
+        {
+          "name": "scratch-proof-probe.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-proof-probe.ts"
+        },
+        {
+          "name": "scratch-review-regressions-browser.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-review-regressions-browser.ts"
+        },
+        {
+          "name": "scratch-saved-list-checks.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-saved-list-checks.ts"
+        },
+        {
+          "name": "scratch-action-flush.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts"
+        },
+        {
+          "name": "scratch-actions-browser.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts"
+        },
+        {
+          "name": "scratch-browser-validation.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts"
+        },
+        {
+          "name": "scratch-candidate-workers.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts"
+        },
+        {
+          "name": "scratch-candidate.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts"
+        },
+        {
+          "name": "scratch-card.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-card.test.ts"
+        },
+        {
+          "name": "scratch-concurrent-validation.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts"
+        },
+        {
+          "name": "scratch-concurrent-workers.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts"
+        },
+        {
+          "name": "scratch-editor-admission.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts"
+        },
+        {
+          "name": "scratch-editor-assets-browser.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts"
+        },
+        {
+          "name": "scratch-editor-assets.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts"
+        },
+        {
+          "name": "scratch-editor-authoring-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-authoring-live.test.ts"
+        },
+        {
+          "name": "scratch-editor-lifecycle-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-lifecycle-live.test.ts"
+        },
+        {
+          "name": "scratch-editor-migration.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts"
+        },
+        {
+          "name": "scratch-editor-native-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-native-live.test.ts"
+        },
+        {
+          "name": "scratch-editor-native.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts"
+        },
+        {
+          "name": "scratch-editor-packaging.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts"
+        },
+        {
+          "name": "scratch-editor-pane.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts"
+        },
+        {
+          "name": "scratch-editor-performance-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-performance-live.test.ts"
+        },
+        {
+          "name": "scratch-editor-production-browser.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts"
+        },
+        {
+          "name": "scratch-editor-protocol.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts"
+        },
+        {
+          "name": "scratch-editor-qualification.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts"
+        },
+        {
+          "name": "scratch-editor-queue.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts"
+        },
+        {
+          "name": "scratch-editor-recovery.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts"
+        },
+        {
+          "name": "scratch-editor-state.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts"
+        },
+        {
+          "name": "scratch-failure-controls.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts"
+        },
+        {
+          "name": "scratch-find-client.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts"
+        },
+        {
+          "name": "scratch-find-code.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts"
+        },
+        {
+          "name": "scratch-find-contracts.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts"
+        },
+        {
+          "name": "scratch-find-pane.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts"
+        },
+        {
+          "name": "scratch-find-performance-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts"
+        },
+        {
+          "name": "scratch-find-production.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts"
+        },
+        {
+          "name": "scratch-find-projection.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts"
+        },
+        {
+          "name": "scratch-find-view.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts"
+        },
+        {
+          "name": "scratch-find-worker.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts"
+        },
+        {
+          "name": "scratch-host-validation.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts"
+        },
+        {
+          "name": "scratch-idle-browser.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts"
+        },
+        {
+          "name": "scratch-idle-validation.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts"
+        },
+        {
+          "name": "scratch-list-browser.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts"
+        },
+        {
+          "name": "scratch-list-native-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts"
+        },
+        {
+          "name": "scratch-list-native-services.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts"
+        },
+        {
+          "name": "scratch-list-performance-data.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts"
+        },
+        {
+          "name": "scratch-list-performance-live.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-list-performance-live.test.ts"
+        },
+        {
+          "name": "scratch-markdown.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts"
+        },
+        {
+          "name": "scratch-panel.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-panel.test.ts"
+        },
+        {
+          "name": "scratch-refresh.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts"
+        },
+        {
+          "name": "scratch-review-regressions.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts"
+        },
+        {
+          "name": "scratch-validation.test.ts",
+          "kind": "file",
+          "file": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-validation.test.ts"
+        }
+      ],
+      "notFoundNote": ""
+    },
+    {
+      "type": "convention.detect",
+      "completeness": {
+        "complete": false,
+        "total": 0,
+        "returned": 0,
+        "basis": "graph",
+        "basisNote": "this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 10 relationships await a target that is not stored yet"
+      },
+      "path": "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels",
+      "namingSchema": {
+        "functions": "mixed",
+        "functionsBreakdown": {
+          "snake_case": 282,
+          "camelCase": 259,
+          "PascalCase": 0,
+          "kebab-case": 0,
+          "mixed": 0,
+          "unknown": 0
+        },
+        "classes": "PascalCase",
+        "classesBreakdown": {
+          "snake_case": 0,
+          "camelCase": 0,
+          "PascalCase": 97,
+          "kebab-case": 0,
+          "mixed": 0,
+          "unknown": 0
+        },
+        "files": "kebab-case",
+        "filesBreakdown": {
+          "snake_case": 3,
+          "camelCase": 0,
+          "PascalCase": 0,
+          "kebab-case": 115,
+          "mixed": 0,
+          "unknown": 0
+        },
+        "testFiles": "mixed",
+        "sampleSizes": {
+          "functions": 541,
+          "classes": 97,
+          "files": 118
+        }
+      },
+      "baseClassIdioms": [],
+      "privatePrefixCount": 0,
+      "dunderMethodCount": 0,
+      "totalEntities": 773,
+      "notFoundNote": ""
+    }
+  ],
+  "completion": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"next\": \"done\",\n  \"markdown\": \"Incomplete: 4 incomplete: usage.example [e2] — completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet | import.graph [e3] — completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet | data-model.trace [e4] — completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet | convention.detect [e6] — completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 10 relationships await a target that is not stored yet. Note: this result holds what the stored code graph has; the graph's own coverage of the code is not established this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 10 relationships await a target that is not stored yet\\nSize: M, measured from what the lookups returned: 138 files, 168 items, 40,801 characters. The caller asked for L.\\nScope: module /home/subho/work/dev/insors/insrc/vscode-plugin/src/panels, named by the request.\\nHandling: divided into 1 part by directory (size), 0 combine stages. Input budget: 60000 chars.\\n\\n<!-- insrc-analyze meta: shaper=code mode=run toolCalls=6 model=client emptyLayers=[upstream] repoIndexedAt=2026-11-29T13:15:23.409Z -->\\n\\n## System\\n\\ncode-shaper: adherence-check anchored on S003 Find ownership and lifecycle.\\n\\n## Focus\\n\\nIntent focus: thorough independent S003 review. Answer type: adherence-check. Scope bucket: module. Rule sources retrieved: 0. Code sites inspected: 6 symbols; graph call coverage is incomplete.\\n\\nRule sources checked (counted from every lookup): 0\\n\\n## Summary\\n\\nNo stated rule was retrieved from the doc corpus in these deterministic graph probes; this bundle establishes code locations and relationships, not a compliance verdict. Six controller/view/index/validation classes were located. Find client imports the private model and has seven indexed importers, including the pane and tests. The CALLS graph reports zero callers with incomplete coverage; direct call-site grep is required. No runtime performance cause is established.\\n\\n## Structure\\n\\n## Rule\\n_No rule probe run; design review must read the actual Story/HLD/LLD._\\n## Matches\\n_No ground-truth compliance comparison performed._\\n## Drifts\\n_None established by graph locations alone._\\n## Contradictions\\n_None established._\\n## Conventions\\n_TypeScript class and test conventions require source-level corroboration._\\n## Related docs\\n_None retrieved._\\n## Diagnostics\\nUsage and import/data-model coverage disclose 8 ignored-target relationships and 13 missing targets. test.locate also returns unrelated names; direct scoped test inventory is authoritative for this review.\\n\\n## Surface\\n\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-browser-validation.ts :: ScratchBrowserValidator :: related\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-client.ts :: ScratchFindSession :: related\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-code.ts :: ScratchFindCode :: related\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-view.ts :: ScratchFindView :: related\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-worker.ts :: ScratchFindIndex :: related\\n/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-idle-validation.ts :: ScratchIdleValidation :: related\\n\\n## Artefacts\\n\\nScratchBrowserValidator\\ncite: { kind: 'code', entityId: '73d7e7a2ad2d39b9a2649d6602697cb6', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-browser-validation.ts', startLine: 14 }\\n\\nScratchFindSession\\ncite: { kind: 'code', entityId: '0270cb99a8954caf900109c8bb01c3cb', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-client.ts', startLine: 27 }\\n\\nScratchFindCode\\ncite: { kind: 'code', entityId: '87ba6a93607deaa6feb34be5b822c240', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-code.ts', startLine: 11 }\\n\\nScratchFindView\\ncite: { kind: 'code', entityId: 'e659bd9924a8003945f810da8cbb1c24', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-view.ts', startLine: 21 }\\n\\nScratchFindIndex\\ncite: { kind: 'code', entityId: '6cac1be931cd2e6f42f64034280bb445', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-find-worker.ts', startLine: 8 }\\n\\nScratchIdleValidation\\ncite: { kind: 'code', entityId: '33c09cdbe6e5c6bf0133e626af90b107', file: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-idle-validation.ts', startLine: 15 }\",\n  \"meta\": {\n    \"mode\": \"run\",\n    \"shaper\": \"code\",\n    \"toolCalls\": 6,\n    \"modelId\": \"client\",\n    \"emptyLayers\": [\n      \"upstream\"\n    ],\n    \"schemaVersion\": 2,\n    \"repoLastIndexedAt\": 1795958123409\n  },\n  \"report\": {\n    \"completeness\": {\n      \"complete\": false,\n      \"incomplete\": [\n        {\n          \"sourceId\": \"usage.example [e2]\",\n          \"sourceKind\": \"lookup\",\n          \"reason\": \"completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet\"\n        },\n        {\n          \"sourceId\": \"import.graph [e3]\",\n          \"sourceKind\": \"lookup\",\n          \"reason\": \"completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet\"\n        },\n        {\n          \"sourceId\": \"data-model.trace [e4]\",\n          \"sourceKind\": \"lookup\",\n          \"reason\": \"completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet\"\n        },\n        {\n          \"sourceId\": \"convention.detect [e6]\",\n          \"sourceKind\": \"lookup\",\n          \"reason\": \"completeness could not be established: this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 10 relationships await a target that is not stored yet\"\n        }\n      ],\n      \"failed\": [],\n      \"basisNotes\": [\n        \"this result holds what the stored code graph has; the graph's own coverage of the code is not established\",\n        \"this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 13 relationships await a target that is not stored yet\",\n        \"this result holds what the stored code graph has; the graph's own coverage of the code is not established. The repository's index is not complete: 8 relationships point at files an ignore rule excludes; 10 relationships await a target that is not stored yet\"\n      ]\n    },\n    \"measure\": {\n      \"source\": \"lookup-results\",\n      \"items\": 168,\n      \"files\": 138,\n      \"characters\": 40801,\n      \"size\": \"M\",\n      \"determined\": true,\n      \"sizeHint\": \"L\"\n    },\n    \"scope\": {\n      \"kind\": \"module\",\n      \"value\": \"/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels\",\n      \"named\": \"request\"\n    },\n    \"handling\": {\n      \"method\": \"partitioned\",\n      \"parts\": 1,\n      \"partitionedBy\": \"directory\",\n      \"notCovered\": [],\n      \"budgets\": [\n        {\n          \"unit\": \"chars\",\n          \"limit\": 60000,\n          \"source\": \"default\",\n          \"basis\": \"default\",\n          \"inputSize\": 33231\n        }\n      ],\n      \"trigger\": \"size\",\n      \"combineStages\": 0\n    }\n  }\n}"
+      }
+    ]
+  }
+}

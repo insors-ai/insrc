@@ -1,0 +1,566 @@
+{
+  "reviewedAt": "2026-11-30T17:25:28.563816+00:00",
+  "epicHash": "2846f076fd5f785f",
+  "story": "s3",
+  "reviewedCommit": "f7bc6978f5736cf2ae6c535233c8e7972afc6bb7",
+  "productionCodeChanged": false,
+  "canonicalArtifactsChanged": false,
+  "approvalsCalled": false,
+  "taskStatusChanged": false,
+  "automatedReviewEndpointCalled": false,
+  "verdict": "Four reproduced interaction defects; unverified original latency cause; do not approve narrow pendingLLD5 unchanged or close task10. Consolidated fix set in full report.",
+  "fullReport": {
+    "path": "/tmp/.insrc/s003-comprehensive-review.txt",
+    "sha256": "a09d21ab0d378a5b2883489173f44accc0251abf4e28ed067738d4a8c9b72701"
+  },
+  "storyLedger": {
+    "BUILD": {
+      "revision": 20,
+      "status": "draft"
+    },
+    "LLD": {
+      "revision": 5,
+      "status": "draft"
+    },
+    "PLAN": {
+      "revision": 3,
+      "status": "approved"
+    },
+    "approvedPlanNamedTests": 31,
+    "duplicatedPendingAcceptanceLabels": {
+      "ac1": [
+        {
+          "name": "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
+          "count": 3
+        },
+        {
+          "name": "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
+          "count": 3
+        }
+      ],
+      "ac2": [],
+      "ac3": [
+        {
+          "name": "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
+          "count": 3
+        },
+        {
+          "name": "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "S3-R1",
+      "priority": "P2",
+      "kind": "confirmed product defect",
+      "title": "Consumed/cancelled reveal replayed by readonly refresh",
+      "locations": [
+        "vscode-plugin/src/panels/scratch-find-client.ts:64",
+        "vscode-plugin/src/panels/scratch-find-client.ts:86",
+        "vscode-plugin/src/panels/scratch-editor-webview.ts:229",
+        "vscode-plugin/src/panels/scratch-find-view.ts:165"
+      ],
+      "reproduced": "Actual pane scroll0->11888 with live reveal false and stale presentation.reveal true; no source or host action change. Timing window before subsequent viewport response is material.",
+      "fix": "Make live reveal authority separate from paint validity; check it before every prose/caption/code reveal and consume/revoke exact current intent.",
+      "test": "Production browser readonly/source-cancel interleaving, consumed intent, lazy code, stale replies and source/selection/history invariance."
+    },
+    {
+      "id": "S3-R2",
+      "priority": "P2",
+      "kind": "confirmed product defect",
+      "title": "Unrelated edit loses caption-local current anchor",
+      "locations": [
+        "vscode-plugin/src/panels/scratch-find-client.ts:81"
+      ],
+      "reproduced": "Third caption occurrence index2 resets to0 after leading paragraph insert; real PM and matcher.",
+      "fix": "Carry caption-relative offset and mapped owner, with explicit fallback for changed/deleted/replaced owners; no persistent identity.",
+      "test": "Repeated caption matches, edits before/after owner, deletion/replacement and unchanged prose/code behavior."
+    },
+    {
+      "id": "S3-R3",
+      "priority": "P2",
+      "kind": "confirmed product defect",
+      "title": "Pointer navigation moves the old query during IME",
+      "locations": [
+        "vscode-plugin/src/panels/scratch-find-bar.ts:18",
+        "vscode-plugin/src/panels/scratch-find-bar.ts:27",
+        "vscode-plugin/src/panels/scratch-find-bar.ts:40"
+      ],
+      "reproduced": "Composing remains true, Next enabled, index0->1 without composition-end query publication.",
+      "fix": "One ready-and-not-composing eligibility rule for click handling and disabled state; recompute on composition/state transitions.",
+      "test": "Pointer and keyboard composition, old reply during composition, unchanged/changed composition-end and native form history."
+    },
+    {
+      "id": "S3-R4",
+      "priority": "P2",
+      "kind": "confirmed local shortcut defect",
+      "title": "Ctrl Shift F intercepted as local note Find",
+      "locations": [
+        "vscode-plugin/src/panels/scratch-editor-webview.ts:600"
+      ],
+      "reproduced": "Actual pane handler prevents Ctrl+Shift+F and opens the bar. New native global-search pass-through case is not covered by existing suites.",
+      "fix": "Match exact intended Ctrl/Cmd+F modifiers; preserve workbench combinations.",
+      "test": "Modifier matrix in prose/code/query and trusted native global-search pass-through."
+    },
+    {
+      "id": "S3-E1",
+      "priority": "P1",
+      "kind": "unresolved release gate and measurement gaps",
+      "title": "Original latency miss cannot be attributed; pending RAF remedy is unproven",
+      "locations": [
+        "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts:26",
+        "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts:34",
+        "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts:81"
+      ],
+      "evidence": "Mandatory floor cold/warm p95 952.2/989.3ms vs500; five unchanged floor diagnostics and current1.148 diagnostic pass. Failed process has no phase trace. Polling calls Page.bringToFront; visibility/focus only sampled at input; paint predicate uses any visible current marker. None proves the cause.",
+      "fix": "Non-focus-mutating observation; bounded same-clock phase and identity timeline from first input; visibility/focus transitions; exact current paint proof. Select timer/projection/worker/view/environment correction only after attribution.",
+      "test": "Original full workloads and limits unchanged; same-count different-query paint negative, no focus mutation while observing, all slow/failing samples retained."
+    },
+    {
+      "id": "S3-E2",
+      "priority": "P2",
+      "kind": "planned task11 coverage gap, not current missing asset",
+      "title": "Packaging test omits explicit Find worker archive/contamination assertions",
+      "locations": [
+        "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts:44",
+        "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts:74",
+        "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts:89"
+      ],
+      "evidence": "Actual inspected VSIX contains find-worker.js, browser hashes match prior native base and checked fixture markers absent. Existing regression does not explicitly require/scan that worker.",
+      "fix": "Require it in build/list/archive and scan archived runtime bytes with exact qualified asset hashes and all fixture markers.",
+      "test": "Real VSIX entry and byte checks, CSP/local closure, rollback and case-level task11 accounting."
+    }
+  ],
+  "existingProtectionsToRetain": [
+    "canonical TextDocument/native source authority",
+    "configured default text handler repair9958e07ab",
+    "exact intent/source/protected-span checks",
+    "independent host proof verification",
+    "accepted handoff pin and exact confirmation",
+    "renderer-only obsolete-job retirement and300ms gap",
+    "one in-flight Find worker and latest desired state",
+    "all original note/wire/query/window/index bounds",
+    "native Save/Undo/Redo/conflict/deletion/recovery and click-only Send",
+    "S002 saved-only list/index/store ownership"
+  ],
+  "runs": [
+    {
+      "stage": "diagnostic browser setup error",
+      "runId": "060045a9-19c7-482a-8f5d-5862c3aa6306",
+      "passed": false,
+      "counts": {
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/060045a9-19c7-482a-8f5d-5862c3aa6306/results.json",
+      "sha256": "d5b3fa1b285b081cbbe39d0a08e2064c055de9deb7ed096c5e09f8529685d3ab",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/060045a9-19c7-482a-8f5d-5862c3aa6306/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "initial browser probe; replay after refreshed window does not reproduce",
+      "runId": "86d67ae3-8016-45b5-b5b3-52ab27b8bce4",
+      "passed": false,
+      "counts": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/86d67ae3-8016-45b5-b5b3-52ab27b8bce4/results.json",
+      "sha256": "92f0a11bc0a1c905753a3522f289eb0e27bcc3565153dbc8ea63c92719fc1bfe",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/86d67ae3-8016-45b5-b5b3-52ab27b8bce4/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "controlled current-result/readonly race reproduced",
+      "runId": "4c57cbfd-4c63-41bb-8e96-ce9cfd4054c2",
+      "passed": false,
+      "counts": {
+        "tests": 3,
+        "pass": 1,
+        "fail": 2,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/4c57cbfd-4c63-41bb-8e96-ce9cfd4054c2/results.json",
+      "sha256": "cd96021c1447693b23db0ad16a38d7f00846ec7bbc951a34d168011025bcd431",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/4c57cbfd-4c63-41bb-8e96-ce9cfd4054c2/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "existing regression and package baseline",
+      "runId": "df140ece-a67a-4b38-888e-105e2d7de987",
+      "passed": true,
+      "counts": {
+        "tests": 71,
+        "pass": 71,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 20,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/df140ece-a67a-4b38-888e-105e2d7de987/results.json",
+      "sha256": "1c175175ac624506f05d0f9acfc20a42b17ba28461eb177b23f1699b3c323fd2",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/df140ece-a67a-4b38-888e-105e2d7de987/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "final browser counterexamples and source control",
+      "runId": "2085ba3a-133c-4fcd-9bbe-3e30251e0453",
+      "passed": false,
+      "counts": {
+        "tests": 4,
+        "pass": 1,
+        "fail": 3,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/2085ba3a-133c-4fcd-9bbe-3e30251e0453/results.json",
+      "sha256": "0369b3bbc71d94a9437298160014720bba136a4996f583d5987980c6faeabd44",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/2085ba3a-133c-4fcd-9bbe-3e30251e0453/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "current native diagnostic sweep",
+      "runId": "bd25c379-ae1d-4cd3-b53a-8ab77357da66",
+      "passed": true,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/bd25c379-ae1d-4cd3-b53a-8ab77357da66/results.json",
+      "sha256": "e46c69744c43163d96d74b19ba43575f6c551fc2a204cf793bdeed2a926c39d8",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/bd25c379-ae1d-4cd3-b53a-8ab77357da66/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "stage": "current Find/typing diagnostic sweep",
+      "runId": "ef051434-649b-4b6f-8885-41f58a843e3d",
+      "passed": true,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "fileCount": 1,
+      "path": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/ef051434-649b-4b6f-8885-41f58a843e3d/results.json",
+      "sha256": "ee64eb8e8f5bcf05abbee7992750985db55feeff0bccba687ed7a491218b0291",
+      "cleanupPath": "/tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/ef051434-649b-4b6f-8885-41f58a843e3d/cleanup.json",
+      "cleanupSha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    }
+  ],
+  "currentNativeDiagnostics": [
+    {
+      "path": "/tmp/insrc-scratch-host-kNkU4J/S002-native-result.json",
+      "sha256": "a3636f985bb4137f9152dc27b579dbef7118ddcc26c86f49c5184a23dd91f7ba",
+      "passed": true
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-PBoFTm/S002-native-result.json",
+      "sha256": "cd95e6ea1e0d9a23862b11b2eb1ddc64e6a26e8fdb66b67522ffe101e499b05c",
+      "passed": true
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-jJCzeO/S002-native-result.json",
+      "sha256": "15bc6b614b0d006f42b4391a06a263c17527b42f8ebc21faced335063bbbf64a",
+      "passed": true
+    }
+  ],
+  "currentPerformanceDiagnostics": [
+    {
+      "path": "/tmp/insrc-scratch-host-nKi9Ji/S003-performance-result.json",
+      "sha256": "d92fabb5733abc01811639f8247e6cc73d260e7f03ef278d6831d94339f8c6c7",
+      "version": "1.148.0",
+      "diagnosticOnly": true,
+      "baseEditor": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+      "baseWorker": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "rows": 133,
+      "cohorts": {
+        "cold": {
+          "count": 20,
+          "p95Ms": 204.59999999403954,
+          "maxMs": 206.20000000298023
+        },
+        "warm": {
+          "count": 40,
+          "p95Ms": 198.20000000298023,
+          "maxMs": 215.90000000596046
+        },
+        "mounted": {
+          "count": 20,
+          "p95Ms": 56.599999994039536,
+          "maxMs": 313.80000001192093
+        },
+        "mounted-code": {
+          "count": 20,
+          "p95Ms": 60.8999999910593,
+          "maxMs": 66.6000000089407
+        },
+        "mounted-caption": {
+          "count": 20,
+          "p95Ms": 53,
+          "maxMs": 65.29999999701977
+        },
+        "lazy": {
+          "count": 5,
+          "p95Ms": 72.8999999910593,
+          "maxMs": 72.8999999910593
+        }
+      }
+    },
+    {
+      "path": "/tmp/insrc-scratch-host-icl0ke/S003-performance-result.json",
+      "sha256": "71d0a39d75f0d06cbb2f0335bbb0bf462ce827021910ebfeba1076e51afdb62a",
+      "version": "1.148.0",
+      "diagnosticOnly": true,
+      "baseEditor": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+      "baseWorker": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "samples": 40,
+      "medianRenderMs": 104.45000001043081,
+      "ordinaryAckP95Ms": 1116.9000000059605,
+      "latestGroups": [
+        {
+          "group": "sustained",
+          "ackMs": 1069.2999999970198
+        },
+        {
+          "group": "burst",
+          "ackMs": 1068.2000000029802
+        },
+        {
+          "group": "resumed",
+          "ackMs": 1178.1000000089407
+        },
+        {
+          "group": "explicit-save",
+          "ackMs": 904.8999999910593
+        }
+      ]
+    }
+  ],
+  "browserCounterexampleObservation": {
+    "replay": {
+      "originallyScrolled": 11888,
+      "before": 0,
+      "after": 11888,
+      "revoked": true,
+      "presentationStillRequestsReveal": true
+    },
+    "shortcut": {
+      "prevented": true,
+      "opened": true
+    },
+    "ime": {
+      "indexBefore": 0,
+      "indexDuring": 1,
+      "buttonEnabled": true,
+      "stillComposing": true
+    },
+    "sourceUnchanged": true,
+    "messages": [
+      {
+        "type": "editor-initialized",
+        "paneSessionId": "review_browser",
+        "success": true,
+        "message": ""
+      }
+    ]
+  },
+  "packageObservation": {
+    "archive": "/tmp/.insrc/s003-full-review.vsix",
+    "sha256": "2b32d05b86b840afd2cb8dcefa9895e256ae9aa4763e454d96020872f8492a22",
+    "assets": {
+      "scratch-editor/editor.js": {
+        "bytes": 2888032,
+        "sha256": "25b717de97266890ef598db0f829980564d9d3238ad03db63c6c6d5f6e667ef0",
+        "matchesHistoricalNativeBase": true,
+        "fixtureMarkers": false
+      },
+      "scratch-editor/validator.js": {
+        "bytes": 1155787,
+        "sha256": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "matchesHistoricalNativeBase": true,
+        "fixtureMarkers": false
+      },
+      "scratch-editor/find-worker.js": {
+        "bytes": 4897,
+        "sha256": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74",
+        "matchesHistoricalNativeBase": true,
+        "fixtureMarkers": false
+      },
+      "scratch-validation-host-worker.js": {
+        "bytes": 410187,
+        "sha256": "b5a110ffe402882a726aecf1cb16f0720135e0fde5ea56b0ed04ee84983b295d",
+        "matchesHistoricalNativeBase": null,
+        "fixtureMarkers": false
+      }
+    },
+    "comparisonLimit": "Browser asset byte equality with prior frozen source native base only; not final current-source qualification."
+  },
+  "sourceHashes": [
+    {
+      "path": "vscode-plugin/src/panels/scratch-find.ts",
+      "sha256": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-find-client.ts",
+      "sha256": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-find-worker.ts",
+      "sha256": "43d3009f495c5ee2ca28f50f24866bff402ae521eb6cbdc7814ff61adb9798d4",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-find-view.ts",
+      "sha256": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-find-code.ts",
+      "sha256": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-find-bar.ts",
+      "sha256": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-editor-webview.ts",
+      "sha256": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-browser-validation.ts",
+      "sha256": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-idle-validation.ts",
+      "sha256": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-markdown-milkdown.ts",
+      "sha256": "3c72ca352f954144b4fbd41316e9141356792ff92396168cf45e88beb4cf6ee0",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-markdown-codec.ts",
+      "sha256": "3f1eecc1a47e2f875308733d6a0b8aeaa56e1a617605aded205e9f37cbfe3f37",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-validation-client.ts",
+      "sha256": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-validation-engine.ts",
+      "sha256": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-markdown.ts",
+      "sha256": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-editor-html.ts",
+      "sha256": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-editor-native.ts",
+      "sha256": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/scratch-editor.css",
+      "sha256": "9edb900a27d3c9486f14723257c92aac75b758e0ad548f78430128398c078027",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/esbuild.mjs",
+      "sha256": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/package.json",
+      "sha256": "7435d75eaab2c19904d2e4908186a232738f2255839d2a0110d168af9f6690eb",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/package-lock.json",
+      "sha256": "a19fa09aa5f6609d9a8debf4e2280ccf4b5a15d8ecbcf623718dde01433cf696",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+      "sha256": "4baf29b89af60fd57a4c93600d6f8bd98efc1be7101a0a3ed27d9f94ef978bdd",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts",
+      "sha256": "98da698a9d81b1d309540c19bc5babc313b6660ff3ea5a710c5d1fd6ff5f7afc",
+      "matchesReviewedCommitAndCurrentMain": true
+    },
+    {
+      "path": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts",
+      "sha256": "8eb8ab55342001bb5af6da90f94a69e0ed58758656509b4b7ef9db3422b634ab",
+      "matchesReviewedCommitAndCurrentMain": true
+    }
+  ],
+  "graphEvidence": {
+    "path": "/tmp/.insrc/s003-full-review-graph.json",
+    "sha256": "a95efa9fd52595e64eae55749985324686b061d6a5aa7993399cbe9b897b1dc5",
+    "limit": "CALLS/import/test coverage incomplete and supplemented with scoped direct reads."
+  },
+  "reviewOnlyTests": [
+    {
+      "path": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts",
+      "sha256": "6e6fb1828d31ae88fbfd6d2b7d6061895531f5f1f365ecc49e22c69bea821bd5"
+    },
+    {
+      "path": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-browser.test.ts",
+      "sha256": "f4a392609b559e21de072d8d8be96f8a479a7e7cc9573afaa3a42e97801a5533"
+    },
+    {
+      "path": "/tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/fixtures/s003-review-browser.ts",
+      "sha256": "993a9b2338247575c079824c8325fcfff7d6c5c6b727669f68511176b4c68b02"
+    }
+  ],
+  "counterexampleLimits": [
+    "Source stale-field probes are supporting evidence, not a requirement to mutate immutable presentation objects; actual scroll side effect is reproduced in browser.",
+    "Browser interactions are synthetic controlled production-pane event interleavings, not claims of new trusted native IME/shortcut qualification.",
+    "First browser run had a diagnostic font-loader setup failure; later runs refined timing and added the shortcut. All logs retained.",
+    "Current native/performance diagnostic pass does not replace the original failed floor qualification or qualify future fixes."
+  ],
+  "disprovenFindings": [
+    "Rapid Next/Previous already accumulates pending target; initial reading corrected and control passes. No fix proposed for this.",
+    "No current missing Find worker in VSIX; this is a regression-test coverage gap.",
+    "No verified timer-throttling root cause or proven benefit of the pending frame-wake proposal."
+  ],
+  "next": "One consolidated LLD/PLAN covering four fixes plus evidence-driven latency diagnosis/correction; preserve11task IDs and31existing namedtests, then full frozen-source both-host qualification and task11 archive/acceptance audit. No approval request made by this review."
+}

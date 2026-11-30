@@ -1,0 +1,138 @@
+S003 — FULL STORY/CODE REVIEW AND CONSOLIDATED FIX SET
+Epic: linked-scratchpads-vs-code / 2846f076fd5f785f
+Reviewed snapshot: f7bc6978f, including serializer repair 9958e07ab and pending LLD revision5.
+Review workspace: /tmp/insrc-s003-full-review
+
+VERDICT
+
+Do not approve the pending LLD5 unchanged or close task10. The current code has four reproduced interaction defects, an unresolved mandatory floor latency failure, and remaining release-verification work. The proposed animation-frame debounce fallback is a hypothesis, not an established fix for that latency incident. Replace that narrow proposal with one consolidated design/plan for the set below.
+
+This review changed no production code, approvals or task statuses. Counterexample tests exist only in the detached review workspace. No disabled review endpoint was called. Findings below distinguish product defects, evidence gaps and work already assigned to task11.
+
+CONFIRMED PRODUCT DEFECTS — ALL P2
+
+1. Consumed/cancelled reveal can be replayed by a readonly refresh.
+
+Locations:
+  vscode-plugin/src/panels/scratch-find-client.ts:64,86
+  vscode-plugin/src/panels/scratch-find-view.ts:165
+  vscode-plugin/src/panels/scratch-find-code.ts:102,117
+  vscode-plugin/src/panels/scratch-editor-webview.ts:229
+
+revealed() and stopReveal() clear the session's live reveal flag, but the current presentation can still contain reveal=true and remain current. setLocked() passes that presentation back to FindView.show(); the view treats the stale flag as authority to reveal again. This exists in the interval before a later viewport response replaces the presentation.
+
+Reproduction: in the actual pane and configured editor, observe the first current result, return to the top and dispatch source pointer intent, then execute the readonly refresh before the next viewport response. The session's reveal flag was false, but scrolling jumped from 0 back to 11,888 px. Source identity remained unchanged and no draft, Save, Undo, Redo or Send was submitted. A later, already-refreshed presentation does not reproduce it; the regression must retain this specific interleaving.
+
+Fix: separate current-result/paint validity from live reveal authority. A presentation's old reveal hint must not authorize a new or continued scroll after cancellation or completion. Have both prose/caption reveal and the asynchronous code-reveal loop consult the session's current reveal intent immediately before every reveal effect. Consume only the matching current intent on success. Preserve highlighting after intent consumption. Do not solve this by forcing a full repaint merely to clear a boolean. Retain cancellation on source pointer/focus; cover user scroll intent without confusing it with Find's own programmatic scrolling.
+
+Tests: completed reveal + readonly refresh; cancelled reveal + readonly refresh; delayed/lazy code reveal + source intent; superseded viewport/navigation replies; no source/selection/history/Send changes. Promote the actual side-effect regression, rather than requiring a particular mutation of the presentation object.
+
+2. An unrelated source edit resets the active occurrence within a caption.
+
+Location:
+  vscode-plugin/src/panels/scratch-find-client.ts:81-83
+
+For captions, documentChanged() maps only the owning node position. It drops the current caption-relative offset. An unchanged caption containing "alpha alpha alpha" therefore returns from the third occurrence to the first after inserting a character in an earlier paragraph. The real ProseMirror model and actual literal engine reproduced index 2 -> 0. Rapid navigation itself is correct: its pending target already accumulates actions and the control test passes.
+
+Fix: retain a caption-local anchor as well as its mapped owner, and resolve it into the new projection. Preserve it when the owner and relevant caption content survive; explicitly fall back when the owner is deleted/replaced or the text/range is no longer meaningful. Keep the anchor ephemeral, pane-local and tied to the exact current document. Do not add persisted IDs or a shared contract.
+
+Tests: multiple occurrences within one caption, edits before/after its owner, independent panes, caption changes, owner deletion/replacement and stale replies. Retain existing prose/code anchor behavior and passive Searching/no-auto-reveal semantics.
+
+3. Pointer Next/Previous bypass the IME navigation guard.
+
+Locations:
+  vscode-plugin/src/panels/scratch-find-bar.ts:17-29,40
+  vscode-plugin/src/panels/scratch-editor-webview.ts:599-607
+
+The pane guards keyboard navigation during composition, but the bar's click handlers call move() unconditionally. Composition-start does not disable navigation buttons. Their mousedown handler deliberately retains query focus. The production-browser probe kept composition active and advanced the old query from index 0 to 1 through Next while the composed value had not been published.
+
+Fix: centralize navigation eligibility in the bar: ready AND not composing. Apply it to clicks and visual disabled state, and recompute on composition start/end and state updates, including when the final query value is unchanged. Keep the existing pane keyboard guards and native textbox history. Query publication still occurs only at composition end.
+
+Tests: pointer and keyboard Prev/Next during composition, old-query worker completion during composition, unchanged/changed composition-end value, Escape and native field history. Add a trusted native composition/pointer check where the existing helper supports it; synthetic DOM events alone do not establish platform IME behavior.
+
+4. Ctrl+Shift+F is claimed as note Find.
+
+Location:
+  vscode-plugin/src/panels/scratch-editor-webview.ts:600-601
+
+The local shortcut checks Ctrl/Meta and Alt, but not Shift. The real pane event probe shows Ctrl+Shift+F being prevented and opening the note bar. The handler consequently claims the workspace-search chord instead of restricting itself to the specified Ctrl/Cmd+F combination. This review proved the local interception; the new global-search native assertion is not present in the existing native suite.
+
+Fix: match the intended modifier combination exactly. Leave Ctrl/Cmd+Shift+F and other unowned variants to the workbench. Keep plain Ctrl/Cmd+F ownership from prose, code and the Find bar in both lock states.
+
+Tests: shortcut modifier matrix across prose, CodeMirror and query focus; trusted native pass-through to workspace search on the supported targets. Preserve native textbox editing/history and existing explicit Save barriers.
+
+P1 RELEASE BLOCKER: LATENCY IS NOT DIAGNOSED
+
+Retained mandatory floor result: cold p95 952.2 ms and warm p95 989.3 ms against 500 ms. Five unchanged floor diagnostic repeats passed near 200 ms. This review's fresh current-host run also passes, but neither outcome clears the original failure or establishes why it happened. The failed process has no schedule/fire/projection/reply/paint trace.
+
+Do not implement the RAF fallback merely because it passes a fake delayed-timer test. A roughly one-second cadence is a useful lead, not proof of timer throttling. If frames are also delayed, the proposed fallback does not address it. It also adds frame callbacks during active typing and needs qualification of that cost.
+
+Measurement shortcomings to fix before selecting a latency correction:
+
+- The Find benchmark records end-to-end input-to-paint and worker payload/count information, but not the intermediate schedule, due/fire, projection, worker round-trip and presentation phases.
+- Focus and visibility are sampled at input start. They do not establish that the entire slow interval stayed foreground.
+- Every polling inspect() calls nativeBrowserAction(), which opens/attaches a debugger and calls Page.bringToFront even for a read. Thus observation itself has focus side effects. This is a confounder, not a proven explanation of the failed run.
+- The paint predicate checks the expected count and ANY visible current-marker rectangle. It does not itself prove that rectangle belongs to the requested query/generation and exact expected match. Other correctness tests help, but this is weaker than the benchmark's stated exact-current-paint claim.
+
+Relevant sources:
+  vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts:26,34-43
+  vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts:68-81
+
+Fix set for diagnosis/measurement:
+
+A. Separate native input/focus actions from read-only observation. Keep the original trusted inputs and their clocks; observing a pending sample must not bring a window to the front. Fence observer contexts across pane disposal/replacement and avoid repeated attach/focus operations in the polling loop. Compare against the original harness diagnostically; do not silently relabel changed-harness results as equivalent old evidence.
+B. Arm bounded observation before the first measured input. Retain scheduled/due/fired, projection start/end, worker post/reply, current-result/reveal/paint identities and frame cadence. Use the same renderer clock for renderer durations; correlate host/worker events by identity without subtracting unrelated process clocks. Record focus/visibility transitions, not just their initial values. Keep profiles separate from qualification when their overhead changes the workload.
+C. Verify exact expected current location/text/owner and current query/document/request identity in the paint predicate, including same-count different-query cases. Preserve the complete count and two-RAF end clock. Keep zero-match cases meaningful.
+D. Choose the smallest correction from evidence: delayed debounce with healthy frames may justify the proposed deadline wake; projection, worker startup/scan, presentation/reveal or measurement delay requires a correction in that layer instead. An environment-invalid interval stays recorded as invalid/failing evidence; do not drop samples or disable throttling to get a pass.
+
+MISSING RELEASE COVERAGE — ALREADY WITHIN TASK11
+
+The actual VSIX inspected in this review contains editor.js, validator.js, find-worker.js and the native host validator. Its three browser assets match the historical native base byte-for-byte and the checked fixture markers are absent. There is no evidence that the current package omits the Find worker.
+
+However, scratch-editor-packaging.test.ts:44-47,74-89 does not explicitly require find-worker.js in its emitted-file, VSCE-file-list or archive assertions, and does not include it in the fixture-marker scan. Strengthen this existing task11 test so a later omission/contamination cannot pass. Read archive bytes, compare the relevant qualified asset hashes and scan all runtime entries for the full known fixture-marker set. Retain local CSP, dependency-closure and same-release configured-codec checks.
+
+DESIGN / TASK / VALIDATION CLEANUP
+
+- Supersede pending LLD5 through the normal workflow with one consolidated S003 design covering these interaction fixes and evidence-driven latency work. Do not add a separate ISSUE for each bug in this still-open Story. Find is already S003-private under HLD7; these fixes do not themselves require a new Epic ownership amendment.
+- Preserve the existing 11 task identities, completed S001/S002 and S003 tasks1-9, and all failed qualification history. Put the interaction/diagnosis/latency corrections into the open task10 scope, and keep final packaging/accounting in task11.
+- Update the PLAN once from that complete design. Preserve the approved 31 named tests, add coverage for the actual gaps, deduplicate acceptance mappings and derive the final exact case count. The pending LLD5 already repeats its two new proving-test names in ac1/ac3 mappings; do not use repeated labels as evidence of extra coverage or blindly retain a now-incomplete 33-test total.
+- Keep diagnostic investigation separate from final acceptance. A diagnostic sweep may collect independent failures on both hosts to avoid discovering one new layer after each narrow patch. It must retain every failure and cannot pass the Story. After corrections, freeze source/tests and perform the entire original qualification sequence once; any mandatory failure remains blocking.
+- The 300-second MCP response deadline is not a verdict. Submit validation once, correlate the task/commit/test-map and verify the authoritative late BUILD/TESTS records before deciding whether retry is needed. BUILD20 is the current recorded task10 failure. The separately tracked outcome-retrieval issue is outside this S003 fix set and is not silently implemented here.
+
+RECOMMENDED IMPLEMENTATION / EXIT SEQUENCE
+
+1. Consolidate the LLD and PLAN with the scopes above; obtain their required human approvals without restarting completed tasks or asking separately for each small fix.
+2. Promote the four behavior counterexamples into durable tests, repair live reveal authority, caption anchors, IME pointer eligibility and shortcut matching. Preserve original passing navigation/proof/codec tests.
+3. Add the non-perturbing phase/identity diagnostics, attribute the latency miss and implement only the evidenced correction. Do not add the RAF path speculatively or replace the editor/validation framework.
+4. Complete the regression and controlled browser checks, then freeze final runtime/test source. Run safety/real-codec/worker/source/host checks and all affected regressions/typechecks; then original floor native suites, floor 133 Find + 40 typing, current native suites, current 133 Find + 40 typing, serial private displays with exact tool/source/corpus hashes and confirmed cleanup. Preserve all failure/slow/cold/timeout/skipped attempts. Do not select a passing retry.
+5. Require actual registered task10 pass before task11. Then complete the real VSIX/CSP/compatibility/rollback and case-level acceptance audit against those same assets; retain final human BUILD approval as a separate gate.
+
+Do not loosen exact intent equality, canonical source spelling or protected-span checks. Keep the fixed native host/client/engine, accepted-proof pin/confirmation lifecycle, 300 ms idle, 1 MiB note/2 MiB wire limits, 500 ms query p95, 150 ms mounted p95/median render, 1500 ms ordinary p95/latest typing acknowledgement and 2 s lazy-reveal target. Preserve copyable recovery, native actions, click-only Send and S002 saved-list ownership. Do not alter the original native dirty-edit input, remove slow samples, lower corpus size or add a production scheduler service/flag.
+
+WHAT WAS CHECKED
+
+- Read the S003 design/plan/build/test history and the scheduling, control, Searching-paint and whitespace qualification reports; checked S001/S002 impact/authority boundaries.
+- Read all dedicated Find modules plus pane keyboard/lifecycle integration, reused idle/browser validation ownership, fixed proof controls and shared serializer configuration. Fresh deterministic analyzer probes located the modules/importers; incomplete CALLS/test-lookup coverage was supplemented with scoped source and call-site reads.
+- Existing regression/package run: 20 files, 71 tests passed, no skips; coordinated build/typechecks passed.
+- Review-only source counterexamples: one rapid-navigation control passed; caption-anchor and two stale-reveal policy probes failed as expected. Browser counterexamples: actual scroll replay, IME pointer movement and Ctrl+Shift+F interception failed the intended policy; source/no-host-action control passed. These red probes are bug evidence, not failing implementation attempts or passing build gates. The stale-field probes do not prescribe a field-mutation implementation; the actual scroll side effect is the important regression.
+- Fresh current VS Code 1.148.0 Linux diagnostics: authoring, native action and lifecycle/recovery suites all pass. Full-bound Find has 133 rows: cold p95 204.6 ms, warm 198.2 ms, mounted 56.6 ms, code 60.9 ms, caption 53.0 ms; lazy maximum 72.9 ms. Typing has 40 samples: median render 104.45 ms, ordinary acknowledgement p95 1116.9 ms; latest sustained/burst/resumed 1069.3/1068.2/1178.1 ms. No new external profiler or timer/clock override was added to this current-host run. These are diagnostics on the reviewed source, not replacement final qualification or closure of the old floor failure.
+- Inspected the actual retained VSIX and browser asset hashes. No production source or canonical workflow artifact was modified during this review.
+
+EVIDENCE / REPRODUCTION PATHS
+
+Machine-readable index: /tmp/.insrc/s003-comprehensive-review.json
+Graph observations: /tmp/.insrc/s003-full-review-graph.json
+Final source probes: /tmp/.insrc/s003-full-review-source-probes-final.tap
+Final browser observations: /tmp/.insrc/s003-full-review-browser-observations.json
+Browser coordinator run: /tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/2085ba3a-133c-4fcd-9bbe-3e30251e0453
+Existing regression/package run: /tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/df140ece-a67a-4b38-888e-105e2d7de987
+Current native run: /tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/bd25c379-ae1d-4cd3-b53a-8ab77357da66
+Current Find/typing run: /tmp/insrc-s003-full-review/.insrc/tmp/test-harness/runs/ef051434-649b-4b6f-8885-41f58a843e3d
+Current authoring/native/lifecycle roots: /tmp/insrc-scratch-host-kNkU4J, /tmp/insrc-scratch-host-PBoFTm, /tmp/insrc-scratch-host-jJCzeO
+Current Find/typing roots: /tmp/insrc-scratch-host-nKi9Ji, /tmp/insrc-scratch-host-icl0ke
+Archive observations: /tmp/.insrc/s003-full-review-package-observations.json
+Actual archive: /tmp/.insrc/s003-full-review.vsix
+Review-only source: /tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-probes.test.ts
+Review-only browser source: /tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/s003-review-browser.test.ts and /tmp/insrc-s003-full-review/vscode-plugin/src/panels/__tests__/fixtures/s003-review-browser.ts
+
+The first browser probe run failed because the diagnostic fixture lacked font loaders; that was a review-fixture setup error, not a product defect. Subsequent runs refined the reveal interleaving and added the shortcut probe. All run logs remain retained. The main repository's unrelated concurrent changes were left untouched. This review does not claim Windows/macOS input coverage, a verified cause for the old slow run, or that the proposed fixes have been implemented.

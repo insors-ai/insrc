@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796057523835-hzz8lg",
+    "runId": "wf-1796060017443-9zq15n",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-11-30T16:56:42.942Z",
+    "createdAt": "2026-11-30T17:45:50.226Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 270728,
+    "elapsedMs": 721600,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
@@ -29,9 +29,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "6c592bd0f981c6f04da85d449f7cb00d27de6e6d0b46f1582d143d55222598f8",
-        "at": "2026-11-30T16:56:46.383Z",
+        "number": 6,
+        "contentHash": "5f1ddc37eb6b2fbb72be95e5dc1011f1d1c7d538910bfe586358bd1cacdf17ce",
+        "at": "2026-11-30T17:45:55.270Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -43,12 +43,12 @@
     "envelope": {
       "attachments": []
     },
-    "revision": 5
+    "revision": 6
   },
   "body": {
     "summary": {
-      "prose": "Find in note keeps its live-text count, highlights, navigation and collapsed-code reveal in the existing scratchpad pane. The still-open task10 retains its renderer scheduling and passive Searching presentation repairs and adds a bounded shared serializer compatibility fix for ordinary trailing-space edits. Native document authority, exact fidelity/refusal checks, recovery, saved-note search and all existing size/performance targets remain. This revision proposes a deadline-driven foreground Find wake with the existing native timer fallback; the prior serializer repair is implemented, but intermittent mandatory floor Find latency remains unverified and blocking.",
-      "audience": "technical"
+      "audience": "technical",
+      "prose": "Find in note keeps its live-text matching, full counts, highlighting and folded-code navigation in the existing scratchpad pane. This revision consolidates the four reproduced interaction repairs: revoked reveal must stay revoked, caption occurrences must survive unrelated edits, IME must block pointer navigation, and workspace search shortcuts must remain available. It also corrects measurement and package-verification gaps before selecting an evidence-backed latency change; existing source/proof/native owners and all size and timing limits stay intact. The earlier floor latency failure remains blocking and the pending unconditional frame-wake proposal is superseded. [[c60]]"
     },
     "hldContextSlice": {
       "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]",
@@ -177,14 +177,18 @@
           "preconditions": [
             "Existing S001 initialization and source admission remain authoritative; document size remains1MiB and host messages2MiB.",
             "Initial proposed search scope is rendered document text including code. This is the stated drafting assumption pending user preference, not a claim that source-only URLs/formatting are visible.",
-            "Only public installed Milkdown/ProseMirror/CodeMirror APIs; no direct DB, file read, saved-index request, arbitrary command or admission-validator reuse."
+            "Only public installed Milkdown/ProseMirror/CodeMirror APIs; no direct DB, file read, saved-index request, arbitrary command or admission-validator reuse.",
+            "This whole-Story contract retains the implemented approved LLD4 baseline, including9958e07ab serializer and earlier retirement/control/Searching repairs. Newly proposed deltas are only the consolidated Find behaviors, scoped evidence-led timing work and tests specified in this revision. HLD7/shared authority unchanged. [[c60]]"
           ],
           "postconditions": [
             "Ctrl/Cmd+F from the note body, inner CodeMirror or find bar opens/focuses query; a toolbar Find button provides a pointer/accessibility path. Reopen retains only this pane's last query until disposal; reload clears it. Do not seed automatically from note selection or send it anywhere.",
             "Find's local shortcut handling runs before the existing form-control early return, but only claims its own targets. Existing Save barrier and native form Undo/Redo remain intact. Enter/Shift+Enter in query navigate next/previous; buttons do not take editor selection. Ignore navigation and query publication during IME composition; compositionend schedules search. Escape closes an open bar, clears decorations and returns focus to its still-live invoking PM/CodeMirror surface; Escape used by IME is not intercepted. Other native picker/retained-draft textboxes keep their own keyboard handling.",
             "Opening Find hides the selection-Send popup and invalidates its unsubmitted capture; it does not cancel an already submitted explicit Send. While Find owns focus, programmatic highlight/reveal must not expose Send. Only a later genuine note selection restores normal S001 behavior. No find operation calls flusher, stages a draft, serializes Markdown, applies WorkspaceEdit, changes lock, selection or undo history.",
             "Count and navigation remain bound to the current exact PM Doc. On docChanged immediately invalidate navigation/presentation identity and disable controls; retain prior painted window/count only as visibly searching, never as current results. Map prior anchor when possible and schedule current scan without automatic reveal. New source pointer/focus cancels pending code reveal; explicit query/navigation restores deliberate reveal. Metadata/selection-only transactions do not rescan. Closing/disposal invalidates pending results and releases worker/highlight/DOM listeners.",
-            "API signatures and host bridge remain unchanged. Planned implementation modules are explicitly proposed: vscode-plugin/src/panels/scratch-find.ts (model/projection/client), vscode-plugin/src/panels/scratch-find-view.ts (PM/CM presentation), vscode-plugin/src/panels/scratch-find-worker.ts (fixed literal scan). Existing vscode-plugin/src/panels/scratch-editor-webview.ts owns integration; existing CSS/HTML/esbuild packaging carries local assets only."
+            "API signatures and host bridge remain unchanged. Planned implementation modules are explicitly proposed: vscode-plugin/src/panels/scratch-find.ts (model/projection/client), vscode-plugin/src/panels/scratch-find-view.ts (PM/CM presentation), vscode-plugin/src/panels/scratch-find-worker.ts (fixed literal scan). Existing vscode-plugin/src/panels/scratch-editor-webview.ts owns integration; existing CSS/HTML/esbuild packaging carries local assets only.",
+            "Owned shortcut is exactly Ctrl+F or Cmd+F with one primary modifier and neither Alt nor Shift; leave Ctrl/Cmd+Shift+F, combined/unowned modifier variants and unrelated fields to the workbench. Preserve locked/editable prose, CodeMirror and Find-query entry paths, existing IME/Escape and native field history/Save barriers. No note selection seeds a query or Send. [[c65]]",
+            "Readonly/lock synchronization may reapply a current presentation for paint, but cannot recreate consumed/cancelled live reveal authority. Wire a separate current reveal-permission predicate from the FindSession through FindView to Code reveal. Source pointer/focus and initiating wheel/touch-scroll or source-scroll keyboard intent revoke pending reveal and abort the owning loop; do not revoke merely on a scroll event, because Find itself scrolls. New listeners are passive where applicable, disposed exactly, and do not change Send suppression/selection rules. [[c61]] [[c62]] [[c63]] [[c65]]",
+            "No new host/daemon IPC, public configuration, native action, persisted entity or cross-story authority. Changes in the existing pane are Find-specific wiring/shortcut/listener fixes only; fixed source/proof/native/recovery and S002 list/index/store behavior remain unchanged. [[c60]]"
           ]
         },
         {
@@ -214,7 +218,8 @@
           ],
           "preconditions": [
             "S003task10 only under approved HLD7; retain the existing HLD6 scheduling/control repairs. No public IPC/shared contract/storage/proof schema changes. Fixed client/engine control algorithms and host factory remain unchanged; the shared configured serializer repair is separately specified below.",
-            "Implementation modules: existing vscode-plugin/src/panels/scratch-validation-client.ts retains fixed proof client and exports narrow interface; proposed vscode-plugin/src/panels/scratch-browser-validation.ts owns renderer facade and fixed worker/Blob factory. Existing factory name remains callable (re-export if moved); type-only renderer adaptations in vscode-plugin/src/panels/scratch-editor-webview.ts and vscode-plugin/src/panels/scratch-markdown-milkdown.ts. No new service/config flag/general-purpose restart policy."
+            "Implementation modules: existing vscode-plugin/src/panels/scratch-validation-client.ts retains fixed proof client and exports narrow interface; proposed vscode-plugin/src/panels/scratch-browser-validation.ts owns renderer facade and fixed worker/Blob factory. Existing factory name remains callable (re-export if moved); type-only renderer adaptations in vscode-plugin/src/panels/scratch-editor-webview.ts and vscode-plugin/src/panels/scratch-markdown-milkdown.ts. No new service/config flag/general-purpose restart policy.",
+            "Retained implemented baseline protection, not a newly proposed redesign: keep the approved shared configured text repair and fixed validation/client/host/engine/source predicates while completing the new Find corrections. [[c60]]"
           ],
           "postconditions": [
             "Ownership/cardinality: one pane owns one facade; facade owns0or1 current fixed client/worker/Blob generation, one active run plus at most the newest queued run and one exact candidate ticket. Multiple panes independent. Monotonic facade generation plus child epoch and exact ticket reference fence callback/result/control authority even if child requestId repeats.",
@@ -257,7 +262,8 @@
           "preconditions": [
             "Only approved HLD7's S003task10 shared-config compatibility repair. Production change is confined to vscode-plugin/src/panels/scratch-markdown-codec.ts; existing configureScratchSchema name/signature and image-schema configuration remain.",
             "Use public remarkStringifyOptionsCtx from installed @milkdown/kit/core. The installed remark-stringify/mdast serializer merges custom handlers over its default handlers; no new dependency or vendor-source/private-field patch.",
-            "The live createScratchCrepe already registers crepe.editor.config(configureScratchSchema); createScratchBackgroundCodec already registers config(configureScratchSchema). Preserve both registration paths and prove effective parity in the real browser/worker."
+            "The live createScratchCrepe already registers crepe.editor.config(configureScratchSchema); createScratchBackgroundCodec already registers config(configureScratchSchema). Preserve both registration paths and prove effective parity in the real browser/worker.",
+            "Retained implemented baseline protection, not a newly proposed redesign: keep the approved shared configured text repair and fixed validation/client/host/engine/source predicates while completing the new Find corrections. [[c60]]"
           ],
           "postconditions": [
             "During configuration, update remarkStringifyOptionsCtx by returning a new options object and a shallow copy of its configured handlers map. Delete only the copy's text override, allowing installed default text serialization. Preserve every other option/handler reference, including strong/emphasis/code/link/image/GFM behavior. Do not mutate a shared/global vendor handler map or introduce a general serializer service.",
@@ -277,42 +283,99 @@
             {
               "name": "deps",
               "type": "FindDependencies",
-              "purpose": "Existing private document/caret/viewport/worker/changed ownership; proposed optional narrow frame clock for deterministic tests only. Production defaults to owning browser frame APIs and monotonic performance clock.",
+              "purpose": "Existing typed Doc/caret/viewport/worker/changed ownership; a proposed optional private observation callback emits bounded metadata only.",
               "optional": false
             }
           ],
           "returns": {
             "type": "ScratchFindSession",
-            "meaning": "Existing per-pane private Find controller; public/host/worker message shapes unchanged."
+            "meaning": "Existing private per-pane component; no public/host/worker protocol or persisted contract change."
           },
           "errors": [
             {
               "type": "FindUnavailable",
-              "condition": "Existing worker/projection/reveal failure still fails locally; absent/failed frame scheduling retains native timer fallback."
+              "condition": "Retain current query/source and existing local failure path for actual projection/worker/reveal failure; stale callbacks have no authority."
             }
           ],
           "preconditions": [
-            "Find remains private to S003 under HLD7. No frame dependency is required from production pane construction.",
-            "Retain all existing source, Doc/query/request and worker-epoch checks."
+            "Existing S003 private ownership under HLD7; no source, validation, native action or Send authority. [[c60]]"
           ],
           "postconditions": [
-            "Foreground Find debounce delivery (proposed, private S003 internal change): keep the75ms query and100ms document trailing deadlines. The present single setTimeout wake can be delivered late; an original mandatory floor run showed roughly1second cold/warm latency while native input was trusted/visible/focused and navigation remained fast. Five unchanged diagnostic repeats pass. Failed-run scheduling cause is UNVERIFIED; do not claim timer throttling was proven or that this proposal fixes it before final qualification. The proposal removes exclusive dependence on timer delivery while preserving the same due time and latest-generation ownership.",
-            "Inside existing scratch-find-client.ts only, one scheduled Find debounce owns a captured revision/token, monotonic dueAt, at most one native timeout and at most one animation-frame request. Schedule the existing native timeout with the original delay and also a foreground frame observer when browser frame APIs are available. Frames check the same monotonic dueAt; before due they request exactly one next frame, never project/scan or reset the due time. The existing native timeout remains a minimum-delay wake; it does not need frame delivery. The first eligible wake atomically detaches the token, clears timeout and cancels the pending frame BEFORE setting desired and calling the existing pump. Either wake may be delayed; once settled, the other and every stale captured callback are inert. Frames cannot start a scan before due; no busy loop, microtask loop, shortened delay, worker pool or permanent animation loop. Hidden/detached panes do not depend on frames: native timeout remains fallback. Missing frame APIs keep the existing timer path. A frame scheduling failure releases any frame handle and retains the timer fallback, without creating a scan or changing source authority.",
-            "A newer query or changed Doc cancels both old handles and captures a new75/100ms deadline. Empty/invalid query, unavailable/fail, Retry, close and dispose release both handles; callbacks recheck token/revision and active/disposed ownership. Metadata-only transactions still do not schedule. Existing one preparing/one in-flight scan and newest desired state remain; the frame wake clears the pending timer before pump so the existing timer guard cannot suppress it. Accepted proof lifecycle,300ms typing gap,2second worker/reveal timeout, worker epoch/query/Doc/request identity and all Find scan/window/reveal behavior remain unchanged. Pending passive source-edit Searching/count/paint retention and cancelled auto-reveal remain unchanged.",
-            "For deterministic tests only, allow an optional narrow frame clock (now/request/cancel) on the private FindDependencies constructor shape; default production uses installed browser performance.now/requestAnimationFrame/cancelAnimationFrame, bound to the owning global. This is no public IPC/config flag or new scheduler service. Existing timer-only Node tests continue through missing-frame fallback; native performance tests use the actual production defaults, original timers, clocks and input workloads without overrides. Test clocks never enter release entry points.",
-            "No other runtime file changes: retain9958e07ab configured serializer repair, source/intent/span/proof predicates, fixed validation host/engine/client and native source verifier. No schema/protocol/storage/dependency/flag changes. No source write, draft validation, selection, focus, lock, Send, native action or S002 saved-list effect. Full1MiB source,2MiB message,500ms queryp95,150ms mountedp95,2s lazy,150ms median render,1500ms ordinaryp95/latest acknowledgements and300ms idle stay unchanged. All old failures and all five diagnostic repeats remain distinct immutable evidence; none is a replacement passing qualification."
+            "Keep isCurrent(p) as exact result/paint identity. Add a proposed internal reveal-permission predicate requiring that same current identity AND the session live reveal intent. A historical p.reveal hint alone is insufficient. revealed(p) consumes only its matching current intent; stopReveal revokes immediately without invalidating valid highlights or forcing a full repaint. Query/explicit navigation may create a new intent; passive source edits, readonly refreshes and viewport replies never rearm a completed/cancelled one. Existing Code loop must recheck permission after each await and immediately before toggle/unfold/scroll. [[c61]] [[c62]] [[c63]]",
+            "Keep one logical current anchor independently of whether a presentation is presently ready or Searching. Preserve existing prose/code positions and a caption-local UTF16 occurrence offset with its mapped owner. Map the anchor through every coalesced Doc change, including when the previous presentation has already been cleared; do not silently fall back to caret on the second edit. Resolve caption offset into the latest exact projection only when the owner/content/range survived. Deleted/replaced/changed owners or invalid/surrogate-splitting offsets use the explicit bounded mapped-position/caret fallback. Clear obsolete owner/Doc references on query change, close/dispose or loss of anchor. No selection transaction, source serialization, persisted ID or cross-pane anchor sharing. [[c61]]",
+            "Preserve75ms query and100ms Doc trailing delays, one preparing projection/one in-flight worker request/latest desired snapshot, epoch/Doc/query/request fences, complete literal counts and bounded index/window/replies. Rapid navigation already accumulates its pending target correctly; retain that control and do not rewrite it as a defect. No source validation on Find operations. [[c60]] [[c61]]",
+            "No unconditional RAF/deadline fallback is authorized. Diagnose first within the existing S003-owned client/projection/worker/view/code/integration modules. A delayed debounce with healthy frame cadence may justify a bounded same-deadline frame/timer wake with once-only settlement/cancellation; projection, worker boot/scan, view/reveal or observer delay requires a correction in that evidenced layer. Retain every original bound and no new service, worker pool, public API/flag or private vendor patch. A fresh fast run or a fake late timer alone does not establish the original cause. [[c60]]",
+            "If needed for native observation, use optional private phase callbacks on existing controller/view dependencies with a no-op production default, bounded closed numeric/stamp records and exception-isolated delivery. No global release hook, note/query text, runtime flag, timer override, async logging/provider call, source change or extra validation. Test-owned copied-asset code may bind those private callbacks; fixture globals/observers never ship. [[c66]] [[c67]]"
+          ]
+        },
+        {
+          "name": "ScratchFindView",
+          "signature": "new ScratchFindView(deps: FindViewDependencies): ScratchFindView",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "FindViewDependencies",
+              "purpose": "Existing pane/current/unavailable/viewport/Doc-map/revealed callbacks plus a proposed required live reveal-permission callback, separately from current paint validity.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ScratchFindView",
+            "meaning": "Existing private per-pane component; no public/host/worker protocol or persisted contract change."
+          },
+          "errors": [
+            {
+              "type": "FindUnavailable",
+              "condition": "Retain current query/source and existing local failure path for actual projection/worker/reveal failure; stale callbacks have no authority."
+            }
+          ],
+          "preconditions": [
+            "Existing S003 private ownership under HLD7; no source, validation, native action or Send authority. [[c60]]"
+          ],
+          "postconditions": [
+            "Both prose/caption reveal and the Code adapter must check live current intent immediately before a reveal side effect. Painting already-valid current results after readonly refresh remains allowed; it must not scroll if the session consumed or revoked intent. Keep existing passive Searching range/count retention and no automatic reveal after source edits. [[c62]] [[c63]]",
+            "Map logical anchors through the complete existing transaction mapping, carrying owner deletion/replacement information when necessary, and notify FindSession even during coalesced Searching. Preserve stable normal spans/current rectangle overlays, exact owned-caption DOM checks and existing metadata-only addToHistory=false transactions. New observation is metadata-only and never enters draft capture or changes the document. [[c62]]"
+          ]
+        },
+        {
+          "name": "ScratchFindBar",
+          "signature": "new ScratchFindBar(actions: { query(value: string): void; move(delta: -1 | 1): void; close(): void; retry(): void }): ScratchFindBar",
+          "parameters": [
+            {
+              "name": "actions",
+              "type": "{ query(value: string): void; move(delta: -1 | 1): void; close(): void; retry(): void }",
+              "purpose": "Existing pane-local form callbacks; source/native actions remain outside the bar.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ScratchFindBar",
+            "meaning": "Existing private per-pane component; no public/host/worker protocol or persisted contract change."
+          },
+          "errors": [
+            {
+              "type": "FindUnavailable",
+              "condition": "Retain current query/source and existing local failure path for actual projection/worker/reveal failure; stale callbacks have no authority."
+            }
+          ],
+          "preconditions": [
+            "Existing S003 private ownership under HLD7; no source, validation, native action or Send authority. [[c60]]"
+          ],
+          "postconditions": [
+            "One navigation eligibility rule is phase-ready AND not composing. Apply it to pointer action callbacks and Prev/Next disabled state; recompute on compositionstart, compositionend and every state update, including an old-query reply during composition and an unchanged final query. Keyboard guards remain in the pane too. Publish only the committed query at compositionend; preserve native textbox focus/history and existing IME Escape handling. No automatic Send or host mutation. [[c64]] [[c65]]"
           ]
         }
       ]
     },
     "dataModelChanges": [
       {
-        "entity": "FindSession (proposed, ephemeral)",
-        "change": "new",
-        "details": "Ownership/cardinality: one ScratchEditorPane owns zero-or-one active FindSession; each session owns one current exact PM Doc reference, query generation, document generation, worker lifetime and current-match anchor. One document may have multiple independent panes/sessions; none share query/index/count. No LMDB/Lance/registry/file metadata, recovery record or host-protocol field. Session state: closed, empty, searching, ready(count>0), no-match(count0 after successful complete scan), unavailable. Existing source/draft/lock authority is never delegated to this model. Debounce ownership adds0..1 private pending token,0..1 native timeout and0..1 animation-frame handle, all owned only by this pane session. Both wake the same immutable due time and latest revision; no new persistent entity or cross-pane relationship.",
+        "entity": "FindSession (existing pane-private ephemeral state)",
+        "change": "invariant-change",
+        "details": "Ownership/cardinality: one ScratchEditorPane owns zero-or-one active FindSession; each session owns one current exact PM Doc reference, query generation, document generation, worker lifetime and current-match anchor. One document may have multiple independent panes/sessions; none share query/index/count. No LMDB/Lance/registry/file metadata, recovery record or host-protocol field. Session state: closed, empty, searching, ready(count>0), no-match(count0 after successful complete scan), unavailable. Existing source/draft/lock authority is never delegated to this model. Proposed repair adds explicit live reveal authority independent of immutable paint hints and one mapped logical anchor retaining caption-local UTF16 offset through coalesced edits. One pane owns one session; a session owns at most one anchor/current intent, no cross-pane or persistent ownership. Invalid/deleted/replaced anchor owners fall back explicitly and old references are released. [[c60]] [[c61]]",
         "callSites": [
           "vscode-plugin/src/panels/scratch-editor-webview.ts",
-          "vscode-plugin/src/panels/scratch-find-client.ts"
+          "vscode-plugin/src/panels/scratch-find-client.ts",
+          "vscode-plugin/src/panels/scratch-find-view.ts"
         ]
       },
       {
@@ -378,6 +441,15 @@
           "vscode-plugin/src/panels/scratch-editor-webview.ts",
           "vscode-plugin/src/panels/scratch-markdown-milkdown.ts",
           "vscode-plugin/src/panels/scratch-validation-browser-worker.ts"
+        ]
+      },
+      {
+        "entity": "Find diagnostic sample (test-owned metadata)",
+        "change": "new",
+        "details": "One measured native input owns its known query/corpus expectation and bounded phase/identity/paint evidence. Use renderer performance.now for renderer intervals; correlate other processes by stamp without subtracting unrelated clocks. At most64phase records and32focus/visibility transitions per sample; retain frame count/min/max/last-gap summaries from existing benchmark RAF checks instead of adding a frame loop. Overflow is explicit failed/incomplete evidence, never silent clipping. Include schedule/due/fire, projection start/end, worker post/reply, current paint/reveal identity and environment transitions; no production note/query payload logging. Retain failure/progress data even when the renderer or RPC exits. Diagnostic profiles stay separate from final qualification if their overhead changes execution. No storage-schema/daemon/proof/IPC change. [[c66]] [[c67]] Closed proposed phase enum: scheduled, debounce-fired, projection-start, projection-end, worker-post, worker-reply, presentation, reveal-check, reveal-complete, paint, cancel, failure. Records carry renderer at, pane session, controller revision and available epoch/Doc/query/request identity; never rebind pre-request events to an unrelated later request. Aggregate repeated same-phase/same-identity checks by count/first/last rather than losing distinct transitions. With observation absent, avoid record allocation; callback failure cannot affect Find or any source action. [[c66]] [[c67]]",
+        "callSites": [
+          "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts",
+          "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts"
         ]
       }
     ],
@@ -462,10 +534,38 @@
           "recoverable": true
         },
         {
-          "scenario": "Native debounce delivery is late, frame wake is absent/late, or a stale duplicate wake arrives after query/document replacement or disposal.",
-          "detection": "Current token/revision plus monotonic dueAt and owned timeout/frame handles; callback ordering checked before pumping.",
-          "response": "A due foreground frame or original timer may settle the exact current token once; settle cancels both handles before pump. Early frames wait until the same monotonic dueAt. Missing/failed frame scheduling retains the timer path. Closed/invalid/stale callbacks are inert. No synthetic readiness or admission success; an actual mandatory timing failure still blocks qualification.",
-          "userImpact": "Search remains visibly Searching until the exact current deadline is delivered; timing failure still blocks qualification.",
+          "scenario": "Readonly/viewport reapply tries to replay a consumed or source-cancelled reveal.",
+          "detection": "Compare exact current presentation/request identity and the independent live reveal permission immediately before each effect and after awaits.",
+          "response": "Keep valid paint/count, refuse scroll/toggle/unfold without live authority, abort the old Code loop. Only a new explicit Find action may rearm.",
+          "userImpact": "User scroll/focus intent remains in control; locked/editable synchronization does not jump the note.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A caption-local or pending logical anchor loses its owner/range during coalesced edits.",
+          "detection": "Apply all current transaction mappings and owner deletion checks, verify surviving caption/content and valid UTF16/scalar offsets against the latest projection.",
+          "response": "Preserve a surviving occurrence; otherwise clear obsolete references and use the documented bounded mapped-position/caret fallback. Never treat an old projection as current.",
+          "userImpact": "Unrelated edits retain the current occurrence; actual owner/text replacement falls back predictably.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Pointer navigation or an old-query ready reply occurs during composition.",
+          "detection": "Check the same current bar phase and composing flag for every navigation path and state update.",
+          "response": "Keep navigation disabled/inert until compositionend publishes the final query. Preserve native IME/textbox behavior.",
+          "userImpact": "The old query does not navigate while the new query is being composed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A measured Find sample is slow but has missing/overflowed phase, paint-identity or foreground evidence.",
+          "detection": "Validate bounded trace completeness, captured current stamp/range/geometry, focus/visibility interval transitions and frame summaries; reject stale/same-count foreign markers.",
+          "response": "Retain the failing/invalid sample and classify cause as unknown or environment-invalid; do not select a fast retry, relax limits, disable throttling or claim a timer root cause. Diagnostic failure does not authorize source/proof changes.",
+          "userImpact": "Qualification stays incomplete with an auditable reason rather than a false latency success.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A diagnostic observation callback or observer context fails/disposes.",
+          "detection": "Observe callback/transport error, lost execution context, disposal generation or explicit trace-overflow flag.",
+          "response": "Exception-isolate optional app observation; preserve Find/source authority and mark diagnostic evidence incomplete. Detach observer listeners/socket and settle pending reads once. Never replay native input after a read/context race.",
+          "userImpact": "No source or action replay; incomplete measurements are reported honestly.",
           "recoverable": true
         }
       ],
@@ -531,16 +631,24 @@
           "expected": "Each configuration clones options/handler map and deletes only its own text override; original shared map and all non-text handler references remain unmutated."
         },
         {
-          "input": "Native timer is deliberately held late while foreground frames continue normally.",
-          "expected": "No scan before original75/100ms due; first due frame wakes current token once; later timer callback cannot duplicate work."
+          "input": "A valid current presentation still carries reveal=true after success or source interaction.",
+          "expected": "Paint identity may remain valid but live reveal permission is false; readonly reapplication cannot scroll."
         },
         {
-          "input": "Timer wins, frame delivery is paused/missing, or frame request throws.",
-          "expected": "Original timer still delivers the same deadline; cancel/ignore stale frame. No indefinite frame-only dependency or protocol/source change."
+          "input": "Several source edits arrive while Find is already Searching, including before a multi-match caption.",
+          "expected": "Carry/map the same logical anchor through each change, preserving a surviving caption offset; no caret reset merely because the presentation is temporarily absent."
         },
         {
-          "input": "New query/Doc arrives at deadline while previous projection/scan is still active.",
-          "expected": "Cancel both old debounce handles; retain latest revision/due and existing one preparing/inflight/newest desired pump. No stale snapshot, early rescan or accepted-proof effect."
+          "input": "Composition ends with the same value; a ready reply arrives before it ends.",
+          "expected": "Eligibility recomputes correctly; no stuck enabled/disabled buttons and no premature navigation/query publication."
+        },
+        {
+          "input": "Ctrl/Cmd+Shift+F, Alt-modified or combined unowned shortcuts from prose/code/query.",
+          "expected": "Leave workbench/native ownership intact; plain intended Ctrl/Cmd+F still opens local Find."
+        },
+        {
+          "input": "Counts match but marker belongs to an older query/Doc/request or the wrong same-count match.",
+          "expected": "Exact paint verification rejects it; two-RAF timing alone cannot pass a stale location."
         }
       ],
       "invariantsToPreserve": [
@@ -581,148 +689,88 @@
           "source": "c48"
         },
         {
-          "text": "Existing Find generations and single preparing/inflight/newest desired ownership remain; only one pending token can settle, no source/draft/native action or validation work is added to the debounce. s1 direct-source-and-callsite fallback disclosed after failed graph request.",
-          "source": "c54"
+          "text": "Keep isCurrent paint validity separate from once-consumable reveal authority and retain logical anchors across Searching; all source/selection/native/proof authority stays with existing owners.",
+          "source": "c60"
+        },
+        {
+          "text": "No timing repair without phase attribution or explicit residual-risk decision; retain all failed/slow/invalid samples, original trusted workloads/clocks and bounds. Polling observations may not call Page.bringToFront or replay input.",
+          "source": "c67"
         }
       ]
     },
     "testStrategy": {
-      "testFramework": "Existing node:test/assert via canonical npm test coordinator (Node22.22.1+ within22), esbuild production bundles, real Chrome production-browser fixtures and existing owned private-X11 VSCode floor/current native harness. Typecheck both existing host/webview configurations. Execute native probes serially on private displays with retained failed attempts and confirmed process cleanup; never automated input on the user's desktop. Current repository fixtures support Linux only; synthetic meta-key tests are not native macOS qualification. Proposed new scope: only Find debounce ownership in scratch-find-client.ts plus tests; retain all prior31named PLAN tests and add two scheduling groups under existing t10 (33total after PLAN approval). No task/issue renumbering, no change to completed tasks1-9. Final sequence remains frozen-source safety/realcodec/all affected regressions/typechecks -> floor original native authoring/actions/lifecycle -> floor full133Find/40typing -> current native -> current full133Find/40typing. Stop for correction on any mandatory failure; no selected passing retry. Every actual failed/slow/skipped/timeout attempt is retained.",
+      "testFramework": "Existing node:test/assert, canonical Node22 coordinator, actual configured Milkdown/CodeMirror/Blob workers and original private-display native fixtures. All31approved PLAN3 named tests remain; add exactly five consolidated groups (36total in next PLAN) under existing task10, no task/issue renumbering or reset of tasks1-9. New trusted modifier/IME/cancel checks are separate fixtures in the existing task10 live evidence, leaving original native authoring and133Find/40typing workloads intact. Diagnostic sweeps are distinct from final qualification; exact paint verification is strengthened without moving the input/two-RAF clock or excluding samples. Source/test freeze, current asset/source/tool/corpus hashes and full original both-host safety/regression/native/timing sequence remain mandatory. [[c60]] [[c67]] [[c68]] Exact paint proof binds the requested query/Doc/request and expected global occurrence to the actual prose/code/caption target, not just a marker class or count. Capture identity/geometry at the original paint endpoint before yielding; independent fixture corpus/DOM verification may occur after taking that endpoint timestamp but cannot accept a later replacement paint. Negative cases with equal counts and wrong target identity must fail. [[c67]]",
       "testLevels": [
         {
           "level": "unit",
-          "purpose": "Pure correctness and bounded asynchronous state without faking browser/editor success.",
+          "purpose": "Pure protocol/model/anchor correctness and bounded controller lifetimes; fake clocks prove controlled behavior only.",
           "subjects": [
-            "Literal Unicode matching and PM projection preserve offsets, inline-mark adjacency, structural boundaries, caption scope and exact full counts.",
-            "Session worker epoch Doc identity query and navigation generations reject stale results; bounded pages windows envelope validation timeout Retry and disposal release owned resources.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes."
+            "Find contracts reject invalid identities bounds and cross-channel messages without changing host protocols",
+            "Live PM projection preserves Unicode inline marks structural boundaries code and caption offsets",
+            "Full-bound yielding projection supersession preserves complete live content without serialization",
+            "Literal Unicode scan returns complete non-overlapping counts and exact offsets without regex interpretation",
+            "Worker index pages windows wrap and navigation remain bounded for dense full-bound matches",
+            "Find session rejects stale Doc query worker and navigation generations through timeout Retry and close",
+            "Find bar retains pane-local query and reports complete empty searching match and unavailable states",
+            "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership",
+            "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls",
+            "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob",
+            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
+            "Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners"
           ],
           "fixturesNeeded": [
-            "New proposed scratch-find unit worker/projection fixtures with out-of-order messages, exact boundaries and a full1MiB dense corpus.",
-            "Controlled private frame clock plus node:test timer mocks exercise early frames, delayed timer, timer-first/frame-first/duplicate order, latest query/Doc, missing frame APIs, frame scheduling failure, Retry/close/fail/dispose and zero leaked callbacks. No clock mocks in native qualification."
+            "Preserve existing approved named cases; promote the review counterexamples through the build, not by importing docs evidence. Add separate native Find modifier/IME/cancellation cases so original authoring/performance inputs and133/40sample workloads remain unchanged. Existing real package test must assert archivedFindworker bytes/hashes and all fixture markers."
           ]
         },
         {
           "level": "integration",
-          "purpose": "Use actual pinned editor/nodeviews and production bundle to prove decorations, source preservation, keyboard ownership and packaged CSP; model-only DOM substitutes cannot prove these.",
+          "purpose": "Actual configured editor/worker/browser flows, exact native-source/proof guards and observer-negative cases; no fake success for real-host coverage.",
           "subjects": [
-            "Real production Milkdown/CodeMirror and owned-caption highlighting works on live unsaved text with locked/editable count wrap zero-match clear close and no source draft validation Send or undo changes.",
-            "Real folded/nested CodeMirror ranges and lazy offscreen views reveal the current match through public effects without source private-field or selection changes; unsupported precise highlight/reveal blocks rather than skips.",
-            "Find query keyboard and IME preserve native field history S001 Save barrier click-only Send focus lifecycle and S002 saved-list/query/menu/deletion behavior.",
-            "Production browser CSP worker packaging host/webview typechecks and VSIX include the fixed find worker and exclude fixture instrumentation.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery."
+            "Pinned public PM CodeMirror and caption seams qualify view-only behavior and deduped dependencies",
+            "Fixed local find worker boots under production CSP and releases owned resources without host calls",
+            "Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor",
+            "Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection",
+            "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable",
+            "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source",
+            "Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold",
+            "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+            "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+            "Failed renderer proof acceptance prevents authorization and retains the staged draft",
+            "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement",
+            "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions",
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
+            "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates",
+            "IME composition blocks pointer and keyboard match navigation until query commit",
+            "Exact Find shortcut modifiers preserve workbench search and native field ownership",
+            "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation"
           ],
           "fixturesNeeded": [
-            "Extend vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts and relevant actual-pane fixtures; add proposed S003 find browser tests.",
-            "Use existing scratch-editor-state/pane/native/idle/host/menu/list-browser tests; assert unchanged source bytes, PM doc/version, staged sequence, source IPC/messages and Send count across every view-only find action.",
-            "Exercise many matches beyond1000decorations and viewport windows; match all real code text including folded/lazy nodes and caption fallback; no artificial heading fold used as acceptance evidence.",
-            "Actual ScratchFindSession/production browser worker integration; deterministic scheduling adversity is explicitly test-only. Original native133Find/40typing source/input fixtures remain byte-identical for final qualification."
+            "Preserve existing approved named cases; promote the review counterexamples through the build, not by importing docs evidence. Add separate native Find modifier/IME/cancellation cases so original authoring/performance inputs and133/40sample workloads remain unchanged. Existing real package test must assert archivedFindworker bytes/hashes and all fixture markers."
           ]
         },
         {
           "level": "live",
-          "purpose": "Validate trusted keyboard/focus and full-bound performance on actual supported floor/current hosts, preserving S001 and S002 guarantees.",
+          "purpose": "Original supported-floor/current private-display native authoring/actions/recovery and full-size Find/typing evidence, plus separate new trusted Find edge cases.",
           "subjects": [
-            "Supported-floor and current native VSCode on private Linux displays prove Ctrl/Cmd+F dispatch focus count navigation folded code locked/live drafts Escape IME/native form ownership Save Undo Redo recovery and no automatic Send.",
-            "Full1MiB adversarial/dense matches and code/prose/caption notes qualify cold/warm query-to-paint p95<=500ms and mounted-match navigation p95<=150ms; separately report lazy reveal<=2s with no omitted cold slow or failed samples.",
-            "With Find active and repeated query/navigation at full1MiB retain S001<=150ms median trusted-keystroke-to-render and<=1500ms ordinary p95/latest burst sustained/resumed canonical acknowledgement including unchanged300ms idle; preserve pending Save/Undo/Redo/lock/Send and process-interruption recovery."
+            "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus",
+            "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send",
+            "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
+            "Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample",
+            "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
           ],
           "fixturesNeeded": [
-            "Extend existing vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts authoring/lifecycle/performance cohorts with Find scenarios; fixed test code only, absent from VSIX.",
-            "Fixed Unicode/CRLF/prose/table/inline-mark/code/caption corpus plus1MiB dense1-character hits, long lines, zero-match and4096-byte query; no reduced source bound.",
-            "Measure query clock at last input/compositionend through painted count and current highlight after2RAFs, including75ms debounce/projection/worker; initial worker startup retained as cold cohort. Doc updates include100ms search-idle scheduling but typing acknowledgement clock remains unchanged. Warm navigation starts at explicit Enter/button through visible current match; lazy CodeMirror reveal separately reports its own complete clock and timeout.",
-            "Re-run affected S001/S002 native authoring/lifecycle and active-find full-bound timing for both versions; retain every failed/skipped/timeout attempt."
+            "Preserve existing approved named cases; promote the review counterexamples through the build, not by importing docs evidence. Add separate native Find modifier/IME/cancellation cases so original authoring/performance inputs and133/40sample workloads remain unchanged. Existing real package test must assert archivedFindworker bytes/hashes and all fixture markers."
           ]
         },
         {
           "level": "smoke",
-          "purpose": "Audit actual artifact/rendering/package and case-level evidence before BUILD handoff.",
+          "purpose": "Real VSIX/local CSP/dependency/rollback and final exact test accounting; historical evidence is not relabeled current.",
           "subjects": [
-            "Final acceptance evidence maps ac1-ac3 to current actual source/runtime/tool hashes with no skipped mandatory cases; S001/S002 historical evidence is labelled and production assets are offline additive and reversible."
-          ]
-        },
-        {
-          "level": "unit",
-          "purpose": "Adversarial renderer facade lifecycle and integration with the unchanged idle scheduler; fake ports test authority/ordering only.",
-          "subjects": [
-            "Renderer retirement settles obsolete run without waiting for its CPU result and keeps lasttyping+300ms deadline; continuous typing starts no full proof or replacement worker.",
-            "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
-            "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
-            "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Failed accept control delivery cannot call state.authorize or apply source; retained-draft failure is visible. Accepted pin release validates queued actual canonical source/base before replay; stale old-base job cannot be rebound.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes."
+            "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence"
           ],
           "fixturesNeeded": [
-            "Proposed vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts with fixed factory/port fakes, controlled promises and test-owned timers; no production scheduler/timer patch.",
-            "Extend vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts and vscode-plugin/src/panels/__tests__/scratch-validation.test.ts only for real integration regressions: obsolete rejection afterstage, deadlinepreserved, nooverlap, initialreadyversusreplacementready, ready/error/result/finallyfromoldchild, repeatedrequestId/exactticketmismatch, pinbefore/duringtyping, same/changedcanonicalversion, malformedproof, runwhilepinnewestqueue, stalequeuedbase, revoke/conflict/deletion/timeout/startupdispose.",
-            "Assert fixed host client/factory behavior unchanged and no retirement option/Node-worker replacement introduced. Every created worker/listener/Blob cleaned once even iflisten/post/terminate throws.",
-            "Controlled private frame clock plus node:test timer mocks exercise early frames, delayed timer, timer-first/frame-first/duplicate order, latest query/Doc, missing frame APIs, frame scheduling failure, Retry/close/fail/dispose and zero leaked callbacks. No clock mocks in native qualification."
-          ]
-        },
-        {
-          "level": "integration",
-          "purpose": "Real production configured workers and full codec evidence rather than fake cancellation success.",
-          "subjects": [
-            "Use actual browser Worker with deterministic test-only long synchronous task to prove terminate prevents obsolete completion/publication; marker protocol absent from production bundle. Do not treat void terminate as a join.",
-            "Production worker actual cold rebuild full1MiB canonical base/currentdraft with all supported/adversarial syntax rejects unsafe changes, and accepted handoff confirmation permits next valid edit without stale proof.",
-            "Run original Find/native/source/action/recovery and saved-list suites against final runtime; no source/history/selection/Send mutation from search.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery."
-          ],
-          "fixturesNeeded": [
-            "Extend existing vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts, vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts and vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts; use private browser/profile resources.",
-            "Test actual packaged fixed browser validator plus host worker proof independence. Native conflict, Save/Undo/Redo/autosave/lock/Send/deletion/reload/processinterruption must still use existing barriers; mandatory cases no skip.",
-            "Actual ScratchFindSession/production browser worker integration; deterministic scheduling adversity is explicitly test-only. Original native133Find/40typing source/input fixtures remain byte-identical for final qualification."
-          ]
-        },
-        {
-          "level": "live",
-          "purpose": "Requalify scheduling repair rather than relaxing latency or reusing historical successes.",
-          "subjects": [
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
-            "Retain queryp95<=500ms, mountednavp95<=150ms andlazy<=2s for cold/warm/prose/code/caption/dense1044238matches/Unicode/4096bytequery/zero/coldreplacement while typing with real foreground focus."
-          ],
-          "fixturesNeeded": [
-            "Both supported floor/current VSCode on owned private Linux X11 displays, productionbundles, trusted physical keyboard and actual canonicalack clock. Serial fullcohorts; no userdesktopinput, reduced corpus, timer overrides, new percentile exclusions, extra timing grace or bestof retries.",
-            "Retain all25oldattempts and finalcurrent1681.2ms failure unchanged in docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json or preserveexact priorreport as referenced immutable snapshot beforeaddingreplacementqualification. Label diagnostic runs and skippedcases; include every postchangefailedattempt, rawsample, source/runtime/bundle/tool/corpus hashes, versions, timestamps and ownedcleanup.",
-            "New report records workercreation/startup/retirement and proofcontrol markers without note text to diagnose deadline; observer-only testinstrumentation excluded from VSIX and final latency path. No success claim until required gates pass on same final runtime."
-          ]
-        },
-        {
-          "level": "unit",
-          "purpose": "Prove the bounded shared public configuration operation and unchanged handler ownership without pretending fake contexts prove codec fidelity.",
-          "subjects": [
-            "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes."
-          ],
-          "fixturesNeeded": [
-            "Existing node:test/strict TypeScript tests. Check independent context copies, all non-text references/options preserved, shared vendor map unmodified, and no API/schema/version/body changes to fixed client/engine/host. Runtime change remains confined to vscode-plugin/src/panels/scratch-markdown-codec.ts.",
-            "Controlled private frame clock plus node:test timer mocks exercise early frames, delayed timer, timer-first/frame-first/duplicate order, latest query/Doc, missing frame APIs, frame scheduling failure, Retry/close/fail/dispose and zero leaked callbacks. No clock mocks in native qualification."
-          ]
-        },
-        {
-          "level": "integration",
-          "purpose": "Actual configured live editor/worker and unchanged host source-codec checks prove accepted canonical whitespace and exact refusal behavior; fake ports cannot prove this.",
-          "subjects": [
-            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery."
-          ],
-          "fixturesNeeded": [
-            "Extend existing vscode-plugin/src/panels/__tests__/fixtures/scratch-codec-worker-browser.ts and its actual production worker harness. Include original 'Retain dirty ' before heading; unmarked leading/trailing/repeated/whitespace-only spaces/tabs, ordinary Unicode and CRLF; exact doc text/mark/schema equality and serializer/proof parity.",
-            "Check canonical &#x20;/&#x9; spellings through unchanged native source verifier; retain decimal-alias rejection as negative control. Check literal ampersands/entity-looking text, punctuation/backslashes, links/destinations, captions and fenced/inline code through existing supported/adversarial corpus; no blanket replacements.",
-            "Forge/mismatch expected intent and assert rejection with no ticket/apply. Deliberately marked-edge/synthetic multiline cases from the diagnostic matrix remain refused if vendor normalization changes the intent; retain full unapplied draft and source.",
-            "Meaningful final escaped UTF8 note/message boundary cases include just-admitted and overflow, no truncation or reduced source limit. Existing independent source/raw-span protections continue to reject laundering or normalization.",
-            "Actual ScratchFindSession/production browser worker integration; deterministic scheduling adversity is explicitly test-only. Original native133Find/40typing source/input fixtures remain byte-identical for final qualification."
-          ]
-        },
-        {
-          "level": "live",
-          "purpose": "Qualification order binds full final source to actual supported hosts and retains every failure; this is the existing task10 gate, not a new relaxed workload.",
-          "subjects": [
-            "After unit/safety/actual-codec/realworker and all affected regressions/typechecks pass on frozen final source, run original floor authoring/native/lifecycle, floor133Find/40typing, current authoring/native/lifecycle and current133Find/40typing serially on private displays. Original dirty-cancellation input must produce an actual dirty native document and deletion cancellation without changing click/text/size/clock workloads.",
-            "Preserve original25timing attempts and1681.2ms failure plus scheduling/control/Find-paint reports, current-authoring rejection and all diagnostic/prototype outcomes. Record exact source/runtime/bundle/tool/corpus hashes, all raw/cold/slow/missing/failed samples, resource bounds and cleanup. No best-of pass selection, timeout-as-pass, sample removal, source changes between final stages or task10 pass before complete both-host gates."
-          ],
-          "fixturesNeeded": [
-            "Existing vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts with original saved/Find opt-ins and original authoring/native/lifecycle fixtures; existing vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts with both required versions and unchanged full1MiB/2MiB/300ms/150msrender/1500msack/500msquery/150msnav/2slazy limits."
+            "Preserve existing approved named cases; promote the review counterexamples through the build, not by importing docs evidence. Add separate native Find modifier/IME/cancellation cases so original authoring/performance inputs and133/40sample workloads remain unchanged. Existing real package test must assert archivedFindworker bytes/hashes and all fixture markers."
           ]
         }
       ],
@@ -730,141 +778,195 @@
         {
           "criterionId": "ac1",
           "provingTests": [
-            "Literal Unicode matching and PM projection preserve offsets, inline-mark adjacency, structural boundaries, caption scope and exact full counts.",
-            "Session worker epoch Doc identity query and navigation generations reject stale results; bounded pages windows envelope validation timeout Retry and disposal release owned resources.",
-            "Real production Milkdown/CodeMirror and owned-caption highlighting works on live unsaved text with locked/editable count wrap zero-match clear close and no source draft validation Send or undo changes.",
-            "Find query keyboard and IME preserve native field history S001 Save barrier click-only Send focus lifecycle and S002 saved-list/query/menu/deletion behavior.",
-            "Production browser CSP worker packaging host/webview typechecks and VSIX include the fixed find worker and exclude fixture instrumentation.",
-            "Supported-floor and current native VSCode on private Linux displays prove Ctrl/Cmd+F dispatch focus count navigation folded code locked/live drafts Escape IME/native form ownership Save Undo Redo recovery and no automatic Send.",
-            "Full1MiB adversarial/dense matches and code/prose/caption notes qualify cold/warm query-to-paint p95<=500ms and mounted-match navigation p95<=150ms; separately report lazy reveal<=2s with no omitted cold slow or failed samples.",
-            "Renderer retirement settles obsolete run without waiting for its CPU result and keeps lasttyping+300ms deadline; continuous typing starts no full proof or replacement worker.",
-            "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
-            "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
-            "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Find contracts reject invalid identities bounds and cross-channel messages without changing host protocols",
+            "Pinned public PM CodeMirror and caption seams qualify view-only behavior and deduped dependencies",
+            "Live PM projection preserves Unicode inline marks structural boundaries code and caption offsets",
+            "Full-bound yielding projection supersession preserves complete live content without serialization",
+            "Literal Unicode scan returns complete non-overlapping counts and exact offsets without regex interpretation",
+            "Worker index pages windows wrap and navigation remain bounded for dense full-bound matches",
+            "Find session rejects stale Doc query worker and navigation generations through timeout Retry and close",
+            "Fixed local find worker boots under production CSP and releases owned resources without host calls",
+            "Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor",
+            "Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection",
+            "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable",
+            "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source",
+            "Find bar retains pane-local query and reports complete empty searching match and unavailable states",
+            "Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold",
+            "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+            "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+            "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus",
+            "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send",
+            "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
+            "Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample",
+            "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts",
+            "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership",
+            "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls",
+            "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob",
+            "Failed renderer proof acceptance prevents authorization and retains the staged draft",
+            "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement",
+            "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions",
             "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
             "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery."
+            "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence",
+            "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates",
+            "Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners",
+            "IME composition blocks pointer and keyboard match navigation until query commit",
+            "Exact Find shortcut modifiers preserve workbench search and native field ownership",
+            "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation"
           ]
         },
         {
           "criterionId": "ac2",
           "provingTests": [
-            "Real folded/nested CodeMirror ranges and lazy offscreen views reveal the current match through public effects without source private-field or selection changes; unsupported precise highlight/reveal blocks rather than skips.",
-            "Supported-floor and current native VSCode on private Linux displays prove Ctrl/Cmd+F dispatch focus count navigation folded code locked/live drafts Escape IME/native form ownership Save Undo Redo recovery and no automatic Send.",
-            "Full1MiB adversarial/dense matches and code/prose/caption notes qualify cold/warm query-to-paint p95<=500ms and mounted-match navigation p95<=150ms; separately report lazy reveal<=2s with no omitted cold slow or failed samples.",
-            "Renderer retirement settles obsolete run without waiting for its CPU result and keeps lasttyping+300ms deadline; continuous typing starts no full proof or replacement worker.",
-            "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
-            "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
-            "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Find contracts reject invalid identities bounds and cross-channel messages without changing host protocols",
+            "Pinned public PM CodeMirror and caption seams qualify view-only behavior and deduped dependencies",
+            "Find session rejects stale Doc query worker and navigation generations through timeout Retry and close",
+            "Fixed local find worker boots under production CSP and releases owned resources without host calls",
+            "Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor",
+            "Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection",
+            "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable",
+            "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source",
+            "Find bar retains pane-local query and reports complete empty searching match and unavailable states",
+            "Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold",
+            "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+            "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+            "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus",
+            "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send",
+            "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
+            "Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample",
+            "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts",
+            "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership",
+            "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls",
+            "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob",
+            "Failed renderer proof acceptance prevents authorization and retains the staged draft",
+            "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement",
+            "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions",
             "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
-            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
+            "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
+            "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence",
+            "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates",
+            "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation"
           ]
         },
         {
           "criterionId": "ac3",
           "provingTests": [
-            "Real production Milkdown/CodeMirror and owned-caption highlighting works on live unsaved text with locked/editable count wrap zero-match clear close and no source draft validation Send or undo changes.",
-            "Find query keyboard and IME preserve native field history S001 Save barrier click-only Send focus lifecycle and S002 saved-list/query/menu/deletion behavior.",
-            "Supported-floor and current native VSCode on private Linux displays prove Ctrl/Cmd+F dispatch focus count navigation folded code locked/live drafts Escape IME/native form ownership Save Undo Redo recovery and no automatic Send.",
-            "With Find active and repeated query/navigation at full1MiB retain S001<=150ms median trusted-keystroke-to-render and<=1500ms ordinary p95/latest burst sustained/resumed canonical acknowledgement including unchanged300ms idle; preserve pending Save/Undo/Redo/lock/Send and process-interruption recovery.",
-            "Renderer retirement settles obsolete run without waiting for its CPU result and keeps lasttyping+300ms deadline; continuous typing starts no full proof or replacement worker.",
-            "Accepted ticket survives newer typing, cannot be replaced/forged/replayed, and exact canonical confirmation or explicit authorized revocation releases only its owner.",
-            "Fresh replacement verifies the real canonical base and latest draft independently; no unverified cache reuse, stale epoch/control publication or source mutation.",
-            "Constructor/readiness/error/messageerror/timeout/partial-cleanup/disposal races fail closed with draft retained and bounded worker/URL/listener ownership.",
-            "Both-version current-runtime full1MiB active-Find cohorts meet unchanged150ms median render and1500ms ordinaryp95/latest sustained/burst/resumed acknowledgements; all40samples/host, cold/slow/failed attempts retained.",
+            "Find session rejects stale Doc query worker and navigation generations through timeout Retry and close",
+            "Fixed local find worker boots under production CSP and releases owned resources without host calls",
+            "Prose and caption highlights remain precise view-only and viewport-bounded on actual live editor",
+            "Caption highlight fallback scroll resize and stale-generation cleanup preserve source and selection",
+            "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable",
+            "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source",
+            "Find bar retains pane-local query and reports complete empty searching match and unavailable states",
+            "Whole-note Find keyboard IME close focus native field history Save and explicit Send ownership hold",
+            "Production find browser covers full corpus races windowing folded code captions and no-write invariants",
+            "Affected S001 S002 editor recovery native adapter host store menu browse and deletion regressions pass",
+            "Floor and current native VSCode prove trusted Find entry live locked results folded code and focus",
+            "Affected native authoring lifecycle pending actions and recovery preserve source drafts and explicit Send",
+            "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
+            "Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample",
+            "Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts",
+            "Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership",
+            "Accepted renderer proofs remain pinned through typing and reject stale forged and replayed ticket controls",
+            "Replacement readiness epoch callbacks failures and disposal settle promises and clean every owned worker listener and Blob",
+            "Failed renderer proof acceptance prevents authorization and retains the staged draft",
+            "Real configured workers retire obsolete computation and independently verify the full current canonical base after replacement",
+            "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions",
             "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps",
             "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery.",
-            "Find debounce honors75ms query and100ms document deadlines when native timers are delayed, settles exactly once across frame/timer orderings and cancels stale or disposed wakes.",
-            "Foreground Find wake preserves real worker generations passive Searching paint and source native action authority under delayed debounce delivery."
+            "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence",
+            "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates",
+            "Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners",
+            "IME composition blocks pointer and keyboard match navigation until query commit",
+            "Exact Find shortcut modifiers preserve workbench search and native field ownership",
+            "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation"
           ]
         }
       ]
     },
     "migration": {
-      "stateBefore": "S001 BUILD69 completed24tasks/42namedtests and S002 BUILD47 completed16tasks/36namedtests. S003 tasks1-9passed, task10failed/incomplete in BUILD20, task11notadmitted. Approved HLD7/LLD4/PLAN3 serializer repair9958e07ab passes22safety/codec,161affectedregressions/typechecks and original floor native authoring/actions/lifecycle. Mandatory floor Find failed952/989ms cold/warm p95 against500ms; mandatory floor typing/current sequence stopped. Five diagnostic unchanged full-bound floor Find/40typing repeats pass but do not replace that failure. Direct-source-and-callsite fallback in s1 confirms timer-only75/100ms Find debounce and independent source/native/validation authority. Fresh graph request timed out; no causal failed-process timer/profile evidence exists. All prior failures/diagnostic outcomes remain retained.",
-      "stateAfter": "If approved and implemented, each private FindSession pending debounce has the same75/100ms deadline with bounded frame and native timer wakes fenced to current revision and once-only settlement. Source/codec/native/proof/worker protocols and all S001/S002 owners remain unchanged. Performance is unproven until original full floor/current native133Find/40typing qualification passes on frozen corrected source; task10 remains blocking otherwise. No selected passing diagnostic retry or old failure relabeling.",
+      "stateBefore": "S001 BUILD69(24tasks/42namedtests) and S002 BUILD47(16tasks/36namedtests) complete; S003tasks1-9passed, task10BUILD20failed, task11notadmitted. HLD7 and LLD4/PLAN3 are approved; LLD5 is an unapproved narrow proposal. Serializer9958e07ab and previous retirement/control/Searching corrections are implemented. Full review on unchanged23sourcehashes found four interaction defects;71existingtests and fresh current1.148native3suites/133Find/40typing diagnostics pass, but original floor952.2/989.3ms remains unexplained. Review data, graph limits and all original failures remain retained. [[c60]] [[c69]]",
+      "stateAfter": "The proposed complete correction uses explicit live reveal authority, coalesced logical/caption anchors, composition-aware pointer eligibility and exact modifier ownership. Test observation is non-focus-mutating, phase/identity-bound and exact about painted location; package assertions bind the actual Find worker. No performance success is claimed until an evidenced correction and full frozen-source both-host gates; if bounded diagnosis cannot attribute the old miss, preserve that unresolved status and require a specific human residual-risk decision rather than an automatic pass. [[c60]]",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Retain approved HLD7 and all completed S001/S002 and S003tasks1-9 records. Present and obtain explicit human approval of this LLD5, then author/present/approve PLAN4 preserving all11task IDs/issues/order and31existing namedtests plus2newtask10groups (33total). No new runtime edits before both approvals.",
+          "action": "Supersede unapproved LLD5 with this complete LLD6 and obtain explicit human approval. Then author/present/approve PLAN4 preserving11taskIDs/issues/order/dependencies and31old namedtests while adding five task10groups (36total). Keep completed S001/S002/tasks1-9 and all failure history. No new production edits before both gates. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Under existing open task10, change only private Find debounce ownership in vscode-plugin/src/panels/scratch-find-client.ts and associated tests. Retain9958e07ab configured serializer repair and all exact source/proof/native guard implementations. No host flags, native inputs, timer overrides, worker protocol, dependencies or new service.",
+          "action": "Promote all four review counterexamples into durable regressions and implement the explicit private Find state/bar/view/pane corrections together. Keep serializer9958e07ab, fixed proof/client/engine/native authority and existing rapid-navigation control unchanged. No new ISSUE per defect inside the still-open Story. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Reproduce delayed timer delivery with controlled unit clock adversity; prove original75/100ms due, once-only wake, current revision/Doc fencing, timer fallback and zero leaked callbacks. Add actual Find session/worker integration and preserve all existing control/source/paint/reveal regressions; no mocked scheduler in native qualification.",
+          "action": "Add optional exception-isolated private phase metadata callbacks where required and bind them only through fixed test-owned copied assets; make native observer reads non-focus-mutating and context-fenced. Strengthen exact requested-match paint/negative tests and interval focus/frame evidence without timer, clock, source, corpus or original native input changes. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 4,
-          "action": "Freeze runtime/test source after correction. Run safety/exact configured codec/real worker/full bounds, then all affected offline regressions and coordinated typechecks. Hash fixed source/native input fixtures and original performance workloads; preserve all previous reports and every current failure/timeout/skip.",
+          "action": "Run one complete instrumented diagnostic sweep across both hosts, plus at most one paired original-versus-read-only-observer comparison on the affected floor. All attempts are labeled/retained separately. Before any further repeat state a new concrete hypothesis and required observation; never repeat unchanged just to select a pass. Choose the smallest evidenced correction within existing S003-owned modules. Late debounce plus healthy frames is required before a frame/timer wake; other phases get their own scoped correction. If cause stays unverified after this bounded work, retain blocking evidence and present the concrete residual-risk decision; no invented fix, hidden override or budget change. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 5,
-          "action": "On identical frozen source run original floor native authoring/actions/lifecycle, floor full1MiB133Find/40trustedtyping, current native authoring/actions/lifecycle and current sameperformance, serial private displays. All existing75/100/300ms delays,150ms render/mountedp95,500ms queryp95,1500ms ordinaryp95/latest acknowledgement,2s lazy and1MiB/2MiB bounds remain. Any mandatory failure stops for correction; do not select a fast retry or omit failures.",
+          "action": "Once corrections and targeted regressions pass, freeze final runtime/test source. Run safety/exact configured codec/real worker/fullbounds then all affected offline/typechecks; original floor native authoring/actions/lifecycle and separate new Find native edge checks, floor original133Find/40typing; current original native plus new edges, current original133Find/40typing, serial private displays. Every mandatory failure stops for correction. Retain all samples/failures/skips/timeouts, source/assets/runtime/tools/corpus hashes and confirmed cleanup; no selected passing retry. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 6,
-          "action": "Commit current implementation/evidence and submit exact33case accounting through registered build validation. Task11 package/CSP/realVSIX/rollback/finalaudit begins only after real task10pass. Human finalBUILD approval and completion remain separate; workflow response timeout requires checking official late outcome, never assuming no result or blindly duplicating.",
+          "action": "Commit implementation/evidence and submit task10 once through registered validation with all mapped named cases and honest live results. A300second MCP response deadline is not a verdict: verify matching late canonical BUILD/TESTS outcome before retry. Keep the separately tracked outcome-retrieval issue outside this Story. Task11 begins only after actual task10pass. [[c60]]",
           "rollbackable": true
         },
         {
           "order": 7,
-          "action": "Rollback restores the earlier timer-only Find client and releases both newly owned wake handles on disposal; no persisted data rewrite, source/codec downgrade, cache adoption or accepted proof change. Existing canonical serializer repair remains. Rollback does not qualify performance or clear the known mandatory failure; all original notes and copyable recovery remain intact.",
+          "action": "Complete task11 real-VSIX archive-byte/CSP/compatibility/rollback and36case finalaudit against the same qualified assets. Explicitly require find-worker.js in emitted/list/archive checks and full fixture-marker scan. Final human BUILD approval/completion remain separate; no disabled automated review call. [[c60]]",
+          "rollbackable": true
+        },
+        {
+          "order": 8,
+          "action": "Rollback restores the prior Find integration/assets without note/recovery rewrite; the established canonical serializer/proof protections remain. Dispose new listeners/observer handles/anchors, retain original/draft data and historical failures. Rollback or a fresh passing diagnostic does not qualify timing or erase the unresolved gate. [[c60]]",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "No public/daemon IPC API or persistent schema is added or changed; no minimum daemon increase. Plain note bytes/sc1/sc3/native document/recovery semantics are retained. Within the rich scratchpad pane, Ctrl/Cmd+F deliberately becomes whole-note Find including code rather than a code-block-local bar; unrelated editors/forms retain their ownership. Text-editor fallback continues to use VS Code's own Find. No heading-folding, replace, source-only metadata matching, note attachments or shared search contract is introduced. Scheduling adds only a private structural renderer interface/facade; existing factory name/call operations retained, independent host client and private proof wire version2 unchanged. No daemon minimum increase or release gate for deprecated IDE fork. No new API, storage field, native IPC method, schema/proof field or wire codec version. All .md files remain standard Markdown and no file is normalized on open. Preserve unsupported-source/raw-span refusal and protected edits. Canonical references can cause an older rich renderer to refuse a note safely; do not claim lossless old-codec editing or downgrade by stripping references. Existing native Save/Undo/Redo/backup/conflict and exact URI/recovery/delete/Send guards remain. Foreground debounce changes only an internal wake mechanism at the same existing75/100ms deadlines; native timer fallback is retained. No public API, persistent record or migration. HLD7 remains unchanged: Find is already private to S003, and no cross-story authority or shared contract moves.",
+      "backwardCompat": "No public/daemon IPC API or persistent schema is added or changed; no minimum daemon increase. Plain note bytes/sc1/sc3/native document/recovery semantics are retained. Within the rich scratchpad pane, Ctrl/Cmd+F deliberately becomes whole-note Find including code rather than a code-block-local bar; unrelated editors/forms retain their ownership. Text-editor fallback continues to use VS Code's own Find. No heading-folding, replace, source-only metadata matching, note attachments or shared search contract is introduced. Scheduling adds only a private structural renderer interface/facade; existing factory name/call operations retained, independent host client and private proof wire version2 unchanged. No daemon minimum increase or release gate for deprecated IDE fork. No new API, storage field, native IPC method, schema/proof field or wire codec version. All .md files remain standard Markdown and no file is normalized on open. Preserve unsupported-source/raw-span refusal and protected edits. Canonical references can cause an older rich renderer to refuse a note safely; do not claim lossless old-codec editing or downgrade by stripping references. Existing native Save/Undo/Redo/backup/conflict and exact URI/recovery/delete/Send guards remain. New deltas affect only private S003 controller/bar/view/code and its existing pane/fixture integration. No public IPC, worker protocol, daemon minimum, source/schema/proof/storage/flag/service change. Fixed validation owners and original native authoring inputs remain unchanged; explicit test-only read mode preserves default input action delivery and never replays it. Exact same workload/clock semantics are retained with stricter observation and declared harness hashes. [[c60]]",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Private FindSession deadline with frame and timer wakes",
-        "oneLineSummary": "One generation-owned75/100ms deadline can be delivered by either a foreground frame or the existing timeout.",
-        "approach": "Keep all existing Find/serializer/native/proof contracts. FindSession owns one due token, one original native timer and at most one foreground frame callback; the first eligible wake cancels both and invokes existing pump once. Frames cannot start early or persist after settlement. No host flag, new service/worker/protocol or source change. Failed-run cause is unverified; this is proposed timer-delivery resilience and must be qualified.",
+        "name": "Retain owners and repair behavior with evidence-led timing",
+        "oneLineSummary": "Keep existing private Find contracts; fix the four reproduced defects and attribute latency before changing its delivery layer.",
+        "approach": "One pane-local controller remains the owner of current query/Doc/worker identity and live reveal/anchor state. Bar and view consume explicit eligibility and reveal authority rather than treating stale presentation hints as permission. Native diagnostic reads become non-focus-mutating with bounded phase/identity evidence and exact-current paint verification. All existing S001/S002/source/proof/native/codec owners and hard limits remain. A scheduler change is conditional on a captured bottleneck in an existing S003-owned layer, not an unconditional frame fallback.",
         "pros": [
-          "Smallest private extension that retains a timer fallback even when a visible-but-occluded frame is paused.",
-          "Preserves existing delays, resource bounds, hidden/no-frame operation and all authority."
+          "Smallest complete repair of all reproduced gaps without a new service, worker protocol, source authority or configuration flag.",
+          "Prevents passing diagnostic retries or fake-clock tests from substituting for an explained performance correction and final both-host gates."
         ],
         "cons": [
-          "Requires exact duplicate/stale callback fencing and cancellation tests.",
-          "Does not prove or automatically resolve the uncaptured intermittent failure; unchanged full both-host qualification remains mandatory."
+          "Instrumentation and the original latency cause need careful bounded investigation; repeated fast samples alone cannot close it.",
+          "Adds explicit private reveal/anchor contracts and test-only observation coverage that must remain absent from product flows."
         ],
-        "costEstimate": "M"
+        "costEstimate": "L"
       },
       {
         "id": "a2",
-        "name": "Switch wake owner between visible frames and hidden timer",
-        "oneLineSummary": "Use only animation frames while visible and only a native timer while hidden.",
-        "approach": "Keep one due token but switch its wake owner on document visibility transitions. Visible frames check the75/100ms deadline; hidden mode installs the remaining timer delay. Existing serializer/proof/native/worker protocols remain. Requires visibility listeners and careful handoff with generation cancellation.",
+        "name": "Repair interactions and install unconditional frame/timer debounce",
+        "oneLineSummary": "Apply the four interaction corrections while always adding a foreground frame wake alongside each debounce timer.",
+        "approach": "Retain the same private Find/source/native boundaries and75/100ms delays but add one monotonic deadline token with frame and timer wake ownership on every query/Doc schedule. Keep existing one preparing/inflight/newest desired pump. Controlled delayed-timer tests establish the new fallback's behavior; the same current-paint/native performance gates still apply.",
         "pros": [
-          "Avoids two concurrent callback handles for a deadline."
+          "Has a defined fallback if the debounce timer is delayed while foreground frames stay healthy.",
+          "Preserves existing service/protocol/storage ownership."
         ],
         "cons": [
-          "document.visibilityState can be visible while frame delivery is paused, so this can strand Find without its always-present timer fallback.",
-          "Adds visibility listener/handoff lifecycle with no demonstrated advantage over bounded duplicate wakes."
+          "No failed-process evidence currently establishes that timer delivery is the cause; a delayed frame, projection, worker or measurement problem remains.",
+          "Adds continuous frame callbacks while edits keep debounce pending and requires more cancellation/typing qualification even if timer delivery is healthy."
         ],
-        "costEstimate": "M",
-        "reasonRejected": "Adds visibility handoff lifecycle and can strand a visible-but-frame-paused deadline; a1 retains an always-present native timer fallback with bounded duplicate-wake fencing."
+        "costEstimate": "L",
+        "reasonRejected": "Broader scheduling ownership without proven need; reserve only as a conditional implementation after healthy-frame/late-debounce evidence."
       }
     ],
     "chosenAlternative": "a1",
@@ -872,7 +974,7 @@
     "uxDefinition": {
       "type": "AdaptiveCard",
       "version": "1.5",
-      "narrative": "S003 adds Find within the same note pane. This mock shows a locked live note with query/count/navigation, a current code match, and the distinct empty/searching/no-match/unavailable states. It is a layout/state illustration, not an implemented editor or qualification result. At narrow pane widths the controls wrap without hiding query/count/close; keyboard focus remains in query during navigation.",
+      "narrative": "S003 adds Find within the same note pane. This mock shows a locked live note with query/count/navigation, a current code match, and the distinct empty/searching/no-match/unavailable states. It is a layout/state illustration, not an implemented editor or qualification result. At narrow pane widths the controls wrap without hiding query/count/close; keyboard focus remains in query during navigation. Layout is retained. During IME composition Prev/Next are disabled and no old-query navigation occurs; only committed query becomes current. Readonly refresh does not scroll after source intent, and Ctrl/Cmd+Shift+F remains a workbench action. The mock is illustrative, while these state transitions require actual browser/native checks.",
       "body": [
         {
           "type": "TextBlock",
@@ -1036,147 +1138,157 @@
       ]
     },
     "sequenceDefinition": {
-      "id": "scratch-renderer-retirement",
-      "narrative": "Renderer-only retirement and accepted-proof protection under S003 task10. The configured worker can be replaced only before acceptance; native host verification and TextDocument authority stay independent. Idle scheduling and full validation are retained. The original Find protocol remains described in the model and its UX is unchanged.",
+      "id": "scratch-find-live-intent",
+      "narrative": "A complete Find interaction followed by source intent and readonly refresh: valid highlights survive, but consumed/revoked reveal never restarts. Later source edits carry their logical anchor through Searching and rescan passively. The S001 validation/native pipeline remains independent; no Find operation applies source.",
       "participants": [
         {
-          "id": "p",
-          "label": "Pane + idle observer",
-          "description": "Stages local drafts, preserves typing+300ms deadline, checks immutable candidate and current canonical base."
+          "id": "u",
+          "label": "User",
+          "description": "Owns explicit query/navigation and source interaction."
         },
         {
-          "id": "f",
-          "label": "Renderer facade",
-          "description": "Owns at most one current fixed client/worker generation and exact ticket pin; no source authority."
+          "id": "p",
+          "label": "ScratchEditorPane",
+          "description": "Existing Find wiring and native authority boundary."
+        },
+        {
+          "id": "b",
+          "label": "ScratchFindBar",
+          "description": "Owns composition-aware local form controls."
+        },
+        {
+          "id": "s",
+          "label": "FindSession",
+          "description": "Owns exact result identity, live reveal and mapped anchor."
+        },
+        {
+          "id": "v",
+          "label": "FindView / Code",
+          "description": "Paints only current ranges; asks live authority before scroll."
         },
         {
           "id": "w",
-          "label": "Configured worker",
-          "description": "Fixed codec/proof engine; full source/draft verification, fresh epoch after replacement."
-        },
-        {
-          "id": "h",
-          "label": "Native host verifier",
-          "description": "Unchanged document-owned executor, independently verifies exact proposal/version."
-        },
-        {
-          "id": "d",
-          "label": "VS Code TextDocument",
-          "description": "Canonical source/history/save authority and exact acknowledgement."
+          "label": "Fixed Find worker",
+          "description": "Owns current literal index and bounded windows; no source authority."
         }
       ],
       "messages": [
         {
-          "from": "p",
-          "to": "f",
-          "label": "After idle: run draft A",
-          "description": "Full base/draft/intent; one active immutable candidate."
-        },
-        {
-          "from": "f",
-          "to": "w",
-          "label": "Verify A",
-          "description": "Fixed child client/proof engine; no shortcut."
-        },
-        {
-          "from": "p",
-          "to": "f",
-          "label": "New typing B: discard unaccepted A",
-          "description": "Synchronous stage then scheduler.stage before rejection microtasks."
-        },
-        {
-          "from": "f",
-          "to": "w",
-          "label": "Fence A; unlisten / terminate / revoke",
-          "description": "Reject obsolete promise once; no proof or canonical update; no accepted handoff exists."
-        },
-        {
-          "from": "f",
+          "from": "u",
           "to": "p",
-          "label": "A superseded",
-          "kind": "return",
-          "description": "Old current() is false; release old scheduler run without failure UI."
+          "label": "Exact owned Ctrl/Cmd+F",
+          "description": "Unowned shifted/Alt/combined chords pass to workbench."
         },
         {
           "from": "p",
-          "to": "f",
-          "label": "B idle due: run actual canonical base + B",
-          "description": "Typing+300ms or existing explicit expedite; no worker during continuous typing."
+          "to": "b",
+          "label": "Open/focus query; suppress unsubmitted Send capture",
+          "description": "No source or selection is sent automatically."
         },
         {
-          "from": "f",
+          "from": "b",
+          "to": "s",
+          "label": "Committed query / eligible explicit navigation",
+          "description": "Composition disables pointer and keyboard movement; query waits for compositionend."
+        },
+        {
+          "from": "s",
           "to": "w",
-          "label": "Fresh child epoch: ready then full verify",
-          "description": "Lazy replacement from fixed bytes, empty verified-base cache; old callbacks fenced."
+          "label": "Current Doc projection after unchanged75/100ms due",
+          "description": "One preparing/inflight/latest desired owner; exact stamp and bounds."
         },
         {
           "from": "w",
-          "to": "f",
-          "label": "B allowed + exact ticket",
+          "to": "s",
+          "label": "Validated current count/window",
           "kind": "return",
-          "description": "Client checks epoch/id/base/proof; facade binds exact ticket to owner."
+          "description": "Stale identity cannot publish or reveal."
         },
         {
-          "from": "f",
+          "from": "s",
+          "to": "v",
+          "label": "Paint current presentation",
+          "description": "Immutable historical reveal hint is not authority."
+        },
+        {
+          "from": "v",
+          "to": "s",
+          "label": "Check live matching reveal permission",
+          "description": "Recheck after every await and before toggle/unfold/scroll."
+        },
+        {
+          "from": "s",
+          "to": "v",
+          "label": "Allow only still-active current intent",
+          "kind": "return",
+          "description": "Current paint can remain valid when reveal is not allowed."
+        },
+        {
+          "from": "v",
+          "to": "s",
+          "label": "Consume matching completed reveal",
+          "description": "No full repaint is needed to consume authority."
+        },
+        {
+          "from": "u",
           "to": "p",
-          "label": "Current B result",
-          "kind": "return",
-          "description": "No stale owner may complete latest run."
+          "label": "Source pointer/focus/initiating scroll intent",
+          "description": "Not a programmatic Find scroll event."
         },
         {
           "from": "p",
-          "to": "f",
-          "label": "accept ticket; require true",
-          "description": "Pin accepted owner before state.authorize; failure retains draft and sends no apply."
+          "to": "s",
+          "label": "Revoke pending reveal",
+          "description": "Only later explicit Find action can rearm."
         },
         {
           "from": "p",
-          "to": "h",
-          "label": "Existing authorized proposal",
-          "description": "Unchanged native admission barrier and independent host validation."
+          "to": "v",
+          "label": "Abort pending Code reveal",
+          "description": "Preserve source and valid paint."
         },
         {
           "from": "p",
-          "to": "f",
-          "label": "New typing C while B pending",
-          "description": "Ordinary discard cannot retire pinned B; retain newest candidate/deadline."
+          "to": "v",
+          "label": "Readonly refresh reuses current presentation",
+          "description": "Repaint allowed; live permission remains false so no scroll replay."
         },
         {
-          "from": "h",
-          "to": "d",
-          "label": "Independent verified exact-version edit",
-          "description": "No configured proof/cache bypass; existing source/undo/recovery semantics."
-        },
-        {
-          "from": "d",
+          "from": "u",
           "to": "p",
-          "label": "Canonical B acknowledgement",
-          "kind": "return",
-          "description": "Actual source/version/digest becomes state snapshot."
+          "label": "Source edit through unchanged S001 pipeline",
+          "description": "Find has no validation/apply authority."
         },
         {
-          "from": "p",
-          "to": "f",
-          "label": "Confirm exact ticket/source/version/digest",
-          "description": "Existing client confirms, releases pin; no proof transfer."
+          "from": "v",
+          "to": "s",
+          "label": "Map anchor through every Doc change",
+          "description": "Retain surviving caption offset even while Searching; fallback on owner loss."
         },
         {
-          "from": "p",
-          "to": "f",
-          "label": "Refresh eligible C against actual new base",
-          "description": "Preserve C deadline; no relabelling queued source or assumed adoption."
-        },
-        {
-          "from": "f",
+          "from": "s",
           "to": "w",
-          "label": "Next full current validation",
-          "description": "Same confirmed child may reuse its verified base; retired children never publish."
+          "label": "Latest coalesced passive scan",
+          "description": "Same100ms gap and current Doc; no automatic reveal."
+        },
+        {
+          "from": "w",
+          "to": "s",
+          "label": "Current replacement result",
+          "kind": "return",
+          "description": "Exact full count/window; old generations inert."
+        },
+        {
+          "from": "s",
+          "to": "v",
+          "label": "Replace Searching paint without scroll",
+          "description": "Passive source edits do not create reveal intent."
         }
       ]
     },
     "componentDependencyDefinition": {
-      "id": "scratch-renderer-validation-ownership",
-      "narrative": "Private ownership relationships for the scheduling repair. One pane owns one facade; the facade owns zero or one configured executor. Find and native host verification remain separate; no new daemon service or persistent model. FindSession additionally owns a private debounce token with one native timer and at most one foreground frame callback; these only wake its existing pump and never the validation facade or native host. No persisted relationship changes.",
+      "id": "scratch-find-and-validation-owners",
+      "narrative": "Existing validation/native owners remain independent from private Find. One pane owns one bar/session/view; the session owns one current intent/anchor and the fixed Find worker, while views consume separate paint and live reveal authority. Test-owned observation reads metadata without input/focus or source authority. New runtime corrections stay in the dedicated Find modules and Find-specific pane wiring. Configured validation/native/source/proof engines retain their approved authority and implementation; test-only observers do not introduce a public endpoint.",
       "components": [
         {
           "id": "p",
@@ -1215,20 +1327,39 @@
         },
         {
           "id": "q",
-          "label": "Find worker/session",
-          "path": "vscode-plugin/src/panels/scratch-find.ts",
-          "description": "Independent query/index/view effects; no validation or source authority."
+          "label": "Fixed Find worker",
+          "path": "vscode-plugin/src/panels/scratch-find-worker.ts",
+          "description": "One owned literal index/window worker; no validation or native authority."
         },
         {
-          "id": "fd",
-          "label": "FindSession debounce (proposed)",
+          "id": "fb",
+          "label": "Find bar",
+          "path": "vscode-plugin/src/panels/scratch-find-bar.ts",
+          "description": "Composition-aware form eligibility and local query."
+        },
+        {
+          "id": "fs",
+          "label": "FindSession",
           "path": "vscode-plugin/src/panels/scratch-find-client.ts",
-          "description": "One current due token per pane;75/100ms monotonic deadline. Owns/cancels both wakes and invokes existing pump once."
+          "description": "Owns current stamps, one logical anchor and live reveal permission."
         },
         {
-          "id": "fw",
-          "label": "Browser timeout / animation frame",
-          "description": "Native timeout fallback and optional foreground frame delivery; neither owns source, selection, proof or worker state."
+          "id": "fv",
+          "label": "FindView / Code",
+          "path": "vscode-plugin/src/panels/scratch-find-view.ts",
+          "description": "Current paint and exact code/caption targets; consumes live authority before reveal."
+        },
+        {
+          "id": "fm",
+          "label": "Live projection",
+          "path": "vscode-plugin/src/panels/scratch-find.ts",
+          "description": "Immutable semantic text/range mapping; no serialization or host calls."
+        },
+        {
+          "id": "fo",
+          "label": "Native test observer",
+          "path": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts",
+          "description": "Test-only context-fenced reads/metadata; no focus/input replay and no release hook."
         }
       ],
       "dependencies": [
@@ -1269,18 +1400,53 @@
         },
         {
           "from": "p",
-          "to": "q",
-          "label": "separate view-only Find"
+          "to": "fb",
+          "label": "one local form; exact shortcut ownership"
         },
         {
           "from": "p",
-          "to": "fd",
-          "label": "one private FindSession; query/Doc/close lifecycle"
+          "to": "fs",
+          "label": "one pane-private controller; source intent/lifecycle"
         },
         {
-          "from": "fd",
-          "to": "fw",
-          "label": "0..1 timer and0..1 frame per pending token; cancel on settle/replace/close"
+          "from": "p",
+          "to": "fv",
+          "label": "one view adapter; readonly repaint"
+        },
+        {
+          "from": "fb",
+          "to": "fs",
+          "label": "via pane: committed query / eligible navigation"
+        },
+        {
+          "from": "fs",
+          "to": "fm",
+          "label": "current Doc projection / mapped anchor"
+        },
+        {
+          "from": "fs",
+          "to": "q",
+          "label": "one inflight / newest desired; bounded private protocol"
+        },
+        {
+          "from": "fs",
+          "to": "fv",
+          "label": "current paint + separate live reveal permission"
+        },
+        {
+          "from": "fv",
+          "to": "fs",
+          "label": "Doc mappings / matching reveal completion"
+        },
+        {
+          "from": "fo",
+          "to": "fs",
+          "label": "test-owned phase/identity observation only"
+        },
+        {
+          "from": "fo",
+          "to": "fv",
+          "label": "exact current paint verification only"
         }
       ]
     },
@@ -1298,7 +1464,7 @@
         "s1",
         "s2"
       ],
-      "findings": "S001 BUILD69 completes24tasks/42namedtests: Milkdown/Crepe one-pane native TextDocument authority; exact source/proof/independent host,300ms gap validation, native Save/Undo/Redo/autosave, conflict/delete/copyable recovery and explicit click-only bounded Send. Reuse remains unchanged.9958e07ab only repairs shared public configured text-handler escaping under approved HLD7/LLD4/PLAN3. S002 BUILD47 completes16tasks/36namedtests: saved-only daemon index/read model,10menu/20list/3linepreview, generation fencing, exact URI/delete guards, final1MiB creation bound and best-effort menu notification. FindSession never calls those APIs. Proposed work remains private to S003 FindSession, preserving all sibling owners and source/intent/native/proof authority. S003 task10 remains failed in BUILD20 after mandatory floor queryp95 failure; five passing diagnostic repeats do not clear it. Fresh analyzer start timed out after300s; direct source and all FindSession call sites supplement prior completed Epic impact. Failed-process scheduling root cause remains unverified.",
+      "findings": "Epic impact: S001 BUILD69 completes24tasks/42namedtests and owns canonical TextDocument/sc1, configured Markdown fidelity, exact-version source/proof authorization, renderer/native independent validation,300ms typing-gap scheduling, native actions/conflict/delete and durable copyable recovery, explicit click-only bounded Send. Retain9958e07ab shared configured default-text repair and existing renderer retirement/accepted-pin control corrections; no new source/proof/host authority change. S002 BUILD47 completes16tasks/36namedtests and owns saved-only indexing/read-model,10menu/20list/3linepreview/title caps, guarded deletion, nonblocking menu delivery and final1MiB creation bound; Find neither indexes nor mutates saved lists. S003tasks1-9 remainpassed, task10BUILD20failed and task11notadmitted. Full review found four concrete Find interaction bugs in private controller/bar/pane/reveal seams, not a reason to replace shared editor/validation owners. Current1.148 diagnostic native3suites/133Find/40typing and71existingtests pass; original floor952/989ms remains unresolved. Completed analyzer probes and direct call sites/reproductions are preserved; all23 reviewed code hashes still match. Graph CALLS coverage was incomplete, so callers are supplemented by scoped grep, not inferred absent. HLD7 remains adequate for private Find work; changing shared native/proof/daemon boundaries is outside this revision.",
       "sources": [
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
@@ -1306,9 +1472,10 @@
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
-        "vscode-plugin/src/panels/scratch-find-client.ts",
-        "vscode-plugin/src/panels/scratch-editor-webview.ts",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/review.txt",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/index.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/graph.json"
       ]
     },
     "companions": [
@@ -1475,16 +1642,64 @@
       "quotedText": "Temporary default-text-handler prototype passes exact intended ordinary paragraph whitespace; source/host/matrix results and all unsupported cases are diagnostic, not production native/performance qualification."
     },
     {
-      "id": "c53",
+      "id": "c60",
       "kind": "doc",
-      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json",
-      "quotedText": "Serializer repair passes safety/regression/floor native; original mandatory Find p95 fails952/989ms. Five unchanged diagnostic repeats pass and failed-process cause remains unverified; no qualification substitute."
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/review.txt",
+      "quotedText": "Full review: four reproduced interaction defects,71existing passing tests, current native/performance diagnostics, unresolved original floor cause and consolidated fix set."
     },
     {
-      "id": "c54",
+      "id": "c61",
       "kind": "code",
       "ref": "vscode-plugin/src/panels/scratch-find-client.ts",
-      "quotedText": "Direct current-source fallback after analyzer timeout: one native debounce timer,75/100ms query/Doc schedule, revision fencing and pump guards; close/fail clear timer and stop worker. Proposed frame wake is not yet implemented."
+      "quotedText": "Live reveal flag is independent of an immutable presentation; current caption anchor drops local offset and pending presentation can be absent during coalesced edits."
+    },
+    {
+      "id": "c62",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find-view.ts",
+      "quotedText": "Current paint, transaction mappings and reveal side effects have distinct ownership."
+    },
+    {
+      "id": "c63",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find-code.ts",
+      "quotedText": "Asynchronous precise code reveal must recheck live authority after every await and before its effects."
+    },
+    {
+      "id": "c64",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find-bar.ts",
+      "quotedText": "Pointer callbacks and disabled state currently ignore composing flag."
+    },
+    {
+      "id": "c65",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor-webview.ts",
+      "quotedText": "Readonly reuses Find presentation and shortcut does not exclude Shift; existing native/Send/source boundaries remain."
+    },
+    {
+      "id": "c66",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts",
+      "quotedText": "Observation through nativeBrowserAction reconnects and brings the page to the front; a read-only mode must preserve actual input semantics."
+    },
+    {
+      "id": "c67",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts",
+      "quotedText": "Current benchmark retains133rows and original clocks but lacks phase/interval-focus evidence and checks any visible current marker."
+    },
+    {
+      "id": "c68",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+      "quotedText": "Real VSIX exists but explicit Find-worker archive/byte and fixture-marker assertions are missing."
+    },
+    {
+      "id": "c69",
+      "kind": "analyze-bundle",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/comprehensive-review/graph.json",
+      "quotedText": "Completed deterministic analyzer symbols/import/model/usage/test probes; graph coverage limits supplemented by direct source/reproductions and unchanged23hashes."
     }
   ]
 }

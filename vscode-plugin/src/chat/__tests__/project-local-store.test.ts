@@ -279,6 +279,29 @@ test('resolveProjectSessionsRoot: outside a git repo the project-local path is u
   assert.equal(resolveProjectSessionsRoot('/any/where', '/fallback/private', nowhere), join('/any/where', '.insrc', 'chat-sessions'));
 });
 
+test('known session ids: a FAILED append marks the registry unhealthy (the durable record must not be trusted while incomplete)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-known-'));
+  try {
+    const file = join(dir, 'sub', 'ids.txt');
+    const a = createKnownSessionIds(file);
+    a.note('s-1');
+    assert.equal(a.healthy(), true);
+    // Make the append fail: replace the file path's parent with a FILE so mkdirSync/append fails.
+    const blocker = join(dir, 'blocked');
+    writeFileSync(blocker, 'x');
+    const b = createKnownSessionIds(join(blocker, 'ids.txt'), undefined, () => {});
+    b.note('s-9');
+    assert.equal(b.healthy(), false, 'a failed append marks the registry unhealthy');
+    assert.ok(b.ids().has('s-9'), 'the id is still cached for this process');
+    // A healthy read restores health.
+    const c = createKnownSessionIds(file);
+    assert.equal(c.healthy(), true);
+    assert.ok(c.ids().has('s-1'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // ---- the global known-session-ids registry (cross-project sweep protection) ----
 
 test('known session ids: note() appends once per id, persists, and a new instance reads them back', () => {

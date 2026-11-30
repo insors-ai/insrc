@@ -336,7 +336,11 @@ export function createKnownSessionIds(file: string, fs: ProjectLocalFs = nodeFs,
         fs.appendFileSync(file, `${id}\n`, 'utf8');
         persisted.add(id);
       } catch (e) {
-        // NOT persisted: the next note/save retries the append instead of skipping it.
+        // NOT persisted: the next note/save retries the append instead of skipping it — AND the
+        // registry is marked unhealthy, so callers that rely on the durable record (e.g. fallback
+        // eviction suppression across reloads/windows) treat it as unreliable instead of acting
+        // on a set that is missing this id.
+        readHealthy = false;
         warn(`could not note chat-session id ${id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     },

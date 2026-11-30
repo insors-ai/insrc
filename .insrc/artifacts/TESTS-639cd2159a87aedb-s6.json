@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 24,
-        "contentHash": "cbce76cebc6a168e65254a1e8be75ff60237d50987ee59dbe44d9b1899e35fa3",
-        "at": "2026-11-29T19:51:00.475Z",
+        "number": 34,
+        "contentHash": "e66fc5763a36ea8316a0bbb68ff2ba24136d50e2df23b3cf154f21ade40c67c3",
+        "at": "2026-11-30T04:59:08.740Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "639cd2159a87aedb",
     "storyId": "s6",
     "createdAt": "2026-11-29T12:53:27.868Z",
-    "updatedAt": "2026-11-29T19:51:00.288Z",
+    "updatedAt": "2026-11-30T04:59:08.555Z",
     "epicCreatedAt": "2026-11-24T12:53:27.196Z",
     "epicSlug": "unify-vibe-one-plain-cli-adapter",
-    "revision": 24
+    "revision": 34
   },
   "body": {
     "tasks": [
@@ -105,8 +105,8 @@
       },
       {
         "taskId": "t2",
-        "commit": "42c935998",
-        "ranAt": "2026-11-29T13:45:57.859Z",
+        "commit": "d06b0136b",
+        "ranAt": "2026-11-30T04:59:08.555Z",
         "testsPassed": true,
         "tests": [
           {
@@ -128,7 +128,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 193,
+            "durationMs": 558,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
@@ -136,6 +136,38 @@
               },
               {
                 "title": "The catalog's mistral-large-4 entry and this Epic's own live-dispatch evidence are present before ISSUE-738d62b848fd173f's catalog-coverage sub-point is closed",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
+                "result": "pass"
+              },
+              {
+                "title": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones",
+                "result": "pass"
+              },
+              {
+                "title": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
+                "result": "pass"
+              },
+              {
+                "title": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
                 "result": "pass"
               }
             ],
@@ -145,8 +177,8 @@
       },
       {
         "taskId": "t3",
-        "commit": "2c7db9567",
-        "ranAt": "2026-11-29T13:48:38.819Z",
+        "commit": "d3d1c9dc5",
+        "ranAt": "2026-11-29T20:04:32.081Z",
         "testsPassed": true,
         "tests": [
           {
@@ -168,7 +200,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 225,
+            "durationMs": 614,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
@@ -181,6 +213,34 @@
               {
                 "title": "ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note",
                 "result": "pass"
+              },
+              {
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
+                "result": "pass"
+              },
+              {
+                "title": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones",
+                "result": "pass"
+              },
+              {
+                "title": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
+                "result": "pass"
+              },
+              {
+                "title": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -189,8 +249,8 @@
       },
       {
         "taskId": "t4",
-        "commit": "56d8cf3db",
-        "ranAt": "2026-11-29T13:50:16.488Z",
+        "commit": "37ba394ee",
+        "ranAt": "2026-11-29T19:54:34.409Z",
         "testsPassed": true,
         "tests": [
           {
@@ -200,7 +260,7 @@
             "cases": [
               {
                 "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
-                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked",
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
                 "result": "pass"
               }
             ],
@@ -225,7 +285,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 234,
+            "durationMs": 580,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
@@ -240,11 +300,31 @@
                 "result": "pass"
               },
               {
-                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked",
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
                 "result": "pass"
               },
               {
                 "title": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-d3e72fe73ee775a2's closure cites sc3's actual ReadOnlyCapability.provenAgainst value from s2's build USING s2's current field names (stableDescriptorHash, effectiveConfigFingerprint), not the stale HLD ones",
+                "result": "pass"
+              },
+              {
+                "title": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
+                "result": "pass"
+              },
+              {
+                "title": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
                 "result": "pass"
               }
             ],
@@ -254,8 +334,8 @@
       },
       {
         "taskId": "t5",
-        "commit": "7b2cd0dfb",
-        "ranAt": "2026-11-29T19:00:53.863Z",
+        "commit": "96e91f95d",
+        "ranAt": "2026-11-29T19:57:56.921Z",
         "testsPassed": true,
         "tests": [
           {
@@ -290,7 +370,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 312,
+            "durationMs": 575,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
@@ -305,7 +385,7 @@
                 "result": "pass"
               },
               {
-                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked",
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
                 "result": "pass"
               },
               {
@@ -319,6 +399,18 @@
               {
                 "title": "s2's BUILD record exists and sc3's ReadOnlyCapability.status is 'qualified' before ISSUE-d3e72fe73ee775a2 is closed on it",
                 "result": "pass"
+              },
+              {
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
+                "result": "pass"
+              },
+              {
+                "title": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -327,8 +419,8 @@
       },
       {
         "taskId": "t6",
-        "commit": "910e88a15",
-        "ranAt": "2026-11-29T19:19:39.056Z",
+        "commit": "d3d1c9dc5",
+        "ranAt": "2026-11-29T20:01:31.027Z",
         "testsPassed": true,
         "tests": [
           {
@@ -338,7 +430,7 @@
             "cases": [
               {
                 "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
-                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers",
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
                 "result": "pass"
               }
             ],
@@ -363,7 +455,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 316,
+            "durationMs": 555,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",
@@ -378,7 +470,7 @@
                 "result": "pass"
               },
               {
-                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked",
+                "title": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked, honestly scoped (code review P2: the cited cases are fake-spawner argv-contract tests, not live-binary verification)",
                 "result": "pass"
               },
               {
@@ -394,11 +486,15 @@
                 "result": "pass"
               },
               {
-                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers",
+                "title": "ISSUE-0b3114f87754959b's closure cites s4's actual validation record and names which of the three reproduction cases it covers, honestly scoped to the shared parser's read path vs. the daemon's own precheck-only use of it (code review P2)",
                 "result": "pass"
               },
               {
                 "title": "s4's BUILD/validation record exists before ISSUE-0b3114f87754959b is closed on it",
+                "result": "pass"
+              },
+              {
+                "title": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing",
                 "result": "pass"
               }
             ],
@@ -408,8 +504,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "cc3e4a389",
-        "ranAt": "2026-11-29T19:51:00.288Z",
+        "commit": "d06b0136b",
+        "ranAt": "2026-11-30T04:57:45.756Z",
         "testsPassed": true,
         "tests": [
           {
@@ -431,7 +527,7 @@
             "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 579,
+            "durationMs": 566,
             "titles": [
               {
                 "title": "ISSUE-738d62b848fd173f's two independent annotations (catalog-coverage closure; Ollama/activity-review deferral) each name exactly the sub-point text they address, with neither annotation omitted or merged",

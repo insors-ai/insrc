@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 24,
-        "contentHash": "770dcd6d00099c60360c69e7ccad4134dcf536144c4b4bfc8e06889323b300e1",
-        "at": "2026-11-29T19:52:04.988Z",
+        "number": 34,
+        "contentHash": "0ec5077684aa7f243d2f2a308a5ff50afe3dfbf5db02977d3882b7cb6f38d3d7",
+        "at": "2026-11-30T05:00:20.716Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "639cd2159a87aedb",
     "storyId": "s6",
-    "revision": 24,
-    "updatedAt": "2026-11-29T19:51:00.288Z",
+    "revision": 34,
+    "updatedAt": "2026-11-30T04:59:08.555Z",
     "authoredBy": "controller",
     "epicSlug": "unify-vibe-one-plain-cli-adapter"
   },
@@ -54,7 +54,7 @@
       },
       {
         "id": "t5",
-        "passed": true
+        "passed": false
       },
       {
         "id": "t6",
@@ -65,7 +65,7 @@
         "passed": true
       }
     ],
-    "summary": "Epic impact: covers Stories s1, s2, s3, s4, s5 -- all five are now built and approved, verified directly against real shipped artifacts in this Plan's own context.assemble step. Correction (code review, 2026-11-30): this Story's own t5 CLOSES ISSUE-d3e72fe73ee775a2 -- a re-qualification run after fixing two real defects found while investigating it (search_tool_functions wrongly failing the bypass-absence check in src/shared/vibe-adapter.ts; vibe-config-access.ts's upsertServer able to corrupt a config whose mcp_servers is already a dotted sub-table/preamble assignment with no array header, fixed as part of t6) now resolves status:'qualified' against the real installed vibe binary, reproduced twice, with real provenAgainst hash values cited in both the ISSUE and S002/TESTS.md's Addendum. t1 and t6 are real, independently-verified work (live probes, new/corrected tests, all passing locally) that the automated validate gate cannot pass while design/code review generation is disabled -- it distrusts a hand-amended Task scope as unverifiable chat-authorization, not a finding against the work itself; both need human approval with an explicit override. t2, t3, t4, t5, t7 pass the gate cleanly. tsc --noEmit clean across every commit.",
+    "summary": "Epic impact: covers Stories s1, s2, s3, s4, s5 -- all five are now built and approved, verified directly against real shipped artifacts in this Plan's own context.assemble step. t2, t3, t4, t7 pass the validate gate cleanly. t1, t5 and t6 are real, independently re-verified work (live probes, new/corrected tests, all passing locally, two rounds of human code review addressed in full -- see /tmp/.insrc/code-review-639cd2159a87aedb-s6.md and its round-2 response) that the automated gate cannot pass while design/code review generation is disabled: it distrusts a hand-amended Task scope as unverifiable chat-authorization, not a finding against the work itself. This Story fixed three real defects found while re-verifying evidence: search_tool_functions wrongly failing vibe-adapter.ts's qualification bypass-absence check (t5's own prerequisite -- the real binary never resolves 'qualified' without it); vibe-config-access.ts's upsertServer corrupting a config whose mcp_servers is a dotted sub-table header or preamble assignment with no array header (t6); and the same module's upsertServer corrupting an UPDATE to an existing entry whose command/args is already dotted or sub-tabled (found in code review round 2, same commit). ISSUE-d3e72fe73ee775a2 is CLOSED on a fresh live qualification resolving 'qualified' with real provenAgainst hashes, reproduced twice. All three gate-rejected Tasks need human approval with an explicit override. tsc --noEmit clean across every commit.",
     "testRecord": {
       "md": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S006/TESTS.md"
     },
@@ -75,101 +75,108 @@
           "file": "docs/standalone/preserve-ollama-routing-claude-streaming-reviews-E20261110738d62b8/ISSUE.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "src/workflow/__tests__/s6-vibe-issue-reconciliation.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/standalone/support-activity-supervised-reviews-through-mistral-E2026110430962d0f/ISSUE.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/standalone/pass-vibe-chat-prompts-correctly-programmatic-E20261105910fce32/ISSUE.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/standalone/vibe-s-read-only-session-cannot-E20261124d3e72fe7/ISSUE.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-639cd2159a87aedb-s6-t1.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S006/PLAN.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/vibe-adapter-readonly-qualification.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "src/shared/vibe-adapter.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S002/TESTS.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "docs/standalone/read-vibe-configs-real-toml-parser-E202611090b3114f8/ISSUE.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "src/shared/__tests__/vibe-config-access.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": "src/shared/vibe-config-access.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-639cd2159a87aedb-s6-t6.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-11-29T19:51:00.288Z"
+        "timestamp": "2026-11-30T04:59:08.555Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-639cd2159a87aedb-s6-t5.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-30T04:59:08.555Z"
       }
     ],
-    "commit": "2342c5e2a"
+    "commit": "d06b0136b"
   },
   "citations": []
 }

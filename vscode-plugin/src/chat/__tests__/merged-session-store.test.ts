@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
+import { createFallbackEvictionGuard, createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, WriteRefusedError, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
 import { createKnownSessionIds, type ProjectLocalFs } from '../project-local-store.js';
 
@@ -761,6 +761,112 @@ test('createVerifiedStore: a promotion whose durable append FAILED is not truste
     assert.equal(reloaded.get(old.id), undefined, 'after reload the durable promotion + durable eviction suppress the stale local copy');
     assert.equal(store.get(old.id), undefined, 'and the in-process store suppresses it too');
     assert.ok(!reloaded.list().some((c) => c.id === old.id));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard-'));
+  try {
+    const localRoot = join(dir, 'local');
+    const fbRoot = join(dir, 'fallback');
+    const promFile = join(dir, 'promoted.txt');
+    const evictFile = join(dir, 'evicted.txt');
+    let failProm = false;
+    const mkFs = (fail: () => boolean): ProjectLocalFs => ({
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => { if (fail()) throw new Error('EACCES'); appendFileSync(p, d); },
+      existsSync: (p) => existsSync(p),
+    });
+    const mkProm = () => createKnownSessionIds(promFile, mkFs(() => failProm), () => {});
+    const mkEvict = () => createKnownSessionIds(evictFile, mkFs(() => false), () => {});
+    const now = () => '2026-01-01T00:00:00.000Z';
+    let n = 0;
+    const genId = () => `g${++n}`;
+    const mkLocal = () => createFileChatSessionStore({ root: localRoot, now, genId });
+    const mkFallback = (guard: (id: string) => boolean) =>
+      createFileChatSessionStore({ root: fbRoot, now, genId, maxSessions: 1, evictGuard: guard, onEvict: () => {}, logger: { warn: () => {} } });
+    const mkVerified = (local: ChatSessionStore, fallback: ChatSessionStore, prom: ReturnType<typeof mkProm>, evict: ReturnType<typeof mkEvict>, safe: () => boolean) =>
+      createVerifiedStore({ local, fallback, isLocalSafe: safe, promoted: prom, evicted: () => evict.persistedIds() });
+
+    // Window A: the session is written LOCALLY while the root verifies safe, then the root turns
+    // unsafe and the handoff to the fallback completes — but the promotion append FAILS.
+    failProm = true;
+    let safeA = true;
+    const localA = mkLocal();
+    let guardA: (id: string) => boolean = () => false;
+    const fbA = mkFallback((id) => guardA(id));
+    guardA = createFallbackEvictionGuard({ local: localA, fallback: fbA, promoted: mkProm(), evicted: mkEvict() });
+    const promA = mkProm();
+    const storeA = mkVerified(localA, fbA, promA, mkEvict(), () => safeA);
+    const s = storeA.create('claude');
+    storeA.append(s.id, row('2026-01-01T00:00:00.000Z'));
+    assert.ok(localA.get(s.id) !== undefined && fbA.get(s.id) === undefined, 'written locally while safe');
+    safeA = false;
+    storeA.append(s.id, row('2026-01-01T00:00:01.000Z')); // handoff: seed + append to the fallback
+    assert.equal(fbA.get(s.id)?.transcript.length, 2, 'complete handoff to the fallback');
+    assert.ok(localA.get(s.id) !== undefined, 'the local copy remains');
+    assert.ok(promA.ids().has(s.id) && !promA.has(s.id), 'promotion cached in-process but NOT durable');
+
+    // Window B (reload / another window — fresh registries over the SAME files, promotion still failing):
+    // the eviction of the fallback copy is REFUSED, the copy is retained.
+    const localB = mkLocal();
+    let guardB: (id: string) => boolean = () => false;
+    const fbB = mkFallback((id) => guardB(id));
+    const promB = mkProm();
+    const evictB = mkEvict();
+    guardB = createFallbackEvictionGuard({ local: localB, fallback: fbB, promoted: promB, evicted: evictB });
+    const storeB = mkVerified(localB, fbB, promB, evictB, () => false);
+    assert.throws(() => storeB.create('codex'), WriteRefusedError, 'eviction refused while the promotion is not durable — the fallback copy is kept');
+    assert.ok(fbB.get(s.id) !== undefined, 'fallback copy retained');
+    assert.equal(evictB.has(s.id), false, 'no eviction record either');
+
+    // Promotion append recovers: the eviction now proceeds, promotion + eviction both durable.
+    failProm = false;
+    const s2 = storeB.create('vibe'); // cap 1 -> evicts s.id through the guard
+    assert.ok(s2.id !== s.id);
+    assert.equal(fbB.get(s.id), undefined, 'fallback copy deleted once promotion + eviction are durable');
+    assert.equal(promB.has(s.id), true, 'promotion durably recorded by the guard');
+    assert.equal(evictB.has(s.id), true, 'eviction durably recorded (write-ahead)');
+
+    // Window C (another reload): the stale local copy is suppressed — promotion + eviction durable.
+    const localC = mkLocal();
+    const fbC = mkFallback(() => true);
+    const storeC = mkVerified(localC, fbC, mkProm(), mkEvict(), () => false);
+    assert.ok(localC.get(s.id) !== undefined, 'the local file still exists on disk');
+    assert.equal(storeC.get(s.id), undefined, 'but reads suppress it: durable promotion + durable eviction + fallback omission');
+    assert.ok(!storeC.list().some((c) => c.id === s.id));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard2-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    let guard: (id: string) => boolean = () => false;
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const promFile = join(dir, 'promoted.txt');
+    const evictFile = join(dir, 'evicted.txt');
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(promFile, regFs, () => {}), evicted: createKnownSessionIds(evictFile, regFs, () => {}) });
+    const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z')] });
+    fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z')] });
+    local.append('x1', row('2026-01-01T00:00:05.000Z')); // local-only row the fallback lacks
+    assert.throws(() => fallback.create('codex'), WriteRefusedError, 'an incomplete fallback copy is never deleted while a local sibling exists');
+    assert.ok(fallback.get('x1') !== undefined);
+    assert.equal(existsSync(evictFile), false, 'no eviction recorded');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

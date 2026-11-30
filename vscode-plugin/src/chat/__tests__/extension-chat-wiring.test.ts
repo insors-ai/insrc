@@ -285,7 +285,7 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(src, /import \{ createFileChatSessionStore, migrateChatSessionsFromMemento \} from '\.\/chat\/session-file-store\.js';/);
-  assert.match(src, /import \{ createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
+  assert.match(src, /import \{ createFallbackEvictionGuard, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
   assert.match(src, /import \{ areSessionFilesIgnored, canonicalPath, createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot \} from '\.\/chat\/project-local-store\.js';/);
   // One root for the migration and the legacy store.
   assert.match(b, /const chatSessionsRoot = join\(PATHS\.insrc, 'chat-sessions'\);/, 'the legacy sessions directory is under ~/.insrc');
@@ -307,7 +307,9 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{\s*root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?evicted: \(\) => fallbackEvictedIds\.persistedIds\(\),[\s\S]*?promoted: promotedIds/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe; handoffs recorded in the promotion log; suppression needs a POSITIVE, DURABLE fallback eviction (persisted ids only, never a partial registry read)');
   assert.match(b, /createKnownSessionIds\(join\(fallbackRoot, '\.evicted\.txt'\)/, 'the fallback eviction registry is durable (survives reload, shared across windows)');
-  assert.match(b, /evictGuard: \(id\) => \{[\s\S]*?if \(promotedIds\.ids\(\)\.has\(id\)\) \{\s*promotedIds\.note\(id\);\s*if \(!promotedIds\.has\(id\)\) return false;\s*\}[\s\S]*?fallbackEvictedIds\.note\(id\);[\s\S]*?return fallbackEvictedIds\.has\(id\);/, 'a promoted id is never deleted from the fallback while its promotion is not durable (reload would resurrect the stale local copy); the eviction itself is write-ahead and proceeds only when THIS id is confirmed in the file — a failed append aborts it');
+  assert.match(b, /let fallbackEvictionGuard: \(sessionId: string\) => boolean = \(\) => false;/, 'the eviction guard is wired after the fallback store exists');
+  assert.match(b, /evictGuard: \(id\) => fallbackEvictionGuard\(id\),/, 'the fallback store delegates eviction to the shared guard');
+  assert.match(b, /fallbackEvictionGuard = createFallbackEvictionGuard\(\{ local: localChatStore, fallback: fallbackChatStore, promoted: promotedIds, evicted: fallbackEvictedIds \}\)/, 'the guard checks the SHARED local dir + durable registries (not this process cache): a fallback copy with a local sibling is deleted only when the copy is complete AND the promotion is durable; the eviction itself is write-ahead durable (a failed append aborts deletion)');
   assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');
   assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
     assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');

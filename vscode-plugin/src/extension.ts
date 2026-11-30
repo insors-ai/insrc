@@ -81,7 +81,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createChatGroupLock } from './chat/group-lock.js';
 import { chooseReviewColumn } from './chat/review-column.js';
 import { createFileChatSessionStore, migrateChatSessionsFromMemento } from './chat/session-file-store.js';
-import { createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
+import { createFallbackEvictionGuard, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore } from './chat/session-store.js';
 import { areSessionFilesIgnored, canonicalPath, createKnownSessionIds, projectChatSessionsRoot, resolveProjectSessionsRoot } from './chat/project-local-store.js';
 import { createSessionOutput } from './chat/session-output.js';
 import { createAttachmentStore } from './chat/attachment-store.js';
@@ -736,27 +736,20 @@ export function activate(context: vscode.ExtensionContext): void {
     // suppression survives extension reloads and is shared with other windows. (evictedIds, for
     // the sweeps, still records every store's evictions.)
     const fallbackEvictedIds = createKnownSessionIds(join(fallbackRoot, '.evicted.txt'), undefined, (msg) => panelLog.warn(msg));
+    // The eviction guard (createFallbackEvictionGuard, unit-tested): a fallback copy with a LOCAL
+    // sibling may be deleted only when the handoff is complete AND the promotion is DURABLE —
+    // checked against the shared dirs/files, never this process's cache, so a reload or another
+    // window enforces the same contract. The eviction itself is write-ahead durable. Wired after
+    // construction (the guard runs only once the store exists).
+    let fallbackEvictionGuard: (sessionId: string) => boolean = () => false;
     const fallbackChatStore = createFileChatSessionStore({
       root: fallbackRoot,
       logger: panelLog,
       maxSessions: 200,
-      // Write-ahead: durably record the eviction FIRST; delete the files only when THIS id's
-      // record is confirmed in the file — a reload must always see the eviction whose files are
-      // gone, and a failed append (registry unhealthy) must abort the deletion outright.
-      evictGuard: (id) => {
-        // A promoted id's fallback copy must not be deleted while the PROMOTION itself is not
-        // durably recorded: after a reload a missing promotion record would resurrect the stale
-        // local copy despite the eviction record. Retry the note; refuse until it persists.
-        if (promotedIds.ids().has(id)) {
-          promotedIds.note(id);
-          if (!promotedIds.has(id)) return false;
-        }
-        fallbackEvictedIds.note(id);
-        // Per-id DURABLE check (not ids(): that cache still holds ids whose append failed).
-        return fallbackEvictedIds.has(id);
-      },
+      evictGuard: (id) => fallbackEvictionGuard(id),
       onEvict: (id) => onSessionEvict(id),
     });
+    fallbackEvictionGuard = createFallbackEvictionGuard({ local: localChatStore, fallback: fallbackChatStore, promoted: promotedIds, evicted: fallbackEvictedIds });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates
     // are read, so a flip between them never hides sessions.

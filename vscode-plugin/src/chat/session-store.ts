@@ -1004,6 +1004,37 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
  * none of the local `stores` has it and it is not in `knownIds`. Over-retention is the safe
  * direction; the age-based sweep (keep-set includes the registry) reclaims genuinely gone sessions.
  */
+/**
+ * ISSUE-b16c94b48deb035a: the fallback store's evictGuard, factored out so the durability contract
+ * is unit-testable. Before the fallback copy of `id` is deleted while a LOCAL sibling copy exists,
+ * the deletion is safe only when (a) the fallback copy is COMPLETE — it holds every local row,
+ * otherwise suppressing the local copy after eviction would hide local-only rows — and (b) the
+ * promotion is DURABLY recorded, so a reload or another window (which never saw this process's
+ * in-memory cache) still treats the fallback as the session's home and suppresses the stale local
+ * copy. The eviction itself is then recorded write-ahead and deletion proceeds only when THAT
+ * record is durable (has()). Any refusal keeps the fallback copy (over-retention is safe).
+ */
+export function createFallbackEvictionGuard(deps: {
+  local: ChatSessionStore;
+  fallback: ChatSessionStore;
+  promoted: PromotionLog;
+  evicted: PromotionLog & { has(id: string): boolean };
+}): (sessionId: string) => boolean {
+  return (id) => {
+    const localCopy = deps.local.get(id);
+    if (localCopy !== undefined) {
+      const fb = deps.fallback.get(id);
+      const complete =
+        fb !== undefined && localCopy.transcript.every((r) => fb.transcript.some((x) => stableContentKey(x) === stableContentKey(r)));
+      if (!complete) return false; // never orphan local-only rows behind an eviction
+      deps.promoted.note(id); // retries a previously failed promotion append
+      if (deps.promoted.has !== undefined && !deps.promoted.has(id)) return false; // promotion must be durable
+    }
+    deps.evicted.note(id);
+    return deps.evicted.has(id);
+  };
+}
+
 export function shouldRemoveAssetsOnEvict(id: string, stores: readonly ChatSessionStore[], knownIds?: ReadonlySet<string>): boolean {
   if (stores.some((s) => s.list().some((c) => c.id === id))) return false;
   if (knownIds !== undefined && knownIds.has(id)) return false;

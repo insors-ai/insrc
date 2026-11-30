@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 8,
-        "contentHash": "49ee7e608551a901f93eac3b0d7fec6ac1d47e5cffc8700d1be889d10959fe5e",
-        "at": "2026-11-30T08:33:28.542Z",
+        "number": 9,
+        "contentHash": "0ed63b496c7258580902c405933ceb2734d46c6c84c23e22fcd93e08ff541851",
+        "at": "2026-11-30T08:46:55.430Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T08:33:28.341Z",
+    "updatedAt": "2026-11-30T08:46:55.231Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 8
+    "revision": 9
   },
   "body": {
     "tasks": [
@@ -479,6 +479,81 @@
               },
               {
                 "title": "caption rectangle fallback survives scroll resize and clears stale document generations and disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "29ba0d6f2",
+        "ranAt": "2026-11-30T08:46:55.231Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Actual nested CodeMirror folds unfold and highlight current matches while locked or editable",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8190,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1535,
+            "titles": [
+              {
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
                 "result": "pass"
               }
             ],

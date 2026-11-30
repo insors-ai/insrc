@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 23 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 26 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -134,3 +134,27 @@ Run at 2026-11-30T08:33:28.341Z on commit `8c5e383a1`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.1 s |  |
+
+## t6
+
+Run at 2026-11-30T08:46:55.231Z on commit `29ba0d6f2`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Actual nested CodeMirror folds unfold and highlight current matches while locked or editable**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | actual nested CodeMirror folds reveal exact current Find highlights while locked and editable | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+
+**integration: Lazy offscreen CodeMirror ownership stale reveal and failure paths never target another pane or mutate source**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.5 s |  |

@@ -840,10 +840,25 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
         if (other === undefined) return base;
         // Union by stable row content so rows from EITHER side stay visible — never hide
-        // fallback-only or local-only rows.
-        const seen = new Set(base.transcript.map(rowKey));
-        const extra = other.transcript.filter((r) => !seen.has(rowKey(r)));
-        return extra.length > 0 ? { ...base, transcript: [...base.transcript, ...extra] } : base;
+        // fallback-only or local-only rows. The base is deduplicated too, and `seen` advances
+        // while filtering, so a duplicated row is never carried into the read.
+        const baseRows: typeof base.transcript = [];
+        const seen = new Set<string>();
+        for (const r of base.transcript) {
+          const k = rowKey(r);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          baseRows.push(r);
+        }
+        const extra: typeof base.transcript = [];
+        for (const r of other.transcript) {
+          const k = rowKey(r);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          extra.push(r);
+        }
+        if (extra.length === 0 && baseRows.length === base.transcript.length) return base;
+        return { ...base, transcript: [...baseRows, ...extra] };
       };
       if (isPromoted(id)) {
         const f = deps.fallback.get(id);

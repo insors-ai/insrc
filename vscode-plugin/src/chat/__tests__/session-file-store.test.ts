@@ -444,11 +444,12 @@ test('a whole-file save of an untracked object carrying duplicate rows persists 
 
 test('an untracked first save (append branch, no files yet) also dedupes its batch', () => {
   const { store, fake } = makeStore();
-  const d = store.draft('claude'); // untracked object, no files on disk yet
-  d.transcript.push(row(0), row(0)); // identical rows in one batch
-  store.save(d);
-  assert.equal(rowsOnDisk(fake, d.id).length, 1, 'the untracked first save persists the duplicate once');
-  const head = JSON.parse(fake.files.get(headPath(d.id))!) as { rows: number };
+  // A plain object literal is NOT registered in the store's tracked map (draft() is), and no
+  // files exist yet — so save() takes the append branch with t === undefined.
+  const untracked: ChatSession = { id: 'u1', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [row(0), row(0)] };
+  store.save(untracked);
+  assert.equal(rowsOnDisk(fake, untracked.id).length, 1, 'the untracked first save persists the duplicate once');
+  const head = JSON.parse(fake.files.get(headPath(untracked.id))!) as { rows: number };
   assert.equal(head.rows, 1, 'head.rows matches the disk');
 });
 

@@ -731,7 +731,10 @@ export function activate(context: vscode.ExtensionContext): void {
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
     const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id), writeGuard: (id) => isLocalRootSafe() && areSessionFilesIgnored(chatProjectRoot, id) });
-    const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
+    // a duplicate id must not. (evictedIds, for the sweeps, still records every store's evictions.)
+    const fallbackEvictedIds = new Set<string>();
+    const fallbackChatStore = createFileChatSessionStore({ root: fallbackRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => { fallbackEvictedIds.add(id); onSessionEvict(id); } });
     // Writes go to the git-verified local root while verification holds (re-checked throttled, so an
     // in-session ignore-rule change redirects them), else to the private fallback. Both candidates
     // are read, so a flip between them never hides sessions.
@@ -739,7 +742,7 @@ export function activate(context: vscode.ExtensionContext): void {
       local: localChatStore,
       fallback: fallbackChatStore,
       isLocalSafe: isLocalRootSafe,
-      evicted: () => evictedIds,
+      evicted: () => fallbackEvictedIds,
       warn: (msg) => panelLog.warn(msg),
       promoted: promotedIds,
     });

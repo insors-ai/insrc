@@ -235,10 +235,17 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   const lines = text.split('\n');
   const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
   const rows: TranscriptEntry[] = [];
+  const rowKeys = new Set<string>();
   let lastLineTorn = false;
   lines.forEach((line, i) => {
     try {
-      rows.push(JSON.parse(line) as TranscriptEntry);
+      const r = JSON.parse(line) as TranscriptEntry;
+      // Reads dedupe by stable content too: a duplicated row (legacy file, crashed writer) is
+      // one row, so the cached session and head.rows never disagree over it.
+      const k = stableContentKey(r);
+      if (rowKeys.has(k)) return;
+      rowKeys.add(k);
+      rows.push(r);
     } catch {
       if (i === lines.length - 1) lastLineTorn = true;
       else log?.warn(`[chat] ${path}: line ${i + 1} is not a transcript row; skipped`);

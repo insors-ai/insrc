@@ -596,15 +596,17 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 ## t10
 
-Run at 2026-11-30T09:54:17.304Z on commit `5d881f90d`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-11-30T13:39:40.461Z on commit `1530e693d`. Tests check: **failed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+
+reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke; OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke
 
 **live: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/macos-raw.tar.gz; native run 4c6116a7-17f9-4fb2-baf6-2b08aeee7003; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached.
 
 **live: OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-audit.json; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-raw.tar.gz; docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-current-native/linux-original-foreground-closure.json; native run 8fce229d-e85b-45e0-943e-06f290dfa725; source c7fbec58ee2abbaff6ae19d92d3ba72462587d1f
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached.
 
 **live: unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests**
 
@@ -618,5 +620,5 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/controller-store.test.ts` | 0 | 2 | 0.3 s |  |
+| `src/installer/__tests__/controller-store.test.ts` | 0 | 2 | 0.4 s |  |
 | `src/installer/__tests__/publisher.test.ts` | 0 | 1 | 0.2 s |  |

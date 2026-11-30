@@ -29,5 +29,6 @@
     "LLD.md": "c68dee685b8b21bd3a328bb011a7238963a20b326e4f399ea1159154b48405c5",
     "sequence-diagram.html": "2e951f2c43ac460260426a6a3b4d67f10ffe24ff7a0f03ffe065a0af18786589"
   },
-  "approval": "Pending human LLD approval; next stage plan."
+  "approval": "Pending human LLD approval; next stage plan.",
+  "formatCheck": "git diff --check flagged trailing whitespace inside the generated self-contained Mermaid vendor bundle in sequence-diagram.html. Generated companion bytes were retained as produced by the framework; no vendor/renderer code or handwritten companion changes made. This is not a TypeScript/runtime test failure."
 }

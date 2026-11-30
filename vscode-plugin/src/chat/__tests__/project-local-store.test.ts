@@ -268,7 +268,7 @@ test('resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is uns
   }
 });
 
-test('resolveProjectSessionsRoot: outside a git repo the project-local path is used (nothing can stage it)', () => {
+test('resolveProjectSessionsRoot: outside a git repo the PRIVATE FALLBACK is used (the exclusion cannot be verified)', () => {
   const nowhere: ProjectLocalFs = {
     statSync: () => undefined,
     readFileSync: () => { throw new Error('none'); },
@@ -276,7 +276,11 @@ test('resolveProjectSessionsRoot: outside a git repo the project-local path is u
     appendFileSync: () => {},
     existsSync: () => false,
   };
-  assert.equal(resolveProjectSessionsRoot('/any/where', '/fallback/private', nowhere), join('/any/where', '.insrc', 'chat-sessions'));
+  const warnings: string[] = [];
+  assert.equal(resolveProjectSessionsRoot('/any/where', '/fallback/private', nowhere, undefined, (m) => warnings.push(m)), '/fallback/private', 'no repo -> no verifiable ignore rule -> fallback');
+  assert.ok(warnings.some((w) => w.includes('no git repository')), 'the reason is reported');
+  // And the per-session write guard fails closed too: nothing is verifiably ignored outside a repo.
+  assert.equal(areSessionFilesIgnored('/any/where', 's1', nowhere), false, 'outside a repo a session write is NOT verifiably ignored -> refused -> fallback');
 });
 
 test('known session ids: a FAILED append marks the registry unhealthy (the durable record must not be trusted while incomplete)', () => {

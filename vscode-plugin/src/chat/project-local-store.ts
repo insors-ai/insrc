@@ -162,11 +162,12 @@ export function areGitPathsIgnored(repoRoot: string, relPaths: readonly string[]
  * ISSUE-b16c94b48deb035a: write-time guard for ONE session — the ACTUAL file names that session
  * writes (head, rows, and both `writeWhole` temp names), checked with a real `git check-ignore`.
  * The activation-time probes use random stems, so a filename-specific gitignore exception can
- * only be caught here, against the real names. Outside any git repo nothing can stage the files.
+ * only be caught here, against the real names. Outside any git repo the exclusion cannot be
+ * verified at all, so the check FAILS CLOSED (false) and writes route to the private fallback.
  */
 export function areSessionFilesIgnored(workspaceRoot: string, sessionId: string, fs: ProjectLocalFs = nodeFs, run: RunOutput = gitOutput): boolean {
   const repoRoot = findRepoRoot(workspaceRoot, fs);
-  if (repoRoot === undefined) return true;
+  if (repoRoot === undefined) return false;
   const rel = relative(repoRoot, projectChatSessionsRoot(workspaceRoot));
   const base = `${rel}/${sessionFileName(sessionId)}`;
   return areGitPathsIgnored(
@@ -228,8 +229,8 @@ export function ensureGitInfoExclude(workspaceRoot: string, fs: ProjectLocalFs =
  * enclosing repo's ignore rules verifiably cover that path (checked with real `git check-ignore`
  * AFTER writing the exclude — a tracked `.gitignore` negation can override info/exclude), else the
  * approved private fallback (the extension's globalStorage), so transcripts are never written to a
- * path git can stage. Outside any git repo the project-local path is used as-is (nothing stages it).
- * Never throws.
+ * path git can stage. Outside any git repo the exclusion cannot be verified (there is no
+ * .git/info/exclude to write), so the private fallback is used there too. Never throws.
  */
 export function resolveProjectSessionsRoot(
   workspaceRoot: string,
@@ -241,7 +242,10 @@ export function resolveProjectSessionsRoot(
 ): string {
   try {
     const repoRoot = findRepoRoot(workspaceRoot, fs);
-    if (repoRoot === undefined) return projectChatSessionsRoot(workspaceRoot);
+    if (repoRoot === undefined) {
+      warn(`no git repository found above ${workspaceRoot}; storing chat sessions in the private fallback instead`);
+      return fallbackRoot;
+    }
     ensureGitInfoExclude(workspaceRoot, fs, warn);
     const root = projectChatSessionsRoot(workspaceRoot);
     const rel = relative(repoRoot, root);

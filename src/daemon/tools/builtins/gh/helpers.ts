@@ -221,8 +221,9 @@ export function ghFailureOf(o: GhOutcome, opts: { mutating: boolean; diagnostic?
   const probeText = o.probe?.output ?? '';
   const msg = o.stderr.trim() || o.stdout.trim() || `exit ${o.code}`;
   // an op that opts in keeps gh's own text (the API's answer to a rejected call) in failure.original, capped here because
-  // the executor returns a tool's own failure unchanged; every other op keeps the probe text only
-  const diagnosticText = opts.diagnostic === 'stderr' ? (o.stderr.trim() || o.stdout.trim()).slice(0, FAILURE_ORIGINAL_MAX_CHARS) : '';
+  // the executor returns a tool's own failure unchanged; every other op keeps the probe text only. The API's answer can
+  // arrive as a JSON body on stdout with only a generic line on stderr, so both streams are kept
+  const diagnosticText = opts.diagnostic === 'stderr' ? [o.stderr.trim(), o.stdout.trim()].filter(s => s.length > 0).join('\n').slice(0, FAILURE_ORIGINAL_MAX_CHARS) : '';
   const original = diagnosticText.length > 0 ? diagnosticText : probeText.length > 0 ? probeText : undefined;
   if (GH_AUTH_RE.test(text) || (o.probe !== undefined && o.probe.code !== 0 && GH_AUTH_RE.test(probeText))) {
     return { kind: 'missing-signin', message: unknown(msg), ...(original !== undefined ? { original } : {}) };

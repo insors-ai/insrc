@@ -72,7 +72,7 @@ test('a typed create rejected as an unknown issue type is retried once untyped a
 	for (const stderr of ['HTTP 422: Validation Failed: issue type not enabled', 'HTTP 422: Unprocessable Entity: unknown issue type "Task"']) {
 		const seen: boolean[] = [];
 		installExecStandIn((_cmd, args) => {
-			if (args.some(a => a.endsWith('/issue-types'))) return '[]';   // the repo type list is readable and empty here
+			if (args.some(a => a.endsWith('/issue-types'))) return '[{"name":"Task"}]';   // the repo type list is readable and offers the type, so the typed POST is attempted
 			seen.push(hasType(args));
 			if (hasType(args)) throw execError({ stderr });
 			return JSON.stringify({ number: 7, id: 700 });

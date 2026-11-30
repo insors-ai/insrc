@@ -104,6 +104,11 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#8', id: 800, typed: false });
 			assert.equal(g.calls().length, 2);
 			assert.ok(!g.calls()[1]!.includes('type='), 'the untyped POST carries no type');
+			// the repo offers NO native types at all (empty list): untyped directly, no doomed POST
+			g = gh([['*issue-types*', '[]'], ['*', '{\"number\":12,\"id\":1200}']]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Epic'), { ref: 'o/r#12', id: 1200, typed: false });
+			assert.equal(g.calls().length, 2);
+			assert.ok(!g.calls()[1]!.includes('type='), 'no type is sent when the repo offers none');
 			// the type list is unreadable and the typed POST 422s with errors[].field=="type" in the body (no "issue type" phrase): untyped retry
 			g = gh([
 				['*issue-types*', '', 1, 'HTTP 404: not found'],
@@ -111,6 +116,14 @@ describe('registry-table.test.ts: one case per issue, comment, label, milestone 
 				['*', '{\"number\":9,\"id\":900}'],
 			]);
 			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#9', id: 900, typed: false });
+			assert.equal(g.calls().length, 3);
+			// the 422 body arrives as JSON on STDOUT with only a generic line on stderr: the structured signal survives and the retry fires
+			g = gh([
+				['*issue-types*', '', 1, 'HTTP 404: not found'],
+				['*type=*', '{"message":"Validation Failed","errors":[{"resource":"Issue","code":"invalid","field":"type"}]}', 1, 'gh: Validation Failed (HTTP 422)'],
+				['*', '{\"number\":13,\"id\":1300}'],
+			]);
+			assert.deepEqual(await table().ghCreateIssueTyped('o', 'r', 'T', 'B', [], 'Task'), { ref: 'o/r#13', id: 1300, typed: false });
 			assert.equal(g.calls().length, 3);
 			// the prose form ("issue type is not enabled") still retries untyped
 			g = gh([['*issue-types*', '', 1, 'HTTP 404'], ['*type=*', '', 1, 'HTTP 422: Validation Failed: issue type is not enabled'], ['*', '{\"number\":10,\"id\":1000}']]);

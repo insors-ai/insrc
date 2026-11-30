@@ -247,11 +247,16 @@ function buildRegistryTable(deps: ToolDeps) {
 				return { number: d['number'] as number, id: d['id'] as number };
 			};
 			if (typeof issueType === 'string' && issueType.length > 0) {
-				// When the repo's type list is readable and does not hold the type, the typed POST would 422: create untyped directly.
-				const repoTypes = await table.ghListRepoIssueTypes(owner, repo);
-				if (repoTypes.length > 0 && !repoTypes.some(n => n.toLowerCase() === issueType.toLowerCase())) {
-					const r = await create();
-					return { ref: buildRef(owner, repo, r.number), id: r.id, typed: false };
+				// The repo's own type list decides: when it is readable and does not hold the type — including an empty
+				// list, i.e. the repo offers no native types at all (a personal account) — create untyped directly, since
+				// the typed POST would 422. An unreadable list falls through to the typed attempt with the 422 fallback.
+				const listed = soft(await run(ghTrackerTool, { op: 'repo_issue_types_list', owner, repo }, deps), undefined);
+				if (listed !== undefined) {
+					const repoTypes = opData(listed, 'repo_issue_types_list')['names'] as readonly string[];
+					if (!repoTypes.some(n => n.toLowerCase() === issueType.toLowerCase())) {
+						const r = await create();
+						return { ref: buildRef(owner, repo, r.number), id: r.id, typed: false };
+					}
 				}
 				try {
 					const r = await create(issueType);

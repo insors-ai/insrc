@@ -37,6 +37,18 @@ test('gh-tracker-diagnostic.test.ts: issue_create_typed on an HTTP 422 that name
 	assert.match(r.failure?.message ?? '', /HTTP 422/);
 });
 
+test('gh-tracker-diagnostic.test.ts: when the 422 body is JSON on stdout and only a generic line is on stderr, failure.original keeps both streams so the structured errors array survives', async () => {
+	registerGhTools();
+	const body = '{"message":"Validation Failed","errors":[{"resource":"Issue","code":"invalid","field":"type"}]}';
+	bin = installStandInBin('gh', `echo 'gh: Validation Failed (HTTP 422)' 1>&2; echo '${body}'; exit 1`);
+	const r = await executeTool('gh_tracker', CREATE, deps);
+	assert.equal(r.success, false);
+	assert.equal(r.failure?.kind, 'rejected');
+	assert.match(r.failure?.message ?? '', /HTTP 422/);
+	assert.ok(r.failure?.original?.includes('"field":"type"'), 'the stdout JSON body is in failure.original');
+	assert.ok(r.failure?.original?.includes('gh: Validation Failed'), 'the stderr line is kept too');
+});
+
 test('gh-tracker-diagnostic.test.ts: a diagnostic text of 5000 characters is cut to 4000 in failure.original by the seam and failure.message is unchanged', async () => {
 	registerGhTools();
 	bin = installStandInBin('gh', "printf '%05000d' 0 1>&2; exit 1");

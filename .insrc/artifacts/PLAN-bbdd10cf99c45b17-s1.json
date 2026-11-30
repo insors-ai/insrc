@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796033819760-vxfl2e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T10:20:19.882Z",
+    "epicCreatedAt": "2026-11-30T09:34:33.262Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 190480,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "bbdd10cf99c45b17",
+    "epicSlug": "add-governed-approval-gated-correction-action",
+    "storyId": "s1",
+    "lldRunId": "wf-1796030714933-bcqu4f",
+    "lldEffectiveHash": "bbdd10cf99c45b17340797a284c18e18a28a3d4befaf8b7ca78b697d4c6b6b6f",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2f0aecf87004840e9d2350c54e9f09259b872a4de071d02d5f39f6ad4710d03d",
+        "at": "2026-11-30T10:20:22.413Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T10:25:31.474Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "e1fe8d7d880caf2e0555f55550e7be344e3c081e"
+  },
+  "body": {
+    "summary": {
+      "prose": "Building this Story is a small, additive change entirely inside src/workflow/artifact-core/: a new Operation literal, a new LIFECYCLE_TABLE row and nextLifecycle case that recompute an artifact's revision from its real current content, and a new insrc_workflow_correct MCP tool that gates all of it behind the same present-ask-approve discipline every other lifecycle action already uses. The build closes with unit tests mirroring the existing lifecycle-adopt.test.ts suite's own harness, plus integration tests against a real on-disk fixture reproducing Story s6's own motivating defect.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add 'correct' to the Operation union",
+        "summary": "Add the literal 'correct' as a new member of the Operation union in types.ts, the single root type every downstream change hangs off.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Operation includes 'correct' as a valid literal",
+          "No other Operation member or its own usage is altered"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Operation union includes 'correct' as a valid literal (type-level, verified via a value assignable to Operation)"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Add the 'correct' LIFECYCLE_TABLE row and nextLifecycle case",
+        "summary": "Add `'correct': { from: NON_TERMINAL, to: 'same' }` to LIFECYCLE_TABLE, and the matching nextLifecycle switch case that recomputes revision.number/contentHash from the artifact's current content via the existing contentHash() function.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "LIFECYCLE_TABLE['correct'] = {from: NON_TERMINAL, to: 'same'}",
+          "nextLifecycle(op='correct') returns a Lifecycle whose revision.contentHash equals contentHash(a.description, a.payload) against CURRENT content, and revision.number is incremented by 1",
+          "checkHeadIntegrity on the resulting Lifecycle reports {ok:true}",
+          "npx tsc --noEmit passes repo-wide with no missing-case/exhaustiveness errors introduced by the new Operation member -- every switch over Operation elsewhere in the codebase that the compiler flags is updated, not suppressed"
+        ],
+        "derivedFrom": [
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "nextLifecycle(op='correct') recomputes revision.contentHash via contentHash() and checkHeadIntegrity reports {ok:true} afterward"
+          },
+          {
+            "level": "unit",
+            "name": "LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Verify INTEGRITY_CHECKED is unchanged and unit-test apply()/nextLifecycle for 'correct'",
+        "summary": "Confirm INTEGRITY_CHECKED remains exactly ['approve','review','complete'] (an explicit non-change to verify, not a code edit), and add unit tests mirroring lifecycle-adopt.test.ts's own Kit/service harness covering the hash-mismatch resolution, the ChangeLogEntry's actor+timestamp, the History/sidecar read-back, and the illegal-transition refusal.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "INTEGRITY_CHECKED still reads exactly ['approve','review','complete'] -- 'correct' is not present in it",
+          "Unit test: a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by) and checkHeadIntegrity reports ok:true afterward",
+          "Unit test: the written ChangeLogEntry has operation:'correct' with actor and timestamp set to the caller-supplied Actor and apply time",
+          "Unit test: store.readWithHistory(id).changeLog's last entry is retrievable through the same History/sidecar path approve/review entries use",
+          "Unit test: 'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged, mirroring lifecycle-adopt.test.ts's own assertion style"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "INTEGRITY_CHECKED still reads exactly ['approve','review','complete'] after adding 'correct'"
+          },
+          {
+            "level": "unit",
+            "name": "a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by) and checkHeadIntegrity reports ok:true afterward"
+          },
+          {
+            "level": "unit",
+            "name": "the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields"
+          },
+          {
+            "level": "unit",
+            "name": "readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path"
+          },
+          {
+            "level": "unit",
+            "name": "reproduces lifecycle-adopt.test.ts's own 'hash-mismatch' repro case and shows 'correct' is now the resolution path that suite documents as missing"
+          },
+          {
+            "level": "unit",
+            "name": "'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Add the insrc_workflow_correct MCP tool",
+        "summary": "Add a new MCP tool that reads the target artifact, runs checkHeadIntegrity as its own pre-check (refusing when there is no real hash-mismatch, or when the Integrity reason is something other than 'hash-mismatch' such as head-ahead-of-log), and otherwise calls LifecycleService.apply(id, 'correct', actor, {...}), returning {corrected:{...}} or {refused:{...}}.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Tool refuses with a clear reason (no apply() call) when checkHeadIntegrity already reports ok:true for the target",
+          "Tool refuses with a reason distinguishing 'head-ahead-of-log'/'log-ahead-of-head' from 'hash-mismatch', redirecting to the existing adoption path, without ever misapplying 'correct' to the wrong discrepancy",
+          "Tool surfaces the existing ArtifactNotFoundError for a nonexistent artifactPath",
+          "Tool's own contract documents that it REQUIRES the caller to have already run insrc_present and obtained the user's explicit in-chat yes before it is invoked (the same discipline as insrc_workflow_approve)"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "insrc_workflow_correct against a head-ahead-of-log fixture refuses, distinguishing it from true hash-mismatch"
+          },
+          {
+            "level": "integration",
+            "name": "insrc_workflow_correct against a nonexistent artifactPath throws ArtifactNotFoundError"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Integration-test insrc_workflow_correct end-to-end against a real on-disk fixture",
+        "summary": "Add integration tests exercising insrc_workflow_correct against a real temp-directory artifact fixture reproducing Story s6's own TASK-639cd2159a87aedb-s6-t1.json defect shape (body hand-edited after approval, stale contentHash), and a second fixture of a different artifact kind (e.g. PLAN) with the same defect shape, proving the fix is type-agnostic.",
+        "size": "S",
+        "order": 5,
+        "dependsOn": [
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{priorHash,newHash,revision}} with newHash matching a fresh contentHash() computation, and the file's checkHeadIntegrity now reports ok:true",
+          "The identical defect shape on a PLAN-kind fixture resolves the same way, proving no per-kind branching",
+          "insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical"
+        ],
+        "derivedFrom": [
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation"
+          },
+          {
+            "level": "integration",
+            "name": "'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture, proving type-agnostic behavior"
+          },
+          {
+            "level": "integration",
+            "name": "insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical"
+          },
+          {
+            "level": "integration",
+            "name": "the caller-supplied actor appears verbatim as the logged entry's actor.id"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "src/workflow/artifact-core/lifecycle.ts (LIFECYCLE_TABLE['correct'], nextLifecycle's new case)",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/workflow/artifact-core/lifecycle-service.ts (LifecycleService.apply with op='correct')",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/workflow/artifact-core/lifecycle.ts (checkHeadIntegrity, contentHash)",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "The new insrc_workflow_correct MCP tool",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "A real TASK-*.json artifact fixture with a stale meta.lifecycle.revision.contentHash",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Story; nothing has been built yet to analyse.",
+      "storiesCovered": [],
+      "findings": "",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD-bbdd10cf99c45b17-s1",
+      "quotedText": "contractDetails.api 'apply'/'insrc_workflow_correct' entries and dataModelChanges 'Operation' entry"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD-bbdd10cf99c45b17-s1",
+      "quotedText": "dataModelChanges 'LIFECYCLE_TABLE'/'Lifecycle.revision' entries, contractDetails.api 'nextLifecycle' entry, and errorPaths.invariantsToPreserve's INTEGRITY_CHECKED invariant"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD-bbdd10cf99c45b17-s1",
+      "quotedText": "testStrategy (unit + integration levels, acceptanceMapping ac1-ac6) and errorPaths.invariantsToPreserve's adoption-path invariant"
+    }
+  ]
+}

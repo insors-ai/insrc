@@ -49,6 +49,10 @@
       {
         "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
         "title": "fixed packaged Find worker boots under production CSP and releases its own resources"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+        "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback"
       }
     ]
   },

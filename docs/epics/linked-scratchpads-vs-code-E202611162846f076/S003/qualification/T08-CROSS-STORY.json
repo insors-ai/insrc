@@ -56,18 +56,30 @@
         "skipped": 0,
         "cancelled": 0
       }
+    },
+    {
+      "run": "dd3840a9-5f80-45c5-a548-137c42fae769",
+      "path": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/dd3840a9-5f80-45c5-a548-137c42fae769/results.json",
+      "sha256": "aff78dbfc84a12139654b1c5c36dd02696dc147eea41c7457a9faf840f735ae4",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
     }
   ],
   "latestPerFile": {
     "files": 54,
     "counts": {
-      "tests": 260,
-      "pass": 260,
+      "tests": 261,
+      "pass": 261,
       "fail": 0,
       "skipped": 0,
       "cancelled": 0
     },
-    "meaning": "Union of latest result per selected file; not a claim of one green54file run. Initial broad208case run had3fixture/audit failures;9case targeted correction passed,52backend cases passed. Production component bytes unchanged across targeted fixture corrections.",
+    "meaning": "Latest result per54selectedfiles,261cases pass with0skips. Union of broad, targeted corrections, backend and emitted-interaction runs; not a claim of one green54file run.",
     "filesAndRuns": {
       "vscode-plugin/src/chat/__tests__/scratch-host.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
       "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
@@ -96,7 +108,7 @@
       "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
       "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
       "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
-      "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "375b272b-eb72-4964-98bf-4d30c900c4e8",
+      "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "dd3840a9-5f80-45c5-a548-137c42fae769",
       "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
       "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
       "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "7961c77f-6804-4587-8daf-5bd279c7f3e7",
@@ -135,10 +147,12 @@
   ],
   "sourceHashes": {
     "vscode-plugin/src/panels/scratch-find-code.ts": "2d6fdb953c61aced01befd6f5130acdab8145a5dfc3b49ac24f554e2698c17c6",
-    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "ebcb358c70067bf5874f280f3b280e09ab3f301daa5b6977e3bb6f49d617bdb4",
+    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "ffeaf907dc07b0da4d86296e36cca32ec1b72307f174ae09c84617bf338b3594",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts": "0e7ea2e72d95c8fd4823fcf06fe531042d4fa6632b9a6f5ac5a5d0488bcb270d",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts": "7d638c4d984856f2b1175b19b111e0c0833a4604c6eefcf2d9856524af4bb87b",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "a2b902528bf2cfcea401bdeb7e785ae565229ad1724954f008f680291821c04e",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "2127014eefa9bc1248b9514621b463bc7c501af2475a5f868e16be0a530502dc"
-  }
+    "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "2127014eefa9bc1248b9514621b463bc7c501af2475a5f868e16be0a530502dc",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-interactions-browser.ts": "900f22352109bc48631ebed9ee40934ab9f35f80ae8e5596b1b29dca1d005a5b"
+  },
+  "gateCorrection": "Initial t8 verdict required unsaved/fold/caption scenarios against emitted editor.js rather than manually installed source layers. Added actual production pane/Find-controls fixture using no presentation-layer imports or manual plugin installation. It proves initially unmounted offscreen code, actual JavaScript gutter folds (inner and outer independently retained, then both unfolded by Find), exact caption rectangle fallback, locked/editable code/caption matches, live unsaved prose/code/caption matches with stable draft sequence during Find, and independent panes. Source and selection remain unchanged for view-only actions. Original failure records retained; fixture corrected to use pinned gutter click event."
 }

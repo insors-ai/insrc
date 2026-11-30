@@ -25,3 +25,10 @@ budgets, TAP counts and durations. The raw archives preserve the input
 selection, source build output fingerprints, TAP and original owner closure.
 This issue validation covers bootstrap timing. The runtime foundation's full
 T10 native qualification remains a separate check.
+
+[Source scope](source-scope.json) records the approved range base, the exact
+three changed build inputs and matching host and guest fingerprints. The
+local `AGENTS.md` and `CLAUDE.md` edits predate this issue. They are absent
+from the committed story range, the harness build inputs, and the detached
+UTM checkout. The first gate passed its tests and typecheck and asked for
+this scope evidence.

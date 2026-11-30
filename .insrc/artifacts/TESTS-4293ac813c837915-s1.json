@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "f52e7dc00db5f78b4141d4a173bf50506413cdfec0073be3118e037933a1736b",
+        "at": "2026-11-30T20:19:42.467Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "4293ac813c837915",
+    "storyId": "s1",
+    "createdAt": "2026-11-30T20:19:42.441Z",
+    "updatedAt": "2026-11-30T20:19:42.441Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-30T19:03:46.366Z",
+    "epicSlug": "raise-slow-vm-bootstrap-qualification-time",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "53904a24a",
+        "ranAt": "2026-11-30T20:19:42.441Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/installer/__tests__/qualification-scopes.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/qualification-scopes.test.ts"
+            ]
+          },
+          {
+            "name": "src/installer/__tests__/qualification-time-budgets.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/qualification-time-budgets.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/qualification-scopes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 359,
+            "titles": [
+              {
+                "title": "explicit-short-scope-overrides-remain-exact-under-slow-vm",
+                "result": "pass"
+              },
+              {
+                "title": "omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected",
+                "result": "pass"
+              },
+              {
+                "title": "normal-coordinator-and-git-role-caps-remain-exact",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 590,
+            "titles": [
+              {
+                "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",
+                "result": "pass"
+              },
+              {
+                "title": "invalid-profile-fails-before-any-filesystem-or-worker-admission",
+                "result": "pass"
+              },
+              {
+                "title": "profile-snapshot-cannot-change-after-module-import",
+                "result": "pass"
+              },
+              {
+                "title": "copied-policy-asset-has-source-bytes-and-loads-from-installed-control",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

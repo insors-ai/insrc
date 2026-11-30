@@ -1,0 +1,133 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "s1",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Requested budget changes",
+        "satisfied": true,
+        "evidence": "operation-time-budgets.mjs sets slow-vm coordinator.fileMs to 4,800,000 and qualification.fileMs to 10,800,000."
+      },
+      {
+        "check": "Preserved bounds and release enablement",
+        "satisfied": true,
+        "evidence": "The implementation diff preserves normal budgets, other role budgets, whole-run and cleanup limits, override machinery, and release enablement."
+      },
+      {
+        "check": "Policy and scope tests",
+        "satisfied": true,
+        "evidence": "Both daemon-run files contain assertions for the updated allowances, unchanged budgets, and exact short overrides. The daemon reports both files passed."
+      },
+      {
+        "check": "Isolated UTM bootstrap evidence",
+        "satisfied": true,
+        "evidence": "The raw archive matches its recorded SHA256 and contains slow-vm admission with both new allowances, two passing bootstrap cases, exit zero, and confirmed cleanup for all 10 child identities. Publication took 2,367,730 ms, below the former limit."
+      },
+      {
+        "check": "Repository scope",
+        "satisfied": false,
+        "evidence": "The working tree also changes AGENTS.md and CLAUDE.md to add later-Story impact-analysis guidance and a security-review tool entry. These changes are outside the stated Story surface; their exclusion from this build is not established."
+      }
+    ],
+    "scopeRespected": false,
+    "reason": "The timing change and validation evidence satisfy the contract, but the actual working tree includes unexplained changes outside Story scope.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 7821,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-NFTb3Z/report.tap src/installer/__tests__/qualification-scopes.test.ts\n/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-eEX3zz/report.tap src/installer/__tests__/qualification-time-budgets.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 949,
+        "outputTail": "TAP version 13\n# Subtest: qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets\nok 1 - qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets\n  ---\n  duration_ms: 72.078959\n  type: 'test'\n  ...\n# Subtest: invalid-profile-fails-before-any-filesystem-or-worker-admission\nok 2 - invalid-profile-fails-before-any-filesystem-or-worker-admission\n  ---\n  duration_ms: 268.354458\n  type: 'test'\n  ...\n# Subtest: profile-snapshot-cannot-change-after-module-import\nok 3 - profile-snapshot-cannot-change-after-module-import\n  ---\n  duration_ms: 23.213583\n  type: 'test'\n  ...\n# Subtest: copied-policy-asset-has-source-bytes-and-loads-from-installed-control\nok 4 - copied-policy-asset-has-source-bytes-and-loads-from-installed-control\n  ---\n  duration_ms: 101.200917\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 559.933541\n",
+        "files": [
+          {
+            "file": "src/installer/__tests__/qualification-scopes.test.ts",
+            "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-NFTb3Z/report.tap src/installer/__tests__/qualification-scopes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 359,
+            "titles": [
+              {
+                "title": "explicit-short-scope-overrides-remain-exact-under-slow-vm",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "normal-coordinator-and-git-role-caps-remain-exact",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-output/src_installer___tests___qualification-scopes.test.ts.1796069981779.5263.tap"
+          },
+          {
+            "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+            "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-concurrency=1 --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-eEX3zz/report.tap src/installer/__tests__/qualification-time-budgets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 590,
+            "titles": [
+              {
+                "title": "qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "invalid-profile-fails-before-any-filesystem-or-worker-admission",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "profile-snapshot-cannot-change-after-module-import",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "copied-policy-asset-has-source-bytes-and-loads-from-installed-control",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-output/src_installer___tests___qualification-time-budgets.test.ts.1796069982373.5263.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "src/installer/__tests__/qualification-scopes.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/qualification-scopes.test.ts"
+            ]
+          },
+          {
+            "name": "src/installer/__tests__/qualification-time-budgets.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/qualification-time-budgets.test.ts"
+            ]
+          }
+        ]
+      },
+      "testRecord": "docs/standalone/raise-slow-vm-bootstrap-qualification-time-E202611304293ac81/S001/TESTS.md"
+    }
+  },
+  "passed": false
+}

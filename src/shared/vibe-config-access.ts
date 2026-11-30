@@ -162,6 +162,46 @@ function parseEntries(text: string): readonly VibeConfigEntry[] {
   return entries;
 }
 
+/** The RAW (untyped) object a real smol-toml parse produced for the
+ *  `[[mcp_servers]]` entry named `name`, or `undefined` if the text doesn't
+ *  parse or no such entry exists. Unlike `parseEntries`, this does NOT
+ *  project `command`/`args` through a typeof guard -- it hands back
+ *  whatever shape smol-toml actually produced (an object for a dotted key
+ *  or sub-table, a plain string/array for the representable form), so a
+ *  caller can tell "field absent" apart from "field present but in a form
+ *  this module cannot safely set or clear with a plain line" (see
+ *  `rawFieldUnrepresentable`). */
+function rawEntryByName(text: string, name: string): Record<string, unknown> | undefined {
+  let doc: unknown;
+  try { doc = parseToml(text); } catch { return undefined; }
+  if (typeof doc !== 'object' || doc === null) return undefined;
+  const servers = (doc as Record<string, unknown>)['mcp_servers'];
+  if (!Array.isArray(servers)) return undefined;
+  for (const raw of servers) {
+    if (typeof raw === 'object' && raw !== null && (raw as Record<string, unknown>)['name'] === name) {
+      return raw as Record<string, unknown>;
+    }
+  }
+  return undefined;
+}
+
+/** Whether `raw` (a real-parsed `[[mcp_servers]]` entry) already defines
+ *  `key` in a form this module's writer cannot safely set or clear with a
+ *  plain `key = value` line -- i.e. present, but not a plain string
+ *  (`command`) or plain string array (`args`). Grounded directly on the
+ *  REAL parse (review r5, replacing the round 2-4 `managedKeyAlreadyDottedOrSubtabled`
+ *  text-scan, which read the hand-written key decoder's own possibly-wrong
+ *  decoding of a dotted/sub-tabled key's segments): a dotted key
+ *  (`command.path = "old"`) or sub-table (`[mcp_servers.command]`) both
+ *  parse to a plain object for `command`, which is neither a string nor
+ *  absent -- exactly the case this module must refuse rather than guess at. */
+function rawFieldUnrepresentable(raw: Record<string, unknown>, key: 'command' | 'args'): boolean {
+  if (!(key in raw)) return false;
+  const value = raw[key];
+  if (key === 'command') return typeof value !== 'string';
+  return !(Array.isArray(value) && value.every((v) => typeof v === 'string'));
+}
+
 /** Whether `text` (a Vibe config.toml's content, already read) declares an
  *  `[[mcp_servers]]` entry named `name`, via the SAME real smol-toml parse
  *  `VibeConfigAccess` itself uses for the question -- never the line-regex
@@ -179,14 +219,27 @@ export function vibeConfigDeclaresServer(text: string, name: string): 'declared'
 }
 
 /** A single TOML header key segment: bare, or a quoted basic/literal string. */
-const KEY_SEGMENT = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')`;
+const KEY_SEGMENT = String.raw`(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\[^\n])*"|'[^']*')`;
 const DOTTED_KEY = `${KEY_SEGMENT}(?:\\s*\\.\\s*${KEY_SEGMENT})*`;
 
 /** A TOML table header line: `[a.b]`, `[[a.b]]`, or with any segment quoted
  *  (`["a"."b.c"]`, `[['x']]`) -- a quoted header must still be recognized as
  *  its OWN section, or its lines would be absorbed into whatever unrelated
- *  section happens to precede it, corrupting that section's own replace span. */
-const HEADER_RE = new RegExp(`^\\s*(\\[\\[|\\[)\\s*(${DOTTED_KEY})\\s*(\\]\\]|\\])\\s*(?:#.*)?$`);
+ *  section happens to precede it, corrupting that section's own replace span.
+ *
+ *  The trailing comment is matched with `[^\n]*`, never `.*` (review r5
+ *  finding 1, live-confirmed): JS regex `.` does not match the Unicode
+ *  line-separator/paragraph-separator characters (U+2028/U+2029), which are
+ *  legal content inside a TOML comment but NOT inside the `lines` array
+ *  here (split only on '\n', so a literal U+2028 can still sit mid-line).
+ *  With `.*`, a header followed by a comment containing one of these
+ *  characters fails to match HEADER_RE at all, so parseSections never
+ *  recognizes it as a section boundary and silently folds its header +
+ *  body into whatever section precedes it -- corrupting that preceding
+ *  section's own replace/removal span (e.g. deleting an unrelated table
+ *  along with a removed `[[mcp_servers]]` entry, or reattaching a
+ *  sub-table header to the wrong preceding entry). */
+const HEADER_RE = new RegExp(`^\\s*(\\[\\[|\\[)\\s*(${DOTTED_KEY})\\s*(\\]\\]|\\])\\s*(?:#[^\\n]*)?$`);
 
 /** Split a TOML dotted-key header's inner text (e.g. `a.b`, `"a"."b.c"`) into
  *  its OWN bare key segments, quoting removed from each. Kept as an array,
@@ -355,11 +408,24 @@ function entryBodyLines(entry: VibeConfigEntry): string[] {
 
 /** Decode a basic (double-quoted) TOML string's own escapes: the named ones
  *  TOML defines (\b \t \n \f \r \" \\) plus BOTH its Unicode forms --
- *  \uXXXX (4 hex digits) AND \UXXXXXXXX (8 hex digits). JSON.parse only
- *  understands \uXXXX, so a key or value written with TOML's own 8-digit
- *  form (e.g. "com\U0000006Dand") would fail to decode through JSON and
- *  silently fall back to its raw, undecoded spelling -- comparing it on
- *  surface text rather than on what it actually MEANS. */
+ *  \uXXXX (4 hex digits) AND \UXXXXXXXX (8 hex digits), PLUS the \xHH (2
+ *  hex digit) form that is not real TOML spec but that the real smol-toml
+ *  dependency this module reads through leniently accepts anyway (review
+ *  r5 finding 2, live-confirmed: smol-toml decodes `"\x63ommand"` to the
+ *  key `command`). Without this case, this decoder leaves such a key as
+ *  its raw, un-decoded spelling (literally "x63ommand"), so every text-scan
+ *  check downstream that compares a decoded key segment against a managed
+ *  field name (`mergeEntryBody`) never
+ *  recognizes the real field at all -- silently treating an existing,
+ *  real "command"/"args" field as an unrelated key, which both lets a
+ *  conflicting plain line get inserted alongside it AND makes
+ *  `mergeEntryBody` leave the stale hex-escaped line untouched on an
+ *  explicit clear, producing byte-identical output `commit` then reports
+ *  as 'unchanged' even though a real field should have been cleared.
+ *  JSON.parse only understands \uXXXX, so a key or value written with
+ *  TOML's own 8-digit form (e.g. "com\U0000006Dand") would fail to decode
+ *  through JSON and silently fall back to its raw, undecoded spelling --
+ *  comparing it on surface text rather than on what it actually MEANS. */
 function decodeTomlBasicString(inner: string): string {
   let out = '';
   for (let i = 0; i < inner.length; i++) {
@@ -374,6 +440,7 @@ function decodeTomlBasicString(inner: string): string {
       case 'r': out += '\r'; i += 1; break;
       case '"': out += '"'; i += 1; break;
       case '\\': out += '\\'; i += 1; break;
+      case 'x': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 4), 16)); i += 3; break;
       case 'u': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 6), 16)); i += 5; break;
       case 'U': out += String.fromCodePoint(Number.parseInt(inner.slice(i + 2, i + 10), 16)); i += 9; break;
       default: out += next ?? ''; i += 1; break;
@@ -511,79 +578,6 @@ function fieldUnchanged(key: 'name' | 'command' | 'args', existing: VibeConfigEn
  *  lines, including one immediately preceding the next header -- passes
  *  through untouched, so the surgical write stays byte-preserving for
  *  everything this module does not itself manage. */
-/** Whether the entry currently being updated already defines one of
- *  `requestedKeys` -- the managed keys `incoming` itself explicitly names,
- *  whether to SET a new value or to CLEAR an existing one (never a key
- *  `incoming` omits, whose existing value -- in whatever form -- is simply
- *  kept untouched) -- in a form this module cannot safely set, clear or
- *  extend with a plain line: a dotted-key assignment INSIDE the entry's own
- *  body (`command.path = "old"`, segments `['command','path']` --
- *  `mergeEntryBody`'s own `key.segments.length === 1` check treats this as
- *  an unrelated line, so it both preserves it AND inserts a fresh plain
- *  `command = ...` line, defining the same key two incompatible ways), or a
- *  trailing dotted sub-table header attached to THIS SPECIFIC array element
- *  (`[mcp_servers.args]` -- TOML's own sub-table-of-the-last-element form,
- *  which this module otherwise correctly leaves alone, but not when the
- *  sub-table's own name collides with a key `incoming` names). Review P1
- *  round 2, live-confirmed: either form makes the resulting file invalid
- *  TOML once a plain line for that key is appended.
- *
- *  Checked BEFORE `upsertServer`'s own `entriesEqual` shortcut (review P2
- *  round 4): `parseEntries`' own typeof guard hides a dotted field's real,
- *  non-string/array value as `undefined`, so an EXPLICIT clear of that
- *  field (`{command: undefined}`) would otherwise look identical to
- *  "already absent" and silently report `'unchanged'` without actually
- *  clearing anything; scoping to `requestedKeys` (not "fields about to be
- *  freshly inserted") is what lets a clear be checked too, while still
- *  satisfying review r3's own requirement that an update to one field
- *  (`args`) is never blocked by an unrelated field's own real conflict
- *  (`command.path`) the caller never asked to touch.
- *
- *  The dotted-key line scan skips whole value spans via `valueEndLineIndex`,
- *  exactly like `mergeEntryBody`'s own main loop, so text that merely looks
- *  like a dotted key inside an unrelated multi-line string value is never
- *  mistaken for a real one (review r3 finding 2). The trailing sub-table
- *  scan walks every later section up to the next REAL `[[mcp_servers]]`
- *  entry, skipping over (not stopping at) an unrelated intervening table --
- *  mirroring `removeServer`'s own ownership scan, since TOML attaches a
- *  sub-table to the last-opened array element regardless of unrelated
- *  tables in between (review r3 finding 1). Returns the conflicting field
- *  name, or `undefined`.
- *
- *  Not a complete substitute for re-parsing the generated text (see
- *  `commit`'s own final backstop, review r4 finding 1): a key or header
- *  written with an escape or character this line-based scan's own regexes
- *  don't recognize can still slip past this check, same as it slips past
- *  every other text-scan check in this module -- `commit` is what actually
- *  guarantees the written file is valid TOML; this check only gives an
- *  earlier, more specific refusal reason in the common cases it does
- *  recognize. */
-function managedKeyAlreadyDottedOrSubtabled(
-  existingBody: readonly string[],
-  sections: readonly TomlSection[],
-  match: TomlSection,
-  requestedKeys: ReadonlySet<string>,
-): string | undefined {
-  if (requestedKeys.size === 0) return undefined;
-  let i = 0;
-  while (i < existingBody.length) {
-    const line = existingBody[i]!;
-    const key = lineKeySegments(line);
-    if (key === undefined) { i += 1; continue; }
-    const end = valueEndLineIndex(existingBody, i, key.valueStart);
-    if (key.segments.length > 1 && requestedKeys.has(key.segments[0]!)) return key.segments[0]!;
-    i = end + 1;
-  }
-  for (const s of sections) {
-    if (s.headerIndex < match.endIndex) continue;
-    if (isMcpServersTable(s)) break; // a new entry begins; this entry's ownership ends here
-    if (!isMcpServersSubTable(s)) continue; // an unrelated table in between -- skip over it, never stop at it
-    const field = s.segments[1];
-    if (field !== undefined && requestedKeys.has(field)) return field;
-  }
-  return undefined;
-}
-
 function mergeEntryBody(existingBody: readonly string[], existing: VibeConfigEntry | undefined, merged: VibeConfigEntry): string[] {
   const values: { readonly name: string; readonly command: string | undefined; readonly args: string | undefined } = {
     name: tomlString(merged.name),
@@ -802,29 +796,29 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         const originalRaw = fs.read(path);
         const existedBefore = originalRaw !== undefined;
         const originalText = originalRaw ?? '';
-        const located = locateSection(originalText, incoming.name);
-        if ('refused' in located) return { kind: 'refused', reason: located.reason };
-        if (located.match !== undefined) {
-          // Checked BEFORE the entriesEqual shortcut below (review P2 round
-          // 4, live-confirmed): a field the real parse can only read as
-          // present-but-non-string/array (a dotted `command.path = "old"`
-          // parses to `command: {path:"old"}`, which parseEntries' own
-          // typeof guard hides as `undefined`) makes an EXPLICIT set OR
-          // clear of that exact field look like a no-op to entriesEqual --
-          // reporting 'unchanged' (a clear that silently did nothing) or
-          // 'written' (a set that silently left the stale dotted value in
-          // place too) instead of refusing a request this module cannot
-          // actually carry out. Scoped to only the keys `incoming` itself
-          // names (round 3's own requirement: never block a field the
-          // caller never asked to touch) -- 'name' is included for
-          // completeness, though a dotted name could never have matched
-          // this entry's own `sectionName()` parse in the first place.
-          const requestedKeys = new Set<string>(['name']);
-          if ('command' in incoming) requestedKeys.add('command');
-          if ('args' in incoming) requestedKeys.add('args');
-          const conflict = managedKeyAlreadyDottedOrSubtabled(located.match.body, located.sections, located.match, requestedKeys);
-          if (conflict !== undefined) {
-            return { kind: 'refused', reason: `the '${incoming.name}' entry already defines '${conflict}' via a dotted key or sub-table header, a representation this module cannot safely set or clear with a plain line; refusing rather than guessing` };
+        // Checked FIRST, against a REAL parse, independent of locateSection's
+        // own text-location machinery (review r5, replacing the round 2-4
+        // `managedKeyAlreadyDottedOrSubtabled` text-scan): a field the real
+        // parse can only read as present-but-non-string/array (a dotted
+        // `command.path = "old"` parses to `command: {path:"old"}`, which
+        // parseEntries' own typeof guard hides as `undefined`) makes an
+        // EXPLICIT set OR clear of that exact field look like a no-op to
+        // entriesEqual below -- reporting 'unchanged' (a clear that silently
+        // did nothing) or 'written' (a set that silently left the stale
+        // value in place too) instead of refusing a request this module
+        // cannot actually carry out. Running this ahead of locateSection
+        // also fixes round 5 finding 3: a genuine no-op request (the merged
+        // entry already matches) must still short-circuit via entriesEqual
+        // even against a representation (e.g. a plain inline array) that
+        // locateSection would otherwise refuse to text-edit -- no edit is
+        // needed at all, so that refusal must never even be reached.
+        const rawExisting = rawEntryByName(originalText, incoming.name);
+        if (rawExisting !== undefined) {
+          if ('command' in incoming && rawFieldUnrepresentable(rawExisting, 'command')) {
+            return { kind: 'refused', reason: `the '${incoming.name}' entry already defines 'command' in a form (not a plain string) this module cannot safely set or clear with a plain line; refusing rather than guessing` };
+          }
+          if ('args' in incoming && rawFieldUnrepresentable(rawExisting, 'args')) {
+            return { kind: 'refused', reason: `the '${incoming.name}' entry already defines 'args' in a form (not a plain string array) this module cannot safely set or clear with a plain line; refusing rather than guessing` };
           }
         }
         const existing = parseEntries(originalText).find((e) => e.name === incoming.name);
@@ -836,6 +830,8 @@ export function createVibeConfigAccess(path: string, fs: VibeConfigFs): VibeConf
         const args = 'args' in incoming ? incoming.args : existing?.args;
         const merged: VibeConfigEntry = { name: incoming.name, ...(command !== undefined ? { command } : {}), ...(args !== undefined ? { args } : {}) };
         if (existing !== undefined && entriesEqual(existing, merged)) return { kind: 'unchanged' };
+        const located = locateSection(originalText, incoming.name);
+        if ('refused' in located) return { kind: 'refused', reason: located.reason };
         const nextLines = located.match !== undefined
           ? [...located.lines.slice(0, located.match.headerIndex + 1), ...mergeEntryBody(located.match.body, existing, merged), ...located.lines.slice(located.match.endIndex)]
           : (() => {

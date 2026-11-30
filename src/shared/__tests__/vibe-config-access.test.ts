@@ -1148,3 +1148,51 @@ test('upsertServer clearing a field (explicit undefined) removes only that field
   assert.match(finalText, /# kept comment/, 'unrelated content in the same section survives');
   assert.deepEqual(access.entries, [{ name: 'insrc', command: 'node' }]);
 });
+
+test("upsertServer EXPLICITLY CLEARS a field written with TOML's lenient 2-digit \\x hex escape (a plain, non-dotted key -- \"\\x63ommand\" decodes to 'command'), rather than silently reporting 'unchanged' and leaving the real value in place (code review P2, round 5): the hand-written key decoder previously had no \\x case at all, so the line-scan never recognized the existing escaped key as the real 'command' field, leaving the clear's generated text byte-identical to the original and making commit's own unchanged-shortcut fire on a request that should have written a real change", () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, '[[mcp_servers]]\nname = "insrc"\n"\\x63ommand" = "old"\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  assert.deepEqual(access.entries, [{ name: 'insrc', command: 'old' }], 'the real parse already decodes the hex-escaped key correctly');
+  const result = access.upsertServer({ name: 'insrc', command: undefined });
+  assert.equal(result.kind, 'written', "the clear must actually write, not report 'unchanged'");
+  const finalText = readFileSync(path, 'utf8');
+  assert.doesNotMatch(finalText, /command/, "the escaped key's own line is gone, not left in place alongside nothing");
+  assert.deepEqual(access.entries, [{ name: 'insrc' }]);
+});
+
+test('upsertServer requesting an EXACT no-op update against a plain inline-array config (same command/args already present) returns \'unchanged\' rather than throwing or refusing -- the real-parse-based equality shortcut must fire BEFORE locateSection\'s own unrelated "cannot safely extend a plain inline array" refusal, since no text edit is needed at all when nothing would actually change (code review finding 3, round 5)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const path = writeConfig(root, 'mcp_servers = [{ name = "insrc", command = "node", args = ["probe.js"] }]\n');
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const originalText = readFileSync(path, 'utf8');
+  const result = access.upsertServer({ name: 'insrc', command: 'node', args: ['probe.js'] });
+  assert.equal(result.kind, 'unchanged');
+  assert.equal(readFileSync(path, 'utf8'), originalText, 'a genuine no-op never touches the file at all');
+});
+
+test('removeServer never deletes an UNRELATED table whose header sits immediately after the removed entry and carries a literal Unicode line-separator (U+2028) inside its own trailing comment -- the header regex\'s `.` does not match U+2028, so without the fix the header line (and everything after it) silently folds into the removed entry\'s own span instead of starting a new section (code review finding 1a, round 5)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const u2028 = '\u2028';
+  const path = writeConfig(root, `[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n\n[other] # note${u2028}here\nkey = "value"\n`);
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const parsed = parseToml(readFileSync(path, 'utf8')) as { mcp_servers?: unknown; other?: { key?: string } };
+  assert.equal(parsed.mcp_servers, undefined, 'insrc is gone');
+  assert.equal(parsed.other?.key, 'value', 'the unrelated table, and its own content, survives the removal untouched');
+});
+
+test('removeServer drops a sub-table that attaches to the REMOVED entry even when an unrelated table carrying a U+2028-commented header sits between them -- the sub-table\'s own header also carries a U+2028 comment, so without the header-regex fix it silently reattaches to a DIFFERENT, earlier-defined entry instead of being removed with its real owner (code review finding 1b, round 5)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+  const u2028 = '\u2028';
+  const path = writeConfig(root, `[[mcp_servers]]\nname = "docs"\ncommand = "d"\n\n[[mcp_servers]]\nname = "insrc"\ncommand = "node"\n\n[other] # note${u2028}here\nkey = "value"\n\n[mcp_servers.env] # note${u2028}here\nFOO = "bar"\n`);
+  const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+  const result = access.removeServer('insrc');
+  assert.equal(result.kind, 'written');
+  const parsed = parseToml(readFileSync(path, 'utf8')) as { mcp_servers: { name: string; command: string; env?: unknown }[]; other?: { key?: string } };
+  assert.equal(parsed.mcp_servers.length, 1);
+  assert.equal(parsed.mcp_servers[0]!.name, 'docs');
+  assert.equal(parsed.mcp_servers[0]!.env, undefined, 'docs never gains the removed insrc entry\'s own env sub-table');
+  assert.equal(parsed.other?.key, 'value', 'the unrelated table survives untouched');
+});

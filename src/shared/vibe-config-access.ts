@@ -384,10 +384,23 @@ function isMcpServersSubTable(s: TomlSection): boolean {
  *  TOML syntax apart from arbitrary string CONTENT: an unrelated field's own
  *  multi-line string value could contain a line that merely reads like
  *  `name = "<target>"`, which a line-by-line regex would wrongly treat as
- *  this section's real name. */
+ *  this section's real name.
+ *
+ *  The joined text is given its OWN trailing `\n`, never left as a bare
+ *  join (review r8, live-confirmed): `toLines` splits only on `'\n'`, so on
+ *  a CRLF file each line retains its own trailing `\r` as ordinary line
+ *  content, including the section's own LAST body line. Joining
+ *  `s.body` with `'\n'` and nothing after it then leaves that line's own
+ *  `\r` as the very last character of the reconstructed text -- a bare
+ *  CR with no following LF, which smol-toml rejects ("each key-value
+ *  declaration must be followed by an end-of-line"), making this function
+ *  throw and report `undefined` for a perfectly valid CRLF entry. A
+ *  trailing `'\n'` restores the real end-of-line the body line's own `\r`
+ *  was always paired with in the original file, with no effect on an LF
+ *  file (a blank trailing line is ordinary, valid TOML either way). */
 function sectionName(s: TomlSection): string | undefined {
   try {
-    const doc = parseToml(['[t]', ...s.body].join('\n')) as Record<string, unknown>;
+    const doc = parseToml(`${['[t]', ...s.body].join('\n')}\n`) as Record<string, unknown>;
     const t = doc['t'];
     if (typeof t !== 'object' || t === null) return undefined;
     const name = (t as Record<string, unknown>)['name'];

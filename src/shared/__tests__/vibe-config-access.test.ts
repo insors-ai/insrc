@@ -1243,3 +1243,39 @@ test('removeServer preserves a standalone comment that documents an UNRELATED ta
   assert.equal(parsed.mcp_servers, undefined, 'insrc and its own env sub-table are both gone');
   assert.equal(parsed.other?.key, 'value');
 });
+
+test('upsertServer updates a single-entry CRLF config, with or without a final newline, rather than refusing with a false textual-ambiguity error (code review finding, round 8): toLines splits only on \'\\n\', so each CRLF line keeps its own trailing \\r; sectionName re-parsing the section body in isolation left that trailing \\r as a bare, unterminated CR at the very end of the reconstructed text, which the real parser rejects, making every CRLF entry look like zero textual sections', () => {
+  for (const text of [
+    '[[mcp_servers]]\r\nname = "insrc"\r\ncommand = "node"\r\n',
+    '[[mcp_servers]]\r\nname = "insrc"\r\ncommand = "node"',
+  ]) {
+    const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+    const path = writeConfig(root, text);
+    const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+    const result = access.upsertServer({ name: 'insrc', command: 'other' });
+    assert.equal(result.kind, 'written', `must update, not refuse, for input ${JSON.stringify(text)}`);
+    const finalText = readFileSync(path, 'utf8');
+    assert.match(finalText, /name = "insrc"\r\ncommand = "other"/, 'the surviving lines keep their own CRLF line endings');
+    const parsed = parseToml(finalText) as { mcp_servers: { name: string; command: string }[] };
+    assert.equal(parsed.mcp_servers[0]!.command, 'other');
+  }
+});
+
+test('removeServer removes the target entry from a two-entry CRLF config, with or without a final newline, preserving the other entry\'s own CRLF line endings (code review finding, round 8)', () => {
+  for (const text of [
+    '[[mcp_servers]]\r\nname = "insrc"\r\ncommand = "node"\r\n\r\n[[mcp_servers]]\r\nname = "docs"\r\ncommand = "d"\r\n',
+    '[[mcp_servers]]\r\nname = "insrc"\r\ncommand = "node"\r\n\r\n[[mcp_servers]]\r\nname = "docs"\r\ncommand = "d"',
+  ]) {
+    const root = mkdtempSync(join(tmpdir(), 'insrc-vibe-config-'));
+    const path = writeConfig(root, text);
+    const access = createVibeConfigAccess(path, nodeVibeConfigFs);
+    const result = access.removeServer('insrc');
+    assert.equal(result.kind, 'written', `must remove, not refuse, for input ${JSON.stringify(text)}`);
+    const finalText = readFileSync(path, 'utf8');
+    assert.doesNotMatch(finalText, /name = "insrc"/);
+    const parsed = parseToml(finalText) as { mcp_servers: { name: string; command: string }[] };
+    assert.equal(parsed.mcp_servers.length, 1);
+    assert.equal(parsed.mcp_servers[0]!.name, 'docs');
+    assert.match(finalText, /name = "docs"\r\ncommand = "d"/, 'the surviving entry keeps its own CRLF line endings');
+  }
+});

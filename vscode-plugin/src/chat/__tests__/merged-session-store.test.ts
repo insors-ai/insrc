@@ -872,6 +872,36 @@ test('createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows 
   }
 });
 
+test('createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard3-'));
+  try {
+    const localRaw = createFileChatSessionStore({ root: join(dir, 'local') });
+    // Simulate a transient local read failure: content unreadable, but the head file exists.
+    const local: ChatSessionStore & { hasHead(id: string): boolean } = { ...localRaw, get: () => undefined, hasHead: (id) => localRaw.hasHead(id) };
+    let guard: (id: string) => boolean = () => false;
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    const evictFile = join(dir, 'evicted.txt');
+    guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(join(dir, 'promoted.txt'), regFs, () => {}), evicted: createKnownSessionIds(evictFile, regFs, () => {}) });
+    const base = { id: 'y1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    localRaw.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z')] });
+    fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z')] });
+    assert.equal(local.get('y1'), undefined, 'the local read fails (damaged head)');
+    assert.equal(local.hasHead('y1'), true, 'but the head file exists');
+    assert.throws(() => fallback.create('codex'), WriteRefusedError, 'an unreadable-but-present local copy blocks the eviction — its rows must not be suppressed sight-unseen');
+    assert.ok(fallback.get('y1') !== undefined);
+    assert.equal(existsSync(evictFile), false, 'no eviction recorded');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('createVerifiedStore: save() normalizes the SUPPLIED object to what was persisted (no duplicates left in the caller)', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });

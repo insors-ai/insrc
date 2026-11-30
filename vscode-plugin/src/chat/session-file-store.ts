@@ -278,7 +278,7 @@ function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   return { ...fields, transcript: rows };
 }
 
-export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore {
+export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {
   const fs = deps.fs ?? nodeSessionFilesFs;
   const log = deps.logger;
   const now = deps.now ?? (() => new Date().toISOString());
@@ -545,6 +545,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return (fs.stat(paths(id).rows)?.size ?? 0) > 0;
       } catch {
         return true;
+      }
+    },
+    /**
+     * Existence-only check (no content parse): a head file that is present but unreadable still
+     * counts as present, so an eviction guard never mistakes a transient read failure for absence.
+     */
+    hasHead(id: string): boolean {
+      try {
+        return fs.stat(paths(id).head) !== undefined;
+      } catch {
+        return true; // cannot prove absence — treat as present (conservative)
       }
     },
     list(): ReadonlyArray<ChatSummary> {

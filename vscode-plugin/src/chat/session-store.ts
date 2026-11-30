@@ -795,13 +795,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // source-only rows.
     const fromLocal = deps.local.get(id);
     const inFallback = deps.fallback.get(id);
-    // An UNREADABLE local source (get() undefined while list() still shows the id) must not be
-    // mistaken for an absent one — that would promote an incomplete copy and hide its rows once
-    // reads recover.
-    const localLists = deps.local.list().some((c) => c.id === id);
+    // Promote ONLY on a positive, successful local read whose every row is in the fallback. A
+    // failed/absent local read (get() undefined — missing, unreadable head, or a transient list
+    // error, none of which can be distinguished from inside this store) is NOT proof of absence:
+    // promoting on it could hide local-only rows once reads recover. Not promoting is always
+    // safe — with no local copy there is nothing stale to resurface, and reads union both sides.
     const complete =
       inFallback !== undefined &&
-      (!localLists || (fromLocal !== undefined && fromLocal.transcript.every((r) => inFallback.transcript.some((x) => rowKey(x) === rowKey(r)))));
+      fromLocal !== undefined &&
+      fromLocal.transcript.every((r) => inFallback.transcript.some((x) => rowKey(x) === rowKey(r)));
     if (complete) deps.promoted?.note(id);
     else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };

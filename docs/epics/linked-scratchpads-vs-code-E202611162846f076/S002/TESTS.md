@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 124 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 126 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -465,3 +465,26 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Committed curr
 | `src/daemon/__tests__/scratchpad-list-rpc.test.ts` | 0 | 4 | 1.7 s |  |
 | `vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts` | 0 | 7 | 6.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.4 s |  |
+
+## t16
+
+Run at 2026-11-30T05:26:39.617Z on commit `5c293fad7`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: Creation enforces shared UTF-8 note bound including wrapper and explicit body before filesystem operations without truncation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` |
+
+**integration: New refuses unsupported generated source without publication reconciliation or native open**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | New refuses oversized generated source before publication refresh or native open | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.4 s |  |

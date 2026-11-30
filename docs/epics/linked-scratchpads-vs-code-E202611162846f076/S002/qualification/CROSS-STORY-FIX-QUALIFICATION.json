@@ -107,10 +107,34 @@
       "tests": true
     },
     "t16": {
-      "status": "admitted; existing tested implementation reused; daemon validation next",
-      "implementationCommit": "b810a5291",
-      "issue": "insors-ai/insrc#418",
-      "namedTestCount": 2
+      "passed": true,
+      "verdict": {
+        "taskId": "t16",
+        "passed": true,
+        "checks": [
+          {
+            "check": "Final UTF-8 source exceeding shared maxNoteBytes is refused as oversized before any filesystem operation, including generated H1 wrapper and explicit body. No silent truncation or unsupported note publication; existing valid note bytes and exclusive publication remain unchanged.",
+            "satisfied": true,
+            "evidence": "scratch-store.ts:203\u2013207 encodes the complete explicit body or generated H1 source, compares its byteLength against shared maxNoteBytes, and throws ScratchRefused with reason 'oversized' before ensureRoot(). Content construction and exclusive link/unlink publication remain unchanged."
+          },
+          {
+            "check": "Exact-limit multibyte generated titles and explicit bodies are admitted byte-for-byte; one-byte and wrapper-induced overflow are refused. Real New/store refusal leaves no source/temp files, calls no reconciliation or native open, and reports a clear error.",
+            "satisfied": true,
+            "evidence": "scratch-store.test.ts:847 tests exact-limit emoji-generated source and multibyte explicit body with complete content equality, wrapper overflow, explicit-body one-byte overflow, and zero filesystem calls on refusal. scratch-host.test.ts:178 uses the real store and asserts an empty directory, zero refresh/panel calls, and a '1 MiB' creation error. Both required named tests passed in the daemon TAP files."
+          },
+          {
+            "check": "Retain S001 native document/recovery/Send and S002 reconciliation/lifetime contracts unchanged. Validate CS1 under t10 and CS2 under this task; retain failed scope verdict and earlier evidence. Final handoff accounts for original 15 tasks/34 named tests plus t16/two named tests; prior native/performance results are historical unless rerun.",
+            "satisfied": true,
+            "evidence": "The t16 implementation changes only creation preflight and its two tests; native lifecycle, shared limits, recovery, Send and reconciliation machinery are unchanged. CROSS-STORY-FIX-QUALIFICATION.json retains the failed combined-scope verdict, records separate t10/CS1 success, accounts for 15 original tasks/34 names plus t16/two names, and explicitly labels prior native/timing evidence historical. TASKS log retains both the scope refusal and subsequent t10 pass; TESTS.md records the separate daemon-run t16 tests."
+          }
+        ],
+        "scopeRespected": true,
+        "reason": "The approved t16 scope is satisfied by the pre-filesystem UTF-8 guard, substantive daemon-passed tests, and retained split-validation evidence.",
+        "testsPassed": true,
+        "typecheckClean": true
+      },
+      "typecheck": true,
+      "tests": true
     }
   },
   "taskAccounting": {
@@ -119,7 +143,10 @@
     "additionalTasks": 1,
     "additionalNamedTests": 2,
     "originalTasksCurrentlyPassed": 15,
-    "t16": "pending daemon verdict",
-    "sourceHashesUnchangedFromPassing103TestRun": true
-  }
+    "t16": "passed daemon acceptance/scope/tests/typecheck",
+    "sourceHashesUnchangedFromPassing103TestRun": true,
+    "totalTasksPassed": 16,
+    "totalNamedTestsPassingRecords": 36
+  },
+  "finalStatus": "Both fixes independently passed daemon validation under human-approved PLAN revision3. All16tasks have passing BUILD and TESTS entries,36named tests recorded. Original source/runtime qualification remains historical as disclosed; final human BUILD approval is separate."
 }

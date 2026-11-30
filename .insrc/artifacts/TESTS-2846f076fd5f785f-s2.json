@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 46,
-        "contentHash": "1c869ffbe2037a06c1785c4b9e7b3643786b0d95a042dd81fb556d78e8a03f71",
-        "at": "2026-11-30T05:22:53.383Z",
+        "number": 47,
+        "contentHash": "4c13b50b07ee64a6d8c6cdd82a7d9095f96948571d953c520e4b64c4d8dc0785",
+        "at": "2026-11-30T05:26:39.975Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s2",
     "createdAt": "2026-11-29T09:09:17.212Z",
-    "updatedAt": "2026-11-30T05:22:53.156Z",
+    "updatedAt": "2026-11-30T05:26:39.617Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 46
+    "revision": 47
   },
   "body": {
     "tasks": [
@@ -4179,6 +4179,196 @@
               },
               {
                 "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t16",
+        "commit": "5c293fad7",
+        "ranAt": "2026-11-30T05:26:39.617Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Creation enforces shared UTF-8 note bound including wrapper and explicit body before filesystem operations without truncation",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+                "title": "scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "New refuses unsupported generated source without publication reconciliation or native open",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+                "title": "New refuses oversized generated source before publication refresh or native open",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 371,
+            "titles": [
+              {
+                "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
+                "result": "pass"
+              },
+              {
+                "title": "older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent",
+                "result": "pass"
+              },
+              {
+                "title": "menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send",
+                "result": "pass"
+              },
+              {
+                "title": "menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime",
+                "result": "pass"
+              },
+              {
+                "title": "mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection route refuses disposed replacement stale source and rejected delivery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch checked selection readiness timeout is bounded and disposed targets cannot post",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation uses the shared refresh boundary without suppressing opening when refresh fails",
+                "result": "pass"
+              },
+              {
+                "title": "create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host distinguishes created but open failed from create failure and catches all intent boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "New refuses oversized generated source before publication refresh or native open",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 371,
+            "titles": [
+              {
+                "title": "scratch resolver returns stable home/basename identity without reading content or writing",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch resolver uses no-follow on real files and preserves existing contents",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save",
+                "result": "pass"
+              },
+              {
+                "title": "scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched",
+                "result": "pass"
+              },
+              {
+                "title": "scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating",
                 "result": "pass"
               }
             ],

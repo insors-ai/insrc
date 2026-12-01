@@ -1,6 +1,6 @@
 {
   "task": "s4/t9",
-  "status": "self-check passed; registered gate pending",
+  "status": "corrected self-check passed; fresh registered gate required",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -22,13 +22,14 @@
     ]
   },
   "passingEvidence": {
-    "packageRun": "2bedffe7-2672-4fe3-9fd0-22a51ed98dca (package file passes; initial rollback profile fails retained)",
-    "rollbackRun": "731f2049-e9bb-4ad2-80f5-67872890b002 (both checkout and Git-free snapshot pass)",
+    "packageRun": "e17262bf-c28e-44eb-b6b3-303310224bb2",
+    "rollbackRun": "e17262bf-c28e-44eb-b6b3-303310224bb2",
     "archive": {
-      "path": "/tmp/.insrc/scratchpad-s004-qualified.vsix",
-      "sha256": "e839d76c268662df13fc70fd95a48ecd177dbadd39554550f7e722e420bc88bd"
+      "path": "/tmp/.insrc/scratchpad-s004-qualified-r2.vsix",
+      "sha256": "e01c9c65d4cbc3e42869b091d4f4eff26abfef89bcd76a077da9cd9e7c79502c"
     },
-    "freeze": "T9-FREEZE.json"
+    "freeze": "T9-FREEZE.json",
+    "nativeFallbackRun": "9437f273-96d8-411e-8236-64928a77a04f"
   },
   "checks": [
     "Actual VSCE archive inspected, required fixed local assets/worker bytes equal current reproducible production builds, no test instrumentation or cloud provider imports, compatible locked dependency graph.",
@@ -44,8 +45,15 @@
   ],
   "limits": [
     "Component rollback qualification, not an installer downgrade or claim of running an entire historical dependency graph.",
-    "Both-host native interaction/accessibility and fullbound timing remain task10/11.",
     "Native fixture raw worker and shipped CJS-banner wrapper differ; both are separately executed/bound, never normalized to claim equality.",
-    "LLD companion attachment metadata remains pending; files are committed."
+    "LLD companion attachment metadata remains pending; files are committed.",
+    "Both-host full authoring/accessibility cohorts and original fullbound timing remain tasks10/11; this is current-host fallback qualification only."
+  ],
+  "registeredGate1": "Failed and retained: canonical package manifest mismatch and unexercised real fallback transition.",
+  "corrections": [
+    "Mirrored canonical shared manifest for isolated qualification only; original user change remains uncommitted by this Story. Exact input snapshot retained for reproduction.",
+    "Rebuilt actual VSIX and bound current manifest/browser/shipped-worker/raw-worker bytes in updated freeze before native fallback. Historical freeze retained in history/.",
+    "Real private-display VSCode1.148.0 old-renderer refusal -> trusted fallback click -> native text editor -> fresh current renderer. Exact source and complete recovery record filenames/bytes survive both real host disposals.",
+    "Legacy asset SHA matches qualified portable rollback bundle; restored browser and raw host worker SHAs exactly match current freeze."
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "stage": "s4/t9 before native/performance cohorts",
+  "stage": "s4/t9 correction, frozen before native rollback fallback preflight and final task10/11 cohorts",
   "sourceRoot": "/home/subho/.insrc/scratchpad-s004-build",
   "product": {
     "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
@@ -43,7 +43,7 @@
     "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
     "vscode-plugin/src/panels/scratch-editor.css": "9e1d121d2d84e72d8b4398228fc41e3f71bfdfaea99a22d022d806b26476e8de",
     "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
-    "vscode-plugin/package.json": "7435d75eaab2c19904d2e4908186a232738f2255839d2a0110d168af9f6690eb",
+    "vscode-plugin/package.json": "02e73711d1c5af6af953be72780101333a48900abb90f19107cdcdf8a4735269",
     "vscode-plugin/package-lock.json": "a19fa09aa5f6609d9a8debf4e2280ccf4b5a15d8ecbcf623718dde01433cf696"
   },
   "fixturesAndCorpora": {
@@ -106,7 +106,8 @@
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-corpus.ts": "f310f393db668ba4100df52047233c8ae2e31021cfa29b3473716e8b7fc727f5",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-host.ts": "e62ee5b09ec98f7437ac6680a2c859e24305d01d0a2a2bb2d2c642078ebd963b",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts": "e401af1ae2a54c128bd607aaf4470b3973743de542329d147d238988be288102"
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts": "e401af1ae2a54c128bd607aaf4470b3973743de542329d147d238988be288102",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-host.ts": "ec44de01cde7a60cd942d395385d2849ea3e72d62b2abe3283f7d3754e1fe0f9"
   },
   "tools": {
     "/home/subho/.nvm/versions/node/v22.22.1/bin/node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
@@ -128,8 +129,8 @@
     "scope": "Exact raw Node20 CJS fixture bytes; release worker has its separately executed and hashed import_meta_url banner."
   },
   "archive": {
-    "path": "/tmp/.insrc/scratchpad-s004-qualified.vsix",
-    "sha256": "e839d76c268662df13fc70fd95a48ecd177dbadd39554550f7e722e420bc88bd"
+    "path": "/tmp/.insrc/scratchpad-s004-qualified-r2.vsix",
+    "sha256": "e01c9c65d4cbc3e42869b091d4f4eff26abfef89bcd76a077da9cd9e7c79502c"
   },
   "historicalRollbackSources": "00fc25f45ef2966c903ba8d141b0d1a7ad77991a7af8ee7e64b4520af0bf6407",
   "rules": [
@@ -137,5 +138,20 @@
     "Do not compare normalized worker text or infer raw-byte equivalence across build namespaces.",
     "Later product changes invalidate affected package/native/performance evidence. New qualification-only fixtures require an updated versioned tool/corpus freeze before their cohorts.",
     "No native performance qualification is claimed by this package audit."
-  ]
+  ],
+  "supersedes": "history/T9-FREEZE.json (failed first manifest binding preserved)",
+  "nativeFallbackTestTool": {
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts": "a2e6aca72c39b2e0f7e16e9eb5d83bf921c3b5fb6d8acd0971935e7763881120",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-host.ts": "ec44de01cde7a60cd942d395385d2849ea3e72d62b2abe3283f7d3754e1fe0f9"
+  },
+  "externalManifestInput": {
+    "origin": "Canonical shared checkout user changes mirrored for qualification only; not staged in Story commits.",
+    "sha256": "02e73711d1c5af6af953be72780101333a48900abb90f19107cdcdf8a4735269",
+    "canonicalSha256": "02e73711d1c5af6af953be72780101333a48900abb90f19107cdcdf8a4735269",
+    "snapshot": "inputs/package-manifest.json"
+  },
+  "legacyNativeAsset": {
+    "path": "/tmp/.insrc/scratchpad-s004-rollback-assets/legacy.js",
+    "sha256": "13537dddefa9962279267183d2d84914dd175c67007aa4771cad8c523f80069c"
+  }
 }

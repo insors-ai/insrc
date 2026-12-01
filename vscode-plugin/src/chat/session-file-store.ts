@@ -443,23 +443,26 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const p0 = paths(incoming.id);
     const existingHead = readHead(fs, p0.head);
     const incomingMark = incoming.observerCheckpoint?.replayFrom;
-    // ISSUE-b16c94b48deb035a: a replayFrom marker persisted on the head is AUTHORITATIVE even for
-    // a copy that never carried the marker — legacy sessions save straight to this store, bypassing
-    // the reconciling wrapper, so the marker cannot be enforced there. The cut is decided BEFORE
-    // mergeActiveChatFields runs: the merge stamps the persisted marker onto the caller's object,
-    // and a REPEATED save of that object would then look marked and resurrect the discarded rows
-    // through the surplus append. The cut therefore runs on a shallow clone, leaving the caller's
-    // own checkpoint marker-less so every save of it is cut again. Rows in [headMark, lastSavedCount)
-    // are the stale pre-cut segment — discarded; rows beyond lastSavedCount are FRESH appends (the
-    // object grew since its last save) and survive the cut. An untracked object has no freshness
-    // baseline, so conservatively everything at/after the marker is cut. An explicit
-    // opts.replaceFrom stays authoritative over the persisted marker.
+    // ISSUE-b16c94b48deb035a: a replayFrom marker persisted on the head is AUTHORITATIVE over any
+    // copy whose own marker is absent or not earlier — legacy sessions save straight to this store,
+    // bypassing the reconciling wrapper, so the marker cannot be enforced there. The cut is decided
+    // BEFORE mergeActiveChatFields runs: the merge stamps the persisted marker onto the caller's
+    // object, and a REPEATED save of that object would then look marked and resurrect the discarded
+    // rows through the surplus append. The cut therefore runs on a shallow clone. Rows in
+    // [headMark, lastSavedCount) are the stale pre-cut segment — discarded; rows beyond
+    // lastSavedCount are FRESH appends (the object grew since its last save) and survive the cut.
+    // An untracked object has no freshness baseline, so conservatively everything at/after the
+    // marker is cut. An explicit opts.replaceFrom, or an incoming marker EARLIER than the head's,
+    // stays authoritative over the persisted marker.
     const headMark = (existingHead as ChatSession | undefined)?.observerCheckpoint?.replayFrom;
-    const markerLess =
-      opts?.replaceFrom === undefined && headMark !== undefined && incomingMark === undefined && incoming.transcript.length > headMark;
-    const base = markerLess ? tracked.get(incoming)?.count : undefined;
+    const markerGoverns =
+      opts?.replaceFrom === undefined &&
+      headMark !== undefined &&
+      (incomingMark === undefined || incomingMark >= headMark) &&
+      incoming.transcript.length > headMark;
+    const base = markerGoverns ? tracked.get(incoming)?.count : undefined;
     const cutFreshFrom =
-      markerLess && (base === undefined || base > headMark) ? (base === undefined ? incoming.transcript.length : Math.max(headMark, base)) : undefined;
+      markerGoverns && (base === undefined || base > headMark) ? (base === undefined ? incoming.transcript.length : Math.max(headMark, base)) : undefined;
     let s = mergeActiveChatFields(cutFreshFrom !== undefined ? { ...incoming } : incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
     const markerCut = cutFreshFrom !== undefined;
     if (cutFreshFrom !== undefined && headMark !== undefined) {

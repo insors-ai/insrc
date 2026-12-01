@@ -1364,3 +1364,27 @@ test('file store: after a stale reconcile left the object shorter than disk, an 
   assert.equal(head.rows, 3, 'head.rows still counts the PHYSICAL lines on disk, not the retained object\'s shorter count');
   assert.equal(rowsOnDisk(fake, s.id).length, 3, 'no rows were duplicated or dropped');
 });
+
+test('file store: an already-marked stale copy does not resurrect discarded rows either (legacy direct-save path)', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old], tracked count 2
+  // Another writer replays from 1: disk [q, new], head marker replayFrom=1.
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 });
+  // The retained copy now ALSO carries the marker (e.g. stamped by an earlier merge) and gains a fresh row.
+  held.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' }); // [q, old, z]
+  a.save(held);
+  const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk, ['q', 'new', 'z'], 'the marked stale copy is cut at the persisted marker too: old is NOT appended, fresh z is');
+});

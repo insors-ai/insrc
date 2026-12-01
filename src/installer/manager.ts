@@ -488,10 +488,11 @@ export class InstallerManager {
       if (request.action === 'install' && installDelivery && !initial.installation.activeReleaseId) initial = { ...initial, installation: { ...initial.installation, delivery: installDelivery } };
       const rawIntent = store.readOperationData(request.operationId, 'intent');
       const intent = rawIntent === undefined ? undefined : parseInstaller('managerRequest', rawIntent);
+      const noOpStop = { schemaVersion: 1, lastResult: initial.lastResult ?? null };
       if (intent && (intent.operationId !== request.operationId || intent.installationId !== this.location.installationId || !['install', 'upgrade', 'start', 'stop', 'restart'].includes(intent.action) || intent.installOllama !== undefined || (intent.action === 'upgrade' && !hash(intent.acceptedOfferId)))) fail('controller-corrupt', 'Stored operation intent is malformed or belongs to another operation');
       if (initial.lastResult?.operationId === request.operationId && !initial.operation && canonicalJson(intent) === canonicalJson(request)) return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: initial.lastResult, retryable: false });
       if (!initial.operation && request.action === 'stop' && canonicalJson(intent) === canonicalJson(request)
-        && store.readOperationData(request.operationId, 'no-op-stop') === true) {
+        && canonicalJson(store.readOperationData(request.operationId, 'no-op-stop')) === canonicalJson(noOpStop)) {
         return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: { operationId: request.operationId, phase: 'stopped' }, retryable: false });
       }
       if (initial.operation && request.action !== 'retry-migration') fail('phase-conflict', 'Unfinished operation requires explicit same-candidate recovery');
@@ -526,7 +527,7 @@ export class InstallerManager {
           await this.#quiesce(active);
         }
         const noOp = active.shutdown === undefined;
-        if (noOp) store.writeOperationData(request.operationId, 'no-op-stop', true, true);
+        if (noOp) store.writeOperationData(request.operationId, 'no-op-stop', noOpStop, true);
         // Keep the confirmed stop that the next start uses to prove prior exit.
         const stopped: OperationRecord = noOp ? { operationId: request.operationId, phase: 'stopped' }
           : { ...active.snapshot.operation!, phase: 'stopped', errorCode: undefined, message: undefined };

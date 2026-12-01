@@ -143,6 +143,7 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
     const started = await f.manager().execute({ ...repeated, operationId: 'start-after-no-op', action: 'start' });
     assert.equal(started.state.phase, 'ready', JSON.stringify(started));
     assert.equal(f.state.activations.length, 1);
+    await assert.rejects(f.manager().execute(repeated), { code: 'operation-conflict' });
   } finally {
     await stopOwnedChildren(children);
     await f.cleanup();

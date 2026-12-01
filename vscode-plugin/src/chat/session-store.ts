@@ -1181,6 +1181,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
             ...session.transcript.slice(tailFrom),
           ];
         }
+        // Preserve the durable cut marker on the SAVED object: a stale supplied clone whose
+        // checkpoint lacks replayFrom must not clear the destination's persisted marker, or a
+        // later stale save would resurrect the discarded rows.
+        if (curMark !== undefined) {
+          session.observerCheckpoint = { ...cur.observerCheckpoint!, replayFrom: sessMark !== undefined ? Math.min(curMark, sessMark) : curMark };
+        }
         const extra = surplusRows(eligible, sessionRows);
         if (extra.length > 0 || sessionRows.length !== session.transcript.length || sessionRows.some((r, i) => r !== session.transcript[i])) {
           // The caller's object gains the destination-surplus rows (a merge, not a collapse), and

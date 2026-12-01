@@ -1875,3 +1875,31 @@ test('createVerifiedStore (two windows): fresh append survives a LONGER cross-wi
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut77-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    const stale = store.get(s.id)!;
+    stale.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(stale);
+    const fresh = store.get(s.id)!;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // Save the stale clone whose checkpoint LACKS replayFrom — the marker must survive.
+    store.save({ ...stale, observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2 } });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the persisted replayFrom marker is preserved, not cleared by the stale clone');
+    assert.deepEqual(reread.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'and the replacement still wins');
+    // A second stale save must still not resurrect 'old' (marker still in force).
+    store.save(stale);
+    assert.deepEqual(createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'a further stale save does not resurrect the discarded row');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

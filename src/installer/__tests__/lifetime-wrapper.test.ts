@@ -13,6 +13,7 @@ import type { LiveAdmissionReference } from '../live-admission.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
 import type { LifetimeEvent } from '../lifetime-wrapper.js';
 import { publishMigrationExit, readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
+import { operationTimeBudgets, qualificationEnvironment, qualificationNodeArguments } from '../operation-time-budgets.mjs';
 import { managerFixture } from './_manager-fixture.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { childLine, spawnFixture, stopOwnedChildren, waitFor } from '../../daemon/tools/__tests__/_proc.js';
@@ -20,6 +21,8 @@ import { childLine, spawnFixture, stopOwnedChildren, waitFor } from '../../daemo
 const managerEntry = fileURLToPath(new URL('./live-admission-fixture.mjs', import.meta.url));
 const leaseEntry = fileURLToPath(new URL('./daemon-data-lease-fixture.mjs', import.meta.url));
 const wrapperEntry = fileURLToPath(new URL('./lifetime-wrapper-fixture.mjs', import.meta.url));
+const budgets = operationTimeBudgets();
+const slowQualification = budgets.profile === 'slow-vm';
 
 test('a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown', { timeout: 30_000 }, async () => {
   const f = await managerFixture(), children: ChildProcess[] = [];
@@ -134,7 +137,9 @@ test('natural and failed migration exit receipts survive manager self-exit witho
   }
 });
 
-test('the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt', { timeout: 120_000 }, async () => {
+test('the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt', {
+  timeout: slowQualification ? budgets.manager.fileMs : 120_000,
+}, async () => {
   const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const entry = join(f.old.directory, f.old.manifest.daemonEntry);
@@ -148,9 +153,11 @@ test('the installed detached wrapper outlives its actual manager parent and unar
     symlinkSync(fileURLToPath(new URL('../../../node_modules', import.meta.url)), dependencies, 'junction');
     f.capture.allowFixtureSymlink(dependencies);
     writeFileSync(join(f.home, 'fixture-unarmed'), 'yes');
-    const manager = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'detached-owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const manager = spawnFixture(process.execPath,
+      qualificationNodeArguments(['--import', 'tsx/esm', managerEntry, 'detached-owner', f.home]),
+      { stdio: ['pipe', 'pipe', 'pipe'], env: qualificationEnvironment(process.env) });
     children.push(manager); f.capture.trackChild(manager);
-    const selected = JSON.parse(await childLine(manager, 30_000)) as {
+    const selected = JSON.parse(await childLine(manager, slowQualification ? budgets.runtime.verificationMs : 30_000)) as {
       admission: LaunchAdmission; reference: LiveAdmissionReference; wrapperPid: number;
       evidence: Extract<LifetimeEvent, {kind: 'ready'}>['evidence'];
     };

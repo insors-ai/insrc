@@ -17,14 +17,15 @@ if (role === 'owner' || role === 'migration-owner' || role === 'detached-owner')
   f.state.observation = { state: 'absent', resourceOwnershipReleased: true,
     evidence: { kind: 'observed-exit', identity: f.state.observation.identity } };
   if (role === 'detached-owner') {
-    f.peers.bundle.open = async (location, releaseId) => (await resolveInstalledControl(location, releaseId, f.target)).candidate;
+    f.peers.bundle.open = async (location, releaseId, integrity) =>
+      (await resolveInstalledControl(location, releaseId, f.target, { integrity })).candidate;
   }
   const method = role === 'migration-owner' ? 'launchMigration' : 'activate';
-  f.peers.lifecycle[method] = async (_candidate, admission, assertLiveOwner) => {
+  f.peers.lifecycle[method] = async (_candidate, admission, assertLiveOwner, integrity) => {
     owner = await openLiveAdmission(f.location, admission, assertLiveOwner, abort.signal);
     // This stdout is a retained private test pipe, never installer output/logs.
     if (role === 'detached-owner') {
-      const prepared = await prepareLifetimeLaunch(f.location, f.target, admission);
+      const prepared = await prepareLifetimeLaunch(f.location, f.target, admission, integrity);
       const wrapper = await prepared.launch(owner.reference, assertLiveOwner);
       wrapper.on('message', event => {
         if (event.kind === 'ready') {

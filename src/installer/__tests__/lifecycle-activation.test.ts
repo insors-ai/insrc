@@ -23,6 +23,8 @@ import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { operationTimeBudgets, qualificationAdmitted } from '../operation-time-budgets.mjs';
 import type { DaemonStatus } from '../../shared/types.js';
 
+const budgets = operationTimeBudgets();
+const activationTimeout = budgets.profile === 'slow-vm' ? budgets.manager.fileMs : 360_000;
 
 async function startIndependentOllama(serveTags = false) {
   const owner = await ownedRuntimeHome('insrc-ollama-peer-');
@@ -77,7 +79,7 @@ async function startIndependentOllama(serveTags = false) {
 }
 
 test('the admitted manager activates the verified private runtime and reconciles only its exact ready incarnation', {
-  timeout: 360_000,
+  timeout: activationTimeout,
 }, async t => {
   const f = await managerFixture();
   const originalMode = process.env['INSRC_MODE'];
@@ -296,7 +298,7 @@ test('the admitted manager activates the verified private runtime and reconciles
 });
 
 test('the full daemon application starts, serves IPC, drains a half-open client, and restarts in an isolated home', {
-  timeout: 360_000, skip: process.platform !== 'darwin' || process.arch !== 'arm64',
+  timeout: activationTimeout, skip: process.platform !== 'darwin' || process.arch !== 'arm64',
 }, async t => {
   const f = await managerFixture();
   const originalMode = process.env['INSRC_MODE'];

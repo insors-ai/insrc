@@ -94,10 +94,12 @@ test('ready commit and lock release precede same terminal installed TUI', { time
 
 test('cancel install failure and post install TUI error preserve correct outcome', async () => {
   for (const mode of ['decline', 'closed', 'closed-progress', 'migration-failure', 'peer-error', 'tui-error', 'stale-readiness', 'busy'] as const) {
-    const f = await setup(); let launches = 0;
+    const upgrading = mode === 'migration-failure';
+    const f = await setup(!upgrading); let launches = 0;
     try {
       if (mode === 'tui-error' || mode === 'stale-readiness') await installedControlFixture(f.location, f.target, f.next, f.capture);
-      const terminal = ui(mode === 'closed' ? [] : ['', '', '', mode === 'decline' ? 'no' : 'yes']);
+      const answers = upgrading ? ['yes', 'yes'] : ['', '', '', mode === 'decline' ? 'no' : 'yes'];
+      const terminal = ui(mode === 'closed' ? [] : answers);
       if (mode === 'closed-progress') terminal.write = () => { const error = new Error('terminal closed'); error.name = 'TerminalClosedError'; throw error; };
       const select: NonNullable<TerminalInstallOptions['select']> = async () => {
         const state = f.manager().inspect(); assert.equal(state.kind, 'present'); if (state.kind === 'present') assert.equal(state.snapshot.lastResult?.phase, 'ready');
@@ -120,6 +122,13 @@ test('cancel install failure and post install TUI error preserve correct outcome
         assert.match(terminal.output.join(''), /--launch-tui/);
       } else {
         assert.equal(result.kind, 'failed'); assert.equal(launches, 0);
+        if (upgrading) {
+          assert.equal(result.errorCode, 'migration-unvalidated');
+          const current = f.manager().inspect();
+          assert.ok(current.kind === 'present');
+          assert.equal(current.snapshot.installation.activeReleaseId, f.old.releaseId);
+          assert.equal(f.state.activations.length, 0);
+        }
         if (mode === 'peer-error') { const persisted = JSON.parse(readFileSync(join(f.home, 'install/controller.json'), 'utf8')); assert.equal(persisted.operation.phase, 'blocked'); assert.equal(persisted.operation.message, 'fixture peer failed'); }
       }
     } finally { await f.cleanup(); }

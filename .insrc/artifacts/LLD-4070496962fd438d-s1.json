@@ -57,7 +57,16 @@
       "references": [],
       "attachments": []
     },
-    "rangeBase": "b5b4388d6e9f0ac31f275266f846ed0a3a992c91"
+    "rangeBase": "b5b4388d6e9f0ac31f275266f846ed0a3a992c91",
+    "questionResolutions": {
+      "qbe0dc946": {
+        "question": "Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?",
+        "status": "resolved",
+        "choice": "One combined follow-up",
+        "rationale": "User chose option A in chat: one combined tracked item covering install, audit and other Claude read-only sessions on untrusted repositories.",
+        "resolvedAt": "2026-12-01T14:42:14.565Z"
+      }
+    }
   },
   "body": {
     "summary": {

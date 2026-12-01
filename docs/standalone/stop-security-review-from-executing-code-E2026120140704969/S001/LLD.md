@@ -339,3 +339,18 @@ Delete the config lookup and the pkg_audit dispatch from the collector, record e
 
 - Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?
 - The reviewer session program itself is still found on the daemon's unfiltered search path. This matters only if the daemon was started with a search path that points into the reviewed repository. Should the session get the same filtering later?
+
+## Resolved questions
+
+- `qbe0dc946` — Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?
+  - **resolved**: One combined follow-up — User chose option A in chat: one combined tracked item covering install, audit and other Claude read-only sessions on untrusted repositories. _(2026-12-01T14:42:14.565Z)_
+
+## Citations
+
+- **[[c1]]** `analyze-bundle` `s1 symbol.locate: where the security review starts programs for dependency audit`
+- **[[c2]]** `analyze-bundle` `s1 usage.example: callers of the collector, the shell helper and the audit tool`
+- **[[c3]]** `analyze-bundle` `s1 data-model.trace: evidence shapes and output mappers`
+- **[[c4]]** `analyze-bundle` `s1 search.text: other programs started by the security review`
+- **[[c5]]** `step-output` `s1 experiment: which repository files execute code, tested on 2026-12-01`
+- **[[c6]]** `step-output` `s1 experiment: settings that stopped execution`
+- **[[c7]]** `analyze-bundle` `s1 test.locate: existing tests to extend`

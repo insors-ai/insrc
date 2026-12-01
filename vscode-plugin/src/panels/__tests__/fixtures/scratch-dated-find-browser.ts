@@ -31,7 +31,47 @@ async function captionBoundary() {
   return true;
  }finally{await pane.dispose();root.remove();}
 }
+async function flatFindStates() {
+ const results: {kind:string;passed:boolean;error?:string}[]=[];
+ for(const kind of ['invalid','projection-error','view-error','reveal-view-error']){
+  const root=document.createElement('main');document.body.append(root);const frames:ScratchEditorToHost[]=[];
+  const id='flat_'+kind.replaceAll('-','_'),pane=new ScratchEditorPane(root,{paneSessionId:id,post:m=>frames.push(m)});
+  let source='# Flat\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nneedlebody.\n';
+  if(kind==='reveal-view-error')source=source.replace('needlebody.',Array.from({length:80},(_,i)=>`Visible padding ${i}.`).join('\n\n')+'\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nneedlebody.');
+  if(kind==='invalid')source+='\n## 2026-12-01\n\n### 2026-12-01T18:30:00.000+05:30\n\nOther body.\n';
+  try{
+   await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:true});
+   if(kind==='invalid')await wait(()=>pane['dated'].state.shape?.kind==='invalid','Current invalid structure');
+   else{
+    await wait(()=>root.querySelectorAll('.scratch-day-toggle').length===(kind==='reveal-view-error'?2:1),'Initial valid flat fault source');
+    if(kind==='projection-error'){
+     pane['dated']['timing'].now=()=>{throw Error('Fixed projection qualification fault');};source+='\nChanged body.\n';
+     await pane.receive({type:'document-state',paneSessionId:id,version:2,digest:await scratchBrowserDigest(source),markdown:source,locked:true});
+     await wait(()=>!!pane['dated'].state.error,'Current projection failure');
+    }else{
+     if(kind==='reveal-view-error'){ensure(pane['datedView'].toggle('2026-11-30'),'Pre-reveal collapse');await wait(()=>root.querySelector('button[data-day="2026-11-30"]')?.getAttribute('aria-expanded')==='false','Pre-reveal collapsed');ensure(root.querySelector('button[data-day="2026-11-30"]')!.getBoundingClientRect().top>innerHeight,'Failure target is genuinely offscreen');}
+     pane['datedView']['button']=()=>{throw Error('Fixed day-view qualification fault');};
+     if(kind!=='reveal-view-error'){pane['datedView'].toggle('2026-12-01');await wait(()=>!!root.querySelector('.scratch-day-status')?.textContent?.includes('Day controls are unavailable'),'Current view failure');}
+    }
+   }
+   if(kind!=='reveal-view-error')ensure(root.querySelectorAll('.scratch-day-hidden').length===0,'Flat error keeps source visible');
+   const diagnostic=root.querySelector('.scratch-day-status')!.textContent;
+   const view=pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx)),doc=view.state.doc,selection=view.state.selection;
+   pane['findButton'].click();const input=pane['findBar'].query;input.value='needlebody';input.dispatchEvent(new Event('input',{bubbles:true}));
+   const find=pane['find'];await wait(()=>{if(find.state.phase==='unavailable')throw Error(kind+': '+JSON.stringify(find.state));return !!find.current&&find.current.result.total===1&&!find.canReveal(find.current);},kind+' flat Find completes');
+   ensure(!!root.querySelector('.scratch-find-current'),'Flat visible match paints');
+   if(kind==='reveal-view-error')ensure(root.querySelector('.scratch-day-status')!.textContent!.includes('Day controls are unavailable')&&root.querySelectorAll('.scratch-day-hidden').length===0,'Current reveal falls back to visible source with diagnostic');
+   else ensure(root.querySelector('.scratch-day-status')!.textContent===diagnostic,'Find preserves current day diagnostic');
+   ensure(view.state.doc===doc&&view.state.selection===selection&&pane['state']!.markdown===source&&document.activeElement===input,'Flat Find preserves source selection and input focus');
+   ensure(!frames.some(m=>['draft','validate-draft','save','send-selection'].includes(m.type)),'Flat Find has no source actions');
+   results.push({kind,passed:true});
+  }catch(error){results.push({kind,passed:false,error:String(error)});}
+  finally{await pane.dispose();root.remove();}
+ }
+ ensure(results.every(r=>r.passed),'Flat Find states: '+JSON.stringify(results));return true;
+}
 async function run() {
+ const flatStates=await flatFindStates();
  const boundaryCaption=await captionBoundary();
  const root = document.createElement('main'); document.body.append(root);
  const frames: ScratchEditorToHost[] = [];
@@ -129,7 +169,7 @@ async function run() {
   ensure(!await days.reveal(codeAt+1, stale, () => true, new AbortController().signal, performance.now()+2000), 'Different Doc refuses');
   ensure(view.state.doc === doc && view.state.selection === selection && pane['crepe']!.getMarkdown() === markdown, 'All presentation operations preserve document selection and serialization');
   ensure(!frames.some(f => ['save','send-selection'].includes(f.type)), 'No implicit Save or Send');
-  return { boundaryCaption, fullCount:7, unsaved:true, hiddenProseCaptionCode:true, canonicalHeadings:true, revokedLive:true, passive:true, targetOnly:true, locked:true, foldedGap:true, noRescan, canceled:true, noLatentPreference:true, stale:true, focus:document.activeElement===finalFocus, sourceUnchanged:true };
+  return { flatStates, boundaryCaption, fullCount:7, unsaved:true, hiddenProseCaptionCode:true, canonicalHeadings:true, revokedLive:true, passive:true, targetOnly:true, locked:true, foldedGap:true, noRescan, canceled:true, noLatentPreference:true, stale:true, focus:document.activeElement===finalFocus, sourceUnchanged:true };
  } finally { await pane.dispose(); }
 }
 void run().then(value => { const p=document.createElement('pre');p.id='scratch-result';p.textContent=JSON.stringify(value);document.body.append(p); }).catch(error => { const p=document.createElement('pre');p.id='scratch-error';p.textContent=String(error?.stack??error);document.body.append(p); });

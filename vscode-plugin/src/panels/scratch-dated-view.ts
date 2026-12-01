@@ -20,6 +20,7 @@ export class ScratchDatedView {
   private composing = false;
   private notice = '';
   private stopped = false;
+  private failed = false;
   private cancelWork: (() => void) | undefined;
   private cancelReveal: (() => void) | undefined;
   constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; announce(message: string, kind: 'pending' | 'error' | 'info'): void; clear(message: string): void }) {}
@@ -35,7 +36,7 @@ export class ScratchDatedView {
     },
   });
   project(value: ScratchDatedProjectionState): void {
-    this.projection = value;
+    this.projection = value; this.failed = false;
     this.ready = undefined; this.decorations = DecorationSet.empty; this.groups = [];
     if (value.error) this.announce(value.error, 'error');
     else if (value.document && !value.shape) this.announce('Preparing day sections. All content remains visible; wait before using day controls.', 'pending');
@@ -46,7 +47,7 @@ export class ScratchDatedView {
     }
     this.rebuild();
   }
-  documentReplaced(): void { this.collapsed.clear(); this.buttons.clear(); this.ready = undefined; this.rebuild(); }
+  documentReplaced(): void { this.failed = false; this.collapsed.clear(); this.buttons.clear(); this.ready = undefined; this.rebuild(); }
   modeChanged(): void { for (const button of this.buttons.values()) button.disabled = this.deps.busy(); }
   expand(key: string): void {
     if (!this.collapsed.delete(key)) return;
@@ -65,8 +66,12 @@ export class ScratchDatedView {
   /** No preference changes until an authorized expansion actually publishes. */
   async reveal(position: number, document: ProseNode, authorized: () => boolean, signal: AbortSignal, deadline: number): Promise<boolean> {
     const current = () => !this.stopped && !signal.aborted && performance.now() < deadline && this.view?.state.doc === document && authorized();
-    while (current() && (this.ready !== document || this.deps.busy())) await this.wait(signal, deadline);
+    const flat = () => this.projection?.document === document && (this.projection.shape?.kind === 'invalid' || !!this.projection.error || this.failed);
+    while (current() && (this.deps.busy() || this.ready !== document && !flat())) await this.wait(signal, deadline);
     if (!current()) return false;
+    // Invalid/unavailable grouping has already removed hiding. Keep ordinary
+    // Find usable over visible source without clearing its repair diagnostic.
+    if (flat()) return true;
     const group = this.groups.find(group => position >= group.from && position < group.to);
     if (!group || !this.collapsed.has(group.key)) return true;
     const expanded = await new Promise<boolean>(resolve => {
@@ -76,7 +81,7 @@ export class ScratchDatedView {
       signal.addEventListener('abort', aborted, { once: true });
       this.rebuild({ key: group.key, current, complete: done });
     });
-    if (!expanded || !current()) return false;
+    if (!current() || !expanded && !flat()) return false;
     await this.wait(signal, deadline); if (!current()) return false;
     await this.wait(signal, deadline); return current();
   }
@@ -117,7 +122,7 @@ export class ScratchDatedView {
     queueMicrotask(() => { if (!current()) { request?.complete(false); if (this.cancelReveal === cancel) this.cancelReveal = undefined; return; }
       void this.build(shape, current, collapsed).then(() => request?.complete(current() && this.ready === shape.document && !this.collapsed.has(request.key))).catch(() => {
       if (!current()) return;
-      this.ready = undefined; this.decorations = DecorationSet.empty; this.collapsed.clear(); this.deps.hidden.replace(new Set());
+      this.failed = true; this.ready = undefined; this.decorations = DecorationSet.empty; this.collapsed.clear(); this.deps.hidden.replace(new Set());
       this.announce('Day controls are unavailable. Edit the note or reopen this pane to retry. All content remains visible.', 'error'); this.paint();
       request?.complete(false);
     }).finally(() => { if (this.cancelReveal === cancel) this.cancelReveal = undefined; }); });

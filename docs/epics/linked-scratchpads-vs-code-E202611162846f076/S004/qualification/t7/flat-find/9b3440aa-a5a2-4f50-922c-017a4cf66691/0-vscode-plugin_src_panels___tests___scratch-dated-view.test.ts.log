@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe
+ok 1 - day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe
+  ---
+  duration_ms: 2308.392365
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2469.87342

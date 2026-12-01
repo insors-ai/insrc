@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: actual nested CodeMirror folds reveal exact current Find highlights while locked and editable
+ok 1 - actual nested CodeMirror folds reveal exact current Find highlights while locked and editable
+  ---
+  duration_ms: 5225.589836
+  type: 'test'
+  ...
+# Subtest: lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection
+ok 2 - lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection
+  ---
+  duration_ms: 0.154657
+  type: 'test'
+  ...
+# Subtest: day expansion code mounting and viewport replies share one bounded navigation deadline
+ok 3 - day expansion code mounting and viewport replies share one bounded navigation deadline
+  ---
+  duration_ms: 0.099555
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5387.865357

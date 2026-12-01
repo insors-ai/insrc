@@ -1,0 +1,38 @@
+{
+  "task": "s4/t7",
+  "status": "consolidated self-check passed; registered gate3 required",
+  "epicImpact": {
+    "s1": "Source/proof/native authority and metadata-only behavior unchanged.",
+    "s2": "Saved-only index/title/preview unchanged.",
+    "s3": "Preserve ordinary Find in confirmed all-visible invalid/error state while retaining busy/current/abort/deadline checks."
+  },
+  "reproduction": "464dd802-3a1f-4932-ac99-775ad8073948: invalid, projection-error and view-error each become unavailable despite visible source.",
+  "fix": [
+    "Day view retains a current-view failure flag, reset on new projection/replacement.",
+    "Only confirmed current-Doc invalid/projection-error/view-error flat states bypass day readiness; pending and active creation still wait under original2s deadline.",
+    "A current reveal whose day-view build fails may continue through bounded layout after hiding is removed. Canceled/stale requests still refuse.",
+    "Keep original repair/failure diagnostic and no source/selection/focus/Save/Send mutation."
+  ],
+  "passingRuns": {
+    "affectedSixFiles": "9b3440aa-a5a2-4f50-922c-017a4cf66691",
+    "finalOffscreenFind": "6bc5841e-036e-4604-a393-d05f9508032d"
+  },
+  "cases": [
+    "Invalid duplicate day source remains flat and searchable.",
+    "Current projection failure remains flat and searchable.",
+    "Current day-view build failure remains flat and searchable.",
+    "Failure triggered by revealing a genuinely offscreen collapsed day continues Find over visible source.",
+    "Previously corrected caption atom at exclusive day boundary still expands exact owner.",
+    "All existing dated Find counts, no-rescan windows, stale/revoked requests, shared deadlines, native button/hidden guards and production code/caption/IME/shortcut regressions pass.",
+    "Scoped webview noEmit typecheck clean."
+  ],
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "3abc1026c31305edb87badffc376aa3b014497f5e09ca61b6623e56363a2b96f",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "65ff7ea66d9f0874ef67600340290f82a4087207789609f69b4325c43c068b36"
+  },
+  "requalification": [
+    "Task8 affected regressions and registered gate must refresh.",
+    "Task9 package/current-native-restore binding and registered gate must refresh. Prior freezes/native results remain historical.",
+    "Tasks10/11 final cohorts have not started."
+  ]
+}

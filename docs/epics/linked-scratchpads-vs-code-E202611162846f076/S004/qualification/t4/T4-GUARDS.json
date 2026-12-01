@@ -43,12 +43,13 @@
     "selection": "Normalize exact full visible-entry/document selections with complete final-ancestor containment proof; partial marker selections still refused.",
     "codeRejection": "Reuse existing observer rejection/resynchronization path; focused public CodeMirror dispatch verifies actual guard refusal and restoration. First inactive CM probe did not forward and was corrected, with failures retained.",
     "crossPane": "Concurrent canonical update freezes pending pane preserving full draft while clean sibling independently receives source; canonical heading visibility and exact Find offsets checked.",
-    "portableAudit": "Source hashes + fresh minified editor/worker/CSS byte equality; Node worker parse/minification hash with syntax transforms disabled avoids only checkout-path comments.",
+    "portableAudit": "Gate2 correctly refused host-worker byte mismatch between isolated and registered builds. Fresh native qualification of actual registered-checkout runtime passed; audit now requires exact raw worker bytes with no normalization/equivalence assumption.",
     "auditRun": "95ca0432-2176-468c-9aee-a4d3633c3dfa",
     "typecheck": {
       "backend": 0,
       "vscode": 0
     },
-    "cleanup": "Native owned process disposal confirmed/closed; no evidenceError. Audit and live assertions require it."
+    "cleanup": "Native owned process disposal confirmed/closed; no evidenceError. Audit and live assertions require it.",
+    "registeredNativeRun": "28ed2ff8-f219-4a57-aa04-0e15e8918944"
   }
 }

@@ -48,6 +48,5 @@
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-host-worker-bundle.ts": "064b8afcc27987fd4445dd084970fd92e4146c07cf0e494f72fc560fd25f8e16",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3"
   },
-  "hostWorkerParsedHash": "1957911fec9802deffd744b6f5705fbdfd7136b003db99058507e69bb7c9da1b",
-  "hostWorkerRawHash": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090"
+  "workerBinding": "Exact raw worker bytes of actual qualified registered-checkout runtime; changed namespace requires fresh native qualification."
 }

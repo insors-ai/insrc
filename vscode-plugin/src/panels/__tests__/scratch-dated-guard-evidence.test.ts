@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transform } from 'esbuild';
 import { scratchHostWorkerBytes } from './fixtures/scratch-host-worker-bundle.js';
 import { DATED_SEAMS_SOURCE } from './fixtures/scratch-dated-seams-source.js';
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -31,10 +30,8 @@ test('dated guard native evidence binds current product and driver source to tru
     const { bundleScratchEditor } = await import('../../../esbuild.mjs');
     await bundleScratchEditor(dir);
     for (const name of ['editor.js', 'editor.css', 'validator.js', 'find-worker.js']) assert.equal(digest(await readFile(join(dir, name))), report.runtimeAssets[`scratch-editor/${name}`], name);
-    // Node bundle path comments differ between isolated and canonical roots.
-    // Parse/minify whitespace+identifiers in both, with syntax transforms off;
-    // retain raw actual-run hash separately in the native report.
-    const worker = await transform(Buffer.from(await scratchHostWorkerBytes()).toString('utf8'), { minifyWhitespace: true, minifyIdentifiers: true, minifySyntax: false, legalComments: 'none' });
-    assert.equal(digest(worker.code), manifest.hostWorkerParsedHash);
+    // Validate the exact qualified worker bytes. A different namespace or
+    // build needs fresh native proof; no semantic-equivalence assumption.
+    assert.equal(digest(await scratchHostWorkerBytes()), report.runtimeAssets['scratch-validation-host-worker.js']);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

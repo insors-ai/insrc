@@ -161,7 +161,7 @@ Run at 2026-12-01T18:43:31.588Z on commit `0075bb277`. Tests check: **passed**. 
 
 ## t7
 
-Run at 2026-12-01T19:34:25.370Z on commit `69b5af742`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T19:43:37.280Z on commit `d20a1e163`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: FindDayReveal**
 
@@ -180,7 +180,7 @@ Run at 2026-12-01T19:34:25.370Z on commit `69b5af742`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` | 0 | 2 | 2.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` | 0 | 2 | 3.8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 3 | 5.6 s |  |
 
 ## t8

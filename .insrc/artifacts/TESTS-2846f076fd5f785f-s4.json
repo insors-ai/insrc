@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 17,
-        "contentHash": "8eeee5cb8bbfb1097ef63f29eb04f48a37829ce2b862b3d5ed286c0fd52c7798",
-        "at": "2026-12-01T19:34:25.517Z",
+        "number": 18,
+        "contentHash": "8bcdae2e1b73afc89a4e10bb775b8831f57024400c82ac04022687692c69fd30",
+        "at": "2026-12-01T19:43:37.435Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T19:34:25.370Z",
+    "updatedAt": "2026-12-01T19:43:37.280Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 17
+    "revision": 18
   },
   "body": {
     "tasks": [
@@ -547,8 +547,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "69b5af742",
-        "ranAt": "2026-12-01T19:34:25.370Z",
+        "commit": "d20a1e163",
+        "ranAt": "2026-12-01T19:43:37.280Z",
         "testsPassed": true,
         "tests": [
           {
@@ -588,7 +588,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2655,
+            "durationMs": 3758,
             "titles": [
               {
                 "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
@@ -605,7 +605,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 5626,
+            "durationMs": 5627,
             "titles": [
               {
                 "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",

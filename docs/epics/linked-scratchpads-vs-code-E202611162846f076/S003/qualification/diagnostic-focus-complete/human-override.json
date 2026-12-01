@@ -1,0 +1,39 @@
+{
+  "approved": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
+      "result": {
+        "workflow": "build",
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
+        "approvedAt": "2026-12-01T11:22:48.049Z"
+      }
+    }
+  ],
+  "skipped": [],
+  "codeReview": [],
+  "followOn": [
+    {
+      "kind": "story-completion",
+      "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
+      "ok": true,
+      "note": "EPIC-2846f076fd5f785f is waiting for its Stories",
+      "completed": [
+        "STORY-2846f076fd5f785f-s3"
+      ]
+    },
+    {
+      "kind": "tracker-attach",
+      "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
+      "ok": true,
+      "attach": {
+        "attached": [
+          "https://github.com/insors-ai/insrc/blob/ad957c9617bd1768f91b7c9894756dd138bcc595/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/BUILD.md",
+          "https://github.com/insors-ai/insrc/blob/ad957c9617bd1768f91b7c9894756dd138bcc595/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/TESTS.md"
+        ],
+        "reconciled": [],
+        "skipped": [],
+        "failed": []
+      }
+    }
+  ]
+}

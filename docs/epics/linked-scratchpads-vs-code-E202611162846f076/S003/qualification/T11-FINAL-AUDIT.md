@@ -49,3 +49,7 @@ Both search-only preliminary floor/current performance runs passed but are super
 The requested diagnostic-read source defect is fixed, but build acceptance remains blocked by this latency failure and the previously disclosed historical task-order exception. Final human approval remains pending.
 
 Registered correction outcome: transport timed out, then late BUILD24 recorded task10failed. TESTS28 records the mandatory live qualification groups as failed/incomplete. The late reason is floor acknowledgement latency failure, corrected current-host qualification missing after the mandatory stop, and historical task11ordering. The diagnostic-focus source correction and its regression tests pass; no human approval was applied. See diagnostic-focus-complete/registered-gate.json.
+
+## Human override approval
+
+BUILD24 was approved with an explicit human override at 2026-12-01T11:22:48.049Z; S003 completed through the registered approval tool. The latency failure, withheld current-host qualification, failed task verdicts and historical ordering exception remain recorded. This is not a passing performance qualification. Epic completion remains separate.

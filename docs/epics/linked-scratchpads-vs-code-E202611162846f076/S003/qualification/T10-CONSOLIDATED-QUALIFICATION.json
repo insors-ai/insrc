@@ -3062,5 +3062,13 @@
       ],
       "evidenceCommit": "a44165c97"
     }
+  },
+  "humanOverrideApproval": {
+    "BUILDRevision": 24,
+    "approvedAt": "2026-12-01T11:22:48.049Z",
+    "overrideReason": "Explicit human approval in chat: 'approved with override', reaffirmed because code review is unavailable. Apply to BUILD-2846f076fd5f785f-s3 revision24. The unavailable CR also causes insrc_present's stale tracked-BUILD pending filter to return notPending (pending.ts requires a CR sibling); user reaffirmed overriding that disabled-review dependency. Preserve and disclose mandatory floor typing p95ack1991.5ms>1500ms, latest resumed1829.6ms>1500ms, withheld corrected current-host qualification, failed t10/t11 verdicts, and historical task11 admission explicitly authorized by the user before task10actualpass. Diagnostic-focus source correction and regression/native checks are recorded; latency remains unresolved. This is human override approval, not a fabricated passing validation or an implementation of deferred ISSUE-ccf85890d1e5dd27.",
+    "storyStatus": "completed",
+    "qualificationPassed": false,
+    "unresolved": "Floor typingp95ack1991.5ms exceeds1500ms; corrected current-host qualification withheld; failed task verdicts retained."
   }
 }

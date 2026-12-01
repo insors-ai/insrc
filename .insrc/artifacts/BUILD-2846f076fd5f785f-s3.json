@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 24,
         "contentHash": "874bb9b9a6acdf3ddc240f0f8441d9e1bc6a1aac14dc055b484c9ac13045ec46",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 24,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T11:22:48.049Z",
+        "override": {
+          "reason": "Explicit human approval in chat: 'approved with override', reaffirmed because code review is unavailable. Apply to BUILD-2846f076fd5f785f-s3 revision24. The unavailable CR also causes insrc_present's stale tracked-BUILD pending filter to return notPending (pending.ts requires a CR sibling); user reaffirmed overriding that disabled-review dependency. Preserve and disclose mandatory floor typing p95ack1991.5ms>1500ms, latest resumed1829.6ms>1500ms, withheld corrected current-host qualification, failed t10/t11 verdicts, and historical task11 admission explicitly authorized by the user before task10actualpass. Diagnostic-focus source correction and regression/native checks are recorded; latency remains unresolved. This is human override approval, not a fabricated passing validation or an implementation of deferred ISSUE-ccf85890d1e5dd27."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-fc003690-b40e-4c7a-a310-449fc9cc593a",

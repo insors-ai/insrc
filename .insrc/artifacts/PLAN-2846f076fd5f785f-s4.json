@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796135527901-0479sb",
+    "runId": "wf-1796146891122-m32zw1",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-01T14:36:17.412Z",
+    "createdAt": "2026-12-01T17:43:25.779Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,21 +15,21 @@
         }
       ]
     },
-    "elapsedMs": 247027,
+    "elapsedMs": 110178,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s4",
-    "lldRunId": "wf-1796135061174-gpmrkx",
-    "lldEffectiveHash": "1fae0a716ee60988e9b7fb989dda6293e56170954b967d780c333395f3ea652d",
+    "lldRunId": "wf-1796145152357-xxh4td",
+    "lldEffectiveHash": "5633fd94ad12c7fe43b57bbd72ecc98bd227f07c11b14aef76fc601b4eb0fe04",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "8dca6417eaa6f0f9c45d82661b874033d7fd7c28feddac7caf8147361e5e3290",
-        "at": "2026-12-01T14:36:18.186Z",
+        "number": 2,
+        "contentHash": "e34eeade9787bbc4638f0d63208e46b35ca8a2796c146af3465b3b5e24c1f719",
+        "at": "2026-12-01T17:43:27.106Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,27 +38,27 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-01T14:37:03.493Z"
+        "at": "2026-12-01T17:47:54.417Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "1ef6e35dfbecac6f412b45d919325c987081845a"
+    "revision": 2,
+    "rangeBase": "c52f8146ed3663dbfaa37de0cd63904d990251d7"
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Build dated scratchpad entries through eleven ordered tasks, beginning with a bounded public-editor compatibility gate and preserving the existing native document, source verification and live Find. Implement original-date blocks, guarded top insertion from the bottom edit icon, safe day collapse and source-preserving legacy conversion before package, native and full-bound qualification. The inherited S003 timing failure stays visible; final evidence records real failures and withheld cohorts instead of repeating unchanged retries or assuming the previous override is a pass."
+      "prose": "Resume S004's eleven-task build against approved HLD8 and LLD2. Keep tasks1–4 passing records and all failed attempts; extend open task5 with canonical eligible empty-root-paragraph encoding/admission, exact source-preserving bottom-button creation and isolated native history. Refresh affected cross-story, package and native/full-bound evidence without changing source/proof authority, workloads or inherited failure disclosure. The workflow accepts unit/integration/live/smoke task labels; LLD contract checks therefore run under integration with their exact subject coverage retained."
     },
     "tasks": [
       {
@@ -184,7 +184,7 @@
       {
         "id": "t5",
         "title": "Add bottom edit action and source-preserving first entry creation",
-        "summary": "Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation.",
+        "summary": "Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation. Include the narrowly approved S001-owned shared codec/source-admission compatibility repair; no ownership transfer or generic HTML support.",
         "size": "M",
         "order": 5,
         "dependsOn": [
@@ -195,7 +195,14 @@
           "Revalidate pane/session/current Doc/version/digest/admission/conflict/deletion/disposal/IME after awaits and before one timestamp capture/dispatch; duplicate clicks and stale replies never duplicate entries.",
           "Keep H1 first; add/reuse correct original-day section and insert before older entries; first explicit conversion adds Undated before unchanged legacy body only when nonempty.",
           "One isolated history event, no automatic Save/Send; focus empty body, expand target day and keep edit mode; rejected source preserves complete draft with existing recovery.",
-          "Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication."
+          "Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication.",
+          "Wrap public paragraphSchema via the shared configureScratchSchema for renderer and configured worker. Empty root paragraphs qualify only after an immediate meaningful root sibling or canonical-marker chain. Delegate truly empty/leading/nested list/quote/table behavior unchanged; no new schema node or vendor-private patch.",
+          "Emit/admit only exact standalone column1 <br /> on a full physical LF/CRLF line in approved root context. Preserve raw fingerprints/spans and both independent checks. Refuse every other HTML form, attributes/comments/scripts, spacing/case aliases, indentation and inline/nested forms; never weaken exact intended-document equivalence.",
+          "Anchor insertion to raw-source root AST heading offsets verified by occurrence order/depth/plain value against the current PM projection; no string-search offsets. Preserve all original prefix/suffix bytes, BOM at start, wrappers, spaces, Unicode and EOL. Add only required date/entry/Undated headings, canonical empty body and separators; ambiguous/stale anchors abort.",
+          "Bind exact raw candidate to the internally constructed creation transaction's private beforeDoc/afterDoc/steps identity, consumed once; no arbitrary allow method, forged metadata, inherited/appended exemption or replay. Normal source staging and configured/native proof gates remain mandatory.",
+          "Freeze body editing while creation awaits exact canonical confirmation/refusal, expedite using existing flush, then restore edit mode and focus empty body. Immediate typing must remain separate from creation's native Undo event. Refusal retains complete recovery draft; no duplicate insertion, automatic Save/Send or silent retry.",
+          "Retain header-only/intended-empty-body refusal as a negative test; prove positive exact empty-body roundtrip and typing replacement. Cover empty/title-only/legacy/existing-day notes, consecutive markers, nested/hostile forms, CRLF/BOM/astral/combining text and final1MiB/2MiB expansion overflow.",
+          "Within task5, stop on failure: first prove positive renderer/configured-worker/independent-source admission plus hostile/nested/truly-empty negatives; then qualify exact source candidate, native authority and isolated history before broad creation UI. A parsing-only prototype is not task acceptance."
         ],
         "derivedFrom": [
           "c1",
@@ -287,7 +294,8 @@
           "Run LLD mapped pure/browser/integration tests with independent date/source/range oracles and actual production configured workers; verify no rewrite on open and exact legacy round trip.",
           "Retain S001 native ownership/proof/lock/Save/Undo/autosave/recovery/conflict/selection-Send behaviors and S002 saved-only H1/title/3linepreview/relevance/caps/delete semantics.",
           "Retain all original S003 projection/anchor/worker/caption/code/viewport/IME/modifier/revoked-reveal regressions; exact canonical text and protected source bytes remain unchanged where unedited.",
-          "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass."
+          "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass.",
+          "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence."
         ],
         "derivedFrom": [
           "c1",
@@ -319,7 +327,8 @@
           "Inspect actual VSIX bytes and emitted runtime for required fixed local assets/worker references, no test instrumentation/new cloud access or vendor-private patches; normal activation supports unchanged protocol.",
           "Portable SHA/provenance source fixtures demonstrate old-version read without open-time rewrite and new-version return without data loss; no dependency on worktree-only Git commits.",
           "Document rollback leaves date headings as standard Markdown; no automated timestamp removal or data rewrite and refused syntax keeps complete source/draft.",
-          "Freeze final product/runtime/corpus/tool hashes before native/performance cohorts; any later source change invalidates affected downstream evidence and triggers only necessary requalification."
+          "Freeze final product/runtime/corpus/tool hashes before native/performance cohorts; any later source change invalidates affected downstream evidence and triggers only necessary requalification.",
+          "Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration."
         ],
         "derivedFrom": [
           "c1",
@@ -350,7 +359,8 @@
           "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
           "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
           "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
-          "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes."
+          "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
+          "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance."
         ],
         "derivedFrom": [
           "c1",
@@ -478,7 +488,31 @@
         ]
       },
       {
-        "lldStrategyItem": "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave",
+        "lldStrategyItem": "GuardedHistoryAndForgedMetadata: retain PLAN's task4 group for private canonical/history identities, forged/appended metadata and exact native inverses",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "CanceledDayRevealAndViewportWindows: retain PLAN's task7 group for revocation/cancel/viewport safety",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "CreationSourceFidelity amendment: real configured renderer/worker root empty paragraph roundtrip; empty source; leading/noneligible/nested/list/table shapes; consecutive marker chain; all HTML aliases/attributes/inline/nested/script/comment hostile forms refuse. Raw BOM/LF/CRLF/Unicode/escaping/legacy wrapper bytes remain exact; header-only draft with intended empty paragraph must still refuse; size expansion tested at/beyond final1MiB and2MiB",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "BottomIconCreation amendment: one-shot candidate identity/replay/append forgery, ambiguous heading offsets, duplicate headings in code/Undated, post-await external edit and local flush version change; freeze typing until canonical confirmation, isolate history, then focus editable empty paragraph",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes.",
         "coveredByTaskIds": [
           "t10"
         ]
@@ -496,21 +530,27 @@
         ]
       },
       {
-        "lldStrategyItem": "PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC",
+        "lldStrategyItem": "PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC Bind raw current host-worker bytes and packaged renderer/configured-worker bytes to this codec repair.",
         "coveredByTaskIds": [
           "t9"
         ]
       },
       {
-        "lldStrategyItem": "SavedListDateContent: H1 title remains source, saved-only generation changes after actual save, exact3linepreview/search includes standard dated headings with unchanged caps/ranking",
+        "lldStrategyItem": "SavedListDateContent: H1 title remains source, saved-only generation changes after actual save, exact3linepreview/search includes standard dated headings with unchanged caps/ranking Canonical <br /> remains raw saved text and can match a raw-source query; live Find does not gain literal tag text.",
         "coveredByTaskIds": [
           "t8"
         ]
       },
       {
-        "lldStrategyItem": "RollbackDatedMarkdown: old editor reads portable dated source without open-time rewrite, return to new editor preserves content, refused old syntax keeps original source/draft, portable fixtures not Git-only commits",
+        "lldStrategyItem": "RollbackDatedMarkdown: old editor reads portable dated source without open-time rewrite, return to new editor preserves content, refused old syntax keeps original source/draft, portable fixtures not Git-only commits Older rich client may refuse the new narrow subset and fall back to existing text editor; prove original bytes retained, never strip markers.",
         "coveredByTaskIds": [
           "t9"
+        ]
+      },
+      {
+        "lldStrategyItem": "FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets.",
+        "coveredByTaskIds": [
+          "t11"
         ]
       }
     ],
@@ -521,20 +561,13 @@
         "s2",
         "s3"
       ],
-      "findings": "Fresh plan-stage read-back confirms S004 LLD1 approved, S001 BUILD69/TESTS71 completed, S002 BUILD47/TESTS47 completed and S003 BUILD24/TESTS28 completed by human override; task verdicts t10/t11 remain false. Epic impact: S001 completed BUILD69(24/24 tasks passed) owns Milkdown single pane, native .md TextDocument, proof/intent/base/version checks, native Undo/Redo/Save/autosave,300ms idle validation,1MiB source/2MiB bridge, lock/pencil, explicit click-only Send and full draft/recovery/conflict safeguards. S004 touches note content/rendering and must compose with these owners; no rewrite-on-open, weakened fidelity or independent document. S002 completed BUILD47(16/16 passed) owns saved-only daemon index/list, complete title/body relevance, visible128-char titles,3-line previews,20-list/10-menu caps and deletion safety; entry creation never creates a new note identity or indexes unsaved content. Date syntax affects previews/search and requires regression checks; sc3/daemon metadata ownership stays unchanged. S003 completed BUILD24 by explicit human override: t1-t9 passed,t10/t11 failed, original133 Find rows passed but corrected floor ordinary typing p95ack1991.5ms>1500ms, resumed1829.6ms>1500ms; median render108.85ms passed, corrected current qualification withheld. Full match counts, immutable live PM mapping, bounded workers, anchor handling, folded/lazy code/captions and reveal remain; collapsed day sections must integrate with these, never skip hidden matches or reorder DOM independently of source mapping. Preserve original exceptions including historical task11 ordering; deferred validation-outcome retrieval ISSUE remains separate. Earlier passing timings are superseded for corrected harness and do not establish a passing baseline. HLD references to still-open task10 are historical relative to completed lifecycle/override. Stay outside S005 links, S006 backlinks, S007 durable identity/archive/repo metadata, S008 context attachments, S009 promotion and S010 tags/templates.",
+      "findings": "S001 owns the shared codec, admission, source/native history and independent verification; HLD8 authorizes only the narrow empty-root-paragraph repair during open S004 task5. S002 retains saved raw-source matching and first three physical body lines, including canonical marker text where present. S003 retains live rendered-text Find and its day-reveal adapter; empty paragraphs add no literal marker text. S003 completed by human override with recorded task10/11 failures, including ordinary p95 1991.5ms and resumed 1829.6ms against unchanged 1500ms. S004 tasks1–4 passes and all attempts remain historical; changed codec/runtime requires current affected requalification, not reset or acceptance by prototype. Fresh plan pass reopened S001/S002/S003 BUILD summaries: S001 current source8dbbe9af8 qualification remains historical; S002 t16 source-bound wrapper size repair and saved-only semantics remain unchanged; S003 diagnostic-focus harness correction and its failed40typing/withheld-current cohort are retained. Existing S004 t1–4 modules are reused, not rebuilt off-ledger.",
       "sources": [
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/TESTS.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/human-override.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md"
+        ".insrc/artifacts/BUILD-2846f076fd5f785f-s4.json",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
       ]
     }
   },
@@ -543,7 +576,7 @@
       "id": "c1",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md",
-      "quotedText": "Approved S004 LLD1: dated-entry grammar/models, errors/edges, full validation/test strategy and migration; one source-authorized native document."
+      "quotedText": "Approved S004 LLD2: dated-entry grammar/models, errors/edges, full validation/test strategy and migration; one source-authorized native document."
     },
     {
       "id": "c2",

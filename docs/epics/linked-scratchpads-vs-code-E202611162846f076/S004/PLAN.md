@@ -5,10 +5,10 @@
 ## Summary
 
 **Epic:** `linked-scratchpads-vs-code`
-**LLD run:** `wf-1796135061174-gpmrkx`
-**LLD effective hash:** `1fae0a716ee6...`
+**LLD run:** `wf-1796145152357-xxh4td`
+**LLD effective hash:** `5633fd94ad12...`
 
-Build dated scratchpad entries through eleven ordered tasks, beginning with a bounded public-editor compatibility gate and preserving the existing native document, source verification and live Find. Implement original-date blocks, guarded top insertion from the bottom edit icon, safe day collapse and source-preserving legacy conversion before package, native and full-bound qualification. The inherited S003 timing failure stays visible; final evidence records real failures and withheld cohorts instead of repeating unchanged retries or assuming the previous override is a pass.
+Resume S004's eleven-task build against approved HLD8 and LLD2. Keep tasks1–4 passing records and all failed attempts; extend open task5 with canonical eligible empty-root-paragraph encoding/admission, exact source-preserving bottom-button creation and isolated native history. Refresh affected cross-story, package and native/full-bound evidence without changing source/proof authority, workloads or inherited failure disclosure. The workflow accepts unit/integration/live/smoke task labels; LLD contract checks therefore run under integration with their exact subject coverage retained.
 
 ## Contents
 
@@ -21,37 +21,30 @@ Build dated scratchpad entries through eleven ordered tasks, beginning with a bo
 
 **Stories covered:** `s1`, `s2`, `s3`
 
-Fresh plan-stage read-back confirms S004 LLD1 approved, S001 BUILD69/TESTS71 completed, S002 BUILD47/TESTS47 completed and S003 BUILD24/TESTS28 completed by human override; task verdicts t10/t11 remain false. Epic impact: S001 completed BUILD69(24/24 tasks passed) owns Milkdown single pane, native .md TextDocument, proof/intent/base/version checks, native Undo/Redo/Save/autosave,300ms idle validation,1MiB source/2MiB bridge, lock/pencil, explicit click-only Send and full draft/recovery/conflict safeguards. S004 touches note content/rendering and must compose with these owners; no rewrite-on-open, weakened fidelity or independent document. S002 completed BUILD47(16/16 passed) owns saved-only daemon index/list, complete title/body relevance, visible128-char titles,3-line previews,20-list/10-menu caps and deletion safety; entry creation never creates a new note identity or indexes unsaved content. Date syntax affects previews/search and requires regression checks; sc3/daemon metadata ownership stays unchanged. S003 completed BUILD24 by explicit human override: t1-t9 passed,t10/t11 failed, original133 Find rows passed but corrected floor ordinary typing p95ack1991.5ms>1500ms, resumed1829.6ms>1500ms; median render108.85ms passed, corrected current qualification withheld. Full match counts, immutable live PM mapping, bounded workers, anchor handling, folded/lazy code/captions and reveal remain; collapsed day sections must integrate with these, never skip hidden matches or reorder DOM independently of source mapping. Preserve original exceptions including historical task11 ordering; deferred validation-outcome retrieval ISSUE remains separate. Earlier passing timings are superseded for corrected harness and do not establish a passing baseline. HLD references to still-open task10 are historical relative to completed lifecycle/override. Stay outside S005 links, S006 backlinks, S007 durable identity/archive/repo metadata, S008 context attachments, S009 promotion and S010 tags/templates.
+S001 owns the shared codec, admission, source/native history and independent verification; HLD8 authorizes only the narrow empty-root-paragraph repair during open S004 task5. S002 retains saved raw-source matching and first three physical body lines, including canonical marker text where present. S003 retains live rendered-text Find and its day-reveal adapter; empty paragraphs add no literal marker text. S003 completed by human override with recorded task10/11 failures, including ordinary p95 1991.5ms and resumed 1829.6ms against unchanged 1500ms. S004 tasks1–4 passes and all attempts remain historical; changed codec/runtime requires current affected requalification, not reset or acceptance by prototype. Fresh plan pass reopened S001/S002/S003 BUILD summaries: S001 current source8dbbe9af8 qualification remains historical; S002 t16 source-bound wrapper size repair and saved-only semantics remain unchanged; S003 diagnostic-focus harness correction and its failed40typing/withheld-current cohort are retained. Existing S004 t1–4 modules are reused, not rebuilt off-ledger.
 
 **Sources:**
 - .insrc/artifacts/BUILD-2846f076fd5f785f-s1.json
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/LLD.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/TESTS.md
 - .insrc/artifacts/BUILD-2846f076fd5f785f-s2.json
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/TESTS.md
 - .insrc/artifacts/BUILD-2846f076fd5f785f-s3.json
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/TESTS.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/human-override.json
-- docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md
+- .insrc/artifacts/BUILD-2846f076fd5f785f-s4.json
+- docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md
 
 ## 2. Tasks
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Qualify public editor integration before implementation | M | — | — | integration: PublicViewCompatibilityGate; live: PublicNativeSourceCompatibility | [[c1]] [[c5]] |
-| 2 | **`t2`** Implement strict dated-entry grammar and creation-time semantics | M | — | `t1` | unit: DatedGrammarAndCalendar; unit: OriginalCreationDay | [[c1]] |
-| 3 | **`t3`** Maintain current per-pane day and entry projection | M | — | `t2` | unit: DayEntryRanges; unit: ProjectionOwnershipAndBounds | [[c1]] [[c2]] |
-| 4 | **`t4`** Protect timestamp boundaries and hidden ranges through native history | M | — | `t3` | integration: MarkerAndHiddenRangeEditing; integration: GuardedHistoryAndForgedMetadata | [[c1]] [[c2]] |
-| 5 | **`t5`** Add bottom edit action and source-preserving first entry creation | M | — | `t4` | integration: BottomIconCreation; integration: CreationSourceFidelity; integration: LegacyCreationUndoRedo | [[c1]] [[c2]] [[c5]] |
-| 6 | **`t6`** Render accessible day counts and safe pane-local collapse | M | — | `t5` | integration: DayCollapseA11y | [[c1]] [[c2]] [[c5]] |
-| 7 | **`t7`** Compose day expansion with existing live Find reveal | M | — | `t6` | integration: FindDayReveal; integration: CanceledDayRevealAndViewportWindows | [[c1]] [[c3]] |
-| 8 | **`t8`** Run production feature and cross-story safety regressions | M | — | `t7` | integration: S001S002S003CrossStory; integration: SavedListDateContent | [[c1]] [[c2]] [[c3]] [[c4]] |
-| 9 | **`t9`** Verify packaged runtime and portable rollback | M | — | `t8` | integration: PackagedDatedRuntime; integration: RollbackDatedMarkdown | [[c1]] [[c2]] [[c4]] |
-| 10 | **`t10`** Qualify trusted native authoring and grouped Find on both hosts | M | — | `t9` | live: NativeDatedAuthoringLifecycle; live: NativeGroupedFindAndAccessibility | [[c1]] [[c3]] [[c4]] [[c5]] |
-| 11 | **`t11`** Record full-bound timing and final acceptance evidence | M | — | `t10` | live: NativeFullBoundPerformance; integration: FinalEvidenceAccounting | [[c1]] [[c2]] [[c3]] [[c4]] |
+| 1 | **`t1`** Qualify public editor integration before implementation | M | approved r1 | — | integration: PublicViewCompatibilityGate; live: PublicNativeSourceCompatibility | [[c1]] [[c5]] |
+| 2 | **`t2`** Implement strict dated-entry grammar and creation-time semantics | M | approved r1 | `t1` | unit: DatedGrammarAndCalendar; unit: OriginalCreationDay | [[c1]] |
+| 3 | **`t3`** Maintain current per-pane day and entry projection | M | approved r1 | `t2` | unit: DayEntryRanges; unit: ProjectionOwnershipAndBounds | [[c1]] [[c2]] |
+| 4 | **`t4`** Protect timestamp boundaries and hidden ranges through native history | M | approved r1 | `t3` | integration: MarkerAndHiddenRangeEditing; integration: GuardedHistoryAndForgedMetadata | [[c1]] [[c2]] |
+| 5 | **`t5`** Add bottom edit action and source-preserving first entry creation | M | approved r1 | `t4` | integration: BottomIconCreation; integration: CreationSourceFidelity; integration: LegacyCreationUndoRedo | [[c1]] [[c2]] [[c5]] |
+| 6 | **`t6`** Render accessible day counts and safe pane-local collapse | M | approved r1 | `t5` | integration: DayCollapseA11y | [[c1]] [[c2]] [[c5]] |
+| 7 | **`t7`** Compose day expansion with existing live Find reveal | M | approved r1 | `t6` | integration: FindDayReveal; integration: CanceledDayRevealAndViewportWindows | [[c1]] [[c3]] |
+| 8 | **`t8`** Run production feature and cross-story safety regressions | M | approved r1 | `t7` | integration: S001S002S003CrossStory; integration: SavedListDateContent | [[c1]] [[c2]] [[c3]] [[c4]] |
+| 9 | **`t9`** Verify packaged runtime and portable rollback | M | approved r1 | `t8` | integration: PackagedDatedRuntime; integration: RollbackDatedMarkdown | [[c1]] [[c2]] [[c4]] |
+| 10 | **`t10`** Qualify trusted native authoring and grouped Find on both hosts | M | approved r1 | `t9` | live: NativeDatedAuthoringLifecycle; live: NativeGroupedFindAndAccessibility | [[c1]] [[c3]] [[c4]] [[c5]] |
+| 11 | **`t11`** Record full-bound timing and final acceptance evidence | M | approved r1 | `t10` | live: NativeFullBoundPerformance; integration: FinalEvidenceAccounting | [[c1]] [[c2]] [[c3]] [[c4]] |
 
 ### 2.1 TASK-2846f076fd5f785f-s4-t1 — Qualify public editor integration before implementation
 
@@ -98,7 +91,7 @@ Integrate a narrow private transaction guard preserving markers and hidden bodie
 
 ### 2.5 TASK-2846f076fd5f785f-s4-t5 — Add bottom edit action and source-preserving first entry creation
 
-Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation.
+Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation. Include the narrowly approved S001-owned shared codec/source-admission compatibility repair; no ownership transfer or generic HTML support.
 
 **Acceptance checks:**
 - One bottom button labelled New dated entry supports pointer/Enter/Space; locked invocation uses existing unlock, then flush/recheck; normal typing/day rollover/selection never creates blocks.
@@ -106,6 +99,13 @@ Wire the single bottom pencil button through existing unlock/flush/native action
 - Keep H1 first; add/reuse correct original-day section and insert before older entries; first explicit conversion adds Undated before unchanged legacy body only when nonempty.
 - One isolated history event, no automatic Save/Send; focus empty body, expand target day and keep edit mode; rejected source preserves complete draft with existing recovery.
 - Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication.
+- Wrap public paragraphSchema via the shared configureScratchSchema for renderer and configured worker. Empty root paragraphs qualify only after an immediate meaningful root sibling or canonical-marker chain. Delegate truly empty/leading/nested list/quote/table behavior unchanged; no new schema node or vendor-private patch.
+- Emit/admit only exact standalone column1 <br /> on a full physical LF/CRLF line in approved root context. Preserve raw fingerprints/spans and both independent checks. Refuse every other HTML form, attributes/comments/scripts, spacing/case aliases, indentation and inline/nested forms; never weaken exact intended-document equivalence.
+- Anchor insertion to raw-source root AST heading offsets verified by occurrence order/depth/plain value against the current PM projection; no string-search offsets. Preserve all original prefix/suffix bytes, BOM at start, wrappers, spaces, Unicode and EOL. Add only required date/entry/Undated headings, canonical empty body and separators; ambiguous/stale anchors abort.
+- Bind exact raw candidate to the internally constructed creation transaction's private beforeDoc/afterDoc/steps identity, consumed once; no arbitrary allow method, forged metadata, inherited/appended exemption or replay. Normal source staging and configured/native proof gates remain mandatory.
+- Freeze body editing while creation awaits exact canonical confirmation/refusal, expedite using existing flush, then restore edit mode and focus empty body. Immediate typing must remain separate from creation's native Undo event. Refusal retains complete recovery draft; no duplicate insertion, automatic Save/Send or silent retry.
+- Retain header-only/intended-empty-body refusal as a negative test; prove positive exact empty-body roundtrip and typing replacement. Cover empty/title-only/legacy/existing-day notes, consecutive markers, nested/hostile forms, CRLF/BOM/astral/combining text and final1MiB/2MiB expansion overflow.
+- Within task5, stop on failure: first prove positive renderer/configured-worker/independent-source admission plus hostile/nested/truly-empty negatives; then qualify exact source candidate, native authority and isolated history before broad creation UI. A parsing-only prototype is not task acceptance.
 
 ### 2.6 TASK-2846f076fd5f785f-s4-t6 — Render accessible day counts and safe pane-local collapse
 
@@ -136,6 +136,7 @@ Exercise the complete emitted editor through hostile calendars/source, history/r
 - Retain S001 native ownership/proof/lock/Save/Undo/autosave/recovery/conflict/selection-Send behaviors and S002 saved-only H1/title/3linepreview/relevance/caps/delete semantics.
 - Retain all original S003 projection/anchor/worker/caption/code/viewport/IME/modifier/revoked-reveal regressions; exact canonical text and protected source bytes remain unchanged where unedited.
 - All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass.
+- Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence.
 
 ### 2.9 TASK-2846f076fd5f785f-s4-t9 — Verify packaged runtime and portable rollback
 
@@ -146,6 +147,7 @@ Audit actual VSIX assets/CSP/native worker inclusion and validate that old/new c
 - Portable SHA/provenance source fixtures demonstrate old-version read without open-time rewrite and new-version return without data loss; no dependency on worktree-only Git commits.
 - Document rollback leaves date headings as standard Markdown; no automated timestamp removal or data rewrite and refused syntax keeps complete source/draft.
 - Freeze final product/runtime/corpus/tool hashes before native/performance cohorts; any later source change invalidates affected downstream evidence and triggers only necessary requalification.
+- Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration.
 
 ### 2.10 TASK-2846f076fd5f785f-s4-t10 — Qualify trusted native authoring and grouped Find on both hosts
 
@@ -156,6 +158,7 @@ Run owned native floor/current correctness and accessibility fixtures against fi
 - Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.
 - Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.
 - Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.
+- Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance.
 
 ### 2.11 TASK-2846f076fd5f785f-s4-t11 — Record full-bound timing and final acceptance evidence
 
@@ -185,16 +188,21 @@ Run unchanged original native typing/Find workloads plus dated stress corpus on 
 | DayCollapseA11y: Enter/Space aria-expanded accurate count, title/Undated ordering, refusal to hide caret/selection/IME, no source/selection/history/save/proof effect | `t6` |
 | FindDayReveal: full unsaved counts in collapsed days including prose/formatting/captions/lazy folded CM, expansion before existing reveal with one deadline; stale/revoked generation never toggles; collapse updates viewport windows without rescan | `t7` |
 | S001S002S003CrossStory: native lock/Save/Undo/autosave/recovery/conflicts/click-only Send, saved-only list title/preview/relevance/delete and all original Find regressions | `t8` |
-| NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave | `t10` |
+| GuardedHistoryAndForgedMetadata: retain PLAN's task4 group for private canonical/history identities, forged/appended metadata and exact native inverses | `t4` |
+| CanceledDayRevealAndViewportWindows: retain PLAN's task7 group for revocation/cancel/viewport safety | `t7` |
+| CreationSourceFidelity amendment: real configured renderer/worker root empty paragraph roundtrip; empty source; leading/noneligible/nested/list/table shapes; consecutive marker chain; all HTML aliases/attributes/inline/nested/script/comment hostile forms refuse. Raw BOM/LF/CRLF/Unicode/escaping/legacy wrapper bytes remain exact; header-only draft with intended empty paragraph must still refuse; size expansion tested at/beyond final1MiB and2MiB | `t5` |
+| BottomIconCreation amendment: one-shot candidate identity/replay/append forgery, ambiguous heading offsets, duplicate headings in code/Undated, post-await external edit and local flush version change; freeze typing until canonical confirmation, isolate history, then focus editable empty paragraph | `t5` |
+| NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes. | `t10` |
 | NativeGroupedFindAndAccessibility: real keyboard header toggles/Tab order, hidden content inaccessible, prose/caption/lazy-folded-code reveal, stale source interaction preserves caret and no implicit Send | `t10` |
 | NativeFullBoundPerformance: original40typing samples and original133Find rows plus S004 dense entry/day corpus on both floor/current; exact unchanged clocks/no focus-mutating diagnostic reads, failure retention and owned process cleanup | `t11` |
-| PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC | `t9` |
-| SavedListDateContent: H1 title remains source, saved-only generation changes after actual save, exact3linepreview/search includes standard dated headings with unchanged caps/ranking | `t8` |
-| RollbackDatedMarkdown: old editor reads portable dated source without open-time rewrite, return to new editor preserves content, refused old syntax keeps original source/draft, portable fixtures not Git-only commits | `t9` |
+| PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC Bind raw current host-worker bytes and packaged renderer/configured-worker bytes to this codec repair. | `t9` |
+| SavedListDateContent: H1 title remains source, saved-only generation changes after actual save, exact3linepreview/search includes standard dated headings with unchanged caps/ranking Canonical <br /> remains raw saved text and can match a raw-source query; live Find does not gain literal tag text. | `t8` |
+| RollbackDatedMarkdown: old editor reads portable dated source without open-time rewrite, return to new editor preserves content, refused old syntax keeps original source/draft, portable fixtures not Git-only commits Older rich client may refuse the new narrow subset and fall back to existing text editor; prove original bytes retained, never strip markers. | `t9` |
+| FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets. | `t11` |
 
 ## 4. References
 
-- **[[c1]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Approved S004 LLD1: dated-entry grammar/models, errors/edges, full validation/test strategy and migration; one source-authorized native document."
+- **[[c1]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Approved S004 LLD2: dated-entry grammar/models, errors/edges, full validation/test strategy and migration; one source-authorized native document."
 - **[[c2]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#1-epic-impact-analysis` — "S001 source/proof/Undo/Save/recovery remains authoritative; S002 saved-only list/title/preview/index behavior unchanged."
 - **[[c3]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#4-data-model-changes` — "Day collapse and live Find: full counts, exact live reveal authority, day expansion before existing code/caption reveal,2s total bound and no source/selection/history change."
 - **[[c4]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#7-test-strategy` — "Both-host full-bound native/typing/Find/package evidence retains S003 failed timing and withheld corrected current qualification; no budget/sample/clock changes or manufactured pass."

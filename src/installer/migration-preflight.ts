@@ -4,7 +4,7 @@ import type { PreparedCandidate } from './bundle.js';
 import { InstallerError } from './contracts.js';
 import type { Delivery, InstallationLocation, Target } from './contracts.js';
 import { resolveInstalledControl } from './installed-receipt.js';
-import { assertMigrationControlMarker, migrationControlEntry, migrationHookEntry } from './migration-control.js';
+import { assertMigrationControlMarker, migrationControlEntry, migrationPublicationEntries } from './migration-control.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import { canonicalJson, digest } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
@@ -24,8 +24,7 @@ export async function preflightMigration(location: InstallationLocation, target:
     }
     const files = new Map(inventory.files.map(file => [file.path, file]));
     const marker = files.get(migrationControlEntry);
-    if (!marker || !files.get(migrationHookEntry)?.bytes || !files.get('out/installer/lifetime-entry.js')?.bytes
-      || !files.get('out/daemon/managed-boot.js')?.bytes) {
+    if (!marker || migrationPublicationEntries.some(name => !files.get(name)?.bytes)) {
       throw new InstallerError('migration-unavailable', `Release ${release.releaseId} lacks compatible migration control, runner or lifecycle support`);
     }
     const bytes = await readBoundedFile(join(release.directory, migrationControlEntry), 256);

@@ -27,6 +27,7 @@ export async function managerFixture(existingHome?: string, initialize = !existi
     const identity = { protocolVersion: 1 as const, installationId: 'fixture', instanceId: 'incumbent', releaseId: 'old', state: 'ready' as const };
     const state = { shutdowns: [] as ShutdownRequest[], migrations: [] as LaunchAdmission[], activations: [] as LaunchAdmission[], ownership: 'released' as 'released' | 'held' | 'unknown', receipt: undefined as MigrationExitReceipt | undefined, journalValidated: true, allowRetry: false, missingReceipt: false, badReady: false, observation: { state: 'present', identity, endpoint: location.daemonEndpoint } as DaemonObservation };
     const peers: ManagerPeers = {
+      async preflightUpgrade() { /* Synthetic releases in the manager contract tests. */ },
       bundle: {
         async resolve() { return { kind: 'bundle', manifest: next.manifest, descriptorSha256: next.descriptorSha256 }; },
         async prepare() { return next; }, async open(_location, id) { return id === 'old' ? old : next; },

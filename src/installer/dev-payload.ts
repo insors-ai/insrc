@@ -9,7 +9,7 @@ import { fingerprint, inputFingerprint, withWriter } from '../../scripts/test-ha
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
 import { parseDevPreparation, parseDevReleaseReceipt } from './dev.js';
-import type { DevPreparationRecord, DevReleaseReceipt } from './dev.js';
+import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer } from './dev.js';
 import { prepareDevGit } from './dev-git.js';
 import type { DevGitPreparation } from './dev-git.js';
 import { checkDevPrerequisites, installDevDependencies, loadDevBuildHelpers, ownedDevBuildEnvironment, prepareDevSdk, verifyDevToolchain } from './dev-toolchain.js';
@@ -22,7 +22,7 @@ import { invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { readInstalledInventory } from './installed-control.js';
-import { assertMigrationControlMarker, migrationControlEntry, migrationHookEntry } from './migration-control.js';
+import { assertMigrationPublication, migrationControlEntry, migrationHookEntry, migrationPublicationEntries } from './migration-control.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { InventoryFile, PayloadInventory } from './release-descriptor.js';
 import { readBoundedFile, verifyPayloadInventory } from './safe-zip.js';
@@ -69,7 +69,7 @@ function requireEntries(receipt: DevReleaseReceipt, inventory: PayloadInventory)
   const files = new Map(inventory.files.map(file => [file.path, file]));
   const manifest = receipt.manifest;
   const migrationEntries = manifest.migrations.length || files.has(migrationControlEntry) || files.has(migrationHookEntry)
-    ? [migrationControlEntry, migrationHookEntry, 'out/installer/lifetime-entry.js', 'out/daemon/managed-boot.js'] : [];
+    ? migrationPublicationEntries : [];
   for (const entry of ['bootstrap.mjs', 'manager.mjs', 'native/control.node', 'package.json', 'out/installer/native/control.node',
     'out/installer/terminal-entry.js', 'out/installer/manager-entry.js', 'out/bin/insrc-mcp.js', manifest.daemonEntry, manifest.tuiEntry,
     ...migrationEntries, ...manifest.migrations.map(hook => hook.module)]) {
@@ -106,6 +106,25 @@ export async function verifyDevPayload(directory: string, target: Target, locati
   })(), signal); } catch (cause) { invalidateIntegrityOperation(options.integrity); throw cause; }
 }
 
+/** Same metadata assembly for every newly built source release. */
+export function assembleDevReleaseMetadata(files: PayloadFiles, inventory: PayloadInventory, offer: DevSourceOffer,
+  checkoutRelativePath: string, source: Pick<DevGitPreparation, 'compatiblePredecessors' | 'migrations'>) {
+  assertMigrationPublication(files);
+  const inventoryBytes = canonicalJson(inventory);
+  const inventorySha256 = digest(inventoryBytes);
+  const receipt = parseDevReleaseReceipt({ schemaVersion: 2, mode: 'dev', sourceOffer: offer, inventorySha256, checkoutRelativePath,
+    manifest: { schemaVersion: 1, releaseId: offer.releaseId, sourceCommit: offer.sourceCommit, target: offer.target, runtime: offer.runtime,
+      payloadSha256: inventorySha256, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1,
+      compatiblePredecessors: source.compatiblePredecessors, migrations: source.migrations } });
+  const receiptBytes = canonicalJson(receipt);
+  requireEntries(receipt, inventory);
+  if (Buffer.byteLength(inventoryBytes) > BUNDLE_LIMITS.inventoryBytes
+    || inventory.files.reduce((total, file) => total + file.bytes, Buffer.byteLength(inventoryBytes) + Buffer.byteLength(receiptBytes)) > BUNDLE_LIMITS.expanded) {
+    throw new InstallerError('archive-unsafe', 'Dev payload exceeds inventory/expanded bounds');
+  }
+  return { inventoryBytes, inventorySha256, receipt, receiptBytes };
+}
+
 async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparationRecord, stage: string,
   location: InstallationLocation, source: DevGitPreparation, signal: AbortSignal, runtimeDirectory: string, sdkDirectory: string, integrity?: IntegrityOperation): Promise<{ inventorySha256: string }> {
   const { helpers, inventoryFor } = await packaging(run), offer = record.sourceOffer;
@@ -128,18 +147,7 @@ async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparati
     inventory = parseApplicationInventory({ schemaVersion: 1, files: inventoryFor(files) });
   }
   catch (cause) { throw new InstallerError('archive-unsafe', 'Collected dev payload violates bounded portable inventory rules', { cause }); }
-  const marker = files.get(migrationControlEntry);
-  if (marker) assertMigrationControlMarker(marker.bytes);
-  const inventoryBytes = canonicalJson(inventory);
-  const inventorySha256 = digest(inventoryBytes);
-  const receipt = parseDevReleaseReceipt({ schemaVersion: 2, mode: 'dev', sourceOffer: offer, inventorySha256, checkoutRelativePath: record.checkoutRelativePath,
-    manifest: { schemaVersion: 1, releaseId: offer.releaseId, sourceCommit: offer.sourceCommit, target: offer.target, runtime: offer.runtime,
-      payloadSha256: inventorySha256, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1,
-      compatiblePredecessors: source.compatiblePredecessors, migrations: source.migrations } });
-  const receiptBytes = canonicalJson(receipt);
-  requireEntries(receipt, inventory);
-  if (Buffer.byteLength(inventoryBytes) > BUNDLE_LIMITS.inventoryBytes
-    || inventory.files.reduce((total, file) => total + file.bytes, Buffer.byteLength(inventoryBytes) + Buffer.byteLength(receiptBytes)) > BUNDLE_LIMITS.expanded) throw new InstallerError('archive-unsafe', 'Dev payload exceeds inventory/expanded bounds');
+  const { inventoryBytes, inventorySha256, receipt, receiptBytes } = assembleDevReleaseMetadata(files, inventory, offer, record.checkoutRelativePath, source);
   local(stage); mkdirSync(dirname(stage), { recursive: true, mode: 0o700 }); local(dirname(stage));
   controlBinding().protect(dirname(stage));
   try { mkdirSync(stage, { mode: 0o700 }); }

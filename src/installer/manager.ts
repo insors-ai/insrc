@@ -350,11 +350,11 @@ export class InstallerManager {
   }
   async #preflightUpgrade(active: Active): Promise<void> {
     const { activeReleaseId, delivery } = active.snapshot.installation;
-    if (activeReleaseId !== undefined && this.peers.preflightUpgrade) {
-      this.#assertCurrent(active); active.checkCancellation();
-      await this.peers.preflightUpgrade(active.candidate!, activeReleaseId, delivery, this.#integrity(active));
-      this.#assertCurrent(active); active.checkCancellation();
-    }
+    if (activeReleaseId === undefined) return;
+    const preflight = this.peers.preflightUpgrade ?? fail('capability-unavailable', 'Upgrade requires installed predecessor and runner preflight');
+    this.#assertCurrent(active); active.checkCancellation();
+    await preflight(active.candidate!, activeReleaseId, delivery, this.#integrity(active));
+    this.#assertCurrent(active); active.checkCancellation();
   }
   #context(active: Active): MigrationContext { return { installationId: this.location.installationId, operationId: active.request.operationId, fromReleaseId: active.snapshot.operation?.predecessorId, toReleaseId: active.candidate!.releaseId, dataHome: this.location.home }; }
   #admit(active: Active, purpose: LaunchAdmission['purpose']): LaunchAdmission {
@@ -542,6 +542,7 @@ export class InstallerManager {
         return this.#finish(active, stopped, false, noOp);
       }
       const delivery = this.#delivery(initial.installation.delivery);
+      if (request.action === 'upgrade' && initial.installation.activeReleaseId === undefined) fail('install-required', 'Upgrade requires an installed managed predecessor');
       let migrate = request.action === 'upgrade' || request.action === 'install';
       let offer: PreparedReleaseOffer | undefined;
       if (!recovering) {

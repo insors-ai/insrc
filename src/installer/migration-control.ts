@@ -13,3 +13,14 @@ export function assertMigrationControlMarker(bytes: Buffer): void {
   } catch { /* A malformed declaration is incompatible. */ }
   throw new InstallerError('migration-unavailable', 'The installed manager and runner do not declare compatible migration control');
 }
+
+export const migrationPublicationEntries = [
+  migrationControlEntry, migrationHookEntry, 'out/installer/lifetime-entry.js', 'out/daemon/managed-boot.js',
+] as const;
+
+export function assertMigrationPublication(files: ReadonlyMap<string, { bytes: Buffer }>): void {
+  for (const name of migrationPublicationEntries) {
+    if (!files.get(name)?.bytes.length) throw new InstallerError('migration-unavailable', `Release inventory lacks migration control entry: ${name}`);
+  }
+  assertMigrationControlMarker(files.get(migrationControlEntry)!.bytes);
+}

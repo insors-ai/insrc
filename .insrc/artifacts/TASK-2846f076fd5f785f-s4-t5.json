@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 3"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t4",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#438",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "f6bfe6c97ee3d27f425899d95ca64126323579e80f6523eafee97dc8ef6f7128",
-        "at": "2026-12-01T14:37:05.292Z",
+        "number": 3,
+        "contentHash": "883a31bc826d2a1233ad4b1791f3789c9a74951ba29f7dc3507228fbe68af5c4",
+        "at": "2026-12-01T18:14:44.127Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,11 +64,11 @@
         "at": "2026-12-01T14:37:05.293Z"
       }
     },
-    "revision": 1
+    "revision": 3
   },
   "body": {
     "title": "Add bottom edit action and source-preserving first entry creation",
-    "summary": "Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation.",
+    "summary": "Wire the single bottom pencil button through existing unlock/flush/native action barriers; insert at top of proper day and preserve legacy body in one undoable operation. Include the narrowly approved S001-owned shared codec/source-admission compatibility repair; no ownership transfer or generic HTML support.",
     "size": "M",
     "order": 5,
     "acceptanceChecks": [
@@ -76,7 +76,14 @@
       "Revalidate pane/session/current Doc/version/digest/admission/conflict/deletion/disposal/IME after awaits and before one timestamp capture/dispatch; duplicate clicks and stale replies never duplicate entries.",
       "Keep H1 first; add/reuse correct original-day section and insert before older entries; first explicit conversion adds Undated before unchanged legacy body only when nonempty.",
       "One isolated history event, no automatic Save/Send; focus empty body, expand target day and keep edit mode; rejected source preserves complete draft with existing recovery.",
-      "Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication."
+      "Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication.",
+      "Wrap public paragraphSchema via the shared configureScratchSchema for renderer and configured worker. Empty root paragraphs qualify only after an immediate meaningful root sibling or canonical-marker chain. Delegate truly empty/leading/nested list/quote/table behavior unchanged; no new schema node or vendor-private patch.",
+      "Emit/admit only exact standalone column1 <br /> on a full physical LF/CRLF line in approved root context. Preserve raw fingerprints/spans and both independent checks. Refuse every other HTML form, attributes/comments/scripts, spacing/case aliases, indentation and inline/nested forms; never weaken exact intended-document equivalence.",
+      "Anchor insertion to raw-source root AST heading offsets verified by occurrence order/depth/plain value against the current PM projection; no string-search offsets. Preserve all original prefix/suffix bytes, BOM at start, wrappers, spaces, Unicode and EOL. Add only required date/entry/Undated headings, canonical empty body and separators; ambiguous/stale anchors abort.",
+      "Bind exact raw candidate to the internally constructed creation transaction's private beforeDoc/afterDoc/steps identity, consumed once; no arbitrary allow method, forged metadata, inherited/appended exemption or replay. Normal source staging and configured/native proof gates remain mandatory.",
+      "Freeze body editing while creation awaits exact canonical confirmation/refusal, expedite using existing flush, then restore edit mode and focus empty body. Immediate typing must remain separate from creation's native Undo event. Refusal retains complete recovery draft; no duplicate insertion, automatic Save/Send or silent retry.",
+      "Retain header-only/intended-empty-body refusal as a negative test; prove positive exact empty-body roundtrip and typing replacement. Cover empty/title-only/legacy/existing-day notes, consecutive markers, nested/hostile forms, CRLF/BOM/astral/combining text and final1MiB/2MiB expansion overflow.",
+      "Task5 execution-sequence exception, effective only upon explicit human approval of PLAN revision3: retain registered gate1 as failed and preserve actual timestamps showing broad creation UI tests preceded new native creation/history qualification. Later native run96c6fe39 passed; do not rewrite that history or count the old verdict as a pass. For resubmission require all existing safety/source/intent/worker/native-history and independent1MiB/2MiB expansion tests to pass on current evidence, refresh affected bindings, and obtain a fresh registered validation verdict. No safety threshold, evidence requirement, future-task order or S003 failure is waived."
     ],
     "tests": [
       {

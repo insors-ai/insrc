@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 3"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t7",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#441",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "c3d163475f17f1918d61a2262cf92301666a45b60c9f69b30834795e66208103",
-        "at": "2026-12-01T14:37:05.301Z",
+        "number": 2,
+        "contentHash": "174fbb0cc4b62dfb9bea84529901f5e9c38b81b2957a1c7fa9d887809cc68727",
+        "at": "2026-12-01T17:47:55.870Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,7 +64,7 @@
         "at": "2026-12-01T14:37:05.303Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Run production feature and cross-story safety regressions",
@@ -75,7 +75,8 @@
       "Run LLD mapped pure/browser/integration tests with independent date/source/range oracles and actual production configured workers; verify no rewrite on open and exact legacy round trip.",
       "Retain S001 native ownership/proof/lock/Save/Undo/autosave/recovery/conflict/selection-Send behaviors and S002 saved-only H1/title/3linepreview/relevance/caps/delete semantics.",
       "Retain all original S003 projection/anchor/worker/caption/code/viewport/IME/modifier/revoked-reveal regressions; exact canonical text and protected source bytes remain unchanged where unedited.",
-      "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass."
+      "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass.",
+      "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence."
     ],
     "tests": [
       {

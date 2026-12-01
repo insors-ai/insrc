@@ -46,5 +46,5 @@
     "passed": true,
     "proof": "Original encoded draft fits2MiB; final candidate exceeds2MiB while note stays<=1MiB and source fidelity independently admits it; renderer refuses without staging/publication."
   },
-  "orderingException": "PLAN revision3 explicitly approved by user in chat and registered approval on2026-12-02; gate1 and actual timestamps retained."
+  "orderingException": "PLAN revision3 explicitly approved by the user in the current chat turn and through registered approval; gate1 and actual execution timestamps retained."
 }

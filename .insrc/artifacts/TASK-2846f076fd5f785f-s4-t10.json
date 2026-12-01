@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 3"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t9",
@@ -30,7 +30,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#443",
@@ -39,14 +38,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "304bcb10df6c945b0577f2e00301a4547fb7c4d9a9705dd531ae0b9329780784",
-        "at": "2026-12-01T14:37:05.309Z",
+        "number": 2,
+        "contentHash": "d2ae260664c262830b50afb4b7d5cb411287dbed28536ecf2b0375027ec2f55b",
+        "at": "2026-12-01T17:47:55.881Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,7 +64,7 @@
         "at": "2026-12-01T14:37:05.311Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Qualify trusted native authoring and grouped Find on both hosts",
@@ -75,7 +75,8 @@
       "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
       "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
       "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
-      "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes."
+      "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
+      "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance."
     ],
     "tests": [
       {

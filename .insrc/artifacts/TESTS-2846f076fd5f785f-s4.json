@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 8,
-        "contentHash": "85eb09e23dddec65daba0cdaf2b34f05e79a4fee018defc3d024d6a87e6708fe",
-        "at": "2026-12-01T16:33:59.901Z",
+        "number": 10,
+        "contentHash": "d6dc5b470db00acd15b6ee55cb8717a521cf27707a005803fb9d64bfb5b1c622",
+        "at": "2026-12-01T18:18:31.386Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T16:33:59.786Z",
+    "updatedAt": "2026-12-01T18:18:31.260Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 8
+    "revision": 10
   },
   "body": {
     "tasks": [
@@ -306,6 +306,166 @@
             "titles": [
               {
                 "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "59523470b",
+        "ranAt": "2026-12-01T18:18:31.260Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "BottomIconCreation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CreationSourceFidelity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "LegacyCreationUndoRedo",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2034,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 712,
+            "titles": [
+              {
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "result": "pass"
+              },
+              {
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "result": "pass"
+              },
+              {
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 536,
+            "titles": [
+              {
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 15027,
+            "titles": [
+              {
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "result": "pass"
+              },
+              {
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "result": "pass"
+              },
+              {
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
                 "result": "pass"
               }
             ],

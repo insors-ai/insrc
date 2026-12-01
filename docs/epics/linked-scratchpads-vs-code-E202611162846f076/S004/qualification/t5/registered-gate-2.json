@@ -1,0 +1,262 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t5",
+    "passed": true,
+    "checks": [
+      {
+        "check": "One bottom button labelled New dated entry supports pointer/Enter/Space; locked invocation uses existing unlock, then flush/recheck; normal typing/day rollover/selection never creates blocks.",
+        "satisfied": true,
+        "evidence": "scratch-editor-webview.ts adds one native bottom button with aria-label 'New dated entry'. createEntry uses changeLock and flusher.flush. Creation has no typing, selection or rollover trigger. Browser coverage checks duplicate clicks; retained native coverage exercises trusted click, Enter and Space."
+      },
+      {
+        "check": "Revalidate pane/session/current Doc/version/digest/admission/conflict/deletion/disposal/IME after awaits and before one timestamp capture/dispatch; duplicate clicks and stale replies never duplicate entries.",
+        "satisfied": true,
+        "evidence": "createEntry checks document identity, source epoch, draft sequence, source, composition, conflict, deletion and disposal after unlocking and flushing. Existing session-filtered state validates version/digest acknowledgements. The creating fence blocks duplicate invocation; timestamp capture occurs once after pre-dispatch checks. Browser tests exercise duplicate invocation and external-source abort."
+      },
+      {
+        "check": "Keep H1 first; add/reuse correct original-day section and insert before older entries; first explicit conversion adds Undated before unchanged legacy body only when nonempty.",
+        "satisfied": true,
+        "evidence": "ScratchDatedCreation inserts after titleTo for legacy notes, conditionally adds Undated, reuses matching day sections and orders entries by captured epoch. Daemon-passed tests assert title retention, unchanged legacy suffix, empty/title-only conversion and existing-day stable ordering."
+      },
+      {
+        "check": "One isolated history event, no automatic Save/Send; focus empty body, expand target day and keep edit mode; rejected source preserves complete draft with existing recovery.",
+        "satisfied": true,
+        "evidence": "Creation dispatches one replacement transaction, reveals the target day and focuses its empty paragraph after confirmation. Browser tests assert focus, editable mode, no Save/Send and complete rejected-draft retention. Native qualification verifies exact creation Undo/Redo separately from typing and unchanged disk contents."
+      },
+      {
+        "check": "Final marker overhead fits original1MiB/2MiB bounds or whole action refuses without source clipping/partial filesystem publication.",
+        "satisfied": true,
+        "evidence": "The complete candidate must pass state.canStage before dispatch, with normal observer checks retained. Daemon-passed tests independently exercise final note overflow and encoded-message overflow while the note still fits 1 MiB, asserting unchanged state and no publication."
+      },
+      {
+        "check": "Wrap public paragraphSchema via the shared configureScratchSchema for renderer and configured worker. Empty root paragraphs qualify only after an immediate meaningful root sibling or canonical-marker chain. Delegate truly empty/leading/nested list/quote/table behavior unchanged; no new schema node or vendor-private patch.",
+        "satisfied": true,
+        "evidence": "configureScratchSchema wraps public paragraphSchema and nodesCtx document serialization. The paragraph wrapper requires root context and a meaningful immediate predecessor; other cases delegate to the original runner. Renderer and background codec share this configuration. Task changes introduce no schema node or vendor patch."
+      },
+      {
+        "check": "Emit/admit only exact standalone column1 <br /> on a full physical LF/CRLF line in approved root context. Preserve raw fingerprints/spans and both independent checks. Refuse every other HTML form, attributes/comments/scripts, spacing/case aliases, indentation and inline/nested forms; never weaken exact intended-document equivalence.",
+        "satisfied": true,
+        "evidence": "inspectScratchTree requires root placement, eligible predecessor, exact value/raw span and physical line boundaries. HTML fingerprints and protected spans remain recorded; semantic and intended-document equality checks remain mandatory. Daemon-passed codec cases test LF/CRLF positives and hostile aliases, attributes, comments, scripts, indentation, inline and nested forms through both codecs."
+      },
+      {
+        "check": "Anchor insertion to raw-source root AST heading offsets verified by occurrence order/depth/plain value against the current PM projection; no string-search offsets. Preserve all original prefix/suffix bytes, BOM at start, wrappers, spaces, Unicode and EOL. Add only required date/entry/Undated headings, canonical empty body and separators; ambiguous/stale anchors abort.",
+        "satisfied": true,
+        "evidence": "ScratchDatedCreation matches root AST headings against PM headings by occurrence, depth and flattened text, then uses positioned offsets and source.slice for the splice. Missing or mismatched anchors throw. Tests cover stale anchors, CRLF, wrappers, astral/combining text and BOM preservation; unsupported BOM source remains refused."
+      },
+      {
+        "check": "Bind exact raw candidate to the internally constructed creation transaction's private beforeDoc/afterDoc/steps identity, consumed once; no arbitrary allow method, forged metadata, inherited/appended exemption or replay. Normal source staging and configured/native proof gates remain mandatory.",
+        "satisfied": true,
+        "evidence": "ScratchDatedCreation uses a private WeakMap keyed by the internally constructed transaction, checking before/doc identity and every step object. take consumes the candidate and finally forget removes leftovers. Tests assert one-shot consumption and no grant for a separately constructed transaction. Observer staging, configured validation and native authorization remain in place."
+      },
+      {
+        "check": "Freeze body editing while creation awaits exact canonical confirmation/refusal, expedite using existing flush, then restore edit mode and focus empty body. Immediate typing must remain separate from creation's native Undo event. Refusal retains complete recovery draft; no duplicate insertion, automatic Save/Send or silent retry.",
+        "satisfied": true,
+        "evidence": "creating sets Crepe readonly and makes the dated guard refuse other document edits. Existing flush expedites validation; exact source, sequence and document confirmation precedes editing restoration. Browser coverage checks early typing rejection and refusal recovery. Current native evidence proves separate typing and creation Undo events."
+      },
+      {
+        "check": "Retain header-only/intended-empty-body refusal as a negative test; prove positive exact empty-body roundtrip and typing replacement. Cover empty/title-only/legacy/existing-day notes, consecutive markers, nested/hostile forms, CRLF/BOM/astral/combining text and final1MiB/2MiB expansion overflow.",
+        "satisfied": true,
+        "evidence": "The daemon-run creation codec, source and browser files contain these negative, positive, source-variant and independent size-boundary assertions. All listed cases passed. LegacyCreationUndoRedo audits retained actual native history and current source/runtime bindings, rather than relying solely on simulated history delivery."
+      },
+      {
+        "check": "Task5 execution-sequence exception, effective only upon explicit human approval of PLAN revision3: retain registered gate1 as failed and preserve actual timestamps showing broad creation UI tests preceded new native creation/history qualification. Later native run96c6fe39 passed; do not rewrite that history or count the old verdict as a pass. For resubmission require all existing safety/source/intent/worker/native-history and independent1MiB/2MiB expansion tests to pass on current evidence, refresh affected bindings, and obtain a fresh registered validation verdict. No safety threshold, evidence requirement, future-task order or S003 failure is waived.",
+        "satisfied": true,
+        "evidence": "PLAN lifecycle records revision 3 approval at 18:14:42Z. registered-gate-1.json remains failed; retained timestamps preserve broad UI execution at 17:59:42Z before native run96c6fe39 at 18:03:19Z. Current native run da777e18 passed without skips; all 55 source-manifest hashes match current files. Retained safety regressions and fresh daemon tests pass, including both expansion limits. This is the fresh validation verdict; historical failures remain preserved."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "All acceptance checks are supported by the implementation, meaningful daemon-passed tests and current native evidence; task changes stay within creation and the approved shared compatibility repair.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10947,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-5bif7e/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-r4IeMs/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-C9FiCI/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-BG5CUM/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 18309,
+        "outputTail": "TAP version 13\n# Subtest: explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent\nok 1 - explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent\n  ---\n  duration_ms: 37.150228\n  type: 'test'\n  ...\n# Subtest: creation inserts into correct original day with stable ties and backward clock ordering\nok 2 - creation inserts into correct original day with stable ties and backward clock ordering\n  ---\n  duration_ms: 4.701885\n  type: 'test'\n  ...\n# Subtest: creation refuses stale anchors and final source expansion never publishes an oversize proposal\nok 3 - creation refuses stale anchors and final source expansion never publishes an oversize proposal\n  ---\n  duration_ms: 543.894877\n  type: 'test'\n  ...\n# Subtest: unsupported BOM source retains exact bytes and is never exempted from admission\nok 4 - unsupported BOM source retains exact bytes and is never exempted from admission\n  ---\n  duration_ms: 2.405278\n  type: 'test'\n  ...\n# Subtest: creation refuses encoded message overflow independently while final note still fits one MiB\nok 5 - creation refuses encoded message overflow independently while final note still fits one MiB\n  ---\n  duration_ms: 13568.748104\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 14159.726724\n",
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-5bif7e/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2034,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-creation-browser.test.ts.1796149093391.264479.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-r4IeMs/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 712,
+            "titles": [
+              {
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-creation-codec.test.ts.1796149094110.264479.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-C9FiCI/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 536,
+            "titles": [
+              {
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-creation-evidence.test.ts.1796149094652.264479.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-BG5CUM/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 15027,
+            "titles": [
+              {
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-creation.test.ts.1796149109686.264479.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "BottomIconCreation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CreationSourceFidelity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "LegacyCreationUndoRedo",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": true,
+  "commentSync": "comment sync on insors-ai/insrc#438: recorded 0, posted 0"
+}

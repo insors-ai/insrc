@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 25 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -100,3 +100,41 @@ Run at 2026-12-01T16:33:59.786Z on commit `229a5a805`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 0 | 1 | 0.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` | 0 | 1 | 2.6 s |  |
+
+## t5
+
+Run at 2026-12-01T18:18:31.260Z on commit `59523470b`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: BottomIconCreation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | bottom entry button creates a verified empty body and fences source history IME and refusal | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts` |
+
+**integration: CreationSourceFidelity**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dated creation refuses a header only draft when intended document includes an empty body paragraph | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts` |
+| pass | canonical root empty bodies preserve exact intent and closed independent admission | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts` |
+| pass | empty body exception never admits HTML aliases or nested and inline markers | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts` |
+| pass | explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` |
+| pass | creation inserts into correct original day with stable ties and backward clock ordering | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` |
+| pass | creation refuses stale anchors and final source expansion never publishes an oversize proposal | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` |
+| pass | unsupported BOM source retains exact bytes and is never exempted from admission | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` |
+| pass | creation refuses encoded message overflow independently while final note still fits one MiB | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` |
+
+**integration: LegacyCreationUndoRedo**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dated creation native evidence binds current source and raw worker bytes to separate native history | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts` | 0 | 1 | 2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts` | 0 | 3 | 0.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` | 0 | 1 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` | 0 | 5 | 15 s |  |

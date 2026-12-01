@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
-import { publishMigrationExit } from '../lifetime-receipts.js';
+import { publishMigrationExit, readMigrationExit } from '../lifetime-receipts.js';
 import { readMigrationCompletion } from '../migration-completion.js';
-import { initialMigrationJournal, migrationJournalScope } from '../migration-journal.js';
+import { initialMigrationJournal, migrationJournalScope, readMigrationJournal } from '../migration-journal.js';
 import { migrationPort } from '../migration-port.js';
 import { controlBinding } from '../native.js';
 import type { LaunchAdmission, ReadyEvidence } from '../peer-contracts.js';
@@ -24,10 +24,31 @@ async function upgrade(f: Fixture) {
   return manager.execute({ ...request('upgrade'), acceptedOfferId: offer.offerId });
 }
 
+function useDurableMigrationEvidence(f: Fixture) {
+  const inventory = Buffer.from(canonicalJson({ schemaVersion: 1, files: [] }));
+  f.next.inventorySha256 = digest(inventory);
+  writeFileSync(join(f.next.directory, 'inventory.json'), inventory);
+  const journalPath = join(f.home, 'install', 'operations', operationId, 'migration-journal.json');
+  const scope = (admission: LaunchAdmission) => migrationJournalScope(f.location, f.next, inventory, admission, f.old.releaseId);
+  f.peers.migrations = migrationPort(f.location, 100);
+  const launch = f.peers.lifecycle!.launchMigration;
+  f.peers.lifecycle!.launchMigration = async (...args) => {
+    await launch(...args);
+    const journal = { ...initialMigrationJournal(scope(args[1])), status: 'validated', revision: 1 };
+    writeFileSync(journalPath, canonicalJson(journal), { mode: 0o600 });
+    const native = controlBinding();
+    native.close(native.acquire(join(f.home, 'install', 'daemon-data.lock')));
+    publishMigrationExit(f.location, args[1], { exitCode: 0, signal: null });
+  };
+  f.peers.lifecycle!.readMigrationExitReceipt = async admission => readMigrationExit(f.location, admission);
+  return { journalPath, scope };
+}
+
 test('Manager death and activation admission replacement retain original validated journal and receipt', async () => {
   for (const boundary of ['before-retention', 'after-retention', 'after-activation-launch'] as const) {
     const f = await managerFixture();
     try {
+      const { journalPath, scope } = useDurableMigrationEvidence(f);
       const readExit = f.peers.lifecycle!.readMigrationExitReceipt;
       const verify = f.peers.bundle!.verify;
       const activate = f.peers.lifecycle!.activate;
@@ -59,6 +80,12 @@ test('Manager death and activation admission replacement retain original validat
       assert.equal(blocked.state.errorCode, 'fixture-interrupted', boundary);
       assert.equal(f.state.migrations.length, 1);
       const original = f.state.migrations[0]!;
+      const journal = readMigrationJournal(scope(original));
+      assert.equal(journal?.status, 'validated');
+      const receipt = readMigrationExit(f.location, original);
+      assert.equal(receipt.exitCode, 0);
+      const originalJournal = readFileSync(journalPath);
+      const originalReceipt = readFileSync(original.receiptPath);
       assert.equal(readMigrationCompletion(f.location, f.next) !== undefined, boundary !== 'before-retention');
       const recovered = await f.manager().execute(request('retry-migration'));
       assert.equal(recovered.state.phase, 'ready', recovered.state.message);
@@ -67,7 +94,12 @@ test('Manager death and activation admission replacement retain original validat
       const completion = readMigrationCompletion(f.location, f.next);
       assert.equal(completion?.kind, 'upgrade');
       assert.deepEqual(completion.admission, original);
-      assert.equal(completion.journalSha256, digest(original.sessionId + '-journal'));
+      assert.notEqual(f.state.activations[0]?.sessionId, original.sessionId);
+      assert.equal(completion.journalSha256, digest(originalJournal));
+      assert.deepEqual(readFileSync(journalPath), originalJournal);
+      assert.deepEqual(readFileSync(original.receiptPath), originalReceipt);
+      assert.deepEqual(readMigrationJournal(scope(completion.admission)), journal);
+      assert.deepEqual(readMigrationExit(f.location, completion.admission), receipt);
     } finally { await f.cleanup(); }
   }
 });
@@ -113,10 +145,7 @@ test('Retry distinguishes exact pre-spawn failure from uncertain launch and neve
 test('A new cold start verifies the retained upgrade proof without invoking hooks', async () => {
   const f = await managerFixture();
   try {
-    const inventory = Buffer.from(canonicalJson({ schemaVersion: 1, files: [] }));
-    f.next.inventorySha256 = digest(inventory);
-    writeFileSync(join(f.next.directory, 'inventory.json'), inventory);
-    f.peers.migrations = migrationPort(f.location, 100);
+    const { journalPath } = useDurableMigrationEvidence(f);
     const activate = f.peers.lifecycle!.activate;
     let latest: ReadyEvidence | undefined;
     f.peers.lifecycle!.activate = async (...args) => {
@@ -124,21 +153,10 @@ test('A new cold start verifies the retained upgrade proof without invoking hook
       f.state.observation = { state: 'present', identity: latest.identity, endpoint: latest.endpoint };
       return latest;
     };
-    const launch = f.peers.lifecycle!.launchMigration;
-    f.peers.lifecycle!.launchMigration = async (...args) => {
-      await launch(...args);
-      const scope = migrationJournalScope(f.location, f.next, inventory, args[1], f.old.releaseId);
-      const journal = { ...initialMigrationJournal(scope), status: 'validated', revision: 1 };
-      writeFileSync(join(f.home, 'install', 'operations', args[1].operationId, 'migration-journal.json'), canonicalJson(journal), { mode: 0o600 });
-      const native = controlBinding();
-      native.close(native.acquire(join(f.home, 'install', 'daemon-data.lock')));
-      publishMigrationExit(f.location, args[1], { exitCode: 0, signal: null });
-    };
     const ready = await upgrade(f);
     assert.equal(ready.state.phase, 'ready', ready.state.message);
     const proof = readMigrationCompletion(f.location, f.next);
     assert.equal(proof?.kind, 'upgrade');
-    const original = proof.admission;
     async function stop(id: string) {
       assert.ok(latest);
       assert.equal((await f.manager().execute(request('stop', id))).state.phase, 'stopped');
@@ -153,7 +171,7 @@ test('A new cold start verifies the retained upgrade proof without invoking hook
     assert.equal(f.state.activations.at(-1)?.operationId, 'new-start');
 
     await stop('stop-before-invalid-start');
-    writeFileSync(join(f.home, 'install', 'operations', original.operationId, 'migration-journal.json'), '{}');
+    writeFileSync(journalPath, '{}');
     const blocked = await f.manager().execute(request('start', 'corrupt-proof'));
     assert.equal(blocked.state.phase, 'blocked');
     assert.equal(f.state.activations.length, 2);

@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 4"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s3-t8",
@@ -40,7 +40,6 @@
           "relation": "depends-on"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#431",
@@ -49,14 +48,15 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "07314c07b17d008bec55bab98c0121fdd99449f0e6faf2a82bce344ffa6c191f",
-        "at": "2026-11-30T07:25:44.621Z",
+        "number": 4,
+        "contentHash": "a6eb465b4e238c9b09bb4a1a1a8e9ccc5ccb3324603f1de556939d572e45d968",
+        "at": "2026-11-30T18:51:17.515Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -74,18 +74,21 @@
         "at": "2026-11-30T07:25:44.623Z"
       }
     },
-    "revision": 1
+    "revision": 4
   },
   "body": {
     "title": "Verify final packaging compatibility and task accounting",
-    "summary": "Produce final backend/extension/VSIX and case-level acceptance audit, retaining source-preserving additive upgrade/rollback and current qualified assets.",
+    "summary": "After actual task10pass, finish the original package/compatibility/rollback and exact current36case audit. Strengthen actual Find-worker archive/byte/instrumentation assertions and bind package browser assets to the frozen qualified source; qualify packaged host-worker loading/control behavior without pretending different build wrappers are byte-identical. Preserve native/daemon/source/proof ownership and final separate human BUILD approval.",
     "size": "M",
     "order": 11,
     "acceptanceChecks": [
-      "All11tasks have acceptance evidence and complete mapped named-test results; ac1-ac3 map to actual current source/runtime/tool/corpus and required native/timing outcomes, with no skipped mandatory cases. Historical S001/S002 evidence is not relabelled S003.",
-      "Production VSIX contains local fixed find worker and required assets, pinned compatible CM runtime and no fixture instrumentation; both TS configs/builds, CSP and offline/additive/older-daemon compatibility pass. Plain note/recovery bytes and shared IPC unchanged; revert extension assets with no data migration.",
-      "Generated UX/sequence still render and match final implementation; maintain structured definitions through the workflow if behavior/relationships change. BUILD summary starts 'Epic impact:' and names S001/S002; record actual platform/evidence limits and do not call disabled reviews.",
-      "Commit implementation and qualification evidence before final handoff; commit final tool-generated validation/approval records after the gate writes them. Do not require a newly generated gate timestamp to be committed before the same gate can finish. Human BUILD approval and completion remain separate."
+      "All11stabletasks retain correct history and36unique namedtests (31old+five newtask10groups); ac1-ac3 bind current case-level results and actual final source/runtime/tool/corpus hashes. Preserve completed tasks1-9; do not count duplicated labels as extra coverage or historical S001/S002 evidence as fresh S003. No mandatory skip/missing case.",
+      "Production build, VSCE selected-file list and actual written VSIX archive explicitly contain out/scratch-editor/find-worker.js as well as editor.js/CSS, validator.js, native host validator, entrypoints and package markers. Read archive bytes, not just filenames. Compare editor/validator/Find browser asset hashes to the frozen native-qualified assets and record source/dependency closure. For packaged host-worker wrapper/target differences record them honestly and exercise actual archived worker loading/control/fidelity; do not assert byte identity with a differently wrapped fixture bundle.",
+      "Scan every archived runtime JS entry including Find worker for the full known fault/profiling/candidate instrumentation markers (including __scratchIdleProbe, __scratchPerfWorker, __scratchFindTrace, retirement-entered, candidate-probe, Fixture accept delivery failed) and new test-only observer globals. No fixture entrypoints, raw test/source modules, cloud library provider, remote asset or unexpected external import. Local production CSP and pinned compatible editor dependency graph remain.",
+      "Final audit uses approved LLD6 and PLAN4 with36testsubjects and current generated UX/sequence/component definitions, source/render inspection and actual code ownership. Relevant diagrams remain generated from structured definitions; no hand-authored companion references. Keep1MiB/2MiB and all latency/native/proof/selection/Send/S002 protections; no data/schema/IPC migration or deprecated IDE-fork gate.",
+      "Package/upgrade/rollback is additive and source preserving. Same-release configured editor/worker assets, fixed native source admission, canonical reference readability and safe old-codec refusal remain; never strip references or normalize notes on open. Reverting Find assets neither rewrites note/recovery bytes nor qualifies a failed performance gate.",
+      "BUILD summary starts Epic impact: and names S001/S002. Record all source/runtime/asset and actual archive hashes, supported-floor/current Linux evidence and unavailable-platform limits. Retain every prior failed/diagnostic result and exact pending risk decision if any. Actual task10pass precedes this task; final human BUILD approval/completion is separate.",
+      "Commit implementation and audit evidence before handoff and final tool-generated validation/approval records after their gate writes them. A gate timestamp need not be committed before that same gate can finish. No disabled automated-review endpoint or automatic human approval."
     ],
     "tests": [
       {

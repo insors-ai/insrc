@@ -25,7 +25,7 @@
     "kind": "defect",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "fd9833f4bfa31ec6b562500aa9656fb4ebe670fc1ff346f1b2a5dd8c863dddf4",
@@ -36,9 +36,27 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T05:16:57.342Z"
+      }
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "ccf85890d1e5dd27",
+      "slug": "EPIC-ccf85890d1e5dd27"
+    }
   },
   "body": {
     "title": "Make build validation outcomes retrievable across transport timeouts",

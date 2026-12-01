@@ -1657,26 +1657,27 @@
     "markers": "All archived runtime JS scanned for every known fixture global plus fault/profiling/candidate markers. Browser no external imports/cloud library providers; local CSS/CSP and pinned deduped graph retained."
   },
   "formalGate": {
-    "transport": "tools/call timeout after300s",
-    "lateOutcomeAt": "2026-12-01T05:33:52.303Z",
-    "commit": "d5f7da972",
-    "BUILD": {
-      "revision": 21,
-      "t11Passed": false,
-      "t10Passed": false
-    },
-    "TESTS": {
-      "revision": 24,
-      "t11TestsPassed": true
-    },
-    "reason": "Task10 has no actual passing verdict, required rollback coverage is absent, and referenced task11 audit logs are missing despite passing daemon tests and typecheck.",
-    "corrections": "Added real historical-source browser rollback/restore, precise old configured-codec fidelity refusal, note/recovery byte checks. Explicitly force-track all referenced task11 owned logs. Task10 formal prerequisite remains missing under the user-authorized exception."
+    "attempt2": "task11-final/gate-attempt-2.json",
+    "next": "done",
+    "passed": false,
+    "reason": "The packaging, rollback and audit checks pass, but t11 cannot pass because its explicit prerequisite\u2014an actual task10 passing verdict\u2014remains absent.",
+    "BUILDRevision": 22,
+    "TESTSRevision": 25,
+    "task11TestsPassed": true,
+    "task11ImplementationChecks": "all satisfied; only actual task10pass prerequisite remains absent",
+    "finalHumanApproval": "pending specific in-chat yes after insrc_present"
   },
   "evidenceSha256": {
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.1796103742957.22300.tap": "6d8b5c82e3f0881ccafd465324338d2bb6cce96d92041918c16ee2e1f83f02d8",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.1796103745934.22300.tap": "53fafa49a480fe214f26b9e2a9177307498b45a4d7e63da913a7c94da76238f0",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.1796103734385.22300.tap": "e094c43dfc430ffa436ebcad53722cc4c1cb298c6710f408d35ee93d8d0ad6b6",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/vscode-plugin_src_panels___tests___scratch-text-serialization.test.ts.1796103747195.22300.tap": "bbbe52cb42766a15aca824081d1872d80b1cdf49e6e72862074cb54cc9a2bb31",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/gate-attempt-2.json": "11de88e2885e59fb3eb7c4abbd1e533d7dc6b52fd0f5fd776e49216cd35a01b5",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/component.png": "88743fd22d665fde7b4d99de7b4c6bfe06215ca72c20229fe2732fe37ae1d9a2",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/package.json": "6cd873ed1d1a3590aece2fa7596123a7c1c228aae129c1f72356221098eadf98",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/ux.png": "8b38745922f22f43602f03ed7b387a4c8d1663468a47a39daefb93f5fbe400aa",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/seq.png": "2e2be75789ccd5b6a1b4bce2d3a4da527ba5822b21e6f6208e7056084db7815b",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.1796103743467.22300.tap": "ee24177d7a31dc881211d2b44a0c0861e3abbae7fd875db4b37a43f5fcbd4c33",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/gate-attempt-1.json": "7a094a7714fc27b803de5205fc8149bf75db975834c10363e62401fbea0ef484",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/rollback.json": "f3f70c170aa7db4464e69e89a160498f382a0e1baa04c027c437ef33382ce86e",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-a13595f9-0fb6-4664-81fd-638f685867f6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

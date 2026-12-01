@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 4"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s3-t9",
@@ -44,9 +44,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "57ae1eeecdfaacedc2deaa747a8c26000338b1c241ee59717fd2acb0ec02c0d7",
-        "at": "2026-11-30T13:11:42.956Z",
+        "number": 4,
+        "contentHash": "81da61b8b4f41b9af9fd78b17bdc39f7c63369278039adb229f4b68ef5ce9baa",
+        "at": "2026-11-30T18:51:17.506Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,23 +64,34 @@
         "at": "2026-11-30T07:25:44.619Z"
       }
     },
-    "revision": 2
+    "revision": 4
   },
   "body": {
     "title": "Qualify full-bound find and concurrent typing latency",
-    "summary": "Under approved LLD revision2/HLD6, repair obsolete unaccepted renderer validation scheduling, then rerun unchanged full1MiB Find/typing/action clocks on both native hosts. Keep existing task10 identity and failed evidence. Implement private browser facade in proposed vscode-plugin/src/panels/scratch-browser-validation.ts, retain existing createScratchBrowserValidator name and fixed ScratchValidationClient/proof engine/host behavior, adapt renderer types in vscode-plugin/src/panels/scratch-validation-client.ts, vscode-plugin/src/panels/scratch-markdown-milkdown.ts and vscode-plugin/src/panels/scratch-editor-webview.ts. Add only approved scheduling/proof regressions and qualification evidence.",
+    "summary": "Under approved LLD6/HLD7, finish open task10 with all four confirmed private Find corrections, non-focus-mutating phase/identity/paint observation and evidence-led latency work. Retain9958e07ab canonical serializer and established proof/retirement/control/Searching behavior, exact source/native/recovery authority and all original bounds. Add five consolidated regression groups to the existing11, diagnose within a bounded sweep before changing timing, then fully requalify frozen final source on both hosts. Keep original task/issue identity and all prior failure evidence; no unconditional RAF fix or selected passing retry.",
     "size": "L",
     "order": 10,
     "acceptanceChecks": [
-      "Full1MiB prose/code/caption/Unicode/long-line/dense1-character/zero-match and4096-byte-query corpora retain complete counts. Cold/warm query-to-painted count/current-highlight p95<=500ms includes75ms debounce/projection/worker/2RAFs; mounted navigation p95<=150ms and lazy reveal<=2s reported separately.",
+      "Full1MiB prose/code/caption/Unicode/long-line/dense1-character/zero-match and4096-byte-query corpora retain complete counts. Cold/warm query-to-painted count/current-highlight p95<=500ms includes75ms debounce/projection/worker/2RAFs; mounted navigation p95<=150ms and lazy reveal<=2s reported separately. Paint proof must bind requested query/Doc/request and independently expected occurrence to the actual prose/code/caption target, not just a matching count or any visible marker; capture the original two-RAF endpoint before yielding and reject same-count wrong/stale targets.",
       "With active Find and repeated query/navigation preserve <=150ms median trusted-keystroke-to-render and<=1500ms ordinary p95/latest sustained/burst/resumed canonical acknowledgement, unchanged300ms idle and explicit-action clocks; retain pending Save/Undo/Redo/lock/Send and interruption recovery.",
-      "Both floor/current complete unchanged workloads with no smaller note bound, omitted cold/slow/missing samples, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and owned cleanup; retain every failure. If a target fails, stop for correction/requalification rather than revise acceptance silently.",
+      "Final qualification on floor/current uses the unchanged complete workloads and bounds, with no smaller note, omitted cold/slow/missing sample, skip or substituted baseline. Record per-clock identity, source/runtime/tool/corpus hashes, index/window resource bounds and cleanup. A final mandatory target failure stops for correction. Earlier diagnostic sweeps are separately labeled, may collect independent failures, and never count as qualification or substitute for a failed target.",
       "Renderer facade owns zero or one current fixed child worker/Blob generation, one active run plus newest queued request and exact candidate ticket owner. On new typing retire only active obsolete UNACCEPTED work: fence ownership before cleanup/rejection; unlisten/terminate/revoke and settle promises once. Replacement lazy at next eligible run after unchanged300ms typing gap or existing explicit expedite; no workers/full validation perkeystroke, continuous maxwait, parallel replacement pool or scheduler overlap. Keep confirmed warm base when no obsolete job exists.",
       "Accepted ticket pins its exact child until unchanged exact canonical confirmation or existing explicit revoke/invalidate/disposal. Typing never kills accepted proof, overwrites pin or forwards another validation to pinned child. Pane requires acceptCandidate(ticket)===true before state.authorize; false delivery/ownership prevents authorization/apply and retains stagedtext. On pin release queued request must still match actual confirmed source/baseKey; never relabel stale source or manufacture intent.",
       "Fresh child uses new epoch/empty verifier and full real current canonical base plus immutable latestdraft/expectedintent/identity through existing separately bounded messages. Preserve all codec/fidelity/source/version/ticket verification and independent fixed native host executor. Initialization-only ready is not reused for replacement readiness; each run awaits its owned child. Old ready/result/error/finally/control cannot alter replacement state or publish proof. Startup/control/timeout/cleanup failure terminalfailclosed, no automatic retry or synchronousvalidationfallback; retain draft and copyable recovery.",
       "Meaningful tests cover retirement releasing obsolete promise/deadline, continuous typing and digest/current guards, initial/replacementready, workerURL/listenercleanup and partialexceptions, oldgeneration callbacks/repeatedrequestIds/forgedexacttickets, pin/typing/confirm/revoke/stalequeuedbase, rejectedaccept preventsauthorize, fullcodec coldcanonicalbase and actual browser Worker termination. Fake ports prove lifecycle only; real workers/native tests prove behavior. Existing Save/Undo/Redo/autosave/lock/Send/deletion/conflict/reload/interruption and S002savedlist/menu/store regressions rerun without authority changes.",
       "Preserve original T10-PERFORMANCE.json and all25attempts/finalcurrent1681.2ms failure as immutable prior evidence before recording replacement qualification. Final both-host current-runtime40trustedforegroundtypingsamples each and all cold/warm/query/navigation/code/caption/lazy/Unicode/dense1044238hits/4096bytequery cohorts rerun serially on private displays. Retain every new failure/slow/missing/skipped/timeout attempt, rawsamples and exact source/runtime/bundle/corpus/tool hashes with ownedcleanup. No timer overrides, smaller corpus, percentile exclusion, best-of retry selection or performancewaiver. Task10 remainsfailed until mandatorygatespass.",
-      "Execution order within this existing L task: implement and pass facade/proof/lifecycle/realworker/fullcodec tests first; then run affected offline/typechecks, then native lifecycle and fullboundsperformance serially on bothversions. No partial task10 pass. Retain task10's existing stable normal prose spans/currentDOMRangeoverlay and redundant-PMmetadata suppression: source docChanged immediately invalidates navigation identity and disables controls, retains lastpainted count/window only as visibly searching, schedules without automaticreveal; sourcepointer/focus cancels pendingcode reveal. Explicit query/Next alone requests deliberate reveal. Historical tasks4/5text remains unchanged; this LLD2aligned task10check is the operative refinement."
+      "Preserve the implemented renderer facade/proof/control and passive Searching repairs; do not redo completed tasks1-9 or reset their records. Existing normal prose spans/current overlays and redundant-PMmetadata suppression remain. Source Doc changes immediately invalidate navigation identity, retain only visibly stale Searching paint/counts and schedule without automatic reveal. New work must preserve complete existing safety/real-worker/codec tests and native action/recovery/S002 regressions. Freeze final source only after consolidated corrections and targeted tests, before the complete final safety/regression/native/performance sequence.",
+      "New production scope is confined to the existing S003 private Find controller/model/projection/worker/view/code/bar modules and Find-specific wiring in vscode-plugin/src/panels/scratch-editor-webview.ts. Optional private observation callbacks are metadata-only/no-op by default and exception-isolated. Do not change fixed ScratchValidationClient class, scratchValidationEngine, native host/source verifier, proof/schema/codecVersion2, S001 action/recovery authority or S002 list/index/store. Retain the9958e07ab public configureScratchSchema installed default-text repair unchanged; no new serializer rewrite, public API, service, runtime flag, dependency or vendor-private patch.",
+      "Keep scratchDocumentIntent/scratchIntentDigest/sameScratchDocument, canonical source spelling and protected spans mandatory. Preserve all current original whitespace/Unicode/CRLF/literal syntax tests and full1MiB final-escaped/2MiB wire guards; canonicalhex references remain accepted and decimal aliases/unsupported marked-edge or multiline transforms remain refused with source/copyable draft retained. No clipping, lower source cap or synchronous proof fallback.",
+      "Repair reveal authority independently from current paint identity. A historical presentation.reveal=true cannot restart scroll on readonly/lock/viewport reapply after completion or source cancellation. Prose/caption reveal and Code asynchronous effects consult the same live current permission before every toggle/unfold/scroll and after awaits. Consume/revoke only matching live intent; preserve valid highlights without a full repaint to clear a flag. Source pointer/focus and initiating wheel/touch/source-scroll-key intent cancel reveal; do not cancel on generic programmatic scroll events or alter Send suppression. Dispose every added listener/observer.",
+      "Retain one logical anchor through every coalesced Doc change, even while presentation is absent in Searching. Preserve surviving caption-local UTF16 occurrence plus mapped owner and existing prose/code anchors. Verify current owner/content/range and scalar boundaries; explicit bounded mapped-position/caret fallback handles deleted/replaced/changed owners. Release obsolete refs; no persistent IDs, selection transaction, source serialization or cross-pane state. Keep the already-correct rapid-navigation pending-target accumulation.",
+      "One navigation eligibility rule is phase-ready AND not composing. Use it for pointer Prev/Next, disabled state and state transitions, including old-query completion during composition and unchanged final value. Preserve pane keyboard IME/Escape/native textbox-history guards; query publishes at compositionend. Exact Ctrl/Cmd+F excludes Shift, Alt and combined/unowned variants; Ctrl/Cmd+Shift+F passes to workbench from prose/CodeMirror/query in both lock states.",
+      "Promote the immutable review counterexamples into durable actual tests: readonly/source-cancel replay interleaving, completed/lazy reveal and stale replies; caption index2 retention after unrelated/coalesced edits with owner-loss fallbacks; composing pointer/keyboard navigation; shortcut modifier ownership. Keep source/selection/history/native/proof/Send unchanged controls. Add separate trusted native Find edge cases under this task live evidence so original authoring/dirty-delete and133Find/40typing input fixtures are unchanged; synthetic events alone are not native IME or workbench qualification.",
+      "Native diagnostic reads must not call Page.bringToFront, focus or replay input. Preserve existing action-mode semantics and trusted delivery; add explicit context-fenced read-only observation. Arm bounded same-renderer-clock schedule/due/fire, projection, worker post/reply, presentation/reveal/paint identity evidence before first measured input. At most64phase records and32focus/visibility transitions per sample, aggregate repeated same-identity checks and existing RAF cadence summaries; overflow is explicit failed/incomplete evidence. No note/query payload logging or added frame loop. Correlate other process clocks by identity, never subtract unrelated timestamps; profiles with timing overhead stay diagnostic only.",
+      "Complete one instrumented diagnostic sweep on both hosts plus at most one paired original/read-only-observer comparison on the affected floor. Retain all attempts; further repetition needs a new concrete hypothesis and required observation, never another unchanged best-of try. Select a correction from the attributed S003-owned layer: late debounce with healthy frames is required before any optional same-deadline frame/timer wake; projection/worker/view/observer/environment issues need their evidenced correction. A fake timer test or fresh pass does not establish the old cause. If bounded work leaves it unverified, keep task10 blocked and present the specific residual-risk decision; no automatic override or budget waiver.",
+      "Preserve T10-PERFORMANCE.json, T10-SCHEDULING-QUALIFICATION.json, T10-CONTROL-FAILURE-QUALIFICATION.json, T10-SEARCHING-PRESENTATION-QUALIFICATION.json, T10-WHITESPACE-QUALIFICATION.json and comprehensive-review evidence as immutable history. Record new consolidated evidence separately at docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json. The original floor952.2/989.3ms failure stays unresolved until causal evidence or an explicit residual-risk decision; current1.148 diagnostic passes are not substituted final qualification.",
+      "After corrections/targeted tests, freeze runtime/test source; pass exact safety/real-codec/real-worker/fullbounds, then all affected offline regressions/typechecks. Run original floor authoring/actions/lifecycle plus separate new Find native edge checks, floor original133Find/40trustedtyping; current original native plus new edges, current original133Find/40typing, serial private displays. Same1MiB/2MiB/75ms/100ms/300ms and500ms queryp95/150ms mountedp95+medianrender/1500ms ordinaryp95+latestack/2s lazy gates. Retain every slow/cold/failed/skipped/timeout sample and actual source/assets/runtime/tool/corpus hashes/cleanup; any mandatory failure remains blocking.",
+      "Commit implementation/evidence before submitting the registered task10 gate. Map all16 task10named groups and record honest live outcomes; no partial pass. Submit once and correlate task/commit/test-map with authoritative late BUILD/TESTS before retry after a300second MCP response timeout. Do not implement the separate outcome-retrieval ISSUE under this scope, call disabled reviews, auto-approve artifacts or admit task11 before an actual task10pass."
     ],
     "tests": [
       {
@@ -118,6 +129,34 @@
       {
         "level": "integration",
         "name": "Renderer scheduling repair preserves source native actions recovery and saved-list boundaries under production regressions"
+      },
+      {
+        "level": "unit",
+        "name": "Configured text serializer restores canonical whitespace escaping without mutating shared handler maps"
+      },
+      {
+        "level": "integration",
+        "name": "Canonical whitespace edits preserve exact live worker and native-source fidelity while unsupported transformations remain refused"
+      },
+      {
+        "level": "integration",
+        "name": "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates"
+      },
+      {
+        "level": "unit",
+        "name": "Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners"
+      },
+      {
+        "level": "integration",
+        "name": "IME composition blocks pointer and keyboard match navigation until query commit"
+      },
+      {
+        "level": "integration",
+        "name": "Exact Find shortcut modifiers preserve workbench search and native field ownership"
+      },
+      {
+        "level": "integration",
+        "name": "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation"
       }
     ],
     "planTaskId": "t10"

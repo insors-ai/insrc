@@ -1,0 +1,229 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t11",
+    "passed": false,
+    "checks": [
+      {
+        "check": "All11stabletasks retain correct history and36unique namedtests (31old+five newtask10groups); ac1-ac3 bind current case-level results and actual final source/runtime/tool/corpus hashes. Preserve completed tasks1-9; do not count duplicated labels as extra coverage or historical S001/S002 evidence as fresh S003. No mandatory skip/missing case.",
+        "satisfied": true,
+        "evidence": "The audit test checks 11 ordered task IDs, 36 unique names, exact coverage sets, current TAP case titles and source presence. Consolidated evidence records 285 passing offline cases without skips and 12 final native asset bindings. Frozen source hashes match repository bytes; BUILD retains t1–t9 as passed and t10 as unaccepted."
+      },
+      {
+        "check": "Production build, VSCE selected-file list and actual written VSIX archive explicitly contain out/scratch-editor/find-worker.js as well as editor.js/CSS, validator.js, native host validator, entrypoints and package markers. Read archive bytes, not just filenames. Compare editor/validator/Find browser asset hashes to the frozen native-qualified assets and record source/dependency closure. For packaged host-worker wrapper/target differences record them honestly and exercise actual archived worker loading/control/fidelity; do not assert byte identity with a differently wrapped fixture bundle.",
+        "satisfied": true,
+        "evidence": "The packaging test builds production assets, selects files with VSCE, writes a VSIX and reads every archive entry. It checks required bytes and loads the extracted host worker for 18 fidelity cases and candidate controls. I independently read /tmp/.insrc/s003-t11.vsix: archive SHA256 f649f19f7040d90a14556b64b443aa2c40d0c2e55f33839b92876b03f5fa2165 matches the audit; all four browser hashes match native qualification. Dependency hashes and distinct node20 release/node22 fixture wrappers are recorded."
+      },
+      {
+        "check": "Scan every archived runtime JS entry including Find worker for the full known fault/profiling/candidate instrumentation markers (including __scratchIdleProbe, __scratchPerfWorker, __scratchFindTrace, retirement-entered, candidate-probe, Fixture accept delivery failed) and new test-only observer globals. No fixture entrypoints, raw test/source modules, cloud library provider, remote asset or unexpected external import. Local production CSP and pinned compatible editor dependency graph remain.",
+        "satisfied": true,
+        "evidence": "The archive loop scans every .js entry, including Find, for the specified markers and new observer globals. Independent archive inspection found no listed markers or raw test/TypeScript entries. Tests also check browser external imports, cloud-provider exclusion, local CSS/CSP and pinned, deduplicated Milkdown dependencies. The daemon reports these cases passed."
+      },
+      {
+        "check": "Final audit uses approved LLD6 and PLAN4 with36testsubjects and current generated UX/sequence/component definitions, source/render inspection and actual code ownership. Relevant diagrams remain generated from structured definitions; no hand-authored companion references. Keep1MiB/2MiB and all latency/native/proof/selection/Send/S002 protections; no data/schema/IPC migration or deprecated IDE-fork gate.",
+        "satisfied": true,
+        "evidence": "Snapshot LLD6 and PLAN4 are approved and their bodies match current artifacts. Structured definitions and generated HTML describe Find ownership separately from native/proof authority. Retained screenshots render all three companions; sequence/component inspection honestly discloses partial viewports. Existing bounds, timing and cross-story qualification remain recorded, and the t11 commits change tests/evidence only."
+      },
+      {
+        "check": "Package/upgrade/rollback is additive and source preserving. Same-release configured editor/worker assets, fixed native source admission, canonical reference readability and safe old-codec refusal remain; never strip references or normalize notes on open. Reverting Find assets neither rewrites note/recovery bytes nor qualifies a failed performance gate.",
+        "satisfied": true,
+        "evidence": "The rollback test runs current, pinned historical Find, historical configured codec and restored panes in a real browser. It checks canonical reference readability, working Find, precise old-codec refusal and absence of unsolicited source-action messages, then compares exact note/recovery bytes across fresh recovery-store ownership. The daemon reports it passed. Evidence explicitly excludes installer downgrade and performance qualification."
+      },
+      {
+        "check": "BUILD summary starts Epic impact: and names S001/S002. Record all source/runtime/asset and actual archive hashes, supported-floor/current Linux evidence and unavailable-platform limits. Retain every prior failed/diagnostic result and exact pending risk decision if any. Actual task10pass precedes this task; final human BUILD approval/completion is separate.",
+        "satisfied": false,
+        "evidence": "BUILD's summary starts 'Epic impact:' and names S001/S002; hashes, Linux 1.141.0/1.148.0 evidence, platform limits and historical uncertainty are retained. However, BUILD still records t10 passed:false. T10-CONSOLIDATED-QUALIFICATION.json also has task10Passed:false, and the t11 audit explicitly says task10FormalVerdict:'missing; not represented as passed'. The smoke test asserts that missing verdict. A recorded instruction to proceed does not satisfy the required actual task10 pass."
+      },
+      {
+        "check": "Commit implementation and audit evidence before handoff and final tool-generated validation/approval records after their gate writes them. A gate timestamp need not be committed before that same gate can finish. No disabled automated-review endpoint or automatic human approval.",
+        "satisfied": true,
+        "evidence": "Commits d5f7da972 and a770635fe contain the packaging/audit changes, rollback fixture and retained evidence logs. All 102 audit evidence hashes match existing files. Current gate-generated records remain uncommitted while this gate is running, as permitted. Final BUILD approval is explicitly pending; no disabled-review or automatic approval change appears in the task commits."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The packaging, rollback and audit checks pass, but t11 cannot pass because its explicit prerequisite—an actual task10 passing verdict—remains absent.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10775,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-daSIJg/report.tap vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-BNZq3Z/report.tap vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-gLbo9T/report.tap vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-GtDHU8/report.tap vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-jaEER6/report.tap vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 14614,
+        "outputTail": "TAP version 13\n# Subtest: configured text serialization preserves shared handler ownership and every other option\nok 1 - configured text serialization preserves shared handler ownership and every other option\n  ---\n  duration_ms: 0.897016\n  type: 'test'\n  ...\n# Subtest: canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict\nok 2 - canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict\n  ---\n  duration_ms: 449.096027\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 452.342237\n",
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-daSIJg/report.tap vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1821,
+            "titles": [
+              {
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.1796103734385.22300.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-BNZq3Z/report.tap vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8568,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.1796103742957.22300.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-gLbo9T/report.tap vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 505,
+            "titles": [
+              {
+                "title": "final eleven-task audit binds unique named coverage current qualification and disclosed human exception",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.1796103743467.22300.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-GtDHU8/report.tap vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2464,
+            "titles": [
+              {
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.1796103745934.22300.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-jaEER6/report.tap vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1256,
+            "titles": [
+              {
+                "title": "configured text serialization preserves shared handler ownership and every other option",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-text-serialization.test.ts.1796103747195.22300.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+                "title": "final eleven-task audit binds unique named coverage current qualification and disclosed human exception",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#431: recorded 0, posted 0"
+}

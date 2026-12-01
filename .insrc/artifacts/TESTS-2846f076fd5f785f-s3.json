@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 21,
-        "contentHash": "2aef65d9ab0bfad5d1f1d14328be30669113709ee449d5a889a2727ef27b8136",
-        "at": "2026-11-30T16:46:18.570Z",
+        "number": 25,
+        "contentHash": "3b159953c1dd55d77af69e5a3e5d301194a035b2dbe9365e5be202bdfb1e938f",
+        "at": "2026-12-01T05:42:30.594Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-11-30T16:46:18.308Z",
+    "updatedAt": "2026-12-01T05:42:29.965Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 21
+    "revision": 25
   },
   "body": {
     "tasks": [
@@ -1481,9 +1481,9 @@
       },
       {
         "taskId": "t10",
-        "commit": "9958e07ab",
-        "ranAt": "2026-11-30T16:46:18.308Z",
-        "testsPassed": false,
+        "commit": "c53cde179",
+        "ranAt": "2026-12-01T04:53:27.035Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
@@ -1492,8 +1492,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md"
             }
           },
           {
@@ -1503,8 +1503,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md"
             }
           },
           {
@@ -1514,8 +1514,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json"
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md"
             }
           },
           {
@@ -1686,6 +1686,96 @@
               }
             ],
             "files": []
+          },
+          {
+            "name": "Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find control: Find reproductions do not change source or submit host actions",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+                "title": "live reveal permission is consumed and revoked without invalidating current paint",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+                "title": "mapped caption anchor survives coalesced edits while Searching and rejects changed or replaced owners",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+                "title": "logical prose and code anchors retain their occurrence across coalesced leading edits",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "IME composition blocks pointer and keyboard match navigation until query commit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find regression: pointer navigation is ignored during query composition",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Exact Find shortcut modifiers preserve workbench search and native field ownership",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find regression: Ctrl Shift F is left to workbench search",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+                "title": "native observation is context fenced without bringing a window forward or delivering input",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find observation rejects wrong occurrences stale identity and bounded evidence overflow",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+                "title": "private observation exceptions and mutated metadata cannot alter Find ownership or results",
+                "result": "pass"
+              }
+            ],
+            "files": []
           }
         ],
         "files": [
@@ -1693,7 +1783,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 418,
+            "durationMs": 445,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1750,7 +1840,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 455,
+            "durationMs": 474,
             "titles": [
               {
                 "title": "scratch resolver returns stable home/basename identity without reading content or writing",
@@ -1847,7 +1937,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 414,
+            "durationMs": 463,
             "titles": [
               {
                 "title": "renderer retirement releases obsolete work and preserves latest idle deadline without worker churn",
@@ -1884,7 +1974,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7064,
+            "durationMs": 7193,
             "titles": [
               {
                 "title": "real configured and host worker candidate reuse preserves fidelity and cold fallback",
@@ -1897,7 +1987,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6498,
+            "durationMs": 6404,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -2062,7 +2152,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 487,
+            "durationMs": 489,
             "titles": [
               {
                 "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
@@ -2104,10 +2194,35 @@
             "otherFailures": []
           },
           {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 429,
+            "titles": [
+              {
+                "title": "mapped caption anchor survives coalesced edits while Searching and rejects changed or replaced owners",
+                "result": "pass"
+              },
+              {
+                "title": "logical prose and code anchors retain their occurrence across coalesced leading edits",
+                "result": "pass"
+              },
+              {
+                "title": "private observation exceptions and mutated metadata cannot alter Find ownership or results",
+                "result": "pass"
+              },
+              {
+                "title": "live reveal permission is consumed and revoked without invalidating current paint",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1292,
+            "durationMs": 1344,
             "titles": [
               {
                 "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
@@ -2132,7 +2247,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1681,
+            "durationMs": 1737,
             "titles": [
               {
                 "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
@@ -2146,10 +2261,39 @@
             "otherFailures": []
           },
           {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2437,
+            "titles": [
+              {
+                "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: pointer navigation is ignored during query composition",
+                "result": "pass"
+              },
+              {
+                "title": "Find control: Find reproductions do not change source or submit host actions",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: Ctrl Shift F is left to workbench search",
+                "result": "pass"
+              },
+              {
+                "title": "Find observation rejects wrong occurrences stale identity and bounded evidence overflow",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2824,
+            "durationMs": 2868,
             "titles": [
               {
                 "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
@@ -2166,7 +2310,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1720,
+            "durationMs": 1821,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
@@ -2176,10 +2320,23 @@
             "otherFailures": []
           },
           {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 440,
+            "titles": [
+              {
+                "title": "native observation is context fenced without bringing a window forward or delivering input",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1225,
+            "durationMs": 1238,
             "titles": [
               {
                 "title": "configured text serialization preserves shared handler ownership and every other option",
@@ -2196,7 +2353,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1848,
+            "durationMs": 1899,
             "titles": [
               {
                 "title": "scratch worker bounds startup timeout cancellation epoch and queued data transfer",
@@ -2213,8 +2370,158 @@
             ],
             "otherFailures": []
           }
+        ]
+      },
+      {
+        "taskId": "t11",
+        "commit": "a770635fe",
+        "ranAt": "2026-12-01T05:42:29.965Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+                "title": "final eleven-task audit binds unique named coverage current qualification and disclosed human exception",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
         ],
-        "note": "reported as failed by the builder: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts; Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample; Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1821,
+            "titles": [
+              {
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8568,
+            "titles": [
+              {
+                "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements",
+                "result": "pass"
+              },
+              {
+                "title": "scratch synchronization modules pass host and browser production typechecks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 505,
+            "titles": [
+              {
+                "title": "final eleven-task audit binds unique named coverage current qualification and disclosed human exception",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2464,
+            "titles": [
+              {
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1256,
+            "titles": [
+              {
+                "title": "configured text serialization preserves shared handler ownership and every other option",
+                "result": "pass"
+              },
+              {
+                "title": "canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
       }
     ]
   },

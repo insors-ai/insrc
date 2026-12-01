@@ -21,3 +21,7 @@ Late BUILD21/TESTS24 outcome: tests/typecheck pass, task11 formal verdict fails 
 Owned final run54c2ecf3-700d-4a97-ae89-40ae8b7a71b5 passes package, final audit and real rollback checks. Pinned historical Find source97fbce363a4dd0760596ef6567eabc0fb7af3d82 is loaded in a real browser between current and restored panes; canonical source remains readable, Find works, no source actions are posted. Historical configured-codec sourceba787735a2fbdabf16caa182b2238749b377f521 refuses with the precise serialization-fidelity reason. Note bytes and exact recovery filenames/bytes remain unchanged across fresh recovery-store ownership. This does not qualify an installer downgrade or old-codec editing.
 
 All referenced owned task11 logs are explicitly tracked, including the final rollback results. Actual current archive JS/CSS hashes and the distinct native-fixture versus release-host-worker hashes are recorded in JSON. No runtime source or framework fix was added.
+
+## Final registered outcome
+
+Corrected attempt returned normally: BUILD22 and TESTS25 at a770635fe. Every task11 implementation/evidence check is satisfied, including archive bytes, complete marker scan, explicit rollback/old-codec refusal and retained logs. All mapped tests and typechecks pass. The sole unsatisfied condition is an actual task10 passing verdict. The exact returned verdict is retained in task11-final/gate-attempt-2.json. No task10 or task11 formal pass is fabricated. Final human BUILD approval with an explicit override is still pending.

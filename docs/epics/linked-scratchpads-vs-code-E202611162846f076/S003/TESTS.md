@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 77 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 95 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -263,21 +263,19 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t10
 
-Run at 2026-11-30T16:46:18.308Z on commit `9958e07ab`. Tests check: **failed**. 21 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
-
-reported as failed by the builder: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts; Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample; Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts
+Run at 2026-12-01T04:53:27.035Z on commit `c53cde179`. Tests check: **passed**. 31 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 **live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md
 
 **live: Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md
 
 **live: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md
 
 **unit: Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership**
 
@@ -340,19 +338,89 @@ Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/lin
 | pass | scratch exact configured codec and real blob worker agree under packaged CSP | `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` |
 | pass | scratch packaged host worker independently validates Markdown without DOM or native access | `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` |
 
+**integration: Live reveal authority prevents completed or cancelled scroll replay across readonly and viewport updates**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Find regression: readonly refresh cannot replay a source-cancelled reveal | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+| pass | Find control: Find reproductions do not change source or submit host actions | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+| pass | live reveal permission is consumed and revoked without invalidating current paint | `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` |
+
+**unit: Mapped Find anchors preserve caption occurrences across coalesced source edits and reject lost owners**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | mapped caption anchor survives coalesced edits while Searching and rejects changed or replaced owners | `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` |
+| pass | logical prose and code anchors retain their occurrence across coalesced leading edits | `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` |
+
+**integration: IME composition blocks pointer and keyboard match navigation until query commit**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Find regression: pointer navigation is ignored during query composition | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+
+**integration: Exact Find shortcut modifiers preserve workbench search and native field ownership**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Find regression: Ctrl Shift F is left to workbench search | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+
+**integration: Native Find observation preserves input semantics and proves phase-bound current-match paint without focus mutation**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native observation is context fenced without bringing a window forward or delivering input | `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` |
+| pass | Find observation rejects wrong occurrences stale identity and bounded evidence overflow | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+| pass | private observation exceptions and mutated metadata cannot alter Find ownership or results | `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` |
+
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.4 s |  |
 | `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` | 0 | 4 | 0.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` | 0 | 1 | 0.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` | 0 | 2 | 1.2 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` | 0 | 3 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` | 0 | 3 | 1.9 s |  |
+
+## t11
+
+Run at 2026-12-01T05:42:29.965Z on commit `a770635fe`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: Production backend extension VSIX and rollback preserve fixed local find assets source bytes and compatibility**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | Milkdown lockfile pins one compatible dependency graph | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | scratch editor HTML permits local assets while blocking connections and untrusted policy input | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | scratch production manifest keeps scratch-only opt-in association and native uninstall entry | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict | `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` |
+| pass | scratch synchronization modules pass host and browser production typechecks | `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` |
+| pass | real production Find rollback restore and old codec refusal preserve note and recovery bytes | `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` |
+
+**smoke: Final11task acceptance audit maps current case source runtime corpus tool and native timing evidence**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | final eleven-task audit binds unique named coverage current qualification and disclosed human exception | `vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts` | 0 | 2 | 8.6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts` | 0 | 1 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` | 0 | 1 | 2.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` | 0 | 2 | 1.3 s |  |

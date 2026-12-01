@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "9d01494f52d3c48d751d6bb385c439fbe03042b3604d9d744f81ade3ce513b69",
-        "at": "2026-12-01T10:17:28.519Z",
+        "number": 8,
+        "contentHash": "0c6f6256ce839b117b15349305836494a71a871e21f500458b10ca7910d1e400",
+        "at": "2026-12-01T10:45:35.543Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "c3d71313f34bce71",
     "storyId": "s4",
     "createdAt": "2026-12-01T10:04:31.504Z",
-    "updatedAt": "2026-12-01T10:17:28.497Z",
+    "updatedAt": "2026-12-01T10:45:35.530Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
-    "revision": 2
+    "revision": 8
   },
   "body": {
     "tasks": [
@@ -301,6 +301,444 @@
               },
               {
                 "title": "final store grant requires the actual retained lease for the selected installation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "9eb03bc4a",
+        "ranAt": "2026-12-01T10:43:26.394Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ack cannot authorize restart",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+                "title": "shutdown acknowledgement is distinct from exact operation instance and nonce completion",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "wrapper receipt after child self-exit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "missing readiness reports uncertainty while the wrapper retains its child through actual exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Wrapper survives manager self-exit; natural/failed migration child exit persists exact receipt without shutdown IPC.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owner-loss-before-final-grant-denies-start-owner-loss-after-grant-retains-single-owner",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "manager loss after lease but before final grant denies stores and releases only at child exit",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 299,
+            "titles": [
+              {
+                "title": "lifecycle decoding rejects wrong and stale identities while allowing exact duplicate and immediate requests",
+                "result": "pass"
+              },
+              {
+                "title": "shutdown acknowledgement is distinct from exact operation instance and nonce completion",
+                "result": "pass"
+              },
+              {
+                "title": "admission and migration receipt decoding reject altered identity purpose digest path and exit shape",
+                "result": "pass"
+              },
+              {
+                "title": "platform endpoint and receipt paths bind Unix and Windows installation identities",
+                "result": "pass"
+              },
+              {
+                "title": "ready evidence binds selected release endpoint session nonce inventory and ready state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 59880,
+            "titles": [
+              {
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              },
+              {
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              },
+              {
+                "title": "missing readiness reports uncertainty while the wrapper retains its child through actual exit",
+                "result": "pass"
+              },
+              {
+                "title": "wrapper loss and missing receipt block a replacement even after the original child exits",
+                "result": "pass"
+              },
+              {
+                "title": "real manager recovery refuses interrupted, replaced, unprotected, foreign and unsynced receipts",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/live-admission.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6209,
+            "titles": [
+              {
+                "title": "live launch admission requires ordered one-use barriers and an exact current session",
+                "result": "pass"
+              },
+              {
+                "title": "delayed spawn and pre-lease actors cannot launch from durable admission after manager exit",
+                "result": "pass"
+              },
+              {
+                "title": "manager loss after lease but before final grant denies stores and releases only at child exit",
+                "result": "pass"
+              },
+              {
+                "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              },
+              {
+                "title": "replaced durable admission revision and cancellation revoke later live barriers",
+                "result": "pass"
+              },
+              {
+                "title": "invalid capability oversized frames and client cancellation cannot consume live admission",
+                "result": "pass"
+              },
+              {
+                "title": "final store grant requires the actual retained lease for the selected installation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "9eb03bc4a",
+        "ranAt": "2026-12-01T10:45:35.530Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "forged completion rejected",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+                "title": "shutdown acknowledgement is distinct from exact operation instance and nonce completion",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "receipt-decoder-rejects-extra-identity-mismatch-wrong-purpose-path-escape-and-replacement",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+                "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "wrapper receipt after child self-exit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Wrapper survives manager self-exit; natural/failed migration child exit persists exact receipt without shutdown IPC.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Receipt fsync/publication crash points, wrong session/nonce/digest, wrapper death and missing receipt cannot authorize replacement.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+                "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+                "title": "interrupted receipt publication fails closed until the exact single-link receipt is durable",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+                "title": "file fsync failure prevents receipt publication",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "wrapper loss and missing receipt block a replacement even after the original child exits",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "real manager recovery refuses interrupted, replaced, unprotected, foreign and unsynced receipts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 289,
+            "titles": [
+              {
+                "title": "lifecycle decoding rejects wrong and stale identities while allowing exact duplicate and immediate requests",
+                "result": "pass"
+              },
+              {
+                "title": "shutdown acknowledgement is distinct from exact operation instance and nonce completion",
+                "result": "pass"
+              },
+              {
+                "title": "admission and migration receipt decoding reject altered identity purpose digest path and exit shape",
+                "result": "pass"
+              },
+              {
+                "title": "platform endpoint and receipt paths bind Unix and Windows installation identities",
+                "result": "pass"
+              },
+              {
+                "title": "ready evidence binds selected release endpoint session nonce inventory and ready state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 365,
+            "titles": [
+              {
+                "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted receipt publication fails closed until the exact single-link receipt is durable",
+                "result": "pass"
+              },
+              {
+                "title": "file fsync failure prevents receipt publication",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 66320,
+            "titles": [
+              {
+                "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
+                "result": "pass"
+              },
+              {
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
+                "result": "pass"
+              },
+              {
+                "title": "missing readiness reports uncertainty while the wrapper retains its child through actual exit",
+                "result": "pass"
+              },
+              {
+                "title": "wrapper loss and missing receipt block a replacement even after the original child exits",
+                "result": "pass"
+              },
+              {
+                "title": "real manager recovery refuses interrupted, replaced, unprotected, foreign and unsynced receipts",
                 "result": "pass"
               }
             ],

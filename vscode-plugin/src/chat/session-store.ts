@@ -1081,7 +1081,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => {
       const r = getImpl(id);
-      if (r !== undefined) loaded.set(r, r.transcript.length);
+      // Baseline = the length at FIRST handout of this object, never raised afterwards: rows the
+      // caller appends after loading are fresh, and a repeated get() of the same (grown) object
+      // must not reclassify them as pre-existing.
+      if (r !== undefined && !loaded.has(r)) loaded.set(r, r.transcript.length);
       return r;
     },
     list: () => {
@@ -1151,6 +1154,8 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // stay O(1) instead of re-serializing the whole transcript.
           s.save(session, opts);
           lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
+          // The saved content is known (not fresh): advance the object's baseline to the saved length.
+          loaded.set(session, Math.max(loaded.get(session) ?? 0, session.transcript.length));
           return;
         }
         // Marker authority, same rule as reads/seed: the copy with the EARLIEST replayFrom is
@@ -1219,6 +1224,8 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         }
         s.save(session, opts);
         lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
+          // The saved content is known (not fresh): advance the object's baseline to the saved length.
+          loaded.set(session, Math.max(loaded.get(session) ?? 0, session.transcript.length));
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

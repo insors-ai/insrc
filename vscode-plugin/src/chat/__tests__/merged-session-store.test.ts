@@ -2013,3 +2013,30 @@ test('createVerifiedStore: replay tail keeps the multiplicity of a fresh row ide
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut82-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const seed = mkStore();
+    const b0 = seed.get(s.id)!;
+    b0.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    seed.save(b0);
+    const loaded = a.get(s.id)!; // first handout, baseline 2
+    loaded.transcript.push({ role: 'user', text: 'x', at: '2026-01-01T00:00:04.000Z' }); // fresh append, len 3
+    void a.get(s.id); // repeated get of the SAME grown object — baseline must stay 2
+    const b = mkStore();
+    const fb = b.get(s.id)!;
+    b.save({ ...fb, transcript: [fb.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+    a.save(loaded);
+    const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'new', 'x'], 'the fresh append x survives — the baseline was not raised by the repeated get()');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

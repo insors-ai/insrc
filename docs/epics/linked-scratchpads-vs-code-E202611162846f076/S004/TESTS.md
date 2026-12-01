@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 31 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 38 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -182,3 +182,35 @@ Run at 2026-12-01T19:00:46.391Z on commit `efab532ea`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` | 0 | 2 | 2.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 3 | 5.7 s |  |
+
+## t8
+
+Run at 2026-12-01T19:09:57.925Z on commit `033ec4056`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: S001S002S003CrossStory**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dated empty paragraphs retain source authority and rendered Find excludes their raw marker | `vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts` |
+| pass | emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback | `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` |
+| pass | Find regression: readonly refresh cannot replay a source-cancelled reveal | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
+| pass | scratch native adapter drains captured save and routes undo redo to the exact active custom document | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
+| pass | Independent background host admission verified-base cache and stale apply recheck | `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` |
+
+**integration: SavedListDateContent**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text | `vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts` |
+| pass | whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids | `src/scratchpads/__tests__/query.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/scratchpads/__tests__/query.test.ts` | 0 | 6 | 0.6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts` | 0 | 2 | 0.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` | 0 | 3 | 0.8 s |  |

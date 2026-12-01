@@ -99,8 +99,9 @@ export function migrationPort(location: InstallationLocation, waitMs = operation
     async reconcileJournal(candidate, admission) {
       const scope = await scopeFor(candidate, admission, activePredecessor(admission));
       const receipt = observedExit(admission);
-      if (!receipt) throw uncertain('Migration exit or data ownership remains unconfirmed');
       const journal = observeMigrationJournal(scope);
+      if (!receipt) throw uncertain('Migration exit or data ownership remains unconfirmed',
+        journal?.admission.sessionId === admission.sessionId ? journal : undefined);
       if (!journal) throw uncertain('No durable journal was found for the interrupted migration');
       const proof = evidence(admission, journal);
       return { ...proof, validated: proof.validated && successful(receipt) };

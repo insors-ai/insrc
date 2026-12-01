@@ -61,6 +61,10 @@ test('Migration peer bounds evidence reads and preserves the recorded failing ho
     f.writeJournal(journal);
     const timeout = { code: 'recovery-uncertain', hookId: 'migration-fixture', hookStage: 'test' };
     await assert.rejects(f.peer.waitForJournal(f.candidate, f.admission), timeout);
+    await assert.rejects(f.peer.reconcileJournal(f.candidate, f.admission), timeout);
+    writeFileSync(f.journalPath, ' '.repeat(512 * 1024 + 1));
+    await assert.rejects(f.peer.waitForJournal(f.candidate, f.admission), /Control record exceeds bound/);
+    f.writeJournal(journal);
     assert.equal(await f.peer.allowRetry(f.candidate, f.admission), false);
     f.releaseLease(f.holdLease());
     publishMigrationExit(f.location, f.admission, { exitCode: 7, signal: null });

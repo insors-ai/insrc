@@ -1,0 +1,40 @@
+{
+  "userAuthorizedReuse": true,
+  "newLinuxExecution": false,
+  "originalSource": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+  "currentMacosSource": "e49e298ffdf23dd9cf29394e69333310d869c159",
+  "originalRunId": "b9bca7bc-cc76-49f3-bc55-e226c1ea492f",
+  "originalSourceDigests": {
+    "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+    "outputFingerprint": "d9d763775fd23734f4b212189b6e8c0c7149b7a3626d1b307edb4c45ceb76e6b",
+    "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+  },
+  "originalTarget": {
+    "os": "linux",
+    "arch": "arm64",
+    "baseline": "ubuntu22.04-orbstack-arm64"
+  },
+  "originalStartedAt": "2026-11-30T15:33:50.113Z",
+  "originalFinishedAt": "2026-11-30T17:02:54.281Z",
+  "originalArchiveSha256": "cfd9351875f2a4cc638d20eef6475c260f556844b03104fb6462561e80528ceb",
+  "originalArchiveMembersVerified": 71,
+  "originalClosedCommands": 46,
+  "originalHomeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/home/insrctest/insrc-t4-recovery.mKbhjvLG/serial-qual.Mv8FFc/iq-8iu6zY/huuPlIg",
+    "actorDisposition": "original-scope-confirmed-closed"
+  },
+  "bootstrapCaseDurationsMs": {
+    "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node": 1343288.616345,
+    "bootstrap cancellation closes its publication child before cleanup and never launches the manager": 4725.398075
+  },
+  "bootstrapCommandDurationMs": 1348506.311416,
+  "oldLimitsMs": {
+    "case": 2400000,
+    "command": 7200000
+  },
+  "newLimitsMs": {
+    "case": 4800000,
+    "command": 10800000
+  }
+}

@@ -37,20 +37,24 @@ test('native performance diagnostics cannot use the input action path outside th
  const diagnostics=(source:string):number[]=>{
   const file=ts.createSourceFile('performance.ts',source,ts.ScriptTarget.Latest,true),unsafe:number[]=[];
   const visit=(node:ts.Node):void=>{
-   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&node.expression.text==='act'){
-    const options=node.arguments[1];
+   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&['act','nativeBrowserAction'].includes(node.expression.text)){
+    const options=node.arguments[node.expression.text==='act'?1:2];
     const properties=options&&ts.isObjectLiteralExpression(options)?options.properties:[];
     const names=properties.map(property=>property.name?.getText(file));
     const input=names.some(name=>['click','hover','wheel','dropFile','text','imeText','keys','afterTextKeys'].includes(name??''));
     const observation=properties.some(property=>ts.isPropertyAssignment(property)&&property.name.getText(file)==='mode'&&ts.isStringLiteral(property.initializer)&&property.initializer.text==='observe');
     const returned=node.parent;
     const comparison=ts.isReturnStatement(returned)&&ts.isIfStatement(returned.parent)&&returned.parent.thenStatement===returned&&returned.parent.expression.getText(file)==="process.env['INSRC_FIND_OBSERVER_ACTION_READS']==='1'";
-    if(!input&&!observation&&!comparison)unsafe.push(file.getLineAndCharacterOfPosition(node.getStart(file)).line+1);
+    const forwarding=node.expression.text==='nativeBrowserAction'&&properties.some(ts.isSpreadAssignment)&&!names.includes('expression');
+    if(!input&&!observation&&!comparison&&!forwarding)unsafe.push(file.getLineAndCharacterOfPosition(node.getStart(file)).line+1);
    }
    ts.forEachChild(node,visit);
   };visit(file);return unsafe;
  };
- const source=readFileSync(new URL('./fixtures/scratch-find-performance-host.ts',import.meta.url),'utf8');
- assert.deepEqual(diagnostics(source),[],'Every ordinary diagnostic must use the non-focus-mutating observation path');
+ for(const name of ['scratch-find-performance-host.ts','scratch-editor-performance-host.ts','scratch-native-find-controls.ts']){
+  const source=readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8');
+  assert.deepEqual(diagnostics(source),[],name+': every ordinary diagnostic must use the non-focus-mutating observation path');
+ }
  assert.deepEqual(diagnostics("act('.scratch-pane',{expression:'return !!el.querySelector(\".cm-editor\");'})"),[1],'The reproduced lazy-view read is rejected');
+ assert.deepEqual(diagnostics("nativeBrowserAction(port,selector,{expression:'return el.textContent'})"),[1],'Typing and navigation polling cannot restore focus');
 });

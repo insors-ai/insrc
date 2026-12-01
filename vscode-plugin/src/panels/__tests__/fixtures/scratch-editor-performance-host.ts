@@ -42,7 +42,12 @@ export async function run() {
   assert.equal(Buffer.byteLength(source),bytes);
   let result:Record<string,unknown>={passed:false,hardware,bytes,noteBound:SCRATCH_NOTE_BYTES,messageBound:SCRATCH_MESSAGE_BYTES,findActive,findActivity,warnings,probe,hostProof:proof.events,hostTimings,hostClock:'extension-host performance.now; compare local phase durations only, never subtract renderer timestamps'},doc:vscode.TextDocument|undefined;
   const selector='.scratch-pane .ProseMirror';
-  const inspect=()=>nativeBrowserAction(port,selector,{timeoutMs:60000,expression:'return {samples:window.__scratchPerf.samples,worker:window.__scratchPerfWorker};'});
+  let contextFence:string|undefined;
+  const observe=async(target:string,expression:string)=>{
+    const read=await nativeBrowserAction(port,target,{timeoutMs:60000,mode:'observe',...(contextFence?{contextFence}:{}),expression});
+    contextFence=read.contextFence;return read.value;
+  };
+  const inspect=()=>observe(selector,'return {samples:window.__scratchPerf.samples,worker:window.__scratchPerfWorker};');
   const until=async(check:()=>Promise<boolean>,label:string)=>{const end=Date.now()+30000;while(Date.now()<end){if(await check())return;await new Promise(r=>setTimeout(r,20));}throw new Error(label);};
   const persist=async()=>{result={...result,...await inspect()};await writeFile(join(root,'performance-progress.json'),JSON.stringify(result,null,2));};
   let sequence=0;
@@ -54,22 +59,22 @@ export async function run() {
     if(existingId)assert.equal(await readFile(resolved.filePath,'utf8'),source,'Concurrent typing uses one of the existing20full-bound notes');
     const opening=performance.now();await host.openDocument(note.id);result['openMs']=performance.now()-opening;result['sourcePath']=resolved.filePath;
     doc=await vscode.workspace.openTextDocument(uri);assert.equal(doc.getText(),source);assert.equal(doc.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
-    await nativeBrowserAction(port,selector,{timeoutMs:60000,expression:`
+    await observe(selector,`
       const state={samples:[],current:null,group:'ordinary'};window.__scratchPerf=state;
       document.addEventListener('beforeinput',event=>{if(!el.contains(event.target)||event.inputType!=='insertText')return;const sample={id:state.samples.length+1,group:state.group,started:performance.now(),renderMs:null,receiptMs:null,ackMs:null,trusted:event.isTrusted,visibility:document.visibilityState,documentFocus:document.hasFocus(),requested:false,workerActiveAtInput:window.__scratchPerfWorker.active};state.current=sample;state.samples.push(sample);},true);
       document.addEventListener('keydown',event=>{if(event.ctrlKey&&event.key.toLowerCase()==='s'&&state.current)state.current.actionAt=performance.now();},true);
       new MutationObserver(()=>{const sample=state.current;if(sample&&!sample.requested){sample.requested=true;requestAnimationFrame(()=>{sample.renderMs=performance.now()-sample.started;});}}).observe(el,{characterData:true,childList:true,subtree:true});
       window.addEventListener('message',event=>{const m=event.data,sample=state.samples[m?.draftSeq-1];if(!sample)return;if(m.type==='receipt'&&sample.receiptMs===null)sample.receiptMs=performance.now()-sample.started;if(m.type==='apply-ack'){sample.ackMs=performance.now()-sample.started;if(sample.actionAt!==undefined)sample.actionAckMs=performance.now()-sample.actionAt;}});
-      return true;`});
+      return true;`);
     if(findActive)findActivity.push(await activateNativeFind(port,'Readable'));
     for(let i=0;i<count;i++){
       const id=await type('ordinary');
       if(findActive&&i%5===0)findActivity.push(await activateNativeFind(port,i%2?'spaces':'words'));
       await waitAck(id);
       if(findActive){
-        const before=await nativeBrowserAction(port,'.scratch-find-status',{expression:'return el.textContent;'}),parts=/^(\d+) of (\d+)$/.exec(before);assert.ok(parts,'Active Find remains ready during typing');
+        const before=await observe('.scratch-find-status','return el.textContent;'),parts=/^(\d+) of (\d+)$/.exec(before);assert.ok(parts,'Active Find remains ready during typing');
         const next=(Number(parts[1])%Number(parts[2])+1)+' of '+parts[2];await nativeBrowserAction(port,'.scratch-find-bar input',{click:true,keys:[{key:'Enter'}]});
-        await until(async()=>await nativeBrowserAction(port,'.scratch-find-status',{expression:'return el.textContent;'})===next,'Actual active-Find navigation advances');findActivity.push({navigationAfterSequence:id,before,after:next});
+        await until(async()=>await observe('.scratch-find-status','return el.textContent;')===next,'Actual active-Find navigation advances');findActivity.push({navigationAfterSequence:id,before,after:next});
       }
     }
     // Do not assert budgets until every scenario has been recorded, including

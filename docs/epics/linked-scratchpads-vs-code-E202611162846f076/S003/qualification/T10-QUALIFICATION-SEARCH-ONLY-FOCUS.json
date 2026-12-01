@@ -1,0 +1,3001 @@
+{
+  "story": "2846f076fd5f785f/s3",
+  "ownerTask": "t10",
+  "issue": "insors-ai/insrc#430",
+  "updatedAt": "2026-12-01T06:46:20.928167+00:00",
+  "status": "self-review fixes final qualification passed; packaging/audit and registered validation pending",
+  "complete": false,
+  "registeredGateSubmittedForConsolidatedRevision": false,
+  "task10Passed": false,
+  "task11Admitted": true,
+  "buildApproved": false,
+  "upstream": {
+    "HLD": 7,
+    "LLD": 6,
+    "PLAN": 4,
+    "approved": true,
+    "separateNoFfMerge": "97fbce363"
+  },
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2"
+    ],
+    "findings": "Epic impact: S001 native TextDocument/sc1, exact source/proof/version authority, independent configured/native validation,300ms typing gap, source fidelity/recovery/actions and click-only Send remain owned and unchanged. S002 saved-only index/list/menu/store bounds and deletion remain unchanged. S003 tasks1-9 stay complete; task10 stays incomplete and task11 is not admitted. The existing public configured text-handler repair is retained unchanged.",
+    "sources": [
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+      "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md"
+    ]
+  },
+  "fixes": {
+    "reveal": "Separate current paint validity from live reveal permission through prose/caption and every asynchronous Code effect; wheel/touch/source scroll keys revoke without cancelling programmatic scroll or changing Send suppression.",
+    "anchors": "One logical anchor maps through every coalesced Doc change, including Searching; unchanged mapped caption owner retains local scalar-safe UTF16 range; changed/deleted/replaced owner uses bounded mapped-position fallback; old refs released. Code/prose occurrences and rapid pending navigation preserved.",
+    "composition": "One ready&&!composing eligibility rule controls callback and disabled state, recomputed on every state/composition transition. Native testing exposed press-to-click composition-end race: eligible at pointer-down and click is now required; capture prevents disabled-control blur while keyboard clicks remain usable.",
+    "shortcut": "Exactly one primary modifier and no Shift/Alt; CtrlShiftF reaches real workbench search from prose, CM and query, locked and editable.",
+    "observation": "Optional private exception-isolated metadata only; no release global/flag/service. Explicit context-fenced observer mode does not bring windows forward or deliver/replay input. Fixed test-owned assets bind it.64phase/32focus caps and same-identity aggregation, exact expected occurrence geometry and identity, complete phase-chain/overflow negative tests.Original input/debounce/corpus/budgets retained; original two-RAF endpoint captured before diagnostic verification; failed/missing attempts retained before delivery."
+  },
+  "sourceSha256": {
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "403cfdbccd97c2d0602c4d1d095e837e111c8c2b756f1bfa7b287370f860519f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts": "cf0da2b2889d38912e4acd4d2ab1278022460bfe52661e00fee7f3f38a68a0ba",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-consolidated-browser.ts": "0ef7a1e2b4d2c31ebe622a3829fc9ca47c6e067fcc209ab9925ac7749a7ee6fd",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-edge-host.ts": "5e5343ea6530fc5361816b6e2c3b19e6d2dcc47992766f270712cbeae27e04df",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-observation-browser.ts": "dc26066429ca6e983686e4fe778e42afa5f93f8f25546f3f3a93490518746ec1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts": "9c471ac5f2fa97832b1a11fd35fe64b650c5dfda01a105b173c75b9667be226f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-sample-observer.ts": "c61f3798cf0c24ae12a9e11f46c809e2f3c99b9f07fb330a6d107ead0c7c59c2",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "5e7217e3fd1dc30301b459040b3485e824d6867a44c2f0cbf5e3ecabbff199b5",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts": "1fdd4ec15dec253f633aff7f87b353034e6e39f2e2c9fbf8663f9963876aeef4",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-editor-webview.ts.txt": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-bar.ts.txt": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-client.ts.txt": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-code.ts.txt": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-view.ts.txt": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find.ts.txt": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/legacy-scratch-markdown-codec.ts.txt": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/manifest.json": "f9db9ac94119e08c43e993338b5b6c1202fb19cb8c18770079ff3e6198adf715",
+    "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": "f52903958f1667f8f0cfd80aff3917000fc78fa3eec88d7a678c7b6aa88a969a",
+    "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": "726140b1188f28e5fc1d056ae711bc66aa8b70615d8ef7664de2b005ea262488",
+    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": "901769b5393f114e93cec1e66b4fc76ee14551f114daa4b3acac235e44802e0e",
+    "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts": "aa7167c1c553700dc9e7d4e5cdf0e85d9e3dbd15baa0e03608479c808ca08cf0",
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts": "6b86ace16b8e0066245ceaccc9aa27e6cc63d2fd88329a9e44ac3edd2a4b5fcf",
+    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts": "07f5758e1cae1ff3ccc83b700684d7034698b50cebb2ffa0bf67311f18ecb773",
+    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "e5eb76e2dae977dd6d6f6cea411397070e1d1f038e1752cf055e4ef0164a0d8e",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "2f1239eb7d6a9b2a999434641483b33511d1a6a491aa155618a8334bcd31ebf5",
+    "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": "35210ba8e16ec1245e828603cafe727f97196f68a509b2c6287af0bb09acb7dc",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "1582cc4d8bdf7aefa2df9057007fa14d62d91890ea9b3efcfea3b5ff92331236",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "2b81038623cbae7506e10904ad1ae5f68a3cc86e0c4352a70dc89a27107f2387",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "7e11e57f246c2036551f7e0b753cbca96a543dbac2447d857ff7ca9a222320be",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "9d1a825080e6bc70129ce2ac873c172b83ba6d193c18b6765a565f1bf67f0c60",
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
+    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434"
+  },
+  "unchangedAuthoritySha256": {
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
+    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aceffd148c9c387b5c7cc8e7823bb8db368302dd673d0ba884350bb8fcb61ca2",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "3554ab19b954db452eae1ca558c5343dc3bd16b94c534a292f6a0bdace87fa82",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "3f1eecc1a47e2f875308733d6a0b8aeaa56e1a617605aded205e9f37cbfe3f37",
+    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+    "vscode-plugin/src/panels/scratch-idle-validation.ts": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
+    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "3c72ca352f954144b4fbd41316e9141356792ff92396168cf45e88beb4cf6ee0"
+  },
+  "historicalQualificationSha256": {
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json": "868c72479ab29a6beb97e913d9469fc2fbefd7c5308d0a9befb8d54ccd803b09",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SCHEDULING-QUALIFICATION.json": "2cd789ddd747c47616a76efc7b71f7ff534ed9837da239760da52543ebf130c5",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONTROL-FAILURE-QUALIFICATION.json": "920c142c151c4cb23b05fc648446f435806b52d0894a537cfa2d149f9b2b11a7",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-SEARCHING-PRESENTATION-QUALIFICATION.json": "ca53849dba8b7991df69a5b1762fe52dafe0d5a12514dbe9e9cd9dcfc6faee74",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-QUALIFICATION.json": "48b4bafe5dd0394e867c934ada16f41820a14b119003e6721ccfdf948e25217d"
+  },
+  "offlineSweep": {
+    "runId": "1a2ccf9f-4d5b-486c-966f-7df0cdac73ad",
+    "incomplete": false,
+    "files": 60,
+    "counts": {
+      "tests": 284,
+      "pass": 284,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "passed": true,
+    "evidence": [
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-results.json",
+        "sha256": "c6521df05712114169e969d859a321a16883299562d59a7584d5f4a6c86369c1"
+      },
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+      },
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-prepared.json",
+        "sha256": "dc1487c88f1cc395142f8adc2a671a372bf51e756a5a4b12161c18e56aee2dc2"
+      }
+    ]
+  },
+  "targetedFollowup": {
+    "runId": "419a4916-c59b-41f3-a563-1c76149986f9",
+    "incomplete": false,
+    "files": 3,
+    "counts": {
+      "tests": 7,
+      "pass": 6,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-results.json",
+        "sha256": "391085c7c33e1d1bdc7519f240288ed0de879741f45d21c07484445e286dd2f9"
+      },
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-cleanup.json",
+        "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+      },
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-prepared.json",
+        "sha256": "2d164509d4fd07a257cba6e7c263cf78b3b58451936361d852c54589fcad03b2"
+      },
+      {
+        "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-failed-1.tap.txt",
+        "sha256": "caae0941b606106766b2acefca8809d2a2ec7ec4df2c1fe9a39e79fcbb6b9a1d"
+      }
+    ]
+  },
+  "typechecks": {
+    "runtime": "Node22.22.1",
+    "host": {
+      "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.json",
+      "exitCode": 0
+    },
+    "webview": {
+      "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.webview.json",
+      "exitCode": 0
+    }
+  },
+  "boundedDiagnostics": {
+    "complete": true,
+    "oneBothHostSweep": true,
+    "onePairedFloorComparison": true,
+    "results": [
+      {
+        "label": "floor-observe",
+        "runId": "5037684c-9f06-469a-a30c-a6d49d3dbe1a",
+        "classification": "diagnostic, not final qualification",
+        "findRows": 133,
+        "typingSamples": 40,
+        "passed": true,
+        "cohorts": {
+          "cold": {
+            "count": 20,
+            "p95Ms": 200.80000001192093,
+            "maxMs": 220.8999999910593
+          },
+          "warm": {
+            "count": 40,
+            "p95Ms": 208.3999999910593,
+            "maxMs": 214.1000000089407
+          },
+          "mounted": {
+            "count": 20,
+            "p95Ms": 61.3999999910593,
+            "maxMs": 316.20000000298023
+          },
+          "mounted-code": {
+            "count": 20,
+            "p95Ms": 70.59999999403954,
+            "maxMs": 72.59999999403954
+          },
+          "mounted-caption": {
+            "count": 20,
+            "p95Ms": 68.70000000298023,
+            "maxMs": 72.70000000298023
+          },
+          "lazy": {
+            "count": 5,
+            "p95Ms": 83.29999999701977,
+            "maxMs": 83.29999999701977
+          }
+        },
+        "typingMedianRenderMs": 108.45000000298023,
+        "typingP95AckMs": 1196.800000011921,
+        "latestGroups": [
+          {
+            "group": "sustained",
+            "latestAckMs": 1116.0999999940395
+          },
+          {
+            "group": "burst",
+            "latestAckMs": 1090.800000011921
+          },
+          {
+            "group": "resumed",
+            "latestAckMs": 1244
+          },
+          {
+            "group": "explicit-save",
+            "latestAckMs": 937.3000000119209
+          }
+        ],
+        "maximumDebounceLatenessMs": 9.900000005960464,
+        "maximumPhaseRecords": 17,
+        "evidence": [
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-find-find-performance.json",
+            "sha256": "1669765d3c9f549e08c93fa50c03bfdc1b7646d676a5399c19af740f4e0f6cfd"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-find-S003-performance-result.json",
+            "sha256": "271855e7c4925a052ff8ef036238805a0513bd21b4cab2418cf29d3d46e20313"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-find-display-cleanup.json",
+            "sha256": "62dd8187807884fde4eb4d1a4ad5e8839c9af9290f081fbf0630d70977e88668"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-typing-performance.json",
+            "sha256": "cfa90cfe6a0fb821192627135730ba681463dd82d412a8c56d662d1f4f9acbbe"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-typing-S003-performance-result.json",
+            "sha256": "17516cf75a5ecd57e802899ca105d3b6abe34976a2cd45be0aa25cfd0844a768"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-observe-typing-display-cleanup.json",
+            "sha256": "a52bb9dd92581a4f43ea0da349890867674c76629356c7fd294442c2a1fca201"
+          }
+        ]
+      },
+      {
+        "label": "current-observe",
+        "runId": "92f581a6-2de7-4254-b755-dc3d1bd6a86e",
+        "classification": "diagnostic, not final qualification",
+        "findRows": 133,
+        "typingSamples": 40,
+        "passed": true,
+        "cohorts": {
+          "cold": {
+            "count": 20,
+            "p95Ms": 196,
+            "maxMs": 210.5
+          },
+          "warm": {
+            "count": 40,
+            "p95Ms": 201.90000000596046,
+            "maxMs": 226.5
+          },
+          "mounted": {
+            "count": 20,
+            "p95Ms": 63,
+            "maxMs": 298.59999999403954
+          },
+          "mounted-code": {
+            "count": 20,
+            "p95Ms": 68.79999999701977,
+            "maxMs": 71.5
+          },
+          "mounted-caption": {
+            "count": 20,
+            "p95Ms": 72.5,
+            "maxMs": 77.90000000596046
+          },
+          "lazy": {
+            "count": 5,
+            "p95Ms": 78.6000000089407,
+            "maxMs": 78.6000000089407
+          }
+        },
+        "typingMedianRenderMs": 103.35000000149012,
+        "typingP95AckMs": 1168.7999999970198,
+        "latestGroups": [
+          {
+            "group": "sustained",
+            "latestAckMs": 1068
+          },
+          {
+            "group": "burst",
+            "latestAckMs": 1108.5
+          },
+          {
+            "group": "resumed",
+            "latestAckMs": 1162.199999988079
+          },
+          {
+            "group": "explicit-save",
+            "latestAckMs": 866.7000000029802
+          }
+        ],
+        "maximumDebounceLatenessMs": 117.40000000596046,
+        "maximumPhaseRecords": 20,
+        "evidence": [
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-find-find-performance.json",
+            "sha256": "1dd4d309f0b3fc6100f076ce6c84efa415ad80d9466be18a931b4ac66be89d51"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-find-S003-performance-result.json",
+            "sha256": "c7a9cf627982f6d9591232d809f08e94a255a309f7a1bf41314c4a4e493610ce"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-find-display-cleanup.json",
+            "sha256": "ad3cd44058a73f4271d7220d4ff050a3191a89ad0c3dc543a280adb298ed6dbd"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-typing-performance.json",
+            "sha256": "d480bf0de12ae5c329600a860d5bcefe4b49aaa4208a546feadc0e3b052015cc"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-typing-S003-performance-result.json",
+            "sha256": "d73509d4d0db1053ea5896a8a51c6f6c588608ce4b58ba43301d26da1b7ccf40"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/current-observe-typing-display-cleanup.json",
+            "sha256": "c552bd65417db982ef119f45010f832c86880ad0c7d1f419dc796921b5d02988"
+          }
+        ]
+      },
+      {
+        "label": "floor-original-reads-comparison",
+        "runId": "c7556a2a-2cd7-4e64-bceb-f1ac698d8386",
+        "classification": "diagnostic, not final qualification",
+        "findRows": 133,
+        "typingSamples": 40,
+        "passed": true,
+        "cohorts": {
+          "cold": {
+            "count": 20,
+            "p95Ms": 198.40000000596046,
+            "maxMs": 204.70000000298023
+          },
+          "warm": {
+            "count": 40,
+            "p95Ms": 199.79999999701977,
+            "maxMs": 205.09999999403954
+          },
+          "mounted": {
+            "count": 20,
+            "p95Ms": 61.400000005960464,
+            "maxMs": 295.5
+          },
+          "mounted-code": {
+            "count": 20,
+            "p95Ms": 68,
+            "maxMs": 69.09999999403954
+          },
+          "mounted-caption": {
+            "count": 20,
+            "p95Ms": 72.40000000596046,
+            "maxMs": 73.59999999403954
+          },
+          "lazy": {
+            "count": 5,
+            "p95Ms": 76.59999999403954,
+            "maxMs": 76.59999999403954
+          }
+        },
+        "typingMedianRenderMs": 103.10000000149012,
+        "typingP95AckMs": 1127,
+        "latestGroups": [
+          {
+            "group": "sustained",
+            "latestAckMs": 1096.9000000059605
+          },
+          {
+            "group": "burst",
+            "latestAckMs": 1066.7000000029802
+          },
+          {
+            "group": "resumed",
+            "latestAckMs": 1156.9000000059605
+          },
+          {
+            "group": "explicit-save",
+            "latestAckMs": 852.2999999970198
+          }
+        ],
+        "maximumDebounceLatenessMs": 8.700000002980232,
+        "maximumPhaseRecords": 20,
+        "evidence": [
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-find-find-performance.json",
+            "sha256": "e923420ddbd6f1cd1127afcc81b1d582a855360d7444f0151a4ae6a5d3e57637"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-find-S003-performance-result.json",
+            "sha256": "2f7981e821282b2f8b8df90b72dd6858accbda860df70671a0335913f9da19ef"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-find-display-cleanup.json",
+            "sha256": "00d74bdbc9fc8511a5b3b9eb221874fc931767a8cdf97a045bd548662e6e8930"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-typing-performance.json",
+            "sha256": "4bfe91dc484c08f5066543873b95ec5926d74bf8f7da9766a70adaadb73b4e3f"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-typing-S003-performance-result.json",
+            "sha256": "3992a8928140b637842ff3c82b4b7f86c35439160e5d85b875fdefe4f20e5909"
+          },
+          {
+            "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/floor-original-reads-comparison-typing-display-cleanup.json",
+            "sha256": "3c0c12f320476c9645b56c80ab1b2c5c7317321220fc9f67c536d09b3b780514"
+          }
+        ]
+      }
+    ],
+    "limits": "These diagnostic assets precede the final IME gesture fix and observer-completeness refinements. They are never substituted for final frozen-source qualification. All raw samples and failures retained. No scheduler correction was made because the historical cause remains unverified."
+  },
+  "nativeEdgeAttempts": [
+    {
+      "root": "/tmp/insrc-scratch-host-3eJMmt",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'2 of 4' !== '1 of 4'\n",
+      "cancelledReveal": null,
+      "shortcuts": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "a0ba3129a827e176fcb079c2b494438c1a4275ed163a233d76185af2ebe6d029",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "ef35d2a3a599ceebcc992329ecaeecd36252b07badfae88f6a4fc3b184951248",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-3eJMmt-edge-run.json",
+          "sha256": "67ae4d11b9fcac2c9701a8b79b2b89ff6647cac89d3081cf8c3ec93c0b864827"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-3eJMmt-edge.json",
+          "sha256": "45ce3b84eb0ac368083d71255f2c59a56b2e3554ce9a2b4ec316cec290dea0dd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-3eJMmt-display-cleanup.json",
+          "sha256": "ed74fbdd90358cb5fed894f5fbeb188da25b573b7d45503b8ab78f6ddb16f325"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-BmSBMy",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Readonly repaint cannot replay a consumed/cancelled reveal",
+      "cancelledReveal": {
+        "beforeScroll": 1042,
+        "afterWheel": 1043
+      },
+      "shortcuts": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "421e4a900237b4eac8ba8498e392896234c9ed9c1c912b338b025481336c1dc7",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-BmSBMy-edge-run.json",
+          "sha256": "c53f162f792bbb68ab9c3ce070e5c86c4e69712448ea4e211b2666b07865328d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-BmSBMy-edge.json",
+          "sha256": "93d11b6db78750add85fc9c12da9314ab89597efbc5d0bf82791a389a6a8b1f5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-BmSBMy-display-cleanup.json",
+          "sha256": "f3d3fcab9358eec4e2af91f08f43a2ff355848899537fc6959c6178ad409f3da"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-DU1mYg",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n",
+      "cancelledReveal": null,
+      "shortcuts": 1,
+      "runtimeAssets": {
+        "fixture.cjs": "bbae13f1bdfcd73ab019be4938bb9cd080d1b2cbb84d943077afb8e6c1e18088",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-DU1mYg-edge-run.json",
+          "sha256": "46413307bc70ce9b297368483da3e27fad625a0ccc108d55ae1d20b5a2f8f9e6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-DU1mYg-edge.json",
+          "sha256": "f0bf7eebe1ab2f52e73f5c01110e21592991608a14655c9053b38c9e1c474da3"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-DU1mYg-display-cleanup.json",
+          "sha256": "c4364fdf3ecdec218e2d4eaaf1b036446612a5d29007e4888308778e5990a29b"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-J7aoBv",
+      "target": "floor",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": {
+        "beforeScroll": 1042,
+        "afterWheel": 1043,
+        "userScroll": 452,
+        "afterUnlock": 452,
+        "afterLock": 452
+      },
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "77344dd1f2e3e6cc7a206fd33c8e1f7cabd55161a790cebe813ea4e7dec7de07",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-edge-run.json",
+          "sha256": "9376ce855823172b8da5435d01b2ff87aeb01c510412faced2c3e2dfa9c03222"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-edge.json",
+          "sha256": "1d3b2d83337255a6808f36465cb96177ebe5399af3da8fc03a07bb3e6518237e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-display-cleanup.json",
+          "sha256": "287961068c4c2e68447261594d28e7bcfd0005e24250a52fa5252811a5ac8c5f"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-QUEJ8O",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  ok(result.events.some((event) => event.type === \"compositionend\" && event.trusted))\n",
+      "cancelledReveal": null,
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "a0ba3129a827e176fcb079c2b494438c1a4275ed163a233d76185af2ebe6d029",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-QUEJ8O-edge-run.json",
+          "sha256": "c41b24d5c541ce8559dbaac296f510d34900241b5433262d49313c0a0662ac7d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-QUEJ8O-edge.json",
+          "sha256": "387bf1750f1bef57d6553e457d2eed85c5ec8e8fb021619ac7a5d22ccf5cf6c4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-QUEJ8O-display-cleanup.json",
+          "sha256": "3063d118a9d0ab06347b05c3edaf40c264ee5278e0e3cc172da515feb6b489e5"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-RE1RLW",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n",
+      "cancelledReveal": null,
+      "shortcuts": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "38eacb72b04aeb2ec9b47a3b402af4a69201df9a47154aaff3843a7dd2a6d45d",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "ef35d2a3a599ceebcc992329ecaeecd36252b07badfae88f6a4fc3b184951248",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-RE1RLW-edge-run.json",
+          "sha256": "3bc345938bee7ec49765d55725cec9427fa6f080f86c6be2202b1dba11c64089"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-RE1RLW-edge.json",
+          "sha256": "24618d21cd3fc6078ae600d8160d91e774a8682958d7b778367dd087654b5246"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-RE1RLW-display-cleanup.json",
+          "sha256": "ebea689eb44fa7ed7f7eff2112b07da0c2669808ae3f5efbb426cd6b6514a243"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-Zc05CM",
+      "target": "current",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": null,
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "3870c243fd68186347308925f97c24e54ba0fd81cbe6685e4a09b5102e7c2d35",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-Zc05CM-edge-run.json",
+          "sha256": "b32a69dd4125863415e89682caa5af92a78e1b9ce452612ecab39f2d0948dac1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-Zc05CM-edge.json",
+          "sha256": "8e29dbd7faca67905378ce949f3fa105343492c95ef931987b89fc0e921022e2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-Zc05CM-display-cleanup.json",
+          "sha256": "1c9f834fe9a9eb55a02eb86eb15e63f82e64c598cf10272e6b6bacf6e542dc9e"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-ikMyFJ",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Native Find edge deadline",
+      "cancelledReveal": null,
+      "shortcuts": 2,
+      "runtimeAssets": {
+        "fixture.cjs": "c789606c1ce56bbbe95e9d0e2c1bc48e938c7cd2c4555396c3ce6c1bd494ba70",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-ikMyFJ-edge-run.json",
+          "sha256": "269ebfcdca390f6e83a2e41853790719a9b2494d30cbd02464eb2fa9fe917f35"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-ikMyFJ-edge.json",
+          "sha256": "334b6261776b3b74eb5e8f834d19498576d013449dce34a8647465e917f99c88"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-ikMyFJ-display-cleanup.json",
+          "sha256": "ada20670df86406db3ed1dee51bf86b31c3c9187a161f4e5bbd0132125b923c8"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-lsCRHY",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Native Find edge deadline",
+      "cancelledReveal": null,
+      "shortcuts": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "475b3266e80713d43ecc2e9798bda1f2eabee7b8ba8570f12ae9e7450ac07f21",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-lsCRHY-edge-run.json",
+          "sha256": "d50c985ca5952f80a704afc0969b146cca7728c097009a2e88cefc6ccf2a9b14"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-lsCRHY-edge.json",
+          "sha256": "203663736e0d655c47f754a19380c984c3c83c1b598ce480dcca43178073cc37"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-lsCRHY-display-cleanup.json",
+          "sha256": "164e6bf9f035cdfdef2529e208b5e32eda6056c51431624825c20c6af17ac981"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-qwHB0w",
+      "target": "current",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": {
+        "beforeScroll": 1041,
+        "afterWheel": 1042,
+        "userScroll": 450,
+        "afterUnlock": 450,
+        "afterLock": 450
+      },
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "77344dd1f2e3e6cc7a206fd33c8e1f7cabd55161a790cebe813ea4e7dec7de07",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-edge-run.json",
+          "sha256": "229ce5c64f94abbe0d65ddae8a0b17ec1dbebd34dff5b34e3d8cab02defeb1d0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-edge.json",
+          "sha256": "e5c189c640cae79b39b0163bc9d2301e3e4e0a0a58aaaab29dbf7c5f8c159e45"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-display-cleanup.json",
+          "sha256": "880ddf762c5aebdc9986a67c41658b15f221b273eb0d2e942b48684fb48da566"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-voVHej",
+      "target": "floor",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": null,
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "3870c243fd68186347308925f97c24e54ba0fd81cbe6685e4a09b5102e7c2d35",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-voVHej-edge-run.json",
+          "sha256": "f598f133ea767e7d4a97f103a6e21932de072979c14625ef8e1dabf58f80b628"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-voVHej-edge.json",
+          "sha256": "d89cb91498371e9c16ec3ba9a620125428e049f91f5d38a66940885db6abd2ee"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-voVHej-display-cleanup.json",
+          "sha256": "03b7002917dc4121f5d03656e751fd8aaf148b4b4abfdfab66fa4550348015eb"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-wwuN19",
+      "target": "floor",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Native Find edge deadline",
+      "cancelledReveal": {
+        "beforeScroll": 1042
+      },
+      "shortcuts": 0,
+      "runtimeAssets": {
+        "fixture.cjs": "69ae01a337009c15d3cd7eaa36e66cb29d72bb6efaea87250f1979b8dc89ebc6",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-wwuN19-edge-run.json",
+          "sha256": "cf515788a7e866bf779e228757c5f849f1ee5394d6b5edfc8092bdbfa090391a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-wwuN19-edge.json",
+          "sha256": "bfbe62eb1de957aa9fc2eb71f201d0f8920146ace3b18873360bb3bc293fab26"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-wwuN19-display-cleanup.json",
+          "sha256": "392896ddd76a61ce73019e2c195ce330c17b2392a11fa940c98c621cd06ba2da"
+        }
+      ]
+    }
+  ],
+  "finalExpandedNativeEdgeTargets": [
+    {
+      "root": "/tmp/insrc-scratch-host-J7aoBv",
+      "target": "floor",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": {
+        "beforeScroll": 1042,
+        "afterWheel": 1043,
+        "userScroll": 452,
+        "afterUnlock": 452,
+        "afterLock": 452
+      },
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "77344dd1f2e3e6cc7a206fd33c8e1f7cabd55161a790cebe813ea4e7dec7de07",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-edge-run.json",
+          "sha256": "9376ce855823172b8da5435d01b2ff87aeb01c510412faced2c3e2dfa9c03222"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-edge.json",
+          "sha256": "1d3b2d83337255a6808f36465cb96177ebe5399af3da8fc03a07bb3e6518237e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-J7aoBv-display-cleanup.json",
+          "sha256": "287961068c4c2e68447261594d28e7bcfd0005e24250a52fa5252811a5ac8c5f"
+        }
+      ]
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-qwHB0w",
+      "target": "current",
+      "passed": true,
+      "error": null,
+      "cancelledReveal": {
+        "beforeScroll": 1041,
+        "afterWheel": 1042,
+        "userScroll": 450,
+        "afterUnlock": 450,
+        "afterLock": 450
+      },
+      "shortcuts": 6,
+      "runtimeAssets": {
+        "fixture.cjs": "77344dd1f2e3e6cc7a206fd33c8e1f7cabd55161a790cebe813ea4e7dec7de07",
+        "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+        "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+        "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+        "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+        "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+      },
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-edge-run.json",
+          "sha256": "229ce5c64f94abbe0d65ddae8a0b17ec1dbebd34dff5b34e3d8cab02defeb1d0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-edge.json",
+          "sha256": "e5c189c640cae79b39b0163bc9d2301e3e4e0a0a58aaaab29dbf7c5f8c159e45"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/insrc-scratch-host-qwHB0w-display-cleanup.json",
+          "sha256": "880ddf762c5aebdc9986a67c41658b15f221b273eb0d2e942b48684fb48da566"
+        }
+      ]
+    }
+  ],
+  "allCoordinatorAttempts": [
+    {
+      "runId": "51edcf19-46f1-4752-974c-3ede02fc7859",
+      "incomplete": false,
+      "files": 6,
+      "counts": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/51edcf19-46f1-4752-974c-3ede02fc7859-results.json",
+          "sha256": "59046027d4a76b410d60e897ee37a59c3612644d17256fe6ae45b9819b42a31b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/51edcf19-46f1-4752-974c-3ede02fc7859-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/51edcf19-46f1-4752-974c-3ede02fc7859-prepared.json",
+          "sha256": "ae40e4e4fe1a9f27594a17feeeb85a4e61ae26fe0ed99621327bccb35385f96d"
+        }
+      ]
+    },
+    {
+      "runId": "2a016b63-71ee-484f-b1cb-2977d468f368",
+      "incomplete": false,
+      "files": 4,
+      "counts": {
+        "tests": 10,
+        "pass": 9,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2a016b63-71ee-484f-b1cb-2977d468f368-results.json",
+          "sha256": "fdb3f45534873c01f5758b652fb8ddbe20fddf01d7da479bc76ae854f72ecb60"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2a016b63-71ee-484f-b1cb-2977d468f368-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2a016b63-71ee-484f-b1cb-2977d468f368-prepared.json",
+          "sha256": "913889593feeb060a32fa73f7ac5bbef8a9fa71d696f8ce0050a39bae1a8dce5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2a016b63-71ee-484f-b1cb-2977d468f368-failed-3.tap.txt",
+          "sha256": "e880ea2b8bc2f988512d4e9f5ad2e78b202284f954530691c5de1f4fad28c907"
+        }
+      ]
+    },
+    {
+      "runId": "62fc26b4-d541-44cf-adaa-4f708bfebee3",
+      "incomplete": false,
+      "files": 2,
+      "counts": {
+        "tests": 6,
+        "pass": 5,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/62fc26b4-d541-44cf-adaa-4f708bfebee3-results.json",
+          "sha256": "1c70abcff0bd03c7050764e91ab2eb86aa287bb0024857fd995129fe4d530b8a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/62fc26b4-d541-44cf-adaa-4f708bfebee3-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/62fc26b4-d541-44cf-adaa-4f708bfebee3-prepared.json",
+          "sha256": "fd33cc13a5b83fa3c64b1ef4957bf8579e1327b7580f99db3b2f21a06fe1f566"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/62fc26b4-d541-44cf-adaa-4f708bfebee3-failed-0.tap.txt",
+          "sha256": "be6cc6c4ae64a3f700c1db28710d32f8e825b31e9ac445bd1bab178c354c6225"
+        }
+      ]
+    },
+    {
+      "runId": "a4511458-76eb-4fad-be90-4822d18f3644",
+      "incomplete": false,
+      "files": 3,
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a4511458-76eb-4fad-be90-4822d18f3644-results.json",
+          "sha256": "e1cb903478800106404b79603fb286cd59e395485db513c87d300123d0e3b31e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a4511458-76eb-4fad-be90-4822d18f3644-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a4511458-76eb-4fad-be90-4822d18f3644-prepared.json",
+          "sha256": "1ff3b502cdb86079420e6e9a58111df71dbf8ac95e0e421fc23b230a0f72ef13"
+        }
+      ]
+    },
+    {
+      "runId": "5037684c-9f06-469a-a30c-a6d49d3dbe1a",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/5037684c-9f06-469a-a30c-a6d49d3dbe1a-results.json",
+          "sha256": "323112f30243dc7c1043373e1bed86d4c973cfa32e00ffffc7988d12bea1561c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/5037684c-9f06-469a-a30c-a6d49d3dbe1a-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/5037684c-9f06-469a-a30c-a6d49d3dbe1a-prepared.json",
+          "sha256": "d546bc2d20685afb206a5d059514cca8b7ebec9368a029d335df41a593977eb2"
+        }
+      ]
+    },
+    {
+      "runId": "92f581a6-2de7-4254-b755-dc3d1bd6a86e",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/92f581a6-2de7-4254-b755-dc3d1bd6a86e-results.json",
+          "sha256": "b5eac14743ed77ab6b9385977024b28350a6bdb810368183e6f521acf0ac11a3"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/92f581a6-2de7-4254-b755-dc3d1bd6a86e-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/92f581a6-2de7-4254-b755-dc3d1bd6a86e-prepared.json",
+          "sha256": "7bf8ac94f641213e185ce32ac9dc9745d502580b278c0065734e2bfa556b311b"
+        }
+      ]
+    },
+    {
+      "runId": "c7556a2a-2cd7-4e64-bceb-f1ac698d8386",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c7556a2a-2cd7-4e64-bceb-f1ac698d8386-results.json",
+          "sha256": "af9e6963f3ce0462db491a8573caeaafc65d18298e2948509b742802a77ec402"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c7556a2a-2cd7-4e64-bceb-f1ac698d8386-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c7556a2a-2cd7-4e64-bceb-f1ac698d8386-prepared.json",
+          "sha256": "755d7526a4fcfcb07a1b8cf822b61049e428e869d6a033328548b0dfec8c8ed8"
+        }
+      ]
+    },
+    {
+      "runId": "d01a92d8-c302-4bcc-9de1-fa98215baf99",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/d01a92d8-c302-4bcc-9de1-fa98215baf99-results.json",
+          "sha256": "c107882d230f462872c4bb98c165ad161e97e14edbf306ac2123831f5b23e071"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/d01a92d8-c302-4bcc-9de1-fa98215baf99-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/d01a92d8-c302-4bcc-9de1-fa98215baf99-prepared.json",
+          "sha256": "a710cf64c57ec313f4f7cd67db0e0744fdacbf8e1295ae59f001de02c9e40d65"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/d01a92d8-c302-4bcc-9de1-fa98215baf99-failed-0.tap.txt",
+          "sha256": "65635a17ef545e860c3c79929c74973cc14b4dddb55375cd9d728669b1f110c1"
+        }
+      ]
+    },
+    {
+      "runId": "123af7d8-73ba-4ff9-8f29-64bcf94d32ac",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/123af7d8-73ba-4ff9-8f29-64bcf94d32ac-results.json",
+          "sha256": "c8de2fa6788894178753a1d7a520f5a6c9282aabd2662ff0aec83d32ecea88be"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/123af7d8-73ba-4ff9-8f29-64bcf94d32ac-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/123af7d8-73ba-4ff9-8f29-64bcf94d32ac-prepared.json",
+          "sha256": "f3c870cf451a37ab80cadac2cf36ab811d5b6d092bd9ee390e14a0799824e955"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/123af7d8-73ba-4ff9-8f29-64bcf94d32ac-failed-0.tap.txt",
+          "sha256": "bb4f3eac688c76488917ee350a435b247a151f9082b0e7a436a86da24bf10515"
+        }
+      ]
+    },
+    {
+      "runId": "3a55c653-6820-4be7-bffb-e565179cad76",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/3a55c653-6820-4be7-bffb-e565179cad76-results.json",
+          "sha256": "94793405cbc401acbb25c0c3a38cac0618387b370461d8a165a3241d28dbbdf6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/3a55c653-6820-4be7-bffb-e565179cad76-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/3a55c653-6820-4be7-bffb-e565179cad76-prepared.json",
+          "sha256": "9d466404f0d5999df59fb7a8f4331c776bde924d3518045319a48ac872a29fb5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/3a55c653-6820-4be7-bffb-e565179cad76-failed-0.tap.txt",
+          "sha256": "4548c83a08d06ec0dc009a968e0dc634ec14cf30a2ba8ab9e196496cd7af702b"
+        }
+      ]
+    },
+    {
+      "runId": "7410b022-adc2-41a2-8058-5016e8e8c84c",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/7410b022-adc2-41a2-8058-5016e8e8c84c-results.json",
+          "sha256": "7fabffe491e6aad54676dfa5201add6952ff04d2dffaa7ee3533ceb6f99a05fd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/7410b022-adc2-41a2-8058-5016e8e8c84c-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/7410b022-adc2-41a2-8058-5016e8e8c84c-prepared.json",
+          "sha256": "7e421e6e4b84928b3ef1830b454fe94ff2ab4e0f33e8ab415b7892f785594dfb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/7410b022-adc2-41a2-8058-5016e8e8c84c-failed-0.tap.txt",
+          "sha256": "5b41970afaa884c576caa1eff2a503daa3a8c921e50f4dd16bf7479ca10eb5e2"
+        }
+      ]
+    },
+    {
+      "runId": "f66866d2-df14-4925-8b03-c971e54e743e",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/f66866d2-df14-4925-8b03-c971e54e743e-results.json",
+          "sha256": "c605a5f27e22a2b77ff8527768d10cabdf22c92719ad34051087cce863af532c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/f66866d2-df14-4925-8b03-c971e54e743e-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/f66866d2-df14-4925-8b03-c971e54e743e-prepared.json",
+          "sha256": "554eed911973d4019ae4b8c97d7a36b83781f65e821a76143ff9c59e29a65e5e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/f66866d2-df14-4925-8b03-c971e54e743e-failed-0.tap.txt",
+          "sha256": "fea4d56addfbb44ea7c23c5d9d531760ba41b45f17660ef7c4275124923af999"
+        }
+      ]
+    },
+    {
+      "runId": "68793e8b-4d6f-4a05-bcd1-d6a6a47e96b1",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/68793e8b-4d6f-4a05-bcd1-d6a6a47e96b1-results.json",
+          "sha256": "0555039a9fb9a04118a0862620109b8386b179874c61d50e82f519bd2d2215ae"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/68793e8b-4d6f-4a05-bcd1-d6a6a47e96b1-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/68793e8b-4d6f-4a05-bcd1-d6a6a47e96b1-prepared.json",
+          "sha256": "65bc2c783588495810274eaf916d47161492624790f0f27662e8048e325d5dc7"
+        }
+      ]
+    },
+    {
+      "runId": "2b137ffa-03b2-4f40-bede-9f44467cee18",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2b137ffa-03b2-4f40-bede-9f44467cee18-results.json",
+          "sha256": "8176e48b7bc52c97f6518c507a6c4cb9fe52efb20a893a45d2bffd793614f735"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2b137ffa-03b2-4f40-bede-9f44467cee18-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/2b137ffa-03b2-4f40-bede-9f44467cee18-prepared.json",
+          "sha256": "b74bda911e103611995f63c8b886bc9dce07675ac15f26952556482fc2acd78e"
+        }
+      ]
+    },
+    {
+      "runId": "1a2ccf9f-4d5b-486c-966f-7df0cdac73ad",
+      "incomplete": false,
+      "files": 60,
+      "counts": {
+        "tests": 284,
+        "pass": 284,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-results.json",
+          "sha256": "c6521df05712114169e969d859a321a16883299562d59a7584d5f4a6c86369c1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/1a2ccf9f-4d5b-486c-966f-7df0cdac73ad-prepared.json",
+          "sha256": "dc1487c88f1cc395142f8adc2a671a372bf51e756a5a4b12161c18e56aee2dc2"
+        }
+      ]
+    },
+    {
+      "runId": "419a4916-c59b-41f3-a563-1c76149986f9",
+      "incomplete": false,
+      "files": 3,
+      "counts": {
+        "tests": 7,
+        "pass": 6,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-results.json",
+          "sha256": "391085c7c33e1d1bdc7519f240288ed0de879741f45d21c07484445e286dd2f9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-prepared.json",
+          "sha256": "2d164509d4fd07a257cba6e7c263cf78b3b58451936361d852c54589fcad03b2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/419a4916-c59b-41f3-a563-1c76149986f9-failed-1.tap.txt",
+          "sha256": "caae0941b606106766b2acefca8809d2a2ec7ec4df2c1fe9a39e79fcbb6b9a1d"
+        }
+      ]
+    },
+    {
+      "runId": "9e9af44f-5096-48d9-bad1-7c3b5a7141ed",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/9e9af44f-5096-48d9-bad1-7c3b5a7141ed-results.json",
+          "sha256": "1df47a1b93bc4b64b79b04f5fe8e5dd5c1bfccc4e2f4c8aa0a000e08f41ae9ce"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/9e9af44f-5096-48d9-bad1-7c3b5a7141ed-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/9e9af44f-5096-48d9-bad1-7c3b5a7141ed-prepared.json",
+          "sha256": "fb3d7179754c92d08034d904826196afb137d27c9ee2e3c232e851b48746272c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/9e9af44f-5096-48d9-bad1-7c3b5a7141ed-failed-0.tap.txt",
+          "sha256": "9f8c69e1f6b6da17d3bb1afe867c5f421036deae6f1cecb875031a2a5008e6af"
+        }
+      ]
+    },
+    {
+      "runId": "a50d06c7-1788-4511-9baf-240c52baa3d7",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": false,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a50d06c7-1788-4511-9baf-240c52baa3d7-results.json",
+          "sha256": "3e6965e6063cc1e462832df48402a06172602e9923bf387dd9ac95483e80d3d2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a50d06c7-1788-4511-9baf-240c52baa3d7-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a50d06c7-1788-4511-9baf-240c52baa3d7-prepared.json",
+          "sha256": "a43250b240929c2ee8cebb3dd3682f047fbd4a40a1ea48fc8916bea38d9db5e3"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/a50d06c7-1788-4511-9baf-240c52baa3d7-failed-0.tap.txt",
+          "sha256": "24c8531043bf9798438ea8576fb50e4cd7f825c7ecb08d1fa2c38b4354fe77d5"
+        }
+      ]
+    },
+    {
+      "runId": "c02e51ae-ac74-4a10-b7c4-afcaaae722e2",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c02e51ae-ac74-4a10-b7c4-afcaaae722e2-results.json",
+          "sha256": "64dd7c126d51ff207775d6927d5747e0ff58b94bae0c47ed7192181bb1c77a28"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c02e51ae-ac74-4a10-b7c4-afcaaae722e2-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/c02e51ae-ac74-4a10-b7c4-afcaaae722e2-prepared.json",
+          "sha256": "264b6ee0a462c4e364b14b8c45352082b942a95022f3099c9e76715126ce340a"
+        }
+      ]
+    },
+    {
+      "runId": "39726c5d-fbee-4c6a-ae9d-b9324d6e35d5",
+      "incomplete": false,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "passed": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/39726c5d-fbee-4c6a-ae9d-b9324d6e35d5-results.json",
+          "sha256": "36fbd8e1300499d39273e390c042c1e810494a960a99a0bff51ac44dcf01c690"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/39726c5d-fbee-4c6a-ae9d-b9324d6e35d5-cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/39726c5d-fbee-4c6a-ae9d-b9324d6e35d5-prepared.json",
+          "sha256": "cf014ee9becef69abc28201747eec89bbe46d4a003c34f075fd38b9439f5221c"
+        }
+      ]
+    }
+  ],
+  "historicalBlocker": {
+    "floorQueryP95Ms": [
+      952.2,
+      989.3
+    ],
+    "cause": "unverified; historical failed process has no causal phase trace",
+    "decision": {
+      "status": "proceed-authorized",
+      "userMessage": "proceed",
+      "scope": "Final strict qualification may proceed with the historical952.2/989.3ms cause explicitly unknown. No performance limit waived; fresh failures block completion. BUILD approval remains separate.",
+      "recordedAt": "2026-12-01T04:18:04.987417+00:00"
+    },
+    "requirement": "Approved LLD6 migration step4 requires a concrete residual-risk decision after bounded attribution remains unverified; no automatic override or budget change.",
+    "historicalFailureRetained": true,
+    "limitsWaived": false
+  },
+  "selfCheck": {
+    "productionFiles": 5,
+    "newDependencies": false,
+    "publicOrPersistentContractChanges": false,
+    "automatedReviewCalled": false,
+    "taskIdsOrCompletedHistoryReset": false,
+    "limitations": [
+      "Linux floor/current only; no native Windows/macOS or OS IME-engine qualification claim",
+      "Historical952.2/989.3ms cause remains unknown; user explicitly authorized strict final requalification without any limit waiver",
+      "No usable registered task10acceptance verdict yet; task11 remains unadmitted; final human BUILD approval remains separate",
+      "No new diagram rendering verification claimed; task11 source/render audit remains required"
+    ],
+    "observerSetupStatic": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/observer-setup-static-check.json",
+      "sha256": "2aa5ca2e8e609e53360ef7a8e27fa7622d9a90bd3f952c65a2532ea91051bee9"
+    }
+  },
+  "next": "No unchanged validation retry. Requested fixes are implemented/qualified; remaining diagnostic-focus finding and final human override/approval remain outside completion of these two repairs.",
+  "sourceOnlyDebugProbes": [
+    {
+      "classification": "source-only temporary debug runs, not qualification",
+      "outcome": "Protocol mock constructor corrected; a browser geometry probe identified duplicate wrapper/text boxes differing by one pixel; mutual exact geometry with wrong-occurrence rejection now passes the canonical coordinated tests. Full initial observer failure is retained in run62fc26b4; source-only intermediate console output is in the session transcript rather than a claimed raw artifact."
+    }
+  ],
+  "frozenCandidateCommit": "10e9b0748",
+  "finalQualification": {
+    "safety": {
+      "stage": "safety",
+      "runId": "87267a32-a3f9-4fb1-974f-16aa269b10d2",
+      "passed": true,
+      "files": 9,
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/results.json",
+          "sha256": "154aa2d69133b4dd908620b7c1a909a751405229e28842282c80d309a3471047"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/prepared.json",
+          "sha256": "89569fbf9294cb768087a0dceb1c7d21ceb39bb90c24fb7a430dc4691355582b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-0.tap.txt",
+          "sha256": "d2abc86c0695b748e4823f01d67c7aee1b540b816482c3c8e1cc30aedde25e7a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-1.tap.txt",
+          "sha256": "ffd0c82f200984333bf5ab7e2c8e60cafcc536e21d4d6edcbc84500cf33a5753"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-2.tap.txt",
+          "sha256": "347135b12575d41c066a608b40e1d4fb2e21088992f0229402ad2417690f433c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-3.tap.txt",
+          "sha256": "262461831a9d6bae396bb2bdf3fe88d34412d55e9d15f32d47063b24a1cc2771"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-4.tap.txt",
+          "sha256": "7f1b887e563dd1af3917b0a60c4d93ac9a78711e5ab01578f2986abd634714e0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-5.tap.txt",
+          "sha256": "2a275548f9021be7c817e457b24f9c0e0a56f7197403c3713d8695e361a2afd0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-6.tap.txt",
+          "sha256": "7827a7cfc70f43305b75caf9de96f95733cbf5588f49f72546c3a6d5ef5d434a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-7.tap.txt",
+          "sha256": "5d2193d19a15763fd904587f9446536aaa4ebc965c2ddd82a61abb4a4217d8af"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/safety/test-8.tap.txt",
+          "sha256": "7eeb4caacde8142e624d1d73d0a78c356b9df0aaef05fbb4e323edb73f3a63f8"
+        }
+      ],
+      "native": []
+    },
+    "offline": {
+      "stage": "offline",
+      "runId": "ee3497f2-26bb-445f-b607-efeeb2bc2940",
+      "passed": true,
+      "files": 61,
+      "counts": {
+        "tests": 285,
+        "pass": 285,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/results.json",
+          "sha256": "2e7eb93f947927ec0367eec78730a9b49778cc25563ce3f60bb3342a6e134835"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/prepared.json",
+          "sha256": "fefa9675619e66f187832778bf9d583d68dd1e57fad2ca3943e73d00a4aef984"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-0.tap.txt",
+          "sha256": "3b58b1bde5271b01b76c65b46ee1436489acff6ddfccba2fa72bd2ad3ea07ee5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-1.tap.txt",
+          "sha256": "3e4e14d6833f965d8f27f2b9dac8c42a363e5fc4bfe7a9082fb268755a2d4527"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-2.tap.txt",
+          "sha256": "d45cdc5d3e1f8ddeccdcfc175b4c581d70b49bece26bccf19a15a3239a97436e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-3.tap.txt",
+          "sha256": "9350eadc21b35d05ad43fc3c4b3a3c3ebc2bcba3a2311baa0b737ab95d0001a0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-4.tap.txt",
+          "sha256": "31469e0f30d758e1a021d36b39baa467d3dfbf611466780efefb5e0a70bb5a86"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-5.tap.txt",
+          "sha256": "b35560d3711405773e79e1f882e5f22c124795834f0ca7a82750bcf14ad33cd1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-6.tap.txt",
+          "sha256": "e57b7809ac1b5a24e7880004293fd2900b7e564fc621b892b4f1c90cbac0033d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-7.tap.txt",
+          "sha256": "7cade951e1fcb26c312f0dfeb3e9ba706fbe21e035635d98891b0a3a3f7fb040"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-8.tap.txt",
+          "sha256": "37530fc390bb0da065926d2a476dc3202bc3d635f1af213c3db542b30d312803"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-9.tap.txt",
+          "sha256": "ef5d6bc9347915bbb8f5515be8e0a54b58972a1cf70bb8dbd5718f4bdc4e53c4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-10.tap.txt",
+          "sha256": "9971691116a6b1c299ae707215e7c22e0b5ce08b9d647285c2680dd80640dbed"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-11.tap.txt",
+          "sha256": "4638955caa38405dee6fe42b0c6cec7e5598c3a2b2f1a30a68c41b368ccd6693"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-12.tap.txt",
+          "sha256": "54adc70d3bc7286c37ad802cc87811821028fda16585f6c12dd8dea2d6bb08fc"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-13.tap.txt",
+          "sha256": "448985f9fd08acdbb41dd09a14da6a7b73277da9f941f2ca5c6a24aea88a76e6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-14.tap.txt",
+          "sha256": "e5c6312ec6728fbdd63ff75a500d8b66111bdb99a8c68d93f6c26befd5fa39fb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-15.tap.txt",
+          "sha256": "ad2af56f4cebaf01eaaabade9a79ab9eb2a6e7b1515f8a7d08381f1b822c68bd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-16.tap.txt",
+          "sha256": "f52c6d3ed60dd99455df66d6de817c66096e90aafdf48b31b74475d23014abf9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-17.tap.txt",
+          "sha256": "ade327bfd0f632b23884fce4cb081fcdc77f176569b18c5c43d232c68061f74f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-18.tap.txt",
+          "sha256": "ca826a5bb731d6d53179c5913851cdf1c624a5206e3ed32e8abd2f12723d5913"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-19.tap.txt",
+          "sha256": "526825f5017bda14cc8b7b822683875cdbc30f93cd96c687833b17e7db1d6394"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-20.tap.txt",
+          "sha256": "1e99d7b67ec20cb8f2efd009ac1beb4aeb90164ac2d543b4f0d4cb5b06366223"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-21.tap.txt",
+          "sha256": "9364cafa0b65f7d41fb136c92bfe117c7f1285ecc728043b7545a52dbad79298"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-22.tap.txt",
+          "sha256": "3b27c9513df1fa4039233e13d4654186d1d928983c4b5606ab62b6067a7b4ab9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-23.tap.txt",
+          "sha256": "161b5600fb7ffcf033257f0992348908f7f177a01a1b93f67cc8254a15a58235"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-24.tap.txt",
+          "sha256": "52c0b2089e94f66e34aa98a39b636c47b5f759154a17a254d60df13c250de60e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-25.tap.txt",
+          "sha256": "580436f246e4104b91ab61db151a9cbeedeb7e7b5411f73a1e02a4d176e6315b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-26.tap.txt",
+          "sha256": "58e440ea7f647a2a6092cdb3403ff18af5bfac36311122341e6ae3c000372580"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-27.tap.txt",
+          "sha256": "6171588a052dbcb5bda3ed6f97e8621b1cca04293150c7e59b5f0ef3810eb9b0"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-28.tap.txt",
+          "sha256": "95e119c5a8d4bf20ad30e226cdb872314e0ea663803b39bd5ab355a499b7df94"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-29.tap.txt",
+          "sha256": "befc980468b50404eed80b76d1c225764f07715e732c4af685ba98780eb9fbc9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-30.tap.txt",
+          "sha256": "1c7705f78a8f086d7caadda6fd33ca10b3053e30d82726e356327f86d393abd8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-31.tap.txt",
+          "sha256": "6dcc43a1b37032db7761e240d33f2042b47c17649b029e7ae5a78d7b909527ba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-32.tap.txt",
+          "sha256": "758409e16df1d99e87e52bcbf8413ff7a0de00b1eb7784ced630e963efccc7f8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-33.tap.txt",
+          "sha256": "0ddf03261b47e303165d2a980deed1bc0ccfebfd49ea2cbf2ee004d234bc52ba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-34.tap.txt",
+          "sha256": "b6beea850614096a2f716884cfc02724e762001e336d9d0d503af4299c4db89d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-35.tap.txt",
+          "sha256": "9f2725d566fb75bd12a609f551cbaa0ebeb724c7bec3247be1404c836b396359"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-36.tap.txt",
+          "sha256": "8ac8adc2152e6e934e9e46bc474d483c85e8228dd098f4112ac7abbb3a6c43f7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-37.tap.txt",
+          "sha256": "1720758e78feffbd10c7536aa51cef89d72e6141a6cbcc604ab812bd4b67e9b7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-38.tap.txt",
+          "sha256": "71d4ec4d80ba7a2e24d5196604bf6310f4363671f02747ffc610e4c80e63dcaf"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-39.tap.txt",
+          "sha256": "f10b778191cd97da304b7187eae9a399b4df02b0414ddcfc7ce996050f4a01f1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-40.tap.txt",
+          "sha256": "f2395316cea080700d472e122f6577d269c7c17f2a754e42e031d9fc67247c80"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-41.tap.txt",
+          "sha256": "0131b691ab6641013d2893fe3144b4421b54a1d3ad3aa666979fb28dd53d9026"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-42.tap.txt",
+          "sha256": "80135249c74533e739ba7cab51c50a58426a9a220d3fb3fa5a2bb3a544c49714"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-43.tap.txt",
+          "sha256": "2e8eac015522f9e524310ee5be65e4ea5bf43a72b4f16086e07d1c40d20378aa"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-44.tap.txt",
+          "sha256": "0a2a511e048857abb9f12731a0eaf280cb634fabf19df7ce4ff632f334660acb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-45.tap.txt",
+          "sha256": "1d682a59b303dffb82d0a57eeeb4aee0daff82159f1444c2a5a7c9b17ab56377"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-46.tap.txt",
+          "sha256": "99ef31fa084fc3fcb68c8caf1aa0e1607aa0f3ba4a558cb13c6f24756b581b6d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-47.tap.txt",
+          "sha256": "645631a6216b84d54831ce0c66bd58d6fe40574699ae01236ea0d548b7422d47"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-48.tap.txt",
+          "sha256": "25cc0a6f781f1c1623bb7080ef2b9b70e9d65c8c369c766e51f91759bb2b79c1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-49.tap.txt",
+          "sha256": "c672595b37f013580f2f50a2754da75c2184f6146e972357800d47913fe7959b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-50.tap.txt",
+          "sha256": "02db1c9b105af0a46167abb9d86dc90552cc08821d475c771df992831e3b7e23"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-51.tap.txt",
+          "sha256": "4fa5634b41cb9c4a16ac4371bedd20218c004babec749e16f7911633f2bb6811"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-52.tap.txt",
+          "sha256": "960234d34b048c8f301a1467d44a48d9ee40ab9efe4f3fd4813e0e7675f95286"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-53.tap.txt",
+          "sha256": "2e5cc94fca583daa67cd86dcdab70eb6c667644ab6f645713b39e3b933728368"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-54.tap.txt",
+          "sha256": "23952b91e8dc036c9bfa078f5643fb5e62f4cdf006334fe15bdfe03b9e852d85"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-55.tap.txt",
+          "sha256": "03a4135ea8507fa9b8a96722c9b5550f110e9b373e066d59bbbe1b05a4eb6857"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-56.tap.txt",
+          "sha256": "7670ea1047f0d7778c972c01e7837ca9f943bc6819f29d77dcbfba8263c23b47"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-57.tap.txt",
+          "sha256": "daa3769526d370b9cc96d2fb642877e0b43130989d52f0474185bce96975c3c1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-58.tap.txt",
+          "sha256": "7137f0d56e522aa07e98098311334e5b4e13ff7c55cffa25e21b47e9730a8262"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-59.tap.txt",
+          "sha256": "f1d1adfa366894f8e17154c115244b3394db962d51340c2699a56a05d2855ca3"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-60.tap.txt",
+          "sha256": "2eb27020726b2e3a2dd9e8be3726460e0060bac43795c9f4400c620b4fc1788d"
+        }
+      ],
+      "native": []
+    },
+    "floorNative": {
+      "stage": "floorNative",
+      "runId": "9e89666b-f2bc-4415-93e0-b9fb1aeb1096",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/results.json",
+          "sha256": "087a590fa3b024014c7018b7df7d818c2e431642a928e1e1ed5f5fde8e7ad378"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/prepared.json",
+          "sha256": "97a044a7d1fc24dfd0aa4e81e7b9a4363ce429d97e4af64b5a568e188988b26f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/test-0.tap.txt",
+          "sha256": "6b7378e32af8402205e7389237298137760ae4926b9a0374d11f021920808f12"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-S002-native-result.json",
+          "sha256": "08e05945e12c1ac54b47ce148fd1804e00cc68937e26f090aad96e832b2a0ac8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-display-cleanup.json",
+          "sha256": "c0636fa4a2c990f7029a8c8167707db0aef5d962ca2a5fcba5ab5ec26de2c6fd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-daemon-cleanup.json",
+          "sha256": "837ffad69138c618c407bfe29db10189271f1f28d84dc831a90b8d1a42fce301"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-S002-native-result.json",
+          "sha256": "53748465267985f15bbd086e9e49e7c3fab6621f0a7814e063911eb537854e8e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-display-cleanup.json",
+          "sha256": "715c6b052cfce97bef5bb556f35812a69d28ee1b80f75ffd2df028faaf54b4f8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-daemon-cleanup.json",
+          "sha256": "5200f90c9b5389f02e3b21e3cfc2ab0f145f6d4e336716066a3a3a08c244daba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-S002-native-result.json",
+          "sha256": "9a4ec420984223e1938cc7e3e0f18b44978f8a9db4f6801d63b2d540b8e93d07"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-display-cleanup.json",
+          "sha256": "c3f4277a2dad4dba4dfb5b021c08ca76d33b29e85a6af2e465ed9fdd54f3d88e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-daemon-cleanup.json",
+          "sha256": "2709f67990ef162a1257f5bd918663fc2b6f5b584fc8b906656a941cd67ff9cb"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-C1UWFC",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-S002-native-result.json",
+              "sha256": "08e05945e12c1ac54b47ce148fd1804e00cc68937e26f090aad96e832b2a0ac8"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-display-cleanup.json",
+              "sha256": "c0636fa4a2c990f7029a8c8167707db0aef5d962ca2a5fcba5ab5ec26de2c6fd"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-daemon-cleanup.json",
+              "sha256": "837ffad69138c618c407bfe29db10189271f1f28d84dc831a90b8d1a42fce301"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-EMzOG5",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-S002-native-result.json",
+              "sha256": "53748465267985f15bbd086e9e49e7c3fab6621f0a7814e063911eb537854e8e"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-display-cleanup.json",
+              "sha256": "715c6b052cfce97bef5bb556f35812a69d28ee1b80f75ffd2df028faaf54b4f8"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-daemon-cleanup.json",
+              "sha256": "5200f90c9b5389f02e3b21e3cfc2ab0f145f6d4e336716066a3a3a08c244daba"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-hXiRUG",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-S002-native-result.json",
+              "sha256": "9a4ec420984223e1938cc7e3e0f18b44978f8a9db4f6801d63b2d540b8e93d07"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-display-cleanup.json",
+              "sha256": "c3f4277a2dad4dba4dfb5b021c08ca76d33b29e85a6af2e465ed9fdd54f3d88e"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-daemon-cleanup.json",
+              "sha256": "2709f67990ef162a1257f5bd918663fc2b6f5b584fc8b906656a941cd67ff9cb"
+            }
+          ]
+        }
+      ]
+    },
+    "floorEdges": {
+      "stage": "floorEdges",
+      "runId": "5341d720-3ee6-46f4-9f55-2290f656f2eb",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/results.json",
+          "sha256": "7f195927434f2c9fe4bc2d65934ddc9d19acc1f197b4017b006477948880a9c7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/prepared.json",
+          "sha256": "71754285aa34208c009d10559220633e1c824b7edc1c0981d28f652cd719147a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/test-0.tap.txt",
+          "sha256": "9acd5a3416bc8498c2cd1bac08202c9533f79d939cb854961ecb9ff81357a7fa"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-S003-find-edges-result.json",
+          "sha256": "de893d886859e8fdbb4d8872c36f13de12ff1af6b0eacd768d3f579446339eac"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-find-edges.json",
+          "sha256": "18b076cab495c2a218223ecab6d367926bb59c6f4885fdddb118671c911d8858"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-display-cleanup.json",
+          "sha256": "2288af9d84473921459907503c1046d61a19988e895ba61daff2d96dc3ad51d2"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-xkRExx",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-S003-find-edges-result.json",
+              "sha256": "de893d886859e8fdbb4d8872c36f13de12ff1af6b0eacd768d3f579446339eac"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-find-edges.json",
+              "sha256": "18b076cab495c2a218223ecab6d367926bb59c6f4885fdddb118671c911d8858"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-display-cleanup.json",
+              "sha256": "2288af9d84473921459907503c1046d61a19988e895ba61daff2d96dc3ad51d2"
+            }
+          ]
+        }
+      ]
+    },
+    "floorPerformance": {
+      "stage": "floorPerformance",
+      "runId": "005536d8-7c3e-481b-a3af-8a6a51bea279",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/results.json",
+          "sha256": "f955bc1701c5b46aa04137e005d16a333a0c58ea397b28a745e9d428c0f3d526"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/prepared.json",
+          "sha256": "4e7de7f4cf47d0613ff6a5bd21d7e814e06328ed57ce3db118f784cd666fa5bb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/test-0.tap.txt",
+          "sha256": "ce13423d8c2473065053a04960c9b18435b04272b092a163e4116bc48b04b36f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+          "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
+          "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
+          "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+          "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
+          "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
+          "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-sVfuVv",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+              "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
+              "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
+              "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-zP4Sjd",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+              "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
+              "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
+              "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
+            }
+          ]
+        }
+      ]
+    },
+    "currentNative": {
+      "stage": "currentNative",
+      "runId": "f910060c-f5ae-4e74-9fbf-84e495d8db64",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/results.json",
+          "sha256": "5a2ebb6fcf150ccad9115b9ec93cb3df1f1d0ef69565a56025ba188b6dd40801"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/prepared.json",
+          "sha256": "5b81ad31e497cdde43e98b2a95154f38db54e4266d94d347c7f3656a6efcbdc2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/test-0.tap.txt",
+          "sha256": "dc7b43792df6d046080bbd3306e45875bdf168ca9e411ce91e9e962c99982b4a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-S002-native-result.json",
+          "sha256": "2f5edbf27e38a1f522111fa53e4a386d310318591758b1b1bd73aeb922ac36a8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-display-cleanup.json",
+          "sha256": "dde91f5f0f9007cb6e4c4ff66c34188a14bc74df0ca19522b60665fdb457a755"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-daemon-cleanup.json",
+          "sha256": "7c1ef8742e3e6fbcc23ca8339fd7ec77965b5ee5eb645d46c06b0e3907392bc2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-S002-native-result.json",
+          "sha256": "499dc2dc9b18c2a14ec63ab474a3dd288b345b70e778516c5b0d3ce82d9b020d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-display-cleanup.json",
+          "sha256": "3cd828a21d9acfb9e24898262ee5cb517c6cd5fcc1b3c1e051ec8e5475945aee"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-daemon-cleanup.json",
+          "sha256": "ff0ae1a3c794e2695b8629512764eb743b1da260ce8cb013007bd22203cbce72"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-S002-native-result.json",
+          "sha256": "c619aecaff3eb3510f316e8c21a22f6662a7b85369888eca4f59b2b746990df2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-display-cleanup.json",
+          "sha256": "bcaaedd80fe412bff2e5edda1a3d742374b716993b8f9496cac6aae1456fcec4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-daemon-cleanup.json",
+          "sha256": "147d24403b6b7f06dca65203ea49be2f0b55bb40b5de2702e6d2dab1d6105c81"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-ClSczs",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-S002-native-result.json",
+              "sha256": "2f5edbf27e38a1f522111fa53e4a386d310318591758b1b1bd73aeb922ac36a8"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-display-cleanup.json",
+              "sha256": "dde91f5f0f9007cb6e4c4ff66c34188a14bc74df0ca19522b60665fdb457a755"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-daemon-cleanup.json",
+              "sha256": "7c1ef8742e3e6fbcc23ca8339fd7ec77965b5ee5eb645d46c06b0e3907392bc2"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-jbpngQ",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-S002-native-result.json",
+              "sha256": "499dc2dc9b18c2a14ec63ab474a3dd288b345b70e778516c5b0d3ce82d9b020d"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-display-cleanup.json",
+              "sha256": "3cd828a21d9acfb9e24898262ee5cb517c6cd5fcc1b3c1e051ec8e5475945aee"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-daemon-cleanup.json",
+              "sha256": "ff0ae1a3c794e2695b8629512764eb743b1da260ce8cb013007bd22203cbce72"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-tke6yk",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-S002-native-result.json",
+              "sha256": "c619aecaff3eb3510f316e8c21a22f6662a7b85369888eca4f59b2b746990df2"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-display-cleanup.json",
+              "sha256": "bcaaedd80fe412bff2e5edda1a3d742374b716993b8f9496cac6aae1456fcec4"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-daemon-cleanup.json",
+              "sha256": "147d24403b6b7f06dca65203ea49be2f0b55bb40b5de2702e6d2dab1d6105c81"
+            }
+          ]
+        }
+      ]
+    },
+    "currentEdges": {
+      "stage": "currentEdges",
+      "runId": "6d73cadb-f1d4-436d-b995-ca1beb5ac873",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/results.json",
+          "sha256": "7cf34f595f81ce0df3184503b88dd1bf3ee2125d6402fd4c16826180a4fe2a7d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/prepared.json",
+          "sha256": "c44abf724bcb76073c32e0cb101cce4433cffd8fe9a6501324ea11564edc01a7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/test-0.tap.txt",
+          "sha256": "8dc308266197ac05f5c48943619250bdb71c4aa5354f048ae5f27f956b6c517c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-S003-find-edges-result.json",
+          "sha256": "5cbc9aaac8dc54ef7e90372db826a0645424ff52fdb49cd56a78c7ec8fda104c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-find-edges.json",
+          "sha256": "e5c189c640cae79b39b0163bc9d2301e3e4e0a0a58aaaab29dbf7c5f8c159e45"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-display-cleanup.json",
+          "sha256": "930b774bec421518d4e6b05803439497b1001680ba6a11fa13025592af297d4d"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-SeKIOd",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-S003-find-edges-result.json",
+              "sha256": "5cbc9aaac8dc54ef7e90372db826a0645424ff52fdb49cd56a78c7ec8fda104c"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-find-edges.json",
+              "sha256": "e5c189c640cae79b39b0163bc9d2301e3e4e0a0a58aaaab29dbf7c5f8c159e45"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-display-cleanup.json",
+              "sha256": "930b774bec421518d4e6b05803439497b1001680ba6a11fa13025592af297d4d"
+            }
+          ]
+        }
+      ]
+    },
+    "currentPerformance": {
+      "stage": "currentPerformance",
+      "runId": "39ffdcb2-c7c6-4906-a9cb-4549a41e9ade",
+      "passed": true,
+      "files": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/results.json",
+          "sha256": "3333b7759af967ea6a1ed817209e98f6b730a73970aec93241de0ca38758926a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/prepared.json",
+          "sha256": "a6d7b5ed6d794a701d8e9d9d9ae4e2efd0b18f62d9b5add1d0e1ffd69e303df7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/test-0.tap.txt",
+          "sha256": "b84af8e4a416b971c3b1b21ff57a2f9edc4cdd605cce013a2ffb219674e3c57e"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+          "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-performance.json",
+          "sha256": "a5ccb10b26ba17d93536bb611c818203999d33d7ac47df9e6585e6fc561288f6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-display-cleanup.json",
+          "sha256": "ce797cf21a5213e92c65cdf879318e39a83ea44e7d06a9f80e7b908723acc5db"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+          "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-find-performance.json",
+          "sha256": "02a87bc61b04d24f8951b9702285987d8c08f869efba2332d31bf468063f80c7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-display-cleanup.json",
+          "sha256": "65cf0d2a9d5caa544c41a4ef50b66e70b437a86612112dc45634ebe2a1f72837"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-5BQC4F",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+              "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-performance.json",
+              "sha256": "a5ccb10b26ba17d93536bb611c818203999d33d7ac47df9e6585e6fc561288f6"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-display-cleanup.json",
+              "sha256": "ce797cf21a5213e92c65cdf879318e39a83ea44e7d06a9f80e7b908723acc5db"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-rINsDd",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+              "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-find-performance.json",
+              "sha256": "02a87bc61b04d24f8951b9702285987d8c08f869efba2332d31bf468063f80c7"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-display-cleanup.json",
+              "sha256": "65cf0d2a9d5caa544c41a4ef50b66e70b437a86612112dc45634ebe2a1f72837"
+            }
+          ]
+        }
+      ]
+    },
+    "packageAndAudit": {
+      "stage": "packageAndAudit",
+      "runId": "856b14c4-21bc-46c6-875a-f7c894fc94f9",
+      "passed": true,
+      "files": 3,
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-3cd4194d-8176-4922-9b80-a181026b850d.log",
+          "sha256": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-47b88dc1-81d7-417b-95f8-1b4ff769d623.log",
+          "sha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/0-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log",
+          "sha256": "b018f83e89eea73cc69eca113f9ae9ab4729e9d6455ad692b0dad5bcb7b1a868"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-f552c103-57d7-48ee-af20-f11862976dd6.log",
+          "sha256": "8f9dfc2759f50b743297e4ce19486d44a1bffd7c3c976014d2ef088e8daf8ceb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-f1f8563d-b828-46c1-90b4-b410dfc6fa92.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-81153651-2033-4e00-8cac-dae84c53fa7e.log",
+          "sha256": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-73e00147-ad66-4f24-b0d6-fc5e5f229c1c.log",
+          "sha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-802fce24-8bdd-4246-bfb7-47e5f26b3142.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/1-vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.log",
+          "sha256": "c8f2819007bff0de70e32973e77a77f6335cc0fa8268189dac0c6322586777b9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-0759c76b-5f49-4bf2-9f88-7646ddcf3e8c.log",
+          "sha256": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-results.jsonl",
+          "sha256": "c11788ecd909b09692d5486bd7955866d3775d1f6d9dfd18c99903934cbd178b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-e573744a-78a0-49fb-909b-a6e9d13e22e9.log",
+          "sha256": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/0-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log",
+          "sha256": "6c89a82dbb5512b59067d537dc47a2d35c816ab2d926b92d5c910b3b579038ef"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/results.json",
+          "sha256": "ad8f19249c76c786090f7835b3449934aa424489e1f0a65fb0be5b26f1ae2a1b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/prepared.json",
+          "sha256": "9c907ba8bc96c35757751172800c108888842b4ad00d4063ef63e29c4c97f6e7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-3c8fcf29-cbf5-4cb9-8c59-a6f9c163684d.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "typechecks": {
+      "passed": true,
+      "runId": "856b14c4-21bc-46c6-875a-f7c894fc94f9",
+      "sourceFrozen": true,
+      "commands": [
+        "tsc -p vscode-plugin/tsconfig.json",
+        "tsc -p vscode-plugin/tsconfig.webview.json"
+      ],
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-3cd4194d-8176-4922-9b80-a181026b850d.log",
+          "sha256": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-47b88dc1-81d7-417b-95f8-1b4ff769d623.log",
+          "sha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/0-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log",
+          "sha256": "b018f83e89eea73cc69eca113f9ae9ab4729e9d6455ad692b0dad5bcb7b1a868"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-f552c103-57d7-48ee-af20-f11862976dd6.log",
+          "sha256": "8f9dfc2759f50b743297e4ce19486d44a1bffd7c3c976014d2ef088e8daf8ceb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-f1f8563d-b828-46c1-90b4-b410dfc6fa92.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-81153651-2033-4e00-8cac-dae84c53fa7e.log",
+          "sha256": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-73e00147-ad66-4f24-b0d6-fc5e5f229c1c.log",
+          "sha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-802fce24-8bdd-4246-bfb7-47e5f26b3142.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/1-vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.log",
+          "sha256": "c8f2819007bff0de70e32973e77a77f6335cc0fa8268189dac0c6322586777b9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-0759c76b-5f49-4bf2-9f88-7646ddcf3e8c.log",
+          "sha256": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-results.jsonl",
+          "sha256": "c11788ecd909b09692d5486bd7955866d3775d1f6d9dfd18c99903934cbd178b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-e573744a-78a0-49fb-909b-a6e9d13e22e9.log",
+          "sha256": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/0-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log",
+          "sha256": "6c89a82dbb5512b59067d537dc47a2d35c816ab2d926b92d5c910b3b579038ef"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/results.json",
+          "sha256": "ad8f19249c76c786090f7835b3449934aa424489e1f0a65fb0be5b26f1ae2a1b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/prepared.json",
+          "sha256": "9c907ba8bc96c35757751172800c108888842b4ad00d4063ef63e29c4c97f6e7"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/packageAndAudit/child-3c8fcf29-cbf5-4cb9-8c59-a6f9c163684d.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  },
+  "qualifiedBrowserAssets": {
+    "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
+    "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+    "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+    "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+  },
+  "qualifiedAssetBindings": [
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-C1UWFC",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-S002-native-result.json",
+      "sha256": "08e05945e12c1ac54b47ce148fd1804e00cc68937e26f090aad96e832b2a0ac8"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-EMzOG5",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-S002-native-result.json",
+      "sha256": "53748465267985f15bbd086e9e49e7c3fab6621f0a7814e063911eb537854e8e"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-hXiRUG",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-S002-native-result.json",
+      "sha256": "9a4ec420984223e1938cc7e3e0f18b44978f8a9db4f6801d63b2d540b8e93d07"
+    },
+    {
+      "stage": "floorEdges",
+      "root": "/tmp/insrc-scratch-host-xkRExx",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorEdges/insrc-scratch-host-xkRExx-S003-find-edges-result.json",
+      "sha256": "de893d886859e8fdbb4d8872c36f13de12ff1af6b0eacd768d3f579446339eac"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-sVfuVv",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+      "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-zP4Sjd",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+      "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-ClSczs",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-ClSczs-S002-native-result.json",
+      "sha256": "2f5edbf27e38a1f522111fa53e4a386d310318591758b1b1bd73aeb922ac36a8"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-jbpngQ",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-jbpngQ-S002-native-result.json",
+      "sha256": "499dc2dc9b18c2a14ec63ab474a3dd288b345b70e778516c5b0d3ce82d9b020d"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-tke6yk",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentNative/insrc-scratch-host-tke6yk-S002-native-result.json",
+      "sha256": "c619aecaff3eb3510f316e8c21a22f6662a7b85369888eca4f59b2b746990df2"
+    },
+    {
+      "stage": "currentEdges",
+      "root": "/tmp/insrc-scratch-host-SeKIOd",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentEdges/insrc-scratch-host-SeKIOd-S003-find-edges-result.json",
+      "sha256": "5cbc9aaac8dc54ef7e90372db826a0645424ff52fdb49cd56a78c7ec8fda104c"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-5BQC4F",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+      "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-rINsDd",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+      "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
+    }
+  ],
+  "finalQualificationSummary": {
+    "floor": {
+      "vscode": "1.141.0",
+      "findRows": 133,
+      "typingSamples": 40,
+      "cohorts": {
+        "cold": {
+          "count": 20,
+          "p95Ms": 206.7999999821186,
+          "maxMs": 218.30000001192093
+        },
+        "warm": {
+          "count": 40,
+          "p95Ms": 200.30000001192093,
+          "maxMs": 224
+        },
+        "mounted": {
+          "count": 20,
+          "p95Ms": 64.30000001192093,
+          "maxMs": 310.5
+        },
+        "mounted-code": {
+          "count": 20,
+          "p95Ms": 67.7000000178814,
+          "maxMs": 68.59999999403954
+        },
+        "mounted-caption": {
+          "count": 20,
+          "p95Ms": 73.19999998807907,
+          "maxMs": 76.90000000596046
+        },
+        "lazy": {
+          "count": 5,
+          "p95Ms": 83.80000001192093,
+          "maxMs": 83.80000001192093
+        }
+      },
+      "typingMedianRenderMs": 108,
+      "typingP95AckMs": 1157.2000000178814,
+      "latestGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1080.9000000059605
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1056.199999988079
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1235
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 929
+        }
+      ],
+      "noMissingSkippedOrExcludedSamples": true
+    },
+    "current": {
+      "vscode": "1.148.0",
+      "findRows": 133,
+      "typingSamples": 40,
+      "cohorts": {
+        "cold": {
+          "count": 20,
+          "p95Ms": 206.59999999403954,
+          "maxMs": 208.7000000178814
+        },
+        "warm": {
+          "count": 40,
+          "p95Ms": 209.90000000596046,
+          "maxMs": 211.80000001192093
+        },
+        "mounted": {
+          "count": 20,
+          "p95Ms": 63.900000005960464,
+          "maxMs": 302.10000002384186
+        },
+        "mounted-code": {
+          "count": 20,
+          "p95Ms": 66.19999998807907,
+          "maxMs": 68.19999998807907
+        },
+        "mounted-caption": {
+          "count": 20,
+          "p95Ms": 72.5,
+          "maxMs": 80
+        },
+        "lazy": {
+          "count": 5,
+          "p95Ms": 65.59999999403954,
+          "maxMs": 65.59999999403954
+        }
+      },
+      "typingMedianRenderMs": 104.04999999701977,
+      "typingP95AckMs": 1127.2999999821186,
+      "latestGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1087
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1078.699999988079
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1138.699999988079
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 884.7999999821186
+        }
+      ],
+      "noMissingSkippedOrExcludedSamples": true
+    }
+  },
+  "currentQualificationPassed": true,
+  "frozenBuildInputs": {
+    "package.json": "717606b017b8b0f26551da34449ba4920908b12e7732b35369a1ca07f0976d27",
+    "package-lock.json": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601",
+    "vscode-plugin/package.json": "7435d75eaab2c19904d2e4908186a232738f2255839d2a0110d168af9f6690eb",
+    "vscode-plugin/package-lock.json": "a19fa09aa5f6609d9a8debf4e2280ccf4b5a15d8ecbcf623718dde01433cf696",
+    "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
+    "vscode-plugin/tsconfig.json": "069e0232c2abe06d7c7c355bbb2106714f288ed362e3d95c468485737147302b",
+    "vscode-plugin/tsconfig.webview.json": "458b8cdf85bd5ea4da3f25f2fc6a75b6b9acc52b3d587702a0be9203f2b68c35"
+  },
+  "gateAttempts": [
+    {
+      "attempt": 1,
+      "requestCommit": "d4c65d8ed",
+      "response": "MCP tools/call timed out after300s",
+      "authoritativeTestsRevision": 22,
+      "authoritativeTestsPassed": true,
+      "groups": 16,
+      "cases": 31,
+      "authoritativeBuildRevision": 20,
+      "authoritativeBuildCommit": "9958e07ab",
+      "matchingNewBuildVerdict": false,
+      "providerSession": "01a22fe4-f321-7ad3-a165-2fd4e8561600",
+      "providerFinalVerdictAvailable": false,
+      "providerTemporarySchemaCleanedUp": true,
+      "recordedAt": "2026-12-01T04:51:45.992326+00:00"
+    },
+    {
+      "attempt": 2,
+      "requestCommit": "c53cde179",
+      "response": "MCP tools/call timed out after300s",
+      "authoritativeTestsRevision": 23,
+      "authoritativeTestsPassed": true,
+      "groups": 16,
+      "cases": 31,
+      "authoritativeBuildRevision": 20,
+      "authoritativeBuildCommit": "9958e07ab",
+      "matchingNewBuildVerdict": false,
+      "providerTemporarySchemaCleanedUp": true,
+      "lateOutcomeCheckedAfterJudgeDeadline": "2026-12-01T04:59:17.039680+00:00",
+      "recordedAt": "2026-12-01T05:00:08.522555+00:00"
+    }
+  ],
+  "prequalificationSelfCheck": {
+    "productionFiles": 5,
+    "newDependencies": false,
+    "publicOrPersistentContractChanges": false,
+    "automatedReviewCalled": false,
+    "taskIdsOrCompletedHistoryReset": false,
+    "limitations": [
+      "Linux floor/current native controls only; no native macOS/Windows/OS IME-engine qualification claim",
+      "Full original authoring/actions/lifecycle and final frozen-source timing qualification still required on both hosts",
+      "No final task10 validation gate, task11 work or BUILD approval",
+      "Existing design definitions remain consistent; no new visual rendering verification claimed"
+    ],
+    "observerSetupStatic": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/observer-setup-static-check.json",
+      "sha256": "2aa5ca2e8e609e53360ef7a8e27fa7622d9a90bd3f952c65a2532ea91051bee9"
+    }
+  },
+  "validationFrameworkBlocker": {
+    "issue": "ISSUE-ccf85890d1e5dd27",
+    "path": "docs/standalone/make-build-validation-outcomes-retrievable-across-E20261130ccf85890/ISSUE.md",
+    "approval": "pending",
+    "sourceFixesAndFinalQualification": "complete",
+    "registeredCaseChecks": "passed on both requests",
+    "judgeVerdict": "absent after both deadlines and late-outcome checks",
+    "task11": "not admitted",
+    "scope": "The approved S003 plan explicitly excludes implementing the separate outcome-retrieval defect."
+  },
+  "previousQualification": {
+    "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-PRE-VIEWPORT.json",
+    "sha256": "b8e65772d8af3f42618cc83f45f59cd6dc4bb68131a864f70c1fc68c27cb785d",
+    "note": "Historical pre-viewport-fix qualification retained unchanged; its browser hash is not current qualification."
+  },
+  "qualificationDirectory": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification",
+  "selfReviewFixes": {
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2"
+      ],
+      "findings": "Epic impact: S001 native source/proof/schema/300ms validation/action/recovery and click-only Send ownership retained; S002 saved-only list/index/menu/store untouched. Only private Find coordinate/window presentation changes; historical rollback fixture extraction is test-only. No new dependencies, native/daemon APIs or persistent relationships.",
+      "sources": [
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/LLD.md"
+      ]
+    },
+    "viewport": "Owned CM public coordinate mapping and visible source windows exclude folded gaps from paint replies; full index/count/current-navigation retained. Optional private window ranges are closed validated sorted/disjoint/bounded at1000; old contiguous requests remain supported. No native protocol/source/proof/serializer change.",
+    "rollback": "Seven hash-verified historical source fixtures checked in as test-only text plus provenance manifest. No git process/history lookup. Git-free source-snapshot test passes under isolated child runner environment.",
+    "targetedRuns": [
+      "bdca4151-3256-491c-8440-05dfcb2a9d75",
+      "9ba8fee9-1144-4211-9b05-e69baaff06ad",
+      "01850a04-a512-4d1f-abde-1a435cfaf177"
+    ],
+    "failureRetained": "9ba8: Git-free child inherited NODE_TEST_CONTEXT and produced no evidence; fixed by reusing childEnvironment/runtimeContext. No pass inferred from the empty child output.",
+    "finalPackageAndAudit": {
+      "runId": "856b14c4-21bc-46c6-875a-f7c894fc94f9",
+      "passed": true
+    },
+    "registeredGates": {
+      "requestedFixes": "Both implemented and verified; no production changes after qualified bundle equality checks",
+      "task10": {
+        "transport": "tools/call timed out after300seconds",
+        "lateRound": {
+          "artifactId": "TASK-2846f076fd5f785f-s3-t10",
+          "entry": {
+            "id": "00mx4cd0p0001-32a1e982-e05a-4d5a-83c0-0c01ed1d769f",
+            "actor": {
+              "id": "insrc:build",
+              "kind": "system",
+              "properties": {}
+            },
+            "timestamp": "2026-12-01T06:54:14.724Z",
+            "operation": "update",
+            "outcome": {
+              "result": "fail",
+              "summary": "Diagnostic reads still call Page.bringToFront, and task11 work was admitted before an actual task10 pass despite the explicit task boundary.",
+              "data": {
+                "kind": "build-round",
+                "round": {
+                  "testsPassed": true,
+                  "typecheckClean": true
+                }
+              }
+            }
+          }
+        },
+        "testsPassed": true
+      },
+      "task11": {
+        "transport": "tools/call timed out after300seconds",
+        "newBuildOutcomeObserved": false,
+        "testsPassed": true
+      },
+      "canonical": {
+        "BUILDRevision": 23,
+        "TESTSRevision": 27,
+        "taskStates": [
+          {
+            "id": "t10",
+            "passed": false
+          },
+          {
+            "id": "t11",
+            "passed": false
+          }
+        ]
+      },
+      "remainingDiagnosticFinding": {
+        "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts",
+        "line": 67,
+        "detail": "Read-only lazy-CM existence inspection uses act(selector,{expression}), whose default mode invokes Page.bringToFront. Existing observe wrapper is used by timed-row inspection, but this remaining lazy-view diagnostic call uses action mode. Unchanged by the two requested fixes."
+      },
+      "humanInstruction": "User explicitly authorized proceeding to task11 despite task10 missing verdict; final Story override still pending. Historical task order cannot be reversed by these fixes.",
+      "deferredFrameworkIssue": "ISSUE-ccf85890d1e5dd27 remains approved and deferred; not implemented here",
+      "humanBuildApproval": "Not performed"
+    }
+  },
+  "postQualificationTypeAnnotations": {
+    "changes": {
+      "vscode-plugin/src/panels/scratch-find.ts": {
+        "qualifiedSourceSha256": "f8eeb9d08a722ee8963cc38235ef8301fa2527e946b4a8be19a8528a543f319e",
+        "currentSourceSha256": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434"
+      },
+      "vscode-plugin/src/panels/scratch-find-client.ts": {
+        "qualifiedSourceSha256": "ba2f0a516c878ce75c0a01c31c820b3b29d5619bba9ae89f98dac9a49f51f604",
+        "currentSourceSha256": "2b81038623cbae7506e10904ad1ae5f68a3cc86e0c4352a70dc89a27107f2387"
+      },
+      "vscode-plugin/src/panels/scratch-find-view.ts": {
+        "qualifiedSourceSha256": "a57dedbf0c5624e48bbb0c7612b7d6ddbd26752c9d1c2066cb1ba9b0f78f9a6c",
+        "currentSourceSha256": "9d1a825080e6bc70129ce2ac873c172b83ba6d193c18b6765a565f1bf67f0c60"
+      }
+    },
+    "description": "Only explicit undefined unions for optional windows properties to match repository exactOptionalPropertyTypes convention. No executable code changes. Fresh typechecks and actual VSIX browser-byte equality against all12 native asset bindings are required before this source is accepted.",
+    "verifiedExecutableEquality": true,
+    "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/package.json"
+  },
+  "diagnosticFocusFix": {
+    "previousQualification": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-PRE-FOCUS.json",
+      "sha256": "0fd92e8423f86d463c2d8538e0ebe2f07f1b3329c7aa8b39c6da9c043472a6be"
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2"
+      ],
+      "findings": "Epic impact: S001(s1) native source/proof/version/schema/300ms idle/actions/recovery and click-only Send unchanged; S002(s2) saved-only list/index/menu/store unchanged. Only the existing native performance fixture diagnostic switches to context-fenced observation. No runtime/data/IPC/dependency/ownership or UX changes.",
+      "sources": [
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md"
+      ]
+    },
+    "change": "Lazy CM absence assertion now calls the existing observe wrapper. Default diagnostics have no Page.bringToFront or Input dispatch. The explicitly flagged historical original-action-read comparison mode remains diagnostic only.",
+    "unitRun": "03d40e86-70d0-41a5-bbfc-9d65d37569b9",
+    "status": "observer tests pass; both-host133Find/40typing requalification pending",
+    "unchangedRuntime": {
+      "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    }
+  }
+}

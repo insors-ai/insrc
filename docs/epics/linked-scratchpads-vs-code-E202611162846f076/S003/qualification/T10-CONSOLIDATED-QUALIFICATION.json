@@ -3,7 +3,7 @@
   "ownerTask": "t10",
   "issue": "insors-ai/insrc#430",
   "updatedAt": "2026-12-01T06:46:20.928167+00:00",
-  "status": "diagnostic-focus correction implemented; measurement-harness requalification pending",
+  "status": "complete diagnostic-focus correction implemented; affected native/latency evidence pending",
   "complete": false,
   "registeredGateSubmittedForConsolidatedRevision": false,
   "task10Passed": false,
@@ -61,7 +61,7 @@
     "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts": "6b86ace16b8e0066245ceaccc9aa27e6cc63d2fd88329a9e44ac3edd2a4b5fcf",
     "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts": "07f5758e1cae1ff3ccc83b700684d7034698b50cebb2ffa0bf67311f18ecb773",
     "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "e5eb76e2dae977dd6d6f6cea411397070e1d1f038e1752cf055e4ef0164a0d8e",
-    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "2f1239eb7d6a9b2a999434641483b33511d1a6a491aa155618a8334bcd31ebf5",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "cbc7a9b45991fb7388e22a27408a816d60e7cbb7abf9069cda6220074bbd57e6",
     "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": "35210ba8e16ec1245e828603cafe727f97196f68a509b2c6287af0bb09acb7dc",
     "vscode-plugin/src/panels/scratch-editor-webview.ts": "1582cc4d8bdf7aefa2df9057007fa14d62d91890ea9b3efcfea3b5ff92331236",
     "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
@@ -69,7 +69,9 @@
     "vscode-plugin/src/panels/scratch-find-code.ts": "7e11e57f246c2036551f7e0b753cbca96a543dbac2447d857ff7ca9a222320be",
     "vscode-plugin/src/panels/scratch-find-view.ts": "9d1a825080e6bc70129ce2ac873c172b83ba6d193c18b6765a565f1bf67f0c60",
     "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
-    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434"
+    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts": "e4183e0f1190137b1b6c588900ed5650274ae06aace783279c2e2b81252a7ca0",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-find-controls.ts": "35181a4eedd2c6c6ef6964f1e6ab293e77b50cb8738aaae53785c0098afb3bd3"
   },
   "unchangedAuthoritySha256": {
     "vscode-plugin/src/panels/scratch-validation-client.ts": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
@@ -2058,7 +2060,7 @@
     },
     "floorPerformance": {
       "stage": "floorPerformance",
-      "runId": "8e01cd36-4e8c-4a05-b6ea-83ce4501a7a1",
+      "runId": "005536d8-7c3e-481b-a3af-8a6a51bea279",
       "passed": true,
       "files": 1,
       "counts": {
@@ -2072,78 +2074,78 @@
       "sourceFrozen": true,
       "evidence": [
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/results.json",
-          "sha256": "ca3f3564b96b59d5cc7da12403ddedcffd6a42891fda3bf10017c257d293b2f2"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/results.json",
+          "sha256": "f955bc1701c5b46aa04137e005d16a333a0c58ea397b28a745e9d428c0f3d526"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/cleanup.json",
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/cleanup.json",
           "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/prepared.json",
-          "sha256": "537cd98a881c8d5e7d41d33f5cd7fa7ff5abeefb35cf0bc5910c11b8ae347d53"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/prepared.json",
+          "sha256": "4e7de7f4cf47d0613ff6a5bd21d7e814e06328ed57ce3db118f784cd666fa5bb"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/test-0.tap.txt",
-          "sha256": "01af150f8a77d99932c7821b606d71771f2cad8afbcbf77ed453879288426cd4"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/test-0.tap.txt",
+          "sha256": "ce13423d8c2473065053a04960c9b18435b04272b092a163e4116bc48b04b36f"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-S003-performance-result.json",
-          "sha256": "e1c647ea0954834363b0bbced04f8809071fddb2c91c37eb5fda4c4d09ba0f81"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+          "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-find-performance.json",
-          "sha256": "d0fdca808781183d2976cc1406012664fd0e66532d35837ed1a0ca356504847f"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
+          "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-display-cleanup.json",
-          "sha256": "47d91256a585cc650dca87b65c9001c88fb585d894ae3078d91ae8d93aafd9d3"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
+          "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-S003-performance-result.json",
-          "sha256": "a721ba45c2c479d8aee0a47884f74a5fe4d0d6c6fb881ae05fa7e1c2f4c69275"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+          "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-performance.json",
-          "sha256": "f1ebcc08e32b18fcc14d0b3b532c37e9ab51e389ee2f8d566351ba0999a6b3d5"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
+          "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-display-cleanup.json",
-          "sha256": "93412f8e98c6e8a9a6f16b97209e6e6ec01e09f5b1893c39cb36b8b595509718"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
+          "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
         }
       ],
       "native": [
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-l6FQNt",
+          "retainedRoot": "/tmp/insrc-scratch-host-sVfuVv",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-S003-performance-result.json",
-              "sha256": "e1c647ea0954834363b0bbced04f8809071fddb2c91c37eb5fda4c4d09ba0f81"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+              "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-find-performance.json",
-              "sha256": "d0fdca808781183d2976cc1406012664fd0e66532d35837ed1a0ca356504847f"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
+              "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-display-cleanup.json",
-              "sha256": "47d91256a585cc650dca87b65c9001c88fb585d894ae3078d91ae8d93aafd9d3"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
+              "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
             }
           ]
         },
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-ono4z4",
+          "retainedRoot": "/tmp/insrc-scratch-host-zP4Sjd",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-S003-performance-result.json",
-              "sha256": "a721ba45c2c479d8aee0a47884f74a5fe4d0d6c6fb881ae05fa7e1c2f4c69275"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+              "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-performance.json",
-              "sha256": "f1ebcc08e32b18fcc14d0b3b532c37e9ab51e389ee2f8d566351ba0999a6b3d5"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
+              "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-display-cleanup.json",
-              "sha256": "93412f8e98c6e8a9a6f16b97209e6e6ec01e09f5b1893c39cb36b8b595509718"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
+              "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
             }
           ]
         }
@@ -2337,7 +2339,7 @@
     },
     "currentPerformance": {
       "stage": "currentPerformance",
-      "runId": "feff1fa4-01d4-415b-9142-eb7aaf1717df",
+      "runId": "39ffdcb2-c7c6-4906-a9cb-4549a41e9ade",
       "passed": true,
       "files": 1,
       "counts": {
@@ -2351,78 +2353,78 @@
       "sourceFrozen": true,
       "evidence": [
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/results.json",
-          "sha256": "3a49e422c8ffccb05c9cf6f3767ef08a1743cee9e2dcb087b605f8eeac4f1b64"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/results.json",
+          "sha256": "3333b7759af967ea6a1ed817209e98f6b730a73970aec93241de0ca38758926a"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/cleanup.json",
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/cleanup.json",
           "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/prepared.json",
-          "sha256": "910b1709f7abb23889ee3c9d65c854d833caa308defb013798ef0e8d4af20139"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/prepared.json",
+          "sha256": "a6d7b5ed6d794a701d8e9d9d9ae4e2efd0b18f62d9b5add1d0e1ffd69e303df7"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/test-0.tap.txt",
-          "sha256": "6a0587a64c2ee1a83bf211f35bd235a1be03c338639cf19a2b6f9ca7ebb6c080"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/test-0.tap.txt",
+          "sha256": "b84af8e4a416b971c3b1b21ff57a2f9edc4cdd605cce013a2ffb219674e3c57e"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-S003-performance-result.json",
-          "sha256": "4bd445036ac0c86cfebeccfdce6fabdc66b31856d0477210e0b2c03e67e40d69"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+          "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-performance.json",
-          "sha256": "0fde809b255770e225b9a55a288688728592e4d8fee52736c1a236c0fc83b8fc"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-performance.json",
+          "sha256": "a5ccb10b26ba17d93536bb611c818203999d33d7ac47df9e6585e6fc561288f6"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-display-cleanup.json",
-          "sha256": "7765f1e95a5994b148eb3aeff5debcd715e84cb0a08815be5be71269ad8e8e95"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-display-cleanup.json",
+          "sha256": "ce797cf21a5213e92c65cdf879318e39a83ea44e7d06a9f80e7b908723acc5db"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-S003-performance-result.json",
-          "sha256": "fba7a77f1f53b2f029dcf8d88d1b7886bf01e94ea8ebfb134569ad0bcc26ca8e"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+          "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-find-performance.json",
-          "sha256": "381b6eb383fa61a6274b04b83405493944dcb36726f12a0a2e99d3466a4288a0"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-find-performance.json",
+          "sha256": "02a87bc61b04d24f8951b9702285987d8c08f869efba2332d31bf468063f80c7"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-display-cleanup.json",
-          "sha256": "491673bb65fe577109f67a6c22f58ca4b39c224e6cb6bd7b6e74af5625a2c749"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-display-cleanup.json",
+          "sha256": "65cf0d2a9d5caa544c41a4ef50b66e70b437a86612112dc45634ebe2a1f72837"
         }
       ],
       "native": [
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-Rdl4PQ",
+          "retainedRoot": "/tmp/insrc-scratch-host-5BQC4F",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-S003-performance-result.json",
-              "sha256": "4bd445036ac0c86cfebeccfdce6fabdc66b31856d0477210e0b2c03e67e40d69"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+              "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-performance.json",
-              "sha256": "0fde809b255770e225b9a55a288688728592e4d8fee52736c1a236c0fc83b8fc"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-performance.json",
+              "sha256": "a5ccb10b26ba17d93536bb611c818203999d33d7ac47df9e6585e6fc561288f6"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-display-cleanup.json",
-              "sha256": "7765f1e95a5994b148eb3aeff5debcd715e84cb0a08815be5be71269ad8e8e95"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-display-cleanup.json",
+              "sha256": "ce797cf21a5213e92c65cdf879318e39a83ea44e7d06a9f80e7b908723acc5db"
             }
           ]
         },
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-XDS6Ly",
+          "retainedRoot": "/tmp/insrc-scratch-host-rINsDd",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-S003-performance-result.json",
-              "sha256": "fba7a77f1f53b2f029dcf8d88d1b7886bf01e94ea8ebfb134569ad0bcc26ca8e"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+              "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-find-performance.json",
-              "sha256": "381b6eb383fa61a6274b04b83405493944dcb36726f12a0a2e99d3466a4288a0"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-find-performance.json",
+              "sha256": "02a87bc61b04d24f8951b9702285987d8c08f869efba2332d31bf468063f80c7"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-display-cleanup.json",
-              "sha256": "491673bb65fe577109f67a6c22f58ca4b39c224e6cb6bd7b6e74af5625a2c749"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-display-cleanup.json",
+              "sha256": "65cf0d2a9d5caa544c41a4ef50b66e70b437a86612112dc45634ebe2a1f72837"
             }
           ]
         }
@@ -2626,15 +2628,15 @@
     },
     {
       "stage": "floorPerformance",
-      "root": "/tmp/insrc-scratch-host-l6FQNt",
-      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-l6FQNt-S003-performance-result.json",
-      "sha256": "e1c647ea0954834363b0bbced04f8809071fddb2c91c37eb5fda4c4d09ba0f81"
+      "root": "/tmp/insrc-scratch-host-sVfuVv",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
+      "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
     },
     {
       "stage": "floorPerformance",
-      "root": "/tmp/insrc-scratch-host-ono4z4",
-      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorPerformance/insrc-scratch-host-ono4z4-S003-performance-result.json",
-      "sha256": "a721ba45c2c479d8aee0a47884f74a5fe4d0d6c6fb881ae05fa7e1c2f4c69275"
+      "root": "/tmp/insrc-scratch-host-zP4Sjd",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
+      "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
     },
     {
       "stage": "currentNative",
@@ -2662,15 +2664,15 @@
     },
     {
       "stage": "currentPerformance",
-      "root": "/tmp/insrc-scratch-host-Rdl4PQ",
-      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-Rdl4PQ-S003-performance-result.json",
-      "sha256": "4bd445036ac0c86cfebeccfdce6fabdc66b31856d0477210e0b2c03e67e40d69"
+      "root": "/tmp/insrc-scratch-host-5BQC4F",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-5BQC4F-S003-performance-result.json",
+      "sha256": "019ca471fb516af14d7ab9608ed7923cd2075d09a375a991dcd97d74fd183c5c"
     },
     {
       "stage": "currentPerformance",
-      "root": "/tmp/insrc-scratch-host-XDS6Ly",
-      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/currentPerformance/insrc-scratch-host-XDS6Ly-S003-performance-result.json",
-      "sha256": "fba7a77f1f53b2f029dcf8d88d1b7886bf01e94ea8ebfb134569ad0bcc26ca8e"
+      "root": "/tmp/insrc-scratch-host-rINsDd",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/currentPerformance/insrc-scratch-host-rINsDd-S003-performance-result.json",
+      "sha256": "c81a2f6d15fbb1a38a5dd0aaa868e7e59de7b531cb135c7834365ba19f1c2fb8"
     }
   ],
   "finalQualificationSummary": {
@@ -2681,53 +2683,53 @@
       "cohorts": {
         "cold": {
           "count": 20,
-          "p95Ms": 205.5,
-          "maxMs": 208.69999998807907
+          "p95Ms": 206.7999999821186,
+          "maxMs": 218.30000001192093
         },
         "warm": {
           "count": 40,
-          "p95Ms": 213.30000001192093,
-          "maxMs": 220
+          "p95Ms": 200.30000001192093,
+          "maxMs": 224
         },
         "mounted": {
           "count": 20,
-          "p95Ms": 61.20000001788139,
-          "maxMs": 314.5
+          "p95Ms": 64.30000001192093,
+          "maxMs": 310.5
         },
         "mounted-code": {
           "count": 20,
-          "p95Ms": 67.90000000596046,
-          "maxMs": 69.30000001192093
+          "p95Ms": 67.7000000178814,
+          "maxMs": 68.59999999403954
         },
         "mounted-caption": {
           "count": 20,
-          "p95Ms": 68.30000001192093,
-          "maxMs": 75.2999999821186
+          "p95Ms": 73.19999998807907,
+          "maxMs": 76.90000000596046
         },
         "lazy": {
           "count": 5,
-          "p95Ms": 68,
-          "maxMs": 68
+          "p95Ms": 83.80000001192093,
+          "maxMs": 83.80000001192093
         }
       },
-      "typingMedianRenderMs": 105.24999998509884,
-      "typingP95AckMs": 1175.0999999940395,
+      "typingMedianRenderMs": 108,
+      "typingP95AckMs": 1157.2000000178814,
       "latestGroups": [
         {
           "group": "sustained",
-          "latestAckMs": 1072.0999999940395
+          "latestAckMs": 1080.9000000059605
         },
         {
           "group": "burst",
-          "latestAckMs": 1079.5
+          "latestAckMs": 1056.199999988079
         },
         {
           "group": "resumed",
-          "latestAckMs": 1201.8999999761581
+          "latestAckMs": 1235
         },
         {
           "group": "explicit-save",
-          "latestAckMs": 881.8000000119209
+          "latestAckMs": 929
         }
       ],
       "noMissingSkippedOrExcludedSamples": true
@@ -2739,53 +2741,53 @@
       "cohorts": {
         "cold": {
           "count": 20,
-          "p95Ms": 202.09999999403954,
-          "maxMs": 209.40000000596046
+          "p95Ms": 206.59999999403954,
+          "maxMs": 208.7000000178814
         },
         "warm": {
           "count": 40,
-          "p95Ms": 210,
-          "maxMs": 221.2000000178814
+          "p95Ms": 209.90000000596046,
+          "maxMs": 211.80000001192093
         },
         "mounted": {
           "count": 20,
-          "p95Ms": 62.10000002384186,
-          "maxMs": 303
+          "p95Ms": 63.900000005960464,
+          "maxMs": 302.10000002384186
         },
         "mounted-code": {
           "count": 20,
-          "p95Ms": 64.59999999403954,
-          "maxMs": 65.5
+          "p95Ms": 66.19999998807907,
+          "maxMs": 68.19999998807907
         },
         "mounted-caption": {
           "count": 20,
-          "p95Ms": 49.80000001192093,
-          "maxMs": 50.400000005960464
+          "p95Ms": 72.5,
+          "maxMs": 80
         },
         "lazy": {
           "count": 5,
-          "p95Ms": 69.7999999821186,
-          "maxMs": 69.7999999821186
+          "p95Ms": 65.59999999403954,
+          "maxMs": 65.59999999403954
         }
       },
-      "typingMedianRenderMs": 103.40000000596046,
-      "typingP95AckMs": 1154.800000011921,
+      "typingMedianRenderMs": 104.04999999701977,
+      "typingP95AckMs": 1127.2999999821186,
       "latestGroups": [
         {
           "group": "sustained",
-          "latestAckMs": 1091.3999999761581
+          "latestAckMs": 1087
         },
         {
           "group": "burst",
-          "latestAckMs": 1083
+          "latestAckMs": 1078.699999988079
         },
         {
           "group": "resumed",
-          "latestAckMs": 1197.699999988079
+          "latestAckMs": 1138.699999988079
         },
         {
           "group": "explicit-save",
-          "latestAckMs": 927.3000000119209
+          "latestAckMs": 884.7999999821186
         }
       ],
       "noMissingSkippedOrExcludedSamples": true
@@ -2988,14 +2990,19 @@
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md"
       ]
     },
-    "change": "Lazy CM absence assertion now calls the existing observe wrapper. Default diagnostics have no Page.bringToFront or Input dispatch. The explicitly flagged historical original-action-read comparison mode remains diagnostic only.",
-    "unitRun": "03d40e86-70d0-41a5-bbfc-9d65d37569b9",
-    "status": "observer tests pass; both-host133Find/40typing requalification pending",
+    "change": "Find lazy-read, typing inspection/setup/status polling and shared Find-control inspections all use context-fenced observe mode. Actual clicks/keystrokes retain their action path. Architecture regression covers all three fixtures, plus behavioral no-focus/no-input tests.",
+    "unitRun": "c4eaf965-6904-42c7-a1d6-2a4ea8fae4ff",
+    "status": "complete call-chain correction implemented; both-host native and latency requalification pending",
     "unchangedRuntime": {
       "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
       "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
       "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
       "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "searchOnlyAttempt": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-SEARCH-ONLY-FOCUS.json",
+      "sha256": "e5ff43e70f51d4ef136c7278ee836be5d4047c71fd725caa5eb7a15d88ba9170",
+      "note": "Both performance runs passed, but subsequent call-chain inspection found typing/shared-control read polls still used action mode. Retained as superseded evidence; full correction requalification follows."
     }
   }
 }

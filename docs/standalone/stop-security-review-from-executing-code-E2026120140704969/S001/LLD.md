@@ -311,3 +311,19 @@ Extend the closure files for npm with .npmrc when it names a registry, so it mus
 
 - dm1: npmrc-registry.ts and pkgAuditTool were not returned by the analyzer's index, so their call sites were read directly from the files.
 - ts1: The Story carries no acceptance criteria; ac1 to ac6 label the six changes of this revision.
+
+## Resolved questions
+
+- `qfa0c7902` — dm1: npmrc-registry.ts and pkgAuditTool were not returned by the analyzer's index, so their call sites were read directly from the files.
+  - **resolved**: Accept direct-file evidence — Source search 2026-12-02: npmrc-registry.ts is imported only by content-identity.ts; pkg_audit is registered in pkg/index.ts and called only by collect-dependency-advisories.ts through the shared dispatcher. The analyzer index lags the code. _(2026-12-01T19:21:14.297Z)_
+
+## Citations
+
+- **[[c1]]** `analyze-bundle` `insrc_analyze_step how-does-it-work over src/workflow/security-review, 2026-12-02`
+- **[[c2]]** `code` `src/daemon/tools/reviewed-repo-env.ts`
+- **[[c3]]** `code` `src/daemon/tools/builtins/pkg/index.ts`
+- **[[c4]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts`
+- **[[c5]]** `code` `src/workflow/security-review/lockfile-export.ts`
+- **[[c6]]** `code` `src/workflow/security-review/content-identity.ts`
+- **[[c7]]** `code` `src/workflow/security-review/npmrc-registry.ts`
+- **[[c8]]** `prior-artifact` `LLD-4070496962fd438d-s1 revision 1`

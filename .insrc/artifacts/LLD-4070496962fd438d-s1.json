@@ -56,7 +56,16 @@
       "attachments": []
     },
     "revision": 3,
-    "rangeBase": "04c719378ea797ca5708abc98869cc92fee27eb7"
+    "rangeBase": "04c719378ea797ca5708abc98869cc92fee27eb7",
+    "questionResolutions": {
+      "qfa0c7902": {
+        "question": "dm1: npmrc-registry.ts and pkgAuditTool were not returned by the analyzer's index, so their call sites were read directly from the files.",
+        "status": "resolved",
+        "choice": "Accept direct-file evidence",
+        "rationale": "Source search 2026-12-02: npmrc-registry.ts is imported only by content-identity.ts; pkg_audit is registered in pkg/index.ts and called only by collect-dependency-advisories.ts through the shared dispatcher. The analyzer index lags the code.",
+        "resolvedAt": "2026-12-01T19:21:14.297Z"
+      }
+    }
   },
   "body": {
     "summary": {

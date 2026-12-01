@@ -40,6 +40,7 @@ function evidence(admission: LaunchAdmission, journal?: MigrationJournal): Migra
   const exact = journal?.admission.sessionId === sessionId ? journal : undefined;
   return { installationId, operationId, candidateReleaseId, candidateInventorySha256, sessionId,
     validated: exact?.status === 'validated', journalSha256: exact ? digest(canonicalJson(exact)) : undefined,
+    performedWork: exact?.hooks.some(hook => hook.runStarted),
     hooks: exact?.hooks.map(({ id, version, stage }) => ({ id, version, passed: stage === 'skipped' || stage === 'passed' })) ?? [] };
 }
 
@@ -123,6 +124,7 @@ export function migrationPort(location: InstallationLocation, waitMs = operation
       const scope = await scopeFor(candidate, completion.admission, completion.fromReleaseId);
       const journal = readMigrationJournal(scope);
       return journal?.status === 'validated' && digest(canonicalJson(journal)) === completion.journalSha256
+        && (journal.hooks.some(hook => hook.runStarted) ? 'migrated' : 'no-migration') === completion.outcome
         && successful(readMigrationExit(location, completion.admission));
     },
   };

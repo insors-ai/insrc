@@ -17,6 +17,7 @@ import { prepareLifetimeLaunch } from './lifetime-launch.js';
 import { openLiveAdmission } from './live-admission.js';
 import { migrationHookEntry } from './managed-launch.js';
 import { resolveInstalledControl } from './installed-receipt.js';
+import { controlBinding } from './native.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import type { IntegrityOperation } from './operation-integrity.js';
 import type { DaemonIdentity, DaemonObservation, LaunchAdmission, LifecyclePort, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
@@ -123,6 +124,21 @@ async function listenForExit(location: InstallationLocation, record: DaemonIdent
   } catch (error) { close(); throw error; }
 }
 
+function permitsNeverStarted(location: InstallationLocation, snapshot: ControllerSnapshot): boolean {
+  const prior = snapshot.lastResult;
+  if (!prior) return true;
+  if (prior.phase !== 'stopped' || prior.candidateId !== undefined || prior.predecessorId !== undefined) return false;
+  // S3 can leave a historical stopped result after closing pre-delivery work.
+  // Only that exact protected cleanup proof permits a subsequent first boot.
+  const operations = join(location.home, 'install', 'operations');
+  const directory = join(operations, prior.operationId);
+  const file = join(directory, 'install-retry.json'), binding = controlBinding();
+  if (!binding.safePath(operations, true, true) || !binding.safePath(directory, true, true)
+    || !binding.safePath(file, false, true)) return false;
+  return canonicalJson(readPrivateControlRecord(file)) === canonicalJson({ schemaVersion: 1, installationId: location.installationId,
+    home: location.home, operationId: prior.operationId, cleanupComplete: true });
+}
+
 function previousShutdown(location: InstallationLocation, snapshot: ControllerSnapshot, identity: DaemonIdentity): ShutdownRequest | undefined {
   const operation = snapshot.lastResult?.phase === 'stopped' ? snapshot.lastResult.operationId : undefined;
   if (!operation) return undefined;
@@ -155,7 +171,7 @@ export function lifecycleShutdownPeer(waitMs = operationTimeBudgets().lifecycle.
         const { snapshot } = selected;
         const record = readDaemonIdentity(location);
         if (!record) {
-          if (!snapshot.installation.activeReleaseId && !snapshot.lastResult
+          if (!snapshot.installation.activeReleaseId && permitsNeverStarted(location, snapshot)
             && (!snapshot.operation || snapshot.operation.phase === 'preparing')
             && probeDataLease(location) === 'absent') {
             return { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };

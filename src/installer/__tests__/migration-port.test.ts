@@ -105,7 +105,7 @@ test('Migration peer rejects stale journal, missing actual exit and held ownersh
     try {
       retainMigrationCompletion(store, f.candidate, { schemaVersion: 1, kind: 'upgrade', installationId: f.location.installationId,
         operationId: f.admission.operationId, candidateReleaseId: f.candidate.releaseId, candidateInventorySha256: f.candidate.inventorySha256,
-        fromReleaseId: f.old.releaseId, admission: f.admission, journalSha256: evidence.journalSha256! });
+        fromReleaseId: f.old.releaseId, admission: f.admission, journalSha256: evidence.journalSha256!, outcome: 'migrated' });
     } finally { store.close(); }
     const context = { installationId: f.location.installationId, operationId: 'new-start', fromReleaseId: f.candidate.releaseId,
       toReleaseId: f.candidate.releaseId, dataHome: f.home };

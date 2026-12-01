@@ -158,7 +158,9 @@ test('installed launcher preserves existing files and quotes exact private-runti
 
 test('terminal cancellation settles owned work and suppresses later TUI handoff', async () => {
   for (const boundary of ['preparation', 'migration', 'activation', 'selection', 'launcher'] as const) {
-    const f = await setup(), abort = new AbortController(), terminal = ui(['', '', '', 'yes']); let launches = 0;
+    const upgrading = boundary === 'migration';
+    const f = await setup(!upgrading), abort = new AbortController();
+    const terminal = ui(upgrading ? ['yes', 'yes', 'yes'] : ['', '', '', 'yes']); let launches = 0;
     try {
       if (boundary === 'preparation') {
         const prepare = f.peers.bundle.prepare;
@@ -180,7 +182,7 @@ test('terminal cancellation settles owned work and suppresses later TUI handoff'
         if (boundary === 'migration') { assert.equal(state.snapshot.operation?.phase, 'blocked'); assert.equal(state.snapshot.operation.errorCode, 'cancelled'); }
         else { assert.equal(state.snapshot.operation, undefined); assert.equal(state.snapshot.lastResult?.phase, boundary === 'preparation' ? undefined : 'ready'); }
       }
-      assert.equal(f.state.shutdowns.length, 0); assert.equal(f.state.migrations.length, boundary === 'preparation' ? 0 : 1);
+      assert.equal(f.state.shutdowns.length, upgrading ? 1 : 0); assert.equal(f.state.migrations.length, upgrading ? 1 : 0);
       assert.equal(f.state.activations.length, boundary === 'preparation' || boundary === 'migration' ? 0 : 1);
       const lock = ControllerStore.acquire(f.location); lock.close();
     } finally { await f.cleanup(); }

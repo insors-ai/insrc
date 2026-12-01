@@ -251,8 +251,8 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
       f.state.observation = fresh ? { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } } : { state: 'present', identity: { protocolVersion: 1, installationId: 'fixture', instanceId: 'incumbent', releaseId: 'old', state: 'ready' }, endpoint: f.location.daemonEndpoint };
       const ready = await f.manager().execute(request('retry-migration'));
       assert.equal(ready.state.phase, 'ready'); assert.equal(ready.state.errorCode, undefined);
-      assert.equal(f.state.shutdowns.length, fresh ? 0 : 1); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1);
-      assert.equal(f.state.migrations[0]!.candidateReleaseId, 'next');
+      assert.equal(f.state.shutdowns.length, fresh ? 0 : 1); assert.equal(f.state.migrations.length, fresh ? 0 : 1); assert.equal(f.state.activations.length, 1);
+      assert.equal(f.state.activations[0]!.candidateReleaseId, 'next');
     } finally { await stopOwnedChildren(children); await f.cleanup(); }
   }
 });

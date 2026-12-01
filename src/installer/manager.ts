@@ -20,6 +20,7 @@ import { forwardImmediate, openOperationControl } from './operation-control.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
 import { MigrationPeerError } from './migration-port.js';
+import { retainMigrationCompletion } from './migration-completion.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 
@@ -379,9 +380,25 @@ export class InstallerManager {
     if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
     return value;
   }
-  #journal(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
-    const expected = active.candidate!.manifest.migrations;
-    if (!proof || proof.validated !== true || proof.installationId !== admission.installationId || proof.operationId !== admission.operationId || proof.candidateReleaseId !== admission.candidateReleaseId || proof.candidateInventorySha256 !== admission.candidateInventorySha256 || proof.sessionId !== admission.sessionId || !Array.isArray(proof.hooks) || proof.hooks.length !== expected.length || expected.some((hook, i) => proof.hooks[i]?.id !== hook.id || proof.hooks[i]?.version !== hook.version || proof.hooks[i]?.passed !== true)) fail('migration-unvalidated', 'Applicable ordered hook tests and exact journal evidence are required');
+  #retainMigration(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
+    const candidate = active.candidate!, expected = candidate.manifest.migrations;
+    const fromReleaseId = active.snapshot.operation?.predecessorId;
+    if (!proof || proof.validated !== true || !fromReleaseId || !hash(proof.journalSha256) || typeof proof.performedWork !== 'boolean'
+      || proof.installationId !== admission.installationId || proof.operationId !== admission.operationId
+      || proof.candidateReleaseId !== admission.candidateReleaseId || proof.candidateInventorySha256 !== admission.candidateInventorySha256
+      || proof.sessionId !== admission.sessionId || !Array.isArray(proof.hooks) || proof.hooks.length !== expected.length
+      || expected.some((hook, i) => proof.hooks[i]?.id !== hook.id || proof.hooks[i]?.version !== hook.version || proof.hooks[i]?.passed !== true)
+      || (expected.length === 0 && proof.performedWork)) fail('migration-unvalidated', 'Applicable ordered hook tests and exact journal evidence are required');
+    this.#assertCurrent(active);
+    retainMigrationCompletion(active.store, candidate, { schemaVersion: 1, kind: 'upgrade', installationId: admission.installationId,
+      operationId: admission.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256,
+      fromReleaseId, admission, journalSha256: proof.journalSha256!, outcome: proof.performedWork ? 'migrated' : 'no-migration' });
+  }
+  #retainFirstInstall(active: Active): void {
+    this.#assertCurrent(active);
+    const candidate = active.candidate!;
+    retainMigrationCompletion(active.store, candidate, { schemaVersion: 1, kind: 'first-install', installationId: this.location.installationId,
+      operationId: active.request.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256 });
   }
   async #migrationExit(active: Active, admission: LaunchAdmission, successful = true): Promise<boolean> {
     const identity = { installationId: admission.installationId, operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, childInstanceId: admission.childInstanceId, completionNonce: admission.completionNonce };
@@ -509,7 +526,9 @@ export class InstallerManager {
       if (intent && request.action !== 'retry-migration') fail('operation-conflict', 'Operation identity was already used');
       const recovering = request.action === 'retry-migration';
       if (recovering && !intent) fail('recovery-uncertain', 'Recovery requires the original operation intent');
-      const stopping = (recovering ? intent!.action : request.action) === 'stop';
+      const originalAction = recovering ? intent!.action : request.action;
+      const stopping = originalAction === 'stop';
+      const firstInstall = originalAction === 'install';
       this.#ports();
       let interruptedPhase = initial.operation?.phase;
       if (recovering && interruptedPhase === 'blocked') {
@@ -544,10 +563,11 @@ export class InstallerManager {
       }
       const delivery = this.#delivery(initial.installation.delivery);
       if (request.action === 'upgrade' && initial.installation.activeReleaseId === undefined) fail('install-required', 'Upgrade requires an installed managed predecessor');
-      let migrate = request.action === 'upgrade' || request.action === 'install';
+      let migrate = originalAction === 'upgrade';
+      let firstInstallReady = false;
       let offer: PreparedReleaseOffer | undefined;
       if (!recovering) {
-        if (migrate) {
+        if (firstInstall || migrate) {
           offer = this.#offer(await delivery.resolve(initial.installation.delivery), initial.installation.delivery, initial.installation.activeReleaseId);
           if (request.action === 'upgrade') {
             if (offer.kind === 'dev-source') acceptResolvedDevSource(this.location, initial.installation.activeReleaseId, offer, request.acceptedOfferId!);
@@ -604,7 +624,7 @@ export class InstallerManager {
           this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
           active.disrupted = false;
           await this.#quiesce(active, intent!.shutdownMode);
-          migrate = true;
+          firstInstallReady = firstInstall;
         } else {
           if (!stored || Object.keys(stored).sort().join(',') !== 'descriptorSha256,inventorySha256,payloadSha256,releaseId' || typeof stored.releaseId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(stored.releaseId)) fail('recovery-uncertain', 'Missing candidate identity');
           active.candidate = await this.#open(active, stored.releaseId); await this.#verify(active, active.candidate);
@@ -629,7 +649,7 @@ export class InstallerManager {
             const exitedSuccessfully = await this.#migrationExit(active, admission, false);
             const journal = await this.peers.migrations!.reconcileJournal(active.candidate, admission);
             if (!journal || journal.installationId !== admission.installationId || journal.operationId !== admission.operationId || journal.candidateReleaseId !== admission.candidateReleaseId || journal.candidateInventorySha256 !== admission.candidateInventorySha256 || journal.sessionId !== admission.sessionId) fail('recovery-uncertain', 'Journal belongs to another admitted runner');
-            if (exitedSuccessfully && journal.validated) { this.#journal(active, admission, journal); migrate = false; }
+            if (exitedSuccessfully && journal.validated) { this.#retainMigration(active, admission, journal); migrate = false; }
             else if (await this.peers.migrations!.allowRetry(active.candidate, admission) === true) migrate = true;
             else fail('migration-unvalidated', 'Hook policy did not authorize retry');
           } else {
@@ -640,9 +660,12 @@ export class InstallerManager {
               if (active.interruptedPhase !== 'preparing') fail('recovery-uncertain', 'Interrupted launch phase lacks exact ownership evidence');
               if (intent!.action === 'start') {
                 if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined });
-              } else await this.#quiesce(active, intent!.shutdownMode);
+              } else {
+                await this.#quiesce(active, intent!.shutdownMode);
+                firstInstallReady = firstInstall;
+              }
             }
-            migrate = intent!.action === 'install' || intent!.action === 'upgrade';
+            migrate = originalAction === 'upgrade';
           }
         }
       } else {
@@ -657,17 +680,22 @@ export class InstallerManager {
         }
         store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
         this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
-        if (request.action !== 'start') await this.#quiesce(active);
+        if (request.action !== 'start') {
+          await this.#quiesce(active);
+          firstInstallReady = firstInstall;
+        }
         else if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready' });
       }
       checkCancellation();
-      if (migrate) {
+      if (firstInstallReady) {
+        this.#retainFirstInstall(active);
+      } else if (migrate) {
         await this.#verify(active, active.candidate!);
         checkCancellation();
         const admission = this.#admit(active, 'migration'); active.disrupted = true;
         await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
         const journal = await this.peers.migrations!.waitForJournal(active.candidate!, admission);
-        await this.#migrationExit(active, admission); this.#journal(active, admission, journal);
+        await this.#migrationExit(active, admission); this.#retainMigration(active, admission, journal);
       } else if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();

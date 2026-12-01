@@ -22,7 +22,7 @@ type CompletionIdentity = {
 };
 export type MigrationCompletion = CompletionIdentity & (
   { kind: 'first-install' } |
-  { kind: 'upgrade'; fromReleaseId: string; admission: LaunchAdmission; journalSha256: string }
+  { kind: 'upgrade'; fromReleaseId: string; admission: LaunchAdmission; journalSha256: string; outcome: 'migrated' | 'no-migration' }
 );
 
 const invalid = () => new InstallerError('migration-completion-invalid', 'Migration completion does not bind the exact installation, release and original operation');
@@ -32,7 +32,7 @@ function parseCompletion(location: InstallationLocation, candidate: PreparedCand
   const kind = (input as { kind?: unknown }).kind;
   if (kind !== 'first-install' && kind !== 'upgrade') throw invalid();
   const keys = ['schemaVersion', 'kind', 'installationId', 'operationId', 'candidateReleaseId', 'candidateInventorySha256'];
-  const value = privateRecord(input, kind === 'upgrade' ? [...keys, 'fromReleaseId', 'admission', 'journalSha256'] : keys);
+  const value = privateRecord(input, kind === 'upgrade' ? [...keys, 'fromReleaseId', 'admission', 'journalSha256', 'outcome'] : keys);
   const operationId = value['operationId'];
   if (value['schemaVersion'] !== 1 || value['installationId'] !== location.installationId || typeof operationId !== 'string'
     || value['candidateReleaseId'] !== candidate.releaseId || value['candidateInventorySha256'] !== candidate.inventorySha256
@@ -41,15 +41,16 @@ function parseCompletion(location: InstallationLocation, candidate: PreparedCand
   const identity: CompletionIdentity = { schemaVersion: 1, installationId: location.installationId, operationId,
     candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256 };
   if (kind === 'first-install') return { ...identity, kind };
-  const fromReleaseId = value['fromReleaseId'], journalSha256 = value['journalSha256'];
+  const fromReleaseId = value['fromReleaseId'], journalSha256 = value['journalSha256'], outcome = value['outcome'];
   if (typeof fromReleaseId !== 'string' || fromReleaseId === candidate.releaseId
     || !candidate.manifest.compatiblePredecessors.includes(fromReleaseId)
+    || (outcome !== 'migrated' && outcome !== 'no-migration')
     || typeof journalSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(journalSha256)) throw invalid();
   assertToken(fromReleaseId); assertRelativeFile(fromReleaseId);
   const admission = parseLaunchAdmission(value['admission'], location, value['admission'] as LaunchAdmission);
   if (admission.purpose !== 'migration' || admission.operationId !== operationId
     || admission.candidateReleaseId !== candidate.releaseId || admission.candidateInventorySha256 !== candidate.inventorySha256) throw invalid();
-  return { ...identity, kind, fromReleaseId, admission, journalSha256 };
+  return { ...identity, kind, fromReleaseId, admission, journalSha256, outcome };
 }
 
 export function readMigrationCompletion(location: InstallationLocation, candidate: PreparedCandidate): MigrationCompletion | undefined {

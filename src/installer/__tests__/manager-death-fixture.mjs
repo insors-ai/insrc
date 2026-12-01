@@ -1,5 +1,6 @@
 // Owned test processes only. No daemon, application stores or process signalling.
 import { managerFixture } from './_manager-fixture.ts';
+import { digest } from '../release-descriptor.ts';
 import { requireTerminal } from '../terminal-admission.ts';
 import { spawnFixture, stopOwnedChildren, childLine } from '../../daemon/tools/__tests__/_proc.ts';
 import { mkdirSync, writeFileSync, readFileSync, openSync, fsyncSync, closeSync, renameSync } from 'node:fs';
@@ -28,7 +29,7 @@ if (role === 'preparing') {
   if (role === 'candidate') {
     process.stdout.write('ready\n');
     process.stdin.once('data', () => {
-      writeFileSync(join(home, 'candidate-journal.json'), JSON.stringify({ installationId: admission.installationId, operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, validated: true, hooks: [] }));
+      writeFileSync(join(home, 'candidate-journal.json'), JSON.stringify({ installationId: admission.installationId, operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, validated: true, journalSha256: digest(admission.sessionId + '-journal'), performedWork: false, hooks: [] }));
       process.exit(0);
     });
   } else if (role === 'wrapper') {

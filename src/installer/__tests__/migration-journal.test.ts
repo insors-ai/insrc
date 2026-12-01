@@ -101,7 +101,7 @@ test('Migration journal rejects malformed or mismatched operation, module and se
       const completion = { schemaVersion: 1, kind: 'upgrade', installationId: f.location.installationId,
         operationId: scope.admission.operationId, candidateReleaseId: f.candidate.releaseId,
         candidateInventorySha256: f.candidate.inventorySha256, fromReleaseId: f.old.releaseId,
-        admission: scope.admission, journalSha256: digest(canonicalJson(original)) } as const;
+        admission: scope.admission, journalSha256: digest(canonicalJson(original)), outcome: 'no-migration' } as const;
       assert.throws(() => retainMigrationCompletion(store, f.candidate, { ...completion, operationId: 'other' }));
       retainMigrationCompletion(store, f.candidate, completion);
       assert.deepEqual(readMigrationCompletion(f.location, f.candidate), completion);

@@ -1,0 +1,95 @@
+/** A detached wrapper observes one retained child handle from spawn through exit. */
+import { fork } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
+import { createConnection } from 'node:net';
+import { InstallerError } from './contracts.js';
+import { parseReadyEvidence, parseShutdownRequest } from './lifecycle-evidence.js';
+import type { ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
+import { authorizeLiveAdmission } from './live-admission.js';
+import type { InstalledLaunch } from './managed-launch.js';
+import { privateRuntimeEnvironment } from './runtime-policy.js';
+
+export interface ChildExit {
+  exitCode: number | null;
+  signal: NodeJS.Signals | null;
+}
+
+export type LifetimeEvent = { kind: 'ready'; evidence: ReadyEvidence }
+  | { kind: 'exit'; exit: ChildExit }
+  | { kind: 'uncertain'; code: string };
+
+const uncertain = () => new InstallerError('lifetime-uncertain', 'The selected daemon lifetime could not be confirmed');
+
+function sendCompletion(request: ShutdownRequest): Promise<void> {
+  const completion: ShutdownCompletion = { operationId: request.operationId, instanceId: request.expectedInstanceId,
+    completionNonce: request.completionNonce, resourceOwnershipReleased: true };
+  return new Promise(resolve => {
+    const socket = createConnection(request.completionEndpoint);
+    const deadline = setTimeout(() => socket.destroy(), 3_000);
+    socket.once('error', () => socket.destroy());
+    socket.once('close', () => { clearTimeout(deadline); resolve(); });
+    socket.once('connect', () => socket.end(JSON.stringify(completion) + '\n', () => socket.destroy()));
+  });
+}
+
+function sendToChild(child: ChildProcess, frame: object): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!child.connected) { reject(uncertain()); return; }
+    const deadline = setTimeout(() => reject(uncertain()), 3_000);
+    function finish(error: Error | null): void {
+      clearTimeout(deadline);
+      if (error) reject(uncertain()); else resolve();
+    }
+    try { child.send(frame, finish); } catch { finish(uncertain()); }
+  });
+}
+
+/** The child may outlive the manager. A private channel fault never becomes exit evidence. */
+export async function runLifetime(launch: InstalledLaunch, notify: (event: LifetimeEvent) => void): Promise<void> {
+  const { location, admission, reference, target } = launch;
+  await authorizeLiveAdmission(location, admission, reference, 'spawn');
+  const child = fork(launch.daemonEntry, [], {
+    execPath: launch.runtime.node, execArgv: [], stdio: ['ignore', 1, 2, 'ipc'],
+    env: privateRuntimeEnvironment({ ...process.env, INSRC_HOME: location.home, INSRC_INSTALLATION_ID: location.installationId }),
+  });
+  let shutdown: ShutdownRequest | undefined;
+  let ready: ReadyEvidence | undefined;
+  let spawnConfirmed = false;
+  child.once('spawn', () => { spawnConfirmed = true; });
+  const actualExit = new Promise<ChildExit>((resolve, reject) => {
+    child.once('exit', (exitCode, signal) => {
+      if (!spawnConfirmed || (exitCode === null) === (signal === null)) reject(uncertain());
+      else resolve({ exitCode, signal });
+    });
+    child.on('error', () => {
+      if (!spawnConfirmed) reject(uncertain());
+      else notify({ kind: 'uncertain', code: 'child-channel-error' });
+    });
+  });
+  // Observe actualExit immediately while passing the initial frame.
+  void actualExit.catch(() => {});
+  child.on('message', (input: unknown) => {
+    try {
+      if (!input || typeof input !== 'object') throw uncertain();
+      const frame = input as Record<string, unknown>;
+      if (Object.keys(frame).length !== 2) throw uncertain();
+      if (frame['kind'] === 'ready' && ready === undefined) {
+        ready = parseReadyEvidence(frame['evidence'], location, admission);
+        notify({ kind: 'ready', evidence: ready });
+      } else if (frame['kind'] === 'arm-shutdown' && ready) {
+        shutdown = parseShutdownRequest(frame['request'], location, ready.identity, shutdown);
+        void sendToChild(child, { kind: 'shutdown-armed', request: shutdown }).catch(() => {
+          notify({ kind: 'uncertain', code: 'child-channel-error' });
+        });
+      } else throw uncertain();
+    } catch { notify({ kind: 'uncertain', code: 'child-frame-invalid' }); }
+  });
+  child.once('disconnect', () => {
+    if (child.exitCode === null && child.signalCode === null) notify({ kind: 'uncertain', code: 'child-channel-closed' });
+  });
+  await sendToChild(child, { protocolVersion: 1, installationId: location.installationId, target, admission, reference })
+    .catch(() => notify({ kind: 'uncertain', code: 'child-frame-unavailable' }));
+  const exit = await actualExit;
+  if (shutdown) await sendCompletion(shutdown);
+  notify({ kind: 'exit', exit });
+}

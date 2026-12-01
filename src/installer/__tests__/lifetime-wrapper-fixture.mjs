@@ -1,0 +1,46 @@
+// Isolated helper: the real lifetime wrapper drives one real child handle.
+import { existsSync } from 'node:fs';
+import { once } from 'node:events';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
+import { resolveInstallationLocation } from '../../../out/installer/location.js';
+import { authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
+import { runLifetime } from '../../../out/installer/lifetime-wrapper.js';
+
+const frame = (await once(process, 'message'))[0];
+const home = process.env.INSRC_HOME;
+const location = resolveInstallationLocation('fixture', { home });
+const send = frame => new Promise((resolve, reject) => process.send(frame, error => error ? reject(error) : resolve()));
+if (process.argv[2] === 'wrapper') {
+  const { admission, reference } = frame;
+  await runLifetime({ location, admission, reference, target: { os: process.platform, arch: process.arch, baseline: 'fixture' },
+    daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
+    if (process.connected) process.send(event, () => {});
+  });
+} else {
+  const { admission, reference } = frame;
+  await authorizeLiveAdmission(location, admission, reference, 'lease');
+  const lease = DaemonDataLease.acquire(location);
+  await authorizeStoreAdmission(location, admission, reference, lease);
+  const identity = { protocolVersion: 1, instanceId: admission.childInstanceId, installationId: location.installationId,
+    releaseId: admission.candidateReleaseId, state: 'ready' };
+  const evidence = { identity, endpoint: location.daemonEndpoint, sessionId: admission.sessionId,
+    completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 };
+  const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
+    completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
+  await send({ kind: 'ready', evidence });
+  const armed = once(process, 'message');
+  await send({ kind: 'arm-shutdown', request });
+  if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
+  process.disconnect();
+  // The lease remains held after loss of the private channel, while the
+  // retained wrapper must wait for the exit of this exact child.
+  const deadline = Date.now() + 10_000;
+  while (!existsSync(join(home, 'fixture-allow-exit'))) {
+    if (Date.now() >= deadline) throw new Error('Fixture exit barrier was not released');
+    await delay(20);
+  }
+  process.exitCode = 17;
+}

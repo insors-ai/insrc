@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: dated creation refuses a header only draft when intended document includes an empty body paragraph
+ok 1 - dated creation refuses a header only draft when intended document includes an empty body paragraph
+  ---
+  duration_ms: 15.538867
+  type: 'test'
+  ...
+# {"source":"\# Title\\n","serialized":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n\\n<br />\\n","headerOnly":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","intended":{"type":"doc","content":[{"type":"heading","attrs":{"id":"","level":1},"content":[{"type":"text","text":"Title"}]},{"type":"heading","attrs":{"id":"","level":2},"content":[{"type":"text","text":"2026-12-01"}]},{"type":"heading","attrs":{"id":"","level":3},"content":[{"type":"text","text":"2026-12-01T20:15:00.000+05:30"}]},{"type":"paragraph"}]},"roundTrip":true,"admission":{"allowed":false,"source":"\# Title\\n","draft":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","reason":"The draft does not preserve the intended editor document."},"explicitBreak":{"source":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n\\n<br />\\n","document":{"type":"doc","content":[{"type":"heading","attrs":{"id":"","level":1},"content":[{"type":"text","text":"Title"}]},{"type":"heading","attrs":{"id":"","level":2},"content":[{"type":"text","text":"2026-12-01"}]},{"type":"heading","attrs":{"id":"","level":3},"content":[{"type":"text","text":"2026-12-01T20:15:00.000+05:30"}]},{"type":"paragraph"}]},"matchesIntended":true,"admission":{"allowed":true,"source":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n\\n<br />\\n"}}}
+# Subtest: canonical root empty bodies preserve exact intent and closed independent admission
+ok 2 - canonical root empty bodies preserve exact intent and closed independent admission
+  ---
+  duration_ms: 26.723835
+  type: 'test'
+  ...
+# Subtest: empty body exception never admits HTML aliases or nested and inline markers
+ok 3 - empty body exception never admits HTML aliases or nested and inline markers
+  ---
+  duration_ms: 7.106291
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 637.737431

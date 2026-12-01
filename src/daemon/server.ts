@@ -4,12 +4,16 @@ import { createServer, type Server, type Socket } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import type { TrustedRpcContext } from './request-context.js';
 import { RequestLifetime } from './request-context.js';
-import { rmSync } from 'node:fs';
+import { chmodSync } from 'node:fs';
 import type { AttachedClient, IpcRequest, IpcResponse, IpcStreamMessage } from '../shared/types.js';
 import { PATHS } from '../shared/paths.js';
 import { getLogger } from '../shared/logger.js';
 import { LmdbStoreLocksLostError, recordStoreFailureIfLockError } from '../db/graph/store.js';
 import type { FrameEnvelope, ReplyEnvelope, LocalRequestEnvelope } from './threads/channel.js';
+import { InstallerError, MAX_CONTROL_BYTES } from '../installer/contracts.js';
+import type { LifecycleControl } from './installation-lifecycle.js';
+import { isMainLifecycleMethod } from './threads/method-class.js';
+import type { MainLifecycleMethod } from './threads/method-class.js';
 
 const log = getLogger('ipc');
 
@@ -184,14 +188,16 @@ export class IpcServer {
   private readonly pendingWrites = new Set<Promise<boolean>>();
   private writeFailed = false;
 
-  private writeLine(socket: Socket, line: string, onFailure?: () => void): Promise<boolean> {
+  private writeLine(socket: Socket, line: string, onFailure?: () => void, exact = false): Promise<boolean> {
     let complete!: (ok: boolean) => void;
     const pending = new Promise<boolean>(resolve => { complete = resolve; });
     this.pendingWrites.add(pending);
     let settled = false;
+    const deadline = exact ? setTimeout(() => finish(false), 3_000) : undefined;
     const finish = (ok: boolean): void => {
       if (settled) return;
       settled = true;
+      clearTimeout(deadline);
       socket.removeListener('close', failed);
       socket.removeListener('error', failed);
       this.pendingWrites.delete(pending);
@@ -204,7 +210,15 @@ export class IpcServer {
     const failed = (): void => finish(false);
     socket.once('close', failed);
     socket.once('error', failed);
-    try { socket.write(line, error => finish(!error)); } catch { finish(false); }
+    try {
+      let writeAccepted: boolean | undefined;
+      let callbackResult: boolean | undefined;
+      writeAccepted = socket.write(line, error => {
+        callbackResult = !error;
+        if (!exact || writeAccepted !== undefined) finish(!error && (!exact || writeAccepted === true));
+      });
+      if (exact && (!writeAccepted || callbackResult !== undefined)) finish(writeAccepted && callbackResult === true);
+    } catch { finish(false); }
     return pending;
   }
 
@@ -241,7 +255,8 @@ export class IpcServer {
   private registryListener: ((clients: AttachedClient[]) => void) | undefined;
   private connectionCloseListener: ((context: TrustedRpcContext) => void) | undefined;
 
-  constructor(private readonly forward: ForwardRequest, now: () => number = Date.now, private readonly socketPath = PATHS.sockFile) {
+  constructor(private readonly forward: ForwardRequest, now: () => number = Date.now, private readonly socketPath = PATHS.sockFile,
+    private readonly lifecycle?: LifecycleControl) {
     this.now = now;
   }
 
@@ -283,7 +298,13 @@ export class IpcServer {
     await new Promise<void>((resolve, reject) => {
       this.server = createServer((socket: Socket) => this.handleConnection(socket));
       this.server.once('error', reject);
-      this.server.listen(this.socketPath, () => { log.info(`listening on ${this.socketPath}`); resolve(); });
+      this.server.listen(this.socketPath, () => {
+        try {
+          if (this.lifecycle && process.platform !== 'win32') chmodSync(this.socketPath, 0o600);
+          log.info(`listening on ${this.socketPath}`);
+          resolve();
+        } catch (error) { this.server?.close(() => reject(error)); }
+      });
     });
   }
 
@@ -354,6 +375,10 @@ export class IpcServer {
       return Promise.resolve();
     }
 
+    if (isMainLifecycleMethod(request.method)) {
+      return this.handleLifecycle(request, request.method, raw, socket);
+    }
+
     // Update the connection registry from the (validated) client identity +
     // the method just invoked (Story s4). Untrusted wire input is validated
     // before it touches the registry; a bad envelope leaves the connection
@@ -412,6 +437,29 @@ export class IpcServer {
     if (running !== undefined && this.inflight.has(socket)) running.set(requestId, () => { lifetime.abort(); cancel(); settle(); });
     else if (!ended) settle();
     return settled;
+  }
+
+  private async handleLifecycle(request: IpcRequest, method: MainLifecycleMethod, raw: string, socket: Socket): Promise<void> {
+    const connection = this.conns.get(socket);
+    if (!connection) return;
+    const id = Number.isSafeInteger(request.id) ? request.id : -1;
+    if (!this.lifecycle) { await this.send(socket, { id, error: `unknown method: ${method}` }); return; }
+    if (id < 0 || request.stream || Buffer.byteLength(raw) > MAX_CONTROL_BYTES) {
+      await this.send(socket, { id, error: 'lifecycle-request-invalid' });
+      return;
+    }
+    let reply;
+    try { reply = await this.lifecycle(method, request.params, connection.controller.signal); }
+    catch (error) {
+      await this.send(socket, { id, error: error instanceof InstallerError ? error.code : 'lifecycle-control-failed' });
+      return;
+    }
+    if (connection.controller.signal.aborted) return;
+    const flushed = await this.writeLine(socket, JSON.stringify({ id, result: reply.result }) + '\n', undefined, true);
+    if (flushed) {
+      try { await reply.afterWrite?.(); }
+      catch { log.warn('acknowledged daemon shutdown could not complete'); }
+    }
   }
 
   private send(socket: Socket, response: IpcResponse): Promise<boolean> {

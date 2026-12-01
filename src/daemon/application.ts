@@ -7,6 +7,7 @@ import { mkdirSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { managedReadyEvidence } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
+import { managedLifecycleControl } from './installation-lifecycle.js';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
 import { moveLegacyRepoConfig } from '../workflow/config/repo-config-store.js';
@@ -545,7 +546,8 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	const normalForward = router?.forward ?? local;
 	const progressForward = executorProgress.forward(normalForward);
 	const forward = connectionSessionRuntime.forward(progressForward);
-	const server = new IpcServer(forward);
+	const server = new IpcServer(forward, Date.now, boot?.location.daemonEndpoint.address,
+		boot ? managedLifecycleControl(boot) : undefined);
 	startupDisposers.push(async () => { const closed = server.close(); server.disconnectClients(); await closed; });
 	server.onConnectionClose(context => {
 		connectionSessionRuntime.disconnect(context);

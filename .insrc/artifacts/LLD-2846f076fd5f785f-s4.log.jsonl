@@ -1,0 +1,1 @@
+362	{"artifactId":"LLD-2846f076fd5f785f-s4","entry":{"id":"69523dc8571c43ac9e666dc9d57f42ca","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-01T14:29:12.954Z","operation":"approve","revision":{"number":1,"contentHash":"0b6fff722f03cc0cc19b01e824955adb4cd603c9732c38ac9dadcefd3efd3781"},"status":{"from":"draft","to":"approved"}}}

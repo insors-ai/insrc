@@ -18,7 +18,25 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": []
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#432",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-01T14:29:19.004Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-01T14:29:21.290Z"
+          }
+        ]
+      }
     },
     "lifecycle": {
       "status": "draft",

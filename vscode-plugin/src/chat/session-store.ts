@@ -891,6 +891,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const srcRows = srcCut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, srcCut)) : fromSrc.transcript;
     if (inDest === undefined) {
       dest.save({ ...fromSrc, transcript: [...srcRows] }); // the marker travels with fromSrc's checkpoint
+      const counts = new Map<string, number>();
+      for (const r of srcRows) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
+      seedCopied.set(id, counts);
       seedState.set(id, { src: fromSrc, dest: undefined, srcLen: srcRows.length, destLen: -1 });
       return;
     }
@@ -909,6 +912,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (contentChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
       dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
     }
+    const copied = surplusRows(srcRows, destRows);
+    const counts = new Map<string, number>();
+    for (const r of copied) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
+    seedCopied.set(id, counts);
     seedState.set(id, { src: fromSrc, dest: inDest, srcLen: fromSrc.transcript.length, destLen: inDest.transcript.length });
   };
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
@@ -920,6 +927,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * freshly appended rows from pre-existing (possibly replay-discarded) ones on a first save.
    * Keyed by object identity (not per id) so an intervening get() cannot orphan a retained one. */
   const loaded = new WeakMap<ChatSession, number>();
+  /** Per id, for the current write: content-key -> count of SOURCE rows the seed just copied into
+   * the destination. Lets the save wrapper drop only those tail rows the seed already persisted,
+   * while a genuinely fresh identical row keeps its multiplicity. Cleared after each write. */
+  const seedCopied = new Map<string, Map<string, number>>();
   /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
   const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
@@ -964,6 +975,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       try {
         seed(id, deps.local, deps.fallback);
         op(deps.local);
+        seedCopied.delete(id);
         return;
       } catch (e) {
         if (!isWriteRefused(e)) throw e;
@@ -976,6 +988,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
     op(deps.fallback);
+    seedCopied.delete(id);
     // Record the handoff ONLY if the fallback copy is COMPLETE — it holds the session AND every row
     // the local source has. A partial copy (e.g. a failed union seed followed by a successful
     // append) must not be promoted: promoted reads exclude the local source and would hide its
@@ -1200,11 +1213,23 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           sessionRows = [
             ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
             ...cur.transcript.slice(Math.min(m, curLen)),
-            // Tail rows drop only when the destination holds the IDENTICAL row at the SAME index
-            // (a row the seed copied from this very object must not duplicate). A fresh tail row
-            // identical to some other destination row — pre-cut or in the spliced segment — is a
-            // genuine repeat and keeps its multiplicity.
-            ...session.transcript.filter((_, i) => i >= tailFrom && (i >= curLen || stableContentKey(cur.transcript[i]!) !== stableContentKey(session.transcript[i]!))),
+            // Tail rows drop only on PROVENANCE, never on content alone (a genuinely fresh row
+            // identical to a destination row keeps its multiplicity): either the seed copied that
+            // very row into the destination this write, or the destination's row at the same index
+            // is reference-shared with the session (an aliased cache object, not another writer).
+            ...(() => {
+              const copied = seedCopied.get(session.id);
+              const tail: TranscriptEntry[] = [];
+              for (let i = tailFrom; i < session.transcript.length; i++) {
+                const r = session.transcript[i]!;
+                const k = stableContentKey(r);
+                const c = copied?.get(k) ?? 0;
+                if (c > 0 && copied !== undefined) { copied.set(k, c - 1); continue; }
+                if (i < curLen && cur.transcript[i] !== undefined && stableContentKey(cur.transcript[i]!) === k && session.transcript.includes(cur.transcript[i]!)) continue;
+                tail.push(r);
+              }
+              return tail;
+            })(),
           ];
         }
         // Preserve the durable cut marker on the SAVED object: a stale supplied clone whose

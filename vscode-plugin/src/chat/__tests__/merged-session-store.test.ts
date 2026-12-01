@@ -2071,3 +2071,31 @@ test('createVerifiedStore (two windows): a retained object SAVED SHORTER keeps t
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut84-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const r = { role: 'user', text: 'r', at: '2026-01-01T00:00:01.000Z' } as const;
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:02.000Z' });
+    a.save(retained); // retained [q, old], baseline 2
+    // B replays to [q, new, r] with replayFrom=1 — r lands at destination index 2.
+    const b = mkStore();
+    const fb = b.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 1 };
+    b.save({ ...fb, transcript: [fb.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:03.000Z' }, r], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // A appends an IDENTICAL r (same content key) at its own index 2 and saves.
+    retained.transcript.push({ ...r }); // distinct object, identical content key
+    a.save(retained);
+    const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'new', 'r', 'r'], 'the fresh r at the same destination index is a genuine repeat — both occurrences persist');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

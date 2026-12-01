@@ -3,9 +3,9 @@
   "ownerTask": "t10",
   "issue": "insors-ai/insrc#430",
   "updatedAt": "2026-11-30T19:42:59.909066+00:00",
-  "status": "final qualification passed; awaiting registered task10 gate",
+  "status": "final qualification and registered case checks passed; first judge attempt expired without verdict",
   "complete": false,
-  "registeredGateSubmittedForConsolidatedRevision": false,
+  "registeredGateSubmittedForConsolidatedRevision": true,
   "task10Passed": false,
   "task11Admitted": false,
   "buildApproved": false,
@@ -1496,10 +1496,10 @@
     "automatedReviewCalled": false,
     "taskIdsOrCompletedHistoryReset": false,
     "limitations": [
-      "Linux floor/current native controls only; no native macOS/Windows/OS IME-engine qualification claim",
-      "Full original authoring/actions/lifecycle and final frozen-source timing qualification still required on both hosts",
-      "No final task10 validation gate, task11 work or BUILD approval",
-      "Existing design definitions remain consistent; no new visual rendering verification claimed"
+      "Linux floor/current only; no native Windows/macOS or OS IME-engine qualification claim",
+      "Historical952.2/989.3ms cause remains unknown; user explicitly authorized strict final requalification without any limit waiver",
+      "No usable registered task10acceptance verdict yet; task11 remains unadmitted; final human BUILD approval remains separate",
+      "No new diagram rendering verification claimed; task11 source/render audit remains required"
     ],
     "observerSetupStatic": {
       "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/observer-setup-static-check.json",
@@ -1507,11 +1507,9 @@
     }
   },
   "next": [
-    "Obtain explicit decision on retaining historical cause as unknown before final qualification",
-    "Freeze final runtime/tests; required safety/realcodec/realworker/fullbounds then affected offline/typechecks",
-    "Original floor native plus separate edges, floor133Find/40typing, then current native plus edges and current133Find/40typing; every failure blocks",
-    "Commit final evidence; map16task10groups; submit registered gate once and verify late authoritative outcome before retry",
-    "Only an actual task10pass admits task11; final human BUILD approval remains separate"
+    "Registered task10acceptance retry after confirmed no matching late verdict; no source or benchmark changes",
+    "Only actual task10pass admits task11 real archive/compatibility/36group audit",
+    "Present final BUILD for separate human approval after all required gates"
   ],
   "sourceOnlyDebugProbes": [
     {
@@ -2495,5 +2493,40 @@
     "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
     "vscode-plugin/tsconfig.json": "069e0232c2abe06d7c7c355bbb2106714f288ed362e3d95c468485737147302b",
     "vscode-plugin/tsconfig.webview.json": "458b8cdf85bd5ea4da3f25f2fc6a75b6b9acc52b3d587702a0be9203f2b68c35"
+  },
+  "gateAttempts": [
+    {
+      "attempt": 1,
+      "requestCommit": "d4c65d8ed",
+      "response": "MCP tools/call timed out after300s",
+      "authoritativeTestsRevision": 22,
+      "authoritativeTestsPassed": true,
+      "groups": 16,
+      "cases": 31,
+      "authoritativeBuildRevision": 20,
+      "authoritativeBuildCommit": "9958e07ab",
+      "matchingNewBuildVerdict": false,
+      "providerSession": "01a22fe4-f321-7ad3-a165-2fd4e8561600",
+      "providerFinalVerdictAvailable": false,
+      "providerTemporarySchemaCleanedUp": true,
+      "recordedAt": "2026-12-01T04:51:45.992326+00:00"
+    }
+  ],
+  "prequalificationSelfCheck": {
+    "productionFiles": 5,
+    "newDependencies": false,
+    "publicOrPersistentContractChanges": false,
+    "automatedReviewCalled": false,
+    "taskIdsOrCompletedHistoryReset": false,
+    "limitations": [
+      "Linux floor/current native controls only; no native macOS/Windows/OS IME-engine qualification claim",
+      "Full original authoring/actions/lifecycle and final frozen-source timing qualification still required on both hosts",
+      "No final task10 validation gate, task11 work or BUILD approval",
+      "Existing design definitions remain consistent; no new visual rendering verification claimed"
+    ],
+    "observerSetupStatic": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/observer-setup-static-check.json",
+      "sha256": "2aa5ca2e8e609e53360ef7a8e27fa7622d9a90bd3f952c65a2532ea91051bee9"
+    }
   }
 }

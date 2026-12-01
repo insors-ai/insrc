@@ -80,8 +80,8 @@ await withRun(run,async scope=>{
     const snapshot=f.manager().inspect().snapshot;assert.equal(snapshot.installation.activeReleaseId,current.offer.releaseId);assert.equal(snapshot.installation.delivery.mode,'dev');assert.equal(snapshot.lastResult.phase,'ready');assert.equal(snapshot.operation,undefined);
     const launcher=readFileSync(join(home,'bin',target.os==='win32'?'insrc.ps1':'insrc'),'utf8');assert.ok(launcher.includes(current.offer.releaseId));assert.equal(launcher.includes(first.offer.releaseId),false);
     // Execute the real Retry entry, with only terminal presence simulated.
-    // Current production S4/S5 peers are intentionally unavailable: fail closed
-    // after runtime binding, without replaying installation or launching a TUI.
+    // The absent S5 migration peer closes this path after runtime binding,
+    // before installation replay or TUI launch.
     const tty=join(root,'tty-presence.mjs');writeFileSync(tty,"for(const stream of [process.stdin,process.stdout,process.stderr])Object.defineProperty(stream,'isTTY',{value:true});");
     const before=readFileSync(join(home,'install/controller.json'));
     const retryArgs=['--import',tty,join(current.candidate.directory,'bootstrap.mjs'),'--launch-tui','--home',home,'--installation-id','fixture'];
@@ -96,7 +96,13 @@ await withRun(run,async scope=>{
     const checked=await request(inspect);assert.equal(checked.response.code,0,checked.text);assert.equal(JSON.parse(checked.text.trim().split('\n').at(-1)).kind,'result');
     assert.equal(readFileSync(join(home,'install/controller.json'),'utf8'),before);assert.equal(existsSync(join(home,'dev/checkouts')),false);
     const foreign=await request(inspect,process.execPath);assert.notEqual(foreign.response.code,0);assert.match(foreign.text,/runtime-invalid/);
-    const realPeers=productionPeers(target,location,canonicalRuntime);assert.ok(realPeers.dev);assert.ok(realPeers.bundle);assert.equal(typeof realPeers.dependencies.inspect,'function');assert.equal(typeof realPeers.dependencies.decide,'function');assert.equal(realPeers.lifecycle,undefined);assert.equal(realPeers.migrations,undefined);
+    const realPeers = productionPeers(target, location, canonicalRuntime);
+    assert.ok(realPeers.dev);
+    assert.ok(realPeers.bundle);
+    assert.equal(typeof realPeers.dependencies.inspect, 'function');
+    assert.equal(typeof realPeers.dependencies.decide, 'function');
+    assert.equal(typeof realPeers.lifecycle?.observe, 'function');
+    assert.equal(realPeers.migrations, undefined);
     const unavailable=await request({...inspect,operationId:'start',action:'start'});assert.notEqual(unavailable.response.code,0);assert.match(unavailable.text,/capability-unavailable/);assert.equal(readFileSync(join(home,'install/controller.json'),'utf8'),before);
     if(scenario==='inspect'||scenario==='profile') {
       if(scenario==='profile') {

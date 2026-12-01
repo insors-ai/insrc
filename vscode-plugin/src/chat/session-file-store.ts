@@ -482,9 +482,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         rowsOnDisk = count + fresh.length;
         if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       } else {
-        // A rows file longer than this store left it: another writer appended. This object's
-        // new rows still go after theirs; it lacks their rows, so the next get() must read.
-        if (onDisk > seen && rowsSeen.has(s.id)) {
+        // A rows file longer than THIS OBJECT last wrote/read (t.bytes): another writer appended
+        // since. The object lacks those rows, so it must never be cached as current again.
+        // Keyed off the object's own bytes, not the per-id rowsSeen — a get() between the
+        // external append and this save refreshes rowsSeen but must not mask the divergence.
+        if (t !== undefined && onDisk > t.bytes) {
           stale.add(s);
           if (cache.get(s.id)?.session === s) cache.delete(s.id);
         }

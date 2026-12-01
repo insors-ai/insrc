@@ -2336,7 +2336,8 @@ test('createVerifiedStore: a replay cut at exactly the retained object tracked c
     // replaceFrom=1 == tracked count — the store must whole-write and truncate B's row.
     const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
     retained.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as ChatSession['transcript'][number];
-    a.save({ ...retained, observerCheckpoint: cp }, { replaceFrom: 1 });
+    retained.observerCheckpoint = cp;
+    a.save(retained, { replaceFrom: 1 });
     const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
     assert.deepEqual(texts, ['hi', 'new'], 'the discarded row appended by the other window is truncated — replaceFrom == count is a whole-write');
   } finally {
@@ -2362,9 +2363,36 @@ test('createVerifiedStore: replaceFrom beyond a retained object tracked count st
     // A replays with replaceFrom=3 (> tracked count 2): disk rows at/after 3 ('old') are discarded.
     retained.transcript.push({ role: 'user', text: 'c', at: '2026-01-01T00:00:02.000Z' }, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:04.000Z' });
     const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 4, replayFrom: 3 };
-    a.save({ ...retained, observerCheckpoint: cp }, { replaceFrom: 3 });
+    retained.observerCheckpoint = cp;
+    a.save(retained, { replaceFrom: 3 }); // the tracked object itself — exercises the tracked branch
     const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
     assert.deepEqual(texts, ['hi', 'b', 'c', 'new'], 'the externally appended discarded row is truncated even when replaceFrom exceeds the tracked count');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut95-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z')); // [q]
+    a.save(retained);
+    const b = mkStore();
+    b.append(s.id, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:02.000Z' }); // disk [q, x]
+    void a.get(s.id); // refreshes the per-id rowsSeen — must NOT mask the divergence
+    retained.transcript.push({ role: 'user', text: 'y', at: '2026-01-01T00:00:03.000Z' }); // retained [q, y]
+    a.save(retained);
+    const disk = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    const cached = a.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(disk, ['hi', 'x', 'y'], 'disk keeps both appends');
+    assert.deepEqual(cached, disk, 'the cached object is not incomplete — x is not hidden');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

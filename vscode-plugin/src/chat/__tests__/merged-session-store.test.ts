@@ -1729,3 +1729,29 @@ test('createVerifiedStore (two windows, same root): a retained object saved afte
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut72-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    const winA = mkStore();
+    const s = winA.create('claude');
+    const retained = winA.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    winA.save({ ...retained, observerCheckpoint: cp }, { replaceFrom: 1 }); // window A saves MARKED [q, old]
+    // Window B replaces with a NEWER marked [q, new] on the same root.
+    const winB = mkStore();
+    const freshB = winB.get(s.id)!;
+    winB.save({ ...freshB, transcript: [freshB.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { ...cp } }, { replaceFrom: 1 });
+    // Window A saves its retained MARKED object again (ordinary save, no opts).
+    winA.save({ ...retained, observerCheckpoint: cp });
+    const texts = (): string[] => createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new'], 'both copies marked, destination saved later: the retained marked clone loses — the replacement survives');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

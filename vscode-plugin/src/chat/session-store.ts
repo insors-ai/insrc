@@ -1124,11 +1124,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // object that must not drop another writer's rows) or a cut is explicit.
         const cur = s.get(session.id);
         const last = lastSaved.get(session.id);
-        // The lastSaved shortcut applies only when marker authority cannot change the outcome:
-        // if the destination's persisted copy carries a replayFrom marker the supplied object
-        // lacks, another window may have replayed since this object was last saved — reconcile.
+        // The lastSaved shortcut applies only when NO replay marker is involved: another window
+        // may have persisted a replayFrom cut to the destination since this object was last saved,
+        // and marker authority must then be reconciled, not bypassed. Ordinary saves of unmarked
+        // sessions keep the O(1) path.
         const curMarkFast = cur?.observerCheckpoint?.replayFrom;
-        if (cur === undefined || cur === session || (last !== undefined && last.dest === s && last.obj === session && (curMarkFast === undefined || session.observerCheckpoint?.replayFrom !== undefined))) {
+        const sessMarkFast = session.observerCheckpoint?.replayFrom;
+        if (cur === undefined || cur === session || (last !== undefined && last.dest === s && last.obj === session && curMarkFast === undefined && sessMarkFast === undefined)) {
           // No destination copy, the supplied object IS the destination's own record, or it was
           // already reconciled and saved to this destination — nothing to redo: ordinary saves
           // stay O(1) instead of re-serializing the whole transcript.

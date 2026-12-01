@@ -50,7 +50,7 @@ export interface LifecyclePort {
   activate(candidate: PreparedCandidate, admission: LaunchAdmission, assertLiveOwner: () => void, integrity?: IntegrityOperation): Promise<ReadyEvidence>;
   reconcileActivation(candidate: PreparedCandidate, admission: LaunchAdmission, integrity?: IntegrityOperation): Promise<ReadyEvidence | undefined>;
 }
-export interface MigrationEvidence { installationId: string; operationId: string; candidateReleaseId: string; candidateInventorySha256: string; sessionId: string; validated: boolean; hooks: Array<{ id: string; version: string; passed: boolean }> }
+export interface MigrationEvidence { installationId: string; operationId: string; candidateReleaseId: string; candidateInventorySha256: string; sessionId: string; validated: boolean; journalSha256?: string | undefined; hooks: Array<{ id: string; version: string; passed: boolean }> }
 export interface MigrationPort {
   waitForJournal(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<MigrationEvidence>;
   reconcileJournal(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<MigrationEvidence>;

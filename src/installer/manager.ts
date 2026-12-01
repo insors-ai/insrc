@@ -19,6 +19,7 @@ import type { TerminalAdmission } from './terminal-admission.js';
 import { forwardImmediate, openOperationControl } from './operation-control.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
+import { MigrationPeerError } from './migration-port.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 
@@ -689,7 +690,9 @@ export class InstallerManager {
         const detail = active.dependencyServiceAdmitted && !base.includes(RETAINED_DEPENDENCY_NOTICE) ? `${base} ${RETAINED_DEPENDENCY_NOTICE}` : base;
         const code = error instanceof InstallerError ? error.code : 'operation-failed';
         const blocked = active.disrupted || code === 'preparation-uncertain' || code === 'dependency-uncertain';
-        const failed: OperationRecord = { ...active.snapshot.operation, operationId: request.operationId, phase: blocked ? 'blocked' : 'preparing', errorCode: code, message: detail };
+        const hookStatus = error instanceof MigrationPeerError ? { hookId: error.hookId, hookStage: error.hookStage } : {};
+        const failed: OperationRecord = { ...active.snapshot.operation, ...hookStatus, operationId: request.operationId,
+          phase: blocked ? 'blocked' : 'preparing', errorCode: code, message: detail };
         if (blocked) {
           // Preserve the interrupted phase before publishing blocked; later retries
           // cannot mistake a lost launch admission for pre-launch preparation.

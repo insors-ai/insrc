@@ -129,15 +129,26 @@ export function readMigrationJournal(scope: MigrationJournalScope): MigrationJou
   return value === undefined ? undefined : parseJournal(value, scope);
 }
 
-/** Read a prior session only for an already admitted retry of this exact operation. */
-export function readPriorMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
+/** A retry can briefly expose the prior validated journal before the new actor rebinds it. */
+export function observeMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
   const value = journalRecord(scope);
   if (value === undefined) return undefined;
   const raw = (value as { admission?: unknown } | null)?.admission;
-  const prior = parseLaunchAdmission(raw, scope.location, raw as LaunchAdmission);
-  assertSameOperation(scope.admission, prior);
-  if (prior.controllerRevision >= scope.admission.controllerRevision || prior.sessionId === scope.admission.sessionId) throw invalid();
-  return parseJournal(value, { ...scope, admission: prior });
+  const observed = parseLaunchAdmission(raw, scope.location, raw as LaunchAdmission);
+  assertSameOperation(scope.admission, observed);
+  if (observed.sessionId === scope.admission.sessionId) return parseJournal(value, scope);
+  if (observed.controllerRevision >= scope.admission.controllerRevision) throw invalid();
+  return parseJournal(value, { ...scope, admission: observed });
+}
+
+export function readPriorMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
+  const observed = observeMigrationJournal(scope);
+  if (observed?.admission.sessionId === scope.admission.sessionId) throw invalid();
+  return observed;
+}
+
+export function readMigrationOperationData(location: InstallationLocation, operationId: string, name: 'intent' | 'candidate' | 'admission'): unknown {
+  return privateRecordIfPresent(join(operationDirectory(location, operationId), `${name}.json`));
 }
 
 function assertSameOperation(current: LaunchAdmission, prior: LaunchAdmission): void {

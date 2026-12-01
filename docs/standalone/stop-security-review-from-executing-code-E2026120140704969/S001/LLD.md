@@ -344,6 +344,8 @@ Delete the config lookup and the pkg_audit dispatch from the collector, record e
 
 - `qbe0dc946` — Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?
   - **resolved**: One combined follow-up — User chose option A in chat: one combined tracked item covering install, audit and other Claude read-only sessions on untrusted repositories. _(2026-12-01T14:42:14.565Z)_
+- `qeb461c57` — The reviewer session program itself is still found on the daemon's unfiltered search path. This matters only if the daemon was started with a search path that points into the reviewed repository. Should the session get the same filtering later?
+  - **resolved**: Filter in a follow-up — User chose option B in chat: keep this Story unchanged for the reviewer program lookup, and add search-path filtering to the combined follow-up item, to be solved for every program the daemon starts, including git. _(2026-12-01T15:06:41.686Z)_
 
 ## Citations
 

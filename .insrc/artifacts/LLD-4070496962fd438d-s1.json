@@ -65,6 +65,13 @@
         "choice": "One combined follow-up",
         "rationale": "User chose option A in chat: one combined tracked item covering install, audit and other Claude read-only sessions on untrusted repositories.",
         "resolvedAt": "2026-12-01T14:42:14.565Z"
+      },
+      "qeb461c57": {
+        "question": "The reviewer session program itself is still found on the daemon's unfiltered search path. This matters only if the daemon was started with a search path that points into the reviewed repository. Should the session get the same filtering later?",
+        "status": "resolved",
+        "choice": "Filter in a follow-up",
+        "rationale": "User chose option B in chat: keep this Story unchanged for the reviewer program lookup, and add search-path filtering to the combined follow-up item, to be solved for every program the daemon starts, including git.",
+        "resolvedAt": "2026-12-01T15:06:41.686Z"
       }
     }
   },

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch final qualification accounts for every task acceptance check and full-bound native sample
+ok 1 - scratch final qualification accounts for every task acceptance check and full-bound native sample
+  ---
+  duration_ms: 99.981945
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 230.588466

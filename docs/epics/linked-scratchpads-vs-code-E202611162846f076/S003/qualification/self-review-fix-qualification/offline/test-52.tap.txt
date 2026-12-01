@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: saved qualification corpus has exactly 1000 notes at64MiB plus20 full1MiB notes and prescribed literal query mix
+ok 1 - saved qualification corpus has exactly 1000 notes at64MiB plus20 full1MiB notes and prescribed literal query mix
+  ---
+  duration_ms: 245.544807
+  type: 'test'
+  ...
+# Subtest: timing audit retains the exact sample counts and rejects missing invalid failed and over-budget outcomes
+ok 2 - timing audit retains the exact sample counts and rejects missing invalid failed and over-budget outcomes
+  ---
+  duration_ms: 0.841102
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 380.704916

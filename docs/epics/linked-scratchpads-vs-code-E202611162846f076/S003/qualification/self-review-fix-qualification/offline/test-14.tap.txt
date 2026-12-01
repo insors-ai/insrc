@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: scratch resolver returns stable home/basename identity without reading content or writing
+ok 1 - scratch resolver returns stable home/basename identity without reading content or writing
+  ---
+  duration_ms: 1.870124
+  type: 'test'
+  ...
+# Subtest: scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes
+ok 2 - scratch resolver refuses escaping ids, missing files, symlinks, directories and swapped inodes
+  ---
+  duration_ms: 0.82914
+  type: 'test'
+  ...
+# Subtest: scratch resolver uses no-follow on real files and preserves existing contents
+ok 3 - scratch resolver uses no-follow on real files and preserves existing contents
+  ---
+  duration_ms: 5.886995
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)
+ok 4 - scratch-store.test.ts: listScratches returns entries sorted by mtime desc with id/name/mtime/size (ENOENT->[], non-.md skipped, limit cap, ties id asc)
+  ---
+  duration_ms: 0.868132
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure
+ok 5 - scratch-store.test.ts: listScratches surfaces ScratchStoreError on a non-ENOENT readdir failure
+  ---
+  duration_ms: 0.208347
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head
+ok 6 - scratch-store.test.ts: createScratch writes <yyyymmdd-hhmmss>-<slug>.md via temp write + link()+unlink publication (never rename), collision ladder -2/-3, slug rules incl. all-symbol fallback 'scratch'; entry appears at list head
+  ---
+  duration_ms: 1.395422
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs
+ok 7 - scratch-store.test.ts: refusal tests — ids '.', '..', traversal strings, symlinks and directories named *.md cause ScratchRefused with ZERO fs mutation calls recorded by fake-scratch-fs
+  ---
+  duration_ms: 0.661989
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)
+ok 8 - scratch-store.test.ts: ENOENT mapping — readdir ENOENT -> []; absence before lstat and disappearance between lstat and final read/unlink -> ScratchNotFound (read) / success (delete, idempotent)
+  ---
+  duration_ms: 0.417896
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError
+ok 9 - scratch-store.test.ts: readScratch opens with O_RDONLY|O_NOFOLLOW + fstat single-fd regular-file check — symlink swapped in after validation yields ELOOP -> ScratchRefused; error mapping EACCES/ENOSPC/EROFS -> ScratchStoreError
+  ---
+  duration_ms: 0.793775
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })
+ok 10 - scratch-store.test.ts: createScratchStore with fs omitted defaults to the node adapter (production path passes only { root, logger })
+  ---
+  duration_ms: 4.011482
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)
+ok 11 - scratch-store.test.ts: concurrent-create race with two independent store instances over the same real tmp dir — both racing creates succeed with distinct files, contents intact (link()+unlink exclusive publication, EEXIST suffix retry)
+  ---
+  duration_ms: 2.25609
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort
+ok 12 - scratch-store.test.ts: a failed create before link() leaves no visible *.md and removes the temp best-effort
+  ---
+  duration_ms: 0.299887
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)
+ok 13 - scratch-store.test.ts: a post-publication lstat failure does NOT fail createScratch — the scratch file exists, so the create succeeds with degraded metadata and a warning (CR attempt-6 t1 MED)
+  ---
+  duration_ms: 0.33915
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat
+ok 14 - scratch-store.test.ts: listScratches skips entries whose lstat fails between readdir and lstat
+  ---
+  duration_ms: 0.146883
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root
+ok 15 - scratch-store.test.ts: updateScratch happy path writes full text and replaces content; id validation refusal (outside-root, symlink, non-.md) → ScratchRefused; missing file → ScratchNotFound; write failure leaves destination unchanged and unlinks temp; temp path occupied by a symlink or existing file → exclusive create fails (EEXIST/ELOOP) and nothing is written outside the root
+  ---
+  duration_ms: 2.686319
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered
+ok 16 - scratch-store.test.ts: r29 CR-MED — when the backup->destination restore link itself fails persistently, the restore RETRIES link() and then gives up WITHOUT any rename, leaving the backup on disk (original inode preserved) — the destination name is simply left absent, never clobbered
+  ---
+  duration_ms: 0.346374
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race
+ok 17 - scratch-store.test.ts: r30 CR-MED — the link-only restore NEVER clobbers a concurrently recreated destination: every backup->destination link fails EEXIST once the name is back, the restore stops at the first EEXIST, and the other writer's file survives; no rename exists to race
+  ---
+  duration_ms: 0.355831
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A
+ok 18 - scratch-store.test.ts: r32 CR-MED — the backup is taken at the PER-ATTEMPT validated inode, not once up front: when the destination is replaced A→B after the initial lstat but before the loop validates it, a failed publish restores B (the inode the loop actually validated and unlinked), never the stale A
+  ---
+  duration_ms: 0.383713
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked
+ok 19 - scratch-store.test.ts: r33 CR-MED — a replacement swapped in AFTER the fd fstat but before the backup link (or before the unlink) is refused: the backup inode is checked against the fd-validated inode and the name is re-lstat'd immediately before the unlink, so the wrong inode is never backed up and never unlinked
+  ---
+  duration_ms: 0.446118
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save
+ok 20 - scratch-store.test.ts: updateScratch bumps mtime so listScratches reflects the save
+  ---
+  duration_ms: 0.99038
+  type: 'test'
+  ...
+# Subtest: scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched
+ok 21 - scratch-store.test.ts: writeFile/copyFile-style symlink seeding helper not used — deleteScratch on a symlink refuses and the symlink target is untouched
+  ---
+  duration_ms: 2.68612
+  type: 'test'
+  ...
+# Subtest: scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating
+ok 22 - scratch creation enforces final UTF-8 source bound before any filesystem operation without truncating
+  ---
+  duration_ms: 30.533095
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202.085652

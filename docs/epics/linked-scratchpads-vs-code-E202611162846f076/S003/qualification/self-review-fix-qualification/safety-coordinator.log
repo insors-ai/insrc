@@ -1,0 +1,13 @@
+
+> @insrc/backend@0.2.1 test
+> node scripts/test-harness/run.mjs --concurrency=1 --file-ms=1800000 --run-ms=5400000 vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts vscode-plugin/src/panels/__tests__/scratch-validation.test.ts
+
+vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/0-vscode-plugin_src_panels___tests___scratch-browser-validation.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/1-vscode-plugin_src_panels___tests___scratch-candidate-workers.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/2-vscode-plugin_src_panels___tests___scratch-candidate.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/3-vscode-plugin_src_panels___tests___scratch-concurrent-workers.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/4-vscode-plugin_src_panels___tests___scratch-failure-controls.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/5-vscode-plugin_src_panels___tests___scratch-idle-validation.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/6-vscode-plugin_src_panels___tests___scratch-markdown.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/7-vscode-plugin_src_panels___tests___scratch-text-serialization.test.ts.log)
+vscode-plugin/src/panels/__tests__/scratch-validation.test.ts: passed (.insrc/tmp/test-harness/runs/87267a32-a3f9-4fb1-974f-16aa269b10d2/8-vscode-plugin_src_panels___tests___scratch-validation.test.ts.log)

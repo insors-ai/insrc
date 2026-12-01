@@ -1,0 +1,117 @@
+{
+  "deep": {
+    "total": 5000,
+    "viewport": {
+      "from": 70783,
+      "to": 71070,
+      "windows": [
+        {
+          "from": 70783,
+          "to": 71070
+        }
+      ]
+    },
+    "visible": [
+      {
+        "from": 70368,
+        "to": 71393
+      }
+    ],
+    "visibleMatches": [
+      "release line 3995",
+      "release line 3996",
+      "release line 3997",
+      "release line 3998",
+      "release line 3999",
+      "release line 4000",
+      "release line 4001",
+      "release line 4002",
+      "release line 4003",
+      "release line 4004",
+      "release line 4005",
+      "release line 4006",
+      "release line 4007",
+      "release line 4008"
+    ],
+    "highlighted": [
+      "release line 3995",
+      "release line 3996",
+      "release line 3997",
+      "release line 3998",
+      "release line 3999",
+      "release line 4000",
+      "release line 4001",
+      "release line 4002",
+      "release line 4003",
+      "release line 4004",
+      "release line 4005",
+      "release line 4006",
+      "release line 4007",
+      "release line 4008"
+    ],
+    "phase": "ready",
+    "sourceUnchanged": true
+  },
+  "folded": {
+    "total": 5000,
+    "viewport": {
+      "from": 61,
+      "to": 71070,
+      "windows": [
+        {
+          "from": 61,
+          "to": 150
+        },
+        {
+          "from": 70873,
+          "to": 71070
+        }
+      ]
+    },
+    "visible": [
+      {
+        "from": 0,
+        "to": 149
+      },
+      {
+        "from": 70872,
+        "to": 71465
+      }
+    ],
+    "visibleMatches": [
+      "release line 5",
+      "release line 6",
+      "release line 7",
+      "release line 8",
+      "release line 9…release line 3999",
+      "release line 4000",
+      "release line 4001",
+      "release line 4002",
+      "release line 4003",
+      "release line 4004",
+      "release line 4005",
+      "release line 4006",
+      "release line 4007",
+      "release line 4008"
+    ],
+    "highlighted": [
+      "release line 5",
+      "release line 6",
+      "release line 7",
+      "release line 8",
+      "release line 9…release line 3999",
+      "release line 4000",
+      "release line 4001",
+      "release line 4002",
+      "release line 4003",
+      "release line 4004",
+      "release line 4005",
+      "release line 4006",
+      "release line 4007",
+      "release line 4008"
+    ],
+    "phase": "ready",
+    "sourceUnchanged": true
+  },
+  "noWrite": true
+}

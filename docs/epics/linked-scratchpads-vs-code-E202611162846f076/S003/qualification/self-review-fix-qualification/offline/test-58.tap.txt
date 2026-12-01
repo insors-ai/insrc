@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: scratch rejected-size staging leaves recoverable state and generation unchanged
+ok 1 - scratch rejected-size staging leaves recoverable state and generation unchanged
+  ---
+  duration_ms: 12.792422
+  type: 'test'
+  ...
+# Subtest: scratch bounds reject local and CodeMirror edits safely and link field paste waits for confirmation
+ok 2 - scratch bounds reject local and CodeMirror edits safely and link field paste waits for confirmation
+  ---
+  duration_ms: 1401.139194
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1574.919379

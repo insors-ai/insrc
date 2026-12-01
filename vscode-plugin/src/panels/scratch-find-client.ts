@@ -35,7 +35,7 @@ interface FindDependencies {
   session: string;
   document(): ProseNode | undefined;
   caret(): number;
-  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] };
+  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] | undefined };
   createWorker(): ScratchFindPort;
   changed(state: ScratchFindState, presentation: ScratchFindPresentation | undefined): void;
   /** Private, metadata-only diagnostic seam. Absent in release bootstrap. */

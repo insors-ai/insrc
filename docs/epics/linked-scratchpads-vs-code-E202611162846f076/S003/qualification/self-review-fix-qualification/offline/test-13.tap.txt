@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers
+ok 1 - shared mutation fence rejects pre-delete replies failed refreshes and old committed generations across independent consumers
+  ---
+  duration_ms: 2.37428
+  type: 'test'
+  ...
+# Subtest: list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes
+ok 2 - list adapter negotiates once rejects malformed stale epoch generation and request replies and fences disposed lifetimes
+  ---
+  duration_ms: 1.201632
+  type: 'test'
+  ...
+# Subtest: invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime
+ok 3 - invalidation cancels only the live connection and reconnect resets capability epoch generation and request lifetime
+  ---
+  duration_ms: 0.360109
+  type: 'test'
+  ...
+# Subtest: index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors
+ok 4 - index epoch change retires a live query or control lane and Retry renegotiates without dropping mutation floors
+  ---
+  duration_ms: 0.481544
+  type: 'test'
+  ...
+# Subtest: real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation
+ok 5 - real persistent sockets expose old unavailable malformed and typed daemon errors and isolate menu from browse cancellation
+  ---
+  duration_ms: 94.391722
+  type: 'test'
+  ...
+# Subtest: production list consumers require injected daemon model and contain no local list or database fallback
+ok 6 - production list consumers require injected daemon model and contain no local list or database fallback
+  ---
+  duration_ms: 0.774148
+  type: 'test'
+  ...
+# Subtest: list adapter passes host and webview production typechecks and the private native fixture bundles
+ok 7 - list adapter passes host and webview production typechecks and the private native fixture bundles
+  ---
+  duration_ms: 6241.401148
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6483.512137

@@ -24,7 +24,7 @@ interface Envelope extends ScratchFindStamp {
 export interface ScratchFindRange { readonly from: number; readonly to: number }
 export type ScratchFindRequest =
   | (Envelope & { readonly kind: 'scan'; readonly text: string; readonly query: string; readonly anchor: number })
-  | (Envelope & { readonly kind: 'window'; readonly from: number; readonly to: number; readonly index: number; readonly windows?: readonly ScratchFindRange[] });
+  | (Envelope & { readonly kind: 'window'; readonly from: number; readonly to: number; readonly index: number; readonly windows?: readonly ScratchFindRange[] | undefined });
 export type ScratchFindReply =
   | (Envelope & { readonly kind: 'result'; readonly total: number; readonly index: number;
       readonly current: ScratchFindRange | null; readonly ranges: Uint32Array })

@@ -1,0 +1,5 @@
+
+> @insrc/backend@0.2.1 test
+> node scripts/test-harness/run.mjs --concurrency=1 --file-ms=1800000 --run-ms=5400000 vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts
+
+vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts: passed (.insrc/tmp/test-harness/runs/5341d720-3ee6-46f4-9f55-2290f656f2eb/0-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log)

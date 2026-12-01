@@ -1,0 +1,18 @@
+TAP version 13
+# Subtest: native full-bound Find paint navigation and active typing qualification on floor or current
+ok 1 - native full-bound Find paint navigation and active typing qualification on floor or current
+  ---
+  duration_ms: 71340.842076
+  type: 'test'
+  ...
+# Retained floor scratch-find-performance-host.ts: /tmp/insrc-scratch-host-l6FQNt
+# Retained floor scratch-editor-performance-host.ts: /tmp/insrc-scratch-host-ono4z4
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71507.244597

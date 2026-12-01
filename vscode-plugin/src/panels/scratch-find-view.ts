@@ -108,7 +108,7 @@ export class ScratchFindView {
   private clearOverlay(): void { this.overlay.replaceChildren(); }
   /** Public PM coordinate lookup bounds the worker window to visible note
    * positions; the separately returned current match stays navigable outside. */
-  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] } {
+  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] | undefined } {
     const view = this.view; if (!view || this.disposed) return { from: 0, to: 0 };
     const rect = view.dom.getBoundingClientRect();
     let top = Math.max(0, rect.top + 1);

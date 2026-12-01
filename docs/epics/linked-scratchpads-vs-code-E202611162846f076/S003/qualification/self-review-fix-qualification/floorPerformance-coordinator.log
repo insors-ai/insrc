@@ -1,0 +1,5 @@
+
+> @insrc/backend@0.2.1 test
+> node scripts/test-harness/run.mjs --concurrency=1 --file-ms=1800000 --run-ms=5400000 vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts
+
+vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts: passed (.insrc/tmp/test-harness/runs/8e01cd36-4e8c-4a05-b6ea-83ce4501a7a1/0-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log)

@@ -1,0 +1,20 @@
+{
+  "outcome": {
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "",
+    "stderr": "",
+    "timedOut": false,
+    "aborted": false,
+    "durationMs": 30688.900513,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    }
+  },
+  "receipt": {
+    "closed": true,
+    "remaining": [],
+    "fatal": []
+  }
+}

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: real production Find rollback restore and old codec refusal preserve note and recovery bytes
+ok 1 - real production Find rollback restore and old codec refusal preserve note and recovery bytes
+  ---
+  duration_ms: 1881.137867
+  type: 'test'
+  ...
+# Subtest: rollback qualification runs from a Git-free source snapshot
+ok 2 - rollback qualification runs from a Git-free source snapshot
+  ---
+  duration_ms: 2239.22987
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4302.196743

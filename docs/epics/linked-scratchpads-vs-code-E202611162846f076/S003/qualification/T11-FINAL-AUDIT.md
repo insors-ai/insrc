@@ -25,3 +25,13 @@ All referenced owned task11 logs are explicitly tracked, including the final rol
 ## Final registered outcome
 
 Corrected attempt returned normally: BUILD22 and TESTS25 at a770635fe. Every task11 implementation/evidence check is satisfied, including archive bytes, complete marker scan, explicit rollback/old-codec refusal and retained logs. All mapped tests and typechecks pass. The sole unsatisfied condition is an actual task10 passing verdict. The exact returned verdict is retained in task11-final/gate-attempt-2.json. No task10 or task11 formal pass is fabricated. Final human BUILD approval with an explicit override is still pending.
+
+## Critical self-review corrections
+
+Both new findings are fixed under open tasks10/11. Private Find viewport coordinates now use the owned public CodeMirror view; bounded sorted/disjoint visible windows exclude folded gaps while the complete index, counts and current match are retained. A real5000-line regression checks all visible occurrences deep in code and below a3990-line fold, source bytes and no host actions. The worker validates sparse windows and refuses malformed/overlapping/unbounded ranges.
+
+Rollback source is now seven checked-in, hash-verified historical text fixtures with provenance, with no git command or local object-database dependency. Its regression runs the real rollback/restore/old-codec-refusal case from a copied source snapshot without .git. An initial nested-runner environment failure is retained; the corrected run uses the existing childEnvironment helper and passes with actual TAP evidence.
+
+Fresh self-review-fix-qualification retains31passing safety cases,285offline cases across61files, all original floor/current native scenarios and edge checks,133Find/40typing samples per host and12matching native runtime asset bindings. Final7package/audit/typecheck cases pass. Four actual VSIX browser hashes equal the qualified assets; optional-field type annotations made afterward emit identical executable bytes and both TS configs pass. No source/proof/native/daemon/storage/Send authority change; no latency/size limit relaxation or macOS/Windows qualification claim. The previous qualification remains in T10-CONSOLIDATED-PRE-VIEWPORT.json.
+
+Registered validation and final human approval remain separate; no formal pass has been manufactured.

@@ -10,9 +10,9 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, appendFileSync, unlinkSync, existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, appendFileSync, unlinkSync, existsSync, readdirSync, readFileSync, realpathSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, relative } from 'node:path';
+import { basename, delimiter, join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { registerGitTools } from '../../../daemon/tools/builtins/git/index.js';
@@ -935,7 +935,11 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		};
 		put(repo, files);
 		mkdirSync(join(repo, 'node_modules', '.bin'), { recursive: true });
-		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), before.PATH].join(delimiter);
+		// Stand-ins found outside the repository; their launch is replaced below.
+		const tools = mkdtempSync(join(tmpdir(), 'insrc-collect-tools-'));
+		for (const name of ['npm', 'pip-audit', 'cargo']) { writeFileSync(join(tools, name), '#!/bin/sh\n'); chmodSync(join(tools, name), 0o755); }
+		const searchPath = [tools, before.PATH].join(delimiter);
+		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), searchPath].join(delimiter);
 		process.env['PYTHONPATH'] = repo;
 		const saved = savedAnalysisExecution(repo);
 
@@ -943,14 +947,18 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		// thrown inside a launch would be swallowed as that launch failing.
 		interface Launch { argv: readonly string[]; cwd: string; env: NodeJS.ProcessEnv | undefined; files: string[]; outside: boolean }
 		const launches: Launch[] = [];
+		const lookupRepos: string[] = [];
 		const record = (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv | undefined): void => {
 			launches.push({ argv, cwd, env, files: readdirSync(cwd).sort(), outside: relative(realpathSync(repo), realpathSync(cwd)).startsWith('..') });
 		};
-		_setConfigGetForTests(async (argv, cwd, env) => { record(argv, cwd, env); return shellOk('https://registry.example/\n'); });
+		_setConfigGetForTests(async (argv, cwd, env, reviewedRepo) => { record(argv, cwd, env); lookupRepos.push(reviewedRepo); return shellOk('https://registry.example/\n'); });
 		// The real pkg_audit tool runs through the shared dispatcher; only its process launch is replaced.
 		const dispatched: unknown[] = [];
 		_setPkgAuditExecuteForTests((input, deps) => { dispatched.push(deps.connectionExecution); return executeTool(pkgAuditTool.id, input, deps); });
-		_setPkgAuditShellForTests(async (argv, options) => {
+		_setPkgAuditShellForTests(async (command, options) => {
+			// The tool starts the file it checked, by its full path.
+			assert.equal(command[0], join(tools, basename(command[0]!)));
+			const argv = [basename(command[0]!), ...command.slice(1)];
 			record(argv, options!.cwd!, options!.env);
 			// A failing and a throwing audit leave no folder behind either.
 			if (argv[0] === 'cargo') { throw new Error('boom'); }
@@ -963,7 +971,7 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		const summary = launches.map(l => `${l.argv.map(a => (a.startsWith(l.cwd) ? '<folder>' + a.slice(l.cwd.length) : a)).join(' ')} | ${l.files.join(',')}`);
 		assert.deepEqual(summary.sort(), [
 			'cargo audit --json | Cargo.lock',
-			'npm audit --json --package-lock-only --ignore-scripts | package-lock.json,package.json',
+			'npm audit --json --package-lock-only --ignore-scripts --include=prod --include=dev --include=optional --include=peer --offline=false --audit=true --workspaces=null | package-lock.json,package.json',
 			'npm config get registry | package-lock.json,package.json',
 			'pip-audit -f json -r <folder>/requirements.txt --no-deps --disable-pip | requirements.txt',
 			'pip-audit -f json -r <folder>/requirements.txt --no-deps --disable-pip | requirements.txt',
@@ -971,13 +979,15 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		for (const launch of launches) {
 			const what = launch.argv.join(' ');
 			assert.equal(launch.outside, true, `${what}: the folder is outside the repository`);
-			assert.equal(launch.env?.['PATH'], before.PATH, `${what}: the repository is off the search path`);
+			assert.equal(launch.env?.['PATH'], searchPath, `${what}: the repository is off the search path`);
 			assert.equal(launch.env?.['PYTHONSAFEPATH'], '1', what);
 			assert.equal(launch.env !== undefined && 'PYTHONPATH' in launch.env, false, what);
 			assert.equal(existsSync(launch.cwd), false, `${what}: the folder was removed`);
 		}
 		assert.equal(new Set(launches.map(l => l.cwd)).size, 4, 'each project has its own folder');
 		assert.deepEqual(dispatched, [saved, saved, saved, saved]);
+		assert.deepEqual(lookupRepos, [repo]);
+		rmSync(tools, { recursive: true, force: true });
 		assert.equal(result.perManagerMode.find(e => e.manager === 'npm')?.configuredDestination, 'https://registry.example/ (npm audit)');
 		assert.deepEqual([...result.unavailableSources].map(n => n.replace(/(pip-audit not found).*$/, '$1')).sort(), [
 			'cargo in rs: boom', 'pip in lib: pip-audit not found', 'pipenv in py: pip-audit not found',

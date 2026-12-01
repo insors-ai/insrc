@@ -27,7 +27,7 @@ import { satisfies as semverSatisfies, valid as semverValid, validRange as semve
 import { pkgAuditTool, type Manager } from '../../daemon/tools/builtins/pkg/index.js';
 import { executeTool } from '../../daemon/tools/executor.js';
 import { runShell, type ShellResult } from '../../daemon/tools/shell-helper.js';
-import { reviewedRepoEnvironment } from '../../daemon/tools/reviewed-repo-env.js';
+import { findReviewedProgram, reviewedRepoEnvironment } from '../../daemon/tools/reviewed-repo-env.js';
 import type { ToolDeps, ToolInput, ToolResult } from '../../daemon/tools/types.js';
 import { currentStepContext } from '../../shared/step-context.js';
 import type { ReviewTargets } from '../artifact-core/types.js';
@@ -99,8 +99,13 @@ const MANAGER_DESTINATION: Record<Exclude<AuditableManager, 'npm'>, string> = {
  *  tests (so collectDependencyAdvisories' own orchestration can be
  *  exercised without a real npm binary). No argument resets to the real
  *  runShell. */
-type ConfigGet = (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv) => Promise<ShellResult>;
-const realConfigGet: ConfigGet = (argv, cwd, env) => runShell(argv, { cwd, env, timeoutMs: 10_000 });
+type ConfigGet = (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv, reviewedRepo: string) => Promise<ShellResult>;
+const realConfigGet: ConfigGet = async (argv, cwd, env, reviewedRepo) => {
+	// The program is located and checked first, and exactly that file is started.
+	const program = findReviewedProgram(argv[0]!, reviewedRepo, env);
+	if (!program.ok) { return { stdout: '', stderr: program.reason, code: null, spawnError: true, timedOut: false, stdoutTruncated: false }; }
+	return runShell([program.path, ...argv.slice(1)], { cwd, env, timeoutMs: 10_000 });
+};
 let runConfigGet: ConfigGet = realConfigGet;
 export function _setConfigGetForTests(fn?: ConfigGet): void {
 	runConfigGet = fn ?? realConfigGet;
@@ -114,9 +119,9 @@ export function _setConfigGetForTests(fn?: ConfigGet): void {
  *  other manager's own CONFIGURED destination. A failure to run it (binary
  *  missing, non-zero exit, a timeout) is reported as `unknown` rather than
  *  silently falling back to a guessed default. */
-async function resolveNpmRegistry(manager: 'npm', auditDir: string, env: NodeJS.ProcessEnv, auditLabel: string): Promise<string> {
+async function resolveNpmRegistry(manager: 'npm', auditDir: string, env: NodeJS.ProcessEnv, auditLabel: string, reviewedRepo: string): Promise<string> {
 	try {
-		const result = await runConfigGet([manager, 'config', 'get', 'registry'], auditDir, env);
+		const result = await runConfigGet([manager, 'config', 'get', 'registry'], auditDir, env, reviewedRepo);
 		if (!result.spawnError && !result.timedOut && result.code === 0) {
 			const value = result.stdout.trim();
 			if (value.length > 0 && value.toLowerCase() !== 'undefined') { return `${value} (${auditLabel})`; }
@@ -125,8 +130,8 @@ async function resolveNpmRegistry(manager: 'npm', auditDir: string, env: NodeJS.
 	return `unknown (${auditLabel}) -- could not resolve ${manager}'s own effective registry configuration`;
 }
 
-async function resolveConfiguredDestination(manager: AuditableManager, auditDir: string, env: NodeJS.ProcessEnv): Promise<string> {
-	if (manager === 'npm') { return resolveNpmRegistry(manager, auditDir, env, `${manager} audit`); }
+async function resolveConfiguredDestination(manager: AuditableManager, auditDir: string, env: NodeJS.ProcessEnv, reviewedRepo: string): Promise<string> {
+	if (manager === 'npm') { return resolveNpmRegistry(manager, auditDir, env, `${manager} audit`, reviewedRepo); }
 	return MANAGER_DESTINATION[manager];
 }
 
@@ -582,7 +587,7 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 		let configuredDestination: string | undefined;
 		try {
 			unresolvedDependencies.push(...workspace.unresolvedDependencies.map(note => `${where}: ${note}`));
-			configuredDestination = await resolveConfiguredDestination(manager, workspace.dir, reviewedRepoEnvironment(repoPath));
+			configuredDestination = await resolveConfiguredDestination(manager, workspace.dir, reviewedRepoEnvironment(repoPath), repoPath);
 			const result = await runPkgAudit(
 				{
 					cwd: workspace.dir, manager, reviewedRepo: repoPath,

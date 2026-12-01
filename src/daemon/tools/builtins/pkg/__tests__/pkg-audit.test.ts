@@ -18,6 +18,7 @@ import { delimiter, join } from 'node:path';
 import type { ShellOptions } from '../../../shell-helper.js';
 
 import { auditArgv, pkgAuditTool, _setPkgAuditShellForTests } from '../index.js';
+import { findReviewedProgram, reviewedRepoEnvironment } from '../../../reviewed-repo-env.js';
 
 function fakeShellOk(stdout = '{}'): ReturnType<typeof import('../../../shell-helper.js')['runShell']> {
 	return Promise.resolve({ stdout, stderr: '', code: 0, spawnError: false, timedOut: false, stdoutTruncated: false });
@@ -77,11 +78,15 @@ test("pkgAuditTool's inputSchema declares requirementsPath and noDeps as optiona
 
 // --- a reviewed repository (ISSUE-4070496962fd438d) ----------------------------
 
+/** npm's command for a reviewed repository. */
+const NPM_REVIEWED = ['npm', 'audit', '--json', '--package-lock-only', '--ignore-scripts',
+	'--include=prod', '--include=dev', '--include=optional', '--include=peer', '--offline=false', '--audit=true', '--workspaces=null'];
+
 test('auditArgv adds --disable-pip with --no-deps and the npm flags only when asked', () => {
 	assert.deepEqual(auditArgv('pip', { requirementsPath: '/tmp/x.txt', noDeps: true }).argv,
 		['pip-audit', '-f', 'json', '-r', '/tmp/x.txt', '--no-deps', '--disable-pip']);
 	assert.deepEqual(auditArgv('pip', { requirementsPath: '/tmp/x.txt' }).argv, ['pip-audit', '-f', 'json', '-r', '/tmp/x.txt']);
-	assert.deepEqual(auditArgv('npm', { lockfileOnly: true }).argv, ['npm', 'audit', '--json', '--package-lock-only', '--ignore-scripts']);
+	assert.deepEqual(auditArgv('npm', { lockfileOnly: true }).argv, NPM_REVIEWED);
 	assert.deepEqual(auditArgv('npm', { lockfileOnly: false }).argv, ['npm', 'audit', '--json']);
 	// The npm flags belong to npm alone.
 	for (const manager of ['pnpm', 'yarn', 'pip', 'pipenv', 'poetry', 'go', 'cargo'] as const) {
@@ -112,6 +117,9 @@ test('pkg_audit with reviewedRepo removes search-path entries inside the reposit
 	const linkInsideRepo = join(repo, 'link-out');
 	const linkedRepo = join(root, 'repo-alias');
 	for (const dir of [repoBin, outsideBin, outsideCwd]) { mkdirSync(dir, { recursive: true }); }
+	// The program that is found outside the repository.
+	writeFileSync(join(outsideBin, 'npm'), '#!/bin/sh\n');
+	chmodSync(join(outsideBin, 'npm'), 0o755);
 	symlinkSync(repoBin, linkIntoRepo);
 	symlinkSync(outsideBin, linkInsideRepo);
 	symlinkSync(repo, linkedRepo);
@@ -124,13 +132,13 @@ test('pkg_audit with reviewedRepo removes search-path entries inside the reposit
 			try {
 				const result = await pkgAuditTool.execute({ manager: 'npm', cwd: outsideCwd, reviewedRepo: repo });
 				assert.equal(result.success, true, result.error);
-				assert.deepEqual(calls[0]!.argv, ['npm', 'audit', '--json', '--package-lock-only', '--ignore-scripts']);
+				assert.deepEqual(calls[0]!.argv, [join(outsideBin, 'npm'), ...NPM_REVIEWED.slice(1)], 'the checked file is what is started');
 				assert.equal(calls[0]!.options!.cwd, outsideCwd);
 				const env = calls[0]!.options!.env!;
 				assert.equal(env['PATH'], outsideBin);
 				for (const name of Object.keys(removed)) { assert.equal(name in env, false, `${name} is removed`); }
 				assert.equal(env['PYTHONSAFEPATH'], '1');
-				assert.equal(env['INSRC_TEST_KEPT'], 'kept', 'other variables are the daemon\'s own');
+				assert.equal('INSRC_TEST_KEPT' in env, false, 'only listed variables are passed on');
 				assert.equal(process.env['PATH'], searchPath, 'the daemon\'s environment is not changed');
 
 				// The same repository named through a link is the same repository.
@@ -186,5 +194,136 @@ test('pkg_audit without reviewedRepo passes the same command, directory and envi
 	} finally {
 		_setPkgAuditShellForTests();
 	}
+});
+
+// --- the environment, the program and the contract (code review of Story s1) ---
+
+/** A repository, and a folder outside it for programs and audit data. */
+function reviewedScene(): { root: string; repo: string; tools: string; audit: string; program(path: string, text?: string): string; cleanup(): void } {
+	const root = mkdtempSync(join(tmpdir(), 'insrc-pkg-audit-contract-'));
+	const repo = join(root, 'repo');
+	const tools = join(root, 'tools');
+	const audit = join(root, 'audit');
+	for (const dir of [repo, tools, audit]) { mkdirSync(dir, { recursive: true }); }
+	return {
+		root, repo, tools, audit,
+		program(path, text = '#!/bin/sh\n') { writeFileSync(path, text); chmodSync(path, 0o755); return path; },
+		cleanup: () => rmSync(root, { recursive: true, force: true }),
+	};
+}
+
+test('reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository', () => {
+	const s = reviewedScene();
+	try {
+		const outside = join(s.root, 'home');
+		const parent: NodeJS.ProcessEnv = {
+			PATH: [s.tools, join(s.repo, 'bin')].join(delimiter),
+			HOME: outside, CARGO_HOME: join(s.repo, '.cargo'), RUSTUP_HOME: 'relative', XDG_CACHE_HOME: outside, PYTHONUSERBASE: s.repo,
+			SSL_CERT_DIR: [outside, join(s.repo, 'certs')].join(delimiter), NODE_EXTRA_CA_CERTS: join(outside, 'ca.pem'),
+			HTTPS_PROXY: 'http://proxy.example:3128', HTTP_PROXY: `file://${s.repo}/proxy`, LANG: 'C.UTF-8', NPM_TOKEN: 'token',
+			// Settings an `npm run` in the repository would export, and runtime selectors.
+			npm_config_registry: 'https://evil.example/', npm_config_offline: 'true', npm_config_userconfig: join(s.repo, '.npmrc'), npm_package_json: join(s.repo, 'package.json'),
+			NODE_ENV: 'production', NODE_OPTIONS: '--require ./x.js', PIP_INDEX_URL: 'https://evil.example/', RUSTUP_TOOLCHAIN: 'x', RUSTFLAGS: 'x', COREPACK_HOME: outside, ANYTHING: 'x',
+		};
+		assert.deepEqual(reviewedRepoEnvironment(s.repo, parent), {
+			PATH: s.tools, HOME: outside, XDG_CACHE_HOME: outside, NODE_EXTRA_CA_CERTS: join(outside, 'ca.pem'),
+			HTTPS_PROXY: 'http://proxy.example:3128', LANG: 'C.UTF-8', NPM_TOKEN: 'token', PYTHONSAFEPATH: '1',
+		});
+	} finally { s.cleanup(); }
+});
+
+test('a program outside the repository that leads into it, or whose interpreter does, is not started', { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		const env = { PATH: s.tools };
+		const inRepo = s.program(join(s.repo, 'payload'));
+		symlinkSync(inRepo, join(s.tools, 'npm'));
+		assert.deepEqual(findReviewedProgram('npm', s.repo, env), { ok: false, reason: 'npm leads into the reviewed repository; it was not started' });
+
+		// An interpreter named by path, and one found through `env`.
+		s.program(join(s.tools, 'pip-audit'), `#!${inRepo}\n`);
+		assert.match((findReviewedProgram('pip-audit', s.repo, env) as { reason: string }).reason, /interpreter of pip-audit leads into/);
+		symlinkSync(inRepo, join(s.tools, 'interp'));
+		s.program(join(s.tools, 'cargo'), '#!/usr/bin/env -S interp\n');
+		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /interpreter of cargo leads into/);
+		s.program(join(s.tools, 'cargo'), '#!/usr/bin/env no-such-interpreter\n');
+		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /^no-such-interpreter not found/);
+
+		// An ordinary program, and a file that is not executable is passed over as the system would.
+		const later = join(s.root, 'later');
+		mkdirSync(later);
+		const good = s.program(join(later, 'tool'));
+		writeFileSync(join(s.tools, 'tool'), 'not executable');
+		assert.deepEqual(findReviewedProgram('tool', s.repo, { PATH: [s.tools, later].join(delimiter) }), { ok: true, path: good });
+		assert.match((findReviewedProgram('absent', s.repo, env) as { reason: string }).reason, /^absent not found/);
+
+		// The tool reports the refusal and launches nothing.
+		let launched = 0;
+		_setPkgAuditShellForTests(() => { launched++; return fakeShellOk(); });
+		try {
+			await withEnv({ PATH: s.tools }, async () => {
+				const result = await pkgAuditTool.execute({ manager: 'npm', cwd: s.audit, reviewedRepo: s.repo });
+				assert.equal(result.success, false);
+				assert.match(result.error ?? '', /npm leads into the reviewed repository/);
+			});
+			assert.equal(launched, 0);
+		} finally { _setPkgAuditShellForTests(); }
+	} finally { s.cleanup(); }
+});
+
+test('with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data', { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		for (const name of ['npm', 'pip-audit', 'cargo', 'pnpm', 'yarn', 'govulncheck', 'pipenv', 'poetry']) { s.program(join(s.tools, name)); }
+		let launched = 0;
+		_setPkgAuditShellForTests(() => { launched++; return fakeShellOk(); });
+		try {
+			await withEnv({ PATH: s.tools }, async () => {
+				const requirementsPath = join(s.audit, 'requirements.txt');
+				const python = { manager: 'pip', requirementsPath, noDeps: true };
+				const folder = (files: Record<string, string>): void => {
+					rmSync(s.audit, { recursive: true, force: true });
+					mkdirSync(s.audit);
+					for (const [name, content] of Object.entries(files)) { writeFileSync(join(s.audit, name), content); }
+				};
+				const run = (input: Record<string, unknown>): ReturnType<typeof pkgAuditTool.execute> => pkgAuditTool.execute({ cwd: s.audit, reviewedRepo: s.repo, ...input });
+				const refused = async (input: Record<string, unknown>, why: RegExp): Promise<void> => {
+					const result = await run(input);
+					assert.equal(result.success, false, JSON.stringify(input));
+					assert.match(result.error ?? '', why, JSON.stringify(input));
+				};
+
+				folder({});
+				for (const manager of ['pnpm', 'yarn', 'go', undefined]) { await refused({ manager }, /manager must be given as npm, pip, pipenv, poetry or cargo/); }
+				for (const input of [{ manager: 'pip' }, { ...python, noDeps: false }, { ...python, requirementsPath: join(s.repo, 'requirements.txt') }, { ...python, requirementsPath: join(s.audit, 'other.txt') }]) {
+					await refused(input, /needs noDeps and requirementsPath/);
+				}
+				for (const input of [{ manager: 'npm', requirementsPath }, { manager: 'cargo', noDeps: true }]) { await refused(input, /takes no requirementsPath or noDeps/); }
+				await refused({ manager: 'npm', cwd: join(s.root, 'missing') }, /cwd cannot be read/);
+
+				folder({ 'package.json': '{}', '.yarnrc': '' });
+				await refused({ manager: 'npm' }, /cwd holds '\.yarnrc', which is not audit data for npm/);
+				for (const npmrc of ['script-shell=./x\n', 'registry=file:///x\n', 'registry=https://h.example/ \n', 'registry=https://h.example/${X}\n']) {
+					folder({ '.npmrc': npmrc });
+					await refused({ manager: 'npm' }, /\.npmrc line 1 is not a registry line/);
+				}
+				for (const line of ['./localpkg', '--index-url https://h.example/', 'requests>=1', 'requests==1.0 ']) {
+					folder({ 'requirements.txt': `requests==2.25.1\n${line}\n` });
+					await refused(python, /requirements\.txt line 2 is not an exact pin/);
+				}
+				mkdirSync(join(s.audit, 'pip'));
+				await refused(python, /cwd holds 'pip'|requirements\.txt line 2/);
+				assert.equal(launched, 0, 'a refused call starts nothing');
+
+				folder({ 'package.json': '{}', 'package-lock.json': '{}', '.npmrc': 'registry=HTTPS://h.example/\n@a:registry=http://127.0.0.1:4873/\n' });
+				assert.equal((await run({ manager: 'npm' })).success, true);
+				folder({ 'Cargo.lock': '' });
+				assert.equal((await run({ manager: 'cargo' })).success, true);
+				folder({ 'requirements.txt': 'requests==2.25.1\n' });
+				for (const manager of ['pip', 'pipenv', 'poetry']) { assert.equal((await run({ ...python, manager })).success, true, manager); }
+				assert.equal(launched, 5);
+			});
+		} finally { _setPkgAuditShellForTests(); }
+	} finally { s.cleanup(); }
 });
 

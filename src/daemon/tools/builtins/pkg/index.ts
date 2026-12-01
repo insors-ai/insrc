@@ -8,9 +8,9 @@
  */
 
 import { promises as fs } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { runShell } from '../../shell-helper.js';
-import { isInsideRepo, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
+import { findReviewedProgram, isInsideRepo, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
 import { registerTool } from '../../registry.js';
 import type {
   Tool, ToolApprovalGate, ToolInput, ToolResult,
@@ -170,8 +170,10 @@ interface AuditArgvOpts {
    *  pip is never invoked (`--no-deps` alone still lets pip-audit install, and so build,
    *  the listed packages). Only meaningful together with requirementsPath. */
   readonly noDeps?: boolean | undefined;
-  /** npm only: audit from the lockfile alone and run no package script
-   *  (`--package-lock-only --ignore-scripts`). */
+  /** npm only: audit from the lockfile alone, run no package script, and ask about
+   *  EVERY dependency whatever the user's settings omit. Without the last, npm
+   *  skips dependency types (`omit`, NODE_ENV=production, `workspaces=false`) or
+   *  asks nothing at all (`offline`) and still prints an empty, successful report. */
   readonly lockfileOnly?: boolean | undefined;
 }
 
@@ -183,7 +185,11 @@ export function auditArgv(manager: Manager, opts: AuditArgvOpts = {}): { argv: s
     return argv;
   };
   switch (manager) {
-    case 'npm':    return { argv: ['npm', 'audit', '--json', ...(opts.lockfileOnly === true ? ['--package-lock-only', '--ignore-scripts'] : [])], expectsJson: true, nonZeroOk: true };
+    case 'npm':    return { argv: ['npm', 'audit', '--json', ...(opts.lockfileOnly === true ? [
+      '--package-lock-only', '--ignore-scripts',
+      // A command-line setting outranks every configuration file.
+      '--include=prod', '--include=dev', '--include=optional', '--include=peer', '--offline=false', '--audit=true', '--workspaces=null',
+    ] : [])], expectsJson: true, nonZeroOk: true };
     case 'pnpm':   return { argv: ['pnpm', 'audit', '--json'],   expectsJson: true,  nonZeroOk: true };
     case 'yarn':   return { argv: ['yarn', 'audit', '--json'],   expectsJson: false, nonZeroOk: true }; // NDJSON, not a single doc
     case 'pip':    return { argv: pipAuditArgv(opts.requirementsPath), expectsJson: true, nonZeroOk: true };
@@ -497,6 +503,45 @@ interface PkgAuditData {
 let pkgAuditShell: typeof runShell = runShell;
 export function _setPkgAuditShellForTests(fn: typeof runShell = runShell): void { pkgAuditShell = fn; }
 
+/**
+ * Why an audit asked to protect a reviewed repository cannot start, or undefined.
+ * In that mode the tool takes only the managers it can run safely, each with the
+ * folder its caller builds for it, holding audit data and nothing else: for npm a
+ * package.json, its lockfile and registry lines; for cargo a Cargo.lock; for a
+ * Python manager a requirements file of exact pins, audited without pip. What
+ * the npm and cargo files themselves hold is the caller's to check.
+ */
+async function reviewedAuditRefusal(input: ToolInput, cwd: string): Promise<string | undefined> {
+  const mgr = parseManager(input);
+  if (mgr !== 'npm' && mgr !== 'cargo' && mgr !== 'pip' && mgr !== 'pipenv' && mgr !== 'poetry') {
+    return 'with reviewedRepo, manager must be given as npm, pip, pipenv, poetry or cargo';
+  }
+  const python = mgr !== 'npm' && mgr !== 'cargo';
+  const allowed = mgr === 'npm' ? ['.npmrc', 'package-lock.json', 'package.json'] : mgr === 'cargo' ? ['Cargo.lock'] : ['requirements.txt'];
+  const requirementsPath = str(input, 'requirementsPath');
+  if (python && (requirementsPath === undefined || resolve(requirementsPath) !== resolve(cwd, 'requirements.txt') || input['noDeps'] !== true)) {
+    return `with reviewedRepo, ${mgr} needs noDeps and requirementsPath naming requirements.txt in cwd`;
+  }
+  if (!python && (input['requirementsPath'] !== undefined || input['noDeps'] !== undefined)) {
+    return `with reviewedRepo, ${mgr} takes no requirementsPath or noDeps`;
+  }
+  const lineForm = python
+    ? { file: 'requirements.txt', line: /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?==v?[0-9][0-9A-Za-z.+!_-]*$/, what: 'an exact pin' }
+    : { file: '.npmrc', line: /^(?:@[A-Za-z0-9._~-]+:)?registry=[Hh][Tt][Tt][Pp][Ss]?:[^\s;#$"'{}\\]+$/, what: 'a registry line' };
+  try {
+    for (const entry of await fs.readdir(cwd, { withFileTypes: true })) {
+      if (!entry.isFile() || !allowed.includes(entry.name)) { return `cwd holds '${entry.name}', which is not audit data for ${mgr}`; }
+      if (entry.name !== lineForm.file) { continue; }
+      const lines = (await fs.readFile(join(cwd, entry.name), 'utf8')).split('\n');
+      const bad = lines.findIndex(line => line !== '' && !lineForm.line.test(line));
+      if (bad >= 0) { return `${entry.name} line ${bad + 1} is not ${lineForm.what}`; }
+    }
+  } catch (err) {
+    return `cwd cannot be read (${err instanceof Error ? err.message : String(err)})`;
+  }
+  return undefined;
+}
+
 export const pkgAuditTool: Tool = {
   id: 'pkg_audit',
   description: 'Run a security audit. npm/pnpm/yarn/pip/poetry/go/cargo via their native audit tooling.',
@@ -507,7 +552,7 @@ export const pkgAuditTool: Tool = {
       manager: { type: 'string', enum: [...MANAGERS] },
       requirementsPath: { type: 'string', description: 'Audit this requirements-shaped file via pip-audit -r instead of the manager\'s own native audit command (pip/pipenv/poetry only).' },
       noDeps: { type: 'boolean', description: 'Pass --no-deps --disable-pip to pip-audit, so it audits exactly the pins named by requirementsPath and never invokes pip.' },
-      reviewedRepo: { type: 'string', description: 'Absolute path of a repository whose content must not influence which program runs: cwd must lie outside it, its entries are removed from the search path, and npm audits from the lockfile without running scripts.' },
+      reviewedRepo: { type: 'string', description: 'Absolute path of a repository whose content must not influence which program runs. The manager must be npm, pip, pipenv, poetry or cargo; cwd must lie outside the repository and hold only that audit\'s data (npm: package.json, package-lock.json, .npmrc registry lines; cargo: Cargo.lock; Python: requirements.txt of exact pins, with noDeps). The program is found and checked on a reduced environment, and npm audits every dependency from the lockfile without running scripts.' },
     },
     additionalProperties: false,
   },
@@ -519,8 +564,11 @@ export const pkgAuditTool: Tool = {
     if (input['reviewedRepo'] !== undefined && (reviewedRepo === undefined || !isAbsolute(reviewedRepo))) {
       return fail('pkg_audit', 'reviewedRepo must be an absolute path; nothing was started');
     }
-    if (reviewedRepo !== undefined && isInsideRepo(cwd, reviewedRepo)) {
-      return fail('pkg_audit', `cwd '${cwd}' is inside the reviewed repository; nothing was started`);
+    if (reviewedRepo !== undefined) {
+      const refusal = isInsideRepo(cwd, reviewedRepo)
+        ? `cwd '${cwd}' is inside the reviewed repository`
+        : await reviewedAuditRefusal(input, cwd);
+      if (refusal !== undefined) { return fail('pkg_audit', `${refusal}; nothing was started`); }
     }
     const mgr = await resolveManager(input, cwd, 'pkg_audit');
     if (typeof mgr !== 'string') { return mgr; }
@@ -528,10 +576,16 @@ export const pkgAuditTool: Tool = {
     const { argv, expectsJson, nonZeroOk } = auditArgv(mgr, {
       requirementsPath: str(input, 'requirementsPath'), noDeps: bool(input, 'noDeps'), lockfileOnly: reviewedRepo !== undefined,
     });
-    const r = await pkgAuditShell(argv, {
-      cwd, timeoutMs: 10 * 60_000,
-      ...(reviewedRepo !== undefined ? { env: reviewedRepoEnvironment(reviewedRepo) } : {}),
-    });
+    let command = argv;
+    let env: NodeJS.ProcessEnv | undefined;
+    if (reviewedRepo !== undefined) {
+      env = reviewedRepoEnvironment(reviewedRepo);
+      const program = findReviewedProgram(argv[0]!, reviewedRepo, env);
+      if (!program.ok) { return fail('pkg_audit', program.reason); }
+      // What was checked is what runs.
+      command = [program.path, ...argv.slice(1)];
+    }
+    const r = await pkgAuditShell(command, { cwd, timeoutMs: 10 * 60_000, ...(env !== undefined ? { env } : {}) });
     if (r.spawnError) {
       return fail('pkg_audit', `${argv[0]} not found: ${r.stderr.trim()}. For pip use pip-audit, for go use govulncheck, for cargo use cargo-audit.`);
     }

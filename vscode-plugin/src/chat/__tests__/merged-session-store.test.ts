@@ -1054,6 +1054,48 @@ test('createVerifiedStore: after a replay handoff, a later ORDINARY save does no
   );
 });
 
+test('createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  // never records promotion -> the id stays unpromoted (promotion-log-failure scenario)
+  const promoted: PromotionLog = { ids: () => new Set<string>(), note: () => {} };
+  let safe = false;
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] });
+  // replay cut handoff into the fallback (marker persisted there)
+  const fresh = store.get('x1')!;
+  store.save({ ...fresh, transcript: [fresh.transcript[0], { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+  assert.deepEqual(fallback.get('x1')!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new']);
+  // local root RECOVERS; an ordinary save of the (cut-aware) read object must not merge the stale
+  // local 'old' row back in
+  safe = true;
+  const held = store.get('x1')!;
+  held.transcript.push(row('2026-01-01T00:00:05.000Z'));
+  store.save(held);
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((x) => (x as { text: string }).text).sort(),
+    ['hi', 'hi', 'new'],
+    'after local recovery the discarded row is not resurrected on write or read',
+  );
+});
+
+test('createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  const cp = (n: number) => ({ turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: n, replayFrom: n });
+  local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'discarded', at: '2026-01-01T00:00:01.000Z' }, row('2026-01-01T00:00:02.000Z')], observerCheckpoint: cp(1) });
+  fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'ok', at: '2026-01-01T00:00:03.000Z' }, row('2026-01-01T00:00:04.000Z')], observerCheckpoint: cp(2) });
+  assert.deepEqual(
+    store.get('x1')!.transcript.map((x) => (x as { text: string }).text),
+    ['hi', 'discarded', 'hi'],
+    'the EARLIEST marker (local cut 1) wins: the local copy is the base, and the fallback rows at/after cut 1 (its own marker is 2) are discarded from the union',
+  );
+});
+
 test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
   try {

@@ -965,8 +965,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           const localS = deps.local.get(id);
           // A persisted replay cut (observerCheckpoint.replayFrom) is authoritative for
           // [replayFrom, ...): the stale local copy's rows there are DISCARDED — never unioned
-          // back — even when trimming the local copy was refused by its git guard.
-          const cut = f.observerCheckpoint?.replayFrom;
+          // back — even when trimming the local copy was refused by its git guard. The EARLIEST
+          // marker across both copies wins (the discarded region is cumulative).
+          const cuts = [f.observerCheckpoint?.replayFrom, localS?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+          const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
           if (cut !== undefined && localS !== undefined) {
             return union(f, { ...localS, transcript: localS.transcript.slice(0, Math.min(cut, localS.transcript.length)) });
           }
@@ -985,11 +987,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const f = deps.fallback.get(id);
       if (l === undefined) return f;
       if (f === undefined) return l;
-      // A persisted replay cut on either copy is authoritative for [replayFrom, ...): the OTHER
-      // copy's rows there are discarded — never unioned back (even if trimming it was refused).
-      const cut = f.observerCheckpoint?.replayFrom ?? l.observerCheckpoint?.replayFrom;
-      if (cut !== undefined) {
-        const base = f.observerCheckpoint?.replayFrom !== undefined ? f : l;
+      // A persisted replay cut is authoritative for [replayFrom, ...). The EARLIEST marker across
+      // BOTH copies wins (the discarded region is cumulative) and its copy is the union base; the
+      // other copy is truncated at that cut — its rows there are discarded, never unioned back.
+      const fCut = f.observerCheckpoint?.replayFrom;
+      const lCut = l.observerCheckpoint?.replayFrom;
+      const cuts = [fCut, lCut].filter((c): c is number => c !== undefined);
+      if (cuts.length > 0) {
+        const cut = Math.min(...cuts);
+        const base = fCut !== undefined && (lCut === undefined || fCut <= lCut) ? f : l;
         const other = base === f ? l : f;
         return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
       }
@@ -1056,7 +1062,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           lastSaved.set(session.id, { dest: s, obj: session });
           return;
         }
-        const eligible = opts?.replaceFrom !== undefined ? cur.transcript.slice(0, Math.max(0, opts.replaceFrom)) : cur.transcript;
+        // The destination's contribution is cut at the earliest of the explicit option and the
+        // SUPPLIED object's persisted replay marker: rows the supplied (authoritative) copy
+        // discarded must not be merged back in from a stale destination.
+        const wcut = [opts?.replaceFrom, session.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+        const cut = wcut.length > 0 ? Math.min(...wcut) : undefined;
+        const eligible = cut !== undefined ? cur.transcript.slice(0, Math.max(0, cut)) : cur.transcript;
         const extra = surplusRows(eligible, session.transcript);
         if (extra.length > 0) {
           // The caller's object gains the destination-surplus rows (a merge, not a collapse), and
@@ -1125,9 +1136,12 @@ export function createFallbackEvictionGuard(deps: {
     const localCopy = deps.local.get(id);
     if (localCopy !== undefined) {
       const fb = deps.fallback.get(id);
-      // Complete by OCCURRENCE COUNT: every local row (repeats included) must be covered by the
-      // fallback copy — local [r,r] vs fallback [r] is NOT complete and must not be evicted.
-      const complete = fb !== undefined && surplusRows(localCopy.transcript, fb.transcript).length === 0;
+      // Complete by OCCURRENCE COUNT over the kept prefix: with a persisted replay cut (earliest
+      // marker on either copy), local rows at/after it were intentionally discarded and need not
+      // be in the fallback. Local [r,r] vs fallback [r] (no cut) is NOT complete.
+      const gcut = [localCopy.observerCheckpoint?.replayFrom, fb?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+      const kept = gcut.length > 0 ? localCopy.transcript.slice(0, Math.max(0, Math.min(...gcut))) : localCopy.transcript;
+      const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;
       if (!complete) return false; // never orphan local-only rows behind an eviction
       deps.promoted.note(id); // retries a previously failed promotion append
       if (deps.promoted.has !== undefined && !deps.promoted.has(id)) return false; // promotion must be durable

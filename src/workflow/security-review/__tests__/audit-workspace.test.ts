@@ -71,7 +71,11 @@ test('the npm audit folder holds only the reduced manifest, the lockfile and all
 			},
 		};
 		s.put('package.json', JSON.stringify(manifest));
-		s.put('package-lock.json', JSON.stringify(lock));
+		// Fields the builder does not check are not in the copy at all.
+		const unchecked = structuredClone(lock) as unknown as { packages: Record<string, Record<string, unknown>>; extra?: unknown };
+		unchecked.extra = { path: '../outside' };
+		Object.assign(unchecked.packages['node_modules/left-pad']!, { license: 'MIT', bin: { x: '../../x' }, from: 'file:/outside', funding: { url: 'https://host.example' }, deprecated: 'old' });
+		s.put('package-lock.json', JSON.stringify(unchecked));
 		s.put('.npmrc', [
 			'\uFEFF# comment', '; another', 'script-shell=./evil.sh', 'node-options=--require ./evil.js', 'replace-registry-host=always',
 			'//registry.example/:_authToken=${NPM_TOKEN}', 'registry = http://127.0.0.1:4873/', '@scope:registry="https://registry.example/npm/"', '',
@@ -243,6 +247,22 @@ test('a lockfile with a path or address used as a package name is not audited', 
 			{ packages: { 'node_modules/x': { version: 'file:/abs' } } },
 			{ dependencies: { x: { version: 'file:../../outside' } } },
 			{ dependencies: { x: { version: '1', resolved: '../x.tgz' } } },
+			{ packages: { '': { dependencies: { foo: 'file:../outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'file:/outside' } } } },
+			{ packages: { '': { devDependencies: { foo: 'file:///outside' } } } },
+			{ packages: { '': { optionalDependencies: { foo: '../outside' } } } },
+			{ packages: { '': { peerDependencies: { foo: '/outside' } } } },
+			{ packages: { '': { dependencies: { foo: '~/outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'link:../outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'file:vendor/../../outside' } } } },
+			{ packages: { '': { dependencies: { foo: 7 } } } },
+			{ packages: { '': { workspaces: ['../outside'] } } },
+			{ packages: { '': { workspaces: { packages: ['!/outside'] } } } },
+			{ packages: { '': { bundleDependencies: [address] } } },
+			{ packages: { '': { peerDependenciesMeta: { [address]: { optional: true } } } } },
+			{ packages: { 'node_modules/x': { version: 7 } } },
+			{ packages: { 'node_modules/x': { version: '../outside' } } },
+			{ dependencies: { x: { version: '1', requires: { y: 'file:../outside' } } } },
 		];
 		s.put('package.json', MANIFEST);
 		for (const lock of locks) {
@@ -255,7 +275,7 @@ test('a lockfile with a path or address used as a package name is not audited', 
 		s.put('package-lock.json', LOCK);
 		s.put('package.json', JSON.stringify({ dependencies: { './local': '1' } }));
 		assert.match(refusal(s.build('npm')).reason, /^package\.json holds a package name or path/);
-		for (const manifest of [{ name: address }, { name: 7 }, { overrides: { [address]: '1' } }, { overrides: { a: { './local': '1' } } }, { overrides: { a: `npm:${address}` } }]) {
+		for (const manifest of [{ dependencies: { a: 'file:../outside' } }, { overrides: { a: 'file:/outside' } }, { name: address }, { name: 7 }, { overrides: { [address]: '1' } }, { overrides: { a: { './local': '1' } } }, { overrides: { a: `npm:${address}` } }]) {
 			s.put('package.json', JSON.stringify(manifest));
 			const { reason } = refusal(s.build('npm'));
 			assert.match(reason, /^package\.json holds a package name or path/, JSON.stringify(manifest));
@@ -269,9 +289,9 @@ test('a lockfile with a path or address used as a package name is not audited', 
 		built(s.build('npm')).remove();
 
 		// Paths inside the project, addresses as sources and nested overrides are ordinary.
-		s.put('package.json', JSON.stringify({ name: '@a/app', overrides: { 'left-pad@^1': '1.3.0', a: { '.': '1', 'b@2': 'npm:c@1' } } }));
+		s.put('package.json', JSON.stringify({ name: '@a/app', dependencies: { v: 'file:./vendor/v', w: './vendor/w/', t: '~1.2.3', r: '>=1 <2' }, overrides: { 'left-pad@^1': '1.3.0', a: { '.': '1', 'b@2': 'npm:c@1' } } }));
 		s.put('package-lock.json', JSON.stringify({ name: '@a/app', packages: {
-			'': { name: '@a/app' },
+			'': { name: '@a/app', workspaces: ['packages/*', '!packages/skip', './tools/**'], dependencies: { v: 'file:./vendor/v', t: '~1.2.3' }, bundleDependencies: ['t'] },
 			'node_modules/m': { link: true, resolved: 'packages/m' }, 'packages/m': {},
 			'node_modules/t': { resolved: 'file:vendor/t.tgz', version: '1.0.0' },
 			'node_modules/g': { resolved: 'git+ssh://git@host.example/g.git#abc', version: '1.0.0' },

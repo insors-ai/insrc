@@ -64,6 +64,13 @@
         "choice": "Accept direct-file evidence",
         "rationale": "Source search 2026-12-02: npmrc-registry.ts is imported only by content-identity.ts; pkg_audit is registered in pkg/index.ts and called only by collect-dependency-advisories.ts through the shared dispatcher. The analyzer index lags the code.",
         "resolvedAt": "2026-12-01T19:21:14.297Z"
+      },
+      "q0d550764": {
+        "question": "ts1: The Story carries no acceptance criteria; ac1 to ac6 label the six changes of this revision.",
+        "status": "resolved",
+        "choice": "Track revision changes",
+        "rationale": "User decision 2026-12-02: a standalone Story cannot carry acceptance criteria (standalone.ts sets them empty), so ac1 to ac6 stay revision-change labels and the plan says the Story has no formal acceptance criteria. The gap is logged as a separate issue.",
+        "resolvedAt": "2026-12-01T19:31:36.772Z"
       }
     }
   },

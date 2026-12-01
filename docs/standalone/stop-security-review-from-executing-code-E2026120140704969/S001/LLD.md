@@ -316,6 +316,8 @@ Extend the closure files for npm with .npmrc when it names a registry, so it mus
 
 - `qfa0c7902` — dm1: npmrc-registry.ts and pkgAuditTool were not returned by the analyzer's index, so their call sites were read directly from the files.
   - **resolved**: Accept direct-file evidence — Source search 2026-12-02: npmrc-registry.ts is imported only by content-identity.ts; pkg_audit is registered in pkg/index.ts and called only by collect-dependency-advisories.ts through the shared dispatcher. The analyzer index lags the code. _(2026-12-01T19:21:14.297Z)_
+- `q0d550764` — ts1: The Story carries no acceptance criteria; ac1 to ac6 label the six changes of this revision.
+  - **resolved**: Track revision changes — User decision 2026-12-02: a standalone Story cannot carry acceptance criteria (standalone.ts sets them empty), so ac1 to ac6 stay revision-change labels and the plan says the Story has no formal acceptance criteria. The gap is logged as a separate issue. _(2026-12-01T19:31:36.772Z)_
 
 ## Citations
 

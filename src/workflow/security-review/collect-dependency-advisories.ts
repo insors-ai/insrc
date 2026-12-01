@@ -205,8 +205,9 @@ function mapPipAuditOutput(parsed: unknown, advisoryDestination: string, coordin
 	return { matches, cleanCoordinates, unresolvedCoordinates, rejectedNames };
 }
 
-/** A manager's own lockfile inventory: every distinct (name, version)
- *  instance it carries -- NOT a single Map<name, version>, since the same
+/** The inventory of the lockfile that was AUDITED (the audit folder's copy, never
+ *  the project's file, which may have changed since): every distinct (name,
+ *  version) instance it carries -- NOT a single Map<name, version>, since the same
  *  package name can legitimately resolve to more than one installed
  *  version (e.g. a transitive dependency pinned to a different version
  *  than the top-level one) and collapsing them would both misreport an
@@ -215,17 +216,51 @@ function mapPipAuditOutput(parsed: unknown, advisoryDestination: string, coordin
  *  lockfile's own `node_modules/...` install path -- the exact string
  *  `npm audit --json`'s own `vulnerabilities[name].nodes` array uses -- to
  *  that specific instance's locked version, so a vulnerability can be
- *  attributed to the actual affected instance(s), not a guessed one. */
+ *  attributed to the actual affected instance(s), not a guessed one.
+ *
+ *  `unverified` holds the 'name@version' instances the advisory source cannot
+ *  vouch for, because the package is not the registry's own release of that name
+ *  and version: such an instance is never counted as clean. `gaps` says so, one
+ *  note per instance or entry. */
 interface LockfileInventory {
 	readonly versionsByName: Map<string, Set<string>>;
 	readonly versionByPath: Map<string, string>;
+	readonly unverified: Set<string>;
+	readonly gaps: Set<string>;
 }
 
-const EMPTY_INVENTORY: LockfileInventory = { versionsByName: new Map(), versionByPath: new Map() };
+function emptyInventory(): LockfileInventory {
+	return { versionsByName: new Map(), versionByPath: new Map(), unverified: new Set(), gaps: new Set() };
+}
 
 function addVersion(versionsByName: Map<string, Set<string>>, name: string, version: string): void {
 	const existing = versionsByName.get(name);
 	if (existing === undefined) { versionsByName.set(name, new Set([version])); } else { existing.add(version); }
+}
+
+/** Notes an instance no advisory result speaks for. A version that is not a plain
+ *  release is an address or a path, and is not repeated. */
+function addGap(inventory: LockfileInventory, coordinatePrefix: string, name: string, version: string | undefined, why: string): void {
+	const shown = version !== undefined && EXACT_VERSION.test(version) ? `@${version}` : '';
+	inventory.gaps.add(`${coordinatePrefix}${name}${shown}: not verified -- ${why}`);
+}
+
+/** A released version, as npm and cargo write one. */
+const EXACT_VERSION = /^v?[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+/** Whether `resolved` is a registry's tarball of exactly this release:
+ *  '<registry>/<name>/-/<name without scope>-<version>.tgz'. */
+function isRegistryTarball(resolved: string, name: string, version: string): boolean {
+	let path: string;
+	try {
+		const url = new URL(resolved);
+		if (url.protocol !== 'https:' && url.protocol !== 'http:') { return false; }
+		path = decodeURIComponent(url.pathname);
+	} catch {
+		return false;
+	}
+	const base = name.slice(name.indexOf('/') + 1);
+	return [version, version.split('+')[0]!].some(v => path.endsWith(`/${name}/-/${base}-${v}.tgz`));
 }
 
 /** npm/pnpm's own lockfile (package-lock.json/pnpm's own npm-shaped lock, when
@@ -235,20 +270,48 @@ function addVersion(versionsByName: Map<string, Set<string>>, name: string, vers
  *  `npm audit --json` itself only reports VULNERABLE packages -- it never
  *  lists a clean one -- so the full installed-package inventory has to come
  *  from the lockfile to let a cleanly-audited (not vulnerable) package still
- *  be accounted for. */
-function readNpmLockfileInventory(manifestDir: string): LockfileInventory {
-	const versionsByName = new Map<string, Set<string>>();
-	const versionByPath = new Map<string, string>();
+ *  be accounted for. An alias is accounted for under the name of the package it
+ *  installs, which is the name npm asks about. */
+function readNpmLockfileInventory(auditedDir: string): LockfileInventory {
+	const inventory = emptyInventory();
+	const record = (path: string, pathName: string, entry: Record<string, unknown>, local: boolean): void => {
+		const raw = typeof entry.version === 'string' ? entry.version : undefined;
+		// The older shape writes an alias as 'npm:<name>@<version>'.
+		const alias = raw === undefined ? null : /^npm:(.+)@([^@]+)$/.exec(raw);
+		const name = typeof entry.name === 'string' && entry.name !== '' ? entry.name : alias?.[1] ?? pathName;
+		const version = alias?.[2] ?? raw;
+		if (version === undefined) {
+			addGap(inventory, 'npm:', name, undefined, 'the lockfile gives no version');
+			return;
+		}
+		addVersion(inventory.versionsByName, name, version);
+		inventory.versionByPath.set(path, version);
+		const resolved = typeof entry.resolved === 'string' ? entry.resolved : undefined;
+		// No source at all means the configured registry.
+		const why = local ? 'it is a local package of the project'
+			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version)) ? 'it does not come from a package registry'
+			: undefined;
+		if (why !== undefined) {
+			inventory.unverified.add(`${name}@${version}`);
+			addGap(inventory, 'npm:', name, version, why);
+		}
+	};
 	try {
-		const data: unknown = JSON.parse(readFileSync(join(manifestDir, 'package-lock.json'), 'utf8'));
-		if (!isRecord(data)) { return EMPTY_INVENTORY; }
+		const data: unknown = JSON.parse(readFileSync(join(auditedDir, 'package-lock.json'), 'utf8'));
+		if (!isRecord(data)) { return inventory; }
 		if (isRecord(data.packages)) {
-			for (const [key, value] of Object.entries(data.packages)) {
-				if (key === '' || !isRecord(value) || typeof value.version !== 'string') { continue; }
+			const packages = data.packages;
+			for (const [key, value] of Object.entries(packages)) {
+				if (key === '' || !isRecord(value)) { continue; }
 				const name = key.replace(/^.*node_modules\//, '');
 				if (name.length === 0) { continue; }
-				addVersion(versionsByName, name, value.version);
-				versionByPath.set(key, value.version);
+				// A link stands for the entry it points at, which says what it is.
+				if (value.link === true) {
+					const target = typeof value.resolved === 'string' ? value.resolved.replace(/^file:/i, '') : '';
+					if (!Object.hasOwn(packages, target)) { addGap(inventory, 'npm:', name, undefined, 'it is a local package of the project'); }
+					continue;
+				}
+				record(key, name, value, !/(?:^|\/)node_modules\//.test(key));
 			}
 		} else if (isRecord(data.dependencies)) {
 			// v1's own nested shape: each dependency entry can carry its own
@@ -259,40 +322,66 @@ function readNpmLockfileInventory(manifestDir: string): LockfileInventory {
 			// which instance an audit finding actually names).
 			const walk = (deps: Record<string, unknown>, parentPath: string): void => {
 				for (const [name, value] of Object.entries(deps)) {
-					if (!isRecord(value) || typeof value.version !== 'string') { continue; }
+					if (!isRecord(value)) { continue; }
 					const path = `${parentPath}node_modules/${name}`;
-					addVersion(versionsByName, name, value.version);
-					versionByPath.set(path, value.version);
+					record(path, name, value, false);
 					if (isRecord(value.dependencies)) { walk(value.dependencies, `${path}/`); }
 				}
 			};
 			walk(data.dependencies, '');
 		}
-	} catch { /* no lockfile, or not JSON -- an empty inventory just means no clean coordinates get added */ }
-	return { versionsByName, versionByPath };
+	} catch { /* not JSON -- an empty inventory just means no clean coordinates get added */ }
+	return inventory;
 }
 
-/** Cargo.lock's own `[[package]]` blocks (name/version) -- the full,
+/** Cargo.lock's own `[[package]]` blocks (name/version/source) -- the full,
  *  resolved dependency inventory, preserving every distinct version of a
  *  crate present in the lock (cargo allows more than one major version of
  *  the same crate to coexist); `cargo audit --json` itself only reports
- *  vulnerable packages, so this is the only source for a clean one. */
-function readCargoLockVersions(manifestDir: string): Map<string, Set<string>> {
-	const versionsByName = new Map<string, Set<string>>();
+ *  vulnerable packages, so this is the only source for a clean one. RustSec
+ *  speaks for crates.io releases only: a local crate (no source), a git
+ *  dependency or another registry's crate is never counted as clean. */
+function readCargoInventory(auditedDir: string): LockfileInventory {
+	const inventory = emptyInventory();
 	try {
-		const content = readFileSync(join(manifestDir, 'Cargo.lock'), 'utf8');
-		let name: string | undefined;
-		let version: string | undefined;
-		const flush = (): void => { if (name !== undefined && version !== undefined) { addVersion(versionsByName, name, version); } };
+		const content = readFileSync(join(auditedDir, 'Cargo.lock'), 'utf8');
+		// cargo writes no multi-line string; inside one, a line is not what it looks like.
+		if (content.includes('\"\"\"') || content.includes("'''")) {
+			inventory.gaps.add('cargo: not verified -- Cargo.lock holds a multi-line string and cannot be read line by line');
+			return inventory;
+		}
+		let block: Map<string, string> | undefined;
+		const flush = (): void => {
+			const name = block?.get('name');
+			const version = block?.get('version');
+			if (name === undefined || version === undefined) { return; }
+			addVersion(inventory.versionsByName, name, version);
+			const source = block!.get('source');
+			if (source !== 'registry+https://github.com/rust-lang/crates.io-index' && source !== 'sparse+https://index.crates.io/') {
+				inventory.unverified.add(`${name}@${version}`);
+				addGap(inventory, 'cargo:', name, version, source === undefined ? 'it is a local crate of the project' : 'it does not come from crates.io');
+			}
+		};
 		for (const rawLine of content.split('\n')) {
 			const line = rawLine.trim();
-			if (line === '[[package]]') { flush(); name = undefined; version = undefined; continue; }
-			const m = /^(name|version)\s*=\s*"([^"]*)"/.exec(line);
-			if (m?.[1] === 'name') { name = m[2]; } else if (m?.[1] === 'version') { version = m[2]; }
+			// Any table header ends the block before it.
+			if (line.startsWith('[')) { flush(); block = line === '[[package]]' ? new Map() : undefined; continue; }
+			const m = /^(name|version|source)\s*=\s*"([^"]*)"/.exec(line);
+			if (m !== null) { block?.set(m[1]!, m[2]!); }
 		}
 		flush();
-	} catch { /* no lockfile -- an empty inventory just means no clean coordinates get added */ }
-	return versionsByName;
+	} catch { /* unreadable -- an empty inventory just means no clean coordinates get added */ }
+	return inventory;
+}
+
+/** What one manager's audit output amounts to. `gaps` are notes on instances the
+ *  output cannot speak for. */
+interface MappedAudit {
+	readonly matches: SecurityAdvisoryMatch[];
+	readonly cleanCoordinates: string[];
+	readonly unresolvedCoordinates: string[];
+	readonly rejectedNames: string[];
+	readonly gaps: readonly string[];
 }
 
 /** npm/pnpm's `audit --json` output: `{ vulnerabilities: { <pkgName>: { range, severity, via: [...] } } }`.
@@ -301,7 +390,7 @@ function readCargoLockVersions(manifestDir: string): Map<string, Set<string>> {
  *  chain notation) -- a `via` array that is non-empty but contains only strings
  *  still means this package IS vulnerable (transitively), just with no advisory
  *  details of its own in this entry; it must never be reported as cleanly audited. */
-function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provenance: string, coordinatePrefix: string, lockfile: LockfileInventory): { matches: SecurityAdvisoryMatch[]; cleanCoordinates: string[]; unresolvedCoordinates: string[]; rejectedNames: string[] } | undefined {
+function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provenance: string, coordinatePrefix: string, lockfile: LockfileInventory): MappedAudit | undefined {
 	if (!isRecord(parsed) || !isRecord(parsed.vulnerabilities)) { return undefined; }
 	const matches: SecurityAdvisoryMatch[] = [];
 	const unresolvedCoordinates: string[] = [];
@@ -385,7 +474,8 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 				// range/version couldn't be evaluated OR a string via entry
 				// could mean this instance is vulnerable via a chain this
 				// mapper cannot itself verify.
-				if (uncertainAny || hasUnexplainedTransitiveVia) { unresolvedCoordinates.push(coordinate); } else { cleanCoordinatesFromAudit.push(coordinate); }
+				if (uncertainAny || hasUnexplainedTransitiveVia) { unresolvedCoordinates.push(coordinate); }
+				else if (!lockfile.unverified.has(`${pkgName}@${version}`)) { cleanCoordinatesFromAudit.push(coordinate); }
 			}
 		}
 	}
@@ -397,10 +487,11 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 	const cleanCoordinates: string[] = [...cleanCoordinatesFromAudit];
 	for (const [name, versions] of lockfile.versionsByName) {
 		for (const version of versions) {
-			if (!accountedInstances.has(`${name}@${version}`)) { cleanCoordinates.push(`${coordinatePrefix}${name}@${version}`); }
+			const instance = `${name}@${version}`;
+			if (!accountedInstances.has(instance) && !lockfile.unverified.has(instance)) { cleanCoordinates.push(`${coordinatePrefix}${instance}`); }
 		}
 	}
-	return { matches, cleanCoordinates, unresolvedCoordinates, rejectedNames: [] };
+	return { matches, cleanCoordinates, unresolvedCoordinates, rejectedNames: [], gaps: [...lockfile.gaps] };
 }
 
 /** cargo-audit's `--json` output: `{ vulnerabilities: { list: [ { package, advisory } ] } }`. Like npm audit,
@@ -410,7 +501,7 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
  *  affected instance -- used directly, never overridden by a lockfile
  *  lookup (which, with more than one locked version of the same crate,
  *  could silently substitute the wrong one). */
-function mapCargoAuditOutput(parsed: unknown, advisoryDestination: string, coordinatePrefix: string, lockfileVersions: Map<string, Set<string>>): { matches: SecurityAdvisoryMatch[]; cleanCoordinates: string[]; unresolvedCoordinates: string[]; rejectedNames: string[] } | undefined {
+function mapCargoAuditOutput(parsed: unknown, advisoryDestination: string, coordinatePrefix: string, lockfile: LockfileInventory): MappedAudit | undefined {
 	if (!isRecord(parsed) || !isRecord(parsed.vulnerabilities) || !Array.isArray(parsed.vulnerabilities.list)) { return undefined; }
 	const matches: SecurityAdvisoryMatch[] = [];
 	const accountedInstances = new Set<string>();
@@ -431,12 +522,13 @@ function mapCargoAuditOutput(parsed: unknown, advisoryDestination: string, coord
 		});
 	}
 	const cleanCoordinates: string[] = [];
-	for (const [name, versions] of lockfileVersions) {
+	for (const [name, versions] of lockfile.versionsByName) {
 		for (const version of versions) {
-			if (!accountedInstances.has(`${name}@${version}`)) { cleanCoordinates.push(`${coordinatePrefix}${name}@${version}`); }
+			const instance = `${name}@${version}`;
+			if (!accountedInstances.has(instance) && !lockfile.unverified.has(instance)) { cleanCoordinates.push(`${coordinatePrefix}${instance}`); }
 		}
 	}
-	return { matches, cleanCoordinates, unresolvedCoordinates: [], rejectedNames: [] };
+	return { matches, cleanCoordinates, unresolvedCoordinates: [], rejectedNames: [], gaps: [...lockfile.gaps] };
 }
 
 /** Maps one manager's raw pkg_audit output into SecurityAdvisoryMatch[] plus the
@@ -444,7 +536,7 @@ function mapCargoAuditOutput(parsed: unknown, advisoryDestination: string, coord
  *  the output cannot be structurally mapped (yarn's NDJSON, go's plain-text
  *  govulncheck output) -- an execution gap, recorded in unavailableSources by
  *  the caller, never a thrown error. */
-function mapAuditOutput(manager: Manager, manifestDir: string, parsed: unknown, advisoryDestination: string, allowedNames: ReadonlySet<string> | undefined): { matches: SecurityAdvisoryMatch[]; cleanCoordinates: string[]; unresolvedCoordinates: string[]; rejectedNames: string[] } | undefined {
+function mapAuditOutput(manager: Manager, auditedDir: string, parsed: unknown, advisoryDestination: string, allowedNames: ReadonlySet<string> | undefined): MappedAudit | undefined {
 	// Every coordinate is prefixed with its own manager: different ecosystems
 	// can share a bare package name (npm's and PyPI's own "flask" are
 	// different packages) without being the same coordinate, so the prefix
@@ -452,9 +544,12 @@ function mapAuditOutput(manager: Manager, manifestDir: string, parsed: unknown, 
 	// dependency", both for matching/deduplication here and for the
 	// exclusivity reconciliation in collectDependencyAdvisories.
 	const coordinatePrefix = `${manager}:`;
-	if (manager === 'pip' || manager === 'pipenv' || manager === 'poetry') { return mapPipAuditOutput(parsed, advisoryDestination, coordinatePrefix, allowedNames); }
-	if (manager === 'npm' || manager === 'pnpm') { return mapNpmAuditOutput(parsed, advisoryDestination, `${manager} audit`, coordinatePrefix, readNpmLockfileInventory(manifestDir)); }
-	if (manager === 'cargo') { return mapCargoAuditOutput(parsed, advisoryDestination, coordinatePrefix, readCargoLockVersions(manifestDir)); }
+	if (manager === 'pip' || manager === 'pipenv' || manager === 'poetry') {
+		const mapped = mapPipAuditOutput(parsed, advisoryDestination, coordinatePrefix, allowedNames);
+		return mapped === undefined ? undefined : { ...mapped, gaps: [] };
+	}
+	if (manager === 'npm' || manager === 'pnpm') { return mapNpmAuditOutput(parsed, advisoryDestination, `${manager} audit`, coordinatePrefix, readNpmLockfileInventory(auditedDir)); }
+	if (manager === 'cargo') { return mapCargoAuditOutput(parsed, advisoryDestination, coordinatePrefix, readCargoInventory(auditedDir)); }
 	return undefined;
 }
 
@@ -601,13 +696,14 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 			} else {
 				// includedNames (Python): a response naming anything not written into the
 				// generated requirements is rejected, never taken as evidence.
-				const mapped = mapAuditOutput(manager, manifestDir, data.parsed, configuredDestination, workspace.includedNames);
+				const mapped = mapAuditOutput(manager, workspace.dir, data.parsed, configuredDestination, workspace.includedNames);
 				if (mapped === undefined) {
 					unavailableSources.push(`${where}: unparseable audit output`);
 				} else {
 					rawMatches.push(...mapped.matches);
 					rawQueriedCoordinates.push(...mapped.cleanCoordinates);
 					rawUnresolvedCoordinates.push(...mapped.unresolvedCoordinates);
+					unresolvedDependencies.push(...mapped.gaps.map(note => `${where}: ${note}`));
 					for (const name of mapped.rejectedNames) {
 						unavailableSources.push(`${where}: pkg_audit returned an unexpected dependency '${name}' not present in the generated export -- discarded, not accepted as evidence`);
 					}

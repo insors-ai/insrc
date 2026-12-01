@@ -515,8 +515,8 @@ test('collectDependencyAdvisories: cargo -- two locked versions of the same crat
 	try {
 		writeFileSync(join(repo, 'Cargo.toml'), '[package]\nname = "x"\n');
 		writeFileSync(join(repo, 'Cargo.lock'), [
-			'[[package]]', 'name = "demo"', 'version = "1.0.0"', '',
-			'[[package]]', 'name = "demo"', 'version = "2.0.0"', '',
+			'[[package]]', 'name = "demo"', 'version = "1.0.0"', 'source = "registry+https://github.com/rust-lang/crates.io-index"', '',
+			'[[package]]', 'name = "demo"', 'version = "2.0.0"', 'source = "sparse+https://index.crates.io/"', '',
 		].join('\n'));
 		_setPkgAuditExecuteForTests(async () => okResult({
 			manager: 'cargo', exitCode: 0,
@@ -1025,3 +1025,121 @@ test('no pin and missing lockfile cases are reported as not audited', async () =
 		cleanup(repo);
 	}
 });
+
+// --- what was not checked is never clean (code review of Story s1) ---
+
+test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		const registry = (name: string, version: string): string => `https://registry.npmjs.org/${name}/-/${name.slice(name.indexOf('/') + 1)}-${version}.tgz`;
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: {
+				'': { name: 'root', version: '1.0.0' },
+				'node_modules/plain': { version: '1.0.0', resolved: registry('plain', '1.0.0') },
+				'node_modules/@s/scoped': { version: '2.0.0', resolved: registry('@s/scoped', '2.0.0'), dev: true },
+				'node_modules/unsourced': { version: '3.0.0' },
+				'node_modules/alias': { name: 'real', version: '4.0.0', resolved: registry('real', '4.0.0') },
+				'node_modules/fromgit': { version: '5.0.0', resolved: 'git+ssh://git@github.com/o/fromgit.git#0123456' },
+				'node_modules/tarball': { version: '6.0.0', resolved: 'https://example.com/tarball.tgz' },
+				'node_modules/swapped': { version: '7.0.0', resolved: registry('other', '7.0.0') },
+				'packages/member': { name: 'member', version: '8.0.0' },
+				'node_modules/member': { resolved: 'packages/member', link: true },
+				'node_modules/dangling': { resolved: 'packages/dangling', link: true },
+				'node_modules/versionless': {},
+				// The audit reports this one, outside the affected range: still not clean.
+				'node_modules/flagged': { version: '9.0.0', resolved: 'https://example.com/flagged.tgz' },
+			},
+		}));
+		_setPkgAuditExecuteForTests(async () => okResult({
+			manager: 'npm', exitCode: 1,
+			parsed: { vulnerabilities: { flagged: { range: '<1.0.0', severity: 'high', via: [{ url: 'GHSA-1', range: '<1.0.0' }], nodes: ['node_modules/flagged'] } } },
+		}));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:@s/scoped@2.0.0', 'npm:plain@1.0.0', 'npm:real@4.0.0', 'npm:unsourced@3.0.0']);
+		const local = 'not verified -- it is a local package of the project';
+		const offRegistry = 'not verified -- it does not come from a package registry';
+		assert.deepEqual([...result.unresolvedDependencies].sort(), [
+			`npm:dangling: ${local}`,
+			`npm:flagged@9.0.0: ${offRegistry}`,
+			`npm:fromgit@5.0.0: ${offRegistry}`,
+			`npm:member@8.0.0: ${local}`,
+			`npm:swapped@7.0.0: ${offRegistry}`,
+			`npm:tarball@6.0.0: ${offRegistry}`,
+			'npm:versionless: not verified -- the lockfile gives no version',
+		].map(note => `npm in .: ${note}`));
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 1,
+			dependencies: {
+				alias: { version: 'npm:real@1.0.0' },
+				fromgit: { version: 'git+https://github.com/o/fromgit.git#0123456' },
+				local: { version: 'file:vendor/local', dependencies: { inner: { version: '2.0.0' } } },
+			},
+		}));
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:inner@2.0.0', 'npm:real@1.0.0']);
+		assert.deepEqual([...result.unresolvedDependencies].sort(), ['fromgit', 'local'].map(name => `npm in .: npm:${name}: not verified -- it does not come from a package registry`));
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		const block = (name: string, source?: string): string[] => ['[[package]]', `name = "${name}"`, 'version = "1.0.0"', ...(source !== undefined ? [`source = "${source}"`] : []), ''];
+		writeFileSync(join(repo, 'Cargo.toml'), '[package]\nname = "x"\n');
+		writeFileSync(join(repo, 'Cargo.lock'), [
+			...block('local'),
+			...block('fromgit', 'git+https://github.com/o/fromgit#0123456'),
+			...block('private', 'registry+https://crates.example/index'),
+			...block('plain', 'registry+https://github.com/rust-lang/crates.io-index'),
+			'[[patch.unused]]', 'name = "unused"', 'version = "9.0.0"', '',
+		].join('\n'));
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'cargo', exitCode: 0, parsed: { vulnerabilities: { list: [] } } }));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'Cargo.toml' }, { path: 'Cargo.lock' }] });
+		assert.deepEqual(result.queriedCoordinates, ['cargo:plain@1.0.0']);
+		assert.deepEqual([...result.unresolvedDependencies].sort(), [
+			'cargo:fromgit@1.0.0: not verified -- it does not come from crates.io',
+			'cargo:local@1.0.0: not verified -- it is a local crate of the project',
+			'cargo:private@1.0.0: not verified -- it does not come from crates.io',
+		].map(note => `cargo in .: ${note}`));
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		const lock = (version: string): string => JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/demo': { version } } });
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), lock('1.0.0'));
+		// The project file changes while the audit runs.
+		_setPkgAuditExecuteForTests(async () => {
+			writeFileSync(join(repo, 'package-lock.json'), lock('2.0.0'));
+			return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } });
+		});
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual(result.queriedCoordinates, ['npm:demo@1.0.0']);
+		assert.equal(result.contentStable, false);
+	} finally {
+		cleanup(repo);
+	}
+});
+

@@ -18,3 +18,14 @@ ok 5 - real claude with the review's session arguments, a dummy key and an unrea
 ```
 
 cargo and govulncheck are not installed on this machine, so no live test covers them; the integration test uses stand-ins for both.
+
+## Re-run after code review round 1
+
+Date: 2026-12-01, Linux, on the code at commit e5312211d. The one later commit (b997b55bd) only moves one note in the Python export and was not re-run live.
+Same versions and command as above: 5 tests, 5 passed, 0 skipped.
+The npm test was then run on its own with npm 11.21.3 in place of 10.9.4 (installed in a temporary folder with install scripts disabled): 1 passed.
+
+The npm test now gives npm user settings (`offline=true`, `omit=dev`, `workspaces=false`) and environment values (`NODE_ENV=production`, `npm_config_offline=true`) under which the earlier command asked about fewer packages or none and still succeeded. It requires the development dependency and the workspace member's dependency at the registry stand-in.
+
+cargo and govulncheck are still not installed, so no live test covers them.
+

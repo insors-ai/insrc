@@ -1932,3 +1932,33 @@ test('createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut79-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    // Window A only LOADS the session (no save through its wrapper — no lastSaved entry).
+    const winA = mkStore();
+    const s = winA.create('claude');
+    const seedWin = mkStore();
+    const base = seedWin.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    seedWin.save(base); // disk [q, old]
+    const loaded = winA.get(s.id)!; // A loads [q, old] — baseline recorded by get()
+    // Window B replays to [q, new] with replayFrom=1.
+    const winB = mkStore();
+    const freshB = winB.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    winB.save({ ...freshB, transcript: [freshB.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // A appends a fresh message to the LOADED object and saves (its FIRST save through this wrapper).
+    loaded.transcript.push({ role: 'user', text: 'message', at: '2026-01-01T00:00:05.000Z' });
+    winA.save(loaded);
+    const texts = (): string[] => createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new', 'message'], 'the fresh append on the loaded object survives — the get() baseline marks it as fresh');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

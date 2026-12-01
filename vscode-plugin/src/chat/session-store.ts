@@ -916,6 +916,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * saved length is kept too: rows the object gains BEYOND it are freshly appended and must
    * survive replay reconciliation as a concurrent suffix. */
   const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession; len: number }>();
+  /** Per id: the object get() last handed out and its length then — the baseline that separates
+   * freshly appended rows from pre-existing (possibly replay-discarded) ones on a first save. */
+  const loaded = new Map<string, { obj: ChatSession; len: number }>();
   /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
   const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
@@ -1001,22 +1004,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     } else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
-  return {
-    create: (provider, run) => {
-      if (localSafe()) {
-        try {
-          return deps.local.create(provider, run);
-        } catch (e) {
-          if (!isWriteRefused(e)) throw e;
-          deps.warn?.('the project-local dir refused the new session (git guard); creating it in the private fallback');
-        }
-      }
-      const s = deps.fallback.create(provider, run);
-      deps.promoted?.note(s.id);
-      return s;
-    },
-    draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
-    get: (id) => {
+  const getImpl = (id: string): ChatSession | undefined => {
       // A single existing copy is deduplicated too — reads never return duplicate rows.
       // Reads preserve row order and multiplicity — two identical stream chunks are two rows.
       // Cross-copy reconciliation uses occurrence counts (surplusRows/unionRows), so a retried
@@ -1072,6 +1060,28 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
       }
       return union(l, f); // diverged copies (e.g. an incomplete handoff)
+    
+  };
+
+  return {
+    create: (provider, run) => {
+      if (localSafe()) {
+        try {
+          return deps.local.create(provider, run);
+        } catch (e) {
+          if (!isWriteRefused(e)) throw e;
+          deps.warn?.('the project-local dir refused the new session (git guard); creating it in the private fallback');
+        }
+      }
+      const s = deps.fallback.create(provider, run);
+      deps.promoted?.note(s.id);
+      return s;
+    },
+    draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
+    get: (id) => {
+      const r = getImpl(id);
+      if (r !== undefined) loaded.set(id, { obj: r, len: r.transcript.length });
+      return r;
     },
     list: () => {
       const out = new Map<string, ChatSummary>();
@@ -1169,16 +1179,24 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // save (lastSaved length). An older, unmodified stale clone's extra rows are discarded.
           const m = Math.max(0, curMark!);
           const curLen = cur.transcript.length;
-          const tailFrom =
+          const baseLen =
             last !== undefined && last.dest === s && last.obj === session
-              ? Math.max(m, Math.min(last.len, session.transcript.length))
+              ? last.len
+              : loaded.get(session.id)?.obj === session
+                ? loaded.get(session.id)!.len
+                : undefined;
+          const tailFrom =
+            baseLen !== undefined
+              ? Math.max(m, Math.min(baseLen, session.transcript.length))
               : newerOrEqual(session, cur)
                 ? Math.max(curLen, m)
                 : session.transcript.length;
+          // The tail is occurrence-filtered against the destination: rows the seed already copied
+          // into the destination (e.g. the object's own fresh appends) must not be duplicated.
           sessionRows = [
             ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
             ...cur.transcript.slice(Math.min(m, curLen)),
-            ...session.transcript.slice(tailFrom),
+            ...surplusRows(session.transcript.slice(tailFrom), cur.transcript),
           ];
         }
         // Preserve the durable cut marker on the SAVED object: a stale supplied clone whose

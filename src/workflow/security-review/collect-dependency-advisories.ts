@@ -13,22 +13,28 @@
  * contentIdentity once more after the last manager completes. Entirely
  * controller-side, deterministic code -- no model, tool-loop or CLI session
  * is involved (HLD s2).
+ *
+ * Nothing it starts runs in the reviewed repository or can be chosen by it
+ * (ISSUE-4070496962fd438d): each audit runs from a private folder of checked
+ * dependency data (audit-workspace.ts) with the repository off the search path,
+ * and pnpm, yarn and go are reported as not audited instead of being run.
  */
 
 import { join, relative } from 'node:path';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { satisfies as semverSatisfies, valid as semverValid, validRange as semverValidRange } from 'semver';
 
 import { pkgAuditTool, type Manager } from '../../daemon/tools/builtins/pkg/index.js';
 import { executeTool } from '../../daemon/tools/executor.js';
 import { runShell, type ShellResult } from '../../daemon/tools/shell-helper.js';
+import { reviewedRepoEnvironment } from '../../daemon/tools/reviewed-repo-env.js';
 import type { ToolDeps, ToolInput, ToolResult } from '../../daemon/tools/types.js';
 import { currentStepContext } from '../../shared/step-context.js';
 import type { ReviewTargets } from '../artifact-core/types.js';
 import { computeContentIdentity } from './content-identity.js';
 import { enumerateManagers, verifyManagerClosureCoverage } from './dependency-advisories.js';
-import { findVersionUncertainPipRequirements, generateLockfileExport, normalizePythonPackageName } from './lockfile-export.js';
+import { buildAuditWorkspace, type AuditableManager } from './audit-workspace.js';
+import { normalizePythonPackageName } from './lockfile-export.js';
 
 export interface SecurityAdvisoryMatch {
 	readonly coordinate: string;
@@ -58,60 +64,59 @@ export interface SecurityAdvisoryEvidence {
 	readonly unavailableSources: readonly string[];
 }
 
-/** The per-manager input/mode mapping (HLD s2, a correctness/targeting
- *  concern, not an isolation one): npm/pnpm/yarn/cargo read their own
- *  manifest+lockfile; pip/pipenv/poetry are pointed at the repository's own
- *  resolved environment (never the ambient active one pip-audit defaults
- *  to); go analyzes the module's own source directly. */
+/** How each manager is audited. npm, cargo and the Python managers are each run
+ *  from a private folder holding checked dependency data (audit-workspace.ts);
+ *  pnpm, yarn and go are not run at all. */
 const MANAGER_MODE: Record<Manager, PerManagerMode> = {
-	npm: 'manifest-scoped', pnpm: 'manifest-scoped', yarn: 'manifest-scoped', cargo: 'manifest-scoped',
-	pip: 'isolated-environment', pipenv: 'isolated-environment', poetry: 'isolated-environment',
-	go: 'confined-source-copy',
+	npm: 'manifest-scoped', cargo: 'manifest-scoped', pip: 'manifest-scoped', pipenv: 'manifest-scoped', poetry: 'manifest-scoped',
+	pnpm: 'unsupported', yarn: 'unsupported', go: 'unsupported',
 };
+
+/** Why a manager is never run (ISSUE-4070496962fd438d). None of them loses a
+ *  result: their audit output is not one this review can read. */
+const NOT_RUN_REASON: Record<Exclude<Manager, AuditableManager>, string> = {
+	pnpm: 'pnpm is not run: it can execute code supplied by the repository, and its audit output cannot be read',
+	yarn: 'yarn is not run: it can execute code supplied by the repository, and its audit output cannot be read',
+	go: 'govulncheck is not run: its audit output cannot be read',
+};
+
+function isAuditable(manager: Manager): manager is AuditableManager {
+	return manager !== 'pnpm' && manager !== 'yarn' && manager !== 'go';
+}
 
 /** The manager's own CONFIGURED advisory destination -- explicitly a
  *  configured value, never claimed as independently observed (pkg_audit's
- *  own output carries no network trace to observe from). npm/pnpm/yarn's
- *  default here is used only as the fallback `resolveNpmRegistry` reports
- *  when the manager's own config command itself cannot be run. */
-const MANAGER_DESTINATION: Record<Manager, string> = {
-	npm: 'https://registry.npmjs.org (npm audit)',
-	pnpm: 'https://registry.npmjs.org (pnpm audit)',
-	yarn: 'https://registry.npmjs.org (yarn audit)',
+ *  own output carries no network trace to observe from). npm's is asked of npm
+ *  itself (resolveNpmRegistry). */
+const MANAGER_DESTINATION: Record<Exclude<AuditableManager, 'npm'>, string> = {
 	cargo: 'https://rustsec.org (cargo-audit advisory database)',
 	pip: 'PyPI Advisory Database (pip-audit)',
 	pipenv: 'PyPI Advisory Database (pip-audit)',
 	poetry: 'PyPI Advisory Database (pip-audit)',
-	go: 'https://vuln.go.dev (govulncheck)',
 };
 
 /** The actual subprocess call resolveNpmRegistry makes, overridable for unit
  *  tests (so collectDependencyAdvisories' own orchestration can be
- *  exercised without a real npm/pnpm/yarn binary). No argument resets to
- *  the real runShell. */
-let runConfigGet: (argv: readonly string[], cwd: string) => Promise<ShellResult> = (argv, cwd) => runShell(argv, { cwd, timeoutMs: 10_000 });
-export function _setConfigGetForTests(fn?: (argv: readonly string[], cwd: string) => Promise<ShellResult>): void {
-	runConfigGet = fn ?? ((argv, cwd) => runShell(argv, { cwd, timeoutMs: 10_000 }));
+ *  exercised without a real npm binary). No argument resets to the real
+ *  runShell. */
+type ConfigGet = (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv) => Promise<ShellResult>;
+const realConfigGet: ConfigGet = (argv, cwd, env) => runShell(argv, { cwd, env, timeoutMs: 10_000 });
+let runConfigGet: ConfigGet = realConfigGet;
+export function _setConfigGetForTests(fn?: ConfigGet): void {
+	runConfigGet = fn ?? realConfigGet;
 }
 
-/** npm/pnpm/yarn's effective registry. A hand-rolled parse of `.npmrc` (and
- *  of the environment variables that override it) can never faithfully
- *  reproduce the manager's OWN config resolution -- variable interpolation
- *  inside a `.npmrc` value (`${SOME_VAR}`), repeated-key precedence
- *  (last-wins, not first), and the global/system config file's own
- *  location are all behaviors the manager's own config loader implements
- *  and a reimplementation kept missing, one review round at a time. The
- *  manager's own `config get registry` IS that config loader, run for
- *  real, in the manifest's own directory (so project-level config is
- *  still in scope) -- never claimed as independently observed, same as
- *  every other manager's own CONFIGURED destination, just resolved through
- *  the manager instead of re-derived from its files. A failure to run it
- *  (binary missing, non-zero exit, a timeout) is reported as `unknown`
- *  rather than silently falling back to a guessed default that could be
- *  wrong in exactly the ways this was reviewed for. */
-async function resolveNpmRegistry(manager: 'npm' | 'pnpm' | 'yarn', manifestDir: string, auditLabel: string): Promise<string> {
+/** npm's effective registry. A hand-rolled reading of npm's configuration (the
+ *  environment variables, the user and global files) can never faithfully
+ *  reproduce npm's own resolution, so npm's `config get registry` IS that
+ *  loader, run for real in the audit folder, which holds the project's literal
+ *  registry lines -- never claimed as independently observed, same as every
+ *  other manager's own CONFIGURED destination. A failure to run it (binary
+ *  missing, non-zero exit, a timeout) is reported as `unknown` rather than
+ *  silently falling back to a guessed default. */
+async function resolveNpmRegistry(manager: 'npm', auditDir: string, env: NodeJS.ProcessEnv, auditLabel: string): Promise<string> {
 	try {
-		const result = await runConfigGet([manager, 'config', 'get', 'registry'], manifestDir);
+		const result = await runConfigGet([manager, 'config', 'get', 'registry'], auditDir, env);
 		if (!result.spawnError && !result.timedOut && result.code === 0) {
 			const value = result.stdout.trim();
 			if (value.length > 0 && value.toLowerCase() !== 'undefined') { return `${value} (${auditLabel})`; }
@@ -120,8 +125,8 @@ async function resolveNpmRegistry(manager: 'npm' | 'pnpm' | 'yarn', manifestDir:
 	return `unknown (${auditLabel}) -- could not resolve ${manager}'s own effective registry configuration`;
 }
 
-async function resolveConfiguredDestination(manager: Manager, manifestDir: string): Promise<string> {
-	if (manager === 'npm' || manager === 'pnpm' || manager === 'yarn') { return resolveNpmRegistry(manager, manifestDir, `${manager} audit`); }
+async function resolveConfiguredDestination(manager: AuditableManager, auditDir: string, env: NodeJS.ProcessEnv): Promise<string> {
+	if (manager === 'npm') { return resolveNpmRegistry(manager, auditDir, env, `${manager} audit`); }
 	return MANAGER_DESTINATION[manager];
 }
 
@@ -508,11 +513,10 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 
 	const { managers, ambiguities } = enumerateManagers(repoPath, targets);
 
-	// A coordinate (manager-specific name@version string) is either a
-	// lockfile-export gap/version-uncertain pin (recorded directly into
-	// unresolvedDependencies, and -- for a lockfile-export exclusion --
-	// structurally never reaches pkg_audit's own output at all, since t5
-	// never writes it into the generated file) or one of pkg_audit's own
+	// A coordinate (manager-specific name@version string) is either an entry
+	// left out of an audit folder (recorded directly into unresolvedDependencies,
+	// and never reaching pkg_audit's output, since it is never written into the
+	// generated file) or one of pkg_audit's own
 	// actually-audited outcomes (clean, a confirmed finding, or itself
 	// unresolved per mapAuditOutput). The only EXACT-coordinate collision
 	// that can occur within pkg_audit's own output is the same literal
@@ -547,71 +551,69 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 	let closureRegressed = false;
 
 	for (const { manager, manifestDir } of managers) {
-		const mode = MANAGER_MODE[manager];
-		const configuredDestination = await resolveConfiguredDestination(manager, manifestDir);
-
-		const preCoverage = await verifyManagerClosureCoverage(repoPath, targets, manager, manifestDir);
-		if (!preCoverage.covered) {
-			perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });
-			// The report renders unavailableSources, never perManagerMode: without
-			// this entry a skipped audit reads as "Unverified coverage: None".
-			unavailableSources.push(describeUncoveredManager(repoPath, manager, manifestDir, preCoverage.missing));
+		const where = managerIn(repoPath, manager, manifestDir);
+		// The report renders unavailableSources, never perManagerMode: without an
+		// entry there, a manager that was not audited reads as "Unverified coverage: None".
+		const notAudited = (reason: string): void => {
+			perManagerMode.push({ manager, mode: 'unsupported' });
+			unavailableSources.push(reason);
+		};
+		if (!isAuditable(manager)) {
+			notAudited(`${where}: not audited -- ${NOT_RUN_REASON[manager]}`);
 			continue;
 		}
 
-		let requirementsPath: string | undefined;
-		let noDeps = false;
-		let cleanupDir: string | undefined;
-		// Only set for pipenv/poetry: the exact package names t5 actually
-		// wrote into the generated requirementsPath, so a pkg_audit response
-		// naming anything else (e.g. a package excluded here that pip-audit
-		// somehow still resolved and reported on) is rejected rather than
-		// accepted as evidence about the deliberately excluded source.
-		let allowedNames: ReadonlySet<string> | undefined;
-		if (manager === 'pipenv' || manager === 'poetry') {
-			try {
-				cleanupDir = mkdtempSync(join(tmpdir(), 'insrc-requirements-export-'));
-				const exported = generateLockfileExport(manager, manifestDir, cleanupDir);
-				requirementsPath = exported.requirementsPath;
-				noDeps = true;
-				allowedNames = exported.includedNames;
-				unresolvedDependencies.push(...exported.unresolvedDependencies);
-			} catch (err) {
-				if (cleanupDir !== undefined) { rmSync(cleanupDir, { recursive: true, force: true }); }
-				perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });
-				unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: could not generate requirementsPath from its lockfile (${err instanceof Error ? err.message : String(err)})`);
-				continue;
-			}
-		} else if (manager === 'pip') {
-			requirementsPath = `${manifestDir}/requirements.txt`;
-			unresolvedDependencies.push(...findVersionUncertainPipRequirements(requirementsPath));
+		const preCoverage = await verifyManagerClosureCoverage(repoPath, targets, manager, manifestDir);
+		if (!preCoverage.covered) {
+			notAudited(describeUncoveredManager(repoPath, manager, manifestDir, preCoverage.missing));
+			continue;
 		}
 
+		// No program ever runs in the repository: it takes instructions from the
+		// files of the folder it runs in.
+		const built = buildAuditWorkspace(repoPath, manager, manifestDir);
+		if (!built.ok) {
+			unresolvedDependencies.push(...built.unresolvedDependencies.map(note => `${where}: ${note}`));
+			notAudited(`${where}: not audited -- ${built.reason}`);
+			continue;
+		}
+		const { workspace } = built;
+
+		let configuredDestination: string | undefined;
 		try {
+			unresolvedDependencies.push(...workspace.unresolvedDependencies.map(note => `${where}: ${note}`));
+			configuredDestination = await resolveConfiguredDestination(manager, workspace.dir, reviewedRepoEnvironment(repoPath));
 			const result = await runPkgAudit(
-				{ cwd: manifestDir, manager, ...(requirementsPath !== undefined ? { requirementsPath } : {}), ...(noDeps ? { noDeps: true } : {}) },
+				{
+					cwd: workspace.dir, manager, reviewedRepo: repoPath,
+					...(workspace.requirementsPath !== undefined ? { requirementsPath: workspace.requirementsPath, noDeps: true } : {}),
+				},
 				makeToolDeps(repoPath),
 			);
 			const data = result.data as PkgAuditResultData | undefined;
 			if (data === undefined) {
-				unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: ${result.error ?? 'audit execution failed'}`);
+				unavailableSources.push(`${where}: ${result.error ?? 'audit execution failed'}`);
 			} else {
-				const mapped = mapAuditOutput(manager, manifestDir, data.parsed, configuredDestination, allowedNames);
+				// includedNames (Python): a response naming anything not written into the
+				// generated requirements is rejected, never taken as evidence.
+				const mapped = mapAuditOutput(manager, manifestDir, data.parsed, configuredDestination, workspace.includedNames);
 				if (mapped === undefined) {
-					unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: unparseable audit output`);
+					unavailableSources.push(`${where}: unparseable audit output`);
 				} else {
 					rawMatches.push(...mapped.matches);
 					rawQueriedCoordinates.push(...mapped.cleanCoordinates);
 					rawUnresolvedCoordinates.push(...mapped.unresolvedCoordinates);
 					for (const name of mapped.rejectedNames) {
-						unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: pkg_audit returned an unexpected dependency '${name}' not present in the generated export -- discarded, not accepted as evidence`);
+						unavailableSources.push(`${where}: pkg_audit returned an unexpected dependency '${name}' not present in the generated export -- discarded, not accepted as evidence`);
 					}
 				}
 			}
-			perManagerMode.push({ manager, mode, configuredDestination });
+		} catch (err) {
+			unavailableSources.push(`${where}: audit execution failed (${err instanceof Error ? err.message : String(err)})`);
 		} finally {
-			if (cleanupDir !== undefined) { rmSync(cleanupDir, { recursive: true, force: true }); }
+			workspace.remove();
 		}
+		perManagerMode.push({ manager, mode: MANAGER_MODE[manager], ...(configuredDestination !== undefined ? { configuredDestination } : {}) });
 
 		const postCoverage = await verifyManagerClosureCoverage(repoPath, targets, manager, manifestDir);
 		if (!postCoverage.covered) { closureRegressed = true; }

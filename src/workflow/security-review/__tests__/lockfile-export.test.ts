@@ -14,7 +14,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { findVersionUncertainPipRequirements, generateLockfileExport, generatePipRequirementsExport } from '../lockfile-export.js';
+import { generateLockfileExport, generatePipRequirementsExport } from '../lockfile-export.js';
 
 function tmpDir(): string {
 	return mkdtempSync(join(tmpdir(), 'insrc-lockfile-export-'));
@@ -62,21 +62,6 @@ test('generateLockfileExport(poetry): a poetry.lock entry with an exact PyPI pin
 		const { requirementsPath } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(generated.includes('requests==2.25.1'), generated);
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-});
-
-test('findVersionUncertainPipRequirements: a plain pip requirements.txt entry with a version range -> recorded in unresolvedDependencies as version-uncertain', () => {
-	const dir = tmpDir();
-	try {
-		const requirementsPath = join(dir, 'requirements.txt');
-		const original = 'flask>=2.0.0\nrequests==2.25.1\n';
-		writeFileSync(requirementsPath, original);
-		const uncertain = findVersionUncertainPipRequirements(requirementsPath);
-		assert.ok(uncertain.some(d => d.includes('flask')), JSON.stringify(uncertain));
-		assert.ok(!uncertain.some(d => d.includes('requests')), JSON.stringify(uncertain));
-		assert.equal(readFileSync(requirementsPath, 'utf8'), original, 'requirements.txt must never be rewritten');
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -208,18 +193,6 @@ test("generateLockfileExport(pipenv): a Pipfile.lock entry with both a 'url' and
 		assert.ok(!generated.includes('wheel'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('wheel')), JSON.stringify(unresolvedDependencies));
 		assert.ok(generated.includes('requests==2.25.1'), generated);
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-});
-
-test("findVersionUncertainPipRequirements: a pip 'wildcard match' pin (e.g. '==2.*') is a range, not an exact pin -- also recorded as version-uncertain", () => {
-	const dir = tmpDir();
-	try {
-		const requirementsPath = join(dir, 'requirements.txt');
-		writeFileSync(requirementsPath, 'django==2.*\n');
-		const uncertain = findVersionUncertainPipRequirements(requirementsPath);
-		assert.ok(uncertain.some(d => d.includes('django')), JSON.stringify(uncertain));
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

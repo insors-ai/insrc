@@ -10,9 +10,9 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, appendFileSync, unlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, appendFileSync, unlinkSync, existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { registerGitTools } from '../../../daemon/tools/builtins/git/index.js';
@@ -136,20 +136,21 @@ test('collectDependencyAdvisories: a generated requirementsPath (pipenv) is ALWA
 	}
 });
 
-test("collectDependencyAdvisories: plain pip's own requirements.txt is NEVER invoked with noDeps:true", async () => {
+test("collectDependencyAdvisories: plain pip is audited from generated exact pins with noDeps, never the repository's own requirements.txt", async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
 		writeFileSync(join(repo, 'requirements.txt'), 'flask==2.0.0\n');
-		const captured: ToolInput[] = [];
+		const captured: { input: ToolInput; requirements: string }[] = [];
 		_setPkgAuditExecuteForTests(async (input: ToolInput) => {
-			captured.push(input);
+			captured.push({ input, requirements: readFileSync(String(input['requirementsPath']), 'utf8') });
 			return okResult({ manager: 'pip', exitCode: 0, parsed: { dependencies: [] } });
 		});
 		await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'requirements.txt' }] });
 		assert.equal(captured.length, 1);
-		assert.equal(captured[0]?.noDeps, undefined);
-		assert.equal(captured[0]?.requirementsPath, join(repo, 'requirements.txt'));
+		assert.equal(captured[0]?.input.noDeps, true);
+		assert.notEqual(captured[0]?.input.requirementsPath, join(repo, 'requirements.txt'));
+		assert.equal(captured[0]?.requirements, 'flask==2.0.0\n');
 	} finally {
 		cleanup(repo);
 	}
@@ -255,15 +256,12 @@ test('collectDependencyAdvisories: a version-uncertain pip pin is recorded in un
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
-		writeFileSync(join(repo, 'requirements.txt'), 'flask>=2.0.0\n');
-		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'pip', exitCode: 0, parsed: { dependencies: [{ name: 'flask', version: '2.1.0', vulns: [] }] } }));
+		writeFileSync(join(repo, 'requirements.txt'), 'flask>=2.0.0\nrequests==2.25.1\n');
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'pip', exitCode: 0, parsed: { dependencies: [{ name: 'requests', version: '2.25.1', vulns: [] }] } }));
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'requirements.txt' }] });
 		assert.ok(result.unresolvedDependencies.some(d => d.toLowerCase().includes('flask')), JSON.stringify(result.unresolvedDependencies));
-		// The gap note is about input-pinning fidelity (the requirement was a
-		// range, not an exact pin); it does not contradict pip-audit's own
-		// clean report of whatever version it actually resolved and checked --
-		// the two are different, non-conflicting facts about the same package.
-		assert.ok(result.queriedCoordinates.includes('pip:flask@2.1.0'), JSON.stringify(result.queriedCoordinates));
+		// The range is never audited; the exact pin beside it is.
+		assert.deepEqual(result.queriedCoordinates, ['pip:requests@2.25.1']);
 	} finally {
 		cleanup(repo);
 	}
@@ -816,12 +814,13 @@ test('collectDependencyAdvisories: the coverage note for a large closure names a
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
-		writeFileSync(join(repo, 'go.mod'), 'module demo\n');
-		for (let i = 0; i < 8; i++) { writeFileSync(join(repo, `f${i}.go`), 'package main\n'); }
+		const includes = Array.from({ length: 8 }, (_, i) => `f${i}.txt`);
+		writeFileSync(join(repo, 'requirements.txt'), includes.map(f => `-r ${f}\n`).join(''));
+		for (const file of includes) { writeFileSync(join(repo, file), 'six==1.0\n'); }
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }] });
 		assert.equal(result.unavailableSources.length, 1, JSON.stringify(result.unavailableSources));
-		// app.ts is targeted; go.mod and the eight sources are not.
-		assert.match(result.unavailableSources[0]!, /^go in \.: not audited -- the review targets do not include .+ and 4 more$/);
+		// app.ts is targeted; requirements.txt and the eight files it includes are not.
+		assert.match(result.unavailableSources[0]!, /^pip in \.: not audited -- the review targets do not include .+ and 4 more$/);
 	} finally {
 		cleanup(repo);
 	}
@@ -830,7 +829,7 @@ test('collectDependencyAdvisories: the coverage note for a large closure names a
 for (const scenario of [
 	{
 		name: 'the lockfile export fails', files: { 'service/Pipfile.lock': 'not json' },
-		audit: spawnErrorResult('must not run'), expected: /^pipenv in service: could not generate requirementsPath from its lockfile \(.+\)$/,
+		audit: spawnErrorResult('must not run'), expected: /^pipenv in service: not audited -- could not generate requirementsPath from its lockfile \(.+\)$/,
 	},
 	{
 		name: 'the audit does not run', files: { 'service/package.json': '{}\n', 'service/package-lock.json': '{}\n' },
@@ -858,3 +857,149 @@ for (const scenario of [
 		}
 	});
 }
+
+// --- nothing runs in the reviewed repository (ISSUE-4070496962fd438d) -----------
+
+function put(repo: string, files: Record<string, string>): void {
+	for (const [file, content] of Object.entries(files)) {
+		mkdirSync(join(repo, file, '..'), { recursive: true });
+		writeFileSync(join(repo, file), content);
+	}
+}
+
+/** Counts every program the collector would start. */
+function countLaunches(): { lookups: number; audits: number } {
+	const count = { lookups: 0, audits: 0 };
+	_setConfigGetForTests(async () => { count.lookups++; return shellOk('https://registry.npmjs.org/\n'); });
+	_setPkgAuditExecuteForTests(async () => { count.audits++; return spawnErrorResult('must not run'); });
+	return count;
+}
+
+const targetsOf = (paths: readonly string[]) => ({ entries: ['app.ts', ...paths].map(path => ({ path })) });
+
+test('pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		const covered = { 'web/package.json': '{}\n', 'web/pnpm-lock.yaml': '', 'ui/package.json': '{}\n', 'ui/yarn.lock': '', 'svc/go.mod': 'module demo\n' };
+		const uncovered = { 'other/package.json': '{}\n', 'other/yarn.lock': '' };
+		put(repo, { ...covered, ...uncovered });
+		const count = countLaunches();
+
+		const result = await collectDependencyAdvisories(repo, targetsOf(Object.keys(covered)));
+
+		assert.deepEqual(count, { lookups: 0, audits: 0 });
+		assert.deepEqual([...result.unavailableSources].sort(), [
+			'go in svc: not audited -- govulncheck is not run: its audit output cannot be read',
+			'pnpm in web: not audited -- pnpm is not run: it can execute code supplied by the repository, and its audit output cannot be read',
+			'yarn in other: not audited -- yarn is not run: it can execute code supplied by the repository, and its audit output cannot be read',
+			'yarn in ui: not audited -- yarn is not run: it can execute code supplied by the repository, and its audit output cannot be read',
+		]);
+		assert.deepEqual([...result.perManagerMode].map(e => JSON.stringify(e)).sort(), ['go', 'pnpm', 'yarn', 'yarn'].map(manager => JSON.stringify({ manager, mode: 'unsupported' })));
+		assert.deepEqual([result.queriedCoordinates, result.matches], [[], []]);
+		const markdown = supplementalMarkdownFor(result);
+		for (const note of result.unavailableSources) { assert.ok(markdown.includes(`- ${note} (unavailable)`), markdown); }
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('an uncovered npm manager starts no program and records no destination', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		put(repo, { 'package.json': '{}\n', 'package-lock.json': '{}\n' });
+		const count = countLaunches();
+		const result = await collectDependencyAdvisories(repo, targetsOf(['package.json']));
+		assert.deepEqual(count, { lookups: 0, audits: 0 });
+		assert.deepEqual(result.perManagerMode, [{ manager: 'npm', mode: 'unsupported' }]);
+		assert.deepEqual(result.unavailableSources, ['npm in .: not audited -- the review targets do not include package-lock.json']);
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	const searchPath = process.env['PATH'];
+	try {
+		const files = {
+			'package.json': '{"name":"app","scripts":{"x":"y"}}', 'package-lock.json': '{"lockfileVersion":3,"packages":{"":{}}}',
+			'py/Pipfile.lock': JSON.stringify({ default: { requests: { version: '==2.25.1' } } }),
+			'lib/requirements.txt': 'flask==2.0.0\n', 'rs/Cargo.lock': '', 'rs/Cargo.toml': '',
+		};
+		put(repo, files);
+		mkdirSync(join(repo, 'node_modules', '.bin'), { recursive: true });
+		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), searchPath].join(delimiter);
+		const saved = savedAnalysisExecution(repo);
+		const folders: string[] = [];
+		const outsideRepo = (dir: string): void => {
+			assert.ok(existsSync(dir), 'the folder exists while the program runs');
+			assert.ok(relative(realpathSync(repo), realpathSync(dir)).startsWith('..'), `${dir} is outside the repository`);
+		};
+		let lookups = 0;
+		_setConfigGetForTests(async (argv, cwd, env) => {
+			lookups++;
+			outsideRepo(cwd);
+			assert.deepEqual(argv, ['npm', 'config', 'get', 'registry']);
+			assert.equal(env['PATH'], searchPath);
+			assert.equal(env['PYTHONSAFEPATH'], '1');
+			return shellOk('https://registry.npmjs.org/\n');
+		});
+		const audited: Record<string, string[]> = {};
+		_setPkgAuditExecuteForTests(async (input: ToolInput, deps) => {
+			const cwd = String(input['cwd']);
+			outsideRepo(cwd);
+			folders.push(cwd);
+			assert.equal(input['reviewedRepo'], repo);
+			assert.equal(deps.connectionExecution, saved);
+			const manager = String(input['manager']);
+			audited[manager] = readdirSync(cwd).sort();
+			if (input['requirementsPath'] !== undefined) {
+				assert.equal(input['requirementsPath'], join(cwd, 'requirements.txt'));
+				assert.equal(input['noDeps'], true);
+			}
+			// A failing and a throwing audit leave no folder behind either.
+			if (manager === 'cargo') { throw new Error('boom'); }
+			if (manager === 'pipenv') { return spawnErrorResult('pip-audit not found'); }
+			return okResult({ manager, exitCode: 0, parsed: manager === 'npm' ? { vulnerabilities: {} } : { dependencies: [] } });
+		});
+
+		const result = await runInStepContext({ cwd: repo, connectionExecution: saved }, () => collectDependencyAdvisories(repo, targetsOf(Object.keys(files))));
+
+		assert.equal(lookups, 1);
+		assert.deepEqual(audited, { npm: ['package-lock.json', 'package.json'], pip: ['requirements.txt'], pipenv: ['requirements.txt'], cargo: ['Cargo.lock'] });
+		assert.equal(new Set(folders).size, 4, 'each project has its own folder');
+		for (const dir of folders) { assert.equal(existsSync(dir), false, `${dir} was removed`); }
+		assert.deepEqual([...result.unavailableSources].sort(), ['cargo in rs: audit execution failed (boom)', 'pipenv in py: pip-audit not found']);
+		assert.equal(result.queriedCoordinates.some(c => /^(cargo|pipenv):/.test(c)), false);
+	} finally {
+		process.env['PATH'] = searchPath;
+		cleanup(repo);
+	}
+});
+
+test('no pin and missing lockfile cases are reported as not audited', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		const files = { 'py/requirements.txt': 'flask>=2.0\n./localpkg\n', 'member/package.json': '{}\n', 'rs/Cargo.toml': '' };
+		put(repo, files);
+		const count = countLaunches();
+		const result = await collectDependencyAdvisories(repo, targetsOf(Object.keys(files)));
+		assert.deepEqual(count, { lookups: 0, audits: 0 });
+		assert.deepEqual([...result.unavailableSources].sort(), [
+			'cargo in rs: not audited -- no Cargo.lock in this directory',
+			'npm in member: not audited -- no package-lock.json in this directory',
+			'pip in py: not audited -- no exact pin to audit',
+		]);
+		assert.ok(result.unresolvedDependencies.some(n => n.startsWith('pip in py: flask: version-uncertain')), JSON.stringify(result.unresolvedDependencies));
+		assert.ok(result.unresolvedDependencies.some(n => /^pip in py: .*an address or local path/.test(n)));
+		assert.ok(result.unresolvedDependencies.some(n => /^pip in py: .*transitive dependencies were not resolved/.test(n)));
+		assert.deepEqual([result.queriedCoordinates, result.matches], [[], []]);
+		assert.ok(result.perManagerMode.every(e => e.mode === 'unsupported' && e.configuredDestination === undefined));
+	} finally {
+		cleanup(repo);
+	}
+});

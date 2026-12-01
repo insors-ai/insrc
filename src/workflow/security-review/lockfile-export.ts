@@ -377,27 +377,3 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
 	return writePins(outDir, pins, unresolvedDependencies);
 }
-
-/**
- * Scans plain pip's own requirements.txt (never rewritten) for an entry that
- * is not an exact '==' pin, recording each as version-uncertain.
- */
-export function findVersionUncertainPipRequirements(requirementsPath: string): string[] {
-	const content = readFileSync(requirementsPath, 'utf8');
-	const uncertain: string[] = [];
-	for (const rawLine of content.split('\n')) {
-		const line = rawLine.replace(/\s+#.*$/, '').trim();
-		if (line.length === 0 || line.startsWith('#') || line.startsWith('-')) { continue; }
-		const withoutMarker = (line.split(';')[0] ?? line).trim();
-		const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(.*)$/.exec(withoutMarker);
-		if (m?.[1] === undefined) { continue; }
-		const [, name, , rest] = m;
-		// '==2.*' is pip's wildcard match syntax, not an exact pin -- a '*'
-		// anywhere in the version makes it a range, however it is spelled.
-		const isExactPin = /^==\s*[^,;\s*]+$/.test((rest ?? '').trim());
-		if (!isExactPin) {
-			uncertain.push(`${name}: version-uncertain (${line})`);
-		}
-	}
-	return uncertain;
-}

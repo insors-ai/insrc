@@ -268,6 +268,10 @@ export interface ObserverCheckpoint {
   /** Transcript rows the observer had persisted when this checkpoint was saved — a replaying pass
    * truncates back to this length before re-appending, so re-ingested events never duplicate rows. */
   readonly transcriptLen?: number | undefined;
+  /** Set when this checkpoint's save DISCARDED destination rows: the replay cut index. The cut is
+   * authoritative for [replayFrom, ...) — a stale other-root copy's rows there are never
+   * resurrected into reads, even when trimming that copy was refused (git guard). */
+  readonly replayFrom?: number | undefined;
 }
 
 /** A turn still being read from the session output file. */
@@ -842,6 +846,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const extra = surplusRows(fromSrc.transcript, inDest.transcript);
     if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
   };
+  /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
+   * object (the common case after a handoff seeded a clone) skips the O(transcript) union. */
+  const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
     // Retry an outstanding promotion append: until the handoff record is durable, isPromoted
     // does not trust it — re-note on every write so a transient failure is healed.
@@ -943,9 +950,17 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       if (isPromoted(id)) {
         const f = deps.fallback.get(id);
         if (f !== undefined) {
+          const localS = deps.local.get(id);
+          // A persisted replay cut (observerCheckpoint.replayFrom) is authoritative for
+          // [replayFrom, ...): the stale local copy's rows there are DISCARDED — never unioned
+          // back — even when trimming the local copy was refused by its git guard.
+          const cut = f.observerCheckpoint?.replayFrom;
+          if (cut !== undefined && localS !== undefined) {
+            return union(f, { ...localS, transcript: localS.transcript.slice(0, Math.min(cut, localS.transcript.length)) });
+          }
           // While the fallback copy exists, rows added to the local copy after promotion (e.g. by
           // another window) must still be visible.
-          return union(f, deps.local.get(id));
+          return union(f, localS);
         }
         // The fallback copy is gone from get(): suppress the stale local copy ONLY when the
         // fallback LIST omits the id too AND a positive eviction is recorded — a transient
@@ -1012,16 +1027,20 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // O(transcript) per save. The union runs only when the destination is LONGER (a stale
         // object that must not drop another writer's rows) or a cut is explicit.
         const cur = s.get(session.id);
-        if (cur === undefined || cur === session) {
-          // No destination copy, or the supplied object IS the destination's own record — nothing
-          // to reconcile: ordinary saves stay O(1) instead of re-serializing the whole transcript.
+        const last = lastSaved.get(session.id);
+        if (cur === undefined || cur === session || (last !== undefined && last.dest === s && last.obj === session)) {
+          // No destination copy, the supplied object IS the destination's own record, or it was
+          // already reconciled and saved to this destination — nothing to redo: ordinary saves
+          // stay O(1) instead of re-serializing the whole transcript.
           s.save(session, opts);
+          lastSaved.set(session.id, { dest: s, obj: session });
           return;
         }
         const eligible = opts?.replaceFrom !== undefined ? cur.transcript.slice(0, Math.max(0, opts.replaceFrom)) : cur.transcript;
         const extra = surplusRows(eligible, session.transcript);
         const merged = extra.length > 0 ? { ...session, transcript: [...session.transcript, ...extra] } : session;
         s.save(merged, opts);
+        lastSaved.set(session.id, { dest: s, obj: merged });
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

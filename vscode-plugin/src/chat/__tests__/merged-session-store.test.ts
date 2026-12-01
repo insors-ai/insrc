@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFallbackEvictionGuard, createInMemoryChatSessionStore, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, WriteRefusedError, type ChatSession, type ChatSessionStore, type PromotionLog } from '../session-store.js';
 import { createFileChatSessionStore, sessionPaths } from '../session-file-store.js';
+import { fakeSessionFs } from './fake-session-fs.js';
 import { createKnownSessionIds, type ProjectLocalFs } from '../project-local-store.js';
 
 const ids = (prefix: string): { genId: () => string } => {
@@ -862,6 +863,59 @@ test('createVerifiedStore: a replay cut saved into the FALLBACK home also trims 
       ['hi', 'new', 'hi'],
       'the promoted read does NOT resurrect the discarded local segment (the local copy was trimmed)',
     );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times', () => {
+  const fake = fakeSessionFs();
+  const ROOT = '/sessions';
+  const rowsPathOf = (id: string) => `${ROOT}/${id}.rows.ndjson`;
+  let tick = 0;
+  const local = createFileChatSessionStore({ root: ROOT, fs: fake.fs, now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString(), genId: () => `p${++tick}` });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push(row('2026-01-01T00:00:00.000Z'));
+  store.save(held); // first row creates the rows file
+  fake.clear();
+  for (let i = 1; i < 80; i++) {
+    held.transcript.push(row(`2026-01-01T00:00:${String(i).padStart(2, '0')}.000Z`));
+    store.save(held);
+  }
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPathOf(s.id)).length, 0, 'no verified-wrapper save re-read the rows file');
+  assert.equal((fake.files.get(rowsPathOf(s.id)) ?? '').split('\n').filter((l) => l !== '').length, 80, 'all 80 rows persisted');
+});
+
+test('createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut3-'));
+  try {
+    // local store whose writeGuard always refuses (the local root is git-unsafe).
+    const localRaw = createFileChatSessionStore({ root: join(dir, 'local') });
+    const local: ChatSessionStore = { ...localRaw, save: (sess, opts) => { throw new (class extends Error { constructor() { super('refused'); } })(); }, append: () => { throw new Error('refused'); } };
+    // use the file store directly for seeding the local copy, then wrap with a refusing guard
+    const localSeed = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    const base0 = { id: 'c1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    localSeed.save({ ...base0, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] });
+    safe = false; // handoff to fallback
+    store.save(store.get('c1')!); // promoted (fallback seeded complete)
+    assert.ok(promoted.ids().has('c1'));
+    // Replay cut saved into the fallback home, carrying the checkpoint's replayFrom; the local
+    // trim is refused (local.save throws) — the read must still not resurrect 'old'.
+    const fresh = store.get('c1')!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    const toSave: ChatSession = { ...fresh, transcript: [fresh.transcript[0], replacement], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } };
+    store.save(toSave, { replaceFrom: 1 });
+    const rereadFallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    assert.deepEqual(rereadFallback.get('c1')!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'fallback holds the replacement');
+    assert.deepEqual(store.get('c1')!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'promoted read does NOT resurrect the discarded local segment despite the refused trim');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

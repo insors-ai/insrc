@@ -343,9 +343,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       const session = sessionOf(head, rows);
       const rowsStat2 = fs.stat(p.rows);
-      tracked.set(session, { count: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? 0 });
+      tracked.set(session, { count: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
       rowsSeen.set(id, bytes);
-      rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? 0);
+      rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       cache.set(id, { session, headMtimeMs: headStat.mtimeMs });
       return session;
     } catch (err) {
@@ -486,11 +486,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
           stale.add(s);
           if (cache.get(s.id)?.session === s) cache.delete(s.id);
         }
-        // Reconcile against the disk content by OCCURRENCE COUNT (not a set): append only this
-        // object's rows the file does not already hold — a row another writer persisted is not
-        // duplicated (idempotent), while genuinely repeated rows keep their multiplicity.
+        // Reconcile the WHOLE object against the disk content by OCCURRENCE COUNT (not a set):
+        // append only the object's rows the file does not already hold — a row another writer
+        // persisted is not duplicated (idempotent), while a held object that legitimately gained
+        // another identical row (disk [r,x], object [r,r]) still persists its second occurrence.
         const disk = readRows(fs, p.rows, log);
-        fresh = surplusRows(fresh, disk.rows);
+        fresh = surplusRows(s.transcript, disk.rows);
         // head.rows records the PHYSICAL lines on disk (repeats included), so losing a physical
         // line later is always detected as damage — not masked by content counting.
         rowsOnDisk = disk.parsed + fresh.length;
@@ -500,9 +501,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // Advanced as soon as the rows are on disk: a head write that fails below must not make the
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
-    tracked.set(s, { count: s.transcript.length, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? 0 });
+    tracked.set(s, { count: s.transcript.length, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
     rowsSeen.set(s.id, rowsStatAfter?.size ?? 0);
-    rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? 0);
+    rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     writeWhole(fs, p.head, JSON.stringify(headOf(s, now(), rowsOnDisk)));

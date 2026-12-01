@@ -1246,11 +1246,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // checkpoint lacks replayFrom must not clear the destination's persisted marker, or a
         // later stale save would resurrect the discarded rows.
         if (curMark !== undefined) {
-          // Merge, don't replace: the incoming checkpoint's advanced fields (offset, generation,
-          // transcriptLen — supplied by an explicit replay save) win; only the durable cut marker
-          // is forced to the earliest replayFrom so a stale clone cannot clear it.
+          // The AUTHORITATIVE side's checkpoint fields win; only the durable cut marker is forced
+          // to the earliest replayFrom. When the destination is authoritative, a stale incoming
+          // checkpoint (old generation/offset) must not regress the cursor; an explicit replay
+          // save (opts.replaceFrom) keeps the incoming advanced fields.
           const minMark = sessMark !== undefined ? Math.min(curMark, sessMark) : curMark;
-          session.observerCheckpoint = { ...cur.observerCheckpoint!, ...(session.observerCheckpoint ?? {}), replayFrom: minMark };
+          session.observerCheckpoint = curAuthoritative
+            ? { ...(session.observerCheckpoint ?? {}), ...cur.observerCheckpoint!, replayFrom: minMark }
+            : { ...cur.observerCheckpoint!, ...(session.observerCheckpoint ?? {}), replayFrom: minMark };
         }
         // Merge DESTINATION-FIRST (unionRows(eligible, sessionRows)): the rows file keeps disk
         // order, and the saved object must match it — a caller-first merge would leave the cached

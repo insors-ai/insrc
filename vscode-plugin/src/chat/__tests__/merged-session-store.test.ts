@@ -2176,3 +2176,31 @@ test('createVerifiedStore: recovery seed persists an advanced checkpoint even wh
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut88-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    const cpOld = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...base, observerCheckpoint: cpOld }, { replaceFrom: 1 });
+    // Advance the cursor: an explicit replay with gen 2 / offset 99.
+    const fresh = store.get(s.id)!;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 2, offset: 99, selectionSeq: 5, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+    // An ordinary save of the stale clone carrying the OLD checkpoint must not regress the cursor.
+    store.save({ ...base, observerCheckpoint: cpOld });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'generation not regressed by the stale save');
+    assert.equal(reread.observerCheckpoint?.offset, 99, 'offset not regressed by the stale save');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'cut marker kept');
+    assert.deepEqual(reread.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'replacement transcript kept');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

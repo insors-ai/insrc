@@ -217,7 +217,7 @@ Run at 2026-12-01T19:47:54.068Z on commit `efbb522bd`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-12-01T19:28:36.876Z on commit `515114e04`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T19:55:36.422Z on commit `c3caad361`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: PackagedDatedRuntime**
 
@@ -241,4 +241,4 @@ Run at 2026-12-01T19:28:36.876Z on commit `515114e04`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` | 0 | 2 | 7.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` | 0 | 2 | 7.5 s |  |

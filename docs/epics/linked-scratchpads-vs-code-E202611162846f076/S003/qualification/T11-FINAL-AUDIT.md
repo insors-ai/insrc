@@ -39,3 +39,11 @@ Registered validation and final human approval remain separate; no formal pass h
 ## Registered validation after the two fixes
 
 Both requested defects are implemented and verified. TESTS26 records all16task10groups passing; TESTS27 records both task11groups passing, including the Git-free snapshot case. Both transport calls timed out. A late task10round wrote BUILD23 as failed: a pre-existing lazy-CM diagnostic at scratch-find-performance-host.ts:67 still invokes the default action-mode Page.bringToFront path, and actual task10pass had not preceded task11 admission. The human authorized that task11 exception; final override remains pending. No new task11 BUILD outcome was observed after its judge deadline. The exact observed state is in self-review-fix-qualification/registered-gates.json. No manual acceptance flag or human approval was applied.
+
+## Diagnostic-focus correction
+
+The lazy-CM read, typing inspection/setup/status polls and shared Find-control reads now use context-fenced observation; actual clicks/keystrokes keep action mode. Behavioral no-focus/no-input and architecture guard tests pass, including the old expression-only action-path counterexample. Product source/asset bytes are unchanged.
+
+Both search-only preliminary floor/current performance runs passed but are superseded: follow-up inspection found the typing/shared read path still needed correction. After the complete source correction, floor authoring/actions/lifecycle pass. The original133Find rows pass; the40typing samples expose a mandatory failure: median render108.85ms, ordinary p95ack1991.5ms versus1500ms, latest resumed acknowledgement1829.6ms. Current-host qualification was not started after that failure. Raw failure, cleanup and source/runtime identities are retained under diagnostic-focus-complete/. Same-renderer worker-start timing is around1.2s after most ordinary inputs; no cause is claimed, unchanged retry selected, focus artificially restored, sample excluded or budget/clock relaxed.
+
+The requested diagnostic-read source defect is fixed, but build acceptance remains blocked by this latency failure and the previously disclosed historical task-order exception. Final human approval remains pending.

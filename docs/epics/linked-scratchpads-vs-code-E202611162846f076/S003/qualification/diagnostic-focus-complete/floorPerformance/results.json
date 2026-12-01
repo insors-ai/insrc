@@ -1,0 +1,47 @@
+{
+  "runId": "9074299b-0c26-4f64-a5d5-728022eba260",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts",
+      "childId": "9e48008a-9325-4b0c-9d40-a028ca57b46f",
+      "log": ".insrc/tmp/test-harness/runs/9074299b-0c26-4f64-a5d5-728022eba260/0-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s003-build/.insrc/tmp/test-harness/runs/9074299b-0c26-4f64-a5d5-728022eba260/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/9074299b-0c26-4f64-a5d5-728022eba260/cleanup.json",
+  "incomplete": false
+}

@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: native full-bound Find paint navigation and active typing qualification on floor or current
+not ok 1 - native full-bound Find paint navigation and active typing qualification on floor or current
+  ---
+  duration_ms: 88114.792625
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts:1:587'
+  failureType: 'testCodeFailure'
+  error: |-
+    AssertionError [ERR_ASSERTION]: Performance budget failed: median render 108.9ms; p95 ack 1991.5ms
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s003-build/vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts:25:11)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained floor scratch-find-performance-host.ts: /tmp/insrc-scratch-host-YCWYYU
+# Retained floor scratch-editor-performance-host.ts: /tmp/insrc-scratch-host-IwNhyk
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88264.686635

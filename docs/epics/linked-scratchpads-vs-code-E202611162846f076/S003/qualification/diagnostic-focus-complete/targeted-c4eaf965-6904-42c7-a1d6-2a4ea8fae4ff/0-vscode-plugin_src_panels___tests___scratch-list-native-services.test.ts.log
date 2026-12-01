@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: private compiled saved-list daemon and display preserve registry source and observed ownership closure
+ok 1 - private compiled saved-list daemon and display preserve registry source and observed ownership closure
+  ---
+  duration_ms: 602.914031
+  type: 'test'
+  ...
+# Subtest: native fixture log write failure stops and reclaims its owned child instead of crashing the coordinator
+ok 2 - native fixture log write failure stops and reclaims its owned child instead of crashing the coordinator
+  ---
+  duration_ms: 319.167851
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1059.737571

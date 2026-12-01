@@ -2020,5 +2020,61 @@
     "rollback": "Seven hash-verified historical source fixtures checked in as test-only text plus provenance manifest. No git process/history lookup. Git-free source-snapshot test passes under isolated child runner environment.",
     "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification",
     "qualification": "31safety,285offline cases,12floor/current native asset bindings, original133Find/40typing cohorts per host, final7package/audit/typecheck cases pass; no skips. Historical failures remain retained."
-  }
+  },
+  "diagnosticFocusCorrection": {
+    "previousQualification": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-PRE-FOCUS.json",
+      "sha256": "0fd92e8423f86d463c2d8538e0ebe2f07f1b3329c7aa8b39c6da9c043472a6be"
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2"
+      ],
+      "findings": "Epic impact: S001(s1) native source/proof/version/schema/300ms idle/actions/recovery and click-only Send unchanged; S002(s2) saved-only list/index/menu/store unchanged. Only the existing native performance fixture diagnostic switches to context-fenced observation. No runtime/data/IPC/dependency/ownership or UX changes.",
+      "sources": [
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md"
+      ]
+    },
+    "change": "Find lazy-read, typing inspection/setup/status polling and shared Find-control inspections all use context-fenced observe mode. Actual clicks/keystrokes retain their action path. Architecture regression covers all three fixtures, plus behavioral no-focus/no-input tests.",
+    "unitRun": "c4eaf965-6904-42c7-a1d6-2a4ea8fae4ff",
+    "status": "source correction and observer regressions pass; mandatory floor typing latency qualification fails",
+    "unchangedRuntime": {
+      "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "searchOnlyAttempt": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-SEARCH-ONLY-FOCUS.json",
+      "sha256": "e5ff43e70f51d4ef136c7278ee836be5d4047c71fd725caa5eb7a15d88ba9170",
+      "note": "Both performance runs passed, but subsequent call-chain inspection found typing/shared-control read polls still used action mode. Retained as superseded evidence; full correction requalification follows."
+    },
+    "implementationCommits": [
+      "f32e91092",
+      "ba671ab9c"
+    ],
+    "ordinaryReadPaths": [
+      "Find lazy-view existence check",
+      "typing sample inspection/setup/status polling",
+      "shared active-Find before/count reads"
+    ],
+    "floorNativeRun": "3652aa0f-af17-4c47-803b-0d32b390b984",
+    "floorPerformanceRun": "9074299b-0c26-4f64-a5d5-728022eba260",
+    "floorFindPassed": true,
+    "floorTypingPassed": false,
+    "typingMedianRenderMs": 108.8500000089407,
+    "typingP95AckMs": 1991.5,
+    "typingAckBudgetMs": 1500,
+    "latestResumedAckMs": 1829.6000000238419,
+    "currentHost": "Not started for the complete correction: sequence stopped at mandatory floor failure. Earlier search-only runs retained as superseded evidence.",
+    "currentQualificationPassed": false,
+    "remainingHistoricalTaskOrder": "User authorized task11 proceeding without task10actualpass; final override still separate.",
+    "sourceRuntime": "Product source/asset bytes unchanged; only test fixtures and observer regressions changed.",
+    "next": "No unchanged retry or relaxing limits. Investigate the newly exposed pre-validation delay before any fresh qualification attempt."
+  },
+  "currentQualificationPassed": false,
+  "remainingQualificationFailure": "Floor typing p95ack1991.5ms exceeds1500ms after focus-mutating reads were removed; current host withheld."
 }

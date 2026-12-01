@@ -1,0 +1,146 @@
+{
+  "clock": "All differences use the same renderer performance.now clock; no cross-process clock subtraction.",
+  "samples": [
+    {
+      "id": 1,
+      "renderMs": 124.59999999403954,
+      "receiptMs": 131.2000000178814,
+      "ackMs": 2207.2000000178814,
+      "configuredValidationStartAfterInputMs": 874.0
+    },
+    {
+      "id": 2,
+      "renderMs": 116.09999999403954,
+      "receiptMs": 122.2000000178814,
+      "ackMs": 1313.9000000059605,
+      "configuredValidationStartAfterInputMs": 604.5999999940395
+    },
+    {
+      "id": 3,
+      "renderMs": 103.59999999403954,
+      "receiptMs": 109,
+      "ackMs": 1932.0999999940395,
+      "configuredValidationStartAfterInputMs": 1219.300000011921
+    },
+    {
+      "id": 4,
+      "renderMs": 111.5,
+      "receiptMs": 118,
+      "ackMs": 1933.2000000178814,
+      "configuredValidationStartAfterInputMs": 1221.300000011921
+    },
+    {
+      "id": 5,
+      "renderMs": 110.09999999403954,
+      "receiptMs": 116,
+      "ackMs": 1890.0999999940395,
+      "configuredValidationStartAfterInputMs": 1217.0
+    },
+    {
+      "id": 6,
+      "renderMs": 105.09999999403954,
+      "receiptMs": 110.59999999403954,
+      "ackMs": 1979.0999999940395,
+      "configuredValidationStartAfterInputMs": 1259.699999988079
+    },
+    {
+      "id": 7,
+      "renderMs": 109.09999999403954,
+      "receiptMs": 114.59999999403954,
+      "ackMs": 1920.4000000059605,
+      "configuredValidationStartAfterInputMs": 1220.9000000059605
+    },
+    {
+      "id": 8,
+      "renderMs": 111.19999998807907,
+      "receiptMs": 116.90000000596046,
+      "ackMs": 1959.199999988079,
+      "configuredValidationStartAfterInputMs": 1221.2999999821186
+    },
+    {
+      "id": 9,
+      "renderMs": 110.39999997615814,
+      "receiptMs": 116.39999997615814,
+      "ackMs": 1881.7999999821186,
+      "configuredValidationStartAfterInputMs": 1187.5999999940395
+    },
+    {
+      "id": 10,
+      "renderMs": 108.80000001192093,
+      "receiptMs": 114.30000001192093,
+      "ackMs": 1950.5999999940395,
+      "configuredValidationStartAfterInputMs": 1238.4000000059605
+    },
+    {
+      "id": 11,
+      "renderMs": 109.5,
+      "receiptMs": 115.40000000596046,
+      "ackMs": 1910.9000000059605,
+      "configuredValidationStartAfterInputMs": 1224.7999999821186
+    },
+    {
+      "id": 12,
+      "renderMs": 107.7999999821186,
+      "receiptMs": 113.59999999403954,
+      "ackMs": 1991.5,
+      "configuredValidationStartAfterInputMs": 1254.699999988079
+    },
+    {
+      "id": 13,
+      "renderMs": 108.19999998807907,
+      "receiptMs": 113.90000000596046,
+      "ackMs": 1871.699999988079,
+      "configuredValidationStartAfterInputMs": 1190
+    },
+    {
+      "id": 14,
+      "renderMs": 105.30000001192093,
+      "receiptMs": 111.2000000178814,
+      "ackMs": 1931.7000000178814,
+      "configuredValidationStartAfterInputMs": 1236.6000000238419
+    },
+    {
+      "id": 15,
+      "renderMs": 108.7000000178814,
+      "receiptMs": 114.40000000596046,
+      "ackMs": 1946.4000000059605,
+      "configuredValidationStartAfterInputMs": 1235.9000000059605
+    },
+    {
+      "id": 16,
+      "renderMs": 109,
+      "receiptMs": 115.09999999403954,
+      "ackMs": 1923,
+      "configuredValidationStartAfterInputMs": 1222.300000011921
+    },
+    {
+      "id": 17,
+      "renderMs": 108.7000000178814,
+      "receiptMs": 114.30000001192093,
+      "ackMs": 1933.2000000178814,
+      "configuredValidationStartAfterInputMs": 1237.2000000178814
+    },
+    {
+      "id": 18,
+      "renderMs": 108.90000000596046,
+      "receiptMs": 114.40000000596046,
+      "ackMs": 1960.9000000059605,
+      "configuredValidationStartAfterInputMs": 1236.9000000059605
+    },
+    {
+      "id": 19,
+      "renderMs": 108.59999999403954,
+      "receiptMs": 114.09999999403954,
+      "ackMs": 1911.9000000059605,
+      "configuredValidationStartAfterInputMs": 1205.2999999821186
+    },
+    {
+      "id": 20,
+      "renderMs": 103.90000000596046,
+      "receiptMs": 109.40000000596046,
+      "ackMs": 1958.2000000178814,
+      "configuredValidationStartAfterInputMs": 1236.1000000238419
+    }
+  ],
+  "interpretation": "Configured validation starts around1.2s after most ordinary inputs; cause is not established. No unchanged retry, budget waiver, focus restoration or clock/workload change."
+}

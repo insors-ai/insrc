@@ -2,8 +2,8 @@
   "story": "2846f076fd5f785f/s3",
   "ownerTask": "t10",
   "issue": "insors-ai/insrc#430",
-  "updatedAt": "2026-12-01T06:46:20.928167+00:00",
-  "status": "complete diagnostic-focus correction implemented; affected native/latency evidence pending",
+  "updatedAt": "2026-12-01T10:46:17.430698+00:00",
+  "status": "diagnostic-focus source fix verified; mandatory floor typing latency failed1991.5ms against1500ms; current target withheld",
   "complete": false,
   "registeredGateSubmittedForConsolidatedRevision": false,
   "task10Passed": false,
@@ -1523,7 +1523,7 @@
       "sha256": "2aa5ca2e8e609e53360ef7a8e27fa7622d9a90bd3f952c65a2532ea91051bee9"
     }
   },
-  "next": "No unchanged validation retry. Requested fixes are implemented/qualified; remaining diagnostic-focus finding and final human override/approval remain outside completion of these two repairs.",
+  "next": "No unchanged retry or relaxing limits. Investigate the newly exposed pre-validation delay before any fresh qualification attempt.",
   "sourceOnlyDebugProbes": [
     {
       "classification": "source-only temporary debug runs, not qualification",
@@ -1874,7 +1874,7 @@
     },
     "floorNative": {
       "stage": "floorNative",
-      "runId": "9e89666b-f2bc-4415-93e0-b9fb1aeb1096",
+      "runId": "3652aa0f-af17-4c47-803b-0d32b390b984",
       "passed": true,
       "files": 1,
       "counts": {
@@ -1888,107 +1888,107 @@
       "sourceFrozen": true,
       "evidence": [
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/results.json",
-          "sha256": "087a590fa3b024014c7018b7df7d818c2e431642a928e1e1ed5f5fde8e7ad378"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/results.json",
+          "sha256": "0eddc8a808d2726e998f083e9dee19024c674e1221893ecac9fe407bc53c9770"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/cleanup.json",
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/cleanup.json",
           "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/prepared.json",
-          "sha256": "97a044a7d1fc24dfd0aa4e81e7b9a4363ce429d97e4af64b5a568e188988b26f"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/prepared.json",
+          "sha256": "9420fa394ca30963c7438352b04c8e046148b2d7fc12b10bfe7a236528827c72"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/test-0.tap.txt",
-          "sha256": "6b7378e32af8402205e7389237298137760ae4926b9a0374d11f021920808f12"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/test-0.tap.txt",
+          "sha256": "b2f456cb8b41fa78716c669919d400fe26ae9bb6f586f35fbbc8d48d47a1cfcd"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-S002-native-result.json",
-          "sha256": "08e05945e12c1ac54b47ce148fd1804e00cc68937e26f090aad96e832b2a0ac8"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-S002-native-result.json",
+          "sha256": "83b135d29a56b0a8b101a98b89bfcf6798d8fdc1029bbbe68f992fc0120f7335"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-display-cleanup.json",
-          "sha256": "c0636fa4a2c990f7029a8c8167707db0aef5d962ca2a5fcba5ab5ec26de2c6fd"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-display-cleanup.json",
+          "sha256": "30b978a4a2e95286c1a82d073054b3813bc85a71b68f1806d4c49901a9c80363"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-daemon-cleanup.json",
-          "sha256": "837ffad69138c618c407bfe29db10189271f1f28d84dc831a90b8d1a42fce301"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-daemon-cleanup.json",
+          "sha256": "f5f151b6e55757b46feaaad233dfc91dbf34404a3cc61c5ce488c8ef435e7a61"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-S002-native-result.json",
-          "sha256": "53748465267985f15bbd086e9e49e7c3fab6621f0a7814e063911eb537854e8e"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-S002-native-result.json",
+          "sha256": "26ec81aceac7c985e7df4704f060cb6f6abda8117b35b87a395a07539490a0df"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-display-cleanup.json",
-          "sha256": "715c6b052cfce97bef5bb556f35812a69d28ee1b80f75ffd2df028faaf54b4f8"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-display-cleanup.json",
+          "sha256": "072ee90d48d0abb0fe373130caafa3d1a570eec417c13c508d06f5512f775b25"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-daemon-cleanup.json",
-          "sha256": "5200f90c9b5389f02e3b21e3cfc2ab0f145f6d4e336716066a3a3a08c244daba"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-daemon-cleanup.json",
+          "sha256": "e3cd4f725dc74d24bc2aa76eafd22caf38c6fd9b48de6674a8b354fb82703577"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-S002-native-result.json",
-          "sha256": "9a4ec420984223e1938cc7e3e0f18b44978f8a9db4f6801d63b2d540b8e93d07"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-S002-native-result.json",
+          "sha256": "a201e7d0c7b25060bf90957e569ece4db83a8f5d717782b6275f100ae227e951"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-display-cleanup.json",
-          "sha256": "c3f4277a2dad4dba4dfb5b021c08ca76d33b29e85a6af2e465ed9fdd54f3d88e"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-display-cleanup.json",
+          "sha256": "bc7e09524d1095986e3778da298a2e25c9ebefe3b5cb995bdbb8a6014f52deb3"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-daemon-cleanup.json",
-          "sha256": "2709f67990ef162a1257f5bd918663fc2b6f5b584fc8b906656a941cd67ff9cb"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-daemon-cleanup.json",
+          "sha256": "9672f3c8fb4f79b6346698e0a2e3214d090697da50e2de7ee0e9361926899d72"
         }
       ],
       "native": [
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-C1UWFC",
+          "retainedRoot": "/tmp/insrc-scratch-host-P40INx",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-S002-native-result.json",
-              "sha256": "08e05945e12c1ac54b47ce148fd1804e00cc68937e26f090aad96e832b2a0ac8"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-S002-native-result.json",
+              "sha256": "83b135d29a56b0a8b101a98b89bfcf6798d8fdc1029bbbe68f992fc0120f7335"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-display-cleanup.json",
-              "sha256": "c0636fa4a2c990f7029a8c8167707db0aef5d962ca2a5fcba5ab5ec26de2c6fd"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-display-cleanup.json",
+              "sha256": "30b978a4a2e95286c1a82d073054b3813bc85a71b68f1806d4c49901a9c80363"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-C1UWFC-daemon-cleanup.json",
-              "sha256": "837ffad69138c618c407bfe29db10189271f1f28d84dc831a90b8d1a42fce301"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-P40INx-daemon-cleanup.json",
+              "sha256": "f5f151b6e55757b46feaaad233dfc91dbf34404a3cc61c5ce488c8ef435e7a61"
             }
           ]
         },
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-EMzOG5",
+          "retainedRoot": "/tmp/insrc-scratch-host-RfNyWA",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-S002-native-result.json",
-              "sha256": "53748465267985f15bbd086e9e49e7c3fab6621f0a7814e063911eb537854e8e"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-S002-native-result.json",
+              "sha256": "26ec81aceac7c985e7df4704f060cb6f6abda8117b35b87a395a07539490a0df"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-display-cleanup.json",
-              "sha256": "715c6b052cfce97bef5bb556f35812a69d28ee1b80f75ffd2df028faaf54b4f8"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-display-cleanup.json",
+              "sha256": "072ee90d48d0abb0fe373130caafa3d1a570eec417c13c508d06f5512f775b25"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-EMzOG5-daemon-cleanup.json",
-              "sha256": "5200f90c9b5389f02e3b21e3cfc2ab0f145f6d4e336716066a3a3a08c244daba"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-RfNyWA-daemon-cleanup.json",
+              "sha256": "e3cd4f725dc74d24bc2aa76eafd22caf38c6fd9b48de6674a8b354fb82703577"
             }
           ]
         },
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-hXiRUG",
+          "retainedRoot": "/tmp/insrc-scratch-host-VOQBtu",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-S002-native-result.json",
-              "sha256": "9a4ec420984223e1938cc7e3e0f18b44978f8a9db4f6801d63b2d540b8e93d07"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-S002-native-result.json",
+              "sha256": "a201e7d0c7b25060bf90957e569ece4db83a8f5d717782b6275f100ae227e951"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-display-cleanup.json",
-              "sha256": "c3f4277a2dad4dba4dfb5b021c08ca76d33b29e85a6af2e465ed9fdd54f3d88e"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-display-cleanup.json",
+              "sha256": "bc7e09524d1095986e3778da298a2e25c9ebefe3b5cb995bdbb8a6014f52deb3"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/floorNative/insrc-scratch-host-hXiRUG-daemon-cleanup.json",
-              "sha256": "2709f67990ef162a1257f5bd918663fc2b6f5b584fc8b906656a941cd67ff9cb"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorNative/insrc-scratch-host-VOQBtu-daemon-cleanup.json",
+              "sha256": "9672f3c8fb4f79b6346698e0a2e3214d090697da50e2de7ee0e9361926899d72"
             }
           ]
         }
@@ -2060,13 +2060,13 @@
     },
     "floorPerformance": {
       "stage": "floorPerformance",
-      "runId": "005536d8-7c3e-481b-a3af-8a6a51bea279",
-      "passed": true,
+      "runId": "9074299b-0c26-4f64-a5d5-728022eba260",
+      "passed": false,
       "files": 1,
       "counts": {
         "tests": 1,
-        "pass": 1,
-        "fail": 0,
+        "pass": 0,
+        "fail": 1,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0
@@ -2074,78 +2074,78 @@
       "sourceFrozen": true,
       "evidence": [
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/results.json",
-          "sha256": "f955bc1701c5b46aa04137e005d16a333a0c58ea397b28a745e9d428c0f3d526"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/results.json",
+          "sha256": "d615f50ea87f695ccdae05ec6da2a3abf347a64f8e062d36c28374572395456b"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/cleanup.json",
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/cleanup.json",
           "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/prepared.json",
-          "sha256": "4e7de7f4cf47d0613ff6a5bd21d7e814e06328ed57ce3db118f784cd666fa5bb"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/prepared.json",
+          "sha256": "a21cf06623fd728a8573787e543abd1736aac1a14937423f304406a06d606f90"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/test-0.tap.txt",
-          "sha256": "ce13423d8c2473065053a04960c9b18435b04272b092a163e4116bc48b04b36f"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/test-0.tap.txt",
+          "sha256": "9f6fc54662cab1af0d1165ae39abc8fcb8d3072344f5569fb574ada0af2a2346"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
-          "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-S003-performance-result.json",
+          "sha256": "04037ac038b8b0f673ea8645d4f2c8351e3b931d331acc1c2e8e121fe8118c96"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
-          "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-performance.json",
+          "sha256": "dfda52ea6c950030c748d80a2156d9b3e318ae753b86793eb84c87a863aad5fe"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
-          "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-display-cleanup.json",
+          "sha256": "ebee72891bcdbce35bb267796e9820fe594d9e07be6093793d073dd6da830741"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
-          "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-S003-performance-result.json",
+          "sha256": "a45c3b77871964ee749d96e34c611159dfacf2058b437c8460243af01e1e8b7a"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
-          "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-find-performance.json",
+          "sha256": "e812327a6b357b5eaa21395c62fee70367a79147866d0c122943dfd45b64a36b"
         },
         {
-          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
-          "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-display-cleanup.json",
+          "sha256": "14c31a52e01d9f009d7810c86c1814935e649de449b814226aefcd5c7bc478e3"
         }
       ],
       "native": [
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-sVfuVv",
+          "retainedRoot": "/tmp/insrc-scratch-host-IwNhyk",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-S003-performance-result.json",
-              "sha256": "01ec3564757f14d4e0a22599e476207fc4982abe0a21126c956c2844a6cd61c5"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-S003-performance-result.json",
+              "sha256": "04037ac038b8b0f673ea8645d4f2c8351e3b931d331acc1c2e8e121fe8118c96"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-performance.json",
-              "sha256": "b99e913fd328272a7018e011a9f1e9f7e694242e4caebd721ed3d53ef0367103"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-performance.json",
+              "sha256": "dfda52ea6c950030c748d80a2156d9b3e318ae753b86793eb84c87a863aad5fe"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-sVfuVv-display-cleanup.json",
-              "sha256": "806faadcbcc9227d04e4f78d1e8e470eaa786b0ce8890274a49cfd7af88a1961"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-IwNhyk-display-cleanup.json",
+              "sha256": "ebee72891bcdbce35bb267796e9820fe594d9e07be6093793d073dd6da830741"
             }
           ]
         },
         {
-          "retainedRoot": "/tmp/insrc-scratch-host-zP4Sjd",
+          "retainedRoot": "/tmp/insrc-scratch-host-YCWYYU",
           "files": [
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-S003-performance-result.json",
-              "sha256": "699f8fb08cab2a48dd41133b5a67347e07d667a7bf705c187ba7726983ed2ba6"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-S003-performance-result.json",
+              "sha256": "a45c3b77871964ee749d96e34c611159dfacf2058b437c8460243af01e1e8b7a"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-find-performance.json",
-              "sha256": "ac1b943b7b5d08ec84bcf3e4b41d48eb4516b8728167a3151f89df91115100dd"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-find-performance.json",
+              "sha256": "e812327a6b357b5eaa21395c62fee70367a79147866d0c122943dfd45b64a36b"
             },
             {
-              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-qualification/floorPerformance/insrc-scratch-host-zP4Sjd-display-cleanup.json",
-              "sha256": "1e1775e48c752f5a607a724598b53aae35c65b7e9b3244674732d64bfa74dc3e"
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/floorPerformance/insrc-scratch-host-YCWYYU-display-cleanup.json",
+              "sha256": "14c31a52e01d9f009d7810c86c1814935e649de449b814226aefcd5c7bc478e3"
             }
           ]
         }
@@ -2992,7 +2992,7 @@
     },
     "change": "Find lazy-read, typing inspection/setup/status polling and shared Find-control inspections all use context-fenced observe mode. Actual clicks/keystrokes retain their action path. Architecture regression covers all three fixtures, plus behavioral no-focus/no-input tests.",
     "unitRun": "c4eaf965-6904-42c7-a1d6-2a4ea8fae4ff",
-    "status": "complete call-chain correction implemented; both-host native and latency requalification pending",
+    "status": "source correction and observer regressions pass; mandatory floor typing latency qualification fails",
     "unchangedRuntime": {
       "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
       "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
@@ -3003,6 +3003,28 @@
       "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-SEARCH-ONLY-FOCUS.json",
       "sha256": "e5ff43e70f51d4ef136c7278ee836be5d4047c71fd725caa5eb7a15d88ba9170",
       "note": "Both performance runs passed, but subsequent call-chain inspection found typing/shared-control read polls still used action mode. Retained as superseded evidence; full correction requalification follows."
-    }
+    },
+    "implementationCommits": [
+      "f32e91092",
+      "ba671ab9c"
+    ],
+    "ordinaryReadPaths": [
+      "Find lazy-view existence check",
+      "typing sample inspection/setup/status polling",
+      "shared active-Find before/count reads"
+    ],
+    "floorNativeRun": "3652aa0f-af17-4c47-803b-0d32b390b984",
+    "floorPerformanceRun": "9074299b-0c26-4f64-a5d5-728022eba260",
+    "floorFindPassed": true,
+    "floorTypingPassed": false,
+    "typingMedianRenderMs": 108.8500000089407,
+    "typingP95AckMs": 1991.5,
+    "typingAckBudgetMs": 1500,
+    "latestResumedAckMs": 1829.6000000238419,
+    "currentHost": "Not started for the complete correction: sequence stopped at mandatory floor failure. Earlier search-only runs retained as superseded evidence.",
+    "currentQualificationPassed": false,
+    "remainingHistoricalTaskOrder": "User authorized task11 proceeding without task10actualpass; final override still separate.",
+    "sourceRuntime": "Product source/asset bytes unchanged; only test fixtures and observer regressions changed.",
+    "next": "No unchanged retry or relaxing limits. Investigate the newly exposed pre-validation delay before any fresh qualification attempt."
   }
 }

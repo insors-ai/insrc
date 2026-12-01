@@ -128,3 +128,11 @@ Current evidence: T10-CONSOLIDATED-QUALIFICATION.json, self-review-fix-qualifica
 Old historical floor952.2/989.3ms cause remains unverified, with prior explicit user residual-risk instruction preserved. This is not a performance waiver or a claim to have diagnosed that old cause. Both registered task10timeouts and task11failed rounds remain history. Approved ISSUE-ccf85890d1e5dd27 is deferred to another session. Final human BUILD approval is pending; tests/evidence do not manufacture formal task acceptance.
 
 Registered outcome: TESTS26 all16task10groups passed; late BUILD23 task10failed for the remaining diagnostic-focus read and historical task ordering. TESTS27 both task11groups passed; task11 transport timed out without a new BUILD observed beyond its judge deadline. See self-review-fix-qualification/registered-gates.json. Requested repairs are verified; no formal acceptance or human approval is claimed.
+
+## Diagnostic-focus correction
+
+The lazy-CM read, typing inspection/setup/status polls and shared Find-control reads now use context-fenced observation; actual clicks/keystrokes keep action mode. Behavioral no-focus/no-input and architecture guard tests pass, including the old expression-only action-path counterexample. Product source/asset bytes are unchanged.
+
+Both search-only preliminary floor/current performance runs passed but are superseded: follow-up inspection found the typing/shared read path still needed correction. After the complete source correction, floor authoring/actions/lifecycle pass. The original133Find rows pass; the40typing samples expose a mandatory failure: median render108.85ms, ordinary p95ack1991.5ms versus1500ms, latest resumed acknowledgement1829.6ms. Current-host qualification was not started after that failure. Raw failure, cleanup and source/runtime identities are retained under diagnostic-focus-complete/. Same-renderer worker-start timing is around1.2s after most ordinary inputs; no cause is claimed, unchanged retry selected, focus artificially restored, sample excluded or budget/clock relaxed.
+
+The requested diagnostic-read source defect is fixed, but build acceptance remains blocked by this latency failure and the previously disclosed historical task-order exception. Final human approval remains pending.

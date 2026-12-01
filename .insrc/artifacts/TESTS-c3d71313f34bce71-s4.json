@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "9d01494f52d3c48d751d6bb385c439fbe03042b3604d9d744f81ade3ce513b69",
+        "at": "2026-12-01T10:17:28.519Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "createdAt": "2026-12-01T10:04:31.504Z",
+    "updatedAt": "2026-12-01T10:17:28.497Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t3",
+        "commit": "6e63b8851",
+        "ranAt": "2026-12-01T10:17:28.497Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "missing-runtime-store-resolver-fails-before-launch",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "startup guard and exclusive data lease",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+                "title": "daemon data lease excludes separate processes survives GC and releases only on owner exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "thin-entry-guard-runs-before-path-capture-db-imports-and-live-store-declaration",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "exclusive-data-lease-held-until-all-store-workers-close-or-actual-exit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+                "title": "daemon data lease waits for every store and worker closure and coalesces disposal",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+                "title": "unconfirmed store closure retains original lease and rejects competing startup",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "delayed-child-revalidates-live-admission-before-spawn-lease-and-store-open",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "delayed spawn and pre-lease actors cannot launch from durable admission after manager exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owner-loss-before-final-grant-denies-start-owner-loss-after-grant-retains-single-owner",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "manager loss after lease but before final grant denies stores and releases only at child exit",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/live-admission.test.ts",
+                "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "receipt-selected-private-runtime-and-bound-ready-evidence-no-path-tools-node-or-sync-build",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-boot.test.ts",
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Surrounding regression selector: src/daemon/__tests__/lifecycle-wiring.test.ts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/lifecycle-wiring.test.ts",
+                "title": "the daemon approve handler and review-decision step use the repository's durable LifecycleService, refuse a head ahead of its log, use the request's person actor or insrc:approval, and a repository whose registry entry cannot be created is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Surrounding regression selector: src/daemon/__tests__/lifecycle-adopt-wiring.test.ts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/lifecycle-adopt-wiring.test.ts",
+                "title": "an approved artifact redrafted by a raw content write is approved again through the daemon approve handler",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/lifecycle-adopt-wiring.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 762,
+            "titles": [
+              {
+                "title": "an approved artifact redrafted by a raw content write is approved again through the daemon approve handler",
+                "result": "pass"
+              },
+              {
+                "title": "the review-decision step approves a redrafted head at the new revision, with no head-ahead-of-log",
+                "result": "pass"
+              },
+              {
+                "title": "a redraft by the design-run writer and a revise by resolve-comment each end approved through the service",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/lifecycle-wiring.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 527,
+            "titles": [
+              {
+                "title": "the daemon approve handler and review-decision step use the repository's durable LifecycleService, refuse a head ahead of its log, use the request's person actor or insrc:approval, and a repository whose registry entry cannot be created is refused",
+                "result": "pass"
+              },
+              {
+                "title": "one registry entry per repository however its path is written, and a single-artifact approval uses the repository the artifact sits in, not the environment's",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-boot.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 55849,
+            "titles": [
+              {
+                "title": "installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1955,
+            "titles": [
+              {
+                "title": "daemon data lease excludes separate processes survives GC and releases only on owner exit",
+                "result": "pass"
+              },
+              {
+                "title": "daemon data lease waits for every store and worker closure and coalesces disposal",
+                "result": "pass"
+              },
+              {
+                "title": "unconfirmed store closure retains original lease and rejects competing startup",
+                "result": "pass"
+              },
+              {
+                "title": "daemon data lease rejects unsafe roots and never allocates enrollment or follows links",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/live-admission.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5545,
+            "titles": [
+              {
+                "title": "live launch admission requires ordered one-use barriers and an exact current session",
+                "result": "pass"
+              },
+              {
+                "title": "delayed spawn and pre-lease actors cannot launch from durable admission after manager exit",
+                "result": "pass"
+              },
+              {
+                "title": "manager loss after lease but before final grant denies stores and releases only at child exit",
+                "result": "pass"
+              },
+              {
+                "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              },
+              {
+                "title": "replaced durable admission revision and cancellation revoke later live barriers",
+                "result": "pass"
+              },
+              {
+                "title": "invalid capability oversized frames and client cancellation cannot consume live admission",
+                "result": "pass"
+              },
+              {
+                "title": "final store grant requires the actual retained lease for the selected installation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

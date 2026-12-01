@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "9220fcd8c86332ab6946f2e34e6aca54dfb00d748639d5445b2792dd230301d8",
+        "at": "2026-12-01T10:18:24.632Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-1b1dc881-87ec-48cd-b244-25d898039534",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T10:04:31.504Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "revision": 2,
+    "updatedAt": "2026-12-01T10:17:28.497Z",
+    "authoredBy": "controller",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t3",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: S1 defines shared external Node, release identity and control ownership. S2 uses the same app-only receipt and runtime contract for development payloads. S3 owns dependency consent and Ollama, outside daemon boot. T3 gates the actual compiled application, PATHS evaluation, native storage imports and store-owner declaration on the installed receipt, pinned process and live grant after native lease acquisition. The macOS host fixture reaches the real declaration, checks every readiness field and verifies unused PATH and release-local fallback traps; normal application publication follows listener readiness. No VM ran.",
+    "testRecord": {
+      "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t3.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/boot-steering-refresh.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/config-boot-reconcile.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-boot-dependencies.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-boot.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/schema-migrations.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/shutdown-store-failure.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/application.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-boot.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/review-retirement-runtime.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/subsystem-scheduling.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/config/__tests__/repo-config.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/team/__tests__/signoff-registration.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T10:17:28.497Z"
+      }
+    ],
+    "commit": "6e63b8851"
+  },
+  "citations": []
+}

@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: real production Find rollback restore and old codec refusal preserve note and recovery bytes
+not ok 1 - real production Find rollback restore and old codec refusal preserve note and recovery bytes
+  ---
+  duration_ms: 3394.904294
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:1:1159'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: oldCodec: unexpected admission {"type":"editor-initialized","paneSessionId":"rollback_datedEmpty_oldCodec","success":true,"message":""}
+        at http://127.0.0.1:34445/fixture.js:30:56</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    http://127.0.0.1:34445/fixture.js:30:56</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:42:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: rollback qualification runs from a Git-free source snapshot
+not ok 2 - rollback qualification runs from a Git-free source snapshot
+  ---
+  duration_ms: 3647.95429
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:1:6045'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+    TAP version 13
+    # Subtest: real production Find rollback restore and old codec refusal preserve note and recovery bytes
+    not ok 1 - real production Find rollback restore and old codec refusal preserve note and recovery bytes
+      ---
+      duration_ms: 3295.798593
+      type: 'test'
+      location: '/tmp/insrc-rollback-gitless-KVGsnD/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:1:1159'
+      failureType: 'testCodeFailure'
+      error: |-
+        <pre id="scratch-error">Error: oldCodec: unexpected admission {"type":"editor-initialized","paneSessionId":"rollback_datedEmpty_oldCodec","success":true,"message":""}
+            at http://127.0.0.1:45991/fixture.js:30:56</pre>
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        http://127.0.0.1:45991/fixture.js:30:56</pre>
+        runScratchBrowser (/tmp/insrc-rollback-gitless-KVGsnD/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async TestContext.<anonymous> (/tmp/insrc-rollback-gitless-KVGsnD/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:42:16)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..1
+    # tests 1
+    # suites 0
+    # pass 0
+    # fail 1
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 3475.383272
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts:69:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7224.565124

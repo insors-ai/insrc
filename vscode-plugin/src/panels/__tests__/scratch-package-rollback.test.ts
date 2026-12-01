@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {datedRollbackSources} from './fixtures/scratch-dated-rollback-source.js';
 import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync,readdirSync,cpSync,symlinkSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -24,15 +25,17 @@ test('real production Find rollback restore and old codec refusal preserve note 
  const recovery=new ScratchRecoveryStore(recoveryRoot,{windowSessionId:'rollback_window'});
  const draft={type:'draft' as const,paneSessionId:'rollback_pane',draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:scratchDigest(source),apply:false,markdown:source+'\nRetained unsaved.\n'};
  await recovery.retain(uri,draft);const before=await recovery.list(uri);
+ const datedRetained=[];
+ for(const scenario of datedRollbackSources){const file=join(dir,scenario.name+'.md');writeFileSync(file,scenario.source);const datedUri=new URL('file://'+file).href;await recovery.retain(datedUri,{...draft,baseDigest:scratchDigest(scenario.source),markdown:scenario.source+'\nComplete unsaved draft.\n'});datedRetained.push({file,uri:datedUri,source:scenario.source,records:await recovery.list(datedUri)});}
  const recoveryBytes=Object.fromEntries(readdirSync(recoveryRoot).map(name=>[name,readFileSync(join(recoveryRoot,name))]));
  try{
   const entry=join(root,'vscode-plugin/src/panels/scratch-editor-webview.ts');
   const priorSources:Record<string,string>={};
   for(const [name,revision,match] of [
    ['rollback',previousFind,(path:string)=>path==='vscode-plugin/src/panels/scratch-editor-webview.ts'||/vscode-plugin\/src\/panels\/scratch-find[^/]*\.ts$/.test(path)],
-   ['legacy',oldCodec,(path:string)=>path==='vscode-plugin/src/panels/scratch-markdown-codec.ts'],
+   ['legacy',oldCodec,(path:string)=>path==='vscode-plugin/src/panels/scratch-markdown-codec.ts'||path==='vscode-plugin/src/panels/scratch-markdown.ts'||path==='vscode-plugin/src/panels/scratch-editor-webview.ts'||/vscode-plugin\/src\/panels\/scratch-find[^/]*\.ts$/.test(path)],
   ] as const){
-   await build({entryPoints:[entry],outfile:join(dir,name+'.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',globalName:name==='rollback'?'RollbackScratchEditor':'LegacyScratchEditor',loader:{'.woff':'file','.woff2':'file','.ttf':'file','.svg':'dataurl'},logLevel:'silent',plugins:[{name:'pinned-historical-source',setup(builder){builder.onLoad({filter:/\.ts$/},args=>{const path=relative(root,resolve(args.path));if(!match(path))return;const record=baseline.sources.find(s=>s.revision===revision&&s.path===path);assert.ok(record,`Missing historical source ${revision}:${path}`);const contents=readFileSync(join(baselineRoot,record.fixture),'utf8');assert.equal(scratchDigest(contents),record.sha256,record.fixture);priorSources[`${revision}:${path}`]=record.sha256;return{contents,loader:'ts',resolveDir:resolve(args.path,'..')};});}}]});
+   await build({entryPoints:[entry],outfile:join(dir,name+'.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',globalName:name==='rollback'?'RollbackScratchEditor':'LegacyScratchEditor',loader:{'.woff':'file','.woff2':'file','.ttf':'file','.svg':'dataurl'},logLevel:'silent',plugins:[{name:'pinned-historical-source',setup(builder){builder.onLoad({filter:/\.ts$/},args=>{const path=relative(root,resolve(args.path));if(!match(path))return;const selectedRevision=name==='legacy'&&(path==='vscode-plugin/src/panels/scratch-editor-webview.ts'||/vscode-plugin\/src\/panels\/scratch-find[^/]*\.ts$/.test(path))?previousFind:revision;const record=baseline.sources.find(s=>s.revision===selectedRevision&&s.path===path);assert.ok(record,`Missing historical source ${revision}:${path}`);const contents=readFileSync(join(baselineRoot,record.fixture),'utf8');assert.equal(scratchDigest(contents),record.sha256,record.fixture);priorSources[`${selectedRevision}:${path}`]=record.sha256;return{contents,loader:'ts',resolveDir:resolve(args.path,'..')};});}}]});
   }
   await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-package-rollback-browser.ts',import.meta.url))],outfile:join(dir,'fixture.js'),bundle:true,platform:'browser',format:'iife',logLevel:'silent'});
   const nonce='rollback_nonce';let html=scratchEditorHtml({script:'vscode-webview://fixture/editor.js',style:'vscode-webview://fixture/editor.css',cspSource:'vscode-webview://fixture'},nonce);
@@ -42,10 +45,12 @@ test('real production Find rollback restore and old codec refusal preserve note 
   const result=JSON.parse(match[1]!.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&#39;',"'").replaceAll('&amp;','&'));
   assert.deepEqual(result.rows.map(({name,admitted,noWrite}:any)=>({name,admitted,noWrite})),[{name:'current',admitted:true,noWrite:true},{name:'rollbackFind',admitted:true,noWrite:true},{name:'oldCodec',admitted:false,noWrite:true},{name:'restored',admitted:true,noWrite:true}]);
   assert.deepEqual(result.violations,[]);assert.equal(result.source,source);
+  for(const scenario of datedRollbackSources){const actual=result.dated.find((r:any)=>r.name===scenario.name);assert.ok(actual);assert.equal(actual.source,scenario.source);assert.deepEqual(actual.rows.map(({name,admitted,noWrite}:any)=>({name,admitted,noWrite})),[{name:'current',admitted:true,noWrite:true},{name:'rollbackFind',admitted:true,noWrite:true},{name:'oldCodec',admitted:scenario.oldCodec,noWrite:true},{name:'restored',admitted:true,noWrite:true}]);}
   assert.equal(readFileSync(note,'utf8'),source);
   assert.deepEqual(await new ScratchRecoveryStore(recoveryRoot).list(uri),before,'recovery remains readable across fresh ownership, never rewritten or replayed');
+  for(const dated of datedRetained){assert.equal(readFileSync(dated.file,'utf8'),dated.source);assert.deepEqual(await new ScratchRecoveryStore(recoveryRoot).list(dated.uri),dated.records);}
   assert.deepEqual(Object.fromEntries(readdirSync(recoveryRoot).map(name=>[name,readFileSync(join(recoveryRoot,name))])),recoveryBytes,'exact recovery filenames/bytes retained');
-  const evidence=process.env['INSRC_SCRATCH_ROLLBACK_EVIDENCE'];if(evidence)writeFileSync(evidence,JSON.stringify({previousFind,oldCodec,priorSources,result,noteSha256:scratchDigest(source),recovery:before,scope:'Browser integration rollback and restore with unchanged current serializer/proof workers; separate actual old configured-codec refusal. No installer downgrade or performance qualification.'},null,2));
+  const evidence=process.env['INSRC_SCRATCH_ROLLBACK_EVIDENCE'];if(evidence)writeFileSync(evidence,JSON.stringify({previousFind,oldCodec,priorSources,result,datedSources:datedRollbackSources.map(s=>({name:s.name,sha256:scratchDigest(s.source),oldCodec:s.oldCodec})),datedRecovery:'Complete source and unsaved draft records retain exact filenames and bytes',noteSha256:scratchDigest(source),recovery:before,scope:'Browser integration rollback and restore with unchanged current serializer/proof workers; separate actual old configured-codec refusal. No installer downgrade or performance qualification.'},null,2));
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 

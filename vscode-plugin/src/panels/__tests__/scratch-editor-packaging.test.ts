@@ -55,6 +55,7 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
       assert.equal(output.imports.filter(i => i.external).length, 0, name);
     }
     assert.ok(!Object.keys(analysis.metafile.inputs).some(path => path.includes('/llm-providers/')), 'no library cloud providers bundled');
+    const currentBrowserAssets = Object.fromEntries(['editor.js','editor.css','validator.js','find-worker.js'].map(name => [`scratch-editor/${name}`,createHash('sha256').update(readFileSync(join(dir,'inspect',name))).digest('hex')]));
     // This second analysis build is test instrumentation, not package content.
     rmSync(join(dir, 'inspect'), { recursive: true, force: true });
     // Snapshot the actual production package and its selected runtime files.
@@ -115,13 +116,15 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
     for (const [name, bytes] of archived) if (name.endsWith('.js')) {
       assert.doesNotMatch(bytes.toString('utf8'), /__scratchIdleProbe|__scratchPerfWorker|__scratchFindTrace|__findSampleObserver|__findEdges|__findPerf|__findResource|__insrc_result|__savedDeleteButton|__savedPerf|__savedSearchInput|__scratchFindNativeProbe|__scratchNativeEvents|__scratchPerf|retirement-entered|candidate-probe|Fixture accept delivery failed|insrc-qualification/, `${name}: fixture instrumentation must not ship`);
     }
-    const qualification = JSON.parse(readFileSync(join(root, '../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json'), 'utf8'));
+    // S003's immutable native qualification describes older runtime bytes.
+    // This audit binds the actual current archive to a fresh independent build;
+    // final both-host native binding is recorded separately by S004/task10.
     const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
     const assetHashes: Record<string, string> = {};
-    for (const [name, expected] of Object.entries(qualification.qualifiedBrowserAssets)) {
+    for (const [name, expected] of Object.entries(currentBrowserAssets)) {
       const key = `extension/out/${name}`;
       const bytes = archived.get(key); assert.ok(bytes, key);
-      assetHashes[name] = hash(bytes); assert.equal(hash(bytes), expected, `${name}: native-qualified production bytes`);
+      assetHashes[name] = hash(bytes); assert.equal(hash(bytes), expected, `${name}: current reproducible production bytes`);
     }
     // Load the actual VSCE archive worker under its shipped CJS package marker.
     // The native fixture targets node22; this release wrapper targets node20.
@@ -132,7 +135,8 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
     let corpusCases = 0;
     try {
       await executor.client.ready;
-      for (const source of [...supportedScratchMarkdown, ...unsupportedScratchMarkdown]) {
+      const dated = '# Portable dated\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\n<br />\n';
+      for (const source of [...supportedScratchMarkdown, ...unsupportedScratchMarkdown, dated, dated.replaceAll('\n','\r\n'), dated.replace('<br />','<br onload="x" />')]) {
         const draft = source + (source.includes('\r\n') ? '\r\nAdded text.\r\n' : '\nAdded text.\n');
         const expected = checkScratchMarkdownEdit(source, draft, scratchSourceCodec, scratchSourceCodec.parse(draft));
         const result = await executor.client.run({source, draft, baseKey:`${++corpusCases}:${scratchDigest(source)}`});

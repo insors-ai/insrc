@@ -1,0 +1,51 @@
+{
+  "task": "s4/t9",
+  "status": "self-check passed; registered gate pending",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": {
+      "s1": "Reuses existing local VSIX packaging/CSP and independent host-worker ticket/executor tests; current source proof/ownership remains unchanged.",
+      "s2": "No saved-list protocol, caps, indexing or source-byte migration changes.",
+      "s3": "Reuses existing committed portable Find/codec rollback fixtures. Historical S003 native/performance records remain unchanged and are not current byte qualification."
+    },
+    "sources": [
+      "S004/LLD.md",
+      "S004/PLAN.md",
+      "S001/BUILD.md",
+      "S002/BUILD.md",
+      "S003/BUILD.md"
+    ]
+  },
+  "passingEvidence": {
+    "packageRun": "2bedffe7-2672-4fe3-9fd0-22a51ed98dca (package file passes; initial rollback profile fails retained)",
+    "rollbackRun": "731f2049-e9bb-4ad2-80f5-67872890b002 (both checkout and Git-free snapshot pass)",
+    "archive": {
+      "path": "/tmp/.insrc/scratchpad-s004-qualified.vsix",
+      "sha256": "e839d76c268662df13fc70fd95a48ecd177dbadd39554550f7e722e420bc88bd"
+    },
+    "freeze": "T9-FREEZE.json"
+  },
+  "checks": [
+    "Actual VSCE archive inspected, required fixed local assets/worker bytes equal current reproducible production builds, no test instrumentation or cloud provider imports, compatible locked dependency graph.",
+    "Executed actual archived host worker against full original supported/hostile corpus plus LF/CRLF dated empty bodies and hostile HTML; ticket identity/accept/confirm/consume/discard/invalidate checks retained.",
+    "Portable historical webview/Find/codec/admission fixtures have committed SHA provenance; consuming Git-free snapshot does not call Git.",
+    "Old components read plain dated Markdown without mutation; old closed admission refuses canonical empty-body marker with precise warning. Current renderer restoration reads original source unchanged.",
+    "Exact on-disk source and complete unsaved recovery record filenames/bytes retained for ordinary and empty dated sources.",
+    "Current packaged browser assets and raw independent native-worker bytes are separately frozen before task10/11."
+  ],
+  "retainedFailures": [
+    "Initial codec-only rollback profile unexpectedly accepted empty marker because it retained current admission/editor. Corrected qualification to pinned historical admission and webview/Find sources.",
+    "Next run correctly refused marker but original fixture expected whitespace-fidelity reason; added exact historical unsupported-markup reason for that scenario, retaining original precise refusal assertion."
+  ],
+  "limits": [
+    "Component rollback qualification, not an installer downgrade or claim of running an entire historical dependency graph.",
+    "Both-host native interaction/accessibility and fullbound timing remain task10/11.",
+    "Native fixture raw worker and shipped CJS-banner wrapper differ; both are separately executed/bound, never normalized to claim equality.",
+    "LLD companion attachment metadata remains pending; files are committed."
+  ]
+}

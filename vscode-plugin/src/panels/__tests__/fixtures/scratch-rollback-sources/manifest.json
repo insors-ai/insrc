@@ -1,5 +1,5 @@
 {
-  "description": "Immutable historical source for Find-only rollback and precise pre-repair configured-codec refusal; current dependencies and proof workers are retained. No Git invocation is required to consume these fixtures.",
+  "description": "Immutable committed historical webview/Find, configured codec and closed admission sources. Consumer needs no Git. Supporting current dependencies/proof workers retained; this is component rollback/refusal qualification, not an installer downgrade.",
   "sources": [
     {
       "revision": "97fbce363a4dd0760596ef6567eabc0fb7af3d82",
@@ -42,6 +42,12 @@
       "path": "vscode-plugin/src/panels/scratch-markdown-codec.ts",
       "fixture": "legacy-scratch-markdown-codec.ts.txt",
       "sha256": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
+    },
+    {
+      "revision": "ba787735a2fbdabf16caa182b2238749b377f521",
+      "path": "vscode-plugin/src/panels/scratch-markdown.ts",
+      "fixture": "legacy-scratch-markdown.ts.txt",
+      "sha256": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7"
     }
   ]
 }

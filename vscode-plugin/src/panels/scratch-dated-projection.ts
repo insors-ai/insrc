@@ -9,6 +9,7 @@ export interface ScratchDatedProjectionState {
   readonly generation: number;
   readonly document: ProseNode | undefined;
   readonly shape: ScratchDatedShape | undefined;
+  readonly error?: string | undefined;
 }
 /** Reuse only a single same-paragraph replacement in an already classified
  * entry body. Anything structural, ambiguous or superseded uses the full scan. */
@@ -78,8 +79,12 @@ export class ScratchDatedProjection {
     this.timer = setTimeout(() => {
       this.timer = undefined;
       void this.run(document, generation, base, transaction).catch(() => {
-        // Fail visible: no classification/actions until a later source change.
-        // Native source and independent validation are never affected.
+        // Publish failure for this exact current generation. Never leave an
+        // unexplained pending state or report an obsolete scan's failure.
+        if (!this.stopped && this.version === generation && this.value.document === document) {
+          this.value = { generation, document, shape: undefined, error: 'Day sections could not be prepared. Edit the note or reopen this pane to retry. All content remains visible.' };
+          this.changed(this.value);
+        }
       });
     }, this.timing.delayMs ?? 100);
   }

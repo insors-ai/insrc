@@ -52,3 +52,6 @@ body { margin: 0; background: var(--vscode-editor-background); color: var(--vsco
 .scratch-day-hidden { display: none !important; }
 .scratch-day-toggle { margin-inline-end: .6rem; font: inherit; font-size: .75rem; vertical-align: middle; cursor: pointer; }
 .scratch-day-toggle:focus-visible { outline: 2px solid var(--vscode-focusBorder, #006ab1); outline-offset: 2px; }
+
+.scratch-day-status { margin: 0; padding: 4px 12px; color: var(--vscode-descriptionForeground, #555); }
+.scratch-day-status[role='alert'] { color: var(--vscode-errorForeground, #c00); }

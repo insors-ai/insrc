@@ -21,7 +21,7 @@ export class ScratchDatedView {
   private notice = '';
   private stopped = false;
   private cancelWork: (() => void) | undefined;
-  constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; announce(message: string): void; clear(message: string): void }) {}
+  constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; announce(message: string, kind: 'pending' | 'error' | 'info'): void; clear(message: string): void }) {}
   readonly plugin = new Plugin({
     props: { decorations: state => this.ready === state.doc ? this.decorations : DecorationSet.empty },
     view: view => {
@@ -36,9 +36,12 @@ export class ScratchDatedView {
   project(value: ScratchDatedProjectionState): void {
     this.projection = value;
     this.ready = undefined; this.decorations = DecorationSet.empty; this.groups = [];
+    if (value.error) this.announce(value.error, 'error');
+    else if (value.document && !value.shape) this.announce('Preparing day sections. All content remains visible; wait before using day controls.', 'pending');
+    else if (!value.document) this.clearNotice();
     if (value.shape?.kind === 'invalid') {
       this.collapsed.clear(); this.buttons.clear();
-      this.announce('Dated sections need repair in the text editor. All content remains visible.');
+      this.announce('Dated sections need repair in the text editor. All content remains visible.', 'error');
     }
     this.rebuild();
   }
@@ -84,7 +87,7 @@ export class ScratchDatedView {
     queueMicrotask(() => { if (current()) void this.build(shape, current).catch(() => {
       if (!current()) return;
       this.ready = undefined; this.decorations = DecorationSet.empty; this.collapsed.clear(); this.deps.hidden.replace(new Set());
-      this.announce('Day controls are unavailable. All content remains visible.'); this.paint();
+      this.announce('Day controls are unavailable. Edit the note or reopen this pane to retry. All content remains visible.', 'error'); this.paint();
     }); });
   }
   private async build(shape: NonNullable<ScratchDatedProjectionState['shape']>, current: () => boolean): Promise<void> {
@@ -142,7 +145,7 @@ export class ScratchDatedView {
       this.clearNotice(); this.paint();
     } finally { close(); if (this.cancelWork === close) this.cancelWork = undefined; }
   }
-  private announce(message: string): void { this.notice = message; this.deps.announce(message); }
+  private announce(message: string, kind: 'pending' | 'error' | 'info' = 'info'): void { if (this.notice === message) return; this.notice = message; this.deps.announce(message, kind); }
   private clearNotice(): void { if (this.notice) this.deps.clear(this.notice); this.notice = ''; }
   private button(group: Group): HTMLButtonElement {
     let button = this.buttons.get(group.key);

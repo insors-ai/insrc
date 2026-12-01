@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: day entry ranges bind the complete current configured document and count empty entries legacy and title
+ok 1 - day entry ranges bind the complete current configured document and count empty entries legacy and title
+  ---
+  duration_ms: 25.331618
+  type: 'test'
+  ...
+# Subtest: projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+ok 2 - projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+  ---
+  duration_ms: 10.395932
+  type: 'test'
+  ...
+# Subtest: projection cancels stale generations replacement and disposal independently for separate panes
+ok 3 - projection cancels stale generations replacement and disposal independently for separate panes
+  ---
+  duration_ms: 327.291969
+  type: 'test'
+  ...
+# Subtest: projection yields dense full bound scans with complete counts and no arbitrary entry cap
+ok 4 - projection yields dense full bound scans with complete counts and no arbitrary entry cap
+  ---
+  duration_ms: 1342.376517
+  type: 'test'
+  ...
+# Subtest: dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+ok 5 - dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+  ---
+  duration_ms: 2297.064498
+  type: 'test'
+  ...
+# {"scanSlices":[2.002009000000726,2.0116870000001654,2.0002260000001115,2.001038000000335,2.000466999999844,2.0005870000004506,2.0002150000000256,2.6813810000003286,2.00012500000048,2.001057000000401,2.0000749999999243,2.0001149999998233,2.000656999999592,2.0864259999998467,2.000756000000365,2.000696999999491,2.0003259999994043,2.0001460000003135,2.0001649999994697,2.2797049999999217,2.0005969999992885,2.0002260000001115,2.0000950000003286,2.0005459999993036,3.5914620000003197,2.0006560000001627,0.8332479999999123],"mappingSlices":[2.013170000000173,2.000235999999859,2.000176000000465,2.000136000000566,2.0001249999995707,2.0002859999995053,2.00019599999996,3.102484000000004,1.336272999999892],"entries":27593}
+# Subtest: projection failure publishes an actionable current generation status and a later edit recovers
+ok 6 - projection failure publishes an actionable current generation status and a later edit recovers
+  ---
+  duration_ms: 5.181024
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4611.10891

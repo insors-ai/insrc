@@ -127,3 +127,17 @@ test('dense full bound scans and late body mapping measure real synchronous slic
     assert.ok(Math.max(...slices) <= 4, `mapping max ${Math.max(...slices)}ms`);
   } finally { pane.dispose(); }
 });
+
+test('projection failure publishes an actionable current generation status and a later edit recovers', async () => {
+  let broken = true;
+  const pane = new ScratchDatedProjection(undefined, { delayMs: 0, now: () => { if (broken) throw new Error('qualification scan failure'); return performance.now(); } });
+  try {
+    const first = codec.parse(source); pane.update(first);
+    const deadline = Date.now() + 2000;
+    while (!pane.state.error && Date.now() < deadline) await wait(2);
+    assert.equal(pane.state.document, first); assert.equal(pane.state.shape, undefined);
+    assert.match(pane.state.error ?? '', /Edit the note or reopen/);
+    broken = false; const next = codec.parse(source + '\nEdited\n'); pane.update(next); await ready(pane);
+    assert.equal(pane.state.document, next); assert.equal(pane.state.error, undefined);
+  } finally { pane.dispose(); }
+});

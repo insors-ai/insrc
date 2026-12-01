@@ -8,14 +8,16 @@
     ],
     "findings": "Reuse S001 single editor/source/proof/history/lock and S004 current projection/hidden guard. S002 saved index untouched. S003 text projection unchanged, existing viewport invalidation used; task7 authorized pre-reveal expansion remains separate. Inherited S003 failed timing and withheld current cohort remain."
   },
-  "currentBehaviorRun": "2960e531-e203-4118-85a1-47388c906a56",
+  "currentBehaviorRun": "770208fc-74dd-410b-bfa6-2c07d0d3788b",
   "sources": {
-    "vscode-plugin/src/panels/scratch-dated-view.ts": "5c031cd0968310e5bccf642eaa38df627353ee2436fb09f4cd5e7e938e1ad479",
-    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "46d2938dc68589a1d6a5c3b5d8e8390cebc35e95c2843be85f4cd3ba49965d42",
-    "vscode-plugin/src/panels/scratch-editor.css": "08f5359b3fb6cd6ec275c8cf44a1a7cba81b5aef632e34676fae77673e4afc20",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-view-browser.ts": "70493a53cccf3f41ee73f16fc8a044853a54b725ed4b89cb7d000dea0e111428",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts": "585ab7ed82b7c265c5c74974a85f316070e9ab62d0c41483509aa1af46da6f64",
     "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": "283863f6dfed6bed4372d45090c4a8814317b9edcbba8de5c5afae7d47c34017",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-view-browser.ts": "4b68b6634580c439090ed2b966cb43b80eb708e7860de467991d541783a82312"
+    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
+    "vscode-plugin/src/panels/scratch-dated-projection.ts": "aa369250252d00f605430bcd7dce82ad83104e92a30c645bb3b1f083c662091d",
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "4ccbd1eca1365dd9ed6c30e3e1b7a5c11451e1858e61d72f842a25aa203622bc",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "64b6bff051ea9ad637e57ef10b787419f65e21e923f0dcb4698f492d31e1f1fb",
+    "vscode-plugin/src/panels/scratch-editor.css": "9e1d121d2d84e72d8b4398228fc41e3f71bfdfaea99a22d022d806b26476e8de"
   },
   "checks": [
     "One public-decoration view; source headings unchanged, exact day counts, virtual/real Undated and bottom creation action.",
@@ -38,5 +40,17 @@
     "Task7 day-before-Find reveal adapter remains unbuilt; counts/text projection unchanged.",
     "Task5 native/source bindings are historical after this UI change; affected current-runtime cross-story/native/package evidence refresh remains tasks8\u201311."
   ],
-  "selfReview": "No unresolved task6 correctness defect in checked paths. Await registered daemon verdict before proceeding."
+  "selfReview": "Initial status defect fixed within task6. No source/proof/history/schema change; current behavior/evidence passes but awaits registered verdict.",
+  "registeredGate1": "Failed and retained: actionable pending/stale projection status missing despite passing tests.",
+  "statusCorrection": {
+    "unitRun": "310c5079-1664-4f68-b104-062cdcbdec7d",
+    "browserRun": "770208fc-74dd-410b-bfa6-2c07d0d3788b",
+    "changes": [
+      "Dedicated polite pending day-status lane, separate from source/draft messages.",
+      "Current-generation scan failures publish actionable edit/reopen retry guidance.",
+      "Clean external replacement and local-edit pending states clear hiding and show status.",
+      "Fault-injected real pane failure/recovery and projection controller failure/recovery pass; later current result clears only owned status."
+    ],
+    "verdict": "Scoped browser/creation/guard tests and webview typecheck pass; registered gate2 still required."
+  }
 }

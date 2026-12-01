@@ -49,6 +49,7 @@ export class ScratchEditorPane {
   private readonly toolbar: HTMLElement;
   private readonly editorRoot: HTMLElement;
   private readonly status: HTMLElement;
+  private readonly dayStatus: HTMLElement;
   private readonly toggle: HTMLButtonElement;
   private readonly fallback: HTMLButtonElement;
   private readonly send: HTMLButtonElement;
@@ -91,7 +92,7 @@ export class ScratchEditorPane {
   private readonly datedView: ScratchDatedView;
   private readonly datedHidden = new ScratchDatedHiddenRanges();
   private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
-  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); });
+  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape && !value.error); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); });
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -119,6 +120,7 @@ export class ScratchEditorPane {
     this.findButton = this.button('Find in note', 'Find', () => this.openFind()); this.findButton.disabled = true;
     this.findButton.addEventListener('mousedown', event => event.preventDefault()); this.toolbar.append(this.findButton);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
+    this.dayStatus = document.createElement('p'); this.dayStatus.className = 'scratch-day-status'; this.dayStatus.setAttribute('role', 'status'); this.dayStatus.hidden = true;
     this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
     this.retainedSelection = document.createElement('textarea');
     this.retainedSelection.readOnly = true; this.retainedSelection.hidden = true;
@@ -163,7 +165,7 @@ export class ScratchEditorPane {
     });
     this.newEntry = this.button('New dated entry', '✎', () => { void this.createEntry(); });
     this.newEntry.className = 'scratch-new-entry'; this.newEntry.disabled = true;
-    root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.newEntry, this.send);
+    root.append(this.toolbar, this.status, this.dayStatus, this.retainedSelection, this.retainedDraft, this.editorRoot, this.newEntry, this.send);
     this.findBar = new ScratchFindBar({ query: value => this.find.setQuery(value), move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
     this.findBar.element.id = `${options.paneSessionId}_find`;
     this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
@@ -180,8 +182,8 @@ export class ScratchEditorPane {
       }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
     this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,
       busy: () => this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined || !!this.state?.conflicted,
-      changed: () => { this.hideSend(); this.find.viewportChanged(); }, announce: message => { if (!this.failed) this.assetError(new Error(message)); },
-      clear: message => { if (this.status.textContent === message) { this.status.textContent = ''; this.status.setAttribute('role', 'status'); } } });
+      changed: () => { this.hideSend(); this.find.viewportChanged(); }, announce: (message, kind) => { if (!this.failed) { this.dayStatus.textContent = message; this.dayStatus.hidden = false; this.dayStatus.setAttribute('role', kind === 'error' ? 'alert' : 'status'); } },
+      clear: message => { if (this.dayStatus.textContent === message) { this.dayStatus.textContent = ''; this.dayStatus.hidden = true; this.dayStatus.setAttribute('role', 'status'); } } });
     this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
     this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);

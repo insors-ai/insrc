@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796152865710-7g9g10",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T19:23:05.130Z",
+    "epicCreatedAt": "2026-12-01T19:06:43.713Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 112791,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ba209680a7e3a826",
+    "epicSlug": "correct-approved-scope-vs-code-chat",
+    "storyId": "s1",
+    "lldRunId": "wf-1796152466017-seyndx",
+    "lldEffectiveHash": "9f78e30fdf7bffdec56c6c30c0dd0f39c1f76f8244ae60624f740569aae148b7",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d9fb2a68a951660113735265f8b3b6820ccb989d35571aa98329ad9bb5b5a04b",
+        "at": "2026-12-01T19:23:06.428Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T19:30:32.112Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "515114e04eff6a5b185c588cf4b18d07bfca27de"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Use the existing candidate as the starting point for validation against the approved storage contract. Verify the persisted replay boundary and cross-root ownership through deterministic tests. Exercise asset retention and private fallback in packaged VS Code before closing the follow-up."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Verify workspace routing and legacy compatibility",
+        "summary": "Compare candidate 925b58370 with the approved routing and compatibility contract. Reuse its existing code and regressions. Correct only verified gaps in the existing store and Git seams.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A canonical workspace writes new chats to its Git-verified directory or its isolated private fallback when verification fails.",
+          "Legacy sessions remain readable and existing legacy writes stay at their original store.",
+          "Older heads open in place without a bulk rewrite."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/project-local-store.test.ts: a stageable replay recovery file refuses project-local writes"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: writes to an existing legacy session stay in the legacy store (no copy into the project)"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Verify replay publication and session ownership",
+        "summary": "Confirm the candidate's previous-revision recovery, lock handling, replay turn authority and bounded history scans using per-test evidence. Close only reproduced discrepancies.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A cold reader can reopen the last committed transcript and cursor after interrupted publication, and a retry commits a complete replacement.",
+          "A competing writer cannot publish a partial replacement.",
+          "Newer replay turns and their checkpoints survive handoff in either root. History, active chats and direct opens agree on ownership.",
+          "Each history batch makes a bounded number of promotion registry reads independent of the number of sessions.",
+          "The rollback procedure requires the current writer to settle any prepared replacement before downgrade. A checkpoint without replay metadata opens under the updated reader."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts: an interrupted replay leaves the previous transcript and cursor readable until the head commits"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts: a process holding the file lock prevents another writer from changing the session"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: a later replay turn owns the full transcript, checkpoint and summary in either root"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: an unmarked done local head owns its id before the active purge and suppresses a running fallback"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: merged history and its message filter read the durable promotion file once per batch"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Verify shared asset retention in packaged VS Code",
+        "summary": "Run a packaged local VS Code smoke test with isolated temporary workspaces and extension storage. Exercise startup without prior registry backfill and an unsafe Git target. Record the observed evidence or a concrete blocker before claiming this task passed.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Opening workspace B retains aged output and attachments for a live session in workspace A even before its ID has been registered.",
+          "A workspace whose chat paths Git cannot verify writes to its private fallback and does not expose new chats to a sibling workspace.",
+          "The eviction hook protects retained migration IDs and possible shared owners.",
+          "After creating a chat through the fallback, the unverified workspace directory contains no new session files or recovery sidecars."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts: the extension builds a session output on ~/.insrc/chat-output, passes it to the provider registry, and reclaims shared assets only through onEvict"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts: extension.ts runs the migration before it builds the file store over join(PATHS.insrc, 'chat-sessions') with the session cap and the onEvict"
+          },
+          {
+            "level": "smoke",
+            "name": "Packaged VS Code two-workspace fallback and shared-asset retention"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Interrupted replay preserves the previous transcript and cursor before retry.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "A later replay turn wins in either root, including a promoted fallback write.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "A purged done owner suppresses a stale running sibling.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "History and message filtering read durable promotion once per batch.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "An unignored recovery sidecar refuses project-local writes.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "A held session-file lock prevents another writer from mutating the session.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Legacy sessions remain readable and retain their write owner.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Startup never age-sweeps shared chat output or attachments.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "The guarded eviction hook protects retained migration IDs and shared owners.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Exercise packaged VS Code in two workspaces, including an unregistered sibling workspace with aged assets and an unsafe project-local Git root.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "storiesCovered": [],
+      "findings": "This is a standalone follow-up.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/LLD.md#6-error-paths"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/LLD.md#7-test-strategy"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/LLD.md#8-migration"
+    }
+  ]
+}

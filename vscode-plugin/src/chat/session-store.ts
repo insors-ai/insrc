@@ -916,9 +916,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * saved length is kept too: rows the object gains BEYOND it are freshly appended and must
    * survive replay reconciliation as a concurrent suffix. */
   const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession; len: number }>();
-  /** Per id: the object get() last handed out and its length then — the baseline that separates
-   * freshly appended rows from pre-existing (possibly replay-discarded) ones on a first save. */
-  const loaded = new Map<string, { obj: ChatSession; len: number }>();
+  /** Per OBJECT: the length it had when get() handed it out — the baseline that separates
+   * freshly appended rows from pre-existing (possibly replay-discarded) ones on a first save.
+   * Keyed by object identity (not per id) so an intervening get() cannot orphan a retained one. */
+  const loaded = new WeakMap<ChatSession, number>();
   /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
   const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
@@ -1080,7 +1081,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => {
       const r = getImpl(id);
-      if (r !== undefined) loaded.set(id, { obj: r, len: r.transcript.length });
+      if (r !== undefined) loaded.set(r, r.transcript.length);
       return r;
     },
     list: () => {
@@ -1179,12 +1180,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // save (lastSaved length). An older, unmodified stale clone's extra rows are discarded.
           const m = Math.max(0, curMark!);
           const curLen = cur.transcript.length;
-          const baseLen =
-            last !== undefined && last.dest === s && last.obj === session
-              ? last.len
-              : loaded.get(session.id)?.obj === session
-                ? loaded.get(session.id)!.len
-                : undefined;
+          const baseLen = last !== undefined && last.dest === s && last.obj === session ? last.len : loaded.get(session);
           const tailFrom =
             baseLen !== undefined
               ? Math.max(m, Math.min(baseLen, session.transcript.length))
@@ -1196,7 +1192,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           sessionRows = [
             ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
             ...cur.transcript.slice(Math.min(m, curLen)),
-            ...surplusRows(session.transcript.slice(tailFrom), cur.transcript),
+            // Filtered against the SPLICED segment only (cur[m:]): a fresh tail row identical to a
+            // pre-cut row (index < m) is a genuine repeat and must keep its multiplicity, while a
+            // row the seed already copied into the destination (index >= m) must not duplicate.
+            ...surplusRows(session.transcript.slice(tailFrom), cur.transcript.slice(Math.min(m, curLen))),
           ];
         }
         // Preserve the durable cut marker on the SAVED object: a stale supplied clone whose

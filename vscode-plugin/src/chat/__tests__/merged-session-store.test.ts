@@ -1962,3 +1962,54 @@ test('createVerifiedStore (two windows): a fresh append on a merely LOADED (neve
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut80-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const r = { role: 'user', text: 'r', at: '2026-01-01T00:00:01.000Z' } as const;
+    // Case 1: multiplicity — retained [q, r, old]; B replays to [q, r, new] with replayFrom=2; A appends another r.
+    const winA = mkStore();
+    const s = winA.create('claude');
+    const retained = winA.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), r, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:02.000Z' });
+    winA.save(retained); // last.len = 3
+    const winB = mkStore();
+    const freshB = winB.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 2 };
+    winB.save({ ...freshB, transcript: [freshB.transcript[0]!, r, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:03.000Z' }], observerCheckpoint: cp }, { replaceFrom: 2 });
+    retained.transcript.push({ ...r, at: '2026-01-01T00:00:06.000Z' }); // fresh identical-to-pre-cut row
+    winA.save(retained);
+    let texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'r', 'new', 'r'], 'the fresh r keeps its multiplicity — only the spliced segment is deduped');
+
+    // Case 2: intervening get() must not orphan the retained object's baseline.
+    const dir2 = mkdtempSync(join(tmpdir(), 'insrc-cut81-'));
+    try {
+      const root2 = join(dir2, 'local');
+      const mk2 = () => createVerifiedStore({ local: createFileChatSessionStore({ root: root2, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('g') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+      const a = mk2();
+      const s2 = a.create('codex');
+      const seed = mk2();
+      const b0 = seed.get(s2.id)!;
+      b0.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+      seed.save(b0);
+      const loaded = a.get(s2.id)!; // A loads [q, old] — baseline recorded on THIS object
+      const b = mk2();
+      const fb = b.get(s2.id)!;
+      b.save({ ...fb, transcript: [fb.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+      void a.get(s2.id); // intervening get replaces any per-id baseline — must not orphan `loaded`
+      loaded.transcript.push({ role: 'user', text: 'message', at: '2026-01-01T00:00:05.000Z' });
+      a.save(loaded);
+      texts = createFileChatSessionStore({ root: root2, now }).get(s2.id)!.transcript.map((x) => (x as { text: string }).text);
+      assert.deepEqual(texts, ['hi', 'new', 'message'], 'the retained loaded object keeps its own baseline across an intervening get()');
+    } finally {
+      rmSync(dir2, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

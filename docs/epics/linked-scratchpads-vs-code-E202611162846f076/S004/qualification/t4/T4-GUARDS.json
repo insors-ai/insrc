@@ -1,0 +1,37 @@
+{
+  "status": "local-pass-awaiting-registered-gate",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "sources": [
+      "S001/BUILD.md",
+      "S002/BUILD.md",
+      "S003/BUILD.md",
+      "S004/LLD.md"
+    ],
+    "findings": [
+      "S001 native authority and independent source proof retained; host bypass now bound to exact private dispatch identity and presentation bypass proves exact ID-only operation.",
+      "S002 saved-only store/list/index untouched.",
+      "S003 Find content/offsets and native shortcuts retained; inherited overridden timing failures remain unqualified."
+    ]
+  },
+  "runs": [
+    "37e510fd-e7a0-41be-92f1-313b4f62fe83",
+    "a608df18-b9d2-4ca0-a2c5-af1efb39425d",
+    "daa7ca6b-f06b-4c00-909b-221c08f7333a",
+    "5b9e9fba-858d-42dc-9d86-03264dcd63dd"
+  ],
+  "finalRun": "5b9e9fba-858d-42dc-9d86-03264dcd63dd",
+  "scope": "Marker/hidden-range transaction guards, complete-entry deletion with empty-day cleanup before observation, canonical identity and safe presentation-only ID verification.",
+  "tests": "Real production pane+worker integration passes; existing pane and rich seam regressions pass in prior same-product run except final body AttrStep allowance, explicitly checked by final integration.",
+  "typecheck": {
+    "backend": 0,
+    "vscode": 0
+  },
+  "failures": "First integration failed due to missing expectedDocument argument in fixture admission call, corrected without changing product admission. Raw failure retained.",
+  "limits": "Canonical document-state Undo/Redo deliveries exercised in browser; real trusted both-host native history/IME/collapse qualification remains task10. Task6 actual collapse UI not implemented here; current hidden-range callback is injected into real production guard in test."
+}

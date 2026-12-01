@@ -7,7 +7,7 @@ import { preserveScratchEol } from './scratch-markdown.js';
 import { $prose } from '@milkdown/kit/utils';
 import { Plugin, PluginKey, type Transaction } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
-import { syncHeadingIdPlugin } from '@milkdown/kit/preset/commonmark';
+import { scratchHeadingIdsOnly } from './scratch-presentation-transaction.js';
 import { trailing } from '@milkdown/kit/plugin/trailing';
 import { scratchConfiguredCodec, scratchIntentDigest } from './scratch-markdown-codec.js';
 import type { ScratchSnapshot } from './scratch-editor-state.js';
@@ -16,12 +16,12 @@ import { scratchEditId } from './scratch-editor-protocol.js';
 import type { ScratchValidator, ScratchValidationTicket } from './scratch-validation-client.js';
 
 export const SCRATCH_HOST_TRANSACTION = 'insrcScratchHostSnapshot';
-function hostTransaction(transaction: Transaction): boolean {
+function hostTransaction(transaction: Transaction, canonical: ((transaction: Transaction) => boolean) | undefined): boolean {
   // ProseMirror supplies the root transaction to later appended mutations.
   // Presentation plugins can append after this observer has already seen the
   // host root; those mutations still belong to the same host update.
   const root = transaction.getMeta('appendedTransaction') as Transaction | undefined;
-  return !!transaction.getMeta(SCRATCH_HOST_TRANSACTION) || !!root?.getMeta(SCRATCH_HOST_TRANSACTION);
+  return !!canonical?.(transaction) || !!root && !!canonical?.(root);
 }
 export interface ScratchObservedDraft {
   readonly kind: 'proposal' | 'refused'; readonly draft: string; readonly draftSeq: number;
@@ -30,6 +30,7 @@ export interface ScratchObservedDraft {
 interface Candidate { readonly draft: string; readonly draftSeq: number; readonly document: ProseNode; readonly schema: Schema }
 export interface ScratchObservationOptions {
   readonly source: () => ScratchSnapshot;
+  readonly canonical?: ((transaction: Transaction) => boolean) | undefined;
   readonly prepare: (sequence: number, base: ScratchSnapshot) => void;
   readonly paneSessionId?: string | undefined;
   readonly stage: (draft: string) => number;
@@ -69,10 +70,6 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
   });
   await editor.remove(trailing); // presentation-only initialization is not an edit
   editor.use($prose(ctx => {
-    // Capture this editor's plugin key during its own SchemaReady setup. The
-    // public composable is shared; looking its key up on each transaction could
-    // accidentally refer to a later-created sibling editor.
-    const headingIdKey = syncHeadingIdPlugin.key();
     const captured = new WeakMap<ProseNode, string>();
     const rejectionKey = new PluginKey<DecorationSet>('scratchCaptureRejection');
     let view: EditorView | undefined, rejection = 0;
@@ -104,8 +101,8 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
       props: { decorations: state => rejectionKey.getState(state) },
       view: current => { view = current; return { destroy: () => { view = undefined; } }; },
       filterTransaction: transaction => {
-        if (!active || !transaction.docChanged || hostTransaction(transaction)) return true;
-        if (headingIdKey && transaction.getMeta(headingIdKey)) {
+        if (!active || !transaction.docChanged || hostTransaction(transaction, options.canonical)) return true;
+        if (scratchHeadingIdsOnly(transaction)) {
           const draft = captured.get(transaction.before);
           if (draft !== undefined) captured.set(transaction.doc, draft);
           return true;
@@ -124,7 +121,7 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
         } finally { options.timing?.('capture', performance.now() - start); }
       },
       appendTransaction: (transactions, _old, next) => {
-        if (!active || !transactions.some(tr => tr.docChanged) || transactions.some(hostTransaction) || (headingIdKey && transactions.every(tr => !!tr.getMeta(headingIdKey)))) return null;
+        if (!active || !transactions.some(tr => tr.docChanged) || transactions.some(tr => hostTransaction(tr, options.canonical)) || transactions.every(scratchHeadingIdsOnly)) return null;
         const start = performance.now();
         try {
           const draft = captured.get(next.doc) ?? preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(next.doc));

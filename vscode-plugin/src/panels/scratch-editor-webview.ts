@@ -14,7 +14,7 @@ export function createScratchCrepe(config: CrepeConfig): Crepe {
 
 import { editorViewCtx } from '@milkdown/kit/core';
 import { Fragment, Slice } from '@milkdown/kit/prose/model';
-import { TextSelection } from '@milkdown/kit/prose/state';
+import { TextSelection, type Transaction } from '@milkdown/kit/prose/state';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { $view, $prose } from '@milkdown/kit/utils';
 import { imageSchema } from '@milkdown/kit/preset/commonmark';
@@ -33,6 +33,7 @@ import { ScratchFindSession, createScratchFindWorker } from './scratch-find-clie
 import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
 import { ScratchDatedProjection } from './scratch-dated-projection.js';
+import { ScratchDatedGuard } from './scratch-dated-guard.js';
 
 export interface ScratchPaneOptions {
   readonly paneSessionId: string;
@@ -76,7 +77,10 @@ export class ScratchEditorPane {
   private readonly displayedImages = new Map<string, Promise<string>>();
   private readonly assetRequests = new Map<string, { resolve: (value: { href: string; displayUrl: string }) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private readonly inbound: unknown[] = [];
-  private readonly dated = new ScratchDatedProjection();
+  private canonicalEdit: { transaction: Transaction; before: ProseNode; document: ProseNode; steps: number } | undefined;
+  private readonly isCanonicalEdit = (tr: Transaction): boolean => this.canonicalEdit?.transaction === tr && this.canonicalEdit.before === tr.before && this.canonicalEdit.document === tr.doc && this.canonicalEdit.steps === tr.steps.length;
+  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, hidden: () => [], rejected: message => this.assetError(new Error(message)) });
+  private readonly dated = new ScratchDatedProjection(value => this.datedGuard.projection(value));
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -335,7 +339,9 @@ export class ScratchEditorPane {
       if (!checked.allowed) { this.fail(checked.reason ?? 'Source cannot be safely edited. Open this file in the text editor.'); return; }
       this.crepe.editor.action(ctx => {
         const view = ctx.get(editorViewCtx), parsed = scratchMilkdownCodec(ctx).parse(result.replace!);
-        view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, parsed.content).setMeta(SCRATCH_HOST_TRANSACTION, true));
+        const transaction = view.state.tr.replaceWith(0, view.state.doc.content.size, parsed.content).setMeta(SCRATCH_HOST_TRANSACTION, true);
+        this.canonicalEdit = { transaction, before: transaction.before, document: transaction.doc, steps: transaction.steps.length };
+        try { view.dispatch(transaction); } finally { this.canonicalEdit = undefined; }
       });
     }
     if (msg.type === 'receipt' && !this.failed && !this.actionFailure && msg.draftSeq === this.state.draftSeq && this.state.hasPending) this.status.textContent = this.state.phase === 'authorized' ? 'Draft retained; waiting for document update.' : 'Draft retained; waiting for validation.';
@@ -349,6 +355,7 @@ export class ScratchEditorPane {
       } });
       this.crepe.editor.use($prose(() => this.findView.plugin));
       this.crepe.editor.use($prose(() => this.dated.plugin));
+      this.crepe.editor.use($prose(() => this.datedGuard.plugin));
       // Override Crepe's parallel/default uploader: every image goes through the
       // same bounded host-backed callbacks, with no blob/base64 source fallback.
       this.crepe.editor.config(ctx => ctx.update(uploadConfig.key, previous => ({ ...previous, enableHtmlFileUploader: true, uploader: async (files, schema) => {
@@ -385,6 +392,7 @@ export class ScratchEditorPane {
       this.validator = createScratchBrowserValidator(trusted);
       this.observer = await observeScratchMarkdown(this.crepe.editor, {
         source: () => this.state!.snapshot,
+        canonical: this.isCanonicalEdit,
         paneSessionId: this.options.paneSessionId,
         prepare: (sequence, base) => this.post({ type: 'validate-draft', paneSessionId: this.options.paneSessionId, draftSeq: sequence, editId: scratchEditId(sequence), baseVersion: base.version, baseDigest: base.digest }),
         validator: this.validator,

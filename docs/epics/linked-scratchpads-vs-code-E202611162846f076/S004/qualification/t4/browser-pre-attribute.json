@@ -1,0 +1,43 @@
+{
+  "partialAndForgedRefused": true,
+  "selectionNoop": true,
+  "bodyEnterImeAndProof": true,
+  "hiddenEditsAtomic": true,
+  "conflictRecovery": true,
+  "wholeEntryCanonicalUndoRedo": true,
+  "wholeDocumentDeletion": true,
+  "source": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n## 2026-11-30\n\n### 2026-11-30T20:15:00.000+05:30\n\nOlder\n\n## Undated\n\nLegacy\n",
+  "deleted": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n## Undated\n\nLegacy\n",
+  "drafts": [
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 1,
+      "editId": "edit_1",
+      "baseVersion": 1,
+      "baseDigest": "dc257349364eb6041a8944e6b8bd682ef83d2ec950ccaff153816a0377b8d79d",
+      "markdown": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n## Undated\n\nLegacy\n",
+      "apply": false
+    },
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 1,
+      "editId": "edit_1",
+      "baseVersion": 1,
+      "baseDigest": "dc257349364eb6041a8944e6b8bd682ef83d2ec950ccaff153816a0377b8d79d",
+      "markdown": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n## Undated\n\nLegacy\n",
+      "apply": true
+    },
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 2,
+      "editId": "edit_2",
+      "baseVersion": 4,
+      "baseDigest": "960c20cb416920df9e2c032dc7aeef1f480e6fe8aab18055d9cfab3e3e2019eb",
+      "markdown": "",
+      "apply": false
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 28 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 31 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -158,3 +158,27 @@ Run at 2026-12-01T18:43:31.588Z on commit `0075bb277`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts` | 0 | 1 | 2.2 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` | 0 | 1 | 2.8 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts` | 0 | 1 | 2.7 s |  |
+
+## t7
+
+Run at 2026-12-01T19:00:46.391Z on commit `efab532ea`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: FindDayReveal**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal | `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` |
+| pass | day expansion code mounting and viewport replies share one bounded navigation deadline | `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` |
+
+**integration: CanceledDayRevealAndViewportWindows**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | canceled day reveal preserves collapse preferences and viewport windows change without rescanning source | `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts` | 0 | 2 | 2.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 3 | 5.7 s |  |

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "522b80700d099f046e4f41678d37e9da07dca0c26e8ff215dee91aebe10ffecd",
-        "at": "2026-12-01T18:43:31.730Z",
+        "number": 13,
+        "contentHash": "381485563d8859d89732ced6db43e14f5cd320d1aa4f100a3013c3e125f1e8b7",
+        "at": "2026-12-01T19:00:46.899Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T18:43:31.588Z",
+    "updatedAt": "2026-12-01T19:00:46.391Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 12
+    "revision": 13
   },
   "body": {
     "tasks": [
@@ -538,6 +538,85 @@
             "titles": [
               {
                 "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "efab532ea",
+        "ranAt": "2026-12-01T19:00:46.391Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "FindDayReveal",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "day expansion code mounting and viewport replies share one bounded navigation deadline",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CanceledDayRevealAndViewportWindows",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+                "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2450,
+            "titles": [
+              {
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              },
+              {
+                "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5663,
+            "titles": [
+              {
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
+                "result": "pass"
+              },
+              {
+                "title": "day expansion code mounting and viewport replies share one bounded navigation deadline",
                 "result": "pass"
               }
             ],

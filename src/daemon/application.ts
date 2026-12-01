@@ -10,6 +10,7 @@ import type { ManagedDaemonBoot } from './managed-boot.js';
 import { managedLifecycleControl } from './installation-lifecycle.js';
 import { applicationShutdownControl } from './application-shutdown.js';
 import { qualifiedImmediateExit } from '../installer/native.js';
+import { publishDaemonIdentity } from '../installer/daemon-identity-record.js';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
 import { moveLegacyRepoConfig } from '../workflow/config/repo-config-store.js';
@@ -710,12 +711,14 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	process.once('SIGTERM', () => dispose('SIGTERM'));
 	process.once('SIGINT', () => dispose('SIGINT'));
 	if (startupFailure) throw startupFailure;
-	readyForControl = true;
-	if (boot && process.connected) {
-		process.send?.({ kind: 'ready', evidence: managedReadyEvidence(boot) }, error => {
+	if (boot) {
+		const evidence = managedReadyEvidence(boot);
+		publishDaemonIdentity(boot.location, boot.admission, evidence, boot.lease);
+		if (process.connected) process.send?.({ kind: 'ready', evidence }, error => {
 			if (error) log.warn({ error }, 'lifetime wrapper could not receive daemon readiness');
 		});
 	}
+	readyForControl = true;
 	} catch (error) {
 		await closeApplication('startup failure');
 		throw error;

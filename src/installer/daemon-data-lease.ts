@@ -1,5 +1,6 @@
 /** Daemon-owned OS lease; deliberately separate from the manager operation lock. */
 import { join } from 'node:path';
+import { lstatSync } from 'node:fs';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation } from './contracts.js';
 import { controlBinding } from './native.js';
@@ -9,6 +10,25 @@ import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
 // never release its stores' lease. Retain through the daemon's actual exit:
 // the legacy native close(void) cannot attest OS-handle release on every target.
 const retained = new Set<DaemonDataLease>();
+
+export function probeDataLease(location: InstallationLocation): 'absent' | 'held' | 'released' | 'unknown' {
+  try {
+    assertPrivateLifecycleRoot(location);
+    const path = join(location.home, 'install', 'daemon-data.lock');
+    let before;
+    try { before = lstatSync(path, { bigint: true }); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'absent'; throw error; }
+    const native = controlBinding();
+    if (!native.safePath(path, false, true)) return 'unknown';
+    let handle: object;
+    try { handle = native.acquire(path); }
+    catch (error) { if ((error as { code?: string }).code === 'busy') return 'held'; throw error; }
+    try {
+      const current = lstatSync(path, { bigint: true });
+      return native.held(handle) && current.dev === before.dev && current.ino === before.ino ? 'released' : 'unknown';
+    } finally { native.close(handle); }
+  } catch { return 'unknown'; }
+}
 
 export class DaemonDataLease {
   readonly #handle: object;

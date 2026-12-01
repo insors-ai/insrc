@@ -460,7 +460,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       t === undefined
         ? headStat !== undefined || rowsStat !== undefined
         : s.transcript.length < t.count ||
-          (opts?.replaceFrom !== undefined && opts.replaceFrom <= t.count) || // <= : a cut AT the tracked count must still truncate disk rows another writer appended
+          opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
           (t.count > 0 && (headStat === undefined || onDisk < seen));
     let rowsOnDisk: number;
     if (whole) {

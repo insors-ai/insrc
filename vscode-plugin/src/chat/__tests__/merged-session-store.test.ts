@@ -2332,11 +2332,39 @@ test('createVerifiedStore: a replay cut at exactly the retained object tracked c
     // Window B appends 'old' to disk: [q, old].
     const b = mkStore();
     b.append(s.id, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
-    // A saves its retained object with an explicit replacement and replaceFrom=1 == tracked count.
+    // A saves the SAME tracked retained object (tracked count 1) with an explicit replacement and
+    // replaceFrom=1 == tracked count — the store must whole-write and truncate B's row.
     const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
-    a.save({ ...retained, transcript: [retained.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    retained.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as ChatSession['transcript'][number];
+    a.save({ ...retained, observerCheckpoint: cp }, { replaceFrom: 1 });
     const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
     assert.deepEqual(texts, ['hi', 'new'], 'the discarded row appended by the other window is truncated — replaceFrom == count is a whole-write');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut94-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'user', text: 'b', at: '2026-01-01T00:00:01.000Z' });
+    a.save(retained); // tracked count 2
+    const b = mkStore();
+    b.append(s.id, { role: 'user', text: 'c', at: '2026-01-01T00:00:02.000Z' });
+    b.append(s.id, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:03.000Z' }); // disk [q, b, c, old]
+    // A replays with replaceFrom=3 (> tracked count 2): disk rows at/after 3 ('old') are discarded.
+    retained.transcript.push({ role: 'user', text: 'c', at: '2026-01-01T00:00:02.000Z' }, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:04.000Z' });
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 4, replayFrom: 3 };
+    a.save({ ...retained, observerCheckpoint: cp }, { replaceFrom: 3 });
+    const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'b', 'c', 'new'], 'the externally appended discarded row is truncated even when replaceFrom exceeds the tracked count');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

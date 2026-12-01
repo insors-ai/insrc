@@ -3,9 +3,9 @@
   "ownerTask": "t10",
   "issue": "insors-ai/insrc#430",
   "updatedAt": "2026-12-01T06:46:20.928167+00:00",
-  "status": "both requested self-review fixes verified; formal acceptance blocked by diagnostic-focus read and historical task ordering; task11 call timed out",
+  "status": "diagnostic-focus correction implemented; measurement-harness requalification pending",
   "complete": false,
-  "registeredGateSubmittedForConsolidatedRevision": true,
+  "registeredGateSubmittedForConsolidatedRevision": false,
   "task10Passed": false,
   "task11Admitted": true,
   "buildApproved": false,
@@ -42,7 +42,7 @@
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-consolidated-browser.ts": "0ef7a1e2b4d2c31ebe622a3829fc9ca47c6e067fcc209ab9925ac7749a7ee6fd",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-edge-host.ts": "5e5343ea6530fc5361816b6e2c3b19e6d2dcc47992766f270712cbeae27e04df",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-observation-browser.ts": "dc26066429ca6e983686e4fe778e42afa5f93f8f25546f3f3a93490518746ec1",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts": "0bcb3490c7fc61b88b46ef944439dfb538fc5b3251f08ab92761ab4483db389a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts": "9c471ac5f2fa97832b1a11fd35fe64b650c5dfda01a105b173c75b9667be226f",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-sample-observer.ts": "c61f3798cf0c24ae12a9e11f46c809e2f3c99b9f07fb330a6d107ead0c7c59c2",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "5e7217e3fd1dc30301b459040b3485e824d6867a44c2f0cbf5e3ecabbff199b5",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts": "1fdd4ec15dec253f633aff7f87b353034e6e39f2e2c9fbf8663f9963876aeef4",
@@ -61,7 +61,7 @@
     "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts": "6b86ace16b8e0066245ceaccc9aa27e6cc63d2fd88329a9e44ac3edd2a4b5fcf",
     "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts": "07f5758e1cae1ff3ccc83b700684d7034698b50cebb2ffa0bf67311f18ecb773",
     "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "e5eb76e2dae977dd6d6f6cea411397070e1d1f038e1752cf055e4ef0164a0d8e",
-    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "688ea2a8071d817726d79c02a9d2e71596d295f114ce4f978a2864d049228774",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "2f1239eb7d6a9b2a999434641483b33511d1a6a491aa155618a8334bcd31ebf5",
     "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": "35210ba8e16ec1245e828603cafe727f97196f68a509b2c6287af0bb09acb7dc",
     "vscode-plugin/src/panels/scratch-editor-webview.ts": "1582cc4d8bdf7aefa2df9057007fa14d62d91890ea9b3efcfea3b5ff92331236",
     "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
@@ -2791,7 +2791,7 @@
       "noMissingSkippedOrExcludedSamples": true
     }
   },
-  "currentQualificationPassed": true,
+  "currentQualificationPassed": false,
   "frozenBuildInputs": {
     "package.json": "717606b017b8b0f26551da34449ba4920908b12e7732b35369a1ca07f0976d27",
     "package-lock.json": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601",
@@ -2970,5 +2970,32 @@
     "description": "Only explicit undefined unions for optional windows properties to match repository exactOptionalPropertyTypes convention. No executable code changes. Fresh typechecks and actual VSIX browser-byte equality against all12 native asset bindings are required before this source is accepted.",
     "verifiedExecutableEquality": true,
     "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/package.json"
+  },
+  "diagnosticFocusFix": {
+    "previousQualification": {
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-QUALIFICATION-PRE-FOCUS.json",
+      "sha256": "0fd92e8423f86d463c2d8538e0ebe2f07f1b3329c7aa8b39c6da9c043472a6be"
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2"
+      ],
+      "findings": "Epic impact: S001(s1) native source/proof/version/schema/300ms idle/actions/recovery and click-only Send unchanged; S002(s2) saved-only list/index/menu/store unchanged. Only the existing native performance fixture diagnostic switches to context-fenced observation. No runtime/data/IPC/dependency/ownership or UX changes.",
+      "sources": [
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S001/BUILD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/BUILD.md"
+      ]
+    },
+    "change": "Lazy CM absence assertion now calls the existing observe wrapper. Default diagnostics have no Page.bringToFront or Input dispatch. The explicitly flagged historical original-action-read comparison mode remains diagnostic only.",
+    "unitRun": "03d40e86-70d0-41a5-bbfc-9d65d37569b9",
+    "status": "observer tests pass; both-host133Find/40typing requalification pending",
+    "unchangedRuntime": {
+      "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    }
   }
 }

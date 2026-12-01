@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import ts from 'typescript';
 import { nativeBrowserAction } from './fixtures/scratch-native-cdp.js';
 
 test('native observation is context fenced without bringing a window forward or delivering input', async context => {
@@ -28,4 +30,27 @@ test('native observation is context fenced without bringing a window forward or 
   const before = methods.length;
   await assert.rejects(nativeBrowserAction(1, '.scratch-pane', { mode: 'observe', text: 'never delivered' }), /cannot deliver input/);
   assert.equal(methods.length, before);
+});
+
+
+test('native performance diagnostics cannot use the input action path outside the explicit comparison mode',()=>{
+ const diagnostics=(source:string):number[]=>{
+  const file=ts.createSourceFile('performance.ts',source,ts.ScriptTarget.Latest,true),unsafe:number[]=[];
+  const visit=(node:ts.Node):void=>{
+   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&node.expression.text==='act'){
+    const options=node.arguments[1];
+    const properties=options&&ts.isObjectLiteralExpression(options)?options.properties:[];
+    const names=properties.map(property=>property.name?.getText(file));
+    const input=names.some(name=>['click','hover','wheel','dropFile','text','imeText','keys','afterTextKeys'].includes(name??''));
+    const observation=properties.some(property=>ts.isPropertyAssignment(property)&&property.name.getText(file)==='mode'&&ts.isStringLiteral(property.initializer)&&property.initializer.text==='observe');
+    const returned=node.parent;
+    const comparison=ts.isReturnStatement(returned)&&ts.isIfStatement(returned.parent)&&returned.parent.thenStatement===returned&&returned.parent.expression.getText(file)==="process.env['INSRC_FIND_OBSERVER_ACTION_READS']==='1'";
+    if(!input&&!observation&&!comparison)unsafe.push(file.getLineAndCharacterOfPosition(node.getStart(file)).line+1);
+   }
+   ts.forEachChild(node,visit);
+  };visit(file);return unsafe;
+ };
+ const source=readFileSync(new URL('./fixtures/scratch-find-performance-host.ts',import.meta.url),'utf8');
+ assert.deepEqual(diagnostics(source),[],'Every ordinary diagnostic must use the non-focus-mutating observation path');
+ assert.deepEqual(diagnostics("act('.scratch-pane',{expression:'return !!el.querySelector(\".cm-editor\");'})"),[1],'The reproduced lazy-view read is rejected');
 });

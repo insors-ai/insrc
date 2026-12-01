@@ -64,7 +64,7 @@ export async function run(){
   resources.push((await inspect()).resource);assert.equal(doc.getText(),source);assert.equal(doc.isDirty,false);
   for(let i=0;i<5;i++){
    if(i){await vscode.commands.executeCommand('workbench.action.closeActiveEditor');doc=await open(i);await act('[aria-label="Find in note"]',{click:true});}
-   await measure('lazy-setup','probe');assert.equal(await act('.scratch-pane',{expression:'return !!el.querySelector(".cm-editor");'}),false,'Each lazy sample starts with a genuinely absent CM view');
+   await measure('lazy-setup','probe');assert.equal(await observe('.scratch-pane','return !!el.querySelector(".cm-editor");'),false,'Each lazy sample starts with a genuinely absent CM view');
    await measure('lazy','probe','navigation',2);
    if(i===0){
     for(let j=0;j<20;j++)await measure('mounted-code','probe','navigation',j%2?2:3,j%2===1);

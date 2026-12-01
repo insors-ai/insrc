@@ -28,7 +28,12 @@ export async function launchDetachedLifetime(location: InstallationLocation, tar
   const root = join(location.home, 'install', 'logs');
   mkdirSync(root, { mode: 0o700, recursive: true });
   if (!controlBinding().safePath(root, true, true)) throw new InstallerError('lifetime-unavailable', 'Lifetime logs require a private local directory');
-  const log = openSync(join(root, admission.sessionId + '.log'), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  let log: number;
+  try {
+    log = openSync(join(root, admission.sessionId + '.log'), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  } catch (cause) {
+    throw new InstallerError('lifetime-log-unavailable', 'Could not reserve a private lifetime log for the selected session', { cause });
+  }
   let child: ChildProcess;
   try {
     assertLiveOwner();
@@ -39,11 +44,23 @@ export async function launchDetachedLifetime(location: InstallationLocation, tar
     child.on('error', () => {});
   } finally { closeOwnedDescriptor(log); }
   const frame = { protocolVersion: 1, installationId: location.installationId, target, admission, reference };
-  // Queue transmission synchronously and attach the caller before events can run.
-  // A delivery failure cannot authorize another launch under this admission.
-  try { child.send(frame, () => {}); }
-  catch { /* Wrapper without a frame exits on its own bounded read. */ }
-  child.unref();
-  child.channel?.unref();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const deadline = setTimeout(() => finish(new Error('Private launch delivery timed out')), 3_000);
+      function finish(cause?: Error | null): void {
+        clearTimeout(deadline);
+        child.off('error', finish);
+        if (cause) reject(new InstallerError('lifetime-launch-uncertain', 'The wrapper did not confirm private launch delivery', { cause }));
+        else resolve();
+      }
+      child.once('error', finish);
+      try { child.send(frame, finish); }
+      catch (error) { finish(error instanceof Error ? error : new Error('Private launch delivery failed')); }
+    });
+  } finally {
+    // An actor without a complete launch frame reaches its own bounded exit.
+    child.unref();
+    child.channel?.unref();
+  }
   return child;
 }

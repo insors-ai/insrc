@@ -2,6 +2,7 @@
 import { fork } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { createConnection } from 'node:net';
+import type { Readable, Writable } from 'node:stream';
 import { InstallerError } from './contracts.js';
 import { parseReadyEvidence, parseShutdownRequest } from './lifecycle-evidence.js';
 import type { MigrationExitReceipt, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
@@ -21,6 +22,31 @@ export type LifetimeEvent = { kind: 'ready'; evidence: ReadyEvidence }
   | { kind: 'uncertain'; code: string };
 
 const uncertain = () => new InstallerError('lifetime-uncertain', 'The selected daemon lifetime could not be confirmed');
+
+function observeLog(input: Readable, sink: Writable, notify: (event: LifetimeEvent) => void): void {
+  let blocked: ReturnType<typeof setTimeout> | undefined;
+  let failed = false;
+  const failure = (): void => {
+    if (failed) return;
+    failed = true;
+    clearTimeout(blocked);
+    input.unpipe(sink);
+    input.resume();
+    notify({ kind: 'uncertain', code: 'child-log-unavailable' });
+  };
+  input.on('error', failure);
+  sink.on('error', failure);
+  input.on('pause', () => {
+    if (failed) return;
+    clearTimeout(blocked);
+    blocked = setTimeout(failure, 3_000);
+    blocked.unref();
+  });
+  const resumed = () => clearTimeout(blocked);
+  input.on('resume', resumed);
+  input.once('end', resumed);
+  input.pipe(sink, { end: false });
+}
 
 function sendCompletion(request: ShutdownRequest, completion: ShutdownCompletion): Promise<void> {
   return new Promise(resolve => {
@@ -46,18 +72,20 @@ function sendToChild(child: ChildProcess, frame: object): Promise<void> {
 
 /** The child may outlive the manager. A private channel fault never becomes exit evidence. */
 export async function runLifetime(launch: InstalledLaunch, notify: (event: LifetimeEvent) => void,
-  readinessMs = operationTimeBudgets().runtime.verificationMs): Promise<void> {
+  options: { readinessMs?: number; stdout?: Writable; stderr?: Writable } = {}): Promise<void> {
   const { location, admission, reference, target } = launch;
   await authorizeLiveAdmission(location, admission, reference, 'spawn');
   const child = fork(launch.daemonEntry, [], {
-    execPath: launch.runtime.node, execArgv: [], stdio: ['ignore', 1, 2, 'ipc'],
+    execPath: launch.runtime.node, execArgv: [], stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     env: privateRuntimeEnvironment({ ...process.env, INSRC_HOME: location.home, INSRC_INSTALLATION_ID: location.installationId }),
   });
+  if (child.stdout) observeLog(child.stdout, options.stdout ?? process.stdout, notify);
+  if (child.stderr) observeLog(child.stderr, options.stderr ?? process.stderr, notify);
   let shutdown: ShutdownRequest | undefined;
   let ready: ReadyEvidence | undefined;
   const deadline = admission.purpose === 'activation' ? setTimeout(() => {
     notify({ kind: 'uncertain', code: 'child-readiness-timeout' });
-  }, readinessMs) : undefined;
+  }, options.readinessMs ?? operationTimeBudgets().runtime.verificationMs) : undefined;
   deadline?.unref();
   let spawnConfirmed = false;
   child.once('spawn', () => { spawnConfirmed = true; });

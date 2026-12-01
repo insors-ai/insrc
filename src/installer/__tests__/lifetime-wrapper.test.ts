@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { once } from 'node:events';
-import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, fstatSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { syncBuiltinESMExports } from 'node:module';
 import type { ChildProcess } from 'node:child_process';
 import { ControllerStore } from '../controller-store.js';
 import type { LiveAdmissionReference } from '../live-admission.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
 import type { LifetimeEvent } from '../lifetime-wrapper.js';
-import { readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
+import { publishMigrationExit, readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
 import { managerFixture } from './_manager-fixture.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { childLine, spawnFixture, stopOwnedChildren, waitFor } from '../../daemon/tools/__tests__/_proc.js';
@@ -197,6 +199,7 @@ test('missing readiness reports uncertainty while the wrapper retains its child 
     const closed = once(wrapper, 'close');
     wrapper.send(session);
     assert.equal(await waitFor(() => events.some(event => event.kind === 'uncertain' && event.code === 'child-readiness-timeout')), true);
+    assert.equal(await waitFor(() => events.some(event => event.kind === 'uncertain' && event.code === 'child-log-unavailable')), true);
     assert.equal(events.some(event => event.kind === 'exit'), false);
     assert.equal(wrapper.exitCode, null);
     writeFileSync(join(f.home, 'fixture-allow-exit'), 'exit');
@@ -250,5 +253,67 @@ test('wrapper loss and missing receipt block a replacement even after the origin
   } finally {
     await stopOwnedChildren(children);
     await f.cleanup();
+  }
+});
+
+test('real manager recovery refuses interrupted, replaced, unprotected, foreign and unsynced receipts', { timeout: 60_000 }, async t => {
+  for (const fault of ['partial-link', 'replaced', 'unprotected', 'foreign', 'file-sync', 'directory-sync'] as const) {
+    const f = await managerFixture(), children: ChildProcess[] = [];
+    let restoreFsync: (() => void) | undefined;
+    try {
+      const manager = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'migration-owner', f.home],
+        { stdio: ['pipe', 'pipe', 'pipe'] });
+      children.push(manager); f.capture?.trackChild(manager);
+      const session = JSON.parse(await childLine(manager, 10_000)) as { admission: LaunchAdmission; reference: LiveAdmissionReference };
+      f.capture?.allowFixtureSocket(session.reference.endpoint, manager);
+      const closed = once(manager, 'close');
+      manager.stdin!.end('exit\n');
+      assert.deepEqual(await closed, [0, null]);
+      const { admission } = session, path = admission.receiptPath, directory = dirname(path);
+      const publish = (input = admission) => publishMigrationExit(f.location, input, { exitCode: 0, signal: null });
+      if (fault === 'file-sync' || fault === 'directory-sync') {
+        const fsync = fs.fsyncSync;
+        const mock = t.mock.method(fs, 'fsyncSync', (fd: number) => {
+          const stat = fstatSync(fd);
+          if (fault === 'file-sync' ? stat.isFile()
+            : stat.isDirectory() && existsSync(directory) && stat.ino === lstatSync(directory).ino
+              && stat.dev === lstatSync(directory).dev) throw Object.assign(new Error('fixture sync failure'), { code: 'EIO' });
+          fsync(fd);
+        });
+        restoreFsync = () => { mock.mock.restore(); syncBuiltinESMExports(); };
+        syncBuiltinESMExports();
+        assert.throws(() => publish(), { code: 'EIO' });
+        if (fault === 'file-sync') { restoreFsync(); restoreFsync = undefined; }
+      } else if (fault === 'partial-link') {
+        assert.throws(() => publishMigrationExit(f.location, admission, { exitCode: 0, signal: null }, stage => {
+          if (stage === 'linked') throw new Error('fixture link interruption');
+        }), /fixture link interruption/);
+        const alias = readdirSync(directory).find(name => name.startsWith('.'));
+        assert.ok(alias);
+        f.capture?.allowFixtureHardlinkPair(path, join(directory, alias));
+      } else if (fault === 'foreign') {
+        publish({ ...admission, completionNonce: 'd'.repeat(64) });
+      } else {
+        publish();
+        if (fault === 'replaced') {
+          renameSync(path, path + '.retained');
+          writeFileSync(path, readFileSync(path + '.retained'), { mode: 0o400 });
+        } else chmodSync(path, 0o600);
+      }
+      f.peers.lifecycle!.readMigrationExitReceipt = async expected => readMigrationExit(f.location, expected);
+      let reconciled = false;
+      f.peers.migrations!.reconcileJournal = async () => { reconciled = true; throw new Error('invalid receipt reached hook reconciliation'); };
+      const retry = await f.manager().execute({ protocolVersion: 1, installationId: f.location.installationId,
+        operationId: admission.operationId, action: 'retry-migration' });
+      assert.equal(retry.state.phase, 'blocked', fault);
+      assert.equal(retry.state.errorCode, 'lifetime-receipt-uncertain', fault);
+      assert.equal(reconciled, false, fault);
+      assert.deepEqual(f.state.migrations, [], fault);
+      assert.deepEqual(f.state.activations, [], fault);
+    } finally {
+      restoreFsync?.();
+      await stopOwnedChildren(children);
+      await f.cleanup();
+    }
   }
 });

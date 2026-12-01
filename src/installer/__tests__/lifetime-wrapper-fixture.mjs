@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { join } from 'node:path';
+import { Writable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
@@ -31,7 +32,10 @@ if (process.argv[2] === 'wrapper') {
   await runLifetime({ location, admission, reference, target: { os: process.platform, arch: process.arch, baseline: 'fixture' },
     daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
     if (process.connected) process.send(event, () => {});
-  }, existsSync(join(home, 'fixture-no-ready')) ? 100 : undefined);
+  }, existsSync(join(home, 'fixture-no-ready')) ? {
+    readinessMs: 100,
+    stdout: new Writable({ write(_chunk, _encoding, done) { done(new Error('fixture sink unavailable')); } }),
+  } : undefined);
 } else {
   const { admission, reference } = frame;
   await authorizeLiveAdmission(location, admission, reference, 'lease');
@@ -47,7 +51,8 @@ if (process.argv[2] === 'wrapper') {
       completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 };
     const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
       completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
-    if (!existsSync(join(home, 'fixture-no-ready'))) await send({ kind: 'ready', evidence });
+    if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
+    else await send({ kind: 'ready', evidence });
     if (!existsSync(join(home, 'fixture-unarmed'))) {
       const armed = once(process, 'message');
       await send({ kind: 'arm-shutdown', request });

@@ -457,6 +457,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const headMark = (existingHead as ChatSession | undefined)?.observerCheckpoint?.replayFrom;
     const markerGoverns =
       opts?.replaceFrom === undefined &&
+      opts?.reconciled !== true && // createVerifiedStore already applied marker authority
       headMark !== undefined &&
       (incomingMark === undefined || incomingMark >= headMark) &&
       incoming.transcript.length > headMark;

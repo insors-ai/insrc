@@ -358,6 +358,13 @@ export interface ChatSessionStore {
  */
 export interface SaveOptions {
   readonly replaceFrom?: number | undefined;
+  /**
+   * Set by createVerifiedStore when it has ALREADY applied replay-marker authority before
+   * delegating: the destination store must then NOT apply its own persisted-head marker cut
+   * (the supplied object may legitimately be the marked authoritative copy). Legacy/direct
+   * saves leave it unset, so the file store enforces the persisted marker itself.
+   */
+  readonly reconciled?: boolean | undefined;
 }
 
 /** The slice of vscode.Memento this store needs (kept structural so the store is vscode-free). */
@@ -912,7 +919,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const srcCut = srcCuts.length > 0 ? Math.min(...srcCuts) : undefined;
     const srcRows = srcCut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, srcCut)) : fromSrc.transcript;
     if (inDest === undefined) {
-      dest.save({ ...fromSrc, transcript: [...srcRows] }); // the marker travels with fromSrc's checkpoint
+      dest.save({ ...fromSrc, transcript: [...srcRows] }, { reconciled: true }); // the marker travels with fromSrc's checkpoint
       const counts = new Map<string, number>();
       for (const r of srcRows) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
       seedCopied.set(id, counts);
@@ -942,7 +949,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // survive recovery.
     const cpChanged = markerCp !== undefined && stableContentKey(markerCp) !== stableContentKey(inDest.observerCheckpoint);
     if (contentChanged || cpChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
-      dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
+      dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
     }
     const copied = surplusRows(srcRows, destRows);
     const counts = new Map<string, number>();
@@ -992,7 +999,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         try {
           const lc = deps.local.get(id);
           if (lc !== undefined && lc.transcript.length > opts.replaceFrom) {
-            deps.local.save({ ...lc, transcript: lc.transcript.slice(0, opts.replaceFrom) }, opts);
+            deps.local.save({ ...lc, transcript: lc.transcript.slice(0, opts.replaceFrom) }, { ...opts, reconciled: true });
           }
         } catch {
           /* the local root may refuse writes (git guard) — best effort only */
@@ -1197,7 +1204,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // No destination copy, the supplied object IS the destination's own record, or it was
           // already reconciled and saved to this destination — nothing to redo: ordinary saves
           // stay O(1) instead of re-serializing the whole transcript.
-          s.save(session, opts);
+          s.save(session, { ...opts, reconciled: true });
           lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
           // The saved content is known (not fresh): advance the object's baseline to the saved length.
           // The baseline is the length at the object's last SAVE (it shrank with the object) —
@@ -1292,7 +1299,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // whole-file rewrite.
           session.transcript = merged;
         }
-        s.save(session, opts);
+        s.save(session, { ...opts, reconciled: true });
         lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
           // The saved content is known (not fresh): advance the object's baseline to the saved length.
           // The baseline is the length at the object's last SAVE (it shrank with the object) —

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 14 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 14 pass, 1 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -79,7 +79,9 @@ Run at 2026-12-01T15:48:19.348Z on commit `655cb8b50`. Tests check: **passed**. 
 
 ## t4
 
-Run at 2026-12-01T16:00:36.340Z on commit `daf25c6a4`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T16:28:38.841Z on commit `723094d27`. Tests check: **failed**. 2 pass, 1 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+named test cases that did not pass: fail: 'dated guard native evidence binds current product and driver source to trusted independent history proof' in vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts
 
 **integration: MarkerAndHiddenRangeEditing**
 
@@ -92,9 +94,11 @@ Run at 2026-12-01T16:00:36.340Z on commit `daf25c6a4`. Tests check: **passed**. 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source | `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` |
+| fail | dated guard native evidence binds current product and driver source to trusted independent history proof | `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` | 0 | 1 | 2.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 1 | 1 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` | 0 | 1 | 2.7 s |  |

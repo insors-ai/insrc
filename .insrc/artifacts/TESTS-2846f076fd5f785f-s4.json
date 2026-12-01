@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 10,
-        "contentHash": "d6dc5b470db00acd15b6ee55cb8717a521cf27707a005803fb9d64bfb5b1c622",
-        "at": "2026-12-01T18:18:31.386Z",
+        "number": 12,
+        "contentHash": "522b80700d099f046e4f41678d37e9da07dca0c26e8ff215dee91aebe10ffecd",
+        "at": "2026-12-01T18:43:31.730Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T18:18:31.260Z",
+    "updatedAt": "2026-12-01T18:43:31.588Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 10
+    "revision": 12
   },
   "body": {
     "tasks": [
@@ -466,6 +466,78 @@
               },
               {
                 "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "0075bb277",
+        "ranAt": "2026-12-01T18:43:31.588Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "DayCollapseA11y",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2210,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2798,
+            "titles": [
+              {
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2749,
+            "titles": [
+              {
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
                 "result": "pass"
               }
             ],

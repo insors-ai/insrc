@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 25 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 28 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -138,3 +138,23 @@ Run at 2026-12-01T18:18:31.260Z on commit `59523470b`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts` | 0 | 3 | 0.7 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` | 0 | 1 | 0.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts` | 0 | 5 | 15 s |  |
+
+## t6
+
+Run at 2026-12-01T18:43:31.588Z on commit `0075bb277`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: DayCollapseA11y**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe | `vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts` |
+| pass | bottom entry button creates a verified empty body and fences source history IME and refusal | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts` |
+| pass | production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source | `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts` | 0 | 1 | 2.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts` | 0 | 1 | 2.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts` | 0 | 1 | 2.7 s |  |

@@ -1241,3 +1241,25 @@ test('E202611031bd72813:S001 t3: file store activeChats applies the 30-min purge
   assert.ok(capped.get(a2.id) !== undefined, 'session with unresolved requests survives cap eviction');
   assert.ok(capped.get(a3.id) !== undefined, 'the session being saved is never evicted');
 });
+
+test('file store: a stale object is un-staled only when it matches disk row-for-row in order', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `p${++tick}` });
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' });
+  store.save(held); // disk [q], tracked
+  // External writer appends x: disk [q, x].
+  const other = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  other.append(s.id, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' });
+  // Retained object saved with a different ORDER ([q, y, x] content-covering but reordered):
+  held.transcript.push({ role: 'user', text: 'y', at: '2026-01-01T00:00:02.000Z' });
+  held.transcript.push({ role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' }); // now [q, y, x]
+  store.save(held); // reconciles (appends nothing new content-wise) but order differs from disk
+  const reread = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `r${++tick}` }).get(s.id)!;
+  const diskOrder = reread.transcript.map((x) => (x as { text: string }).text);
+  const cachedOrder = store.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(cachedOrder, diskOrder, 'cached object order matches disk order exactly (replay indices stay aligned)');
+});

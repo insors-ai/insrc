@@ -1,0 +1,35 @@
+TAP version 13
+# Subtest: dated public view compatibility preserves configured source selection history and real code mounts
+not ok 1 - dated public view compatibility preserves configured source selection history and real code mounts
+  ---
+  duration_ms: 825.186227
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts:1:320'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Mount/fold changed outer document
+        at ensure (http://127.0.0.1:36539/fixture.js:138817:23)
+        at run2 (http://127.0.0.1:36539/fixture.js:138928:7)</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:36539/fixture.js:138817:23)
+    run2 (http://127.0.0.1:36539/fixture.js:138928:7)</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts:17:20)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 977.401239

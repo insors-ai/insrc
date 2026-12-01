@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: dated public view compatibility preserves configured source selection history and real code mounts
+not ok 1 - dated public view compatibility preserves configured source selection history and real code mounts
+  ---
+  duration_ms: 87.09904
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts:1:320'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 1 error:
+    vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts:4:31: ERROR: No matching export in "vscode-plugin/src/panels/scratch-markdown.ts" for import "ScratchMarkdownValidationJob"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (/home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:1752:15)
+    /home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:1211:25
+    /home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:1163:52
+    buildResponseToResult (/home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:1209:7)
+    /home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:1236:16
+    responseCallbacks.<computed> (/home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:886:9)
+    handleIncomingPacket (/home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:941:12)
+    Socket.readFromStdout (/home/subho/work/dev/insors/insrc/vscode-plugin/node_modules/esbuild/lib/main.js:864:7)
+    Socket.emit (node:events:519:28)
+    addChunk (node:internal/streams/readable:561:12)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249.177034

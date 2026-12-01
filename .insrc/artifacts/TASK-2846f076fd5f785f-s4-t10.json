@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9fac3dcc-05fd-40f3-8c4b-0c37dd7afd82",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.309Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify trusted native authoring and grouped Find on both hosts",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#443",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "304bcb10df6c945b0577f2e00301a4547fb7c4d9a9705dd531ae0b9329780784",
+        "at": "2026-12-01T14:37:05.309Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.311Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify trusted native authoring and grouped Find on both hosts",
+    "summary": "Run owned native floor/current correctness and accessibility fixtures against final packaged/source-matched runtime, covering real input and lifecycle boundaries.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
+      "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
+      "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
+      "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "NativeDatedAuthoringLifecycle"
+      },
+      {
+        "level": "live",
+        "name": "NativeGroupedFindAndAccessibility"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

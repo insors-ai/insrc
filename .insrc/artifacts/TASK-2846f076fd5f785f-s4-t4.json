@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bd196646-65e5-429c-b25a-88611119ef4d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.289Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Protect timestamp boundaries and hidden ranges through native history",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#437",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "dfe04a79d48ee69829433549334e59531f78d51dfd51184f3691899c3dc42bc5",
+        "at": "2026-12-01T14:37:05.289Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.291Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Protect timestamp boundaries and hidden ranges through native history",
+    "summary": "Integrate a narrow private transaction guard preserving markers and hidden bodies while retaining ordinary body editing, complete-block deletion and valid native Undo/Redo.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Appending/typing/Enter in existing body never inserts or edits creation markers; local partial marker mutation, boundary merge and hidden-range edits refuse atomically before staging.",
+      "Whole-entry/whole-document deletion is safe; deleting final entry removes its now-empty day in same isolated transaction, with exact Undo/Redo restoration including original timestamps.",
+      "Trusted native canonical snapshots/history inverse remain source-authoritative, with no general arbitrary-command exemption or weakened independent source verification.",
+      "Selection/IME/cross-pane/canonical conflicts retain current original source and complete recovery draft; marker visibility and Find offsets stay exact.",
+      "Private source-action/history identity must be bound to current Doc and exact operation/inverse; forged transaction metadata cannot bypass structural/source guards. External canonical snapshots continue through the existing native-authoritative path."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "MarkerAndHiddenRangeEditing"
+      },
+      {
+        "level": "integration",
+        "name": "GuardedHistoryAndForgedMetadata"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

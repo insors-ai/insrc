@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-62d8a2cc-31dc-46fc-a891-b64318138056",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.313Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Record full-bound timing and final acceptance evidence",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#444",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e15ac2af018243225af19de8d3b53ec8f73a771a4e3a8f1b6d5e2f3a776c78aa",
+        "at": "2026-12-01T14:37:05.313Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.315Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Record full-bound timing and final acceptance evidence",
+    "summary": "Run unchanged original native typing/Find workloads plus dated stress corpus on frozen runtime, retain inherited and new failures honestly and prepare final BUILD/TESTS for human approval.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "Measure all original40typing samples/133Find rows plus dense full1MiB dated corpus on required hosts with unchanged real-input/paint/ack clocks,300ms idle and2MiB messages; capture all cold/warm/slow/failed attempts.",
+      "Required limits remain<=150ms median render,<=1500ms ordinaryp95/latest burst/sustained/resumed acknowledgement, Findp95<=500ms, mountednavigationp95<=150ms,total lazy reveal<=2s,projection slices<=4ms.",
+      "S003 floor1991.5ms/resumed1829.6ms and withheld corrected current qualification remain disclosed inherited evidence, never presumed fixed by override. An unchanged miss is a failed gate, not license for budget/sample/clock/focus changes, unchanged retries or unrelated scheduling work.",
+      "If mandatory floor gate fails, preserve result and mark withheld current cohort as unqualified per existing policy; do not claim both-host pass or complete later task automatically. Terminal result is reviewable evidence for explicit human decision.",
+      "Reconcile all11task outcomes/named tests/source and package hashes, companions, no-scope-creep/rollback and cleanup; no direct automated review call, no automatic human BUILD approval.",
+      "If MCP transport times out inspect persisted BUILD/TESTS once and report actual outcome; do not repeat approval/validation blindly or implement separately deferred outcome-retrieval ISSUE."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "NativeFullBoundPerformance"
+      },
+      {
+        "level": "integration",
+        "name": "FinalEvidenceAccounting"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

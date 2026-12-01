@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8630a9cf-ef0e-494b-bdca-8c12a105fd25",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.295Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Render accessible day counts and safe pane-local collapse",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#439",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "85637c104b0b1ee98ed2b99e1fc7ed039734599be64335997624f4dd9a6afe6f",
+        "at": "2026-12-01T14:37:05.295Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.296Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Render accessible day counts and safe pane-local collapse",
+    "summary": "Add public view/decorations-based contiguous day controls in the same pane without replacing canonical heading text or source editing order.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Newest-first dates and canonical timestamps remain visible/searchable; accurate entry counts and final Undated reflect current projection; bottom create icon remains after all sections.",
+      "Day buttons have correct names/aria-expanded and Enter/Space behavior; default expanded and surviving toggles are pane-local, cleared on replacement/invalid/dispose.",
+      "Collapse never changes PM source/selection/history/proof/save; refuse hiding active editable caret/NodeSelection/noncollapsed selection/IME and make hidden bodies inaccessible for pointer/keyboard/Send.",
+      "Pending invalid or stale projection removes hiding and shows actionable current status without second user-selectable view or silent source normalization."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "DayCollapseA11y"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

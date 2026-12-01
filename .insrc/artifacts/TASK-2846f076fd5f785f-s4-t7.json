@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-11078722-e93a-4419-87b5-0b2918dca306",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.297Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Compose day expansion with existing live Find reveal",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#440",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "41bc27594c6a5681b211aa407cac63efd431256e75412984d67e7ed05f310b69",
+        "at": "2026-12-01T14:37:05.298Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.299Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Compose day expansion with existing live Find reveal",
+    "summary": "Add only the private current-day pre-reveal adapter and viewport invalidation needed to reuse the existing Find session/view/code behavior.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Find complete live/unsaved counts include hidden day prose, canonical timestamp headings, marked text, captions and unmounted/folded code, independent of lock state.",
+      "Only latest exact Doc/session/query/navigation request with live reveal authority expands target day before existing prose/caption/CM coordinate/unfold path.",
+      "Recheck identity/authority after every await and bounded layout; one total2s reveal deadline, stale/revoked/passive results never expand/scroll/focus.",
+      "Collapse invalidates visible windows without rescanning unchanged text or count clipping; preserve precise deep-CM/fold-gap windows, anchors, IME/modifier ownership and no source/selection/history/implicit Send."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "FindDayReveal"
+      },
+      {
+        "level": "integration",
+        "name": "CanceledDayRevealAndViewportWindows"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

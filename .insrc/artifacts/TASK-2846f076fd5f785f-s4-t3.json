@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2a88dbf4-83ff-4796-a185-a9c5066279a4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.287Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Maintain current per-pane day and entry projection",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2846f076fd5f785f-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#436",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "938434a208eccf4e359818ba260e65cc2f0176ff81035044c3c5dc777fd6c9ee",
+        "at": "2026-12-01T14:37:05.287Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.288Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Maintain current per-pane day and entry projection",
+    "summary": "Derive immutable document ownership/ranges/counts and current-generation readiness from the configured PM document; retain no persisted collapse/entry metadata.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "One pane owns one current projection with complete valid ordered days/entry ranges and optional title/final Undated; legacy body counts1 when nonempty,0 when empty; empty dated entry counts1.",
+      "Only current complete Doc/generation publishes counts and eligibility; a source change removes stale hiding immediately, cancels obsolete work and disables dated actions until readiness.",
+      "Map affected ranges and yield rebuild work in<=4ms slices without full Markdown reparse per keystroke, arbitrary entry caps, truncation or selection-triggered validation.",
+      "Source replacement, invalid structure, disposal and separate panes retain visible source-order content and correct independent lifetimes; no new list/index semantics."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "DayEntryRanges"
+      },
+      {
+        "level": "unit",
+        "name": "ProjectionOwnershipAndBounds"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

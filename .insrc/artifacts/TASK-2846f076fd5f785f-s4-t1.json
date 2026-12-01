@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-52d39c48-83c9-42eb-bb5e-241a8c02f7fc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T14:37:05.282Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify public editor integration before implementation",
+      "parent": {
+        "entityId": "STORY-2846f076fd5f785f-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2846f076fd5f785f-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#434",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c8d2eaad73d6044407199b8ac1539c4b76c84d58585fc43d2ae20a7e0efa10d4",
+        "at": "2026-12-01T14:37:05.282Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T14:37:05.284Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify public editor integration before implementation",
+    "summary": "Use one fixed minimal real configured-browser/native-verifier fixture to prove the public day-view/history/reveal seams before broad implementation. This is a feasibility stop gate, not feature-wide or performance qualification.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Actual configured renderer and independent native source verifier admit standard day/timestamp headings without schema/verifier/serializer changes or private library access.",
+      "Fixture demonstrates view-only hiding across paragraphs, lists, tables, images/captions and lazy/folded code without independent DOM reordering or source/selection/history mutation.",
+      "Whole-entry deletion/history inverse, active caret/IME safety and day-before-Find reveal are feasible under the existing proof/native flow; distinguish prototype evidence from full runtime qualification.",
+      "Publish exact source/runtime/host/fixture identities and failure evidence; no later task begins until this compatibility gate passes.",
+      "Use a fixed representative small document and single supported native host for feasibility only; full feature/cross-story/dense/both-host evidence belongs to t8/t10/t11. Do not inflate prototype success into final acceptance."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "PublicViewCompatibilityGate"
+      },
+      {
+        "level": "live",
+        "name": "PublicNativeSourceCompatibility"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

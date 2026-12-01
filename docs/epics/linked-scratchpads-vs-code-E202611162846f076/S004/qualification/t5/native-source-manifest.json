@@ -1,5 +1,5 @@
 {
-  "nativeRun": "96c6fe39-0a3d-43cd-8e08-615039b2315f",
+  "nativeRun": "da777e18-8a58-4b85-a7e9-414028e7f471",
   "sources": {
     "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-browser.ts": "aba9e679cbc2162fc8d5e648848328593834cbf2ed80b7f2f5d8a620131b2402",
@@ -16,7 +16,7 @@
     "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts": "42568e1923d0cf7310ae95fb5cf97e0900e1e099b9998b7c2af97ef04b24e0fc",
     "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts": "f5d9daf6c7966ed566685499c04644272b0d5630f64e59ba381eafc81e426c2a",
     "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts": "1b87ee24638ae7ef8c663bbfd40fd47e57607df788251100fbc8dac5dc846ace",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts": "f8fa9f70b7bc8b0de7409a26c5d1832a7fc977c1b97b7b0d9f6c20f519d1736a",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts": "decc919759c9864d1aff09fe46435bf689572ee04022cf738bcbc2b115c72e31",
     "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
     "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
     "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",

@@ -22,8 +22,8 @@
     "All prior failed attempts retained, including wrong test codec argument, unavailable docSchema.key, raw BOM offset defect and stale-source fixture timing corrections."
   ],
   "evidence": {
-    "nativeRun": "96c6fe39-0a3d-43cd-8e08-615039b2315f",
-    "currentAuditAndIntegrationRun": "9de6921d-6303-4aed-bc66-2e79f732031e",
+    "nativeRun": "da777e18-8a58-4b85-a7e9-414028e7f471",
+    "currentAuditAndIntegrationRun": "Pending fresh registered gate2",
     "native": "native-final.json",
     "sourceBinding": "native-source-manifest.json"
   },
@@ -32,7 +32,7 @@
     "This task is not both-host full-bound, package or whole-story qualification. Required t8\u201311 evidence and inherited S003 failures remain.",
     "Tracker summary workflow does not expose companion attachment retry; files committed/pushed, existing companion attachment sync still pending."
   ],
-  "selfReview": "Task5 remains failed. The missing boundary regression now passes. Preserve actual ordering; proposed PLAN3 exception requires human approval before a fresh registered validation. Current native source binding needs refresh after this test-only addition; no current-audit pass claimed.",
+  "selfReview": "Fresh native run passes against current sources after the independent2MiB regression addition. Native binding refreshed; registered task5 revalidation remains required. Old failed gate1 remains failed; no whole-story or both-host performance qualification claimed.",
   "registeredGate": {
     "run": "registered-gate-1.json",
     "passed": false,
@@ -45,5 +45,6 @@
     "run": "b737066e-9117-4b5f-8689-0203974dd202",
     "passed": true,
     "proof": "Original encoded draft fits2MiB; final candidate exceeds2MiB while note stays<=1MiB and source fidelity independently admits it; renderer refuses without staging/publication."
-  }
+  },
+  "orderingException": "PLAN revision3 explicitly approved by user in chat and registered approval on2026-12-02; gate1 and actual timestamps retained."
 }

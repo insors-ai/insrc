@@ -2232,3 +2232,32 @@ test('createVerifiedStore: an ordinary stale save does not resurrect consumed op
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut90-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    // Persist a record with a NEWER lastActivityAt but the old cursor.
+    store.save({ ...base, lastActivityAt: 9999, observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } });
+    // Explicit replay replacement with an OLDER lastActivityAt but the new checkpoint + marker.
+    const fresh = store.get(s.id)!;
+    store.save(
+      { ...fresh, lastActivityAt: 1, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 2, offset: 42, selectionSeq: 7, transcriptLen: 2, replayFrom: 1 } },
+      { replaceFrom: 1 },
+    );
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'the replay replacement checkpoint survives the newer persisted lastActivityAt');
+    assert.equal(reread.observerCheckpoint?.offset, 42, 'its offset survives');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the cut marker survives');
+    assert.deepEqual(reread.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'replacement persisted');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

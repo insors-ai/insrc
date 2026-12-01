@@ -407,7 +407,11 @@ export function isSession(v: unknown): v is ChatSession {
  * Returns the incoming object itself when nothing needs preserving (callers key bookkeeping
  * off object identity).
  */
-export function mergeActiveChatFields(incoming: ChatSession, existing: ChatSession | undefined): ChatSession {
+export function mergeActiveChatFields(
+  incoming: ChatSession,
+  existing: ChatSession | undefined,
+  opts?: { readonly replay?: boolean | undefined },
+): ChatSession {
   if (existing === undefined) return incoming;
   const persistedEpoch = existing.progressTurnEpoch ?? 0;
   const incomingEpoch = incoming.progressTurnEpoch ?? 0;
@@ -427,7 +431,11 @@ export function mergeActiveChatFields(incoming: ChatSession, existing: ChatSessi
   const status = staleWrite ? existing.status : (incoming.status ?? existing.status);
   const lastActivityAt = Math.max(incAt, exAt);
   const pendingRequests = staleWrite ? existing.pendingRequests : (incoming.pendingRequests ?? existing.pendingRequests);
-  const observerCheckpoint = staleWrite ? existing.observerCheckpoint : (incoming.observerCheckpoint ?? existing.observerCheckpoint);
+  // An explicit replay save (replaceFrom) carries the authoritative new checkpoint — a newer
+  // persisted lastActivityAt must not replace it with the stale cursor, or the cut marker and
+  // the replacement's cursor are lost.
+  const observerCheckpoint =
+    opts?.replay === true ? (incoming.observerCheckpoint ?? existing.observerCheckpoint) : staleWrite ? existing.observerCheckpoint : (incoming.observerCheckpoint ?? existing.observerCheckpoint);
   if (status === incoming.status && lastActivityAt === incAt && pendingRequests === incoming.pendingRequests && observerCheckpoint === incoming.observerCheckpoint) {
     return incoming;
   }

@@ -442,7 +442,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // below is untouched.
     const p0 = paths(incoming.id);
     const existingHead = readHead(fs, p0.head);
-    const s = mergeActiveChatFields(incoming, existingHead as ChatSession | undefined);
+    const s = mergeActiveChatFields(incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
     const p = paths(s.id);
     fs.mkdir(deps.root);
     const t = tracked.get(s);

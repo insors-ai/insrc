@@ -77,7 +77,7 @@ test('both the daemon start and makeServices in the terminal call registerSignof
 	assert.equal(blocked.daemon, 'awaiting-signoff', 'registerSignoff in the daemon registers the hook');
 	assert.equal(blocked.terminal, 'awaiting-signoff', 'makeServices registers the hook in the terminal');
 	assert.match(source('src/daemon/steps/host.ts'), /registerSignoff\(\);/);
-	assert.match(source('src/daemon/index.ts'), /registerSignoff\(\);/);
+	assert.match(source('src/daemon/application.ts'), /registerSignoff\(\);/);
 	assert.match(source('src/cli/services/index.ts'), /registerSignoffHook\(\);/);
 
 	// the entries that start or resume a stage settle first

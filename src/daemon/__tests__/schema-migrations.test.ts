@@ -260,8 +260,8 @@ test('schema-migrations.test.ts: a command cleared after the stamp is not re-app
 
 // ---- t3: the boot hook ----
 
-test('schema-migrations.test.ts: a source check that src/daemon/index.ts calls runSchemaMigrations as a fire-and-forget pass after the registry loads, with a catch, and not awaited', () => {
-	const src = readFileSync(fileURLToPath(new URL('../index.ts', import.meta.url)), 'utf8');
+test('schema-migrations.test.ts: a source check that src/daemon/application.ts calls runSchemaMigrations as a fire-and-forget pass after the registry loads, with a catch, and not awaited', () => {
+	const src = readFileSync(fileURLToPath(new URL('../application.ts', import.meta.url)), 'utf8');
 	const call = src.indexOf('runSchemaMigrations({');
 	const registry = src.indexOf('await listRepos(db)');      // the registry is loaded here
 	const steering = src.indexOf('void runBootSteeringRefresh()');

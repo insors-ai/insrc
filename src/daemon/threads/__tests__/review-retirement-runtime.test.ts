@@ -9,7 +9,7 @@ import { validateAllDetails } from '../../task-progress/detail-compatibility.js'
 
 const source = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
 test('daemon startup shutdown and dispatch allocate no review runtime or hooks', () => {
-  for (const file of ['../../index.ts', '../main-services.ts', '../worker-entry.ts', '../router.ts', '../status-board.ts', '../../task-progress/detail-compatibility.ts']) {
+  for (const file of ['../../application.ts', '../main-services.ts', '../worker-entry.ts', '../router.ts', '../status-board.ts', '../../task-progress/detail-compatibility.ts']) {
     assert.doesNotMatch(source(file), /ProductionReviews|installProductionReviews|bindReviewTask|registerReviewProducers|installReviewCleanupOwner|setReviewProgressSource|review-request-owner|review\.lifecycle\.cleanup|worker-progress-source/);
   }
   for (const method of ['codeReview.run', 'codeReview.grounding', 'codeReview.task.start']) assert.equal(servedOnSharedState(method), false);

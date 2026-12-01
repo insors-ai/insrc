@@ -375,7 +375,7 @@ test('S001 t4: dispose clears the timers on both stop paths, and a timer firing 
 	assert.deepEqual([queued, own.armed], [[], 0], 'a request resuming after dispose queues nothing');
 
 	// Both stop paths dispose the scheduler before the queue stops.
-	for (const [file, path] of [['src/daemon/index.ts', /stopIndexing = \(\) => \{ indexerService\.disposeSubsystemScheduler\(\); indexQueue\.stop\(\);/],
+	for (const [file, path] of [['src/daemon/application.ts', /stopIndexing = \(\) => \{ indexerService\.disposeSubsystemScheduler\(\); indexQueue\.stop\(\);/],
 	                            ['src/daemon/threads/indexing-worker.ts', /INDEXING_STOP_OP, async \(\) => \{\s*service\.disposeSubsystemScheduler\(\);\s*queue\.stop\(\);/]] as const) {
 		assert.ok(path.test(readFileSync(join(process.cwd(), file), 'utf8')), `${file} disposes the scheduler on stop`);
 	}

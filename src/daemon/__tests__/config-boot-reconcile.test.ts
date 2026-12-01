@@ -6,7 +6,7 @@
 /**
  * Tests for the daemon-boot authoritative config reconcile (t9).
  *
- * SCOPE NOTE: the boot block lives inline in main() (src/daemon/index.ts step
+ * SCOPE NOTE: the boot block lives inline in main() (src/daemon/application.ts step
  * 2b) and, before it runs, opens LMDB/Lance and bootstraps the embedding model
  * — spawning the real daemon in a unit test is heavy and environment-dependent.
  * So the boot RECONCILE LOGIC (the new behaviour) is driven directly through
@@ -15,7 +15,7 @@
  * pre-change defaults-literal fixture, and the boot wiring's contract
  * (unconditional, non-fatal, distinguishable catalog-error, no silent parse
  * catch, catalog imported from src/config not src/cli) is pinned by a
- * source-level assertion over index.ts. Nothing is silently skipped.
+ * source-level assertion over application.ts. Nothing is silently skipped.
  *
  * Run: npx tsx --test src/daemon/__tests__/config-boot-reconcile.test.ts
  */
@@ -33,7 +33,7 @@ import { reconcileConfigFile } from '../../config/reconcile-io.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, '..', '..', 'config', '__tests__', 'fixtures');
-const INDEX_SRC = join(HERE, '..', 'index.ts');
+const INDEX_SRC = join(HERE, '..', 'application.ts');
 
 /** Flatten a nested config document to leaf dot-paths → value. */
 function flatten(obj: Record<string, unknown>, prefix = ''): Map<string, unknown> {

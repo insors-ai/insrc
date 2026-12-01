@@ -90,13 +90,13 @@ test('status after failure: storeFailure names another process and does not cont
 });
 
 // Execute the surviving application callbacks themselves with observed resource ports.
-// Importing index.ts would boot the real daemon; AST extraction avoids that side effect.
+// AST extraction runs the production callbacks with only the observed resource ports.
 import ts from 'typescript';
 import { runInNewContext } from 'node:vm';
 
 function applicationCallback(name: 'closeStores' | 'closeApplication'): string {
-  const source = readFileSync(new URL('../index.ts', import.meta.url), 'utf8');
-  const tree = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest, true);
+  const source = readFileSync(new URL('../application.ts', import.meta.url), 'utf8');
+  const tree = ts.createSourceFile('application.ts', source, ts.ScriptTarget.Latest, true);
   let expression: string | undefined;
   function visit(node: ts.Node): void {
     if (name === 'closeStores' && ts.isVariableDeclaration(node) && node.name.getText(tree) === name && node.initializer) expression = node.initializer.getText(tree);
@@ -115,7 +115,7 @@ test('application disposal coalesces, drains before closing resources and skips 
     let health = 'ok';
     const record = (name: string) => async () => { acts.push(name); };
     const context = {
-      closing: undefined, workerStarts: [Promise.resolve()], stopBackgroundWork: () => { acts.push('stop'); },
+      boot: undefined, closing: undefined, workerStarts: [Promise.resolve()], stopBackgroundWork: () => { acts.push('stop'); },
       queueDone: new Promise<void>(r => { release = r; }),
       connectionTestSupervisor: { shutdown: record('tests') },
       server: { flushPendingWrites: record('flush'), disconnectClients: () => { acts.push('disconnect'); } },

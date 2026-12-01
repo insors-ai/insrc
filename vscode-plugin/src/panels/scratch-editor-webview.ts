@@ -33,6 +33,8 @@ import { ScratchFindSession, createScratchFindWorker } from './scratch-find-clie
 import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
 import { ScratchDatedProjection } from './scratch-dated-projection.js';
+import { ScratchDatedCreation } from './scratch-dated-creation.js';
+import { captureScratchDatedStamp } from './scratch-dated-model.js';
 import { ScratchDatedGuard } from './scratch-dated-guard.js';
 import { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
 
@@ -49,6 +51,11 @@ export class ScratchEditorPane {
   private readonly toggle: HTMLButtonElement;
   private readonly fallback: HTMLButtonElement;
   private readonly send: HTMLButtonElement;
+  private readonly newEntry: HTMLButtonElement;
+  private creating = false;
+  private sourceEpoch = 0;
+  private unlockEntry: ((success: boolean) => void) | undefined;
+  private readonly creation = new ScratchDatedCreation();
   private readonly retainedSelection: HTMLTextAreaElement;
   private readonly retainedDraft: HTMLTextAreaElement;
   private crepe: Crepe | undefined;
@@ -81,8 +88,8 @@ export class ScratchEditorPane {
   private canonicalEdit: { transaction: Transaction; before: ProseNode; document: ProseNode; steps: number } | undefined;
   private readonly isCanonicalEdit = (tr: Transaction): boolean => this.canonicalEdit?.transaction === tr && this.canonicalEdit.before === tr.before && this.canonicalEdit.document === tr.doc && this.canonicalEdit.steps === tr.steps.length;
   private readonly datedHidden = new ScratchDatedHiddenRanges();
-  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
-  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); });
+  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
+  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); this.updateEntryButton(); });
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -120,7 +127,7 @@ export class ScratchEditorPane {
     this.retainedDraft.className = 'scratch-retained-draft';
     this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
     this.send = this.button('Send selection to chat', '➤ Send', () => {
-      if (this.pendingSelection) return;
+      if (this.creating || this.pendingSelection) return;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
       if (!captured) return;
       this.clearActionFailure();
@@ -152,7 +159,9 @@ export class ScratchEditorPane {
       e.preventDefault(); // capture before pointer focus can collapse the selection
       this.captured = this.captureSelection();
     });
-    root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
+    this.newEntry = this.button('New dated entry', '✎', () => { void this.createEntry(); });
+    this.newEntry.className = 'scratch-new-entry'; this.newEntry.disabled = true;
+    root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.newEntry, this.send);
     this.findBar = new ScratchFindBar({ query: value => this.find.setQuery(value), move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
     this.findBar.element.id = `${options.paneSessionId}_find`;
     this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
@@ -188,6 +197,7 @@ export class ScratchEditorPane {
     clearTimeout(pending.timer); pending.cancelled = true;
     // A timeout does not prove the host failed to commit. Stay read-only until
     // an authoritative reply confirms its actual mode, even after cancellation.
+    this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.flusher.cancel(message); this.setLocked(this.locked); this.fallback.hidden = false;
     this.actionError(`${message} Lock state is unconfirmed; editing is paused until synchronization or reopening.`);
     this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:pending.requestId});
@@ -207,6 +217,54 @@ export class ScratchEditorPane {
       catch (error) { if (this.lockTransition?.requestId === requestId) this.cancelLock(error instanceof Error ? error.message : 'Lock validation failed; text retained.'); }
     }
   }
+  private updateEntryButton(): void {
+    if (!this.newEntry) return;
+    const shape = this.dated.state.shape;
+    this.newEntry.disabled = this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined ||
+      !this.crepe || !this.state || this.state.conflicted || !shape || shape.kind === 'invalid';
+    this.newEntry.setAttribute('aria-busy', String(this.creating));
+  }
+  private async createEntry(): Promise<void> {
+    const state = this.state, crepe = this.crepe;
+    if (this.creating || !state || !crepe || this.failed || this.disposed || this.lockTransition || this.deleting !== undefined || state.conflicted || this.pendingSelection || this.assetWork || this.assetRequests.size) return;
+    const view = crepe.editor.action(ctx => ctx.get(editorViewCtx));
+    if (view.composing || this.dated.state.shape?.document !== view.state.doc || this.dated.state.shape.kind === 'invalid') return;
+    const document = view.state.doc, sequence = state.draftSeq, source = state.markdown, epoch = this.sourceEpoch;
+    const current = () => !this.disposed && !this.failed && this.deleting === undefined && !state.conflicted &&
+      this.sourceEpoch === epoch && state.draftSeq === sequence && state.markdown === source && view.state.doc === document && !view.composing;
+    this.creating = true; this.clearActionFailure(); this.hideSend(); this.findSuppressSend = true; this.setLocked(this.locked);
+    try {
+      if (this.locked) {
+        const unlocked = new Promise<boolean>(resolve => { this.unlockEntry = resolve; });
+        await this.changeLock();
+        if (!await unlocked || !current() || this.locked || this.lockTransition) throw new Error('Scratchpad changed while unlocking; retry creating the entry.');
+      }
+      const flushed = await this.flusher.flush();
+      if (flushed.draftSeq !== sequence || !current() || state.hasPending || state.snapshot.markdown !== source || this.locked || this.lockTransition) throw new Error('Scratchpad changed while confirming the draft; retry creating the entry.');
+      const shape = this.dated.state.shape;
+      if (!shape || shape.document !== document) throw new Error('Wait for the current dated sections before creating an entry.');
+      const created = this.creation.create(source, view.state, shape, () => captureScratchDatedStamp(new Date()));
+      try {
+        if (!state.canStage(created.draft)) throw new Error('New entry exceeds the note or transport limit; original text is retained.');
+        this.datedHidden.show(created.day);
+        view.dispatch(created.transaction);
+      } finally { this.creation.forget(created.transaction); }
+      if (state.draftSeq !== sequence + 1 || state.markdown !== created.draft) throw new Error('Entry was not inserted; original text is retained.');
+      this.status.textContent = 'Creating entry…';
+      const confirmation = await this.flusher.flush();
+      if (this.disposed || this.failed || state.conflicted || this.deleting !== undefined || view.composing ||
+          confirmation.draftSeq !== sequence + 1 || state.draftSeq !== sequence + 1 || state.hasPending ||
+          state.snapshot.markdown !== created.draft || this.sourceEpoch !== epoch || this.locked || this.lockTransition ||
+          !crepe.editor.action(ctx => scratchMilkdownCodec(ctx).equivalent(created.transaction.doc, view.state.doc))) throw new Error('Entry confirmation changed; the complete draft is retained.');
+      this.creating = false; this.setLocked(false);
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, created.body)).scrollIntoView()); view.focus();
+      this.status.textContent = '';
+    } catch (error) {
+      if (!this.disposed) { const message = error instanceof Error ? error.message : 'Entry could not be confirmed.'; if (state.hasPending) this.fail(message); else this.actionError(message); }
+    } finally {
+      this.unlockEntry = undefined; this.creating = false; if (!this.disposed) this.setLocked(this.locked);
+    }
+  }
   private button(label: string, text: string, action: () => void): HTMLButtonElement {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = text;
     button.title = label; button.setAttribute('aria-label', label); button.addEventListener('click', action); return button;
@@ -221,6 +279,7 @@ export class ScratchEditorPane {
     if (this.pendingSelection) this.retainedSelection.hidden = false;
     this.flusher.cancel(message); this.cancelLock(message);
     this.observer?.deactivate(); this.validator?.dispose();
+    this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.failed = true; this.fallback.hidden = false; this.toggle.disabled = true;
     this.status.textContent = message; this.status.setAttribute('role', 'alert'); this.setLocked(this.locked); this.hideSend();
     if (this.state?.hasPending) this.preserveUnappliedDraft();
@@ -233,16 +292,17 @@ export class ScratchEditorPane {
   }
   private setLocked(value: boolean): void {
     this.locked = value;
-    this.root.dataset['locked'] = String(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
-    this.crepe?.setReadonly(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.updateEntryButton();
+    this.root.dataset['locked'] = String(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.crepe?.setReadonly(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.findButton.disabled = !this.findReady || this.failed || this.deleting !== undefined;
     if (this.find.current) this.findView.show(this.find.current);
-    this.toggle.disabled = this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
+    this.toggle.disabled = this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
     this.toggle.textContent = value ? '✎' : '🔒';
     const label = value ? 'Edit scratchpad' : 'Lock scratchpad'; this.toggle.title = label; this.toggle.setAttribute('aria-label', label);
     this.toggle.setAttribute('aria-pressed', String(!value));
     if (!value && !this.failed && this.deleting === undefined) this.observer?.refresh();
-    for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
+    for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
   }
   /** Host messages are ordered even while asynchronous Crepe creation is pending. */
   async receive(value: unknown): Promise<void> {
@@ -282,10 +342,12 @@ export class ScratchEditorPane {
       if (msg.success && msg.locked !== this.lockTransition.target) { this.cancelLock('Lock confirmation did not match the request; previous pane state retained.'); return; }
       clearTimeout(this.lockTransition.timer); this.lockTransition = undefined; this.setLocked(msg.locked);
       if (!msg.success) this.flusher.cancel(msg.message);
+      this.unlockEntry?.(msg.success && !msg.locked); this.unlockEntry = undefined;
       this.actionFailure = !msg.success; this.status.textContent = msg.message; this.status.setAttribute('role',msg.success ? 'status' : 'alert'); return;
     }
     const oldBase = this.state.snapshot;
     const result = this.state.receive(msg);
+    if (result.replace !== undefined) this.sourceEpoch++;
     // An exact late acknowledgement may make same-file fallback safe. A
     // receipt alone never does: it is not confirmation of native application.
     this.fallback.disabled = this.state.hasPending;
@@ -395,6 +457,7 @@ export class ScratchEditorPane {
       this.observer = await observeScratchMarkdown(this.crepe.editor, {
         source: () => this.state!.snapshot,
         canonical: this.isCanonicalEdit,
+        creation: this.creation,
         paneSessionId: this.options.paneSessionId,
         prepare: (sequence, base) => this.post({ type: 'validate-draft', paneSessionId: this.options.paneSessionId, draftSeq: sequence, editId: scratchEditId(sequence), baseVersion: base.version, baseDigest: base.digest }),
         validator: this.validator,
@@ -647,7 +710,7 @@ export class ScratchEditorPane {
     const action = key === 's' ? 'save' : key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' ? 'redo' : undefined;
     if (!action) return;
     event.preventDefault(); event.stopPropagation();
-    if (this.deleting !== undefined || (action !== 'save' && (this.locked || this.state.conflicted))) return;
+    if (this.creating || this.deleting !== undefined || (action !== 'save' && (this.locked || this.state.conflicted))) return;
     if (this.lockTransition) return;
     this.clearActionFailure();
     const sequence = this.state.draftSeq;
@@ -658,6 +721,7 @@ export class ScratchEditorPane {
   };
   async dispose(): Promise<void> {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
+    this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.dated.dispose(); this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;

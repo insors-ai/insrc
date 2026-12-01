@@ -26,6 +26,8 @@ export class ScratchDatedGuard {
   private prepared = new WeakMap<Transaction, { before: ProseNode; document: ProseNode; steps: number }>();
   constructor(private readonly deps: {
     canonical(transaction: Transaction): boolean;
+    creation?: { matches(transaction: Transaction): boolean } | undefined;
+    busy?: (() => boolean) | undefined;
     hidden(): readonly Range[];
     rejected(message: string): void;
   }) {}
@@ -106,7 +108,8 @@ export class ScratchDatedGuard {
   }
   private accept(tr: Transaction): boolean {
     if (!tr.docChanged || this.deps.canonical(tr) || scratchHeadingIdsOnly(tr)) return true;
-    if (this.hiddenEdit(tr)) return this.refuse();
+    if (this.deps.creation?.matches(tr)) return true;
+    if (this.deps.busy?.() || this.hiddenEdit(tr)) return this.refuse();
     const grant = this.prepared.get(tr);
     if (grant?.before === tr.before && grant.document === tr.doc && grant.steps === tr.steps.length) return true;
     const current = this.current;

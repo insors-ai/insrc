@@ -1,9 +1,9 @@
 /** The parsing half of the pinned editor configuration. No EditorView/DOM is
  * created here; both the pane and its worker use these exact vendor schemas. */
 import { Clock, Container, Ctx, type MilkdownPlugin } from '@milkdown/kit/ctx';
-import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core';
+import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx, nodesCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core';
 import { schema as commonmarkSchema, remarkAddOrderInListPlugin, remarkInlineLinkPlugin,
-  remarkLineBreak, remarkHtmlTransformer, remarkMarker, remarkPreserveEmptyLinePlugin } from '@milkdown/kit/preset/commonmark';
+  remarkLineBreak, remarkHtmlTransformer, remarkMarker, remarkPreserveEmptyLinePlugin, paragraphSchema } from '@milkdown/kit/preset/commonmark';
 import { schema as gfmSchema, remarkGFMPlugin } from '@milkdown/kit/preset/gfm';
 import { imageBlockSchema, remarkImageBlockPlugin } from '@milkdown/kit/component/image-block';
 import { latex } from '@milkdown/crepe/feature/latex';
@@ -24,7 +24,7 @@ class ParsingRegistration extends Editor {
   };
 }
 
-export function configureScratchSchema(ctx: Ctx): void {
+export async function configureScratchSchema(ctx: Ctx): Promise<void> {
   // Milkdown's text override emits raw trailing spaces, which Markdown parsing
   // drops. Keep the installed default's contextual escaping and canonical
   // references without mutating vendor handlers shared by other contexts.
@@ -32,6 +32,17 @@ export function configureScratchSchema(ctx: Ctx): void {
     const handlers = { ...options.handlers };
     delete handlers.text;
     return { ...options, handlers };
+  });
+  // Preserve only eligible root empty paragraphs. A lone empty document and
+  // nested list/table/quote paragraphs keep the vendor's existing behavior.
+  ctx.update(paragraphSchema.key, original => context => {
+    const spec = original(context);
+    return { ...spec, toMarkdown: { ...spec.toMarkdown, runner: (state, node) => {
+      const parent = state.top(), previous = parent?.children?.at(-1);
+      const meaningful = previous && (previous.type !== 'paragraph' || !!previous.children?.length || !!previous.value);
+      if (!node.content.size && parent?.type === 'root' && meaningful) state.addNode('html', undefined, '<br />');
+      else spec.toMarkdown.runner(state, node);
+    } } };
   });
   // Crepe's default block-image codec replaces alt text with a resize ratio.
   // This shared override preserves standard alt/title semantics in both hosts.
@@ -46,6 +57,27 @@ export function configureScratchSchema(ctx: Ctx): void {
       } },
     };
   });
+  // The public document runner normally omits its final typing paragraph
+  // before the paragraph runner can see it. Include that tail only when a
+  // preceding nonempty root block makes it eligible for our representation.
+  // The stock document is a public $node (not a configurable $nodeSchema).
+  // It registers synchronously; finish this config before InitReady/SchemaReady.
+  await Promise.resolve();
+  ctx.update(nodesCtx, nodes => nodes.map(([name, spec]) => {
+    if (name !== 'doc') return [name, spec];
+    return [name, { ...spec, toMarkdown: { ...spec.toMarkdown, runner: (state, node) => {
+      const last = node.lastChild;
+      let meaningful = false;
+      if (last?.type.name === 'paragraph' && !last.content.size) {
+        for (let i = node.childCount - 2; i >= 0; i--) {
+          const previous = node.child(i);
+          if (previous.type.name !== 'paragraph' || previous.content.size) { meaningful = true; break; }
+        }
+      }
+      if (meaningful) { state.openNode('root'); state.next(node.content); }
+      else spec.toMarkdown.runner(state, node);
+    } } }];
+  }));
 }
 
 /** Exact comparison semantics of the live transaction, including its sole

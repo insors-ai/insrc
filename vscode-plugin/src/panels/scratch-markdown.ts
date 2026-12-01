@@ -52,10 +52,18 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
     fingerprints.push(`front-matter:${metadata[0]}`);
     protectedSpans.push({ semantic: 'front-matter', raw: metadata[0] });
   }
-  const pending: SyntaxNode[] = [tree];
+  const pending: { node: SyntaxNode; parent?: SyntaxNode; index: number }[] = [{ node: tree, index: 0 }];
   while (pending.length) {
-    const node = pending.pop()!;
-    if (!supported.has(node.type)) unsupported.add(node.type);
+    const { node, parent, index } = pending.pop()!;
+    const start = node.position?.start.offset, end = node.position?.end.offset;
+    const previous = parent?.children?.[index - 1];
+    // Exact standalone raw syntax only; HTML is never generally supported.
+    const canonicalEmpty = node.type === 'html' && parent?.type === 'root' && !!previous &&
+      (previous.type !== 'paragraph' || !!previous.children?.length || !!previous.value) &&
+      node.value === '<br />' && start !== undefined && end !== undefined &&
+      markdown.slice(start, end) === '<br />' && (start === 0 || markdown[start - 1] === '\n') &&
+      (end === markdown.length || markdown[end] === '\n' || markdown.slice(end, end + 2) === '\r\n');
+    if (!supported.has(node.type) && !canonicalEmpty) unsupported.add(node.type);
     if (node.type === 'image' && /^(?:blob:|vscode-webview:|vscode-resource:|https:\/\/[^/]*\.vscode-cdn\.net(?:\/|$))/i.test(node.url ?? '')) unsupported.add('transient image URL');
     if (node.type === 'text') {
       const text = node.value ?? '';
@@ -80,7 +88,7 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
         protectedSpans.push({ semantic: JSON.stringify(node, (key, value: unknown) => key === 'position' ? undefined : value), raw });
       }
     }
-    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) pending.push(node.children[i]!);
+    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) pending.push({ node: node.children[i]!, parent: node, index: i });
   }
   return { unsupported: [...unsupported], fingerprints, protectedSpans };
 }

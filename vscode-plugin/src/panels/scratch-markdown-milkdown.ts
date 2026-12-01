@@ -28,6 +28,7 @@ export interface ScratchObservedDraft {
 interface Candidate { readonly draft: string; readonly draftSeq: number; readonly document: ProseNode; readonly schema: Schema }
 export interface ScratchObservationOptions {
   readonly source: () => ScratchSnapshot;
+  readonly creation?: { take(transaction: Transaction): string | undefined } | undefined;
   readonly canonical?: ((transaction: Transaction) => boolean) | undefined;
   readonly prepare: (sequence: number, base: ScratchSnapshot) => void;
   readonly paneSessionId?: string | undefined;
@@ -109,7 +110,7 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
         }
         const start = performance.now();
         try {
-          const draft = preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(transaction.doc));
+          const draft = options.creation?.take(transaction) ?? preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(transaction.doc));
           if (!options.canStage(draft)) {
             reject('Edit exceeds the note or transport limits and was not inserted. The previous text is retained.');
             return false;

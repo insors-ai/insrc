@@ -888,7 +888,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // per save for a retained dual copy. The destination's current length is deliberately NOT part
     // of the condition: it changes on every ordinary save.
     const st = seedState.get(id);
-    if (st !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length && replaceFrom === undefined) {
+    // The no-op also requires the destination copy to still be READABLE: a damaged/lost
+    // destination (get() undefined) must be re-seeded from the intact source, not skipped.
+    if (st !== undefined && inDest !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length && replaceFrom === undefined) {
       return;
     }
     // The destination is cut only when it is NOT the authoritative marked copy: at the explicit

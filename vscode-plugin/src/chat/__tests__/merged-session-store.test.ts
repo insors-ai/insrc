@@ -2284,3 +2284,35 @@ test('createVerifiedStore: an ordinary stale save never regresses the persisted 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut92-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const localRoot = join(dir, 'local');
+    const fallbackRoot = join(dir, 'fallback');
+    const local = createFileChatSessionStore({ root: localRoot, now });
+    const fallback = createFileChatSessionStore({ root: fallbackRoot, now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const held = store.get(s.id)!;
+    held.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'a', at: '2026-01-01T00:00:01.000Z' });
+    store.save(held);
+    // Plant an intact fallback copy and run one write so the seed cache records the pair.
+    fallback.save({ ...held, transcript: [...held.transcript] });
+    store.save(held);
+    // Damage the destination: rows file lost, head kept -> get() returns undefined.
+    rmSync(sessionPaths(localRoot, s.id).rows);
+    assert.equal(createFileChatSessionStore({ root: localRoot, now }).get(s.id), undefined, 'precondition: damaged local copy reads as undefined');
+    store.append(s.id, { role: 'user', text: 'fresh', at: '2026-01-01T00:00:05.000Z' });
+    const reread = createFileChatSessionStore({ root: localRoot, now }).get(s.id);
+    assert.deepEqual(
+      reread?.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'a', 'fresh'],
+      'the damaged destination was re-seeded from the intact fallback and the append landed',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

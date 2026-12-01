@@ -1,0 +1,179 @@
+{
+  "retainedRoot": "/tmp/insrc-scratch-host-5WdgKh",
+  "result": {
+    "passed": false,
+    "error": "AssertionError [ERR_ASSERTION]: {\"events\":[]}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"events\":[]}\n\tat Object.run (/tmp/insrc-scratch-host-5WdgKh/extension/out/fixture.cjs:2891:27)",
+    "warnings": [
+      "Scratchpad: Only scratchpad-owned image paths may be displayed."
+    ],
+    "frames": [
+      {
+        "type": "document-state",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "version": 1,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](https://example.invalid/image.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0",
+        "locked": false
+      },
+      {
+        "type": "action-error",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "requestId": "asset_1",
+        "message": "Only scratchpad-owned image paths may be displayed."
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "draftSeq": 1,
+        "editId": "edit_1",
+        "version": 2,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](https://example.invalid/image.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "0484822345d63fe1e3dad1691dc49d7217c10fd5c903e7bb04d809d0f306afdf"
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "requestId": "bdb87492-021a-475a-972d-bf9a774c7850",
+        "docVersion": 2,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "version": 3,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](https://example.invalid/image.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0",
+        "locked": false
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "requestId": "45d06b07-185d-40ad-9767-78d8900e00f7",
+        "docVersion": 3,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "version": 4,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](https://example.invalid/image.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "0484822345d63fe1e3dad1691dc49d7217c10fd5c903e7bb04d809d0f306afdf",
+        "locked": false
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+        "draftSeq": 2,
+        "editId": "edit_2"
+      }
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796137337311
+      },
+      {
+        "phase": "start",
+        "at": 1796137337612,
+        "identity": {
+          "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796137337630,
+        "identity": {
+          "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796137337637,
+        "identity": {
+          "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796137337640
+      },
+      {
+        "phase": "confirm",
+        "at": 1796137337642,
+        "identity": {
+          "paneSessionId": "d3958ca4-3dc9-42c5-8458-5926529df5fc",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "bf60f31cd6cdaed3cf51d16477193bd1c5121d64fe1d6cb1e6425581535769c0"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796137338133
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796137338646
+      },
+      {
+        "phase": "discard",
+        "at": 1796137338814
+      }
+    ],
+    "runtimeAssets": {
+      "fixture.cjs": "180fa9b55b37ab5aaad1cd6ef85db5fe059ba7bf347c630ce857e0a3bf1acb55",
+      "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+      "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-5WdgKh",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-01 20:32:18.132 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 20:32:18.134 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-01 20:32:18.646 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-01 20:32:18.647 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-01T15:02:18.838Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 752773]: received exit event with code 0\n\u001b[90m[main 2026-12-01T15:02:18.838Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46323/devtools/browser/fe228e1a-921c-4f7b-a82c-40bacd4ebfda\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n(node:752808) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nAssertionError [ERR_ASSERTION]: {\"events\":[]}\n\tat Object.run (/tmp/insrc-scratch-host-5WdgKh/extension/out/fixture.cjs:2891:27)\n"
+  }
+}

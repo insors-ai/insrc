@@ -16,9 +16,7 @@ import { EditorView as CodeView } from '@codemirror/view';
 import { foldEffect, foldedRanges } from '@codemirror/language';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 
-const source = '# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](https://example.invalid/image.png "Caption release")\n\n'
-  + Array.from({ length: 16 }, (_, index) => `Fixed small-probe padding ${index}.`).join('\n\n')
-  + '\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n';
+import { DATED_SEAMS_SOURCE as source } from './scratch-dated-seams-source.js';
 const ensure = (value: unknown, message: string): void => { if (!value) throw new Error(message); };
 const wait = async (predicate: () => boolean, label: string): Promise<void> => {
   for (let n = 0; n < 150 && !predicate(); n++) await new Promise(resolve => setTimeout(resolve, 20));
@@ -36,7 +34,7 @@ async function run() {
   const editor = createScratchCrepe({ root: surface, defaultValue: source,
     featureConfigs: { [CrepeFeature.CodeMirror]: { extensions: find.code.extensions } } });
   editor.editor.use($prose(() => find.plugin));
-  let collapsed = false, composition = false, changes = 0, refused = 0;
+  let collapsed = false, changes = 0, refused = 0;
   let firstDay = 0, secondDay = 0, entryStart = 0, entryEnd = 0;
   const positions = (doc: ProseNode) => {
     const rows: { node: ProseNode; at: number }[] = [];
@@ -66,6 +64,8 @@ async function run() {
     const codec = editor.editor.action(ctx => scratchConfiguredCodec(ctx));
     const admission = checkScratchMarkdown(source, codec); ensure(admission.allowed, admission.reason ?? 'Source admission');
     const rows = positions(view.state.doc);
+    const imageRow = rows.find(row => row.node.type.name === 'image-block')!;
+    await wait(() => (view.nodeDOM(imageRow.at) as HTMLElement).querySelector('img')?.naturalWidth === 1, 'Common scratch-owned image actually loads');
     const initialCode = rows.find(row => row.node.type.spec.code)!;
     const initiallyLazyCode = !(view.nodeDOM(initialCode.at) as HTMLElement).querySelector('.cm-editor');
     ensure(initiallyLazyCode, 'Code must genuinely start unmounted, not just be labelled lazy');
@@ -76,7 +76,7 @@ async function run() {
     const body = rows.find(row => row.node.textContent === 'Body release.')!.at;
     const toggle = (value: boolean) => {
       const selectionInside = view.hasFocus() && view.state.selection.from > firstDay && view.state.selection.from < secondDay;
-      if (value && (composition || selectionInside)) return false;
+      if (value && (view.composing || selectionInside)) return false;
       collapsed = value; view.dispatch(view.state.tr.setMeta(key, true).setMeta('addToHistory', false)); return true;
     };
     const beforeDoc = view.state.doc, beforeSelection = view.state.selection, beforeSource = editor.getMarkdown(); changes = 0;
@@ -91,7 +91,11 @@ async function run() {
       for (const row of hidden) ensure(getComputedStyle(view.nodeDOM(row.at) as Element).display !== 'none', 'Body restored');
       modes.push({ locked, types, hidden: hidden.length, unchanged: view.state.doc === beforeDoc && view.state.selection === beforeSelection });
     }
-    composition = true; ensure(!toggle(true), 'Cannot hide IME'); composition = false;
+    view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    ensure(view.composing, 'Public editor must actually observe composition start');
+    ensure(!toggle(true), 'Cannot hide actual editor composition');
+    view.dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    await wait(() => !view.composing, 'Public editor observes composition end');
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, body + 2)).setMeta('addToHistory', false));
     view.focus(); ensure(!toggle(true), 'Cannot hide actual active caret');
     (document.activeElement as HTMLElement)?.blur();
@@ -139,8 +143,10 @@ async function run() {
     ensure(view.state.doc === revealDoc && view.state.selection.eq(revealSelection), 'Find changed source or selection');
     ensure(editor.getMarkdown() === beforeSource, 'Final source exact');
     return { sourceAdmitted: true, modes, zeroViewChanges, compositionRefused: true, caretRefused: true,
-      refused, wholeEntryUndoRedo: true, deletedAdmitted: true, realCodeMountAndFold: true,
-      finalSourceExact: true, initiallyLazyCode, actualFindCodeReveal: true, sourceBytes: new TextEncoder().encode(source).byteLength };
+      refused, commonImageLoaded: true, editorCompositionObserved: true, wholeEntryUndoRedo: true, deletedAdmitted: true, realCodeMountAndFold: true,
+      finalSourceExact: true, initiallyLazyCode, actualFindCodeReveal: true,
+      commonSourceHash: [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source)))].map(value => value.toString(16).padStart(2, '0')).join(''),
+      sourceBytes: new TextEncoder().encode(source).byteLength };
   } finally { find.dispose(); await editor.destroy(); root.remove(); }
 }
 async function captionProbe() {

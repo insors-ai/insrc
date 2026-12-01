@@ -14,7 +14,7 @@ test('dated native compatibility admits original timestamps trusted typing and e
     const current: Record<string, unknown> = await h.launch('dated-seams', { DISPLAY: display.display, INSRC_NATIVE_PRIVATE_DISPLAY: '1', INSRC_NATIVE_OWNED_CODE: '1', INSRC_NATIVE_NO_AI: '1' });
     result = current;
     assert.equal(current['passed'], true, JSON.stringify(current)); assert.equal(current['exitCode'], 0, JSON.stringify(current)); assert.equal(current['timedOut'], false);
-    for (const key of ['trustedTyping', 'independentSourceProof', 'exactUndoRedo', 'exactWholeBlockInverse', 'unchangedOriginalStamps', 'noOpenRewrite']) assert.equal(current[key], true, key);
+    for (const key of ['trustedTyping', 'independentSourceProof', 'exactUndoRedo', 'exactWholeBlockInverse', 'unchangedOriginalStamps', 'noOpenRewrite', 'commonImageLoaded', 'rendererDeletionVerified']) assert.equal(current[key], true, key);
   } finally {
     await display?.close();
     const target = process.env['INSRC_NATIVE_EVIDENCE'];

@@ -7,7 +7,7 @@
     "stderr": "_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed\n_XSERVTransMakeAllCOTSServerListeners: server already running\n_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed\n_XSERVTransMakeAllCOTSServerListeners: server already running\n_amdgpu_device_initialize: amdgpu_query_info(ACCEL_WORKING) failed (-13)\nMESA: error: amdgpu: amdgpu_device_initialize failed.\n_amdgpu_device_initialize: amdgpu_query_info(ACCEL_WORKING) failed (-13)\nMESA: error: amdgpu: amdgpu_device_initialize failed.\n_amdgpu_device_initialize: amdgpu_query_info(ACCEL_WORKING) failed (-13)\nMESA: error: amdgpu: amdgpu_device_initialize failed.\n_amdgpu_device_initialize: amdgpu_query_info(ACCEL_WORKING) failed (-13)\nMESA: error: amdgpu: amdgpu_device_initialize failed.\n",
     "timedOut": false,
     "aborted": false,
-    "durationMs": 6455.035961,
+    "durationMs": 6704.021974,
     "disposal": {
       "state": "confirmed",
       "reason": "closed"

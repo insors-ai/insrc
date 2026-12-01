@@ -1,5 +1,5 @@
 {
-  "scope": "additional strict check of new fixtures and their pre-existing imported helpers",
+  "scope": "additional strict check of new fixtures and pre-existing imported helpers",
   "newFixtureDiagnostics": [],
   "inheritedImportedHelperDiagnostics": [
     {
@@ -63,5 +63,5 @@
       "code": 7053
     }
   ],
-  "productionRootNoEmit": "passed in separate root tsc run"
+  "productionRootNoEmit": "passed by registered task1 validation revision1"
 }

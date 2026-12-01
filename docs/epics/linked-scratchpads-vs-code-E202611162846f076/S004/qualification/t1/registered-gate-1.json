@@ -1,0 +1,102 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t1",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Actual configured renderer and independent native source verifier admit standard day/timestamp headings without schema/verifier/serializer changes or private library access.",
+        "satisfied": true,
+        "evidence": "Browser fixture uses createScratchCrepe and scratchConfiguredCodec. Native fixture observes trusted typing, apply-ack and allowed proof confirmation with dated headings present. PublicNativeSourceCompatibility has retained non-skipped passing TAP and native-final.json evidence. No production schema, verifier or serializer changed."
+      },
+      {
+        "check": "Fixture demonstrates view-only hiding across paragraphs, lists, tables, images/captions and lazy/folded code without independent DOM reordering or source/selection/history mutation.",
+        "satisfied": true,
+        "evidence": "PublicViewCompatibilityGate exercises public node decorations in locked/editable modes, computed hiding/restoration, unchanged document/selection/source and addToHistory:false. It verifies genuinely lazy CodeMirror mounting, folding and existing code/caption Find reveal. The daemon reports this integration case passed."
+      },
+      {
+        "check": "Whole-entry deletion/history inverse, active caret/IME safety and day-before-Find reveal are feasible under the existing proof/native flow; distinguish prototype evidence from full runtime qualification.",
+        "satisfied": false,
+        "evidence": "Caret refusal and day-before-Find reveal are exercised, but IME evidence only assigns a local composition boolean and tests its own guard (scratch-dated-seams-browser.ts:94); it never observes editor composition. Browser deletion uses configured-codec checking and public history, while native deletion directly applies WorkspaceEdit (scratch-dated-seams-host.ts:63), bypassing candidate verification. The retained independent proof confirms typing, not whole-entry deletion through that flow."
+      },
+      {
+        "check": "Publish exact source/runtime/host/fixture identities and failure evidence; no later task begins until this compatibility gate passes.",
+        "satisfied": true,
+        "evidence": "T1-COMPATIBILITY.json publishes source and fixture hashes, runtime hashes, Node coordinator identity and VS Code 1.141.0 Linux host. All 45 source hashes and six retained runtime asset hashes match actual files. Failed attempts, diagnostic logs and cleanup evidence exist. Task commits contain qualification work and task declarations, with no later feature implementation observed."
+      },
+      {
+        "check": "Use a fixed representative small document and single supported native host for feasibility only; full feature/cross-story/dense/both-host evidence belongs to t8/t10/t11. Do not inflate prototype success into final acceptance.",
+        "satisfied": false,
+        "evidence": "The required common representative document is absent: the browser uses an 891-byte rich document, native verification uses a different 157-byte prose-only document, and caption probing uses another document. Thus the representative rich fixture is not qualified by the independent native verifier. Single-host scope and prototype limitations are otherwise explicitly disclosed."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Passing tests establish several public seams, but the common browser/native fixture and proof-linked deletion/IME evidence required by the compatibility gate are incomplete.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10761,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-82MXSp/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 1295,
+        "outputTail": "TAP version 13\n# Subtest: dated public view compatibility preserves configured source selection history and real code mounts\nok 1 - dated public view compatibility preserves configured source selection history and real code mounts\n  ---\n  duration_ms: 1000.909734\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1003.181385\n",
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-82MXSp/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1295,
+            "titles": [
+              {
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.1796137062965.264479.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "PublicViewCompatibilityGate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "PublicNativeSourceCompatibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-final.json; final owned coordinator a2e5f050-d701-4d59-adb5-25a20d63d890, VSCode1.141.0, trusted input and independent source-proof confirm, exact native Undo/Redo/block inverse, confirmed native/display cleanup. Source/runtime hashes in T1-COMPATIBILITY.json."
+            }
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#434: recorded 0, posted 0"
+}

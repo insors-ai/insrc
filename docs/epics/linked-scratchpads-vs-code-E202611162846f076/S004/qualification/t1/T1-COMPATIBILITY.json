@@ -2,11 +2,14 @@
   "task": "s4/t1",
   "epic": "2846f076fd5f785f",
   "issue": "insors-ai/insrc#434",
-  "at": "2026-12-01T14:55:52.714096+00:00",
+  "at": "2026-12-01T15:10:41.486130+00:00",
   "passedLocalChecks": true,
-  "registeredGate": "not yet submitted",
+  "registeredGate": {
+    "revision1": "failed; tests/typecheck passed but composition/deletion/common-document evidence incomplete",
+    "correction": "actual public EditorView.composing observed; same rich source/loaded local asset in both probes; trusted renderer deletion independently verified; resubmission pending"
+  },
   "scope": "small public-API feasibility only; production runtime unchanged, no dated-entry feature UI implemented",
-  "sourceHead": "33f1850189834b61a436d2878c04dda83e22b080",
+  "sourceHead": "2190630c1cae57fdca1a94855aca3acae8d31c94",
   "sourceHashes": {
     "src/shared/scratchpad-files.ts": "f98dce0a23cb3d7ba3ba1e0dda539b7dd9d06b400ee5944d1ac31c72ef22c065",
     "src/shared/scratchpad-identity.ts": "ad97e8e25c2f41860a774c0b73383f87663b209c78e889bafbf1554bb8e8b41e",
@@ -49,13 +52,14 @@
     "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
     "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
     "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts": "0193ae6a4154bada5b11c905a97db2ed7f39b391cf5c242124b7ba5c3130667e",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-native-live.test.ts": "fa42b1304abea99101159c0b33afbc904f6efa4bbc167773f2d11dde05500a14",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts": "0b2e19b3c4f94bc3912923075d4636cb8e6174cd68fb0948777c6c21b6aa34e5",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-host.ts": "9e173d79927554d5c2e70215b3916ee2b7e26bfb23691fe241b83839dfd4dc05"
+    "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts": "70ef60d52e0c94b6b4410ff3f4a8cd04ea7f3d89a7ade5509d2fc73d9e50eee2",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-native-live.test.ts": "4a945e023a9f9f1ff66e7a6b30050094609dc184089320091b7573b062f2a111",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts": "9bac9920e8b4199fbc5e861d40856648a4fe0f79a06f92c367895a706b9cb929",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-host.ts": "aa1f2eadaae8269d30f61b34fa7d4ce06070863507301935f24bf1bb6bb3976c",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-source.ts": "8ed05bdbd21f5673ca3dc0061632d64b74b936a3290a3d86befb3965af17ee16"
   },
   "runtimeAssets": {
-    "fixture.cjs": "c1c974a86aef163d9e286f746989732344beebc7443d2cc16bf181c3e6cbb288",
+    "fixture.cjs": "16baa8ae96e68d49561286426e79fcc00e8eaa3f037999ad43c83feab0405d61",
     "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
     "scratch-editor/editor.js": "fa12f918f639de6f3666547bdb52be75e175656d38d4814b7cd2ba6fa9603e27",
     "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
@@ -136,17 +140,20 @@
     "compositionRefused": true,
     "caretRefused": true,
     "refused": 2,
+    "commonImageLoaded": true,
+    "editorCompositionObserved": true,
     "wholeEntryUndoRedo": true,
     "deletedAdmitted": true,
     "realCodeMountAndFold": true,
     "finalSourceExact": true,
     "initiallyLazyCode": true,
     "actualFindCodeReveal": true,
-    "sourceBytes": 891,
+    "commonSourceHash": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+    "sourceBytes": 880,
     "actualFindCaptionReveal": true
   },
   "nativeEvidence": "native-final.json",
-  "finalCoordinatorRun": "a2e5f050-d701-4d59-adb5-25a20d63d890",
+  "finalCoordinatorRun": "806d557c-ac86-4640-abc8-7f2e90ea5cfe",
   "priorAttempts": [
     "6835ed96-5b6c-4d6c-8bb7-c23e030a9952",
     "e714d32c-3bab-45e4-a584-a4935ef28236",
@@ -155,20 +162,94 @@
     "5fb91ce9-d1bd-4454-b2da-27cd6ea1be5b",
     "55e56d11-355e-4a2d-8c47-6ece86f233ff",
     "e49526f2-b306-478b-95fd-42a2798f4213",
-    "07090d43-43a2-46dc-8431-72d7cfba536b"
+    "07090d43-43a2-46dc-8431-72d7cfba536b",
+    "a2e5f050-d701-4d59-adb5-25a20d63d890",
+    "c9eee3ce-e6f5-4067-b180-23424df80c61",
+    "6ed00643-5a7e-49f5-a6b7-4de91bf48456",
+    "441a3d2a-3cc3-453d-8aca-f78a4079773f",
+    "3433aefd-bdc7-4747-9841-955bb0cb1b9d"
   ],
   "diagnosticFindings": [
     "Initial fixture used non-exported verifier class; replaced with existing public checkScratchMarkdownEdit.",
     "Lazy CM node DOM can be replaced on decoration expansion; reacquire public view.nodeDOM after expanding.",
     "PM selection wrapper identity can change while exact positions/type remain equal; source Doc identity remains strict and selection is compared semantically with public eq.",
-    "Native trust capture must survive replaced paragraph DOM; capture trusted beforeinput/input at window and record exact events."
+    "Native trust capture must survive replaced paragraph DOM; capture trusted beforeinput/input at window and record exact events.",
+    "First registered gate correctly rejected local composition flag, native WorkspaceEdit deletion and mismatched representative documents; old evidence retained and superseded.",
+    "Deletion Backspace is handled in trusted keydown by PM, so capture actual keydown rather than requiring browser beforeinput.",
+    "Use scroll-aware native input for Undo after rich-block deletion.",
+    "Common fixture uses a valid scratch-owned PNG stored through public storeScratchImage and naturalWidth1 asserted on both hosts; earlier remote URL refusal and invalid-checksum PNG are retained diagnostic limitations, not final evidence."
   ],
   "limitations": [
     "Only one native floor host and a small fixed corpus; no final S004 feature/full-bound/performance/current-host qualification.",
     "Native fixture proves existing TextDocument and independent source authority; public browser history probe is not production Undo authority.",
     "Prototype guards are fixed-fixture feasibility, not the later production grammar/transaction authorization.",
-    "S003 typing p95 acknowledgement failure and withheld corrected current qualification remain unchanged."
+    "S003 typing p95 acknowledgement failure and withheld corrected current qualification remain unchanged.",
+    "Composition lifecycle is dispatched in browser and read through actual public EditorView.composing; full trusted native IME feature qualification remains task10."
   ],
   "newProductionFiles": [],
-  "additionalFeasibilityProof": "Code starts genuinely unmounted (asserted), then mounts through public owner after expanding; exact original Find code/caption paths reveal without source/selection change."
+  "additionalFeasibilityProof": "Code starts genuinely unmounted (asserted), then mounts through public owner after expanding; exact original Find code/caption paths reveal without source/selection change.",
+  "commonSourceSha256": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+  "commonSourceBytes": 880,
+  "commonSourceModule": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-source.ts",
+  "deletionProof": [
+    {
+      "phase": "discard",
+      "at": 1796137745721
+    },
+    {
+      "phase": "start",
+      "at": 1796137746012,
+      "identity": {
+        "paneSessionId": "304561e8-68d5-4c17-b187-7b117ba6d98d",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "baseVersion": 4,
+        "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 1796137746016,
+      "identity": {
+        "paneSessionId": "304561e8-68d5-4c17-b187-7b117ba6d98d",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "baseVersion": 4,
+        "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      },
+      "allowed": true,
+      "requestId": 2
+    },
+    {
+      "phase": "accept",
+      "at": 1796137746019,
+      "identity": {
+        "paneSessionId": "304561e8-68d5-4c17-b187-7b117ba6d98d",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "baseVersion": 4,
+        "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      },
+      "allowed": true,
+      "requestId": 2
+    },
+    {
+      "phase": "discard",
+      "at": 1796137746021
+    },
+    {
+      "phase": "confirm",
+      "at": 1796137746021,
+      "identity": {
+        "paneSessionId": "304561e8-68d5-4c17-b187-7b117ba6d98d",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "baseVersion": 4,
+        "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      },
+      "allowed": true,
+      "requestId": 2
+    }
+  ],
+  "newTestFixtureFiles": 5
 }

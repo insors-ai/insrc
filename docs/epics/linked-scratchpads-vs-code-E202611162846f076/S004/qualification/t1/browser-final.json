@@ -66,12 +66,15 @@
   "compositionRefused": true,
   "caretRefused": true,
   "refused": 2,
+  "commonImageLoaded": true,
+  "editorCompositionObserved": true,
   "wholeEntryUndoRedo": true,
   "deletedAdmitted": true,
   "realCodeMountAndFold": true,
   "finalSourceExact": true,
   "initiallyLazyCode": true,
   "actualFindCodeReveal": true,
-  "sourceBytes": 891,
+  "commonSourceHash": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+  "sourceBytes": 880,
   "actualFindCaptionReveal": true
 }

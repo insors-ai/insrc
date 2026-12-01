@@ -2204,3 +2204,31 @@ test('createVerifiedStore: an ordinary stale save cannot regress the authoritati
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut89-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    // Stale clone checkpoint still holds a selectionBuffer.
+    const cpStale = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1, selectionBuffer: 'stale-fragment' };
+    store.save({ ...base, observerCheckpoint: cpStale }, { replaceFrom: 1 });
+    // Authoritative replay consumes the buffer (absent in the new checkpoint).
+    const fresh = store.get(s.id)!;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 2, offset: 99, selectionSeq: 5, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+    // Ordinary stale save carrying the stale buffer.
+    store.save({ ...base, observerCheckpoint: cpStale });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.selectionBuffer, undefined, 'the consumed selectionBuffer is NOT resurrected by the stale save');
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'authoritative generation kept');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'cut marker kept');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

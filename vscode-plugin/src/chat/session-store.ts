@@ -1251,9 +1251,12 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // checkpoint (old generation/offset) must not regress the cursor; an explicit replay
           // save (opts.replaceFrom) keeps the incoming advanced fields.
           const minMark = sessMark !== undefined ? Math.min(curMark, sessMark) : curMark;
+          // Take the AUTHORITATIVE side's checkpoint WHOLESALE — spreading both would resurrect
+          // stale optional decoder fields (selectionBuffer, toolCommands, ...) that the
+          // authoritative checkpoint has already consumed and dropped. Only replayFrom is forced.
           session.observerCheckpoint = curAuthoritative
-            ? { ...(session.observerCheckpoint ?? {}), ...cur.observerCheckpoint!, replayFrom: minMark }
-            : { ...cur.observerCheckpoint!, ...(session.observerCheckpoint ?? {}), replayFrom: minMark };
+            ? { ...cur.observerCheckpoint!, replayFrom: minMark }
+            : { ...(session.observerCheckpoint ?? cur.observerCheckpoint!), replayFrom: minMark };
         }
         // Merge DESTINATION-FIRST (unionRows(eligible, sessionRows)): the rows file keeps disk
         // order, and the saved object must match it — a caller-first merge would leave the cached

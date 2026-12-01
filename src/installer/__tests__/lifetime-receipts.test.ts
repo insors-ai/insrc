@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { chmodSync, lstatSync, readdirSync } from 'node:fs';
+import fs from 'node:fs';
+import { chmodSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { syncBuiltinESMExports } from 'node:module';
 import { test } from 'node:test';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
 import { publishMigrationExit, readMigrationExit } from '../lifetime-receipts.js';
@@ -29,6 +31,15 @@ test('migration receipt recovery requires immutable exact identity and exclusive
     assert.throws(() => publishMigrationExit(f.location, { ...admission, receiptPath: join(f.home, 'foreign.json') },
       { exitCode: 0, signal: null }));
     assert.throws(() => publishMigrationExit(f.location, { ...admission, purpose: 'activation' }, { exitCode: 0, signal: null }));
+    const originalPath = admission.receiptPath + '.original';
+    renameSync(admission.receiptPath, originalPath);
+    try {
+      writeFileSync(admission.receiptPath, readFileSync(originalPath), { mode: 0o400 });
+      assert.throws(() => readMigrationExit(f.location, admission), { code: 'lifetime-receipt-uncertain' });
+    } finally {
+      rmSync(admission.receiptPath);
+      renameSync(originalPath, admission.receiptPath);
+    }
     chmodSync(admission.receiptPath, 0o600);
     assert.throws(() => readMigrationExit(f.location, admission), { code: 'lifetime-receipt-uncertain' });
   } finally { await f.cleanup(); }
@@ -54,5 +65,19 @@ test('interrupted receipt publication fails closed until the exact single-link r
         }
       }
     }
+  } finally { await f.cleanup(); }
+});
+
+test('file fsync failure prevents receipt publication', async t => {
+  const f = await managerFixture();
+  const admission = admissionFor(f, 'failed-fsync');
+  try {
+    const injected = t.mock.method(fs, 'fsyncSync', () => {
+      throw Object.assign(new Error('fixture fsync failure'), { code: 'EIO' });
+    });
+    syncBuiltinESMExports();
+    try { assert.throws(() => publishMigrationExit(f.location, admission, { exitCode: 0, signal: null }), { code: 'EIO' }); }
+    finally { injected.mock.restore(); syncBuiltinESMExports(); }
+    assert.throws(() => readMigrationExit(f.location, admission), { code: 'lifetime-receipt-uncertain' });
   } finally { await f.cleanup(); }
 });

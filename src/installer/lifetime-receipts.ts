@@ -1,5 +1,5 @@
 /** Wrapper-owned, immutable exit evidence. These records carry no hook verdict. */
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { constants, fchmodSync, fstatSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
@@ -32,12 +32,19 @@ function rootFor(location: InstallationLocation, path: string, create: boolean):
   return install;
 }
 
-function publish(location: InstallationLocation, path: string, value: object, point?: (point: ReceiptPublicationPoint) => void): void {
+function receiptSeal(value: unknown, stat: { dev: bigint; ino: bigint }, nonce: string): Buffer {
+  return createHmac('sha256', Buffer.from(nonce, 'hex'))
+    .update(JSON.stringify([stat.dev.toString(), stat.ino.toString(), value])).digest();
+}
+
+function publish(location: InstallationLocation, path: string, value: object, nonce: string,
+  point?: (point: ReceiptPublicationPoint) => void): void {
   const base = rootFor(location, path, true);
   const temp = join(dirname(path), '.' + randomUUID() + '.json');
   const fd = openSync(temp, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
   try {
-    writeFileSync(fd, JSON.stringify(value));
+    const identity = fstatSync(fd, { bigint: true });
+    writeFileSync(fd, JSON.stringify({ schemaVersion: 1, receipt: value, seal: receiptSeal(value, identity, nonce).toString('hex') }));
     point?.('temp-written');
     fchmodSync(fd, 0o400);
     fsyncSync(fd);
@@ -53,27 +60,31 @@ function publish(location: InstallationLocation, path: string, value: object, po
   point?.('directory-flushed');
 }
 
-function read(location: InstallationLocation, path: string): unknown {
+function read(location: InstallationLocation, path: string, nonce: string): unknown {
   try {
     const base = rootFor(location, path, false);
-    const before = lstatSync(path);
-    if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1 || before.uid !== process.getuid?.()
-      || (before.mode & 0o7777) !== 0o400 || before.size < 1 || before.size > MAX_CONTROL_BYTES) throw uncertain();
+    const before = lstatSync(path, { bigint: true });
+    if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1n || before.uid !== BigInt(process.getuid?.() ?? -1)
+      || (before.mode & 0o7777n) !== 0o400n || before.size < 1n || before.size > BigInt(MAX_CONTROL_BYTES)) throw uncertain();
     const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
     try {
-      const opened = fstatSync(fd);
+      const opened = fstatSync(fd, { bigint: true });
       if (opened.dev !== before.dev || opened.ino !== before.ino) throw uncertain();
-      const bytes = Buffer.alloc(before.size + 1);
+      const bytes = Buffer.alloc(Number(before.size) + 1);
       let n = 0, count: number;
       while (n < bytes.length && (count = readSync(fd, bytes, n, bytes.length - n, null)) > 0) n += count;
-      const after = lstatSync(path);
-      if (n !== before.size || after.dev !== before.dev || after.ino !== before.ino
-        || after.size !== before.size || after.mode !== before.mode || after.nlink !== 1
-        || after.ctimeMs !== before.ctimeMs || after.mtimeMs !== before.mtimeMs) throw uncertain();
+      const after = lstatSync(path, { bigint: true });
+      if (BigInt(n) !== before.size || after.dev !== before.dev || after.ino !== before.ino
+        || after.size !== before.size || after.mode !== before.mode || after.nlink !== 1n
+        || after.ctimeNs !== before.ctimeNs || after.mtimeNs !== before.mtimeNs) throw uncertain();
+      const frame = JSON.parse(bytes.subarray(0, n).toString('utf8')) as Record<string, unknown>;
+      if (!frame || Object.keys(frame).length !== 3 || frame['schemaVersion'] !== 1 || !Object.hasOwn(frame, 'receipt')
+        || typeof frame['seal'] !== 'string' || !/^[a-f0-9]{64}$/.test(frame['seal'])
+        || !timingSafeEqual(receiptSeal(frame['receipt'], opened, nonce), Buffer.from(frame['seal'], 'hex'))) throw uncertain();
       // Recovery can finish directory durability if the exact private,
       // single-link, file-flushed receipt survived a publication interruption.
       flushParents(dirname(path), base);
-      return JSON.parse(bytes.subarray(0, n).toString('utf8')) as unknown;
+      return frame['receipt'];
     } finally { closeOwnedDescriptor(fd); }
   } catch (cause) { throw new InstallerError('lifetime-receipt-uncertain', 'Exact durable child exit evidence is unavailable', { cause }); }
 }
@@ -85,12 +96,12 @@ export function publishMigrationExit(location: InstallationLocation, input: Laun
   const { installationId, operationId, candidateReleaseId, candidateInventorySha256, sessionId, childInstanceId, completionNonce } = admission;
   const receipt = parseMigrationExitReceipt({ schemaVersion: 1, purpose: 'migration', installationId, operationId, candidateReleaseId,
     candidateInventorySha256, sessionId, childInstanceId, completionNonce, exitCode: exit.exitCode, signal: exit.signal }, admission);
-  publish(location, admission.receiptPath, receipt, point);
+  publish(location, admission.receiptPath, receipt, admission.completionNonce, point);
   return receipt;
 }
 
 export function readMigrationExit(location: InstallationLocation, expected: MigrationExitReceiptIdentity): MigrationExitReceipt {
-  return parseMigrationExitReceipt(read(location, migrationReceiptPath(location, expected)), expected);
+  return parseMigrationExitReceipt(read(location, migrationReceiptPath(location, expected), expected.completionNonce), expected);
 }
 
 function shutdownPath(location: InstallationLocation, request: ShutdownRequest): string {
@@ -100,9 +111,9 @@ function shutdownPath(location: InstallationLocation, request: ShutdownRequest):
 }
 
 export function publishShutdownExit(location: InstallationLocation, request: ShutdownRequest, completion: ShutdownCompletion): void {
-  publish(location, shutdownPath(location, request), parseShutdownCompletion(completion, request));
+  publish(location, shutdownPath(location, request), parseShutdownCompletion(completion, request), request.completionNonce);
 }
 
 export function readShutdownExit(location: InstallationLocation, request: ShutdownRequest): ShutdownCompletion {
-  return parseShutdownCompletion(read(location, shutdownPath(location, request)), request);
+  return parseShutdownCompletion(read(location, shutdownPath(location, request), request.completionNonce), request);
 }

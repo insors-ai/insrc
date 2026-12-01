@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { chmodSync, existsSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import type { ChildProcess } from 'node:child_process';
@@ -12,6 +12,7 @@ import type { LaunchAdmission } from '../peer-contracts.js';
 import type { LifetimeEvent } from '../lifetime-wrapper.js';
 import { readMigrationExit, readShutdownExit } from '../lifetime-receipts.js';
 import { managerFixture } from './_manager-fixture.js';
+import { installedControlFixture } from './_installed-control-fixture.js';
 import { childLine, spawnFixture, stopOwnedChildren, waitFor } from '../../daemon/tools/__tests__/_proc.js';
 
 const managerEntry = fileURLToPath(new URL('./live-admission-fixture.mjs', import.meta.url));
@@ -128,5 +129,126 @@ test('natural and failed migration exit receipts survive manager self-exit witho
       await stopOwnedChildren(children);
       await f.cleanup();
     }
+  }
+});
+
+test('the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt', { timeout: 120_000 }, async () => {
+  const f = await managerFixture(), children: ChildProcess[] = [];
+  try {
+    const entry = join(f.old.directory, f.old.manifest.daemonEntry);
+    mkdirSync(dirname(entry), { recursive: true });
+    const source = readFileSync(wrapperEntry, 'utf8').replaceAll('../../../out/installer/', '../installer/');
+    writeFileSync(entry, source);
+    cpSync(fileURLToPath(new URL('../../../out/installer', import.meta.url)), join(f.old.directory, 'out/installer'), { recursive: true });
+    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    assert.ok(f.capture);
+    const dependencies = join(f.old.directory, 'node_modules');
+    symlinkSync(fileURLToPath(new URL('../../../node_modules', import.meta.url)), dependencies, 'junction');
+    f.capture.allowFixtureSymlink(dependencies);
+    writeFileSync(join(f.home, 'fixture-unarmed'), 'yes');
+    const manager = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'detached-owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] });
+    children.push(manager); f.capture.trackChild(manager);
+    const selected = JSON.parse(await childLine(manager, 30_000)) as {
+      admission: LaunchAdmission; reference: LiveAdmissionReference; wrapperPid: number;
+      evidence: Extract<LifetimeEvent, {kind: 'ready'}>['evidence'];
+    };
+    f.capture.allowFixtureSocket(selected.reference.endpoint, manager);
+    assert.equal(selected.evidence.identity.instanceId, selected.admission.childInstanceId);
+    assert.ok(Number.isSafeInteger(selected.wrapperPid) && selected.wrapperPid > 1);
+    const wrapperEnded = () => {
+      // Signal zero probes only this fixture's original detached group.
+      try { process.kill(-selected.wrapperPid, 0); return false; }
+      catch (error) { if ((error as NodeJS.ErrnoException).code === 'ESRCH') return true; throw error; }
+    };
+    assert.equal(wrapperEnded(), false);
+    const finished = waitFor(wrapperEnded, 15_000);
+    f.capture.trackResource(finished.then(closed => { assert.equal(closed, true, 'original detached wrapper group did not exit'); }));
+    const managerClosed = once(manager, 'close');
+    manager.stdin!.end('exit\n');
+    assert.deepEqual(await managerClosed, [0, null]);
+    assert.equal(wrapperEnded(), false);
+    writeFileSync(join(f.home, 'fixture-allow-exit'), 'exit');
+    assert.equal(await finished, true);
+    assert.throws(() => readShutdownExit(f.location, {
+      operationId: 'stop', expectedInstanceId: selected.admission.childInstanceId, mode: 'graceful',
+      completionEndpoint: join(f.home, 'sabcdefghij'), completionNonce: 'e'.repeat(64),
+    }), { code: 'lifetime-receipt-uncertain' });
+  } finally {
+    await stopOwnedChildren(children);
+    await f.cleanup();
+  }
+});
+
+test('missing readiness reports uncertainty while the wrapper retains its child through actual exit', { timeout: 30_000 }, async () => {
+  const f = await managerFixture(), children: ChildProcess[] = [];
+  try {
+    writeFileSync(join(f.home, 'fixture-unarmed'), 'yes');
+    writeFileSync(join(f.home, 'fixture-no-ready'), 'yes');
+    const manager = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] });
+    children.push(manager); f.capture?.trackChild(manager);
+    const session = JSON.parse(await childLine(manager, 10_000)) as { admission: LaunchAdmission; reference: LiveAdmissionReference };
+    f.capture?.allowFixtureSocket(session.reference.endpoint, manager);
+    const wrapper = spawnFixture(process.execPath, [wrapperEntry, 'wrapper'], {
+      stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env: { ...process.env, INSRC_HOME: f.home },
+    });
+    children.push(wrapper); f.capture?.trackChild(wrapper);
+    const events: LifetimeEvent[] = [];
+    wrapper.on('message', (event: LifetimeEvent) => { events.push(event); });
+    const closed = once(wrapper, 'close');
+    wrapper.send(session);
+    assert.equal(await waitFor(() => events.some(event => event.kind === 'uncertain' && event.code === 'child-readiness-timeout')), true);
+    assert.equal(events.some(event => event.kind === 'exit'), false);
+    assert.equal(wrapper.exitCode, null);
+    writeFileSync(join(f.home, 'fixture-allow-exit'), 'exit');
+    assert.deepEqual(await closed, [0, null]);
+    assert.deepEqual(events.at(-1), { kind: 'exit', exit: { exitCode: 17, signal: null } });
+    const ownerClosed = once(manager, 'close');
+    manager.stdin!.end('exit\n');
+    assert.deepEqual(await ownerClosed, [0, null]);
+  } finally {
+    await stopOwnedChildren(children);
+    await f.cleanup();
+  }
+});
+
+test('wrapper loss and missing receipt block a replacement even after the original child exits', { timeout: 30_000 }, async () => {
+  const f = await managerFixture(), children: ChildProcess[] = [];
+  try {
+    const manager = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'migration-owner', f.home],
+      { stdio: ['pipe', 'pipe', 'pipe'] });
+    children.push(manager); f.capture?.trackChild(manager);
+    const session = JSON.parse(await childLine(manager, 10_000)) as { admission: LaunchAdmission; reference: LiveAdmissionReference };
+    f.capture?.allowFixtureSocket(session.reference.endpoint, manager);
+    const wrapper = spawnFixture(process.execPath, [wrapperEntry, 'wrapper'], {
+      stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env: { ...process.env, INSRC_HOME: f.home },
+    });
+    children.push(wrapper); f.capture?.trackChild(wrapper);
+    const wrapperExit = once(wrapper, 'exit'), groupClosed = once(wrapper, 'close');
+    wrapper.send(session);
+    assert.equal(await waitFor(() => existsSync(join(f.home, 'fixture-migration-admitted'))), true);
+    const managerClosed = once(manager, 'close');
+    manager.stdin!.end('exit\n');
+    assert.deepEqual(await managerClosed, [0, null]);
+    writeFileSync(join(f.home, 'fixture-exit-wrapper'), 'self-exit');
+    assert.deepEqual(await wrapperExit, [23, null]);
+    writeFileSync(join(f.home, 'fixture-allow-exit'), '0');
+    assert.deepEqual(await groupClosed, [23, null]);
+    await stopOwnedChildren(children);
+    assert.throws(() => readMigrationExit(f.location, session.admission));
+    f.peers.lifecycle!.readMigrationExitReceipt = async expected => readMigrationExit(f.location, expected);
+    let journalChecks = 0;
+    f.peers.migrations!.allowRetry = async () => { journalChecks++; return true; };
+    const retry = await f.manager().execute({
+      protocolVersion: 1, installationId: f.location.installationId,
+      operationId: session.admission.operationId, action: 'retry-migration',
+    });
+    assert.equal(retry.state.phase, 'blocked');
+    assert.equal(retry.state.errorCode, 'lifetime-receipt-uncertain');
+    assert.equal(journalChecks, 0);
+    assert.deepEqual(f.state.migrations, []);
+    assert.deepEqual(f.state.activations, []);
+  } finally {
+    await stopOwnedChildren(children);
+    await f.cleanup();
   }
 });

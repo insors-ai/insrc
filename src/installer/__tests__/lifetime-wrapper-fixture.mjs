@@ -24,10 +24,14 @@ async function waitExitBarrier() {
 }
 if (process.argv[2] === 'wrapper') {
   const { admission, reference } = frame;
+  const loss = setInterval(() => {
+    if (existsSync(join(home, 'fixture-exit-wrapper'))) process.exit(23);
+  }, 20);
+  loss.unref();
   await runLifetime({ location, admission, reference, target: { os: process.platform, arch: process.arch, baseline: 'fixture' },
     daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
     if (process.connected) process.send(event, () => {});
-  });
+  }, existsSync(join(home, 'fixture-no-ready')) ? 100 : undefined);
 } else {
   const { admission, reference } = frame;
   await authorizeLiveAdmission(location, admission, reference, 'lease');
@@ -43,10 +47,12 @@ if (process.argv[2] === 'wrapper') {
       completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 };
     const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
       completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
-    await send({ kind: 'ready', evidence });
-    const armed = once(process, 'message');
-    await send({ kind: 'arm-shutdown', request });
-    if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
+    if (!existsSync(join(home, 'fixture-no-ready'))) await send({ kind: 'ready', evidence });
+    if (!existsSync(join(home, 'fixture-unarmed'))) {
+      const armed = once(process, 'message');
+      await send({ kind: 'arm-shutdown', request });
+      if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
+    }
     process.disconnect();
     // The lease remains held after loss of the private channel, while the
     // retained wrapper must wait for the exit of this exact child.

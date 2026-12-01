@@ -8,6 +8,7 @@ import type { MigrationExitReceipt, ReadyEvidence, ShutdownCompletion, ShutdownR
 import { authorizeLiveAdmission } from './live-admission.js';
 import type { InstalledLaunch } from './managed-launch.js';
 import { privateRuntimeEnvironment } from './runtime-policy.js';
+import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { publishMigrationExit, publishShutdownExit } from './lifetime-receipts.js';
 
 export interface ChildExit {
@@ -44,7 +45,8 @@ function sendToChild(child: ChildProcess, frame: object): Promise<void> {
 }
 
 /** The child may outlive the manager. A private channel fault never becomes exit evidence. */
-export async function runLifetime(launch: InstalledLaunch, notify: (event: LifetimeEvent) => void): Promise<void> {
+export async function runLifetime(launch: InstalledLaunch, notify: (event: LifetimeEvent) => void,
+  readinessMs = operationTimeBudgets().runtime.verificationMs): Promise<void> {
   const { location, admission, reference, target } = launch;
   await authorizeLiveAdmission(location, admission, reference, 'spawn');
   const child = fork(launch.daemonEntry, [], {
@@ -53,6 +55,10 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   });
   let shutdown: ShutdownRequest | undefined;
   let ready: ReadyEvidence | undefined;
+  const deadline = admission.purpose === 'activation' ? setTimeout(() => {
+    notify({ kind: 'uncertain', code: 'child-readiness-timeout' });
+  }, readinessMs) : undefined;
+  deadline?.unref();
   let spawnConfirmed = false;
   child.once('spawn', () => { spawnConfirmed = true; });
   const actualExit = new Promise<ChildExit>((resolve, reject) => {
@@ -74,6 +80,7 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
       if (Object.keys(frame).length !== 2) throw uncertain();
       if (frame['kind'] === 'ready' && ready === undefined) {
         ready = parseReadyEvidence(frame['evidence'], location, admission);
+        clearTimeout(deadline);
         notify({ kind: 'ready', evidence: ready });
       } else if (frame['kind'] === 'arm-shutdown' && ready) {
         shutdown = parseShutdownRequest(frame['request'], location, ready.identity, shutdown);
@@ -88,7 +95,7 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   });
   await sendToChild(child, { protocolVersion: 1, installationId: location.installationId, target, admission, reference })
     .catch(() => notify({ kind: 'uncertain', code: 'child-frame-unavailable' }));
-  const exit = await actualExit;
+  const exit = await actualExit.finally(() => clearTimeout(deadline));
   if (admission.purpose === 'migration') {
     const migrationReceipt = publishMigrationExit(location, admission, exit);
     notify({ kind: 'exit', exit, migrationReceipt });

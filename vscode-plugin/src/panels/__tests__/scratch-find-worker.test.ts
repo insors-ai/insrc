@@ -64,3 +64,21 @@ test('worker engine binds epochs generations and request IDs and replaces its in
   assert.throws(()=>receive({...scan('unsafe','x',7),apply:true}),/Invalid/);
   receive({...base,docGeneration:3,queryGeneration:3,kind:'window',requestId:8,from:0,to:1,index:0});assert.equal(replies.at(-1)!.kind,'error');
 });
+
+test('visible Find windows skip folded gaps with complete counts bounded unique ranges and closed validation',()=>{
+  const index=new ScratchFindIndex('x'.repeat(20000),'x');
+  const windows=[{from:0,to:10},{from:19000,to:19020}];
+  const result=index.window(0,20000,19999,windows);
+  assert.equal(result.total,20000);assert.equal(result.index,19999);
+  assert.deepEqual(result.current,{from:19999,to:20000});assert.equal(result.ranges.length,60);
+  assert.equal(result.ranges[20],19000);assert.equal(index.window(0,20000,0,[]).ranges.length,0);
+  const crossing=new ScratchFindIndex('abcdef','abcdef').window(0,6,0,[{from:0,to:3},{from:3,to:6}]);
+  assert.deepEqual([...crossing.ranges],[0,6],'A match crossing adjacent visible windows is emitted once');
+  const replies:ScratchFindReply[]=[];const receive=scratchFindEngine(r=>replies.push(r));receive(scan('x'.repeat(20000),'x'));
+  receive({...base,kind:'window',requestId:2,from:0,to:20000,index:19999,windows});
+  assert.equal(replies.at(-1)!.kind,'result');assert.ok(parseScratchFindReply(replies.at(-1)));
+  for(const invalid of [[{from:10,to:20},{from:0,to:10}],[{from:0,to:10},{from:9,to:11}],[{from:0,to:20001}],[{from:0,to:0}],[{from:0,to:1,extra:true}],Array.from({length:1001},(_,i)=>({from:i,to:i+1}))]){
+    const errors:ScratchFindReply[]=[];const engine=scratchFindEngine(r=>errors.push(r));engine(scan('x'.repeat(20000),'x'));
+    engine({...base,kind:'window',requestId:2,from:0,to:20000,index:0,windows:invalid});assert.equal(errors.at(-1)!.kind,'error');
+  }
+});

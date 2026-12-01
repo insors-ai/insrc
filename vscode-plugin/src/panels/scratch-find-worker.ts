@@ -39,14 +39,20 @@ export class ScratchFindIndex {
     while (low < high) { const mid = (low + high) >>> 1; if (this.at(mid).from < position) low = mid + 1; else high = mid; }
     return this.#total === 0 ? -1 : low === this.#total ? 0 : low;
   }
-  window(from: number, to: number, desired: number): { total: number; index: number; current: ScratchFindRange | null; ranges: Uint32Array } {
+  window(from: number, to: number, desired: number, windows: readonly ScratchFindRange[] = from < to ? [{ from, to }] : []): { total: number; index: number; current: ScratchFindRange | null; ranges: Uint32Array } {
     if (![from,to,desired].every(Number.isSafeInteger) || from < 0 || to < from || to > this.textLength || desired < -1 || desired > SCRATCH_FIND.projectionBytes) throw new Error('Invalid Find window.');
     const index = this.#total === 0 ? -1 : ((desired % this.#total) + this.#total) % this.#total;
-    let low = 0, high = this.#total;
-    while (low < high) { const mid = (low + high) >>> 1; if (this.at(mid).to <= from) low = mid + 1; else high = mid; }
-    const selected: number[] = [];
-    for (let i = low; i < this.#total && selected.length < SCRATCH_FIND.windowMatches * 2 && from < to; i++) {
-      const r = this.at(i); if (r.from >= to) break; selected.push(r.from,r.to);
+    if (windows.length > SCRATCH_FIND.windowMatches) throw new Error('Too many Find viewport ranges.');
+    const selected: number[] = []; let previous = from, lastMatch = -1;
+    for (const window of windows) {
+      if (![window.from,window.to].every(Number.isSafeInteger) || window.from < previous || window.to <= window.from || window.to > to) throw new Error('Invalid Find viewport range.');
+      previous = window.to;
+      let low = 0, high = this.#total;
+      while (low < high) { const mid = (low + high) >>> 1; if (this.at(mid).to <= window.from) low = mid + 1; else high = mid; }
+      for (let i = low; i < this.#total && selected.length < SCRATCH_FIND.windowMatches * 2; i++) {
+        const r = this.at(i); if (r.from >= window.to) break;
+        if (i > lastMatch) { selected.push(r.from,r.to); lastMatch = i; }
+      }
     }
     return { total: this.#total, index, current: index < 0 ? null : this.at(index), ranges: new Uint32Array(selected) };
   }
@@ -76,7 +82,7 @@ export function scratchFindEngine(post: (message: ScratchFindReply) => void): (v
         post({ ...identity, kind: 'result', ...index.window(0, parsed.text.length, index.anchor(parsed.anchor)) });
       } else {
         if (!index || !stamp || !sameScratchFindStamp(request, stamp)) throw new Error('Find index is not current; retry.');
-        post({ ...identity, kind: 'result', ...index.window(parsed.from, parsed.to, parsed.index) });
+        post({ ...identity, kind: 'result', ...index.window(parsed.from, parsed.to, parsed.index, parsed.windows) });
       }
     } catch {
       index = undefined;

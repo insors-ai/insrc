@@ -1,7 +1,7 @@
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { SCRATCH_FIND, mapScratchFindRange, parseScratchFindReply, projectScratchFind,
   sameScratchFindStamp, scratchFindOffsetAtPosition, scratchFindQueryError,
-  type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState, type ScratchFindTargetRange } from './scratch-find.js';
+  type ScratchFindRange, type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState, type ScratchFindTargetRange } from './scratch-find.js';
 
 export interface ScratchFindPort {
   post(request: ScratchFindRequest): void;
@@ -35,7 +35,7 @@ interface FindDependencies {
   session: string;
   document(): ProseNode | undefined;
   caret(): number;
-  viewport(): { from: number; to: number };
+  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] };
   createWorker(): ScratchFindPort;
   changed(state: ScratchFindState, presentation: ScratchFindPresentation | undefined): void;
   /** Private, metadata-only diagnostic seam. Absent in release bootstrap. */
@@ -212,7 +212,11 @@ export class ScratchFindSession {
       } else if (this.projection) {
         const viewport = this.deps.viewport();
         this.send({ ...this.identity(), kind: 'window', from: scratchFindOffsetAtPosition(this.projection, viewport.from),
-          to: scratchFindOffsetAtPosition(this.projection, Math.max(viewport.from, viewport.to)), index: this.target });
+          to: scratchFindOffsetAtPosition(this.projection, Math.max(viewport.from, viewport.to)), index: this.target,
+          ...(viewport.windows ? { windows: viewport.windows.map(range => ({
+            from: scratchFindOffsetAtPosition(this.projection!, range.from),
+            to: scratchFindOffsetAtPosition(this.projection!, range.to),
+          })).filter(range => range.from < range.to) } : {}) });
       }
     } catch {
       if (this.active() && revision === this.revision) this.fail();

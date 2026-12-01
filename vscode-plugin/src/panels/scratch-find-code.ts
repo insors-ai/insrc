@@ -3,7 +3,7 @@ import { Decoration, EditorView, ViewPlugin, type DecorationSet } from '@codemir
 import { foldedRanges, unfoldEffect } from '@codemirror/language';
 import type { EditorView as ProseView } from '@milkdown/kit/prose/view';
 import type { ScratchFindPresentation } from './scratch-find-client.js';
-import { SCRATCH_FIND, type ScratchFindTargetRange } from './scratch-find.js';
+import { SCRATCH_FIND, type ScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
 
 export interface ScratchFindMark extends ScratchFindTargetRange { readonly current: boolean }
 /** Public CM extension installed before lazy code views are created. No vendor
@@ -67,6 +67,43 @@ export class ScratchFindCode {
     if (!cm || cm.dom !== element || !owner.contains(cm.dom) || !this.views.has(cm) || cm.state.field(this.field, false) === undefined ||
       cm.state.doc.toString() !== node.textContent) throw new Error('Code text or extension ownership changed.');
     return cm;
+  }
+  /** Translate an opaque PM code position using the owned public CM view. */
+  positionAtCoords(position: number, left: number, top: number): number | undefined {
+    const view = this.deps.view(); if (!view || this.disposed) return undefined;
+    const resolved = view.state.doc.resolve(position);
+    if (!resolved.parent.type.spec.code || resolved.depth === 0) return undefined;
+    const owner = resolved.before(), cm = this.locate(owner); if (!cm) return undefined;
+    const rect = cm.contentDOM.getBoundingClientRect();
+    const offset = cm.posAtCoords({ x: Math.max(rect.left + 1, Math.min(rect.right - 1, left)),
+      y: Math.max(rect.top + 1, Math.min(rect.bottom - 1, top)) }, false);
+    return offset === null ? undefined : owner + 1 + offset;
+  }
+  /** Replace opaque code spans with actual rendered ranges, excluding folds.
+   * Complete counts stay in the worker index; only paint windows are filtered. */
+  visibleWindows(from: number, to: number): readonly ScratchFindRange[] {
+    const view = this.deps.view(); if (!view || this.disposed || from >= to) return [];
+    let windows: ScratchFindRange[] = [{ from, to }];
+    for (const cm of this.views) {
+      if (!view.dom.contains(cm.dom)) continue;
+      const at = view.state.doc.resolve(view.posAtDOM(cm.dom, 0, -1));
+      if (!at.parent.type.spec.code || at.depth === 0) continue;
+      const owner = at.before(), base = owner + 1, end = base + cm.state.doc.length;
+      if (end <= from || base >= to || this.locate(owner) !== cm) continue;
+      windows = windows.flatMap(window => {
+        if (window.to <= base || window.from >= end) return [window];
+        const pieces: ScratchFindRange[] = [];
+        if (window.from < base) pieces.push({ from: window.from, to: base });
+        for (const range of cm.visibleRanges) {
+          const start = Math.max(window.from, base + range.from), stop = Math.min(window.to, base + range.to);
+          if (start < stop) pieces.push({ from: start, to: stop });
+        }
+        if (window.to > end) pieces.push({ from: end, to: window.to });
+        return pieces;
+      });
+    }
+    if (windows.length > SCRATCH_FIND.windowMatches) throw new Error('Find viewport exceeds its supported range count.');
+    return windows;
   }
   /** Inner selections need not propagate to PM while the note is locked. */
   caret(origin: HTMLElement | undefined): number | undefined {

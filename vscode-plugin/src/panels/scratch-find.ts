@@ -24,7 +24,7 @@ interface Envelope extends ScratchFindStamp {
 export interface ScratchFindRange { readonly from: number; readonly to: number }
 export type ScratchFindRequest =
   | (Envelope & { readonly kind: 'scan'; readonly text: string; readonly query: string; readonly anchor: number })
-  | (Envelope & { readonly kind: 'window'; readonly from: number; readonly to: number; readonly index: number });
+  | (Envelope & { readonly kind: 'window'; readonly from: number; readonly to: number; readonly index: number; readonly windows?: readonly ScratchFindRange[] });
 export type ScratchFindReply =
   | (Envelope & { readonly kind: 'result'; readonly total: number; readonly index: number;
       readonly current: ScratchFindRange | null; readonly ranges: Uint32Array })
@@ -74,7 +74,7 @@ export function scratchFindRequestIdentity(value: unknown): Envelope | undefined
   try {
     if (!record(value) || !envelope(value) ||
       !(value['kind'] === 'scan' && keys(value, ['text', 'query', 'anchor']) ||
-        value['kind'] === 'window' && keys(value, ['from', 'to', 'index']))) return undefined;
+        value['kind'] === 'window' && keys(value, Object.hasOwn(value, 'windows') ? ['from', 'to', 'index', 'windows'] : ['from', 'to', 'index']))) return undefined;
     return { channel: SCRATCH_FIND.channel, session: value['session'] as string,
       workerEpoch: value['workerEpoch'] as number, docGeneration: value['docGeneration'] as number,
       queryGeneration: value['queryGeneration'] as number, requestId: value['requestId'] as number };
@@ -88,8 +88,17 @@ export function parseScratchFindRequest(value: unknown): ScratchFindRequest | un
         typeof value['query'] !== 'string' || !value['query'] || scratchFindQueryError(value['query']) ||
         !integer(value['anchor']) || value['anchor'] > value['text'].length || scratchUtf8Bytes(JSON.stringify(value)) > SCRATCH_FIND.scanBytes) return undefined;
     } else if (value['kind'] === 'window') {
-      if (!keys(value, ['from', 'to', 'index']) || !integer(value['from']) || !integer(value['to']) || value['to'] < value['from'] ||
+      if (!keys(value, Object.hasOwn(value, 'windows') ? ['from', 'to', 'index', 'windows'] : ['from', 'to', 'index']) || !integer(value['from']) || !integer(value['to']) || value['to'] < value['from'] ||
         !(value['index'] === -1 || integer(value['index']))) return undefined;
+      if (Object.hasOwn(value, 'windows')) {
+        const windows = value['windows'];
+        if (!Array.isArray(windows) || windows.length > SCRATCH_FIND.windowMatches) return undefined;
+        let end = value['from'] as number;
+        for (const window of windows) {
+          if (!range(window) || window.from < end || window.to > (value['to'] as number)) return undefined;
+          end = window.to;
+        }
+      }
     } else return undefined;
     return value as unknown as ScratchFindRequest;
   } catch { return undefined; }

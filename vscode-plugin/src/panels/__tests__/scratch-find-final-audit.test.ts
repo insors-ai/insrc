@@ -21,7 +21,9 @@ test('final eleven-task audit binds unique named coverage current qualification 
   assert.equal(names.length,36); assert.equal(new Set(names).size,36);
   assert.deepEqual(new Set(plan.body.testStrategyCoverage.map((x:any)=>x.lldStrategyItem)),new Set(names));
   const recorded=snapshot.TESTS.record.body.tasks;
-  const logs=readLogs(join(root,folder,'consolidated-final-qualification'));
+  const q=json(folder+'T10-CONSOLIDATED-QUALIFICATION.json');
+  const qualified=q.qualificationDirectory??folder+'consolidated-final-qualification';
+  const logs=readLogs(join(root,qualified));
   const renamed: Record<string,string> = {
     'caption rectangle fallback survives scroll resize and clears stale document generations and disposal':
       'caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal',
@@ -41,7 +43,6 @@ test('final eleven-task audit binds unique named coverage current qualification 
       assert.ok((group.cases?.length??0)>0||group.reported,group.name);
     }
   }
-  const q=json(folder+'T10-CONSOLIDATED-QUALIFICATION.json');
   for(const table of [q.sourceSha256,q.unchangedAuthoritySha256,q.frozenBuildInputs])
     for(const [path,hash] of Object.entries(table))assert.equal(digest(path),hash,`frozen qualification source ${path}`);
   let evidenceCount=0;
@@ -50,10 +51,12 @@ test('final eleven-task audit binds unique named coverage current qualification 
     for(const entry of result.evidence??[]){assert.equal(digest(entry.path),entry.sha256,entry.path);evidenceCount++;}
   }
   assert.ok(evidenceCount>50,'actual logs and results, not a summary-only audit');
-  const offline=json(folder+'consolidated-final-qualification/offline/results.json');
-  assert.equal(offline.incomplete,false); assert.equal(offline.results.length,60);
+  const offline=json(qualified+'/offline/results.json');
+  assert.equal(offline.incomplete,false); assert.ok(offline.results.length>=60);
+  assert.equal(offline.results.length,q.finalQualification.offline.files);
   for(const result of offline.results){assert.equal(result.code,0,result.file); assert.equal(result.timedOut,false); assert.equal(result.coverageIncomplete,false); assert.equal(result.coverage.counts.skipped,0);}
-  assert.equal(q.finalQualification.offline.counts.pass,285); assert.equal(q.finalQualification.offline.counts.skipped,0);
+  assert.ok(q.finalQualification.offline.counts.pass>=285);
+  assert.equal(offline.results.reduce((sum:number,row:any)=>sum+row.coverage.counts.pass,0),q.finalQualification.offline.counts.pass); assert.equal(q.finalQualification.offline.counts.skipped,0);
   const nativeTargets=new Set<string>();
   assert.equal(q.qualifiedAssetBindings.length,12);
   for(const binding of q.qualifiedAssetBindings){

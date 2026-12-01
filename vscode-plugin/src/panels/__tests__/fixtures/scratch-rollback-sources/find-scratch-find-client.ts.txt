@@ -1,0 +1,233 @@
+import type { Node as ProseNode } from '@milkdown/kit/prose/model';
+import { SCRATCH_FIND, mapScratchFindRange, parseScratchFindReply, projectScratchFind,
+  sameScratchFindStamp, scratchFindOffsetAtPosition, scratchFindQueryError,
+  type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState } from './scratch-find.js';
+
+export interface ScratchFindPort {
+  post(request: ScratchFindRequest): void;
+  listen(message: (value: unknown) => void, error: () => void): () => void;
+  terminate(): void;
+}
+export interface ScratchFindPresentation {
+  readonly projection: ScratchFindProjection;
+  readonly result: Extract<ScratchFindReply, { kind: 'result' }>;
+  /** Remains true across viewport refreshes, until the view confirms reveal. */
+  readonly reveal: boolean;
+}
+interface FindDependencies {
+  session: string;
+  document(): ProseNode | undefined;
+  caret(): number;
+  viewport(): { from: number; to: number };
+  createWorker(): ScratchFindPort;
+  changed(state: ScratchFindState, presentation: ScratchFindPresentation | undefined): void;
+}
+/** Owns only live view state. Never serializes Markdown, validates a draft or
+ * calls a host action. A port has one in-flight request and one desired state. */
+export class ScratchFindSession {
+  private value: ScratchFindState = { phase: 'closed', query: '' };
+  private disposed = false;
+  private revision = 0;
+  private epoch = 0;
+  private docGeneration = 1;
+  private queryGeneration = 1;
+  private sequence = 0;
+  private port: ScratchFindPort | undefined;
+  private unlisten: (() => void) | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private deadline: ReturnType<typeof setTimeout> | undefined;
+  private inflight: ScratchFindRequest | undefined;
+  private preparing = false;
+  private desired = false;
+  private needsScan = true;
+  private projection: ScratchFindProjection | undefined;
+  private presentation: ScratchFindPresentation | undefined;
+  private target = -1;
+  private anchor = 0;
+  private reveal = false;
+  constructor(private readonly deps: FindDependencies) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(deps.session)) throw new Error('Invalid Find session.');
+  }
+  get state(): ScratchFindState { return this.value; }
+  get current(): ScratchFindPresentation | undefined { return this.presentation; }
+  private publish(state = this.value, presentation = this.presentation): void {
+    this.value = state; this.presentation = presentation; this.deps.changed(state, presentation);
+  }
+  private active(): boolean { return !this.disposed && this.value.phase !== 'closed'; }
+  /** Guard again after every asynchronous layout/reveal boundary. */
+  isCurrent(presentation: ScratchFindPresentation): boolean {
+    return this.active() && this.presentation === presentation &&
+      this.projection === presentation.projection && this.deps.document() === presentation.projection.document &&
+      presentation.result.workerEpoch === this.epoch && presentation.result.docGeneration === this.docGeneration &&
+      presentation.result.queryGeneration === this.queryGeneration && presentation.result.requestId === this.sequence;
+  }
+  revealed(presentation: ScratchFindPresentation): void { if (this.isCurrent(presentation)) this.reveal = false; }
+  open(): void {
+    if (this.disposed || this.active()) return;
+    this.value = { phase: 'empty', query: this.value.query };
+    this.anchor = this.deps.caret(); this.schedule(SCRATCH_FIND.queryDelayMs);
+  }
+  setQuery(query: string): void {
+    if (!this.active() || query === this.value.query) return;
+    this.queryGeneration++; this.anchor = this.deps.caret();
+    this.value = { phase: 'searching', query }; this.schedule(SCRATCH_FIND.queryDelayMs);
+  }
+  /** Called only for a changed Doc; callers may map the old current PM anchor
+   * through their transaction mapping without creating a selection. */
+  documentChanged(mapPosition: (position: number) => number = position => position): void {
+    if (!this.active()) return;
+    const old = this.presentation;
+    if (old && old.projection.document === this.deps.document()) return;
+    const range = old?.result.current && mapScratchFindRange(old.projection, old.result.current)?.[0];
+    this.anchor = range ? mapPosition(range.nodePosition < 0 ? range.from : range.nodePosition + (range.kind === 'code' ? range.from + 1 : 0)) : this.deps.caret();
+    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false, true);
+  }
+  /** Source interaction owns scrolling until another explicit Find action. */
+  stopReveal(): void { this.reveal = false; }
+  private schedule(delay: number, reveal = true, retainPainted = false): void {
+    const previous = retainPainted ? (this.value.phase === 'ready' || this.value.phase === 'no-match'
+      ? { total: this.value.total, index: this.value.index } : this.value.phase === 'searching' ? this.value.previous : undefined) : undefined;
+    this.revision++; clearTimeout(this.timer); this.timer = undefined;
+    this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = reveal;
+    const query = this.value.query, error = scratchFindQueryError(query);
+    if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
+    if (error) { this.fail(error); return; }
+    this.publish({ phase: 'searching', query, previous });
+    this.timer = setTimeout(() => { this.timer = undefined; this.desired = true; void this.pump(); }, delay);
+  }
+  move(delta: -1 | 1): void {
+    if (!this.active() || this.value.phase !== 'ready') return;
+    this.target = (this.target + delta + this.value.total) % this.value.total;
+    this.reveal = true; this.presentation = undefined;
+    // Keep the last painted count/window together until the latest worker
+    // window arrives. Publishing an empty presentation here needlessly joins
+    // and splits a full long text node on every navigation. Identity is still
+    // invalidated immediately, so stale async reveal/replies cannot repaint.
+    this.desired = true; void this.pump();
+  }
+  viewportChanged(): void {
+    if (!this.active() || !this.projection || this.needsScan) return;
+    this.desired = true; void this.pump();
+  }
+  retry(): void {
+    if (!this.active()) return;
+    this.stopWorker(); this.schedule(SCRATCH_FIND.queryDelayMs);
+  }
+  unavailable(message = 'Find could not reveal this match. Retry Find.'): void { if (this.active()) this.fail(message); }
+  private stopWorker(): void {
+    this.epoch++; clearTimeout(this.deadline); this.deadline = undefined;
+    this.unlisten?.(); this.unlisten = undefined;
+    this.port?.terminate(); this.port = undefined; this.inflight = undefined;
+  }
+  private fail(message = 'Find is unavailable. Retry Find.'): void {
+    this.revision++; clearTimeout(this.timer); this.timer = undefined;
+    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.needsScan = true;
+    this.publish({ phase: 'unavailable', query: this.value.query, message });
+  }
+  close(): void {
+    if (this.disposed) return;
+    this.revision++; clearTimeout(this.timer); this.timer = undefined;
+    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.needsScan = true;
+    this.publish({ phase: 'closed', query: this.value.query });
+  }
+  dispose(): void { if (!this.disposed) { this.close(); this.disposed = true; this.publish({ phase: 'closed', query: '' }); } }
+  private ensureWorker(): void {
+    if (this.port) return;
+    const epoch = ++this.epoch, port = this.deps.createWorker();
+    this.port = port;
+    this.unlisten = port.listen(value => { if (epoch === this.epoch && this.active()) this.receive(value); },
+      () => { if (epoch === this.epoch && this.active()) this.fail(); });
+  }
+  private identity(): Pick<ScratchFindRequest, 'channel' | 'session' | 'workerEpoch' | 'docGeneration' | 'queryGeneration' | 'requestId'> {
+    return { channel: SCRATCH_FIND.channel, session: this.deps.session, workerEpoch: this.epoch,
+      docGeneration: this.docGeneration, queryGeneration: this.queryGeneration, requestId: ++this.sequence };
+  }
+  private send(request: ScratchFindRequest): void {
+    this.inflight = request;
+    this.deadline = setTimeout(() => this.fail('Find timed out. Retry Find.'), SCRATCH_FIND.timeoutMs);
+    this.port!.post(request);
+  }
+  private async pump(): Promise<void> {
+    if (!this.active() || !this.desired || this.inflight || this.preparing || this.timer) return;
+    this.desired = false;
+    const revision = this.revision;
+    try {
+      this.ensureWorker();
+      if (this.needsScan) {
+        const document = this.deps.document(); if (!document) throw new Error('Editor is unavailable.');
+        this.preparing = true;
+        let projection: ScratchFindProjection;
+        try { projection = await projectScratchFind(document, { current: () => this.active() && revision === this.revision && this.deps.document() === document }); }
+        finally { this.preparing = false; }
+        if (!this.active() || revision !== this.revision || this.deps.document() !== document) return;
+        this.projection = projection;
+        this.send({ ...this.identity(), kind: 'scan', text: projection.text, query: this.value.query,
+          anchor: scratchFindOffsetAtPosition(projection, this.anchor) });
+      } else if (this.projection) {
+        const viewport = this.deps.viewport();
+        this.send({ ...this.identity(), kind: 'window', from: scratchFindOffsetAtPosition(this.projection, viewport.from),
+          to: scratchFindOffsetAtPosition(this.projection, Math.max(viewport.from, viewport.to)), index: this.target });
+      }
+    } catch {
+      if (this.active() && revision === this.revision) this.fail();
+    } finally {
+      if (this.desired && !this.inflight && !this.preparing) void this.pump();
+    }
+  }
+  private receive(value: unknown): void {
+    const reply = parseScratchFindReply(value), pending = this.inflight;
+    if (!reply) { this.fail(); return; }
+    // Same-port delayed duplicates are inert. A future/foreign identity is a
+    // protocol failure; an obsolete reply must not change even error state.
+    if (reply.session === this.deps.session && reply.workerEpoch === this.epoch &&
+      (reply.requestId < (pending?.requestId ?? this.sequence + 1) ||
+        reply.docGeneration < this.docGeneration || reply.queryGeneration < this.queryGeneration)) {
+      // A superseded in-flight scan still owns the slot until its reply.
+      if (pending && sameScratchFindStamp(reply, pending) && reply.requestId === pending.requestId) {
+        clearTimeout(this.deadline); this.deadline = undefined; this.inflight = undefined; void this.pump();
+      }
+      return;
+    }
+    if (!pending || !sameScratchFindStamp(reply, pending) || reply.requestId !== pending.requestId) {
+      this.fail(); return;
+    }
+    clearTimeout(this.deadline); this.deadline = undefined; this.inflight = undefined;
+    if (reply.docGeneration !== this.docGeneration || reply.queryGeneration !== this.queryGeneration) { void this.pump(); return; }
+    const projection = this.projection;
+    if (reply.kind === 'error' || !projection || projection.document !== this.deps.document()) { this.fail(reply.kind === 'error' ? reply.message : undefined); return; }
+    if (reply.current && !mapScratchFindRange(projection, reply.current)) { this.fail(); return; }
+    for (let i = 0; i < reply.ranges.length; i += 2) {
+      if (!mapScratchFindRange(projection, { from: reply.ranges[i]!, to: reply.ranges[i + 1]! })) { this.fail(); return; }
+    }
+    if (pending.kind === 'scan') {
+      this.needsScan = false; this.target = reply.index;
+      // The initial scan's window is not necessarily the visible viewport.
+      if (reply.total) { this.desired = true; void this.pump(); return; }
+    }
+    // A rapid move/scroll requested while this response was running owns the
+    // next publication; do not briefly paint or reveal this older window.
+    if (this.desired) { void this.pump(); return; }
+    this.target = reply.index;
+    this.publish(reply.total ? { phase: 'ready', query: this.value.query, total: reply.total, index: reply.index }
+      : { phase: 'no-match', query: this.value.query, total: 0, index: -1 },
+      { projection, result: reply, reveal: this.reveal });
+  }
+}
+
+/** Only trusted, packaged fixed bytes enter this factory. Queries/notes are
+ * messages after bootstrap, never executable source or HTML. */
+export function createScratchFindWorker(trustedBundle: string): ScratchFindPort {
+  const url = URL.createObjectURL(new Blob([trustedBundle], { type: 'text/javascript' }));
+  let worker: Worker;
+  try { worker = new Worker(url); } catch (error) { URL.revokeObjectURL(url); throw error; }
+  let closed = false;
+  return {
+    post: request => { if (closed) throw new Error('Find worker is closed.'); worker.postMessage(request); },
+    listen: (message, error) => {
+      const receive = (event: MessageEvent): void => message(event.data);
+      worker.addEventListener('message', receive); worker.addEventListener('error', error); worker.addEventListener('messageerror', error);
+      return () => { worker.removeEventListener('message', receive); worker.removeEventListener('error', error); worker.removeEventListener('messageerror', error); };
+    },
+    terminate: () => { if (!closed) { closed = true; worker.terminate(); URL.revokeObjectURL(url); } },
+  };
+}

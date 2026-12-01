@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync,readdirSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync,readdirSync,cpSync,symlinkSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
+import {runInProcessGroup} from '../../../../src/shared/process-group.js';
 import {scratchEditorHtml} from '../scratch-editor-html.js';
 import {runScratchBrowser} from './fixtures/scratch-browser-runner.js';
 import {ScratchRecoveryStore} from '../scratch-editor-recovery.js';
 import {scratchDigest} from '../scratch-editor-provider.js';
 
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
-const previousFind='97fbce363a4dd0760596ef6567eabc0fb7af3d82';
-const oldCodec=execFileSync('git',['rev-parse','9958e07ab^'],{cwd:root,encoding:'utf8'}).trim();
+const baselineRoot=fileURLToPath(new URL('./fixtures/scratch-rollback-sources/',import.meta.url));
+const baseline=JSON.parse(readFileSync(join(baselineRoot,'manifest.json'),'utf8')) as {sources:{revision:string;path:string;fixture:string;sha256:string}[]};
+const previousFind=baseline.sources.find(s=>s.path.endsWith('scratch-editor-webview.ts'))!.revision;
+const oldCodec=baseline.sources.find(s=>s.path.endsWith('scratch-markdown-codec.ts'))!.revision;
 
 test('real production Find rollback restore and old codec refusal preserve note and recovery bytes',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'insrc-package-rollback-'));
@@ -30,7 +32,7 @@ test('real production Find rollback restore and old codec refusal preserve note 
    ['rollback',previousFind,(path:string)=>path==='vscode-plugin/src/panels/scratch-editor-webview.ts'||/vscode-plugin\/src\/panels\/scratch-find[^/]*\.ts$/.test(path)],
    ['legacy',oldCodec,(path:string)=>path==='vscode-plugin/src/panels/scratch-markdown-codec.ts'],
   ] as const){
-   await build({entryPoints:[entry],outfile:join(dir,name+'.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',globalName:name==='rollback'?'RollbackScratchEditor':'LegacyScratchEditor',loader:{'.woff':'file','.woff2':'file','.ttf':'file','.svg':'dataurl'},logLevel:'silent',plugins:[{name:'pinned-historical-source',setup(builder){builder.onLoad({filter:/\.ts$/},args=>{const path=relative(root,resolve(args.path));if(!match(path))return;const contents=execFileSync('git',['show',`${revision}:${path}`],{cwd:root,encoding:'utf8'});priorSources[`${revision}:${path}`]=scratchDigest(contents);return{contents,loader:'ts',resolveDir:resolve(args.path,'..')};});}}]});
+   await build({entryPoints:[entry],outfile:join(dir,name+'.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',globalName:name==='rollback'?'RollbackScratchEditor':'LegacyScratchEditor',loader:{'.woff':'file','.woff2':'file','.ttf':'file','.svg':'dataurl'},logLevel:'silent',plugins:[{name:'pinned-historical-source',setup(builder){builder.onLoad({filter:/\.ts$/},args=>{const path=relative(root,resolve(args.path));if(!match(path))return;const record=baseline.sources.find(s=>s.revision===revision&&s.path===path);assert.ok(record,`Missing historical source ${revision}:${path}`);const contents=readFileSync(join(baselineRoot,record.fixture),'utf8');assert.equal(scratchDigest(contents),record.sha256,record.fixture);priorSources[`${revision}:${path}`]=record.sha256;return{contents,loader:'ts',resolveDir:resolve(args.path,'..')};});}}]});
   }
   await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-package-rollback-browser.ts',import.meta.url))],outfile:join(dir,'fixture.js'),bundle:true,platform:'browser',format:'iife',logLevel:'silent'});
   const nonce='rollback_nonce';let html=scratchEditorHtml({script:'vscode-webview://fixture/editor.js',style:'vscode-webview://fixture/editor.css',cspSource:'vscode-webview://fixture'},nonce);
@@ -45,4 +47,24 @@ test('real production Find rollback restore and old codec refusal preserve note 
   assert.deepEqual(Object.fromEntries(readdirSync(recoveryRoot).map(name=>[name,readFileSync(join(recoveryRoot,name))])),recoveryBytes,'exact recovery filenames/bytes retained');
   const evidence=process.env['INSRC_SCRATCH_ROLLBACK_EVIDENCE'];if(evidence)writeFileSync(evidence,JSON.stringify({previousFind,oldCodec,priorSources,result,noteSha256:scratchDigest(source),recovery:before,scope:'Browser integration rollback and restore with unchanged current serializer/proof workers; separate actual old configured-codec refusal. No installer downgrade or performance qualification.'},null,2));
  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('rollback qualification runs from a Git-free source snapshot',async()=>{
+ const snapshot=mkdtempSync(join(tmpdir(),'insrc-rollback-gitless-'));
+ try{
+  mkdirSync(join(snapshot,'vscode-plugin'));
+  cpSync(join(root,'vscode-plugin/src'),join(snapshot,'vscode-plugin/src'),{recursive:true});
+  cpSync(join(root,'src'),join(snapshot,'src'),{recursive:true});
+  cpSync(join(root,'vscode-plugin/esbuild.mjs'),join(snapshot,'vscode-plugin/esbuild.mjs'));
+  for(const file of ['package.json','tsconfig.json'])cpSync(join(root,file),join(snapshot,file));
+  cpSync(join(root,'vscode-plugin/package.json'),join(snapshot,'vscode-plugin/package.json'));
+  symlinkSync(join(root,'node_modules'),join(snapshot,'node_modules'),'dir');
+  symlinkSync(join(root,'vscode-plugin/node_modules'),join(snapshot,'vscode-plugin/node_modules'),'dir');
+  assert.equal(existsSync(join(snapshot,'.git')),false);
+  const {childEnvironment,runtimeContext}=await import(new URL('../../../../scripts/test-harness/context.mjs',import.meta.url).href);
+  const result=await runInProcessGroup(process.execPath,['--import','tsx','--test','--test-name-pattern=^real production Find rollback','vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts'],{cwd:snapshot,env:childEnvironment(runtimeContext()),timeoutMs:120000});
+  assert.equal(result.exitCode,0,result.stderr+'\n'+result.stdout);assert.equal(result.timedOut,false);
+  assert.match(result.stdout,/ok 1 - real production Find rollback/);
+ }finally{rmSync(snapshot,{recursive:true,force:true});}
 });

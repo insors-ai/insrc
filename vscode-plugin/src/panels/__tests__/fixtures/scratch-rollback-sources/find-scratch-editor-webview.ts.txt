@@ -1,0 +1,668 @@
+/** Local-only Milkdown pane and document bridge. No note opens on import. */
+import { Crepe, CrepeFeature, type CrepeConfig } from '@milkdown/crepe';
+import '@milkdown/crepe/theme/common/style.css';
+import '@milkdown/crepe/theme/classic.css';
+import './scratch-editor.css';
+
+/** Do not expose library AI, even if another caller passes feature overrides.
+ * Construction alone never creates an editor or starts a network operation. */
+export function createScratchCrepe(config: CrepeConfig): Crepe {
+  const crepe = new Crepe({ ...config, features: { ...config.features, [CrepeFeature.AI]: false } });
+  crepe.editor.config(configureScratchSchema);
+  return crepe;
+}
+
+import { editorViewCtx } from '@milkdown/kit/core';
+import { Fragment, Slice } from '@milkdown/kit/prose/model';
+import { TextSelection } from '@milkdown/kit/prose/state';
+import type { Node as ProseNode } from '@milkdown/kit/prose/model';
+import { $view, $prose } from '@milkdown/kit/utils';
+import { imageSchema } from '@milkdown/kit/preset/commonmark';
+import { inlineImageView } from '@milkdown/kit/component/image-inline';
+import { imageBlockConfig, imageBlockView, imageBlockSchema } from '@milkdown/kit/component/image-block';
+import { uploadConfig } from '@milkdown/kit/plugin/upload';
+import { history } from '@milkdown/kit/plugin/history';
+import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, type ScratchEditorToHost, type ScratchSelectionSend } from './scratch-editor-protocol.js';
+import { ScratchRendererState } from './scratch-editor-state.js';
+import { checkScratchMarkdown } from './scratch-markdown.js';
+import { observeScratchMarkdown, scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION } from './scratch-markdown-milkdown.js';
+import { createScratchBrowserValidator, type ScratchValidator, type ScratchValidationTicket } from './scratch-validation-client.js';
+import { ScratchActionFlush } from './scratch-action-flush.js';
+import { configureScratchSchema } from './scratch-markdown-codec.js';
+import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
+import { ScratchFindView } from './scratch-find-view.js';
+import { ScratchFindBar } from './scratch-find-bar.js';
+
+export interface ScratchPaneOptions {
+  readonly paneSessionId: string;
+  readonly post: (message: ScratchEditorToHost) => void;
+}
+/** One rich pane. Native document/persistence/composer operations stay in the
+ * host. This adapter never writes a file and never submits a chat message. */
+export class ScratchEditorPane {
+  private readonly toolbar: HTMLElement;
+  private readonly editorRoot: HTMLElement;
+  private readonly status: HTMLElement;
+  private readonly toggle: HTMLButtonElement;
+  private readonly fallback: HTMLButtonElement;
+  private readonly send: HTMLButtonElement;
+  private readonly retainedSelection: HTMLTextAreaElement;
+  private readonly retainedDraft: HTMLTextAreaElement;
+  private crepe: Crepe | undefined;
+  private state: ScratchRendererState | undefined;
+  private observer: Awaited<ReturnType<typeof observeScratchMarkdown>> | undefined;
+  private validator: ScratchValidator | undefined;
+  private candidateProof: ScratchValidationTicket | undefined;
+  private readonly flusher = new ScratchActionFlush(
+    () => ({ sequence: this.state?.draftSeq ?? 0, pending: this.state?.hasPending ?? false, unavailable: !this.state || this.failed || this.disposed || !!this.deleting || !!this.state.conflicted }),
+    sequence => this.observer?.expedite(sequence) ?? false);
+  private actionFailure = false;
+  private lockSequence = 0;
+  private lockTransition: { readonly requestId: string; readonly target: boolean; cancelled?: boolean | undefined; readonly timer: ReturnType<typeof setTimeout> } | undefined;
+  private locked = true;
+  private failed = false;
+  private deleting: string | undefined;
+  private disposed = false;
+  private initialization: Promise<void> | undefined;
+  private selected: { readonly text: string; readonly doc: ProseNode } | undefined;
+  private captured: ScratchSelectionSend | undefined;
+  private pendingSelection: ScratchSelectionSend | undefined;
+  private sendSequence = 0;
+  private selectionTimer: ReturnType<typeof setTimeout> | undefined;
+  private assetSequence = 0;
+  private assetWork = 0;
+  private displayQueue: Promise<unknown> = Promise.resolve();
+  private readonly displayedImages = new Map<string, Promise<string>>();
+  private readonly assetRequests = new Map<string, { resolve: (value: { href: string; displayUrl: string }) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
+  private readonly inbound: unknown[] = [];
+  private readonly find: ScratchFindSession;
+  private readonly findView: ScratchFindView;
+  private readonly findBar: ScratchFindBar;
+  private readonly findButton: HTMLButtonElement;
+  private readonly findResize: ResizeObserver;
+  private findReady = false;
+  private findOrigin: HTMLElement | undefined;
+  private findSuppressSend = false;
+
+  constructor(private readonly root: HTMLElement, private readonly options: ScratchPaneOptions) {
+    if (!parseScratchEditorMessage({ type: 'editor-ready', paneSessionId: options.paneSessionId })) throw new Error('Invalid editor session');
+    root.classList.add('scratch-pane'); root.replaceChildren();
+    this.toolbar = document.createElement('nav'); this.toolbar.setAttribute('aria-label', 'Scratchpad controls');
+    this.toggle = this.button('Edit scratchpad', '✎', () => { void this.changeLock(); });
+    this.toolbar.append(this.toggle);
+    for (const [label, glyph, action] of [['Insert workspace link', 'Link', 'pick-link'], ['Insert workspace image', 'Image', 'pick-image']] as const) {
+      const button = this.button(label, glyph, () => { void this.pickAsset(action).catch(e => this.assetError(e)); });
+      button.className = 'scratch-author-action'; this.toolbar.append(button);
+    }
+    this.fallback = this.button('Open this file in the text editor', 'Open in text editor', () => {
+      if (this.state?.hasPending) { this.preserveUnappliedDraft(); return; }
+      this.post({ type: 'open-text', paneSessionId: options.paneSessionId });
+    });
+    this.fallback.hidden = true; this.toolbar.append(this.fallback);
+    this.findButton = this.button('Find in note', 'Find', () => this.openFind()); this.findButton.disabled = true;
+    this.findButton.addEventListener('mousedown', event => event.preventDefault()); this.toolbar.append(this.findButton);
+    this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
+    this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
+    this.retainedSelection = document.createElement('textarea');
+    this.retainedSelection.readOnly = true; this.retainedSelection.hidden = true;
+    this.retainedSelection.className = 'scratch-retained-selection';
+    this.retainedSelection.setAttribute('aria-label', 'Captured selection retained after failed Send');
+    this.retainedDraft = document.createElement('textarea');
+    this.retainedDraft.readOnly = true; this.retainedDraft.hidden = true;
+    this.retainedDraft.className = 'scratch-retained-draft';
+    this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
+    this.send = this.button('Send selection to chat', '➤ Send', () => {
+      if (this.pendingSelection) return;
+      const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
+      if (!captured) return;
+      this.clearActionFailure();
+      this.pendingSelection = captured; this.send.disabled = true;
+      this.retainedSelection.value = captured.selectedText; this.retainedSelection.hidden = true;
+      this.status.textContent = 'Preparing selection for chat…';
+      this.selectionTimer = setTimeout(() => {
+        if (this.pendingSelection !== captured || this.disposed) return;
+        this.retainedSelection.hidden = false;
+        this.status.textContent = 'Send confirmation was not received. Your selection is retained below; check the composer before closing this pane.';
+        this.status.setAttribute('role', 'alert');
+      }, 30_000);
+      this.hideSend();
+      void this.flusher.flush().then(result => {
+        if (result.draftSeq !== captured.draftSeq || this.state!.draftSeq !== captured.draftSeq || this.disposed || this.failed) throw new Error('Selection source changed; reselect and retry Send.');
+        this.post(captured);
+      }).catch(error => {
+        if (this.pendingSelection !== captured || this.disposed) return;
+        clearTimeout(this.selectionTimer); this.pendingSelection = undefined; this.send.disabled = false;
+        this.retainedSelection.hidden = false; this.actionError(error instanceof Error ? error.message : 'Selection could not be confirmed; reselect and retry.');
+      });
+    });
+    this.send.className = 'scratch-selection-send'; this.send.hidden = true;
+    this.send.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.send.click();
+    });
+    this.send.addEventListener('pointerdown', e => {
+      e.preventDefault(); // capture before pointer focus can collapse the selection
+      this.captured = this.captureSelection();
+    });
+    root.append(this.toolbar, this.status, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
+    this.findBar = new ScratchFindBar({ query: value => this.find.setQuery(value), move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
+    this.findBar.element.id = `${options.paneSessionId}_find`;
+    this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
+    root.insertBefore(this.findBar.element, this.status);
+    this.findView = new ScratchFindView({ root, current: p => this.find.isCurrent(p), unavailable: () => this.find.unavailable(),
+      viewportChanged: () => this.find.viewportChanged(), documentChanged: map => this.find.documentChanged(map), revealed: p => this.find.revealed(p) });
+    this.find = new ScratchFindSession({ session: options.paneSessionId,
+      document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
+      caret: () => this.findView.caret(this.findOrigin),
+      viewport: () => this.findView.viewport(), createWorker: () => {
+        const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
+        if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
+        return createScratchFindWorker(source);
+      }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
+    this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
+    this.findResize.observe(this.toolbar);
+    document.addEventListener('selectionchange', this.selectionChanged);
+    root.addEventListener('keydown', this.keydown, true);
+    this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
+    root.addEventListener('scroll', this.hideSend, true);
+    root.addEventListener('paste', this.pasteFiles, true);
+    root.addEventListener('drop', this.dropFiles, true);
+    root.addEventListener('paste', this.pasteUrl, true);
+    root.addEventListener('pointerdown', this.findNoteIntent, true);
+    this.toggle.disabled = true;
+  }
+  private clearActionFailure(): void { this.actionFailure = false; this.status.textContent = ''; this.status.setAttribute('role','status'); }
+  private actionError(message: string): void { this.actionFailure = true; this.status.textContent = message; this.status.setAttribute('role','alert'); }
+  private cancelLock(message: string): void {
+    const pending = this.lockTransition; if (!pending || pending.cancelled) return;
+    clearTimeout(pending.timer); pending.cancelled = true;
+    // A timeout does not prove the host failed to commit. Stay read-only until
+    // an authoritative reply confirms its actual mode, even after cancellation.
+    this.flusher.cancel(message); this.setLocked(this.locked); this.fallback.hidden = false;
+    this.actionError(`${message} Lock state is unconfirmed; editing is paused until synchronization or reopening.`);
+    this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:pending.requestId});
+  }
+  private async changeLock(): Promise<void> {
+    if (this.failed || this.disposed || this.deleting !== undefined || !this.state || this.lockTransition) return;
+    this.clearActionFailure();
+    const target = !this.locked, sequence = this.state.draftSeq, version = this.state.snapshot.version;
+    const requestId = `lock_${++this.lockSequence}`;
+    this.lockTransition = {requestId,target,timer:setTimeout(() => { if (this.lockTransition?.requestId === requestId) this.cancelLock('Lock could not be confirmed; the pane retains its previous state.'); },20_000)};
+    this.setLocked(this.locked); this.hideSend();
+    // Request first so the host can prevent queued Undo/Redo during the lock
+    // barrier. It keeps controller admission permitted until this capture applies.
+    this.post({type:'lock',paneSessionId:this.options.paneSessionId,requestId,locked:target,draftSeq:sequence,docVersion:version});
+    if (target) {
+      try { const captured = await this.flusher.flush(); if (captured.draftSeq !== sequence) throw new Error('Lock capture changed; text retained.'); }
+      catch (error) { if (this.lockTransition?.requestId === requestId) this.cancelLock(error instanceof Error ? error.message : 'Lock validation failed; text retained.'); }
+    }
+  }
+  private button(label: string, text: string, action: () => void): HTMLButtonElement {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = text;
+    button.title = label; button.setAttribute('aria-label', label); button.addEventListener('click', action); return button;
+  }
+  private post(message: ScratchEditorToHost): void {
+    if (this.disposed || !parseScratchEditorMessage(message)) return;
+    try { this.options.post(message); } catch { if (this.pendingSelection) this.retainedSelection.hidden = false; this.fail('Message delivery failed. Keep this pane open; the local draft may not be stored.'); }
+  }
+  private fail(message: string): void {
+    this.closeFind(false);
+    clearTimeout(this.selectionTimer);
+    if (this.pendingSelection) this.retainedSelection.hidden = false;
+    this.flusher.cancel(message); this.cancelLock(message);
+    this.observer?.deactivate(); this.validator?.dispose();
+    this.failed = true; this.fallback.hidden = false; this.toggle.disabled = true;
+    this.status.textContent = message; this.status.setAttribute('role', 'alert'); this.setLocked(this.locked); this.hideSend();
+    if (this.state?.hasPending) this.preserveUnappliedDraft();
+  }
+  private preserveUnappliedDraft(): void {
+    if (!this.state?.hasPending) return;
+    this.retainedDraft.value = this.state.markdown; this.retainedDraft.hidden = false;
+    this.fallback.disabled = true;
+    this.status.textContent += ' Unapplied Markdown is shown below for copying. Keep this pane open; switching editors is blocked while this draft is unconfirmed.';
+  }
+  private setLocked(value: boolean): void {
+    this.locked = value;
+    this.root.dataset['locked'] = String(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.crepe?.setReadonly(value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.findButton.disabled = !this.findReady || this.failed || this.deleting !== undefined;
+    if (this.find.current) this.findView.show(this.find.current);
+    this.toggle.disabled = this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
+    this.toggle.textContent = value ? '✎' : '🔒';
+    const label = value ? 'Edit scratchpad' : 'Lock scratchpad'; this.toggle.title = label; this.toggle.setAttribute('aria-label', label);
+    this.toggle.setAttribute('aria-pressed', String(!value));
+    if (!value && !this.failed && this.deleting === undefined) this.observer?.refresh();
+    for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
+  }
+  /** Host messages are ordered even while asynchronous Crepe creation is pending. */
+  async receive(value: unknown): Promise<void> {
+    try { await this.receiveInternal(value); }
+    catch { this.fail('Document synchronization failed. Original source and local editor text are retained.'); }
+  }
+  private async receiveInternal(value: unknown): Promise<void> {
+    const msg = parseScratchHostMessage(value);
+    if (!msg || msg.paneSessionId !== this.options.paneSessionId || this.disposed) return;
+    if (msg.type === 'asset-result' || msg.type === 'action-error' && this.assetRequests.has(msg.requestId)) {
+      const pending = this.assetRequests.get(msg.requestId);
+      if (pending) { clearTimeout(pending.timer); this.assetRequests.delete(msg.requestId); if (msg.type === 'asset-result') pending.resolve(msg); else pending.reject(new Error(msg.message)); }
+      return;
+    }
+    if (this.initialization) {
+      if (this.inbound.length >= 32) { this.fail('Too many updates while opening. Original source is retained; reopen the pane.'); return; }
+      this.inbound.push(msg); return this.initialization;
+    }
+    if (!this.state) {
+      if (msg.type !== 'document-state') { if (msg.type === 'conflict') { this.fail(msg.message); this.post({ type: 'editor-initialized', paneSessionId: this.options.paneSessionId, success: false, message: msg.message }); } return; }
+      this.state = new ScratchRendererState(this.options.paneSessionId, msg, draft => this.post(draft));
+      this.setLocked(msg.locked);
+      this.initialization = this.initialize(msg.markdown);
+      await this.initialization; this.initialization = undefined;
+      this.post({ type: 'editor-initialized', paneSessionId: this.options.paneSessionId, success: !this.failed, message: this.failed ? this.status.textContent ?? 'Scratchpad initialization failed.' : '' });
+      for (const pending of this.inbound.splice(0)) await this.receive(pending);
+      return;
+    }
+    if (msg.type === 'flush-request') {
+      const sequence = this.state.draftSeq;
+      try { const capture = await this.flusher.flush(); this.post({type:'flush-ready',paneSessionId:this.options.paneSessionId,requestId:msg.requestId,draftSeq:capture.draftSeq,docVersion:this.state.snapshot.version,confirmed:capture.draftSeq === sequence && this.state.draftSeq === sequence && !this.state.hasPending}); }
+      catch { this.post({type:'flush-ready',paneSessionId:this.options.paneSessionId,requestId:msg.requestId,draftSeq:sequence,docVersion:this.state.snapshot.version,confirmed:false}); }
+      return;
+    }
+    if (msg.type === 'lock-state') {
+      if (msg.requestId !== this.lockTransition?.requestId) return;
+      if (msg.success && msg.locked !== this.lockTransition.target) { this.cancelLock('Lock confirmation did not match the request; previous pane state retained.'); return; }
+      clearTimeout(this.lockTransition.timer); this.lockTransition = undefined; this.setLocked(msg.locked);
+      if (!msg.success) this.flusher.cancel(msg.message);
+      this.actionFailure = !msg.success; this.status.textContent = msg.message; this.status.setAttribute('role',msg.success ? 'status' : 'alert'); return;
+    }
+    const oldBase = this.state.snapshot;
+    const result = this.state.receive(msg);
+    // An exact late acknowledgement may make same-file fallback safe. A
+    // receipt alone never does: it is not confirmation of native application.
+    this.fallback.disabled = this.state.hasPending;
+    let adopted = false;
+    if (msg.type === 'apply-ack' && this.candidateProof && msg.draftSeq === this.candidateProof.identity.draftSeq && msg.editId === this.candidateProof.identity.editId && !result.conflict &&
+      this.state.snapshot.version === msg.version && this.state.snapshot.digest === msg.digest && this.state.snapshot.markdown === msg.markdown) {
+      adopted = this.validator?.confirmCandidate(this.candidateProof, msg) ?? false; this.candidateProof = undefined;
+    }
+    if (msg.type === 'admission-superseded' && result.revalidate) { this.validator?.discardCandidate(true); this.candidateProof = undefined; }
+    if (result.conflict || !adopted && (oldBase.version !== this.state.snapshot.version || oldBase.digest !== this.state.snapshot.digest)) this.validator?.invalidateBase();
+    this.flusher.changed();
+    if (result.conflict) { this.fail(result.conflict); return; }
+    if (result.revalidate) this.observer?.refresh();
+    if (msg.type === 'focus-request') {
+      if (!this.failed && this.crepe) this.crepe.editor.action(ctx => ctx.get(editorViewCtx).focus());
+      // VS Code 1.146's preload relays webview focus on a 250 ms poll. Wait
+      // through that bookkeeping interval before acknowledging focus; an
+      // inner-frame focus event alone can leave another native editor active.
+      // A timer also works when an occluded view does not paint frames.
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const focused = !this.failed && !this.disposed && !this.state.hasPending && !this.state.conflicted &&
+        this.state.snapshot.version === msg.docVersion && this.state.draftSeq === msg.draftSeq &&
+        document.hasFocus() && this.editorRoot.contains(document.activeElement);
+      this.post({ type: 'focus-ready', paneSessionId: this.options.paneSessionId, requestId: msg.requestId, docVersion: msg.docVersion, draftSeq: msg.draftSeq, focused });
+      return;
+    }
+    if (msg.type === 'delete-prepare') {
+      this.closeFind(false);
+      this.deleting = msg.requestId; this.setLocked(this.locked); this.hideSend();
+      this.post({ type: 'delete-ready', paneSessionId: this.options.paneSessionId, requestId: msg.requestId, docVersion: this.state.snapshot.version, draftSeq: this.state.draftSeq,
+        clean: !this.failed && !this.state.hasPending && !this.state.conflicted && this.assetRequests.size === 0 && this.assetWork === 0 && !this.pendingSelection && !this.flusher.waiting && !this.lockTransition });
+      return;
+    }
+    if (msg.type === 'delete-release') { if (this.deleting === msg.requestId) { this.deleting = undefined; this.setLocked(this.locked); } return; }
+    if (msg.type === 'selection-result') {
+      if (msg.requestId !== this.pendingSelection?.requestId) return;
+      clearTimeout(this.selectionTimer);
+      this.retainedSelection.hidden = msg.sent;
+      this.actionFailure = !msg.sent;
+      this.status.textContent = msg.message;
+      this.status.setAttribute('role', msg.sent ? 'status' : 'alert');
+      this.pendingSelection = undefined; this.send.disabled = false; return;
+    }
+    if (msg.type === 'document-state') this.setLocked(msg.locked);
+    if (msg.type === 'action-error') { this.actionError(msg.message); return; }
+    if (msg.type === 'recovery') {
+      // No automatic replay. Host will offer explicit recovery choices (t7).
+      this.status.textContent = 'A pending draft is available for recovery. Original file is unchanged.'; this.fallback.hidden = false; return;
+    }
+    if (result.replace !== undefined && this.crepe) {
+      this.hideSend();
+      const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(result.replace!, scratchMilkdownCodec(ctx)));
+      if (!checked.allowed) { this.fail(checked.reason ?? 'Source cannot be safely edited. Open this file in the text editor.'); return; }
+      this.crepe.editor.action(ctx => {
+        const view = ctx.get(editorViewCtx), parsed = scratchMilkdownCodec(ctx).parse(result.replace!);
+        view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, parsed.content).setMeta(SCRATCH_HOST_TRANSACTION, true));
+      });
+    }
+    if (msg.type === 'receipt' && !this.failed && !this.actionFailure && msg.draftSeq === this.state.draftSeq && this.state.hasPending) this.status.textContent = this.state.phase === 'authorized' ? 'Draft retained; waiting for document update.' : 'Draft retained; waiting for validation.';
+    if (msg.type === 'apply-ack' && !this.failed && !this.actionFailure && !this.state.hasPending) this.status.textContent = ''; // applied is not saved
+  }
+  private async initialize(markdown: string): Promise<void> {
+    try {
+      this.crepe = createScratchCrepe({ root: this.editorRoot, defaultValue: markdown, features: { [CrepeFeature.TopBar]: false }, featureConfigs: {
+        [CrepeFeature.CodeMirror]: { extensions: this.findView.code.extensions },
+        [CrepeFeature.ImageBlock]: { onUpload: file => this.uploadImage(file), inlineOnUpload: file => this.uploadImage(file), blockOnUpload: file => this.uploadImage(file), proxyDomURL: href => this.imageDisplay(href) },
+      } });
+      this.crepe.editor.use($prose(() => this.findView.plugin));
+      // Override Crepe's parallel/default uploader: every image goes through the
+      // same bounded host-backed callbacks, with no blob/base64 source fallback.
+      this.crepe.editor.config(ctx => ctx.update(uploadConfig.key, previous => ({ ...previous, enableHtmlFileUploader: true, uploader: async (files, schema) => {
+        const nodes = [], type = schema.nodes['image-block'] ?? schema.nodes['image'];
+        if (!type || this.locked || this.lockTransition || this.failed) return [];
+        try { for (const file of Array.from(files)) { if (!file.type.startsWith('image/')) continue; const src = await this.uploadImage(file); const node = type.createAndFill({ src }); if (node) nodes.push(node); } return nodes; }
+        catch (error) { this.assetError(error); return []; }
+      } })));
+      // The vendor image-input preview writes typed URLs straight to <img>,
+      // outside proxyDomURL. Own both node views instead of trying to sanitize
+      // the DOM after a preview has already fetched its source.
+      await this.crepe.editor.remove(imageBlockView); await this.crepe.editor.remove(inlineImageView);
+      for (const schema of [imageBlockSchema, imageSchema]) this.crepe.editor.use($view(schema.node, ctx => (initialNode) => {
+        const inline = initialNode.isInline, dom = document.createElement(inline ? 'span' : 'figure');
+        dom.className = inline ? 'scratch-owned-image scratch-owned-image-inline' : 'scratch-owned-image'; dom.contentEditable = 'false';
+        const image = document.createElement('img'), caption = document.createElement(inline ? 'span' : 'figcaption');
+        dom.append(image, caption); let alive = true, generation = 0, currentSource: string | undefined;
+        const update = (node: ProseNode): boolean => {
+          if (node.type !== initialNode.type) return false;
+          image.alt = typeof node.attrs['alt'] === 'string' ? node.attrs['alt'] : '';
+          caption.textContent = String(node.attrs['caption'] ?? node.attrs['title'] ?? ''); caption.hidden = !caption.textContent;
+          const source = String(node.attrs['src'] ?? ''); if (source === currentSource) return true;
+          currentSource = source; const version = ++generation; image.removeAttribute('src');
+          const proxy = ctx.get(imageBlockConfig.key).proxyDomURL;
+          void Promise.resolve(proxy ? proxy(source) : '').then(url => { if (alive && version === generation && url) image.src = url; });
+          return true;
+        };
+        update(initialNode); return { dom, update, destroy: () => { alive = false; generation++; }, selectNode: () => dom.classList.add('ProseMirror-selectednode'), deselectNode: () => dom.classList.remove('ProseMirror-selectednode') };
+      }));
+      this.crepe.setReadonly(true); // no editable interval while create() awaits plugins
+      await this.crepe.editor.remove(history); // native TextDocument is the sole undo authority
+      const trusted = JSON.parse(document.head.querySelector('#scratch-validator-source')?.textContent ?? 'null') as unknown;
+      if (typeof trusted !== 'string' || !trusted) throw new Error('Missing packaged validator');
+      this.validator = createScratchBrowserValidator(trusted);
+      this.observer = await observeScratchMarkdown(this.crepe.editor, {
+        source: () => this.state!.snapshot,
+        paneSessionId: this.options.paneSessionId,
+        prepare: (sequence, base) => this.post({ type: 'validate-draft', paneSessionId: this.options.paneSessionId, draftSeq: sequence, editId: scratchEditId(sequence), baseVersion: base.version, baseDigest: base.digest }),
+        validator: this.validator,
+        stage: draft => {
+          this.hideSend();
+          const sequence = this.state!.stage(draft); this.validator?.discardCandidate(); this.flusher.changed();
+          if (!this.actionFailure) this.status.textContent = 'Waiting for a typing gap…';
+          return sequence;
+        },
+        canStage: draft => this.state!.canStage(draft),
+        rejected: message => this.assetError(new Error(message)),
+        eligible: (sequence, base) => !this.disposed && !this.failed && !this.locked && this.deleting === undefined &&
+          this.state!.hasPending && this.state!.validating(sequence, base.version, base.digest),
+        failed: message => this.fail(message),
+      }, result => {
+        if (this.disposed || this.failed) return;
+        if (result.kind === 'proposal') {
+          this.candidateProof = result.ticket;
+          if (!this.validator?.acceptCandidate(result.ticket)) {
+            this.candidateProof = undefined; this.validator?.discardCandidate(true);
+            this.fail('Background proof acceptance failed. Local editor text is retained.'); return;
+          }
+          if (this.state!.authorize(result.draftSeq, result.baseVersion, result.baseDigest, result.ticket?.digest)) { if (!this.actionFailure) this.status.textContent = 'Updating document…'; }
+          else { this.candidateProof = undefined; this.validator?.discardCandidate(true); }
+        } else {
+          this.state!.refuse(result.draftSeq, result.reason ?? 'Unsafe draft');
+          this.fail(result.reason ?? 'Draft cannot be safely applied. Local editor text is retained.');
+        }
+      });
+      await this.crepe.create();
+      await this.validator.ready;
+      if (this.disposed) { this.observer.deactivate(); await this.crepe.destroy(); this.crepe = undefined; return; }
+      const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(markdown, scratchMilkdownCodec(ctx)));
+      this.setLocked(this.locked);
+      if (!checked.allowed) { this.fail(checked.reason ?? 'Markdown cannot be safely edited. Open this file in the text editor.'); return; }
+      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findButton.disabled = false; }
+    } catch { this.fail('Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
+  }
+  private assetError(error: unknown): void {
+    this.status.textContent = error instanceof Error ? error.message : 'Image or link could not be inserted.';
+    this.status.setAttribute('role', 'alert');
+  }
+  private assetRequest(action: 'pick-link' | 'pick-image' | 'resolve-image', href?: string): Promise<{ href: string; displayUrl: string }> {
+    return this.requestAsset({ type: 'asset-request', paneSessionId: this.options.paneSessionId, requestId: `asset_${++this.assetSequence}`, action, ...(action === 'resolve-image' ? { href: href ?? '' } : {}) } as ScratchEditorToHost);
+  }
+  private requestAsset(message: ScratchEditorToHost): Promise<{ href: string; displayUrl: string }> {
+    if (message.type !== 'asset-request' || this.disposed || this.assetRequests.size >= 8 || !parseScratchEditorMessage(message)) return Promise.reject(new Error('Image action is unavailable or exceeds its limits.'));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.assetRequests.delete(message.requestId); reject(new Error('Image action timed out; no reference was inserted.')); }, 30_000);
+      this.assetRequests.set(message.requestId, { resolve, reject, timer });
+      try { this.options.post(message); } catch { clearTimeout(timer); this.assetRequests.delete(message.requestId); reject(new Error('Image request could not be delivered.')); }
+    });
+  }
+  private async imageDisplay(href: string): Promise<string> {
+    if (!href) return '';
+    const existing = this.displayedImages.get(href); if (existing) return existing;
+    const loading = this.displayQueue.then(async () => {
+      try { return (await this.assetRequest('resolve-image', href)).displayUrl; }
+      catch (error) { this.displayedImages.delete(href); this.assetError(error); return ''; }
+    });
+    this.displayQueue = loading;
+    if (this.displayedImages.size >= 128) this.displayedImages.delete(this.displayedImages.keys().next().value!);
+    this.displayedImages.set(href, loading); return loading;
+  }
+  private async uploadImage(file: File): Promise<string> {
+    if (this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state || !this.crepe || file.size < 1 || file.size > 10_485_760 || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) throw new Error('Choose a PNG, JPEG, GIF or WebP image of at most 10 MiB while editing.');
+    const doc = this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc), sequence = this.state.draftSeq;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = ''; for (let start = 0; start < bytes.length; start += 8192) binary += String.fromCharCode(...bytes.subarray(start, start + 8192));
+      const result = await this.requestAsset({ type: 'asset-request', paneSessionId: this.options.paneSessionId, requestId: `asset_${++this.assetSequence}`, action: 'upload-image', name: file.name || 'pasted-image', mediaType: file.type as 'image/png', dataBase64: btoa(binary) });
+      if (!result.href || this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq !== sequence || this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc !== doc)) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
+      return result.href;
+    } catch (error) { this.assetError(error); throw error; }
+  }
+  private async pickAsset(action: 'pick-link' | 'pick-image'): Promise<void> {
+    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state) return;
+    const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc, selection = view.state.selection;
+    const result = await this.assetRequest(action);
+    if (!result.href) return; // user cancelled
+    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
+    const tr = view.state.tr.setSelection(selection);
+    if (action === 'pick-image') {
+      const type = view.state.schema.nodes['image-block'] ?? view.state.schema.nodes['image'];
+      if (!type) throw new Error('Image authoring is unavailable.');
+      view.dispatch(tr.replaceSelectionWith(type.create({ src: result.href })).scrollIntoView());
+    } else {
+      const link = view.state.schema.marks['link']; if (!link) throw new Error('Link authoring is unavailable.');
+      const label = doc.textBetween(selection.from, selection.to, '\n\n') || result.href;
+      view.dispatch(tr.replaceSelectionWith(view.state.schema.text(label, [link.create({ href: result.href })]), false).scrollIntoView());
+    }
+  }
+  private async insertImageFiles(files: FileList, coordinates?: { left: number; top: number }): Promise<void> {
+    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.disposed) return;
+    const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc;
+    const position = coordinates ? view.posAtCoords(coordinates)?.pos : undefined;
+    const selection = position === undefined ? view.state.selection : TextSelection.near(doc.resolve(position));
+    const type = view.state.schema.nodes['image-block'] ?? view.state.schema.nodes['image'];
+    if (!type) throw new Error('Image authoring is unavailable.');
+    this.assetWork++;
+    try {
+    const nodes = [];
+    for (const file of Array.from(files)) nodes.push(type.create({ src: await this.uploadImage(file) }));
+    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || view.state.doc !== doc) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
+    view.dispatch(view.state.tr.setSelection(selection).replaceSelection(new Slice(Fragment.fromArray(nodes), 0, 0)).scrollIntoView());
+    } finally { this.assetWork--; }
+  }
+  // The clipboard plugin precedes the upload plugin and consumes HTML. Capture
+  // files before either plugin so mixed HTML/file clipboard input cannot bypass
+  // the host boundary. Drop shares exactly the same captured insertion path.
+  private readonly pasteFiles = (event: ClipboardEvent): void => {
+    if (!this.authoringTarget(event.target)) return;
+    const files = event.clipboardData?.files; if (!files?.length) return;
+    event.preventDefault(); event.stopPropagation();
+    void this.insertImageFiles(files).catch(error => this.assetError(error));
+  };
+  private readonly dropFiles = (event: DragEvent): void => {
+    if (!this.authoringTarget(event.target)) return;
+    const files = event.dataTransfer?.files; if (!files?.length) return;
+    event.preventDefault(); event.stopPropagation();
+    void this.insertImageFiles(files, { left: event.clientX, top: event.clientY }).catch(error => this.assetError(error));
+  };
+  private readonly pasteUrl = (event: ClipboardEvent): void => {
+    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || event.clipboardData?.files.length) return;
+    if (!this.authoringTarget(event.target)) return;
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (!/^https?:\/\/[^\s]+$/i.test(text)) return;
+    const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx));
+    if (view.state.selection.$from.parent.type.spec.code || (event.target instanceof Element && event.target.closest('.cm-editor'))) return;
+    try {
+      const url = new URL(text); if (!['http:', 'https:'].includes(url.protocol)) return;
+      const link = view.state.schema.marks['link']; if (!link) return;
+      event.preventDefault(); event.stopPropagation();
+      const selection = view.state.selection, label = view.state.doc.textBetween(selection.from, selection.to, '\n\n') || text;
+      view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.text(label, [link.create({ href: text })]), false).scrollIntoView());
+    } catch (error) { this.assetError(error); }
+  };
+  private authoringTarget(target: EventTarget | null): boolean {
+    return target instanceof Element && this.editorRoot.contains(target) && !!target.closest('.ProseMirror') &&
+      !target.closest('input,textarea,select,[contenteditable="false"]');
+  }
+  private captureSelection(): ScratchSelectionSend | undefined {
+    const selected = this.selected, state = this.state;
+    if (!selected || !state || !this.crepe || this.lockTransition || this.failed || this.deleting !== undefined || this.pendingSelection) return;
+    const sameDocument = this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc === selected.doc);
+    if (!sameDocument || state.conflicted) {
+      this.retainedSelection.value = selected.text; this.retainedSelection.hidden = false;
+      this.status.textContent = 'Selection source changed; reselect and retry Send.'; this.hideSend(); return;
+    }
+    return Object.freeze({ type: 'send-selection', requestId: `send_${++this.sendSequence}`, paneSessionId: this.options.paneSessionId,
+      draftSeq: state.draftSeq, docVersion: state.snapshot.version, selectedText: selected.text });
+  }
+  private readonly hideSend = (): void => { this.selected = undefined; this.captured = undefined; this.send.hidden = true; };
+  private openFind(): void {
+    if (!this.findReady || this.failed || this.disposed || this.deleting !== undefined) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && this.editorRoot.contains(focused)) this.findOrigin = focused;
+    else if (!this.findOrigin?.isConnected || !this.editorRoot.contains(this.findOrigin)) this.findOrigin = this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
+    this.findSuppressSend = true; this.hideSend(); this.find.open(); this.findBar.query.focus(); this.findBar.query.select();
+  }
+  private closeFind(restore = true): void {
+    if (this.find.state.phase === 'closed') return;
+    this.find.close();
+    if (restore && !this.disposed) {
+      const origin = this.findOrigin?.isConnected ? this.findOrigin : this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
+      if (origin && this.editorRoot.contains(origin)) origin.focus({ preventScroll: true });
+    }
+  }
+  private readonly rememberFindOrigin = (event: FocusEvent): void => {
+    if (event.target instanceof HTMLElement && !event.target.closest('input,textarea,select,button')) {
+      this.findOrigin = event.target; this.find.stopReveal(); this.findView.stopReveal();
+    }
+  };
+  private readonly findNoteIntent = (event: Event): void => {
+    if (event.target instanceof Element && !this.findBar.element.contains(event.target) && !this.findButton.contains(event.target)) { this.find.stopReveal(); this.findView.stopReveal(); }
+    if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
+      !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
+  };
+  private readonly selectionChanged = (): void => {
+    if (this.findSuppressSend || this.findBar.element.contains(document.activeElement)) { this.hideSend(); return; }
+    // Keyboard navigation to the action may collapse the DOM selection. Keep
+    // the already captured snapshot; document-changing transactions invalidate it.
+    const current = window.getSelection();
+    if (document.activeElement === this.send && this.selected && (!current || current.isCollapsed)) return;
+    if (!this.crepe || !this.state || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.pendingSelection) { this.hideSend(); return; }
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.anchorNode || !selection.focusNode ||
+      !this.editorRoot.contains(selection.anchorNode) || !this.editorRoot.contains(selection.focusNode)) { this.hideSend(); return; }
+    let selected: { readonly text: string; readonly doc: ProseNode };
+    try {
+      selected = this.crepe.editor.action(ctx => {
+        const view = ctx.get(editorViewCtx), range = selection.getRangeAt(0);
+        const anchorElement = selection.anchorNode!.nodeType === Node.ELEMENT_NODE ? selection.anchorNode as Element : selection.anchorNode!.parentElement;
+        const focusElement = selection.focusNode!.nodeType === Node.ELEMENT_NODE ? selection.focusNode as Element : selection.focusNode!.parentElement;
+        const code = anchorElement?.closest('.cm-editor'), endCode = focusElement?.closest('.cm-editor');
+        if ((code || endCode) && code !== endCode) throw new Error('Mixed code selection is not synchronized.');
+        // Crepe forwards CodeMirror's selection to the outer ProseMirror state.
+        // Its opaque node view cannot be mapped through posAtDOM.
+        const from = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.from : view.posAtDOM(range.startContainer, range.startOffset);
+        const to = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.to : view.posAtDOM(range.endContainer, range.endOffset);
+        const text = view.state.doc.textBetween(from, to, '\n\n', node => node.type.name === 'hardbreak' ? '\n' : typeof node.attrs['alt'] === 'string' ? node.attrs['alt'] : '');
+        if (code && text !== selection.toString()) throw new Error('Code selection is not synchronized.');
+        return { text, doc: view.state.doc };
+      });
+    } catch { this.hideSend(); return; }
+    if (!selected.text || !parseScratchEditorMessage({ type: 'send-selection', requestId: 'send_1', paneSessionId: this.options.paneSessionId, draftSeq: this.state.draftSeq, docVersion: this.state.snapshot.version, selectedText: selected.text })) { this.hideSend(); return; }
+    this.selected = selected;
+    const rect = selection.getRangeAt(0).getBoundingClientRect();
+    this.send.style.left = `${Math.max(4, Math.min(rect.left, window.innerWidth - 120))}px`;
+    this.send.style.top = `${Math.max(4, Math.min(rect.bottom + 4, window.innerHeight - 40))}px`;
+    this.send.hidden = false;
+  };
+  private readonly keydown = (event: KeyboardEvent): void => {
+    const target = event.target instanceof Element ? event.target : undefined;
+    const otherField = target?.closest('input,textarea,select') && target !== this.findBar.query;
+    const findTarget = !!target && (this.editorRoot.contains(target) || this.findBar.element.contains(target));
+    if (!otherField && findTarget && !event.isComposing && event.keyCode !== 229 && !this.findBar.composing) {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f' && this.findReady && !this.failed && this.deleting === undefined) {
+        event.preventDefault(); event.stopPropagation(); this.openFind(); return;
+      }
+      if (this.find.state.phase !== 'closed' && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.closeFind(); return; }
+      if (target === this.findBar.query && event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); this.find.move(event.shiftKey ? -1 : 1); return; }
+    }
+    const saveShortcut = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's';
+    if ((this.findBar.composing || event.isComposing || event.keyCode === 229) && !saveShortcut) return;
+    const selecting = event.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key) ||
+      (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
+    if (selecting && target && this.editorRoot.contains(target) && !target.closest('button,input,textarea,select')) this.findSuppressSend = false;
+    // Native form controls own editing history and focus navigation. Save is
+    // still a document action and must use the explicit acknowledgement barrier.
+    // CodeMirror's contenteditable surface still uses document Undo/Redo.
+    if (event.target instanceof Element && event.target.closest('input,textarea,select') &&
+      (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's')) {
+      // The VS Code preload prevents native undo and forwards it to the host.
+      // Keep textbox history local while leaving the browser default intact.
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())) event.stopPropagation();
+      return;
+    }
+    if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !this.send.hidden && document.activeElement !== this.send) {
+      this.captured = this.captureSelection();
+      if (this.captured) { event.preventDefault(); event.stopPropagation(); this.send.focus(); }
+      return;
+    }
+    if (event.key === 'Escape') { this.hideSend(); return; }
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !this.state || this.failed) return;
+    const key = event.key.toLowerCase();
+    const action = key === 's' ? 'save' : key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' ? 'redo' : undefined;
+    if (!action) return;
+    event.preventDefault(); event.stopPropagation();
+    if (this.deleting !== undefined || (action !== 'save' && (this.locked || this.state.conflicted))) return;
+    if (this.lockTransition) return;
+    this.clearActionFailure();
+    const sequence = this.state.draftSeq;
+    void this.flusher.flush().then(captured => {
+      if (captured.draftSeq !== sequence || this.state!.draftSeq !== sequence || this.disposed || this.failed) throw new Error('Scratchpad changed while preparing the action; retry.');
+      this.post({type:action,paneSessionId:this.options.paneSessionId,draftSeq:sequence,docVersion:this.state!.snapshot.version});
+    }).catch(error => { if (!this.disposed) this.actionError(error instanceof Error ? error.message : 'Action could not confirm the captured draft; text retained.'); });
+  };
+  async dispose(): Promise<void> {
+    if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
+    this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
+    this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
+    this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
+    this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
+    for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
+    this.root.removeEventListener('paste', this.pasteFiles, true);
+    this.root.removeEventListener('drop', this.dropFiles, true);
+    this.root.removeEventListener('paste', this.pasteUrl, true);
+    this.root.removeEventListener('pointerdown', this.findNoteIntent, true);
+    this.root.removeEventListener('keydown', this.keydown, true); this.root.removeEventListener('scroll', this.hideSend, true);
+    await this.initialization; this.observer?.deactivate(); if (this.crepe) await this.crepe.destroy();
+    this.root.replaceChildren();
+  }
+}
+
+// The host supplies only a validated opaque session token. No note content is
+// interpolated into HTML. Browser fixtures import this module without booting.
+declare const acquireVsCodeApi: undefined | (() => { postMessage(message: unknown): void });
+const bootstrapRoot = typeof document === 'undefined' ? null : document.getElementById('scratch-editor');
+const bootstrapSession = bootstrapRoot?.dataset['paneSession'];
+if (bootstrapRoot && bootstrapSession && typeof acquireVsCodeApi === 'function') {
+  const api = acquireVsCodeApi(), pane = new ScratchEditorPane(bootstrapRoot, { paneSessionId: bootstrapSession, post: m => api.postMessage(m) });
+  window.addEventListener('message', event => { void pane.receive(event.data).catch(() => { /* receive exposes initialization failures inside the pane */ }); });
+  window.addEventListener('pagehide', () => { void pane.dispose(); }, { once: true });
+  api.postMessage({ type: 'editor-ready', paneSessionId: bootstrapSession, rendererSessionId: crypto.randomUUID() });
+}

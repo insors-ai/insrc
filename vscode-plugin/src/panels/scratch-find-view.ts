@@ -1,6 +1,6 @@
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
-import { mapScratchFindRange, type ScratchFindTargetRange } from './scratch-find.js';
+import { mapScratchFindRange, type ScratchFindTargetRange, type ScratchFindRange } from './scratch-find.js';
 import type { ScratchFindPresentation, ScratchFindOwnerMapping } from './scratch-find-client.js';
 import type { Mapping } from '@milkdown/kit/prose/transform';
 import { ScratchFindCode } from './scratch-find-code.js';
@@ -108,7 +108,7 @@ export class ScratchFindView {
   private clearOverlay(): void { this.overlay.replaceChildren(); }
   /** Public PM coordinate lookup bounds the worker window to visible note
    * positions; the separately returned current match stays navigable outside. */
-  viewport(): { from: number; to: number } {
+  viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] } {
     const view = this.view; if (!view || this.disposed) return { from: 0, to: 0 };
     const rect = view.dom.getBoundingClientRect();
     let top = Math.max(0, rect.top + 1);
@@ -117,9 +117,13 @@ export class ScratchFindView {
     }
     const bottom = Math.min(innerHeight - 1, rect.bottom - 1);
     if (bottom < top || rect.right <= 0 || rect.left >= innerWidth) return { from: 0, to: 0 };
-    const from = view.posAtCoords({ left: Math.max(0, rect.left + 1), top })?.pos ?? 0;
-    const to = view.posAtCoords({ left: Math.min(innerWidth - 1, rect.right - 1), top: bottom })?.pos ?? view.state.doc.content.size;
-    return { from: Math.min(from, to), to: Math.min(view.state.doc.content.size, Math.max(from + 1, to)) };
+    const left = Math.max(0, rect.left + 1), right = Math.min(innerWidth - 1, rect.right - 1);
+    const pmFrom = view.posAtCoords({ left, top })?.pos ?? 0;
+    const pmTo = view.posAtCoords({ left: right, top: bottom })?.pos ?? view.state.doc.content.size;
+    const start = this.code.positionAtCoords(pmFrom, left, top) ?? pmFrom;
+    const stop = this.code.positionAtCoords(pmTo, right, bottom) ?? pmTo;
+    const from = Math.min(start, stop), to = Math.min(view.state.doc.content.size, Math.max(from + 1, stop));
+    return { from, to, windows: this.code.visibleWindows(from, to) };
   }
   private refuse(): void { this.show(undefined); this.deps.unavailable(); }
   show(presentation: ScratchFindPresentation | undefined, retainPainted = false): void {

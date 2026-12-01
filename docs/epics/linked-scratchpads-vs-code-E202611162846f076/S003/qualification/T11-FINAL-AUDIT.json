@@ -1658,10 +1658,62 @@
     "markers": "All archived runtime JS scanned for every known fixture global plus fault/profiling/candidate markers. Browser no external imports/cloud library providers; local CSS/CSP and pinned deduped graph retained."
   },
   "formalGate": {
-    "status": "corrected source not yet submitted; prior task10 missing and task11 failed formal outcomes retained",
-    "BUILDRevision": 22,
-    "TESTSRevision": 25,
-    "humanApproval": "pending"
+    "requestedFixes": "Both implemented and verified; no production changes after qualified bundle equality checks",
+    "task10": {
+      "transport": "tools/call timed out after300seconds",
+      "lateRound": {
+        "artifactId": "TASK-2846f076fd5f785f-s3-t10",
+        "entry": {
+          "id": "00mx4cd0p0001-32a1e982-e05a-4d5a-83c0-0c01ed1d769f",
+          "actor": {
+            "id": "insrc:build",
+            "kind": "system",
+            "properties": {}
+          },
+          "timestamp": "2026-12-01T06:54:14.724Z",
+          "operation": "update",
+          "outcome": {
+            "result": "fail",
+            "summary": "Diagnostic reads still call Page.bringToFront, and task11 work was admitted before an actual task10 pass despite the explicit task boundary.",
+            "data": {
+              "kind": "build-round",
+              "round": {
+                "testsPassed": true,
+                "typecheckClean": true
+              }
+            }
+          }
+        }
+      },
+      "testsPassed": true
+    },
+    "task11": {
+      "transport": "tools/call timed out after300seconds",
+      "newBuildOutcomeObserved": false,
+      "testsPassed": true
+    },
+    "canonical": {
+      "BUILDRevision": 23,
+      "TESTSRevision": 27,
+      "taskStates": [
+        {
+          "id": "t10",
+          "passed": false
+        },
+        {
+          "id": "t11",
+          "passed": false
+        }
+      ]
+    },
+    "remainingDiagnosticFinding": {
+      "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts",
+      "line": 67,
+      "detail": "Read-only lazy-CM existence inspection uses act(selector,{expression}), whose default mode invokes Page.bringToFront. Existing observe wrapper is used by timed-row inspection, but this remaining lazy-view diagnostic call uses action mode. Unchanged by the two requested fixes."
+    },
+    "humanInstruction": "User explicitly authorized proceeding to task11 despite task10 missing verdict; final Story override still pending. Historical task order cannot be reversed by these fixes.",
+    "deferredFrameworkIssue": "ISSUE-ccf85890d1e5dd27 remains approved and deferred; not implemented here",
+    "humanBuildApproval": "Not performed"
   },
   "evidenceSha256": {
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/code-viewport.json": "ec8b0d3722baa0b3fdc13252a260490426dfbb0dd51ac608fa0b24bdc86eec64",
@@ -1878,7 +1930,8 @@
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-56.tap.txt": "7670ea1047f0d7778c972c01e7837ca9f943bc6819f29d77dcbfba8263c23b47",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-30.tap.txt": "1c7705f78a8f086d7caadda6fd33ca10b3053e30d82726e356327f86d393abd8",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-23.tap.txt": "161b5600fb7ffcf033257f0992348908f7f177a01a1b93f67cc8254a15a58235",
-    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-7.tap.txt": "7cade951e1fcb26c312f0dfeb3e9ba706fbe21e035635d98891b0a3a3f7fb040"
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/offline/test-7.tap.txt": "7cade951e1fcb26c312f0dfeb3e9ba706fbe21e035635d98891b0a3a3f7fb040",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/self-review-fix-qualification/registered-gates.json": "40f85965f8b03fe2428b675c33df9bae26107acebde613369767972e31ba16cb"
   },
   "rollback": {
     "previousFind": "97fbce363a4dd0760596ef6567eabc0fb7af3d82",

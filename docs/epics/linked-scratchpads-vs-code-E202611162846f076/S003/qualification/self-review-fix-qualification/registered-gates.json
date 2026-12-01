@@ -1,0 +1,58 @@
+{
+  "requestedFixes": "Both implemented and verified; no production changes after qualified bundle equality checks",
+  "task10": {
+    "transport": "tools/call timed out after300seconds",
+    "lateRound": {
+      "artifactId": "TASK-2846f076fd5f785f-s3-t10",
+      "entry": {
+        "id": "00mx4cd0p0001-32a1e982-e05a-4d5a-83c0-0c01ed1d769f",
+        "actor": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        },
+        "timestamp": "2026-12-01T06:54:14.724Z",
+        "operation": "update",
+        "outcome": {
+          "result": "fail",
+          "summary": "Diagnostic reads still call Page.bringToFront, and task11 work was admitted before an actual task10 pass despite the explicit task boundary.",
+          "data": {
+            "kind": "build-round",
+            "round": {
+              "testsPassed": true,
+              "typecheckClean": true
+            }
+          }
+        }
+      }
+    },
+    "testsPassed": true
+  },
+  "task11": {
+    "transport": "tools/call timed out after300seconds",
+    "newBuildOutcomeObserved": false,
+    "testsPassed": true
+  },
+  "canonical": {
+    "BUILDRevision": 23,
+    "TESTSRevision": 27,
+    "taskStates": [
+      {
+        "id": "t10",
+        "passed": false
+      },
+      {
+        "id": "t11",
+        "passed": false
+      }
+    ]
+  },
+  "remainingDiagnosticFinding": {
+    "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts",
+    "line": 67,
+    "detail": "Read-only lazy-CM existence inspection uses act(selector,{expression}), whose default mode invokes Page.bringToFront. Existing observe wrapper is used by timed-row inspection, but this remaining lazy-view diagnostic call uses action mode. Unchanged by the two requested fixes."
+  },
+  "humanInstruction": "User explicitly authorized proceeding to task11 despite task10 missing verdict; final Story override still pending. Historical task order cannot be reversed by these fixes.",
+  "deferredFrameworkIssue": "ISSUE-ccf85890d1e5dd27 remains approved and deferred; not implemented here",
+  "humanBuildApproval": "Not performed"
+}

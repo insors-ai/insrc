@@ -126,3 +126,5 @@ Current evidence: T10-CONSOLIDATED-QUALIFICATION.json, self-review-fix-qualifica
 }
 
 Old historical floor952.2/989.3ms cause remains unverified, with prior explicit user residual-risk instruction preserved. This is not a performance waiver or a claim to have diagnosed that old cause. Both registered task10timeouts and task11failed rounds remain history. Approved ISSUE-ccf85890d1e5dd27 is deferred to another session. Final human BUILD approval is pending; tests/evidence do not manufacture formal task acceptance.
+
+Registered outcome: TESTS26 all16task10groups passed; late BUILD23 task10failed for the remaining diagnostic-focus read and historical task ordering. TESTS27 both task11groups passed; task11 transport timed out without a new BUILD observed beyond its judge deadline. See self-review-fix-qualification/registered-gates.json. Requested repairs are verified; no formal acceptance or human approval is claimed.

@@ -2124,3 +2124,31 @@ test('createVerifiedStore (two windows): concurrent appends keep disk order in t
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut86-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    const s = store.create('claude'); // created locally, never promoted
+    // Stale local copy marked gen 1 / offset 0.
+    const base = { id: s.id, provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } });
+    // Newer fallback copy marked gen 2 / offset 99 (equal replayFrom=1, newer save).
+    fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 2, offset: 99, selectionSeq: 5, transcriptLen: 2, replayFrom: 1 } });
+    // An append routes to local — the seed must carry the authoritative checkpoint.
+    store.append(s.id, row('2026-01-01T00:00:03.000Z'));
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.deepEqual(reread.transcript.map((x) => (x as { text: string }).text), ['hi', 'new', 'hi'], 'the authoritative fallback transcript was seeded into local');
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'the authoritative checkpoint generation survives the seed');
+    assert.equal(reread.observerCheckpoint?.offset, 99, 'the authoritative checkpoint offset survives the seed');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the earliest cut marker is kept');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

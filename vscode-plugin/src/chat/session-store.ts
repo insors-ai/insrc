@@ -900,8 +900,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const destRows = cut !== undefined ? inDest.transcript.slice(0, Math.max(0, cut)) : inDest.transcript;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
     const merged = unionRows(destRows, srcRows);
-    const markerCpRaw = destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
+    // The transferred checkpoint belongs to the AUTHORITATIVE marked copy (earliest marker; on a
+    // tie the more recently written one) — not blindly the destination's — so recovery cannot
+    // persist a fresh transcript with a stale cursor. replayFrom stays the earliest marker.
     const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
+    const markerCpRaw =
+      bothMarked
+        ? destAuthoritative ? inDest!.observerCheckpoint : fromSrc.observerCheckpoint
+        : destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
     const markerCp = markerCpRaw !== undefined && allMarkers.length > 1 ? { ...markerCpRaw, replayFrom: Math.min(...allMarkers) } : markerCpRaw;
     // Persist when the merge differs in CONTENT, not only in length/marker: same-length copies
     // can still hold different rows (e.g. a replay replacement in the source vs the stale

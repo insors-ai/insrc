@@ -44,4 +44,12 @@ if (process.argv[2] === 'wrapper') {
   const ready = managedReadyEvidence(boot);
   publishDaemonIdentity(location, admission, ready, lease);
   process.send({ kind: 'ready', evidence: ready });
+  if (process.env.INSRC_FIXTURE_UNARMED_EXIT === '1') {
+    const deadline = Date.now() + 10_000;
+    while (!existsSync(join(home, 'fixture-quit-unarmed'))) {
+      if (Date.now() >= deadline) throw new Error('Unarmed fixture was not released');
+      await delay(25);
+    }
+    process.exit(0);
+  }
 }

@@ -1263,3 +1263,26 @@ test('file store: a stale object is un-staled only when it matches disk row-for-
   const cachedOrder = store.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
   assert.deepEqual(cachedOrder, diskOrder, 'cached object order matches disk order exactly (replay indices stay aligned)');
 });
+
+test('file store: an equal-byte external replacement is detected via mtime and never cached stale', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const store = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `p${++tick}` });
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  store.save(held); // disk [q, old]
+  // Another writer replaces 'old' with an equal-length 'new': same byte size, new mtime.
+  const other = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const o = other.get(s.id)!;
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  other.save(o, { replaceFrom: 1 }); // explicit replay cut: disk [q, new], same byte size, new mtime
+  // Retained object saves [q, old, z]: must reconcile against the REPLACED disk, not append blindly.
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' });
+  store.save(held);
+  const disk = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `r${++tick}` }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  const cached = store.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.ok(disk[1] === 'new' && disk.includes('z'), 'the external replacement is at its index and z appended after it');
+  assert.deepEqual(cached, disk, 'cache matches disk exactly — the stale object was never cached (mtime change detected)');
+});

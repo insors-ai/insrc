@@ -486,7 +486,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // since. The object lacks those rows, so it must never be cached as current again.
         // Keyed off the object's own bytes, not the per-id rowsSeen — a get() between the
         // external append and this save refreshes rowsSeen but must not mask the divergence.
-        if (t !== undefined && onDisk > t.bytes) {
+        // External change = the rows file grew beyond this object's last write OR its mtime
+        // changed (an equal-byte replacement rewrites content without changing size).
+        if (t !== undefined && (onDisk > t.bytes || (rowsStat !== undefined && rowsStat.mtimeMs !== t.mtimeMs))) {
           stale.add(s);
           if (cache.get(s.id)?.session === s) cache.delete(s.id);
         }

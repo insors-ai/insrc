@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "trusted": true,
+      "key": "Backspace"
+    }
+  ],
+  "status": "Expand the day or use the text editor to change dated section boundaries.",
+  "selection": {
+    "anchor": "DIV",
+    "anchorOffset": 0,
+    "focus": "P",
+    "focusOffset": 29
+  }
+}

@@ -17,6 +17,6 @@ test('production dated guards reject marker hidden and forged edits while canoni
     const output = await runScratchBrowser(chrome, dir), match = /<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(output); assert.ok(match, output.slice(-3000));
     const data = JSON.parse(match[1]!.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
     if (process.env['INSRC_DATED_GUARD_EVIDENCE']) writeFileSync(process.env['INSRC_DATED_GUARD_EVIDENCE'], JSON.stringify(data, null, 2));
-    for (const key of ['partialAndForgedRefused', 'selectionNoop', 'bodyEnterImeAndProof', 'hiddenEditsAtomic', 'conflictRecovery', 'wholeEntryCanonicalUndoRedo', 'wholeDocumentDeletion']) assert.equal(data[key], true, key);
+    for (const key of ['partialAndForgedRefused', 'selectionNoop', 'bodyEnterImeAndProof', 'hiddenEditsAtomic', 'hiddenCodeResynchronized', 'conflictRecovery', 'wholeEntryCanonicalUndoRedo', 'wholeDocumentDeletion', 'genuineRootAppendProved', 'crossPaneVisibilityAndFind']) assert.equal(data[key], true, key);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

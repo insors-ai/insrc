@@ -17,11 +17,9 @@ import type { ScratchValidator, ScratchValidationTicket } from './scratch-valida
 
 export const SCRATCH_HOST_TRANSACTION = 'insrcScratchHostSnapshot';
 function hostTransaction(transaction: Transaction, canonical: ((transaction: Transaction) => boolean) | undefined): boolean {
-  // ProseMirror supplies the root transaction to later appended mutations.
-  // Presentation plugins can append after this observer has already seen the
-  // host root; those mutations still belong to the same host update.
-  const root = transaction.getMeta('appendedTransaction') as Transaction | undefined;
-  return !!canonical?.(transaction) || !!root && !!canonical?.(root);
+  // Appended metadata is caller-writable. Only the exact canonical operation
+  // is exempt; independently appended source edits must still be captured.
+  return !!canonical?.(transaction);
 }
 export interface ScratchObservedDraft {
   readonly kind: 'proposal' | 'refused'; readonly draft: string; readonly draftSeq: number;
@@ -46,8 +44,9 @@ export function scratchMilkdownCodec(ctx: Ctx): ScratchMarkdownCodec<ProseNode> 
 /** Install before create(), activate after opening admission. Input dispatch
  * captures one immutable document and serializes once for recovery. Parsing,
  * roundtrip and inventories run only after a real typing gap, in the worker. */
-export async function observeScratchMarkdown(editor: Editor, options: ScratchObservationOptions, onDraft: (draft: ScratchObservedDraft) => void): Promise<{ activate(): void; deactivate(): void; refresh(): void; expedite(sequence: number): boolean }> {
+export async function observeScratchMarkdown(editor: Editor, options: ScratchObservationOptions, onDraft: (draft: ScratchObservedDraft) => void): Promise<{ activate(): void; deactivate(): void; refresh(): void; expedite(sequence: number): boolean; reject(message: string): void }> {
   let active = false;
+  let rejectEdit: ((message: string) => void) | undefined;
   const scheduler = new ScratchIdleValidation<Candidate, Awaited<ReturnType<ScratchValidator['run']>>>({
     source: options.source,
     eligible: (candidate, base) => active && options.eligible(candidate.draftSeq, base),
@@ -83,6 +82,7 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
         options.rejected(message);
       });
     };
+    rejectEdit = reject;
     return new Plugin<DecorationSet>({
       key: rejectionKey,
       state: {
@@ -121,7 +121,7 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
         } finally { options.timing?.('capture', performance.now() - start); }
       },
       appendTransaction: (transactions, _old, next) => {
-        if (!active || !transactions.some(tr => tr.docChanged) || transactions.some(tr => hostTransaction(tr, options.canonical)) || transactions.every(scratchHeadingIdsOnly)) return null;
+        if (!active || !transactions.some(tr => tr.docChanged && !hostTransaction(tr, options.canonical) && !scratchHeadingIdsOnly(tr))) return null;
         const start = performance.now();
         try {
           const draft = captured.get(next.doc) ?? preserveScratchEol(options.source().markdown, ctx.get(serializerCtx)(next.doc));
@@ -133,5 +133,5 @@ export async function observeScratchMarkdown(editor: Editor, options: ScratchObs
       },
     });
   }));
-  return { activate: () => { active = true; }, deactivate: () => { active = false; scheduler.dispose(); }, refresh: () => scheduler.refresh(), expedite: sequence => scheduler.expedite(candidate => candidate.draftSeq === sequence) };
+  return { activate: () => { active = true; }, deactivate: () => { active = false; scheduler.dispose(); }, refresh: () => scheduler.refresh(), expedite: sequence => scheduler.expedite(candidate => candidate.draftSeq === sequence), reject: message => rejectEdit?.(message) };
 }

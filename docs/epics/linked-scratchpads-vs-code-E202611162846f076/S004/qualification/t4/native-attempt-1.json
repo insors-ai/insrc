@@ -1,0 +1,168 @@
+{
+  "retainedRoot": "/tmp/insrc-scratch-host-pL3opt",
+  "result": {
+    "passed": false,
+    "error": "AssertionError [ERR_ASSERTION]: Renderer-originated whole rich entry deletion independently confirmed",
+    "stack": "AssertionError [ERR_ASSERTION]: Renderer-originated whole rich entry deletion independently confirmed\n\tat until (/tmp/insrc-scratch-host-pL3opt/extension/out/fixture.cjs:2745:25)\n\tat async Object.run (/tmp/insrc-scratch-host-pL3opt/extension/out/fixture.cjs:2826:5)",
+    "warnings": [],
+    "frames": [
+      {
+        "type": "document-state",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "version": 1,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+        "locked": false
+      },
+      {
+        "type": "asset-result",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "requestId": "asset_1",
+        "href": "assets/dated-probe.png",
+        "displayUrl": "https://file%2B.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-pL3opt/scratches/assets/dated-probe.png"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "draftSeq": 1,
+        "editId": "edit_1",
+        "version": 2,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "requestId": "4b6d20a1-8afb-49fc-a803-d236d39d86fb",
+        "docVersion": 2,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "version": 3,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+        "locked": false
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "requestId": "c61a60ef-af77-4370-b2d7-ec85cc70e54c",
+        "docVersion": 3,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+        "version": 4,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a",
+        "locked": false
+      }
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796141214164
+      },
+      {
+        "phase": "start",
+        "at": 1796141214464,
+        "identity": {
+          "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796141214483,
+        "identity": {
+          "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796141214491,
+        "identity": {
+          "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796141214495
+      },
+      {
+        "phase": "confirm",
+        "at": 1796141214496,
+        "identity": {
+          "paneSessionId": "2bf07737-93d3-44c3-8ad8-e1b6a0ec56a0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141214889
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141215304
+      }
+    ],
+    "runtimeAssets": {
+      "fixture.cjs": "d96f0b89cba279e52f59c6030b6928d97c3a7b9969c456f89b8c67582473df10",
+      "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+      "scratch-editor/editor.js": "174e3156520a4689e1b5f365863c6398bd11d903af2615c09f695de02bcb0223",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-pL3opt",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-01 21:36:54.888 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 21:36:54.890 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-01 21:36:55.304 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-01 21:36:55.305 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": -1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "6:07:15.521Z]\u001b[0m storageMainService#onWillShutdown()\n\u001b[90m[main 2026-12-01T16:07:15.521Z]\u001b[0m Lifecycle#onWillShutdown - begin 'applicationStorage'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - begin 'applicationSharedStorage'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - begin 'workspaceStorage'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - begin 'join.agentHost'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 975517]: waiting to exit...\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - begin 'extHostStarter'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - end 'instanceLockfile'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m StorageMainService: closed workspace storage (ext-dev)\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-01T16:07:15.522Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-pL3opt/dated-guards/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-pL3opt/dated-guards/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-pL3opt/dated-guards/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-01T16:07:15.523Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-pL3opt/dated-guards/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:40771/devtools/browser/e0ab0883-0a7b-492c-8a05-b83e5433c44c\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:975517) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nAssertionError [ERR_ASSERTION]: Renderer-originated whole rich entry deletion independently confirmed\n\tat until (/tmp/insrc-scratch-host-pL3opt/extension/out/fixture.cjs:2745:25)\n\tat async Object.run (/tmp/insrc-scratch-host-pL3opt/extension/out/fixture.cjs:2826:5)\n"
+  }
+}

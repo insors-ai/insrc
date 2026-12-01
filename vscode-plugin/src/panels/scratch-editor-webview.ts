@@ -34,6 +34,7 @@ import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
 import { ScratchDatedProjection } from './scratch-dated-projection.js';
 import { ScratchDatedGuard } from './scratch-dated-guard.js';
+import { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
 
 export interface ScratchPaneOptions {
   readonly paneSessionId: string;
@@ -79,8 +80,9 @@ export class ScratchEditorPane {
   private readonly inbound: unknown[] = [];
   private canonicalEdit: { transaction: Transaction; before: ProseNode; document: ProseNode; steps: number } | undefined;
   private readonly isCanonicalEdit = (tr: Transaction): boolean => this.canonicalEdit?.transaction === tr && this.canonicalEdit.before === tr.before && this.canonicalEdit.document === tr.doc && this.canonicalEdit.steps === tr.steps.length;
-  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, hidden: () => [], rejected: message => this.assetError(new Error(message)) });
-  private readonly dated = new ScratchDatedProjection(value => this.datedGuard.projection(value));
+  private readonly datedHidden = new ScratchDatedHiddenRanges();
+  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
+  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); });
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;

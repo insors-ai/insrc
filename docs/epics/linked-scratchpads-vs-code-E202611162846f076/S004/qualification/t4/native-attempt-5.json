@@ -1,0 +1,410 @@
+{
+  "retainedRoot": "/tmp/insrc-scratch-host-ZSoJsH",
+  "result": {
+    "passed": false,
+    "error": "AssertionError [ERR_ASSERTION]: Whole source independently deleted",
+    "stack": "AssertionError [ERR_ASSERTION]: Whole source independently deleted\n\tat until (/tmp/insrc-scratch-host-ZSoJsH/extension/out/fixture.cjs:2745:25)\n\tat async Object.run (/tmp/insrc-scratch-host-ZSoJsH/extension/out/fixture.cjs:2857:5)",
+    "warnings": [],
+    "frames": [
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 1,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+        "locked": false
+      },
+      {
+        "type": "asset-result",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "asset_1",
+        "href": "assets/dated-probe.png",
+        "displayUrl": "https://file%2B.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ZSoJsH/scratches/assets/dated-probe.png"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 1,
+        "editId": "edit_1",
+        "version": 2,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "3eea74c7-1ae3-45f0-8ac9-009410ef8864",
+        "docVersion": 2,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 3,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20",
+        "locked": false
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "10cde3c4-ee96-4893-9d7d-ff1473562fe8",
+        "docVersion": 3,
+        "draftSeq": 1
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 4,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a",
+        "locked": false
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 2,
+        "editId": "edit_2"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 2,
+        "editId": "edit_2"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "version": 5,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "9eb4c84a6879783102ffff91d103302b153b8c9209d655e094343bbfbc74128a"
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "480a7eb6-2b38-4870-aa89-22a8096620d2",
+        "docVersion": 5,
+        "draftSeq": 2
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 6,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a",
+        "locked": false
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 3,
+        "editId": "edit_3"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 3,
+        "editId": "edit_3"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "draftSeq": 3,
+        "editId": "edit_3",
+        "version": 7,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## Undated\n\nLegacy body.\n",
+        "digest": "50125facd9e43e536afafc93d1ee5de4647279264d622d4d83bb1a93b2d537e5"
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "85277c9f-3612-479b-8b03-c7fd8ea9ec53",
+        "docVersion": 7,
+        "draftSeq": 3
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 8,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a",
+        "locked": false
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "e8f33206-bd9d-43e7-b8e3-df52ac9f1273",
+        "docVersion": 8,
+        "draftSeq": 3
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 9,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## Undated\n\nLegacy body.\n",
+        "digest": "50125facd9e43e536afafc93d1ee5de4647279264d622d4d83bb1a93b2d537e5",
+        "locked": false
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "requestId": "da34c65a-2ca3-4674-8cee-4273e95945b5",
+        "docVersion": 9,
+        "draftSeq": 3
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+        "version": 10,
+        "markdown": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+        "digest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a",
+        "locked": false
+      }
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796141734109
+      },
+      {
+        "phase": "start",
+        "at": 1796141734409,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796141734432,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796141734436,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796141734439
+      },
+      {
+        "phase": "confirm",
+        "at": 1796141734440,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141734836
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141735250
+      },
+      {
+        "phase": "discard",
+        "at": 1796141735485
+      },
+      {
+        "phase": "start",
+        "at": 1796141735726,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796141735730,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796141735733,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796141735734
+      },
+      {
+        "phase": "confirm",
+        "at": 1796141735735,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141736183
+      },
+      {
+        "phase": "discard",
+        "at": 1796141736366
+      },
+      {
+        "phase": "start",
+        "at": 1796141736666,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796141736671,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "accept",
+        "at": 1796141736675,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 1796141736675
+      },
+      {
+        "phase": "confirm",
+        "at": 1796141736675,
+        "identity": {
+          "paneSessionId": "be8981c9-37b8-4444-a324-a0fed17f3594",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141737117
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141737534
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796141737952
+      }
+    ],
+    "runtimeAssets": {
+      "fixture.cjs": "f640b7ddacf62759e2d066bb358de1697a47962f5defae843f7da828c04575c8",
+      "scratch-validation-host-worker.js": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+      "scratch-editor/editor.js": "db1fc15bb67342768e996555e2b3a35c09eef85f30387e86683dc45ea680f7c8",
+      "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+      "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-ZSoJsH",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-01 21:45:34.834 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 21:45:34.837 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-01 21:45:35.250 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-01 21:45:35.251 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-01 21:45:36.183 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 21:45:36.184 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-01 21:45:37.117 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 21:45:37.118 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-01 21:45:37.534 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-01 21:45:37.535 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-01 21:45:37.951 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-01 21:45:37.952 [trace] Command 'undo' was handled by 'custom-editor'."
+    ],
+    "exitCode": -1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "ontentChanged() - new versionId 8 file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md\n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \nCommand 'redo' was handled by 'custom-editor'.\nCommandService#executeCommand workbench.action.focusActiveEditorGroup\nCommandService#executeCommand undo\nExecuting Command 'undo' which has 8 bound.\n[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md\n[text file model] onModelContentChanged() - new versionId 9 file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md\n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \nCommand 'undo' was handled by 'custom-editor'.\nKeybindingService#dispatch Ctrl+A [ Will dispatch command editor.action.selectAll ]\nCommandService#executeCommand editor.action.selectAll\nExecuting Command 'editor.action.selectAll' which has 4 bound.\nCommand 'editor.action.selectAll' was handled by 'webview'.\nKeybindingService#dispatch Backspace [ No matching keybinding ]\n[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false\n[backup tracker] creating backup file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \n[backup tracker] storing backup file:///tmp/insrc-scratch-host-ZSoJsH/scratches/20261201-214533-dated-native-compatibility.md \nRunAutomaticTasks: waited some extra time, but no update of tasks configuration\n[History stack global-default]: notifyNavigation()\n[History stack global-default]: notifyNavigation() not ignoring\n\u001b[90m[main 2026-12-01T16:15:58.170Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1127626]: waiting to exit...\n\nDevTools listening on ws://127.0.0.1:40401/devtools/browser/ebae49fe-27be-44f7-8892-7dd34bdbdb32\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1127626) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nAssertionError [ERR_ASSERTION]: Whole source independently deleted\n\tat until (/tmp/insrc-scratch-host-ZSoJsH/extension/out/fixture.cjs:2745:25)\n\tat async Object.run (/tmp/insrc-scratch-host-ZSoJsH/extension/out/fixture.cjs:2857:5)\n"
+  }
+}

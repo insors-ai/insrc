@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "trusted": true,
+      "key": "Backspace"
+    }
+  ],
+  "status": "Waiting for a typing gap…",
+  "selection": {
+    "anchor": "H3",
+    "anchorOffset": 0,
+    "focus": "H3",
+    "focusOffset": 0
+  }
+}

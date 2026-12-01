@@ -2,7 +2,7 @@
  * configured source observer and independent native proof. */
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { Plugin } from '@milkdown/kit/prose/state';
-import type { Transaction } from '@milkdown/kit/prose/state';
+import type { EditorState, Transaction } from '@milkdown/kit/prose/state';
 import { ReplaceStep, AddMarkStep, RemoveMarkStep, AttrStep } from '@milkdown/kit/prose/transform';
 import { scratchHeadingIdsOnly } from './scratch-presentation-transaction.js';
 import type { ScratchDatedProjectionState } from './scratch-dated-projection.js';
@@ -14,6 +14,12 @@ const label = (node: ProseNode): boolean => {
   const text = node.firstChild!.text!;
   return node.attrs['level'] === 2 && (text === 'Undated' || validScratchDatedDay(text)) || node.attrs['level'] === 3 && !!parseScratchDatedStamp(text);
 };
+function visibleEnd(document: ProseNode, position: number, boundary: number): boolean {
+  const end = document.resolve(position);
+  if (!end.depth || !end.parent.isTextblock || position !== end.end() || end.after(1) !== boundary) return false;
+  for (let depth = 1; depth < end.depth; depth++) if (end.indexAfter(depth) !== end.node(depth).childCount) return false;
+  return true;
+}
 export class ScratchDatedGuard {
   private current: { document: ProseNode; kind: ScratchDatedShape['kind']; undated: number } | undefined;
   private ready: ScratchDatedShape | undefined;
@@ -44,8 +50,8 @@ export class ScratchDatedGuard {
     // filter/observer sees it. The exact operation is one-shot and pane-local.
     view: view => {
       const previous = view.props.dispatchTransaction;
-      const dispatch = (tr: Transaction) => {
-        this.prepareDeletion(tr);
+      const dispatch = (original: Transaction) => {
+        const tr = this.prepareDeletion(original, view.state);
         try { if (previous) previous.call(view, tr); else view.updateState(view.state.apply(tr)); }
         finally { this.prepared.delete(tr); }
       };
@@ -66,19 +72,37 @@ export class ScratchDatedGuard {
     }
     return false;
   }
-  private prepareDeletion(tr: Transaction): void {
-    if (this.deps.canonical(tr) || !tr.docChanged || this.hiddenEdit(tr)) return;
+  private prepareDeletion(original: Transaction, state: EditorState): Transaction {
+    let tr = original;
+    if (this.deps.canonical(tr) || !tr.docChanged || this.hiddenEdit(tr)) return tr;
     const shape = this.ready, step = tr.steps[0];
-    if (shape?.kind !== 'dated' || shape.document !== tr.before || tr.steps.length !== 1 || !(step instanceof ReplaceStep) || step.slice.size) return;
+    if (shape?.kind !== 'dated' || shape.document !== tr.before || tr.steps.length !== 1 || !(step instanceof ReplaceStep) || step.slice.size) return tr;
+    if (step.from === 1 && tr.before.firstChild?.isTextblock && visibleEnd(tr.before, step.to, tr.before.content.size)) {
+      tr = state.tr.delete(0, tr.before.content.size);
+      this.prepared.set(tr, { before: tr.before, document: tr.doc, steps: tr.steps.length }); return tr;
+    }
     // Whole-entry deletion is relatively rare, and scans no document text.
     // Stop at the matching day; ordinary typing never enters this loop.
     for (const day of shape.days) {
       if (step.from < day.from || step.from >= day.to) continue;
-      const entry = day.entries.find(entry => entry.from === step.from && entry.to === step.to);
-      if (!entry) return;
+      const entry = day.entries.find(entry => {
+        if (entry.from === step.from && entry.to === step.to) return true;
+        if (entry.from + 1 !== step.from) return false;
+        if (step.to === entry.to || entry.to < tr.before.content.size && step.to === entry.to + 1) return true;
+        // DOM selection endpoints bias toward the final text block, excluding
+        // its closing tokens. Prove that nothing after that endpoint in this
+        // entry has been left unselected, including nested list/table siblings.
+        return visibleEnd(tr.before, step.to, entry.to);
+      });
+      if (!entry) return tr;
+      // A DOM selection from before a heading resolves to its text start in
+      // PM. Normalize only exact full-entry visible bounds, never a partial
+      // label selection; keep the adjacent entry's complete heading node.
+      if (step.from !== entry.from) tr = state.tr.delete(entry.from, entry.to);
       if (day.entries.length === 1) tr.delete(tr.mapping.map(day.from), tr.mapping.map(day.headerTo));
-      this.prepared.set(tr, { before: tr.before, document: tr.doc, steps: tr.steps.length }); return;
+      this.prepared.set(tr, { before: tr.before, document: tr.doc, steps: tr.steps.length }); return tr;
     }
+    return tr;
   }
   private accept(tr: Transaction): boolean {
     if (!tr.docChanged || this.deps.canonical(tr) || scratchHeadingIdsOnly(tr)) return true;

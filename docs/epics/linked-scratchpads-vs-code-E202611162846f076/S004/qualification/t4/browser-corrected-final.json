@@ -1,0 +1,56 @@
+{
+  "partialAndForgedRefused": true,
+  "selectionNoop": true,
+  "bodyEnterImeAndProof": true,
+  "hiddenEditsAtomic": true,
+  "hiddenCodeResynchronized": true,
+  "conflictRecovery": true,
+  "wholeEntryCanonicalUndoRedo": true,
+  "wholeDocumentDeletion": true,
+  "genuineRootAppendProved": true,
+  "crossPaneVisibilityAndFind": true,
+  "source": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n```js\nconst value = 1;\n```\n\n## 2026-11-30\n\n### 2026-11-30T20:15:00.000+05:30\n\nOlder\n\n## Undated\n\nLegacy\n",
+  "deleted": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n```js\nconst value = 1;\n```\n\n## Undated\n\nLegacy\n",
+  "drafts": [
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 1,
+      "editId": "edit_1",
+      "baseVersion": 1,
+      "baseDigest": "8996d086c26b65e7ef6472dc5afe1097ea643390c6a0e1e8f4eb1bc0685c1dfa",
+      "markdown": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n```js\nconst value = 1;\n```\n\n## Undated\n\nLegacy\n",
+      "apply": false
+    },
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 1,
+      "editId": "edit_1",
+      "baseVersion": 1,
+      "baseDigest": "8996d086c26b65e7ef6472dc5afe1097ea643390c6a0e1e8f4eb1bc0685c1dfa",
+      "markdown": "# Title\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody\n\n```js\nconst value = 1;\n```\n\n## Undated\n\nLegacy\n",
+      "apply": true
+    },
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 2,
+      "editId": "edit_2",
+      "baseVersion": 4,
+      "baseDigest": "ed9aff023bd99e2744db4af93703f30a861213c158fd23a30047bd01f4f38f6c",
+      "markdown": "",
+      "apply": false
+    },
+    {
+      "type": "draft",
+      "paneSessionId": "history",
+      "draftSeq": 2,
+      "editId": "edit_2",
+      "baseVersion": 4,
+      "baseDigest": "ed9aff023bd99e2744db4af93703f30a861213c158fd23a30047bd01f4f38f6c",
+      "markdown": "",
+      "apply": true
+    }
+  ]
+}

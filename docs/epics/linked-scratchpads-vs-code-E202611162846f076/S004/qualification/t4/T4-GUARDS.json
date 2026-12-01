@@ -1,5 +1,5 @@
 {
-  "status": "local-pass-awaiting-registered-gate",
+  "status": "corrected-local-pass-awaiting-registered-gate",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -33,5 +33,22 @@
     "vscode": 0
   },
   "failures": "First integration failed due to missing expectedDocument argument in fixture admission call, corrected without changing product admission. Raw failure retained.",
-  "limits": "Canonical document-state Undo/Redo deliveries exercised in browser; real trusted both-host native history/IME/collapse qualification remains task10. Task6 actual collapse UI not implemented here; current hidden-range callback is injected into real production guard in test."
+  "limits": "Canonical document-state Undo/Redo deliveries exercised in browser; real trusted both-host native history/IME/collapse qualification remains task10. Task6 actual collapse UI not implemented here; current hidden-range callback is injected into real production guard in test.",
+  "correction": {
+    "nativeRun": "27f1dfc7-dfa6-4cf2-b9f4-02be22537dc9",
+    "focusedBrowserRun": "8eb1245c-4d3d-4df7-882b-a12b558b0057",
+    "native": "VSCode1.148.0 trusted typing, whole rich entry deletion, last-entry empty-day deletion, full-document deletion and exact native Undo/Redo, four independent host confirmations.",
+    "sourceBypass": "No inherited canonical exemption through appendedTransaction metadata; actual genuine-root body append must stage and validate.",
+    "hiddenOwner": "Pane-owned current-document ranges; no injected callback. Task6 supplies accessible collapse UI later.",
+    "selection": "Normalize exact full visible-entry/document selections with complete final-ancestor containment proof; partial marker selections still refused.",
+    "codeRejection": "Reuse existing observer rejection/resynchronization path; focused public CodeMirror dispatch verifies actual guard refusal and restoration. First inactive CM probe did not forward and was corrected, with failures retained.",
+    "crossPane": "Concurrent canonical update freezes pending pane preserving full draft while clean sibling independently receives source; canonical heading visibility and exact Find offsets checked.",
+    "portableAudit": "Source hashes + fresh minified editor/worker/CSS byte equality; Node worker parse/minification hash with syntax transforms disabled avoids only checkout-path comments.",
+    "auditRun": "95ca0432-2176-468c-9aee-a4d3633c3dfa",
+    "typecheck": {
+      "backend": 0,
+      "vscode": 0
+    },
+    "cleanup": "Native owned process disposal confirmed/closed; no evidenceError. Audit and live assertions require it."
+  }
 }

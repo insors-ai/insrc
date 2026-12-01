@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source
+ok 1 - production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source
+  ---
+  duration_ms: 2322.446376
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2516.82065

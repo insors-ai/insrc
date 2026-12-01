@@ -837,23 +837,27 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
     const inDest = dest.get(id);
-    // The effective cut for the SOURCE copy is the EARLIEST destination-side marker: the current
-    // replaceFrom option and any replay marker persisted on the DESTINATION. A marker on the
-    // source's own head is NOT a cut for the source — that copy IS the authoritative replacement
-    // (its rows at/after the marker are valid and must be seeded whole).
-    const cuts = [replaceFrom, inDest?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+    // A copy's own replayFrom marker makes THAT copy authoritative: its rows at/after the marker
+    // are valid replacements. The OTHER (destination) copy is stale there — truncate IT at the
+    // earliest marker (explicit option, source marker, destination marker) and transfer the
+    // marker to the destination head, so later reads treat the seeded copy as authoritative too.
+    const srcMarker = fromSrc.observerCheckpoint?.replayFrom;
+    const destMarker = inDest?.observerCheckpoint?.replayFrom;
+    const cuts = [replaceFrom, srcMarker, destMarker].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
-    // With an authoritative replay cut, only the shared prefix [0, cut) of a STALE source is
-    // seeded — the replaced region comes from the supplied transcript, not from the stale copy.
-    const srcRows = cut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, cut)) : fromSrc.transcript;
+    // Source rows are truncated ONLY by the explicit option — never by the source's own marker.
+    const srcRows = replaceFrom !== undefined ? fromSrc.transcript.slice(0, Math.max(0, replaceFrom)) : fromSrc.transcript;
     if (inDest === undefined) {
-      dest.save({ ...fromSrc, transcript: [...srcRows] });
+      dest.save({ ...fromSrc, transcript: [...srcRows] }); // the marker travels with fromSrc's checkpoint
       return;
     }
-    // Occurrence-count union: source rows the destination lacks are appended; multiplicity of
-    // repeated identical rows is preserved on both sides.
-    const extra = surplusRows(srcRows, inDest.transcript);
-    if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
+    const destRows = cut !== undefined ? inDest.transcript.slice(0, Math.max(0, cut)) : inDest.transcript;
+    // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
+    const merged = unionRows(destRows, srcRows);
+    const markerCp = srcMarker !== undefined && (destMarker === undefined || srcMarker <= destMarker) ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
+    if (merged.length !== inDest.transcript.length || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
+      dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
+    }
   };
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
    * object (the common case after a handoff seeded a clone) skips the O(transcript) union. */
@@ -963,12 +967,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         const f = deps.fallback.get(id);
         if (f !== undefined) {
           const localS = deps.local.get(id);
-          // A persisted replay cut (observerCheckpoint.replayFrom) is authoritative for
-          // [replayFrom, ...): the stale local copy's rows there are DISCARDED — never unioned
-          // back — even when trimming the local copy was refused by its git guard. The EARLIEST
-          // marker across both copies wins (the discarded region is cumulative).
-          const cuts = [f.observerCheckpoint?.replayFrom, localS?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
-          const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
+          // The fallback is home; ITS OWN replayFrom marker is the cut for the stale local copy:
+          // local rows at/after it are DISCARDED — never unioned back — even when trimming the
+          // local copy was refused by its git guard.
+          const cut = f.observerCheckpoint?.replayFrom;
           if (cut !== undefined && localS !== undefined) {
             return union(f, { ...localS, transcript: localS.transcript.slice(0, Math.min(cut, localS.transcript.length)) });
           }
@@ -987,16 +989,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const f = deps.fallback.get(id);
       if (l === undefined) return f;
       if (f === undefined) return l;
-      // A persisted replay cut is authoritative for [replayFrom, ...). The EARLIEST marker across
-      // BOTH copies wins (the discarded region is cumulative) and its copy is the union base; the
-      // other copy is truncated at that cut — its rows there are discarded, never unioned back.
-      const fCut = f.observerCheckpoint?.replayFrom;
+      // A copy's own replayFrom marker makes THAT copy authoritative: it is the union base and
+      // keeps all its rows; the OTHER copy is truncated at the base's marker (its rows there are
+      // the discarded stale segment). The local copy is the default base (it is get()'s base).
       const lCut = l.observerCheckpoint?.replayFrom;
-      const cuts = [fCut, lCut].filter((c): c is number => c !== undefined);
-      if (cuts.length > 0) {
-        const cut = Math.min(...cuts);
-        const base = fCut !== undefined && (lCut === undefined || fCut <= lCut) ? f : l;
-        const other = base === f ? l : f;
+      const fCut = f.observerCheckpoint?.replayFrom;
+      if (lCut !== undefined || fCut !== undefined) {
+        const base = lCut !== undefined ? l : f;
+        const other = base === l ? f : l;
+        const cut = base.observerCheckpoint!.replayFrom!;
         return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
       }
       return union(l, f); // diverged copies (e.g. an incomplete handoff)
@@ -1139,8 +1140,12 @@ export function createFallbackEvictionGuard(deps: {
       // Complete by OCCURRENCE COUNT over the kept prefix: with a persisted replay cut (earliest
       // marker on either copy), local rows at/after it were intentionally discarded and need not
       // be in the fallback. Local [r,r] vs fallback [r] (no cut) is NOT complete.
-      const gcut = [localCopy.observerCheckpoint?.replayFrom, fb?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
-      const kept = gcut.length > 0 ? localCopy.transcript.slice(0, Math.max(0, Math.min(...gcut))) : localCopy.transcript;
+      // Cut at the FALLBACK's own marker only: the fallback is the copy being evicted, so its
+      // marker marks where the LOCAL copy is stale. The local copy's own marker makes the local
+      // copy authoritative — its rows must ALL be covered (local [q,new] vs stale fallback
+      // [q,old] is NOT complete).
+      const gcut = fb?.observerCheckpoint?.replayFrom;
+      const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;
       if (!complete) return false; // never orphan local-only rows behind an eviction
       deps.promoted.note(id); // retries a previously failed promotion append

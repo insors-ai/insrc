@@ -1096,6 +1096,31 @@ test('createVerifiedStore: with conflicting persisted markers (local cut 1, fall
   );
 });
 
+test('createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard5-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp });
+    let guard: (id: string) => boolean = () => false;
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(join(dir, 'promoted.txt'), regFs, () => {}), evicted: createKnownSessionIds(join(dir, 'evicted.txt'), regFs, () => {}) });
+    fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] }); // stale, no marker
+    assert.throws(() => fallback.create('codex'), WriteRefusedError, 'local [q,new] is not covered by the stale fallback [q,old] — the local marker does NOT excuse it; eviction refused');
+    assert.ok(fallback.get('x1') !== undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
   try {

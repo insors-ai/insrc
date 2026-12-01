@@ -1,10 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, rmSync, cpSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { createScratchHostValidator } from '../scratch-validation-host.js';
+import { scratchDigest } from '../scratch-editor-provider.js';
+import { scratchSourceCodec, checkScratchMarkdownEdit } from '../scratch-markdown.js';
+import { supportedScratchMarkdown, unsupportedScratchMarkdown } from './fixtures/scratch-markdown-corpus.js';
 import { createVSIX, listFiles, PackageManager } from '@vscode/vsce';
 import { scratchEditorHtml } from '../scratch-editor-html.js';
 import { shellCsp } from '../shell.js';
@@ -72,6 +77,7 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
     assert.ok(files.includes('out/scratch-editor/editor.js'));
     assert.ok(files.includes('out/scratch-editor/editor.css'));
     assert.ok(files.includes('out/scratch-editor/validator.js'));
+    assert.ok(files.includes('out/scratch-editor/find-worker.js'));
     assert.ok(files.includes('out/scratch-validation-host-worker.js'));
     assert.ok(!files.some(path => path.startsWith('node_modules/')));
     await createVSIX({ cwd: dir, packagePath: join(dir, 'fixture.vsix'), dependencies: false, allowUnusedFilesPattern: true });
@@ -79,15 +85,77 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
     // Read the written archive, not only the pre-package file list. yauzl is
     // already a dependency of the pinned VSCE package used to create it.
     const yauzl = createRequire(import.meta.url)('yauzl');
-    const archived = await new Promise<string[]>((resolve, reject) => {
+    const archived = await new Promise<Map<string, Buffer>>((resolve, reject) => {
       yauzl.open(archive, { lazyEntries: true }, (error: Error | null, zip: any) => {
         if (error) { reject(error); return; }
-        const names: string[] = []; zip.on('error', reject); zip.on('end', () => resolve(names));
-        zip.on('entry', (entry: { fileName: string }) => { names.push(entry.fileName); zip.readEntry(); }); zip.readEntry();
+        const bytes = new Map<string, Buffer>();
+        const fail = (error: Error) => { zip.close(); reject(error); };
+        zip.on('error', fail); zip.on('end', () => resolve(bytes));
+        zip.on('entry', (entry: { fileName: string }) => {
+          zip.openReadStream(entry, (error: Error | null, stream: any) => {
+            if (error) { fail(error); return; }
+            const chunks: Buffer[] = [];
+            stream.on('error', fail);
+            stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+            stream.on('end', () => {
+              if (bytes.has(entry.fileName)) { fail(new Error(`Duplicate archive entry ${entry.fileName}`)); return; }
+              bytes.set(entry.fileName, Buffer.concat(chunks)); zip.readEntry();
+            });
+          });
+        }); zip.readEntry();
       });
     });
-    for (const name of ['package.json', 'out/extension.js', 'out/uninstall.js', 'out/package.json', 'out/scratch-editor/editor.js', 'out/scratch-editor/editor.css', 'out/scratch-editor/validator.js', 'out/scratch-validation-host-worker.js']) assert.ok(archived.includes(`extension/${name}`), name);
-    assert.ok(!archived.some(path => path.includes('/node_modules/') || path.includes('/__tests__/') || path.endsWith('.ts')));
+    const required = ['package.json', 'out/extension.js', 'out/uninstall.js', 'out/package.json', 'out/scratch-editor/editor.js', 'out/scratch-editor/editor.css', 'out/scratch-editor/validator.js', 'out/scratch-editor/find-worker.js', 'out/scratch-validation-host-worker.js'];
+    for (const name of required) {
+      assert.ok(archived.has(`extension/${name}`), name);
+      assert.deepEqual(archived.get(`extension/${name}`), readFileSync(join(dir, name)), `${name}: actual archived bytes`);
+    }
+    const names = [...archived.keys()];
+    assert.ok(!names.some(path => path.includes('/node_modules/') || path.includes('/__tests__/') || path.endsWith('.ts')));
+    for (const [name, bytes] of archived) if (name.endsWith('.js')) {
+      assert.doesNotMatch(bytes.toString('utf8'), /__scratchIdleProbe|__scratchPerfWorker|__scratchFindTrace|__findSampleObserver|__findEdges|__findPerf|__findResource|__insrc_result|__savedDeleteButton|__savedPerf|__savedSearchInput|__scratchFindNativeProbe|__scratchNativeEvents|__scratchPerf|retirement-entered|candidate-probe|Fixture accept delivery failed|insrc-qualification/, `${name}: fixture instrumentation must not ship`);
+    }
+    const qualification = JSON.parse(readFileSync(join(root, '../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json'), 'utf8'));
+    const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+    const assetHashes: Record<string, string> = {};
+    for (const [name, expected] of Object.entries(qualification.qualifiedBrowserAssets)) {
+      const key = `extension/out/${name}`;
+      const bytes = archived.get(key); assert.ok(bytes, key);
+      assetHashes[name] = hash(bytes); assert.equal(hash(bytes), expected, `${name}: native-qualified production bytes`);
+    }
+    // Load the actual VSCE archive worker under its shipped CJS package marker.
+    // The native fixture targets node22; this release wrapper targets node20.
+    // Browser bytes must match qualification, host wrapper bytes need not.
+    const extracted = join(dir, 'archived-host'); mkdirSync(extracted);
+    for (const name of ['package.json', 'scratch-validation-host-worker.js']) writeFileSync(join(extracted, name), archived.get(`extension/out/${name}`)!);
+    const executor = createScratchHostValidator(join(extracted, 'scratch-validation-host-worker.js'));
+    let corpusCases = 0;
+    try {
+      await executor.client.ready;
+      for (const source of [...supportedScratchMarkdown, ...unsupportedScratchMarkdown]) {
+        const draft = source + (source.includes('\r\n') ? '\r\nAdded text.\r\n' : '\nAdded text.\n');
+        const expected = checkScratchMarkdownEdit(source, draft, scratchSourceCodec, scratchSourceCodec.parse(draft));
+        const result = await executor.client.run({source, draft, baseKey:`${++corpusCases}:${scratchDigest(source)}`});
+        assert.equal(result.allowed, expected.allowed, source);
+        if (!expected.allowed) assert.equal(result.reason, expected.reason);
+      }
+      const source = '# Base\n', draft = '# Candidate\n';
+      const identity = {paneSessionId:'archive',draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:scratchDigest(source)};
+      const result = await executor.client.run({source,draft,baseKey:`1:${identity.baseDigest}`,identity});
+      assert.equal(result.allowed,true); assert.ok(result.ticket);
+      assert.equal(executor.client.acceptCandidate({...result.ticket, identity:{...identity,paneSessionId:'forged'}}),false);
+      assert.equal(executor.client.acceptCandidate(result.ticket),true);
+      assert.equal(executor.client.confirmCandidate(result.ticket,{...identity,version:2,digest:scratchDigest(draft),markdown:draft}),true);
+      assert.equal(executor.client.acceptCandidate(result.ticket),false, 'consumed ticket cannot replay');
+      executor.client.invalidateBase();
+      const nextIdentity = {...identity,draftSeq:2,editId:'edit_2'};
+      const next = await executor.client.run({source,draft,baseKey:`1:${identity.baseDigest}`,identity:nextIdentity});
+      assert.ok(next.ticket); executor.client.discardCandidate();
+      assert.equal(executor.client.acceptCandidate(next.ticket),false, 'discarded ticket cannot replay');
+    } finally { await executor.dispose(); }
+    const editorDependencyClosure = Object.fromEntries(Object.keys(analysis.metafile.inputs).map(path => [relative(root,resolve(path)),hash(readFileSync(resolve(path)))]));
+    const evidence = process.env['INSRC_SCRATCH_PACKAGE_EVIDENCE'];
+    if (evidence) writeFileSync(evidence, JSON.stringify({archiveSha256:hash(readFileSync(archive)),editorDependencyClosure,assetHashes,hostWorkerSha256:hash(archived.get('extension/out/scratch-validation-host-worker.js')!),hostTarget:'node20',hostWrapper:'CJS import_meta_url banner; out/package.json commonjs',corpusCases,archivedRuntimeJavaScriptScanned:names.filter(name=>name.endsWith('.js')),candidateControls:'forged identity refused; accept/confirm; consumed and discarded replay refused; invalidateBase',selectedFiles:files,archiveEntries:names},null,2));
     const retained = process.env['INSRC_SCRATCH_VSIX_PATH']; if (retained) cpSync(archive, retained);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

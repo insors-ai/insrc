@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796118796238-05141h",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T09:53:45.515Z",
+    "epicCreatedAt": "2026-12-01T09:53:45.515Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 29276,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "73886d308520c2b9",
+    "epicSlug": "admit-daemon-stop-without-unrelated-installer",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "cfd0af302d379bb0d579eac24a0ab439bfd0f38a37c164b1a80ef18a3139865f",
+        "at": "2026-12-01T09:53:45.531Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Admit daemon stop without unrelated installer peers",
+    "reproduction": "On an installed controller state, request stop with the real lifecycle capability available but without the future migration runner or dependency probe. The request fails capability-unavailable before it can contact the daemon. The same happens when recovering a recorded stop using its original intent. Expected behavior is for the stop to rely only on lifecycle observation, shutdown and confirmed exit. [[c1]] [[c2]]",
+    "rootCause": "The manager identifies stop from the validated request or original stored intent but still calls its unconditional peer check. That check demands dependency, activation and migration methods before entering the branch that calls only lifecycle stop methods. [[c1]] [[c2]]",
+    "fixIntent": "Apply the existing required-capability checks to what stop and stop recovery actually use. Preserve lifecycle admission, prior stop intent and confirmed completion, and preserve the existing checks for other actions. Add focused regression cases for successful stop and recovery with just the stop lifecycle methods and for rejection when those methods are incomplete. This is the owner prerequisite required by S4 before production peer composition. [[c1]] [[c2]] [[c3]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:134-139",
+      "quotedText": "Dependency, lifecycle/readiness and migration capabilities are required"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:458-484"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/LLD.md#38-production-composition-and-owned-prerequisites"
+    }
+  ]
+}

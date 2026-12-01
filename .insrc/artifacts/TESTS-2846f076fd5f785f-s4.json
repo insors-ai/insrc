@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 14,
-        "contentHash": "4bfbe217558332f6981809fc24527f01718d036d0306bfc159518df2fe5309e2",
-        "at": "2026-12-01T19:09:58.056Z",
+        "number": 15,
+        "contentHash": "c3c617d084be135f9ec6f0d761cf94c408dab8e5044ed7de94c851dc7b0fe9e0",
+        "at": "2026-12-01T19:19:00.490Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T19:09:57.925Z",
+    "updatedAt": "2026-12-01T19:19:00.352Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 14
+    "revision": 15
   },
   "body": {
     "tasks": [
@@ -964,6 +964,94 @@
               },
               {
                 "title": "scratch host cancellation cannot reopen a current or mismatched authorization",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "e9388f77d",
+        "ranAt": "2026-12-01T19:19:00.352Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "PackagedDatedRuntime",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "RollbackDatedMarkdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "rollback qualification runs from a Git-free source snapshot",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1721,
+            "titles": [
+              {
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7482,
+            "titles": [
+              {
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              },
+              {
+                "title": "rollback qualification runs from a Git-free source snapshot",
                 "result": "pass"
               }
             ],

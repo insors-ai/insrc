@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 38 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 42 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -214,3 +214,28 @@ Run at 2026-12-01T19:09:57.925Z on commit `033ec4056`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.4 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.1 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` | 0 | 3 | 0.8 s |  |
+
+## t9
+
+Run at 2026-12-01T19:19:00.352Z on commit `e9388f77d`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: PackagedDatedRuntime**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | Milkdown lockfile pins one compatible dependency graph | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+| pass | scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` |
+
+**integration: RollbackDatedMarkdown**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | real production Find rollback restore and old codec refusal preserve note and recovery bytes | `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` |
+| pass | rollback qualification runs from a Git-free source snapshot | `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` | 0 | 2 | 7.5 s |  |

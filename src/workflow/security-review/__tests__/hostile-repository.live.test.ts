@@ -137,6 +137,7 @@ test('real npm audit from an audit folder against a local registry stand-in retu
 				'node_modules/a': { resolved: 'packages/a', link: true },
 				'node_modules/left-pad': { version: '1.3.0', resolved: 'https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz' },
 				'node_modules/other': { version: '2.0.0', resolved: 'https://registry.npmjs.org/other/-/other-2.0.0.tgz' },
+				'node_modules/tool': { version: '3.0.0', resolved: 'https://registry.npmjs.org/tool/-/tool-3.0.0.tgz', dev: true },
 				'packages/a': { name: 'a', version: '1.0.0', dependencies: { 'left-pad': '1.3.0' } },
 			},
 		}));
@@ -144,23 +145,25 @@ test('real npm audit from an audit folder against a local registry stand-in retu
 		s.put('evil.sh', `#!/bin/sh\n${s.marker('npm-shell')}\n`);
 		chmodSync(join(s.repo, 'evil.sh'), 0o755);
 		s.put('evil.cjs', jsMarker(s, 'npm-node-options'));
-		// npm refuses one file as both its user and its global configuration.
-		const userConfig = join(s.root, 'user-npmrc');
-		const globalConfig = join(s.root, 'global-npmrc');
-		writeFileSync(userConfig, '');
-		writeFileSync(globalConfig, '');
-		const result = await withEnv({
-			...proxied(CLOSED), npm_config_registry: undefined, npm_config_userconfig: userConfig, npm_config_globalconfig: globalConfig,
-			npm_config_cache: join(s.root, 'npm-cache'), npm_config_update_notifier: 'false',
-		}, () => collect(s, ['package.json', 'package-lock.json', 'packages/a/package.json']));
+		// The user's own settings, each of which would make npm ask about less -- or
+		// nothing -- and still report success.
+		const home = join(s.root, 'home');
+		mkdirSync(home);
+		writeFileSync(join(home, '.npmrc'), 'update-notifier=false\noffline=true\nomit=dev\nworkspaces=false\n');
+		const result = await withEnv(
+			{ ...proxied(CLOSED), HOME: home, NODE_ENV: 'production', npm_config_offline: 'true' },
+			() => collect(s, ['package.json', 'package-lock.json', '.npmrc', 'packages/a/package.json']),
+		);
 
 		assert.equal(s.markers(), '');
 		assert.deepEqual(result.matches.map(m => [m.coordinate, m.advisoryDestination]), [['npm:left-pad@1.3.0', `${registry} (npm audit)`]], JSON.stringify(result, null, 1));
-		assert.ok(result.queriedCoordinates.includes('npm:other@2.0.0'), JSON.stringify(result.queriedCoordinates));
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:other@2.0.0', 'npm:tool@3.0.0'], JSON.stringify(result.queriedCoordinates));
+		assert.deepEqual(result.unresolvedDependencies, ['npm in .: npm:a@1.0.0: not verified -- it is a local package of the project']);
 		assert.deepEqual(result.unavailableSources, ['npm in packages/a: not audited -- no package-lock.json in this directory']);
 		assert.equal(posted.length, 1, 'the audit request went to the stand-in');
 		assert.deepEqual(posted[0]!['left-pad'], ['1.3.0']);
 		assert.deepEqual(posted[0]!['other'], ['2.0.0']);
+		assert.deepEqual(posted[0]!['tool'], ['3.0.0'], 'the development dependency was asked about');
 	} finally {
 		server.close();
 		s.cleanup();

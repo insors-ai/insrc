@@ -237,7 +237,7 @@ function folders(): { root: string; manifest: string; out: string } {
 	return { root, manifest, out };
 }
 
-test('a requirements file with a local path, address, PyPI index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note', () => {
+test('a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note', () => {
 	const { root, manifest, out } = folders();
 	try {
 		const requirements = [

@@ -1,0 +1,36 @@
+{
+  "task": "2846f076fd5f785f/s4/t5",
+  "issue": "insors-ai/insrc#438",
+  "productCommit": "4642be68f",
+  "epicImpact": {
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": "S001 shared configured codec/admission/source capture/native owner retained; only HLD8 canonical root empty paragraph extension. S002 saved raw-source matching/three physical preview lines unchanged. S003 live Find and inherited failed timing/withheld cohort unchanged. t1\u20134 passing records remain historical; affected downstream runtime qualification still t8\u201311."
+  },
+  "checks": [
+    "Exact intended document equality unchanged; header-only intended-empty paragraph still refused.",
+    "Public paragraph configuration plus public nodesCtx document-runner hook prevents the stock root from omitting eligible tail. No node type/vendor patch.",
+    "Closed exact root marker grammar; original truly-empty/nested handlers and unsupported HTML refusal retained.",
+    "Root heading occurrence offsets anchor exact raw splice. BOM parser offsets corrected without broadening refused-source admission.",
+    "Private one-shot candidate identity beforeDoc/afterDoc/actual step objects; existing worker/native proof path mandatory.",
+    "Existing unlock and flush reused; current Doc/sequence/source epoch/IME/conflict/deletion/disposal rechecked. Body freeze until exact canonical confirmation; unconfirmed timeout uses complete-draft failure recovery.",
+    "Native VSCode1.148.0 trusted click/Enter/Space, locked invocation, exact creation and separate typing Undo/Redo, no implicit disk Save, independent proof and owned disposal passed.",
+    "Native evidence audit checks55 exact current source hashes, rebuilt renderer/configured-worker assets and RAW host-worker bytes.",
+    "All prior failed attempts retained, including wrong test codec argument, unavailable docSchema.key, raw BOM offset defect and stale-source fixture timing corrections."
+  ],
+  "evidence": {
+    "nativeRun": "96c6fe39-0a3d-43cd-8e08-615039b2315f",
+    "currentAuditAndIntegrationRun": "9de6921d-6303-4aed-bc66-2e79f732031e",
+    "native": "native-final.json",
+    "sourceBinding": "native-source-manifest.json"
+  },
+  "limitations": [
+    "BOM notes remain refused by pre-existing strict admission; original bytes and complete candidate retained, no exemption.",
+    "This task is not both-host full-bound, package or whole-story qualification. Required t8\u201311 evidence and inherited S003 failures remain.",
+    "Tracker summary workflow does not expose companion attachment retry; files committed/pushed, existing companion attachment sync still pending."
+  ],
+  "selfReview": "No unresolved task5 correctness defect identified in current checked paths; registered daemon validation remains required."
+}

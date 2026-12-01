@@ -1,0 +1,67 @@
+{
+  "scope": "additional strict check of new fixtures and their pre-existing imported helpers",
+  "newFixtureDiagnostics": [],
+  "inheritedImportedHelperDiagnostics": [
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts",
+      "message": "Could not find a declaration file for module '../../../../esbuild.mjs'. '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/esbuild.mjs' implicitly has an 'any' type.",
+      "code": 7016
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Could not find a declaration file for module '../../../../esbuild.mjs'. '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/esbuild.mjs' implicitly has an 'any' type.",
+      "code": 7016
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"INSRC_NATIVE_OWNED_CODE\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'INSRC_NATIVE_OWNED_CODE' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"PATH\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'PATH' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"PATH\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'PATH' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"BROWSER\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'BROWSER' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"XDG_CURRENT_DESKTOP\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'XDG_CURRENT_DESKTOP' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Property 'INSRC_NATIVE_URL_LOG' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'. Did you mean 'INSRC_NATIVE_ROLE'?",
+      "code": 2551
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"VSCODE_IPC_HOOK_CLI\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'VSCODE_IPC_HOOK_CLI' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"ELECTRON_RUN_AS_NODE\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'ELECTRON_RUN_AS_NODE' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"INSRC_CODE_BIN\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'INSRC_CODE_BIN' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    },
+    {
+      "file": "/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+      "message": "Element implicitly has an 'any' type because expression of type '\"INSRC_NATIVE_OWNED_CODE\"' can't be used to index type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.\n  Property 'INSRC_NATIVE_OWNED_CODE' does not exist on type '{ INSRC_NATIVE_ROLE: string; INSRC_NATIVE_DEBUG_PORT: string; INSRC_NATIVE_FIXTURE_ROOT: string; INSRC_NATIVE_FIXTURE_EXTENSION: string; }'.",
+      "code": 7053
+    }
+  ],
+  "productionRootNoEmit": "passed in separate root tsc run"
+}

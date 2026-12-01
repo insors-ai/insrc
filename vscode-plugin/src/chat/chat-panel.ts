@@ -1068,9 +1068,14 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
         toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
-        // A replay cut marker persists across later ordinary passes (cut == baseLen does not
-        // clear it) — otherwise a refused local trim would let the discarded rows resurface.
-        ...(cut < baseLen ? { replayFrom: cut } : fresh.observerCheckpoint?.replayFrom !== undefined ? { replayFrom: fresh.observerCheckpoint.replayFrom } : {}) };
+        // A replay cut marker persists and only ever moves to the EARLIEST cut: the discarded
+        // region is cumulative ([minCut, ...) is authoritative), so a later replay at a larger
+        // cut must not widen the window into previously discarded rows.
+        ...(() => {
+          const prev = fresh.observerCheckpoint?.replayFrom;
+          const next = cut < baseLen ? (prev !== undefined ? Math.min(cut, prev) : cut) : prev;
+          return next !== undefined ? { replayFrom: next } : {};
+        })() };
         // The replay cut is explicit at the storage boundary: destination rows at/after `cut`
         // are replaced, never resurrected by the cross-writer union; the concurrent suffix is
         // already inside `merged` and is kept.

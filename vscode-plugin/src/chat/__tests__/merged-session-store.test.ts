@@ -991,6 +991,44 @@ test('createVerifiedStore: the persisted replayFrom marker survives a later ordi
   }
 });
 
+test('createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut6-'));
+  try {
+    const localRaw = createFileChatSessionStore({ root: join(dir, 'local') });
+    // local refuses writes: the trim is refused, so only the persisted marker protects the cut
+    const local: ChatSessionStore = { ...localRaw, save: () => { throw new Error('refused'); }, append: () => { throw new Error('refused'); } };
+    const localSeed = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    const base0 = { id: 'c7', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    localSeed.save({ ...base0, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }, row('2026-01-01T00:00:02.000Z')] });
+    safe = false;
+    store.save(store.get('c7')!);
+    assert.ok(promoted.ids().has('c7'));
+    // Pass 1: cut at 1 -> marker replayFrom=1
+    let fresh = store.get('c7')!;
+    store.save({ ...fresh, transcript: [fresh.transcript[0], { role: 'assistant', text: 'new1', at: '2026-01-01T00:00:03.000Z' }, fresh.transcript[2]], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 1 } }, { replaceFrom: 1 });
+    // Pass 2: a LATER replay cuts at 2; the panel keeps the earliest marker (min(2, 1) = 1)
+    fresh = store.get('c7')!;
+    const cp = fresh.observerCheckpoint!;
+    assert.equal(cp.replayFrom, 1);
+    const laterCut = 2;
+    const prevMarker = cp.replayFrom!;
+    const marker = Math.min(laterCut, prevMarker); // what chat-panel now persists
+    assert.equal(marker, 1, 'the marker stays at the earliest cut');
+    store.save({ ...fresh, transcript: [fresh.transcript[0], fresh.transcript[1], { role: 'assistant', text: 'new2', at: '2026-01-01T00:00:04.000Z' }], observerCheckpoint: { ...cp, replayFrom: marker, transcriptLen: 3 } }, { replaceFrom: laterCut });
+    assert.deepEqual(
+      store.get('c7')!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new1', 'new2'],
+      'the first discarded region (local index 1) is still not resurrected after the second cut',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
   try {

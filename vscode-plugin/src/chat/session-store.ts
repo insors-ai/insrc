@@ -833,17 +833,20 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * it, otherwise a CONTENT UNION of the diverged copies (rows the destination lacks are appended),
    * so a handoff can never hide source-only rows.
    */
-  const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
+  const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore, replaceFrom?: number): void => {
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
+    // With an authoritative replay cut, only the shared prefix [0, replaceFrom) is seeded — the
+    // replaced region comes from the supplied transcript, not from the stale source copy.
+    const srcRows = replaceFrom !== undefined ? fromSrc.transcript.slice(0, Math.max(0, replaceFrom)) : fromSrc.transcript;
     const inDest = dest.get(id);
     if (inDest === undefined) {
-      dest.save({ ...fromSrc, transcript: [...fromSrc.transcript] });
+      dest.save({ ...fromSrc, transcript: [...srcRows] });
       return;
     }
     // Occurrence-count union: source rows the destination lacks are appended; multiplicity of
     // repeated identical rows is preserved on both sides.
-    const extra = surplusRows(fromSrc.transcript, inDest.transcript);
+    const extra = surplusRows(srcRows, inDest.transcript);
     if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
   };
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
@@ -898,7 +901,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }
     }
     try {
-      seed(id, deps.fallback, deps.local);
+      seed(id, deps.fallback, deps.local, opts?.replaceFrom);
     } catch {
       /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
@@ -916,8 +919,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // safe — with no local copy there is nothing stale to resurface, and reads union both sides.
     // Complete by OCCURRENCE COUNT: every local row (repeats included) must be covered by the
     // fallback copy — local [r,r] vs fallback [r] is NOT complete.
+    // With a replay cut, only the kept local prefix [0, replaceFrom) must be covered — the
+    // discarded rows are intentionally absent from the fallback.
+    const localKept = opts?.replaceFrom !== undefined && fromLocal !== undefined ? fromLocal.transcript.slice(0, Math.max(0, opts.replaceFrom)) : fromLocal?.transcript;
     const complete =
-      inFallback !== undefined && fromLocal !== undefined && surplusRows(fromLocal.transcript, inFallback.transcript).length === 0;
+      inFallback !== undefined && localKept !== undefined && surplusRows(localKept, inFallback.transcript).length === 0;
     if (complete) deps.promoted?.note(id);
     else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };
@@ -973,6 +979,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const f = deps.fallback.get(id);
       if (l === undefined) return f;
       if (f === undefined) return l;
+      // A persisted replay cut on either copy is authoritative for [replayFrom, ...): the OTHER
+      // copy's rows there are discarded — never unioned back (even if trimming it was refused).
+      const cut = f.observerCheckpoint?.replayFrom ?? l.observerCheckpoint?.replayFrom;
+      if (cut !== undefined) {
+        const base = f.observerCheckpoint?.replayFrom !== undefined ? f : l;
+        const other = base === f ? l : f;
+        return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
+      }
       return union(l, f); // diverged copies (e.g. an incomplete handoff)
     },
     list: () => {

@@ -921,6 +921,76 @@ test('createVerifiedStore: a replay cut into the fallback home is NOT resurrecte
   }
 });
 
+test('createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut4-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    // Session lives locally: [question, old-assistant]
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(base);
+    // Root turns unsafe; the observer replays with a cut at 1 and saves the replacement INTO THE HANDOFF:
+    safe = false;
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    const toSave: ChatSession = { ...fresh, transcript: [fresh.transcript[0], replacement], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } };
+    store.save(toSave, { replaceFrom: 1 });
+    const rereadFallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    assert.deepEqual(
+      rereadFallback.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new'],
+      'the handoff seed honored the cut — the fallback holds exactly [question, replacement], not the discarded old row',
+    );
+    assert.deepEqual(
+      store.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new'],
+      'the unpromoted read honors the persisted replayFrom — the stale local rows are NOT unioned back',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut5-'));
+  try {
+    const localRaw = createFileChatSessionStore({ root: join(dir, 'local') });
+    // local refuses writes (git-unsafe): the trim is refused, so only the read-side marker protects the cut
+    const local: ChatSessionStore = { ...localRaw, save: () => { throw new Error('refused'); }, append: () => { throw new Error('refused'); } };
+    const localSeed = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    const base0 = { id: 'c9', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    localSeed.save({ ...base0, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] });
+    safe = false;
+    store.save(store.get('c9')!);
+    assert.ok(promoted.ids().has('c9'));
+    // Pass 1: replay cut with marker
+    const fresh = store.get('c9')!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    store.save({ ...fresh, transcript: [fresh.transcript[0], replacement], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+    // Pass 2: an ordinary pass (cut == baseLen) that PRESERVES the marker, appending one more row
+    const fresh2 = store.get('c9')!;
+    const cp = fresh2.observerCheckpoint!;
+    assert.equal(cp.replayFrom, 1, 'the marker is persisted in the head');
+    store.save({ ...fresh2, transcript: [...fresh2.transcript, row('2026-01-01T00:00:09.000Z')], observerCheckpoint: { ...cp, offset: 99 } });
+    assert.deepEqual(
+      store.get('c9')!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'after a later ordinary pass the discarded local segment is still not resurrected',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
   try {

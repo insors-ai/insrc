@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 20,
-        "contentHash": "241c0bc49ad502d414924d8c202a864f12654e488bfc7f4195457e49914db86a",
-        "at": "2026-12-01T19:55:36.569Z",
+        "number": 21,
+        "contentHash": "070150d1ed88327cec277ffd479c0fe94c6750388d8dbcd9960974394e7f41db",
+        "at": "2026-12-01T20:41:38.639Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T19:55:36.422Z",
+    "updatedAt": "2026-12-01T20:41:38.480Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 20
+    "revision": 21
   },
   "body": {
     "tasks": [
@@ -1081,6 +1081,38 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "fa03d139b",
+        "ranAt": "2026-12-01T20:41:38.480Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "NativeDatedAuthoringLifecycle",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/README.md; T10-EVIDENCE.json; native-reports/5207a10f-b451-46ce-beed-14672518b6db/current-authoring.json; narrow-pane/insrc-scratch-host-svRLDe/authoring.json records222pxviewport/H1width0. Both-host other passed native roles retained, no waiver or product fix."
+            }
+          },
+          {
+            "name": "NativeGroupedFindAndAccessibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/floor-dated-grouped.json and current-dated-grouped.json; coordinator7163e597-3538-49ca-901e-fcab97fb21ba and72a8b348-ff5f-493f-b73a-801639f850f6; frozen T10-FREEZE-r7.json unchanged product/runtime; exact prose/caption/lazyfoldedcode, locked/editable, caret/focus, trustedkeyboard/Tab, cancelledreveal, no source/actions, both screenshots inspected."
+            }
+          }
+        ],
+        "files": [],
+        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle"
       }
     ]
   },

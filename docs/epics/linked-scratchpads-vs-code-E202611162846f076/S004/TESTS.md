@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 44 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 44 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -242,3 +242,17 @@ Run at 2026-12-01T19:55:36.422Z on commit `c3caad361`. Tests check: **passed**. 
 | `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts` | 0 | 4 | 1.7 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts` | 0 | 2 | 7.5 s |  |
+
+## t10
+
+Run at 2026-12-01T20:41:38.480Z on commit `fa03d139b`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+
+no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle
+
+**live: NativeDatedAuthoringLifecycle**
+
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/README.md; T10-EVIDENCE.json; native-reports/5207a10f-b451-46ce-beed-14672518b6db/current-authoring.json; narrow-pane/insrc-scratch-host-svRLDe/authoring.json records222pxviewport/H1width0. Both-host other passed native roles retained, no waiver or product fix.
+
+**live: NativeGroupedFindAndAccessibility**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/floor-dated-grouped.json and current-dated-grouped.json; coordinator7163e597-3538-49ca-901e-fcab97fb21ba and72a8b348-ff5f-493f-b73a-801639f850f6; frozen T10-FREEZE-r7.json unchanged product/runtime; exact prose/caption/lazyfoldedcode, locked/editable, caret/focus, trustedkeyboard/Tab, cancelledreveal, no source/actions, both screenshots inspected.

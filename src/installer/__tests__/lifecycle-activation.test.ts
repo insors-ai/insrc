@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
 import { once } from 'node:events';
 import { syncBuiltinESMExports } from 'node:module';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -13,6 +13,7 @@ import { readPrivateControlRecord } from '../controller-store.js';
 import { resolveInstalledControl } from '../installed-receipt.js';
 import { lifecyclePeer } from '../lifecycle-peer.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
+import { runtimeStorePaths } from '../runtime-policy.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 
@@ -56,6 +57,26 @@ test('the admitted manager activates the verified private runtime and reconciles
     syncBuiltinESMExports();
     t.after(() => { fork.mock.restore(); syncBuiltinESMExports(); });
     const peer = lifecyclePeer(f.location, f.target);
+    await t.test('activation with a missing selected runtime refuses before spawning the lifetime wrapper', async () => {
+      const unavailable: LaunchAdmission = {
+        schemaVersion: 1, purpose: 'activation', installationId: f.location.installationId,
+        operationId: 'missing-runtime', candidateReleaseId: f.old.releaseId,
+        candidateInventorySha256: f.old.inventorySha256, sessionId: 'missing-runtime-session',
+        childInstanceId: 'missing-runtime-instance', completionNonce: 'a'.repeat(64),
+        ownerNonce: 'b'.repeat(64), controllerRevision: 1,
+        receiptPath: join(f.home, 'install/receipts/missing-runtime/missing-runtime-session.json'),
+      };
+      const selected = runtimeStorePaths(f.home, runtime.identity).root;
+      const retained = join(dirname(selected), 'fixture-runtime-absent');
+      renameSync(selected, retained);
+      try {
+        await assert.rejects(peer.activate(f.old, unavailable, () => {
+          assert.fail('a missing runtime reached live launch admission');
+        }), { code: 'runtime-invalid' });
+        assert.equal(fork.mock.callCount(), 0);
+        assert.equal(probeDataLease(f.location), 'absent');
+      } finally { renameSync(retained, selected); }
+    });
     const initial = f.state.observation;
     assert.equal(initial.state, 'present');
     if (initial.state !== 'present') assert.fail('fixture predecessor missing');

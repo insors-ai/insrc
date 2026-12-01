@@ -837,13 +837,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
     const inDest = dest.get(id);
-    // The effective cut is the EARLIEST of the current option and any replay marker persisted on
-    // either copy: rows at/after it were deliberately discarded and must never be seeded back
-    // (even by a later ordinary save while a promotion record is still failing).
-    const cuts = [replaceFrom, fromSrc.observerCheckpoint?.replayFrom, inDest?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+    // The effective cut for the SOURCE copy is the EARLIEST destination-side marker: the current
+    // replaceFrom option and any replay marker persisted on the DESTINATION. A marker on the
+    // source's own head is NOT a cut for the source — that copy IS the authoritative replacement
+    // (its rows at/after the marker are valid and must be seeded whole).
+    const cuts = [replaceFrom, inDest?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
-    // With an authoritative replay cut, only the shared prefix [0, cut) is seeded — the replaced
-    // region comes from the supplied transcript, not from the stale source copy.
+    // With an authoritative replay cut, only the shared prefix [0, cut) of a STALE source is
+    // seeded — the replaced region comes from the supplied transcript, not from the stale copy.
     const srcRows = cut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, cut)) : fromSrc.transcript;
     if (inDest === undefined) {
       dest.save({ ...fromSrc, transcript: [...srcRows] });

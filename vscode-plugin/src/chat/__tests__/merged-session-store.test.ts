@@ -1032,7 +1032,9 @@ test('createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom â
 test('createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
-  const promoted = memPromotionLog();
+  // A promotion log that NEVER records: the id stays unpromoted, so the later ordinary save
+  // really goes through the seed() path (this is the promotion-log-failure scenario).
+  const promoted: PromotionLog = { ids: () => new Set<string>(), note: () => {} };
   let safe = true;
   const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
   const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };

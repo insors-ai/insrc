@@ -2397,3 +2397,29 @@ test('createVerifiedStore (two windows): a get() between another window append a
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const root = '/sessions';
+  const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, fs: fake.fs, now, genId: () => `p${++tick}` }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+  const a = mkStore();
+  const s = a.create('claude');
+  const retained = a.get(s.id)!;
+  retained.transcript.push(row('2026-01-01T00:00:00.000Z'));
+  a.save(retained); // [q]
+  const b = mkStore();
+  b.append(s.id, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:02.000Z' }); // disk [q, x]
+  void a.get(s.id);
+  retained.transcript.push({ role: 'user', text: 'y', at: '2026-01-01T00:00:03.000Z' });
+  a.save(retained); // reconciles x in — object now covers disk
+  fake.clear();
+  for (let i = 1; i < 40; i++) {
+    retained.transcript.push(row(`2026-01-01T00:01:${String(i).padStart(2, '0')}.000Z`));
+    a.save(retained);
+  }
+  const rowsPath = `${root}/${s.id}.rows.ndjson`;
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath).length, 0, 'no rereads across 40 incremental saves after the cross-window reconciliation');
+  assert.equal((fake.files.get(rowsPath) ?? '').split('\n').filter((l) => l !== '').length, 42, 'all rows persisted');
+});

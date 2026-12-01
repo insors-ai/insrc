@@ -496,6 +496,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // another identical row (disk [r,x], object [r,r]) still persists its second occurrence.
         const disk = readRows(fs, p.rows, log);
         fresh = surplusRows(s.transcript, disk.rows);
+        // Once the object covers everything on disk (the wrapper merges disk surplus into it
+        // before saving), it is current again — un-stale it so remember() may cache it and later
+        // saves keep the incremental fast path instead of rereading the whole transcript.
+        if (surplusRows(disk.rows, s.transcript).length === 0) stale.delete(s);
         // head.rows records the PHYSICAL lines on disk (repeats included), so losing a physical
         // line later is always detected as damage — not masked by content counting.
         rowsOnDisk = disk.parsed + fresh.length;

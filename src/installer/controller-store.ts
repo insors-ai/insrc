@@ -5,7 +5,7 @@ import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, RuntimeIdentity } from './contracts.js';
 import type { DownloadTransport } from './download.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
-import { assertLocalControlRoot, assertToken, sameInstallationHome } from './location.js';
+import { assertLocalControlRoot, assertRelativeFile, assertToken, sameInstallationHome } from './location.js';
 import { controlBinding } from './native.js';
 import { parseInstaller } from './schemas.js';
 import { flushDirectory, flushDirectoryTree, flushParents } from './durability.js';
@@ -143,6 +143,18 @@ export class ControllerStore {
     const bytes = JSON.stringify(value);
     if (!bytes || Buffer.byteLength(bytes) > (name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES)) throw new InstallerError('record-invalid', 'Operation metadata exceeds its bound');
     const directory = join(this.#root, 'operations', operationId);
+    this.#writePrivateRecord(directory, name, bytes, replace);
+  }
+  /** Release-keyed pointer for installed verification after the operation rolls forward. */
+  writeMigrationCompletion(releaseId: string, value: unknown): void {
+    this.assertHeld();
+    assertToken(releaseId); assertRelativeFile(releaseId);
+    const bytes = JSON.stringify(value);
+    if (!bytes || Buffer.byteLength(bytes) > MAX_CONTROL_BYTES) throw new InstallerError('record-invalid', 'Migration completion exceeds its bound');
+    this.#writePrivateRecord(join(this.#root, 'migration-completions'), releaseId, bytes, false);
+    flushDirectory(this.#root);
+  }
+  #writePrivateRecord(directory: string, name: string, bytes: string, replace: boolean): void {
     assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
     mkdirSync(directory, { recursive: true, mode: 0o700 }); controlBinding().protect(directory);
     const target = join(directory, `${name}.json`), temp = join(directory, `.record-${randomUUID()}.tmp`);

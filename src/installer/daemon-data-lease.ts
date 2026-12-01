@@ -5,6 +5,7 @@ import { InstallerError } from './contracts.js';
 import type { InstallationLocation } from './contracts.js';
 import { controlBinding } from './native.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
+import { assertRelativeFile, assertToken } from './location.js';
 
 // Native external handles finalize on GC. Losing an application reference must
 // never release its stores' lease. Retain through the daemon's actual exit:
@@ -55,6 +56,19 @@ export class DaemonDataLease {
       || location.daemonEndpoint.installationId !== this.#location.installationId) {
       throw new InstallerError('data-lease-lost', 'Daemon data lease does not belong to the selected installation');
     }
+  }
+  replaceMigrationJournal(operationId: string, stagedName: string): void {
+    this.assertHeld();
+    assertToken(operationId);
+    assertRelativeFile(operationId);
+    if (!/^\.migration-[a-f0-9-]{36}\.tmp$/.test(stagedName)) throw new InstallerError('path-invalid', 'Invalid migration journal stage');
+    const operations = join(this.#location.home, 'install', 'operations');
+    const directory = join(operations, operationId);
+    const staged = join(directory, stagedName);
+    const binding = controlBinding();
+    if (!binding.safePath(operations, true, true) || !binding.safePath(directory, true, true)
+      || !binding.safePath(staged, false, true)) throw new InstallerError('path-invalid', 'Migration journal must use private operation paths');
+    binding.replace(this.#handle, staged, join(directory, 'migration-journal.json'));
   }
   /** Complete only the application's real store/worker close barrier, never a
    * wire boolean. Success and failure both retain the native lease until exit.

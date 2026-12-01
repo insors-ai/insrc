@@ -596,17 +596,15 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalon
 
 ## t10
 
-Run at 2026-11-30T18:21:21.106Z on commit `652ca9157`. Tests check: **failed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
-
-reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke
+Run at 2026-12-01T07:55:47.884Z on commit `d6b9c3b3f`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **live: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-serial-audit.json and macos-serial-fail.tar.gz, run 371f076c-2f73-4402-b976-1d36b78a7734, on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19. Real bootstrap publication hit its 2400000 ms deadline, native app checks were not reached, and all original actors closed and the managed home was disposed.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/macos-audit.json and macos-raw.tar.gz, current exact source e49e298ffdf23dd9cf29394e69333310d869c159, live UTM ARM64 run 948b6f95-00f4-4a1b-8785-acb7a8e3b226. Both bootstrap cases, protected runtime recovery, app-only native source build, installed consumer and writable SDK pass, 46 matching command closures, original SSH and guest exit zero, managed home disposed.
 
 **live: OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-audit.json and linux-serial-pass.tar.gz, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19; live acquisition, offline same inode, Linux dash three signals, app-only source build, installed consumer and writable SDK, 46 positively closed original command identities, original foreground exit 0 and managed home disposed.
+Reported by the builder, not run by the gate: **pass**. Evidence: Retained original OrbStack ARM64 pass at 24f81149b95b4535b3bfe1d6fe735647c3b14d19, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f, not executed again. docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/linux-carry-forward.json and source-scope.json prove preservation of the actual execution pins and the timing-only scope equivalence. The original docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-pass.tar.gz retains real dash signal coverage, native app build, installed consumer, zero-request same-inode reuse and confirmed disposal.
 
 **live: unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests**
 

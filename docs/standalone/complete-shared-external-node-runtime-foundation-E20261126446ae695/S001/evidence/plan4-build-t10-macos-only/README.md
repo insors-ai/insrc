@@ -52,3 +52,10 @@ source pins. The pre-existing local steering files are outside the build
 inputs and the committed correction. T10 qualifies the runtime foundation and
 installed-consumer boundaries. S4/S5 activation, release enablement and
 Windows/x64 qualification remain separate.
+
+The registered T10 validation passed and recorded BUILD and TESTS revision 46.
+It accepted the fresh macOS run and the retained Linux proof. The mapped target
+guard tests and typecheck passed. The temporary repo build commands were
+[restored](settings-restored.json) after validation. The
+[validation request](registered-request.json) and
+[result](registered-result.json) preserve the registered checks and verdict.

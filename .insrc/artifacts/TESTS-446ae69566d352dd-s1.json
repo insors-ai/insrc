@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 45,
-        "contentHash": "525f0f01f15fed66bea146c361375b058fa3322f1dff574d1c33ade49ef43fd2",
-        "at": "2026-11-30T18:21:21.136Z",
+        "number": 46,
+        "contentHash": "e95040780ec8996c0452f4146b43240a010b31f522ddf7c913ae9ff00b5b759b",
+        "at": "2026-12-01T07:55:47.921Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "446ae69566d352dd",
     "storyId": "s1",
     "createdAt": "2026-11-26T07:40:02.075Z",
-    "updatedAt": "2026-11-30T18:21:21.106Z",
+    "updatedAt": "2026-12-01T07:55:47.884Z",
     "standalone": true,
     "epicCreatedAt": "2026-11-26T06:29:10.586Z",
     "epicSlug": "complete-shared-external-node-runtime-foundation",
-    "revision": 45
+    "revision": 46
   },
   "body": {
     "tasks": [
@@ -2482,9 +2482,9 @@
       },
       {
         "taskId": "t10",
-        "commit": "652ca9157",
-        "ranAt": "2026-11-30T18:21:21.106Z",
-        "testsPassed": false,
+        "commit": "d6b9c3b3f",
+        "ranAt": "2026-12-01T07:55:47.884Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
@@ -2493,8 +2493,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-serial-audit.json and macos-serial-fail.tar.gz, run 371f076c-2f73-4402-b976-1d36b78a7734, on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19. Real bootstrap publication hit its 2400000 ms deadline, native app checks were not reached, and all original actors closed and the managed home was disposed."
+              "result": "pass",
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/macos-audit.json and macos-raw.tar.gz, current exact source e49e298ffdf23dd9cf29394e69333310d869c159, live UTM ARM64 run 948b6f95-00f4-4a1b-8785-acb7a8e3b226. Both bootstrap cases, protected runtime recovery, app-only native source build, installed consumer and writable SDK pass, 46 matching command closures, original SSH and guest exit zero, managed home disposed."
             }
           },
           {
@@ -2505,7 +2505,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-audit.json and linux-serial-pass.tar.gz, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f on corrected source 24f81149b95b4535b3bfe1d6fe735647c3b14d19; live acquisition, offline same inode, Linux dash three signals, app-only source build, installed consumer and writable SDK, 46 positively closed original command identities, original foreground exit 0 and managed home disposed."
+              "evidence": "Retained original OrbStack ARM64 pass at 24f81149b95b4535b3bfe1d6fe735647c3b14d19, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f, not executed again. docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/linux-carry-forward.json and source-scope.json prove preservation of the actual execution pins and the timing-only scope equivalence. The original docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-pass.tar.gz retains real dash signal coverage, native app build, installed consumer, zero-request same-inode reuse and confirmed disposal."
             }
           },
           {
@@ -2554,7 +2554,7 @@
             "file": "src/installer/__tests__/publisher.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 170,
+            "durationMs": 162,
             "titles": [
               {
                 "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope",
@@ -2563,8 +2563,7 @@
             ],
             "otherFailures": []
           }
-        ],
-        "note": "reported as failed by the builder: UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke"
+        ]
       }
     ]
   },

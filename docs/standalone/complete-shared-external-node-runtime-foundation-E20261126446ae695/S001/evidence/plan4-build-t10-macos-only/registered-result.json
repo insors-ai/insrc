@@ -1,0 +1,162 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t10",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Actual UTM macOS and OrbStack Linux runtime-first-acquisition/native-build/offline-reuse/installed-consumer checks are distinguished from fixtures and host emulation; host v2/Ollama remain untouched. Retained native evidence is reusable only with exact relevant source/build-policy equivalence, pinned runtime/platform identity and verified actor closure; retain its original execution source pin.",
+        "satisfied": true,
+        "evidence": "Both native raw archives exist and their archive/member digests verify. Reports distinguish live acquisition from controlled bootstrap transport. macOS executed at e49e298ff; Linux retains 24f81149b. Git comparison confirms only two increased slow-profile timeout ceilings and corresponding test expectations changed relevant build inputs; acquisition, publication, consumers, cleanup and build policy remain equivalent. Each platform has 46 matching admitted/result/disposed command identities, all closed with successful exits."
+      },
+      {
+        "check": "Current foundation completion covers macOS/Linux. The original native-Windows-first-install-reuse-named-path-ACL-header-library-and-loaded-DLL-safe-publication subject is deferred, not passed and not a current T10 gate. Windows requires genuine native ACL/path/header/library/loaded-DLL-safe-publication evidence before future enablement; POSIX execution, cross-archive metadata or an availability diagnostic cannot qualify it. ISSUE-cab5701fbefab736 remains its separate process-ownership prerequisite; Windows target publication/enablement stays disabled.",
+        "satisfied": true,
+        "evidence": "PLAN.md preserves the Windows deferral and ISSUE-cab5701fbefab736 prerequisite. native-qualification.ts unconditionally rejects win32 enablement. The daemon-passed publisher test checks rejection despite fabricated qualification flags, disabled Windows CI, and computable foreign metadata; controller-store tests check missing/mismatched qualification and absence of published output."
+      },
+      {
+        "check": "Qualification is for the runtime foundation and existing installed-consumer boundaries; no end-to-end S4/S5 daemon activation proof is fabricated or introduced as a cyclic prerequisite.",
+        "satisfied": true,
+        "evidence": "Both raw reports explicitly record daemonLifecycleTested=false and daemonActivationTested=false. Installed-manager probes report phase=preparing. The qualifier exercises the preparation seam, runtime binding and installed native modules; the evidence README leaves S4/S5 activation separate."
+      },
+      {
+        "check": "No source changes are made during this evidence-only task. Any required correction returns to its owning task and reruns appropriate tests/regression; user BUILD approval is requested only after all required validation/task accounting/tracker gates are satisfied.",
+        "satisfied": true,
+        "evidence": "T10 commit d6b9c3b3f adds five evidence files only. Timeout correction e49e298ff belongs to separately tracked Story 4293ac813c837915/s1, with recorded validation and completed BUILD revision 3 before the native rerun. No final foundation BUILD approval or handoff is claimed."
+      },
+      {
+        "check": "Use ordinary-user isolated UTMmacOS/OrbStackLinux homes and the explicitly selected trusted slow-VM profile. Prove live official runtime acquisition, exact Node22.22.1/npm10.9.4/header/native toolchain, actual root0700native publication/root0500finalization, protected direct-write denial, same-inode zero-request offline reuse, isolated writable SDK/native build and installed consumer binding with positive actor/resource closure.",
+        "satisfied": true,
+        "evidence": "Raw reports identify isolated guest homes, UID 501, slow-vm, Node 22.22.1 and npm 10.9.4. Both record actual publication modes 448→320 (0700→0500), denied overwrite/create/unlink, interrupted-publication recovery, zero-request same-inode reuse, prepared source applications and writable SDK verification. Qualifier assertions check headers; retained probes show canonical executable binding and installed native libraries. Closure journals reconcile and managed homes are disposed."
+      },
+      {
+        "check": "Run real foreground-group SIGINT/SIGTERM/SIGHUP bootstrap cleanup under Linux/bin/sh=dash at the current source; the old macOS bash-in-POSIX-mode run is not a substitute. Retain shell-only/pre-fork cancellation-latency limits and source-only PowerShell evidence.",
+        "satisfied": true,
+        "evidence": "Retained Linux report identifies /usr/bin/dash and all three signals at original source 24f81149b; relevant bootstrap/cleanup implementation is unchanged at current source. Raw TAP passes both bootstrap cases. bootstrap.test.ts sends signals to the process group and checks expected exits, publication cleanup and no manager launch. Reports disclaim shell-only/pre-fork prompt cancellation; PLAN.md retains source-only PowerShell status."
+      },
+      {
+        "check": "Fresh proofs keep exact execution source/build policy/runtime/platform and original timestamps, raw report/digest/export/probe/disposal records. Reuse evidence only with recorded relevant source/policy equivalence and positive closure; prior native/bootstrap/full regression results retain their historical source pins, not current qualification labels.",
+        "satisfied": true,
+        "evidence": "macos-audit.json, linux-carry-forward.json and source-scope.json preserve execution commits, fingerprints, platform/runtime identities, budgets and timestamps. Both archives and every listed member hash match. Raw reports, TAP, probes, receipts and disposal journals are retained. Linux explicitly records newLinuxExecution=false; historical regression results retain their original source."
+      },
+      {
+        "check": "Keep current hostv2/Ollama and all blocked/uncertain real isolates untouched; do not activate the daemon, install Ollama or enable/publish a release as part of foundation qualification. Windows/x64/bridge/lifecycle/migration gates remain deferred/separately owned, never passed from metadata or POSIX availability checks.",
+        "satisfied": true,
+        "evidence": "Reports record releaseEnablement=false, daemonActivationTested=false and ollamaInstalledOrStarted=false. Qualification uses isolated owned homes; Linux supervisor records old managed homes untouched. Evidence limits qualification to ARM64 runtime foundation and installed consumers, preserving separate target and lifecycle gates."
+      },
+      {
+        "check": "No production, test or qualifier source edits in T10: any correction returns to its owning task for validation and appropriate regression before native rerun. Request human BUILD approval only after current required evidence and all task/integrity/upstream/team gates pass.",
+        "satisfied": true,
+        "evidence": "T10 changes are evidence-only. The separately tracked timeout correction records 13 passing policy/scope/containment checks, registered validation and BUILD approval before macOS rerun. All three required named tests have supporting native evidence or daemon-run policy tests exercising their stated boundaries. Final foundation approval remains gated."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Verified native archives support both platform checks, Linux reuse preserves valid source equivalence and closure, target guards pass, and T10 introduces only evidence.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node node_modules/typescript/bin/tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 8851,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:release-owned\\sWi.*|native\\spublicati.*|native\\spublisher.*)$ --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-cBLCFF/report.tap src/installer/__tests__/controller-store.test.ts\n/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:release-owned\\sWi.*|native\\spublicati.*|native\\spublisher.*)$ --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-wrO7SZ/report.tap src/installer/__tests__/publisher.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 424,
+        "outputTail": "TAP version 13\n# Subtest: release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope\nok 1 - release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope\n  ---\n  duration_ms: 3.170292\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 131.659417\n",
+        "files": [
+          {
+            "file": "src/installer/__tests__/controller-store.test.ts",
+            "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:release-owned\\sWi.*|native\\spublicati.*|native\\spublisher.*)$ --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-cBLCFF/report.tap src/installer/__tests__/controller-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 262,
+            "titles": [
+              {
+                "title": "native publication remains gated without exact target runtime and live qualification",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "native publisher denies unqualified output before publishing target artifacts",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-output/src_installer___tests___controller-store.test.ts.1796111747637.5263.tap"
+          },
+          {
+            "file": "src/installer/__tests__/publisher.test.ts",
+            "command": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node --import tsx --test --test-force-exit --test-concurrency=1 --test-name-pattern=^(?:release-owned\\sWi.*|native\\spublicati.*|native\\spublisher.*)$ --test-reporter=tap --test-reporter-destination=/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-report-wrO7SZ/report.tap src/installer/__tests__/publisher.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 162,
+            "titles": [
+              {
+                "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/insrc-validate-output/src_installer___tests___publisher.test.ts.1796111747808.5263.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/macos-audit.json and macos-raw.tar.gz, current exact source e49e298ffdf23dd9cf29394e69333310d869c159, live UTM ARM64 run 948b6f95-00f4-4a1b-8785-acb7a8e3b226. Both bootstrap cases, protected runtime recovery, app-only native source build, installed consumer and writable SDK pass, 46 matching command closures, original SSH and guest exit zero, managed home disposed."
+            }
+          },
+          {
+            "name": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Retained original OrbStack ARM64 pass at 24f81149b95b4535b3bfe1d6fe735647c3b14d19, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f, not executed again. docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/linux-carry-forward.json and source-scope.json prove preservation of the actual execution pins and the timing-only scope equivalence. The original docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-pass.tar.gz retains real dash signal coverage, native app build, installed consumer, zero-request same-inode reuse and confirmed disposal."
+            }
+          },
+          {
+            "name": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+            "level": "live",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/publisher.test.ts",
+                "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/controller-store.test.ts",
+                "title": "native publication remains gated without exact target runtime and live qualification",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/controller-store.test.ts",
+                "title": "native publisher denies unqualified output before publishing target artifacts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

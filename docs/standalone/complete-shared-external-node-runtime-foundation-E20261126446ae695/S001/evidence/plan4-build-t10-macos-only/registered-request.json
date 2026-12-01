@@ -1,0 +1,39 @@
+{
+  "phase": "validate",
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "target": "TASK-446ae69566d352dd-s1-t10",
+  "summary": "Fresh macOS ARM64 T10 qualification passed on e49e298ffdf23dd9cf29394e69333310d869c159 in UTM, including real runtime recovery and offline reuse, both bootstrap cases, native app-only source preparation, installed manager inspection, and writable SDK. Evidence is archived in docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only. Linux was intentionally not rerun per user instruction. The prior complete OrbStack Linux ARM64 pass remains pinned to 24f81149b95b4535b3bfe1d6fe735647c3b14d19, with verified source equivalence for relevant behavior: only the two slow-profile time ceilings increased and their existing assertions changed. Both Linux bootstrap cases and the native command completed under the earlier tighter bounds, and the Linux archive and 46 actor closures were verified. The previous T9 scoped regression and controller results remain pinned to their execution source, supported by current targeted timing-fix validation and an approved separate timing BUILD. docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/source-scope.json establishes that pre-existing local steering edits are outside the compiled inputs and story commits. Both VM test homes were disposed by the original scopes, and both VMs are stopped.",
+  "tests": [
+    {
+      "name": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+      "reported": {
+        "result": "pass",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/macos-audit.json and macos-raw.tar.gz, current exact source e49e298ffdf23dd9cf29394e69333310d869c159, live UTM ARM64 run 948b6f95-00f4-4a1b-8785-acb7a8e3b226. Both bootstrap cases, protected runtime recovery, app-only native source build, installed consumer and writable SDK pass, 46 matching command closures, original SSH and guest exit zero, managed home disposed."
+      }
+    },
+    {
+      "name": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+      "reported": {
+        "result": "pass",
+        "evidence": "Retained original OrbStack ARM64 pass at 24f81149b95b4535b3bfe1d6fe735647c3b14d19, run b9bca7bc-cc76-49f3-bc55-e226c1ea492f, not executed again. docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-macos-only/linux-carry-forward.json and source-scope.json prove preservation of the actual execution pins and the timing-only scope equivalence. The original docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-serial-pass.tar.gz retains real dash signal coverage, native app build, installed consumer, zero-request same-inode reuse and confirmed disposal."
+      }
+    },
+    {
+      "name": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publication remains gated without exact target runtime and live qualification"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publisher denies unqualified output before publishing target artifacts"
+        }
+      ]
+    }
+  ]
+}

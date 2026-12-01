@@ -10,11 +10,12 @@ const f = await managerFixture(home), lines = createInterface({ input: process.s
 async function blocked(message) {
   await new Promise(resolve => process.stdout.write(message + '\n', resolve)); process.exit(0);
 }
-if (role === 'owner') {
+if (role === 'owner' || role === 'migration-owner') {
   const abort = new AbortController(); let owner;
   f.state.observation = { state: 'absent', resourceOwnershipReleased: true,
     evidence: { kind: 'observed-exit', identity: f.state.observation.identity } };
-  f.peers.lifecycle.activate = async (_candidate, admission, assertLiveOwner) => {
+  const method = role === 'owner' ? 'activate' : 'launchMigration';
+  f.peers.lifecycle[method] = async (_candidate, admission, assertLiveOwner) => {
     owner = await openLiveAdmission(f.location, admission, assertLiveOwner, abort.signal);
     // This stdout is a retained private test pipe, never installer output/logs.
     process.stdout.write(JSON.stringify({ admission, reference: owner.reference }) + '\n');
@@ -36,8 +37,14 @@ if (role === 'owner') {
     }
     process.exit(0);
   })();
-  await f.manager().execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'start' });
-  throw new Error('Fixture owner must remain in its activation');
+  const manager = f.manager();
+  if (role === 'owner') {
+    await manager.execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'start' });
+  } else {
+    const offer = await manager.checkUpgrade();
+    await manager.execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'upgrade', acceptedOfferId: offer.offerId });
+  }
+  throw new Error('Fixture owner must remain in its admitted operation');
 } else {
   const iterator = lines[Symbol.asyncIterator]();
   const first = await iterator.next(); if (first.done) throw new Error('Missing private actor configuration');

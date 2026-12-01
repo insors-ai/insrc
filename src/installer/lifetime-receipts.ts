@@ -1,0 +1,108 @@
+/** Wrapper-owned, immutable exit evidence. These records carry no hook verdict. */
+import { randomUUID } from 'node:crypto';
+import { constants, fchmodSync, fstatSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
+import type { InstallationLocation } from './contracts.js';
+import { flushParents } from './durability.js';
+import { migrationReceiptPath, parseLaunchAdmission, parseMigrationExitReceipt, parseShutdownCompletion } from './lifecycle-evidence.js';
+import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
+import { assertRelativeFile, assertToken } from './location.js';
+import { controlBinding } from './native.js';
+import { closeOwnedDescriptor } from './owned-file.js';
+import type { LaunchAdmission, MigrationExitReceipt, MigrationExitReceiptIdentity, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
+import type { ChildExit } from './lifetime-wrapper.js';
+
+const uncertain = () => new InstallerError('lifetime-receipt-uncertain', 'Exact durable child exit evidence is unavailable');
+
+export type ReceiptPublicationPoint = 'temp-written' | 'file-flushed' | 'linked' | 'directory-flushed';
+
+function rootFor(location: InstallationLocation, path: string, create: boolean): string {
+  if (process.platform === 'win32') throw uncertain();
+  assertPrivateLifecycleRoot(location);
+  const install = join(location.home, 'install');
+  const root = dirname(path);
+  for (const directory of [dirname(root), root]) {
+    if (create) {
+      try { mkdirSync(directory, { mode: 0o700 }); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+    }
+    if (!controlBinding().safePath(directory, true, true)) throw uncertain();
+  }
+  return install;
+}
+
+function publish(location: InstallationLocation, path: string, value: object, point?: (point: ReceiptPublicationPoint) => void): void {
+  const base = rootFor(location, path, true);
+  const temp = join(dirname(path), '.' + randomUUID() + '.json');
+  const fd = openSync(temp, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  try {
+    writeFileSync(fd, JSON.stringify(value));
+    point?.('temp-written');
+    fchmodSync(fd, 0o400);
+    fsyncSync(fd);
+    point?.('file-flushed');
+  } finally { closeOwnedDescriptor(fd); }
+  rootFor(location, path, false);
+  // The destination can exist only once. A crash while the temporary alias
+  // still exists is uncertain and the reader rejects its multiple links.
+  linkSync(temp, path);
+  point?.('linked');
+  unlinkSync(temp);
+  flushParents(dirname(path), base);
+  point?.('directory-flushed');
+}
+
+function read(location: InstallationLocation, path: string): unknown {
+  try {
+    const base = rootFor(location, path, false);
+    const before = lstatSync(path);
+    if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1 || before.uid !== process.getuid?.()
+      || (before.mode & 0o7777) !== 0o400 || before.size < 1 || before.size > MAX_CONTROL_BYTES) throw uncertain();
+    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const opened = fstatSync(fd);
+      if (opened.dev !== before.dev || opened.ino !== before.ino) throw uncertain();
+      const bytes = Buffer.alloc(before.size + 1);
+      let n = 0, count: number;
+      while (n < bytes.length && (count = readSync(fd, bytes, n, bytes.length - n, null)) > 0) n += count;
+      const after = lstatSync(path);
+      if (n !== before.size || after.dev !== before.dev || after.ino !== before.ino
+        || after.size !== before.size || after.mode !== before.mode || after.nlink !== 1
+        || after.ctimeMs !== before.ctimeMs || after.mtimeMs !== before.mtimeMs) throw uncertain();
+      // Recovery can finish directory durability if the exact private,
+      // single-link, file-flushed receipt survived a publication interruption.
+      flushParents(dirname(path), base);
+      return JSON.parse(bytes.subarray(0, n).toString('utf8')) as unknown;
+    } finally { closeOwnedDescriptor(fd); }
+  } catch (cause) { throw new InstallerError('lifetime-receipt-uncertain', 'Exact durable child exit evidence is unavailable', { cause }); }
+}
+
+export function publishMigrationExit(location: InstallationLocation, input: LaunchAdmission, exit: ChildExit,
+  point?: (point: ReceiptPublicationPoint) => void): MigrationExitReceipt {
+  const admission = parseLaunchAdmission(input, location, input);
+  if (admission.purpose !== 'migration') throw uncertain();
+  const { installationId, operationId, candidateReleaseId, candidateInventorySha256, sessionId, childInstanceId, completionNonce } = admission;
+  const receipt = parseMigrationExitReceipt({ schemaVersion: 1, purpose: 'migration', installationId, operationId, candidateReleaseId,
+    candidateInventorySha256, sessionId, childInstanceId, completionNonce, exitCode: exit.exitCode, signal: exit.signal }, admission);
+  publish(location, admission.receiptPath, receipt, point);
+  return receipt;
+}
+
+export function readMigrationExit(location: InstallationLocation, expected: MigrationExitReceiptIdentity): MigrationExitReceipt {
+  return parseMigrationExitReceipt(read(location, migrationReceiptPath(location, expected)), expected);
+}
+
+function shutdownPath(location: InstallationLocation, request: ShutdownRequest): string {
+  assertToken(request.operationId); assertRelativeFile(request.operationId);
+  if (!/^[a-f0-9]{64}$/.test(request.completionNonce)) throw uncertain();
+  return join(location.home, 'install', 'shutdown-receipts', request.operationId, request.completionNonce + '.json');
+}
+
+export function publishShutdownExit(location: InstallationLocation, request: ShutdownRequest, completion: ShutdownCompletion): void {
+  publish(location, shutdownPath(location, request), parseShutdownCompletion(completion, request));
+}
+
+export function readShutdownExit(location: InstallationLocation, request: ShutdownRequest): ShutdownCompletion {
+  return parseShutdownCompletion(read(location, shutdownPath(location, request)), request);
+}

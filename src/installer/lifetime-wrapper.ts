@@ -4,10 +4,11 @@ import type { ChildProcess } from 'node:child_process';
 import { createConnection } from 'node:net';
 import { InstallerError } from './contracts.js';
 import { parseReadyEvidence, parseShutdownRequest } from './lifecycle-evidence.js';
-import type { ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
+import type { MigrationExitReceipt, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
 import { authorizeLiveAdmission } from './live-admission.js';
 import type { InstalledLaunch } from './managed-launch.js';
 import { privateRuntimeEnvironment } from './runtime-policy.js';
+import { publishMigrationExit, publishShutdownExit } from './lifetime-receipts.js';
 
 export interface ChildExit {
   exitCode: number | null;
@@ -15,14 +16,12 @@ export interface ChildExit {
 }
 
 export type LifetimeEvent = { kind: 'ready'; evidence: ReadyEvidence }
-  | { kind: 'exit'; exit: ChildExit }
+  | { kind: 'exit'; exit: ChildExit; migrationReceipt?: MigrationExitReceipt }
   | { kind: 'uncertain'; code: string };
 
 const uncertain = () => new InstallerError('lifetime-uncertain', 'The selected daemon lifetime could not be confirmed');
 
-function sendCompletion(request: ShutdownRequest): Promise<void> {
-  const completion: ShutdownCompletion = { operationId: request.operationId, instanceId: request.expectedInstanceId,
-    completionNonce: request.completionNonce, resourceOwnershipReleased: true };
+function sendCompletion(request: ShutdownRequest, completion: ShutdownCompletion): Promise<void> {
   return new Promise(resolve => {
     const socket = createConnection(request.completionEndpoint);
     const deadline = setTimeout(() => socket.destroy(), 3_000);
@@ -90,6 +89,17 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   await sendToChild(child, { protocolVersion: 1, installationId: location.installationId, target, admission, reference })
     .catch(() => notify({ kind: 'uncertain', code: 'child-frame-unavailable' }));
   const exit = await actualExit;
-  if (shutdown) await sendCompletion(shutdown);
+  if (admission.purpose === 'migration') {
+    const migrationReceipt = publishMigrationExit(location, admission, exit);
+    notify({ kind: 'exit', exit, migrationReceipt });
+    return;
+  }
+  if (shutdown) {
+    const completion: ShutdownCompletion = { operationId: shutdown.operationId, instanceId: shutdown.expectedInstanceId,
+      completionNonce: shutdown.completionNonce, resourceOwnershipReleased: true };
+    try { publishShutdownExit(location, shutdown, completion); }
+    catch { notify({ kind: 'uncertain', code: 'shutdown-receipt-unavailable' }); }
+    await sendCompletion(shutdown, completion);
+  }
   notify({ kind: 'exit', exit });
 }

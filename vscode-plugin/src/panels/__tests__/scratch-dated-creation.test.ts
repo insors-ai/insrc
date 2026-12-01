@@ -55,3 +55,22 @@ test('unsupported BOM source retains exact bytes and is never exempted from admi
   assert.equal(checkScratchMarkdown(source, codec).allowed, false, 'Existing source admission remains conservative');
   assert.equal(checkScratchMarkdownEdit(source, made.draft, codec, made.transaction.doc).allowed, false, 'Creation cannot grant unsupported-source admission');
 });
+
+test('creation refuses encoded message overflow independently while final note still fits one MiB', () => {
+  const slash = String.fromCharCode(92), tiny = '# T\n\n' + slash.repeat(2) + '\n', id = 'message_boundary';
+  const bytes = (value: string) => new TextEncoder().encode(value).length;
+  const frame = (markdown: string) => ({ type: 'draft' as const, paneSessionId: id, draftSeq: 1, editId: 'edit_1', baseVersion: 1, baseDigest: 'a'.repeat(64), markdown, apply: false });
+  const wireOverhead = bytes(JSON.stringify(frame(create(tiny).draft))) - bytes(JSON.stringify(frame(tiny)));
+  const emptyWire = bytes(JSON.stringify(frame('# T\n\n\n')));
+  const count = Math.floor((2_097_152 - Math.ceil(wireOverhead / 2) - emptyWire) / 4) * 2;
+  const source = '# T\n\n' + slash.repeat(count) + '\n', made = create(source);
+  assert.ok(bytes(source) < 1_048_576 && bytes(made.draft) <= 1_048_576, 'Final candidate stays inside source limit');
+  assert.ok(bytes(JSON.stringify(frame(source))) <= 2_097_152, 'Base draft fits the encoded transport limit');
+  assert.ok(bytes(JSON.stringify(frame(made.draft))) > 2_097_152, 'Only final encoded candidate exceeds transport limit');
+  assert.equal(checkScratchMarkdown(source, codec).allowed, true, 'The original rich source is supported');
+  assert.equal(checkScratchMarkdownEdit(source, made.draft, codec, made.transaction.doc).allowed, true, 'Source fidelity/size are independently valid');
+  const published: unknown[] = [];
+  const renderer = new ScratchRendererState(id, { markdown: source, version: 1, digest: 'a'.repeat(64) }, message => published.push(message));
+  assert.equal(renderer.canStage(source), true); assert.equal(renderer.canStage(made.draft), false);
+  assert.equal(renderer.hasPending, false); assert.equal(renderer.markdown, source); assert.deepEqual(published, []);
+});

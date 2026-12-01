@@ -1,0 +1,56 @@
+TAP version 13
+# Subtest: explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent
+ok 1 - explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent
+  ---
+  duration_ms: 39.568338
+  type: 'test'
+  ...
+# Subtest: creation inserts into correct original day with stable ties and backward clock ordering
+ok 2 - creation inserts into correct original day with stable ties and backward clock ordering
+  ---
+  duration_ms: 4.709248
+  type: 'test'
+  ...
+# Subtest: creation refuses stale anchors and final source expansion never publishes an oversize proposal
+ok 3 - creation refuses stale anchors and final source expansion never publishes an oversize proposal
+  ---
+  duration_ms: 539.486237
+  type: 'test'
+  ...
+# Subtest: unsupported BOM source retains exact bytes and is never exempted from admission
+ok 4 - unsupported BOM source retains exact bytes and is never exempted from admission
+  ---
+  duration_ms: 2.434082
+  type: 'test'
+  ...
+# Subtest: creation refuses encoded message overflow independently while final note still fits one MiB
+not ok 5 - creation refuses encoded message overflow independently while final note still fits one MiB
+  ---
+  duration_ms: 3437.925882
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts:1:4888'
+  failureType: 'testCodeFailure'
+  error: 'Base draft fits the encoded transport limit'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts:67:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4693.79957

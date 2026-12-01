@@ -32,5 +32,18 @@
     "This task is not both-host full-bound, package or whole-story qualification. Required t8\u201311 evidence and inherited S003 failures remain.",
     "Tracker summary workflow does not expose companion attachment retry; files committed/pushed, existing companion attachment sync still pending."
   ],
-  "selfReview": "No unresolved task5 correctness defect identified in current checked paths; registered daemon validation remains required."
+  "selfReview": "Task5 remains failed. The missing boundary regression now passes. Preserve actual ordering; proposed PLAN3 exception requires human approval before a fresh registered validation. Current native source binding needs refresh after this test-only addition; no current-audit pass claimed.",
+  "registeredGate": {
+    "run": "registered-gate-1.json",
+    "passed": false,
+    "reasons": [
+      "missing independent2MiB message overflow test",
+      "new native-history qualification followed broad creation UI tests"
+    ]
+  },
+  "boundaryCoverageFix": {
+    "run": "b737066e-9117-4b5f-8689-0203974dd202",
+    "passed": true,
+    "proof": "Original encoded draft fits2MiB; final candidate exceeds2MiB while note stays<=1MiB and source fidelity independently admits it; renderer refuses without staging/publication."
+  }
 }

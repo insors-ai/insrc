@@ -1242,13 +1242,17 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           const minMark = sessMark !== undefined ? Math.min(curMark, sessMark) : curMark;
           session.observerCheckpoint = { ...cur.observerCheckpoint!, ...(session.observerCheckpoint ?? {}), replayFrom: minMark };
         }
-        const extra = surplusRows(eligible, sessionRows);
-        if (extra.length > 0 || sessionRows.length !== session.transcript.length || sessionRows.some((r, i) => r !== session.transcript[i])) {
+        // Merge DESTINATION-FIRST (unionRows(eligible, sessionRows)): the rows file keeps disk
+        // order, and the saved object must match it — a caller-first merge would leave the cached
+        // object ordered differently from disk, so later replay indices would point at
+        // different rows and could resurrect a discarded one.
+        const merged = unionRows(eligible, sessionRows);
+        if (merged.length !== session.transcript.length || merged.some((r, i) => r !== session.transcript[i])) {
           // The caller's object gains the destination-surplus rows (a merge, not a collapse), and
           // IT is saved: repeated saves of the same object then hit the lastSaved fast path and
           // the destination's tracked fast path — no repeated O(transcript) reconciliation or
           // whole-file rewrite.
-          session.transcript = [...sessionRows, ...extra];
+          session.transcript = merged;
         }
         s.save(session, opts);
         lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });

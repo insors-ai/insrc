@@ -2099,3 +2099,28 @@ test('createVerifiedStore (two windows): a fresh row identical to the destinatio
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut85-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z')); // [q]
+    a.save(retained);
+    const b = mkStore();
+    b.append(s.id, { role: 'assistant', text: 'b', at: '2026-01-01T00:00:02.000Z' }); // disk [q, b]
+    retained.transcript.push({ role: 'user', text: 'a', at: '2026-01-01T00:00:03.000Z' }); // A appends a
+    a.save(retained);
+    const disk = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    const cached = a.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(disk, ['hi', 'b', 'a'], 'disk keeps append order');
+    assert.deepEqual(cached, disk, 'the cached object matches disk order — replay indices stay aligned');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

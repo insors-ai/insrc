@@ -8,7 +8,31 @@ import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
 const ensure = (value: unknown, message: string) => { if (!value) throw Error(message); };
 const delay = (ms = 16) => new Promise<void>(resolve => setTimeout(resolve, ms));
 async function wait(predicate: () => boolean, message: string) { const end = performance.now() + 6000; while (!predicate()) { if (performance.now() > end) throw Error(message); await delay(); } }
+async function captionBoundary() {
+ const root=document.createElement('main');document.body.append(root);
+ const frames:ScratchEditorToHost[]=[],pane=new ScratchEditorPane(root,{paneSessionId:'caption_boundary',post:m=>frames.push(m)});
+ const source='# Boundary\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\n![alt](assets/dated-probe.png "captionneedle")\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n';
+ try{
+  await pane.receive({type:'document-state',paneSessionId:'caption_boundary',version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:true});
+  await wait(()=>root.querySelectorAll('.scratch-day-toggle').length===2,'Boundary day controls');
+  const view=pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx)),doc=view.state.doc,selection=view.state.selection;
+  const shape=pane['dated'].state.shape;if(shape?.kind!=='dated')throw Error('Boundary shape');
+  let image=-1;doc.descendants((node,at)=>{if(node.type.name==='image-block')image=at;});
+  ensure(doc.nodeAt(image)?.nodeSize===1&&image+1===shape.days[0]!.to,'Actual atom ends exactly at next day boundary');
+  ensure(pane['datedView'].toggle('2026-12-01'),'Collapse caption boundary');
+  const button=root.querySelector<HTMLButtonElement>('button[data-day="2026-12-01"]')!;
+  await wait(()=>button.getAttribute('aria-expanded')==='false','Collapsed boundary');
+  pane['findButton'].click();const input=pane['findBar'].query;input.value='captionneedle';input.dispatchEvent(new Event('input',{bubbles:true}));
+  const find=pane['find'];await wait(()=>!!find.current&&find.current.result.total===1&&!find.canReveal(find.current),'Boundary caption reveal completes');
+  ensure(button.getAttribute('aria-expanded')==='true','Caption atom at day end expands its owning day');
+  ensure(!!root.querySelector('.scratch-find-caption.scratch-find-current'),'Boundary caption overlay');
+  ensure(view.state.doc===doc&&view.state.selection===selection&&pane['state']!.markdown===source,'Boundary reveal preserves source and selection');
+  ensure(!frames.some(m=>['draft','validate-draft','save','send-selection'].includes(m.type)),'Boundary reveal has no source actions');
+  return true;
+ }finally{await pane.dispose();root.remove();}
+}
 async function run() {
+ const boundaryCaption=await captionBoundary();
  const root = document.createElement('main'); document.body.append(root);
  const frames: ScratchEditorToHost[] = [];
  const pane = new ScratchEditorPane(root, { paneSessionId: 'dated_find', post: frame => frames.push(frame) });
@@ -105,7 +129,7 @@ async function run() {
   ensure(!await days.reveal(codeAt+1, stale, () => true, new AbortController().signal, performance.now()+2000), 'Different Doc refuses');
   ensure(view.state.doc === doc && view.state.selection === selection && pane['crepe']!.getMarkdown() === markdown, 'All presentation operations preserve document selection and serialization');
   ensure(!frames.some(f => ['save','send-selection'].includes(f.type)), 'No implicit Save or Send');
-  return { fullCount:7, unsaved:true, hiddenProseCaptionCode:true, canonicalHeadings:true, revokedLive:true, passive:true, targetOnly:true, locked:true, foldedGap:true, noRescan, canceled:true, noLatentPreference:true, stale:true, focus:document.activeElement===finalFocus, sourceUnchanged:true };
+  return { boundaryCaption, fullCount:7, unsaved:true, hiddenProseCaptionCode:true, canonicalHeadings:true, revokedLive:true, passive:true, targetOnly:true, locked:true, foldedGap:true, noRescan, canceled:true, noLatentPreference:true, stale:true, focus:document.activeElement===finalFocus, sourceUnchanged:true };
  } finally { await pane.dispose(); }
 }
 void run().then(value => { const p=document.createElement('pre');p.id='scratch-result';p.textContent=JSON.stringify(value);document.body.append(p); }).catch(error => { const p=document.createElement('pre');p.id='scratch-error';p.textContent=String(error?.stack??error);document.body.append(p); });

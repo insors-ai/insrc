@@ -23,7 +23,7 @@ async function qualify() {
 let evidence: ReturnType<typeof qualify>|undefined;
 const get=()=>evidence??=qualify();
 test('live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal',async()=>{
- const d=await get();assert.equal(d.fullCount,7);for(const key of ['unsaved','hiddenProseCaptionCode','canonicalHeadings','passive','targetOnly','locked','foldedGap','sourceUnchanged'])assert.equal(d[key],true,key);
+ const d=await get();assert.equal(d.fullCount,7);for(const key of ['boundaryCaption','unsaved','hiddenProseCaptionCode','canonicalHeadings','passive','targetOnly','locked','foldedGap','sourceUnchanged'])assert.equal(d[key],true,key);
 });
 test('canceled day reveal preserves collapse preferences and viewport windows change without rescanning source',async()=>{
  const d=await get();for(const key of ['noRescan','revokedLive','canceled','noLatentPreference','stale','focus','sourceUnchanged'])assert.equal(d[key],true,key);

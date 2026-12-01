@@ -1,0 +1,30 @@
+{
+  "task": "s4/t7",
+  "status": "self-check passes; registered revalidation required",
+  "finding": "Last atom caption owner nodePosition+1 equals exclusive day.to and looks outside its owning day.",
+  "admission": "Registered implement for existing approved Task7 after Task9 gate2; open Story scope, no new issue or design change.",
+  "fix": "Pass non-text match owner nodePosition itself to day lookup. No source/selection/history/permission/deadline change.",
+  "independentBoundary": {
+    "imagePosition": 53,
+    "imageNodeSize": 1,
+    "nextDayPosition": 54
+  },
+  "reproduction": "ff848501-ada5-4ceb-8b7a-70f60edc6679 fails: Caption atom at day end expands its owning day",
+  "passingRun": "160dabe3-11f8-43db-97e8-448f0f5a63d7",
+  "checks": [
+    "Exact production image-block atom at exclusive day boundary, initially hidden; actual Find expands correct owner and paints caption without source actions.",
+    "All prior dated Find, cancellation/viewport, shared deadline, nested/folded code, production prose/caption, IME/modifier and revoked readonly-refresh tests pass.",
+    "Webview noEmit typecheck clean."
+  ],
+  "sourceSha256": "65ff7ea66d9f0874ef67600340290f82a4087207789609f69b4325c43c068b36",
+  "epicImpact": {
+    "s1": "Only renderer-private Find-to-day position argument changed; source/proof/native authority unchanged.",
+    "s2": "Saved-only index/title/preview unchanged.",
+    "s3": "Correct owning day at leaf-node boundary; full counts and existing reveal semantics unchanged."
+  },
+  "affectedEvidence": [
+    "Task8 affected current Find regressions must be refreshed through registered validation; other prior passing records remain historical.",
+    "Task9 renderer/VSIX/native-restore source bindings are invalidated by the product edit; repackage/refreeze/affected native rollback and registered validation before final native cohorts.",
+    "Tasks10/11 remain unbuilt; no final native/performance cohort started."
+  ]
+}

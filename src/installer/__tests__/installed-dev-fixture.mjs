@@ -79,17 +79,22 @@ await withRun(run,async scope=>{
     assert.equal(upgraded.result.kind,'post-install-tui-error');assert.ok(upgraded.output.includes(join(current.candidate.directory,'bootstrap.mjs')));assert.ok(upgraded.output.includes(canonicalRuntime.node));
     const snapshot=f.manager().inspect().snapshot;assert.equal(snapshot.installation.activeReleaseId,current.offer.releaseId);assert.equal(snapshot.installation.delivery.mode,'dev');assert.equal(snapshot.lastResult.phase,'ready');assert.equal(snapshot.operation,undefined);
     const launcher=readFileSync(join(home,'bin',target.os==='win32'?'insrc.ps1':'insrc'),'utf8');assert.ok(launcher.includes(current.offer.releaseId));assert.equal(launcher.includes(first.offer.releaseId),false);
-    // Execute the real Retry entry, with only terminal presence simulated.
-    // The absent S5 migration peer closes this path after runtime binding,
-    // before installation replay or TUI launch.
+    // Execute the real Retry entry. This synthetic payload has no IPC
+    // daemon or exit receipt, so its selected release cannot start the TUI.
     const tty=join(root,'tty-presence.mjs');writeFileSync(tty,"for(const stream of [process.stdin,process.stdout,process.stderr])Object.defineProperty(stream,'isTTY',{value:true});");
-    const before=readFileSync(join(home,'install/controller.json'));
+    const before=readFileSync(join(home,'tui-started'));
     const retryArgs=['--import',tty,join(current.candidate.directory,'bootstrap.mjs'),'--launch-tui','--home',home,'--installation-id','fixture'];
     const retry=await scope.start(canonicalRuntime.node,retryArgs,{env:{...run.environment(),PATH:'',NODE_OPTIONS:'',NODE_PATH:''}});
-    assert.notEqual(retry.code,0);assert.match(readFileSync(retry.log,'utf8'),/capability-unavailable/);
+    assert.notEqual(retry.code,0);assert.match(readFileSync(retry.log,'utf8'),/readiness-uncertain/);
+    assert.deepEqual(readFileSync(join(home,'tui-started')),before);
+    const after=readFileSync(join(home,'install/controller.json'));
+    const blocked=JSON.parse(after);
+    assert.equal(blocked.installation.activeReleaseId,current.offer.releaseId);
+    assert.equal(blocked.lastResult.phase,'ready');
+    assert.equal(blocked.operation.phase,'blocked');
     const foreignRetry=await scope.start(process.execPath,retryArgs,{env:{...run.environment(),PATH:'',NODE_OPTIONS:'',NODE_PATH:''}});
     assert.notEqual(foreignRetry.code,0);assert.match(readFileSync(foreignRetry.log,'utf8'),/runtime-invalid/);
-    assert.deepEqual(readFileSync(join(home,'install/controller.json')),before);
+    assert.deepEqual(readFileSync(join(home,'install/controller.json')),after);
     assert.equal(existsSync(join(home,'dev/checkouts')),false);
   } else {
     enrolled();const before=readFileSync(join(home,'install/controller.json'),'utf8');
@@ -102,8 +107,11 @@ await withRun(run,async scope=>{
     assert.equal(typeof realPeers.dependencies.inspect, 'function');
     assert.equal(typeof realPeers.dependencies.decide, 'function');
     assert.equal(typeof realPeers.lifecycle?.observe, 'function');
-    assert.equal(realPeers.migrations, undefined);
-    const unavailable=await request({...inspect,operationId:'start',action:'start'});assert.notEqual(unavailable.response.code,0);assert.match(unavailable.text,/capability-unavailable/);assert.equal(readFileSync(join(home,'install/controller.json'),'utf8'),before);
+    assert.ok(realPeers.migrations);
+    assert.equal(await realPeers.migrations.verifyInstalled(first.candidate,{
+      installationId: location.installationId, operationId: 'start', toReleaseId: first.offer.releaseId, dataHome: home,
+    }),false);
+    assert.equal(readFileSync(join(home,'install/controller.json'),'utf8'),before);
     if(scenario==='inspect'||scenario==='profile') {
       if(scenario==='profile') {
         const sourcePolicy=readFileSync('src/installer/qualification-time-budgets.mjs');

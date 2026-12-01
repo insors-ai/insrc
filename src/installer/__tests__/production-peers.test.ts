@@ -8,7 +8,6 @@ import { privateRuntimeTest } from './_private-runtime-test.js';
 import { ollamaFixture } from './_ollama-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 import { productionPeers } from '../production-peers.js';
-import { InstallerManager } from '../manager.js';
 import { createRun } from '../../../scripts/test-harness/context.mjs';
 import { withRun } from '../../../scripts/test-harness/process.mjs';
 import { bundleControlEntrypoint, probePayload } from '../../../scripts/package-installer.mjs';
@@ -25,7 +24,8 @@ privateRuntimeTest(import.meta.url, 'production-peers-exposes-nine-real-lifecycl
     assert.deepEqual(tree(base.home), before, 'factory construction performs no installation/probe writes');
     assert.equal(typeof peers.bundle?.resolve, 'function'); assert.equal(typeof peers.dev?.resolve, 'function');
     assert.equal(typeof peers.dependencies?.inspect, 'function'); assert.equal(typeof peers.dependencies?.decide, 'function');
-    assert.equal(peers.migrations, undefined);
+    assert.ok(peers.migrations);
+    assert.deepEqual(Object.keys(peers.migrations).sort(), ['allowRetry', 'reconcileJournal', 'verifyInstalled', 'waitForJournal']);
     assert.ok(peers.lifecycle);
     const methods = [
       'activate', 'launchMigration', 'migrationOwnership', 'observe', 'readMigrationExitReceipt',
@@ -34,11 +34,10 @@ privateRuntimeTest(import.meta.url, 'production-peers-exposes-nine-real-lifecycl
     assert.deepEqual(Object.keys(peers.lifecycle).sort(), methods);
     for (const method of methods) assert.equal(typeof peers.lifecycle[method], 'function');
     await assert.rejects(peers.dependencies!.decide(base.location, { offerId: 'forged', choice: 'install' }), { code: 'dependency-context-invalid' });
-    const manager = new InstallerManager(base.location, base.target, peers);
-    for (const action of ['stop', 'start', 'restart'] as const) {
-      await assert.rejects(manager.execute({ protocolVersion: 1, installationId: 'fixture', operationId: action, action }),
-        { code: 'capability-unavailable' });
-    }
+    assert.equal(await peers.migrations.verifyInstalled(f.old, {
+      installationId: base.location.installationId, operationId: 'cold-start',
+      toReleaseId: f.old.releaseId, dataHome: base.home,
+    }), false);
     assert.deepEqual(tree(base.home), before); assert.equal(f.state.shutdowns.length, 0);
   } finally { await base.cleanup(); }
 });
@@ -67,10 +66,10 @@ process.stdout.write(JSON.stringify({node:process.version,executable:process.exe
         env: { ...run.environment(), PATH: '', HOME: base.root, USERPROFILE: base.root, NODE_OPTIONS: '', NODE_PATH: '' } });
       const text = readFileSync(result.log, 'utf8'); assert.equal(result.code, 0, text);
       const observed = JSON.parse(text); assert.equal(observed.node, 'v22.22.1'); assert.equal(observed.executable, base.options.runtime.node); assert.equal(observed.report.runtimeReady, true); assert.equal(observed.report.ollama, 'ready');
-      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev', 'lifecycle']);
+      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev', 'lifecycle', 'migrations', 'preflightUpgrade']);
       for (const name of ['manager-entry', 'terminal-entry']) {
         const output = join(base.root, `${name}.mjs`), actual = await bundleControlEntrypoint(run, scope, join(out, `${name}.js`), output, base.target);
-        for (const part of ['production-peers.js', 'dependencies.js', 'ollama-catalog.js', 'lifecycle-peer.js']) assert.ok(Object.keys(actual.inputs).some(path => path.includes(part)), `${name}: ${part}`);
+        for (const part of ['production-peers.js', 'dependencies.js', 'ollama-catalog.js', 'lifecycle-peer.js', 'migration-port.js']) assert.ok(Object.keys(actual.inputs).some(path => path.includes(part)), `${name}: ${part}`);
         if (name === 'terminal-entry') {
           assert.ok(Object.keys(actual.inputs).some(path => path.includes('ollama-service-worker.js')));
           const invalid = await scope.start(base.options.runtime.node, [output, '--ollama-service-worker'], { env: { ...run.environment(), PATH: '', NODE_OPTIONS: '', NODE_PATH: '' } });

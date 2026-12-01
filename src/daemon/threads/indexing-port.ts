@@ -31,6 +31,7 @@ export const INDEXING_PORT = {
 export const INDEXING_STOP_OP = 'indexing.stop';
 /** The code-indexing worker reports that its queue has drained after a stop. */
 export const INDEXING_DRAINED = 'indexing-drained';
+export const INDEXING_DRAIN_FAILED = 'indexing-drain-failed';
 
 /**
  * The main thread's port to the code-indexing worker, in place of the queue,

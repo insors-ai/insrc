@@ -72,44 +72,60 @@ test('lifecycle control binds the current private installation, instance, durabl
 
 test('the lifecycle lane bypasses stalled ordinary work and only a successful exact reply write releases its action', async () => {
   const socket = new SocketFixture();
-  let forwarded = 0, acted = 0;
-  const server = new IpcServer(() => { forwarded++; return () => {}; }, Date.now, undefined, async (method) => {
+  let forwarded = 0, graceful = 0, immediate = 0;
+  const server = new IpcServer((request, deliver) => {
+    forwarded++;
+    if (request.method === 'daemon.status') {
+      deliver({ kind: 'reply', requestId: request.requestId, result: { uptime: 10, repos: [], queueDepth: 0, embeddingsPending: 0 } });
+      request.lifetime?.complete();
+    }
+    return () => {};
+  }, Date.now, undefined, async (method, params) => {
     if (method === 'daemon.lifecycleStatus') return { result: { protocolVersion: 1, installationId: 'fixture',
       releaseId: 'old', instanceId: 'instance', state: 'draining' } };
-    return { result: { operationId: 'stop', instanceId: 'instance', accepted: true, mode: 'graceful' }, afterWrite: () => { acted++; } };
+    const mode = (params as { mode?: string } | undefined)?.mode === 'immediate' ? 'immediate' : 'graceful';
+    return { result: { operationId: 'stop', instanceId: 'instance', accepted: true, mode },
+      afterWrite: () => { if (mode === 'immediate') immediate++; else graceful++; } };
   }) as unknown as ServerFixture;
   server.handleConnection(socket);
+  // This unrelated, successfully initiated unary reply deliberately never
+  // completes its own socket.write callback until this test closes the socket.
+  const unrelated = server.handleMessage(JSON.stringify({ id: 0, method: 'daemon.status' }), socket);
+  assert.equal(JSON.parse(socket.writes[0]!).id, 0);
   const ordinary = server.handleMessage(JSON.stringify({ id: 1, method: 'repo.reindex' }), socket);
   const status = server.handleMessage(JSON.stringify({ id: 2, method: 'daemon.lifecycleStatus' }), socket);
   await tick();
-  assert.equal(forwarded, 1);
-  assert.equal(JSON.parse(socket.writes[0]!).result.state, 'draining');
-  socket.callbacks[0]!();
+  assert.equal(forwarded, 2);
+  assert.equal(JSON.parse(socket.writes[1]!).result.state, 'draining');
+  socket.callbacks[1]!();
   await status;
   const accepted = server.handleMessage(JSON.stringify({ id: 3, method: 'daemon.shutdown' }), socket);
   await tick();
-  assert.equal(JSON.parse(socket.writes[1]!).id, 3);
-  assert.equal(acted, 0);
-  socket.callbacks[1]!();
+  assert.equal(JSON.parse(socket.writes[2]!).id, 3);
+  assert.equal(graceful, 0);
+  socket.callbacks[2]!();
   await accepted;
-  assert.equal(acted, 1);
+  assert.equal(graceful, 1);
 
   socket.accept = false;
-  await server.handleMessage(JSON.stringify({ id: 4, method: 'daemon.shutdown' }), socket);
-  socket.callbacks[2]!();
-  assert.equal(acted, 1);
+  const request = { method: 'daemon.shutdown', params: { mode: 'immediate' } };
+  await server.handleMessage(JSON.stringify({ id: 4, ...request }), socket);
+  assert.equal(JSON.parse(socket.writes[3]!).result.mode, 'immediate');
+  socket.callbacks[3]!();
+  assert.equal(immediate, 0);
   socket.accept = true;
-  const failed = server.handleMessage(JSON.stringify({ id: 5, method: 'daemon.shutdown' }), socket);
+  const failed = server.handleMessage(JSON.stringify({ id: 5, ...request }), socket);
   await tick();
-  socket.callbacks[3]!(new Error('write failed'));
+  socket.callbacks[4]!(new Error('write failed'));
   await failed;
-  assert.equal(acted, 1);
-  const disconnected = server.handleMessage(JSON.stringify({ id: 6, method: 'daemon.shutdown' }), socket);
+  assert.equal(immediate, 0);
+  const disconnected = server.handleMessage(JSON.stringify({ id: 6, ...request }), socket);
   await tick();
   socket.emit('close');
-  socket.callbacks[4]!();
+  socket.callbacks[5]!();
   await disconnected;
-  assert.equal(acted, 1);
+  assert.equal(immediate, 0);
+  await unrelated;
   await ordinary;
 });
 

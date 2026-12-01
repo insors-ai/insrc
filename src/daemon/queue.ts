@@ -64,6 +64,7 @@ export class IndexQueue {
     backfill: { jobs: [], inFlight: null, resolve: null },
   };
   private stopped = false;
+  private draining = false;
   /** Waiters of waitForIndexIdle, released when the index lane goes idle or on stop(). */
   private indexIdleWaiters: (() => void)[] = [];
   private paused = false;
@@ -336,6 +337,7 @@ export class IndexQueue {
    */
   async start(processor: JobProcessor): Promise<void> {
     this.stopped = false;
+    this.draining = false;
     // Two independent loops, each serial (drain never rejects: it catches every job's error).
     const index    = this.drain(this.lanes.index, processor);
     const summary  = this.drain(this.lanes.summary, processor);
@@ -391,6 +393,7 @@ export class IndexQueue {
         if (lane === this.lanes.index && lane.jobs.length === 0) this.releaseIndexIdleWaiters();
         // A pause() waiting for quiet resolves once nothing is in flight, even if resume() came first.
         if (!this.isProcessing) this.releaseQuietWaiters();
+        this.stopWhenDrained();
       }
     }
   }
@@ -444,6 +447,7 @@ export class IndexQueue {
 
   /** Signal both drain loops to stop after their current jobs finish. */
   stop(): void {
+    this.draining = false;
     this.stopped = true;
     this.block?.setStopping();
     this.releaseResumeWaiters();
@@ -452,6 +456,16 @@ export class IndexQueue {
     this.lanes.summary.resolve?.();
     this.lanes.backfill.resolve?.();
     this.releaseIndexIdleWaiters();
+  }
+
+  /** After outside producers close, finish admitted jobs and their follow-ups. */
+  drainAndStop(): void {
+    this.draining = true;
+    this.stopWhenDrained();
+  }
+
+  private stopWhenDrained(): void {
+    if (this.draining && Object.values(this.lanes).every(lane => lane.inFlight === null && lane.jobs.length === 0)) this.stop();
   }
 
   /** True once `stop()` has been called; a running summary sweep reads it between documents. */

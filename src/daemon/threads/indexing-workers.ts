@@ -19,7 +19,7 @@ import type { MessagePort } from 'node:worker_threads';
 import { getLogger } from '../../shared/logger.js';
 import { pushToWorker } from './channel.js';
 import { IndexingBlock } from './indexing-block.js';
-import { INDEXING_DRAINED, INDEXING_STOP_OP } from './indexing-port.js';
+import { INDEXING_DRAINED, INDEXING_DRAIN_FAILED, INDEXING_STOP_OP } from './indexing-port.js';
 import { SUMMARY_PORT_OP } from './summary-link.js';
 import type { StatusBoard } from './status-board.js';
 import type { Supervisor } from './supervisor.js';
@@ -34,7 +34,7 @@ export interface IndexingWorkers {
 	/** Both workers ready (each first start, or its replacement). */
 	readonly ready: Promise<void>;
 	/** Stop the current code-indexing worker's queue and watcher; settles when it reports its drain, or exits. */
-	stop(): Promise<void>;
+	stop(drain?: boolean): Promise<void>;
 }
 
 export function startIndexingWorkers(workers: Supervisor, indexingBlock: SharedArrayBuffer, board?: Pick<StatusBoard, 'publish' | 'forget'>): IndexingWorkers {
@@ -84,17 +84,30 @@ export function startIndexingWorkers(workers: Supervisor, indexingBlock: SharedA
 
 	return {
 		ready: code.then(() => summary),
-		stop: () => new Promise<void>(resolve => {
+		stop: (drain = false) => new Promise<void>((resolve, reject) => {
 			workers.stop();
 			const current = workers.current(CODE_INDEXING_WORKER);
-			if (current === undefined) { resolve(); return; }
-			current.worker.on('message', m => {
-				if (m !== INDEXING_DRAINED) return;
-				log.info({ threadId: current.threadId }, 'shutdown: the code-indexing worker drained its queue');
-				resolve();
-			});
-			current.worker.once('exit', () => resolve());
-			pushToWorker(current.port, INDEXING_STOP_OP, null);
+			if (current === undefined) {
+				if (drain) reject(new Error('No indexing worker can confirm its queue drained'));
+				else resolve();
+				return;
+			}
+			const finish = (confirmed: boolean) => {
+				current.worker.off('message', message);
+				current.worker.off('exit', exited);
+				if (!confirmed && drain) reject(new Error('Indexing worker did not confirm its queue drained'));
+				else resolve();
+			};
+			const message = (m: unknown) => {
+				if (m === INDEXING_DRAINED) {
+					log.info({ threadId: current.threadId }, 'shutdown: the code-indexing worker drained its queue');
+					finish(true);
+				} else if (m === INDEXING_DRAIN_FAILED) finish(false);
+			};
+			const exited = () => finish(false);
+			current.worker.on('message', message);
+			current.worker.once('exit', exited);
+			pushToWorker(current.port, INDEXING_STOP_OP, drain ? 'drain' : null);
 		}),
 	};
 }

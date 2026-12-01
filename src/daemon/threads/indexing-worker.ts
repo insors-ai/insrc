@@ -31,7 +31,7 @@ import { IndexQueue } from '../queue.js';
 import { unattributedUnwritable, withCompleteness } from '../repo-completeness.js';
 import { directDispatch } from '../server.js';
 import type { RpcHandlers } from '../server.js';
-import { INDEXING_DRAINED, INDEXING_PORT, INDEXING_STOP_OP } from './indexing-port.js';
+import { INDEXING_DRAINED, INDEXING_DRAIN_FAILED, INDEXING_PORT, INDEXING_STOP_OP } from './indexing-port.js';
 import { MAINTENANCE_RUN_OP } from './main-services.js';
 import type { WorkerConnection } from './main-services.js';
 import { methodClasses } from './method-class.js';
@@ -166,13 +166,24 @@ const queueDone = queue.start(async job => {
 // Shutdown: stop the queue and the watcher, and report once both are done.
 // The watcher's close is awaited: a native watcher call still running when
 // the worker's environment is torn down aborts the whole process.
-hub.onPush(INDEXING_STOP_OP, async () => {
-	service.disposeSubsystemScheduler();
-	queue.stop();
-	summaries?.stop();
-	await watcher.close();
-	await queueDone;
-	parentPort!.postMessage(INDEXING_DRAINED);
+hub.onPush(INDEXING_STOP_OP, async mode => {
+	try {
+		service.disposeSubsystemScheduler();
+		if (mode === 'drain') {
+			await watcher.close();
+			queue.drainAndStop();
+		} else {
+			queue.stop();
+			summaries?.stop();
+			await watcher.close();
+		}
+		await queueDone;
+		if (mode === 'drain') summaries?.stop();
+		parentPort!.postMessage(INDEXING_DRAINED);
+	} catch (error) {
+		log.warn({ error }, 'could not confirm indexing queue shutdown');
+		parentPort!.postMessage(INDEXING_DRAIN_FAILED);
+	}
 });
 
 parentPort!.postMessage('worker-ready');

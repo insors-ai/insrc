@@ -328,6 +328,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	let indexer: RuntimeIndexer;
 	let startQueue: () => Promise<void>;
 	let stopIndexing: () => void;
+	let drainIndexing: () => Promise<void>;
 	let supervisor: Supervisor | undefined;
 	let sessionPool: SessionPool | undefined;
 	if (threadServices !== undefined && router !== undefined) {
@@ -367,6 +368,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		const queueStopped = new Promise<void>(resolve => { drained = resolve; });
 		startQueue = () => queueStopped;
 		stopIndexing = () => { void indexingWorkers.stop().then(drained); };
+		drainIndexing = async () => { await indexingWorkers.stop(true); drained(); };
 	} else {
 		const repos = await listRepos(db);
 		const watcher = new Watcher();
@@ -377,6 +379,11 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		indexer = indexerService;
 		startQueue = () => indexQueue.start(job => indexerService.runQueuedJob(job, () => indexerService.processJob(job)));
 		stopIndexing = () => { indexerService.disposeSubsystemScheduler(); indexQueue.stop(); void watcher.close(); };
+		drainIndexing = async () => {
+			indexerService.disposeSubsystemScheduler();
+			await watcher.close();
+			indexQueue.drainAndStop();
+		};
 	}
 
 	// 5b. Boot-time steering refresh — re-stamp the insrc:steering skeleton into
@@ -638,7 +645,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 			sessionPool?.stopSweeping();
 			// No new maintenance; one still waiting for its lock gives up (one compacting is waited for below).
 			void maintenance?.stop();
-			stopIndexing();
+			if (!boot) stopIndexing();
 			if (hostsSharedState) void disposeChatHandlers();
 			if (!boot) {
 				serverClosing = server.close();
@@ -691,6 +698,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		await Promise.allSettled(workerStarts);
 		if (ordinary) await ordinary;
 		stopBackgroundWork();
+		if (boot) await drainIndexing();
 		await queueDone;
 		if (boot) await boot.lease.closeResources(closeStores);
 		else await closeStores();

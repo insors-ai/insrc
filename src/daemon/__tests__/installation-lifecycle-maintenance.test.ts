@@ -14,6 +14,7 @@ const { MaintenanceController, DEFAULT_MAINTENANCE_CONFIG } = await import('../t
 const { ThreadServices } = await import('../threads/main-services.js');
 const { Router } = await import('../threads/router.js');
 const { methodClasses } = await import('../threads/method-class.js');
+const { IndexQueue } = await import('../queue.js');
 
 function rpc(path: string, method: string): Promise<{ result?: unknown; error?: string }> {
   return new Promise((resolve, reject) => {
@@ -106,4 +107,30 @@ test('the real maintenance lock and stalled worker do not block lifecycle RPC du
     await server.close();
     await f.cleanup();
   }
+});
+
+test('an indexing queue graceful stop finishes accepted indexed and summary work including queued follow-ups', async () => {
+  const queue = new IndexQueue();
+  queue.enqueue({ kind: 'full', repoPath: '/queued-one' });
+  queue.enqueue({ kind: 'full', repoPath: '/queued-two' });
+  queue.enqueue({ kind: 'reembed', repoPath: '/backfill' });
+  let release!: () => void, started!: () => void;
+  const firstJob = new Promise<void>(resolve => { started = resolve; });
+  const work = new Promise<void>(resolve => { release = resolve; });
+  const completed: string[] = [];
+  const drained = queue.start(async job => {
+    if (job.kind === 'full' && job.repoPath === '/queued-one') { started(); await work; }
+    if (job.kind === 'full' && job.repoPath === '/queued-two') queue.enqueue({ kind: 'doc-summarise-repo', repoPath: '/derived' });
+    completed.push('repoPath' in job ? job.repoPath : job.kind);
+  });
+  await firstJob;
+  queue.drainAndStop();
+  assert.equal(queue.isStopping, false);
+  assert.equal(completed.includes('/queued-two'), false);
+  release();
+  await drained;
+  assert.ok(completed.indexOf('/queued-one') < completed.indexOf('/queued-two'));
+  assert.ok(completed.indexOf('/queued-two') < completed.indexOf('/derived'));
+  assert.deepEqual([...completed].sort(), ['/backfill', '/derived', '/queued-one', '/queued-two']);
+  assert.equal(queue.isStopping, true);
 });

@@ -162,6 +162,7 @@ if (mode === '--dev-preparation-worker') {
         assert.equal(f.manager().inspect().snapshot.lastResult.phase,'ready');assert.equal(publications,1);
         await assert.rejects(f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'independent',action:'start'}),{code:'phase-conflict'});
       } else if (scenario === 'pinned') {
+        assert.deepEqual(f.state.migrations, [], 'first install runs no migration hooks');
         await advance(2);const shown=await f.manager().checkUpgrade(), before=readFileSync(join(home,'install/controller.json'),'utf8');
         await advance(3);
         await assert.rejects(f.manager().execute({protocolVersion:1,installationId:'fixture',operationId:'stale',action:'upgrade',acceptedOfferId:shown.offerId}),{code:'offer-stale'});
@@ -173,8 +174,10 @@ if (mode === '--dev-preparation-worker') {
         const upgraded=await f.manager().execute(request);assert.equal(upgraded.state.phase,'ready',upgraded.state.message);
         const final=await f.port.open(f.location,accepted.releaseId);assert.equal(final.manifest.sourceCommit,accepted.sourceCommit);
         assert.notEqual(final.manifest.sourceCommit,(await git(['rev-parse','HEAD'],repository)).text.trim());
-        assert.equal(publications,2);assert.equal(f.state.shutdowns.length,1);assert.equal(f.state.migrations.length,2);
-        await f.manager().execute(request);assert.equal(publications,2);assert.equal(f.state.migrations.length,2);
+        assert.equal(publications,2);assert.equal(f.state.shutdowns.length,1);
+        assert.deepEqual(f.state.migrations.map(({operationId})=>operationId),['upgrade']);
+        await f.manager().execute(request);assert.equal(publications,2);
+        assert.deepEqual(f.state.migrations.map(({operationId})=>operationId),['upgrade']);
       } else {
         // Installed opening is independent of the source checkout and original
         // adapter cache. Only a future upgrade needs retained-source preflight.

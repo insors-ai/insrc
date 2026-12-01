@@ -1651,3 +1651,29 @@ test('createVerifiedStore: replay authority on equal markers uses the persisted 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut69-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const retained = store.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(retained); // local [q, old], no marker
+    // Persist a replay replacement with replayFrom=1 into the same destination.
+    const fresh = store.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // Now ordinarily save the RETAINED stale object (no marker, no opts).
+    store.save(retained);
+    const texts = (): string[] => createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new'], 'the destination marker cut the stale supplied copy — the discarded old row is not resurrected');
+    assert.deepEqual(store.get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'reads agree');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

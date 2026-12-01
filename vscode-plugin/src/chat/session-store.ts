@@ -1128,13 +1128,21 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         const wcut = [opts?.replaceFrom, session.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
         const cut = wcut.length > 0 ? Math.min(...wcut) : undefined;
         const eligible = cut !== undefined ? cur.transcript.slice(0, Math.max(0, cut)) : cur.transcript;
-        const extra = surplusRows(eligible, session.transcript);
-        if (extra.length > 0) {
+        // Symmetrically, the DESTINATION's own persisted marker makes the destination authoritative:
+        // a supplied object WITHOUT a marker is the other copy, and its rows at/after that marker
+        // are the discarded stale segment — they are dropped before the union, never resurrected.
+        const curMark = cur.observerCheckpoint?.replayFrom;
+        const sessionRows =
+          curMark !== undefined && session.observerCheckpoint?.replayFrom === undefined
+            ? session.transcript.slice(0, Math.max(0, curMark))
+            : session.transcript;
+        const extra = surplusRows(eligible, sessionRows);
+        if (extra.length > 0 || sessionRows.length !== session.transcript.length) {
           // The caller's object gains the destination-surplus rows (a merge, not a collapse), and
           // IT is saved: repeated saves of the same object then hit the lastSaved fast path and
           // the destination's tracked fast path — no repeated O(transcript) reconciliation or
           // whole-file rewrite.
-          session.transcript = [...session.transcript, ...extra];
+          session.transcript = [...sessionRows, ...extra];
         }
         s.save(session, opts);
         lastSaved.set(session.id, { dest: s, obj: session });

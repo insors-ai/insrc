@@ -1,0 +1,33 @@
+{
+  "artifact": "HLD-2846f076fd5f785f",
+  "revision": 8,
+  "status": "draft-awaiting-human-approval",
+  "scope": "Narrow S001-owned root-empty-paragraph compatibility permission for still-open S004 task5; no product admission-policy change implemented.",
+  "checks": {
+    "sharedContractsUnchanged": true,
+    "allTenStoryOwnersAndDependenciesUnchanged": true,
+    "structuredVisualDefinitionsUnchanged": true,
+    "newCitationFilesExist": true,
+    "sourceEqualityHostAuthorityLimitsRetained": true,
+    "s004T1ToT4HistoricalPassesRetained": true,
+    "s003OverrideFailuresRetained": true,
+    "newRepresentationRequiresDetailedLLDAndPLANApproval": true
+  },
+  "visualInspection": {
+    "browser": "/usr/bin/google-chrome",
+    "allThreePagesRender": true,
+    "sequenceAndComponentFitActionVerified": true,
+    "sourceFilesUnmodifiedByInspection": true,
+    "screenshots": [
+      "/tmp/.insrc/hld8-ux-mock.png",
+      "/tmp/.insrc/hld8-sequence-diagram-fit.png",
+      "/tmp/.insrc/hld8-component-dependency-fit.png"
+    ],
+    "initialMissingBinaryAttempt": "/usr/bin/chromium unavailable; actual installed Chrome selected and all renders exited0.",
+    "limit": "Static HLD companion rendering, not product UX/native feature qualification."
+  },
+  "continuation": {
+    "storyDesignPausedAfterContext": "NemrMf5ib39-PbW6nOwe5A",
+    "reason": "HLD ownership permission must be approved first; then restart S004 detailed design against newly approved HLD, refresh PLAN and obtain human approvals before implementing task5."
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t6",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Newest-first dates and canonical timestamps remain visible/searchable; accurate entry counts and final Undated reflect current projection; bottom create icon remains after all sections.",
+        "satisfied": true,
+        "evidence": "The scanner enforces newest-first source order. Decorations supplement canonical headings without rewriting document text; counts use current day.entries.length and undated.count. Undated is appended last, and the existing bottom creation button remains after editorRoot. Guard-browser assertions verify rendered canonical timestamps and exact Find offsets."
+      },
+      {
+        "check": "Day buttons have correct names/aria-expanded and Enter/Space behavior; default expanded and surviving toggles are pane-local, cleared on replacement/invalid/dispose.",
+        "satisfied": true,
+        "evidence": "scratch-dated-view.ts creates native buttons with full-date/count accessible names and aria-expanded. Each instance owns its collapsed Set, filters surviving keys, and clears preferences on replacement, invalid structure and disposal. The browser test drives trusted Enter/Space activation and checks pane isolation and surviving preferences."
+      },
+      {
+        "check": "Collapse never changes PM source/selection/history/proof/save; refuse hiding active editable caret/NodeSelection/noncollapsed selection/IME and make hidden bodies inaccessible for pointer/keyboard/Send.",
+        "satisfied": true,
+        "evidence": "Collapse publishes decorations through a metadata-only transaction with addToHistory:false. Selection/composition checks run before collapse and again before publication. Hidden nodes receive display:none, aria-hidden and inert; hidden intervals feed edit and Send guards. Browser assertions cover document/selection identity, absent source/proof/save frames, caret/NodeSelection/selection/IME refusal, hidden edits, Tab and mixed-range Send exclusion."
+      },
+      {
+        "check": "Pending invalid or stale projection removes hiding and shows actionable current status without second user-selectable view or silent source normalization.",
+        "satisfied": false,
+        "evidence": "Hiding is removed, but pending/stale status is missing. scratch-editor-webview.ts:94 only toggles the scratch-dated-pending class and updates consumers; that class has no presentation rule. scratch-dated-view.ts:36-43 announces only invalid shapes, while line 82 silently returns for missing/stale shapes. A clean external replacement therefore has no actionable pending status. Projection failures are also swallowed at scratch-dated-projection.ts:80-83. The browser fixture checks pending hiding removal at line 82 but never asserts pending status."
+      },
+      {
+        "check": "integration: DayCollapseA11y",
+        "satisfied": true,
+        "evidence": "All three daemon-listed test cases exist and exercise their named subjects through production browser bundles. DayCollapseA11y includes trusted keyboard activation and collapse safety assertions; the creation and guard fixtures cover verified creation, source/history fences, forged/hidden edits and recovery. Their passing results are supplied by the daemon, but they omit the pending-status defect."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Task commit bab485c9e stays within the pane-collapse surface and qualification evidence, but the required actionable pending/stale projection status is absent.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10850,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-cBS1FW/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-cBGIMG/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts\n/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-wpUt1M/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 7191,
+        "outputTail": "TAP version 13\n# Subtest: day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe\nok 1 - day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe\n  ---\n  duration_ms: 2050.152848\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2052.429147\n",
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-cBS1FW/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2055,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-creation-browser.test.ts.1796150096086.264479.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-cBGIMG/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2707,
+            "titles": [
+              {
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-guard.test.ts.1796150098799.264479.tap"
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+            "command": "/home/subho/.nvm/versions/node/v22.22.1/bin/node /home/subho/work/dev/insors/insrc/node_modules/tsx/dist/cli.mjs --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-wpUt1M/report.tap vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2429,
+            "titles": [
+              {
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.1796150101233.264479.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "DayCollapseA11y",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#439: recorded 0, posted 0"
+}

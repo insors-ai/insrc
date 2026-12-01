@@ -1417,3 +1417,29 @@ test('file store: the marker OWNER keeps multiplicity on an identical append and
   assert.equal(fake.ops('writeText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save appended, not whole-wrote, the rows file');
   assert.equal(fake.ops('appendText').filter((c) => c.path === rowsPath(s.id)).length, 1, 'exactly one append of the single new row');
 });
+
+test('file store: marker ownership lapses after an external writer replaces the post-marker rows — the stale owner is cut too', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held);
+  // Store A itself performs the replay cut: disk [q, old], head marker replayFrom=1, A owns the marker.
+  held.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  held.transcript[1] = { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' };
+  a.save(held, { replaceFrom: 1 });
+  // Store B replaces the post-marker row at the SAME marker: disk [q, new].
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 });
+  // A appends z and saves: ownership lapsed (disk changed since A's write) — A's copy is cut.
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' });
+  a.save(held);
+  const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk, ['q', 'new', 'z'], 'the externally-replaced row wins; the stale owner\'s old is NOT resurrected, fresh z appends');
+});

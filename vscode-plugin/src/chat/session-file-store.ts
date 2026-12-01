@@ -465,14 +465,21 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // marker is cut. An explicit opts.replaceFrom, or an incoming marker EARLIER than the head's,
     // stays authoritative over the persisted marker.
     const headMark = (existingHead as ChatSession | undefined)?.observerCheckpoint?.replayFrom;
+    // The marker owner's exemption holds only while NO external writer touched the rows file since
+    // this object's last write — otherwise another window may have replaced the post-marker rows
+    // (same marker), and the owner copy is then just another stale copy that must be cut.
+    const tInc = tracked.get(incoming);
+    const rowsStatInc = fs.stat(p0.rows);
+    const ownedCurrent =
+      tInc !== undefined && rowsStatInc !== undefined && (rowsStatInc.size ?? 0) === tInc.bytes && rowsStatInc.mtimeMs === tInc.mtimeMs;
     const markerGoverns =
       opts?.replaceFrom === undefined &&
       opts?.reconciled !== true && // createVerifiedStore already applied marker authority
-      markerOwned.get(incoming) !== headMark && // the marker owner's own rows are authoritative
+      !(ownedCurrent && markerOwned.get(incoming) === headMark) && // only a CURRENT marker owner is exempt
       headMark !== undefined &&
       (incomingMark === undefined || incomingMark >= headMark) &&
       incoming.transcript.length > headMark;
-    const base = markerGoverns ? tracked.get(incoming)?.count : undefined;
+    const base = markerGoverns ? tInc?.count : undefined;
     const cutFreshFrom =
       markerGoverns && (base === undefined || base > headMark) ? (base === undefined ? incoming.transcript.length : Math.max(headMark, base)) : undefined;
     let s = mergeActiveChatFields(cutFreshFrom !== undefined ? { ...incoming } : incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
@@ -538,6 +545,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // changed (an equal-byte replacement rewrites content without changing size).
         if (t !== undefined && (onDisk > t.bytes || (rowsStat !== undefined && rowsStat.mtimeMs !== t.mtimeMs))) {
           stale.add(s);
+          markerOwned.delete(s); // an external writer invalidated this object's marker ownership
           if (cache.get(s.id)?.session === s) cache.delete(s.id);
         }
         // Reconcile the WHOLE object against the disk content by OCCURRENCE COUNT (not a set):

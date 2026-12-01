@@ -155,6 +155,32 @@ export type ClosureCoverage =
 	| { readonly covered: true }
 	| { readonly covered: false; readonly missing: readonly string[] };
 
+/** The lines of a requirements file as pip reads them: a line ending in a trailing
+ *  '\' is joined with the physical line that follows it -- a '-r' directive split
+ *  that way names one reference, not a path ending in '\'. */
+export function requirementsLogicalLines(content: string): string[] {
+	return content.split('\n').map(line => line.endsWith('\r') ? line.slice(0, -1) : line).reduce<string[]>((lines, raw) => {
+		const prev = lines.at(-1);
+		if (prev !== undefined && prev.endsWith('\\')) {
+			lines[lines.length - 1] = prev.slice(0, -1) + raw;
+		} else {
+			lines.push(raw);
+		}
+		return lines;
+	}, []);
+}
+
+/** The file a `-r` / `-c` line names. pip accepts `-r file`, the glued `-rfile`
+ *  form, and `--requirement file` / `--requirement=file` (same for -c /
+ *  --constraint); a trailing ` # note` is not part of the path. */
+export function requirementsReference(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string } | undefined {
+	const m = /^\s*(?:-([rc])\s*|--(requirement|constraint)(?:\s+|=))(\S.*)$/.exec(line);
+	if (m?.[3] === undefined) { return undefined; }
+	const path = m[3].replace(/\s+#.*$/, '').trim();
+	if (path.length === 0) { return undefined; }
+	return { kind: m[1] === 'c' || m[2] === 'constraint' ? 'constraint' : 'requirement', path };
+}
+
 /** A requirements.txt-shaped file's own nested `-r <file>` / `-c <file>`
  *  references, resolved recursively and relative to the referencing file's
  *  own directory (pip's own convention). Re-reads from disk on every call --
@@ -169,32 +195,10 @@ function resolveRequirementsClosure(file: string, seen: Set<string>): string[] {
 	} catch {
 		return result;
 	}
-	// pip joins a line ending in a trailing '\' with the physical line that
-	// follows it before parsing -- a '-r' directive split across lines with a
-	// line-continuation backslash names one logical reference, not a literal
-	// path ending in '\'.
-	const logicalLines = content.split('\n').map(line => line.endsWith('\r') ? line.slice(0, -1) : line).reduce<string[]>((lines, raw) => {
-		const prev = lines.at(-1);
-		if (prev !== undefined && prev.endsWith('\\')) {
-			lines[lines.length - 1] = prev.slice(0, -1) + raw;
-		} else {
-			lines.push(raw);
-		}
-		return lines;
-	}, []);
-	for (const line of logicalLines) {
-		// pip accepts `-r file`, the glued `-rfile` form, and the long forms
-		// `--requirement file`/`--requirement=file` (same for -c/--constraint).
-		const m = /^\s*(?:-(?:r|c)\s*|--(?:requirement|constraint)(?:\s+|=))(\S.*)$/.exec(line);
-		if (m?.[1] !== undefined) {
-			// requirements.txt allows a trailing inline comment on any line
-			// (` # note`); strip it before treating the remainder as the path,
-			// so e.g. `-r more.txt  # dev deps` resolves to `more.txt`, not the
-			// literal, nonexistent `more.txt  # dev deps`.
-			const ref = m[1].replace(/\s+#.*$/, '').trim();
-			if (ref.length > 0) {
-				result.push(...resolveRequirementsClosure(resolve(dirname(file), ref), seen));
-			}
+	for (const line of requirementsLogicalLines(content)) {
+		const reference = requirementsReference(line);
+		if (reference !== undefined) {
+			result.push(...resolveRequirementsClosure(resolve(dirname(file), reference.path), seen));
 		}
 	}
 	return result;

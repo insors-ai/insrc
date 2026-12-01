@@ -9,14 +9,20 @@
  * For pipenv/poetry, generates a requirementsPath from Pipfile.lock/poetry.lock
  * containing only plain-PyPI-sourced, faithfully-representable entries -- a
  * git/path/url-sourced (or otherwise non-default-source) entry is excluded and
- * recorded as a non-standard-source gap. For plain pip, requirements.txt is
- * used directly and never rewritten; an entry that is not an exact pin is
- * recorded as version-uncertain.
+ * recorded as a non-standard-source gap. For plain pip, the same kind of file is
+ * generated from requirements.txt and the files it includes with -r.
+ *
+ * pip treats a requirements line as an instruction: a local path or address is
+ * built (running its code) and an option redirects where packages come from. The
+ * repository under review writes these files, so a generated file holds ONLY
+ * lines this module composed from a checked name and a checked exact version
+ * (ISSUE-4070496962fd438d); everything else is recorded, never passed on.
  */
 
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+
+import { requirementsLogicalLines, requirementsReference } from './dependency-advisories.js';
 
 export interface LockfileExportResult {
 	readonly requirementsPath: string;
@@ -29,6 +35,31 @@ export interface LockfileExportResult {
 	 *  rejection merely because pip-audit returned the same package under a
 	 *  differently-spelled (but equivalent) name. */
 	readonly includedNames: ReadonlySet<string>;
+}
+
+/** A PEP 508 distribution name. */
+const NAME = '[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?';
+/** One exact version: starts with a digit (after an optional 'v') and holds only
+ *  the characters PEP 440 uses -- no space, wildcard, marker, path or address. */
+const VERSION = 'v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?';
+const NAME_ONLY = new RegExp(`^${NAME}$`);
+const VERSION_ONLY = new RegExp(`^${VERSION}$`);
+const PIPENV_PIN = new RegExp(`^==\\s*(${VERSION})$`);
+const PIP_PIN = new RegExp(`^(${NAME})\\s*(?:\\[[A-Za-z0-9._, -]*\\])?\\s*==\\s*(${VERSION})$`);
+const MAX_SHOWN = 80;
+
+/** Repository text as it may appear in a note: one line, shortened. */
+function shown(text: string): string {
+	const flat = text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
+	return flat.length > MAX_SHOWN ? `${flat.slice(0, MAX_SHOWN)}...` : flat;
+}
+
+/** Writes the checked pins, one per line, into a new requirements.txt in `outDir`. */
+function writePins(outDir: string, pins: readonly { readonly name: string; readonly version: string }[], unresolvedDependencies: readonly string[]): LockfileExportResult {
+	const requirementsPath = join(outDir, 'requirements.txt');
+	// 'wx': never write through a file or link already standing there.
+	writeFileSync(requirementsPath, pins.map(p => `${p.name}==${p.version}\n`).join(''), { flag: 'wx' });
+	return { requirementsPath, unresolvedDependencies, includedNames: new Set(pins.map(p => normalizePythonPackageName(p.name))) };
 }
 
 /** PEP 503's own name-normalization rule (the one pip/PyPI/pip-audit
@@ -75,9 +106,13 @@ function parsePoetryLock(content: string): PoetryPackage[] {
 	let inSourceSection = false;
 
 	const flush = (): void => {
-		if (current?.name !== undefined && current.version !== undefined) {
-			packages.push({ name: current.name, version: current.version, excluded: current.excluded, excludedReason: current.excludedReason });
-		}
+		if (current === undefined) { return; }
+		const complete = current.name !== undefined && current.version !== undefined;
+		packages.push({
+			name: current.name ?? '(unnamed package)', version: current.version ?? '',
+			excluded: current.excluded || !complete,
+			excludedReason: current.excluded ? current.excludedReason : complete ? '' : 'no readable name and version',
+		});
 	};
 	const exclude = (reason: string): void => {
 		if (current !== undefined && !current.excluded) { current.excluded = true; current.excludedReason = reason; }
@@ -193,42 +228,102 @@ function parsePipfileLock(content: string): PipenvPackage[] {
 }
 
 /**
- * Generates a fresh, per-call-unique requirements.txt from `manager`'s
- * lockfile in manifestDir, containing only plain-PyPI-sourced, exactly-locked
- * entries. Every excluded (non-standard-source) entry is recorded in
- * unresolvedDependencies rather than silently dropped.
+ * Writes `outDir`/requirements.txt from `manager`'s lockfile in manifestDir,
+ * holding only plain-PyPI-sourced, exactly-locked entries whose name and version
+ * have the allowed form. Every other entry is recorded in unresolvedDependencies
+ * rather than silently dropped. `outDir` must lie outside the reviewed repository.
  */
-export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir: string): LockfileExportResult {
+export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir: string, outDir: string): LockfileExportResult {
 	const lockFile = manager === 'poetry' ? join(manifestDir, 'poetry.lock') : join(manifestDir, 'Pipfile.lock');
 	const content = readFileSync(lockFile, 'utf8');
-	const lines: string[] = [];
+	const pins: { name: string; version: string }[] = [];
 	const unresolvedDependencies: string[] = [];
-	const includedNames = new Set<string>();
+	const exclude = (name: string, reason: string): void => {
+		unresolvedDependencies.push(`${shown(name)}: ${reason} -- excluded from generated requirements export`);
+	};
+	const add = (name: string, version: string | undefined): void => {
+		if (!NAME_ONLY.test(name)) { exclude(name, 'not an allowed package name'); }
+		else if (version === undefined || !VERSION_ONLY.test(version)) { exclude(name, 'not an exact version'); }
+		else { pins.push({ name, version }); }
+	};
 
 	if (manager === 'poetry') {
 		for (const pkg of parsePoetryLock(content)) {
-			if (pkg.excluded) {
-				unresolvedDependencies.push(`${pkg.name}: ${pkg.excludedReason} -- excluded from generated requirements export`);
-				continue;
-			}
-			lines.push(`${pkg.name}==${pkg.version}`);
-			includedNames.add(normalizePythonPackageName(pkg.name));
+			if (pkg.excluded) { exclude(pkg.name, pkg.excludedReason); } else { add(pkg.name, pkg.version); }
 		}
 	} else {
 		for (const pkg of parsePipfileLock(content)) {
-			if (pkg.excluded || pkg.spec === undefined) {
-				unresolvedDependencies.push(`${pkg.name}: ${pkg.excludedReason || 'non-standard source (not plain PyPI)'} -- excluded from generated requirements export`);
-				continue;
-			}
-			lines.push(`${pkg.name}${pkg.spec}`);
-			includedNames.add(normalizePythonPackageName(pkg.name));
+			if (pkg.excluded || pkg.spec === undefined) { exclude(pkg.name, pkg.excludedReason || 'non-standard source (not plain PyPI)'); }
+			else { add(pkg.name, PIPENV_PIN.exec(pkg.spec)?.[1]); }
 		}
 	}
 
-	const dir = mkdtempSync(join(tmpdir(), 'insrc-requirements-export-'));
-	const requirementsPath = join(dir, 'requirements.txt');
-	writeFileSync(requirementsPath, lines.length > 0 ? `${lines.join('\n')}\n` : '');
-	return { requirementsPath, unresolvedDependencies, includedNames };
+	return writePins(outDir, pins, unresolvedDependencies);
+}
+
+/**
+ * Writes `outDir`/requirements.txt from plain pip's requirements.txt in
+ * manifestDir and every file it includes with -r, keeping exact pins only (extras,
+ * hashes and trailing comments dropped). Ranges, markers, addresses, local paths,
+ * options and editable entries are recorded, never written; a note says that
+ * transitive dependencies were not resolved. A note names an entry by file, line
+ * and package name only, so an address or credential in it is never repeated.
+ * Throws when requirements.txt itself cannot be read.
+ */
+export function generatePipRequirementsExport(manifestDir: string, outDir: string): LockfileExportResult {
+	const pins: { name: string; version: string }[] = [];
+	const unresolvedDependencies: string[] = [];
+	const seen = new Set<string>();
+
+	const read = (file: string, content: string): void => {
+		seen.add(file);
+		const shownFile = shown(relative(manifestDir, file) || basename(file));
+		requirementsLogicalLines(content).forEach((raw, index) => {
+			const line = raw.replace(/(^|\s)#.*$/, '').trim();
+			if (line.length === 0) { return; }
+			const where = `${shownFile} entry ${index + 1}`;
+			const reference = requirementsReference(line);
+			if (reference?.kind === 'requirement') {
+				const included = resolve(dirname(file), reference.path);
+				if (seen.has(included)) { return; }
+				let text: string;
+				try {
+					text = readFileSync(included, 'utf8');
+				} catch {
+					unresolvedDependencies.push(`${where}: the included file could not be read -- not audited`);
+					return;
+				}
+				read(included, text);
+				return;
+			}
+			if (line.startsWith('-')) {
+				const option = /^(--?[A-Za-z][A-Za-z-]*)/.exec(line)?.[1] ?? 'an option';
+				unresolvedDependencies.push(`${where}: ${shown(option)} not applied -- not audited`);
+				return;
+			}
+			const requirement = line.replace(/\s--hash(?:=|\s+)\S+/g, '').trim();
+			const pin = PIP_PIN.exec(requirement);
+			if (pin?.[1] !== undefined && pin[2] !== undefined) {
+				pins.push({ name: pin[1], version: pin[2] });
+				return;
+			}
+			// A leading name is only a package name when a specifier, extras, marker or ' @ ' follows it.
+			const name = new RegExp(`^(${NAME})(?=\\s*(?:$|[\\[<>=!~;]|@\\s))`).exec(requirement)?.[1];
+			if (name === undefined) {
+				unresolvedDependencies.push(`${where}: an address or local path -- not audited`);
+				return;
+			}
+			const reason = requirement.includes(';') ? 'has an environment marker'
+				: /^[^<>=!~]*@/.test(requirement) ? 'names an address'
+				: 'version-uncertain';
+			unresolvedDependencies.push(`${shown(name)}: ${reason} (${where}) -- not audited`);
+		});
+	};
+
+	const root = join(manifestDir, 'requirements.txt');
+	read(root, readFileSync(root, 'utf8'));
+	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
+	return writePins(outDir, pins, unresolvedDependencies);
 }
 
 /**

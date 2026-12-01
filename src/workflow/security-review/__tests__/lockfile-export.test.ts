@@ -10,11 +10,11 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { findVersionUncertainPipRequirements, generateLockfileExport } from '../lockfile-export.js';
+import { findVersionUncertainPipRequirements, generateLockfileExport, generatePipRequirementsExport } from '../lockfile-export.js';
 
 function tmpDir(): string {
 	return mkdtempSync(join(tmpdir(), 'insrc-lockfile-export-'));
@@ -46,7 +46,7 @@ test('generateLockfileExport(poetry): a poetry.lock entry with a git/path/url so
 	const dir = tmpDir();
 	try {
 		writeFileSync(join(dir, 'poetry.lock'), POETRY_LOCK);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('mylib'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('mylib')), JSON.stringify(unresolvedDependencies));
@@ -59,7 +59,7 @@ test('generateLockfileExport(poetry): a poetry.lock entry with an exact PyPI pin
 	const dir = tmpDir();
 	try {
 		writeFileSync(join(dir, 'poetry.lock'), POETRY_LOCK);
-		const { requirementsPath } = generateLockfileExport('poetry', dir);
+		const { requirementsPath } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(generated.includes('requests==2.25.1'), generated);
 	} finally {
@@ -99,7 +99,7 @@ type = 'git'
 url = 'https://github.com/example/mylib.git'
 `;
 		writeFileSync(join(dir, 'poetry.lock'), lock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('mylib'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('mylib')), JSON.stringify(unresolvedDependencies));
@@ -126,7 +126,7 @@ type = "git"
 url = "https://github.com/example/mylib.git"
 `;
 		writeFileSync(join(dir, 'poetry.lock'), lock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('mylib'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('mylib')), JSON.stringify(unresolvedDependencies));
@@ -149,7 +149,7 @@ version = "0.4.4"
 markers = "sys_platform == 'win32'"
 `;
 		writeFileSync(join(dir, 'poetry.lock'), lock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('colorama'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('colorama')), JSON.stringify(unresolvedDependencies));
@@ -167,7 +167,7 @@ test("generateLockfileExport(pipenv): an entry whose 'index' resolves (via _meta
 			default: { requests: { version: '==2.25.1', index: 'pypi', hashes: [] } },
 		});
 		writeFileSync(join(dir, 'Pipfile.lock'), pipfileLock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(generated.includes('requests==2.25.1'), generated);
 		assert.deepEqual(unresolvedDependencies, []);
@@ -184,7 +184,7 @@ test("generateLockfileExport(pipenv): an entry whose 'index' resolves to a DIFFE
 			default: { privatepkg: { version: '==1.0.0', index: 'internal', hashes: [] } },
 		});
 		writeFileSync(join(dir, 'Pipfile.lock'), pipfileLock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('privatepkg'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('privatepkg')), JSON.stringify(unresolvedDependencies));
@@ -203,7 +203,7 @@ test("generateLockfileExport(pipenv): a Pipfile.lock entry with both a 'url' and
 			},
 		});
 		writeFileSync(join(dir, 'Pipfile.lock'), pipfileLock);
-		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir);
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir, dir);
 		const generated = readFileSync(requirementsPath, 'utf8');
 		assert.ok(!generated.includes('wheel'), generated);
 		assert.ok(unresolvedDependencies.some(d => d.includes('wheel')), JSON.stringify(unresolvedDependencies));
@@ -222,5 +222,129 @@ test("findVersionUncertainPipRequirements: a pip 'wildcard match' pin (e.g. '==2
 		assert.ok(uncertain.some(d => d.includes('django')), JSON.stringify(uncertain));
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+// --- only checked exact pins (ISSUE-4070496962fd438d) --------------------------
+
+/** A manifest folder and a separate output folder. */
+function folders(): { root: string; manifest: string; out: string } {
+	const root = tmpDir();
+	const manifest = join(root, 'project');
+	const out = join(root, 'out');
+	mkdirSync(manifest);
+	mkdirSync(out);
+	return { root, manifest, out };
+}
+
+test('a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note', () => {
+	const { root, manifest, out } = folders();
+	try {
+		const requirements = [
+			'# comment',
+			'requests==2.25.1',
+			'flask [async] == 2.0.0  # trailing comment',
+			'Django==4.2.1 \\',
+			'    --hash=sha256:aaaa \\',
+			'    --hash sha256:bbbb',
+			'numpy>=1.20',
+			'six==1.*',
+			'colorama==0.4.4; sys_platform == "win32"',
+			'./localpkg',
+			'/abs/localpkg',
+			'localdir/',
+			'git+https://user:secret-token@host.example/repo.git',
+			'https://user:secret-token@host.example/pkg.tar.gz',
+			'privatelib @ https://user:secret-token@host.example/privatelib.tar.gz',
+			'--index-url https://user:secret-token@host.example/simple',
+			'--extra-index-url=https://host.example/simple',
+			'-e ./editable',
+			'-c constraints.txt',
+			'--find-links ./wheels',
+			'evil==1.0 --config-settings=x=y',
+			'requests===2.25.1',
+			'-r more.txt  # included',
+			'-rmissing.txt',
+		].join('\n');
+		writeFileSync(join(manifest, 'requirements.txt'), requirements);
+		writeFileSync(join(manifest, 'constraints.txt'), 'fromconstraint==9.9\n');
+		mkdirSync(join(manifest, 'sub'));
+		writeFileSync(join(manifest, 'more.txt'), 'included==1.2.3\r\n--requirement=sub/deeper.txt\r\n');
+		writeFileSync(join(manifest, 'sub', 'deeper.txt'), 'deeper==0.1.0\n-r ../more.txt\n./nested-local\n');
+
+		const result = generatePipRequirementsExport(manifest, out);
+
+		assert.equal(result.requirementsPath, join(out, 'requirements.txt'));
+		assert.equal(readFileSync(result.requirementsPath, 'utf8'),
+			'requests==2.25.1\nflask==2.0.0\nDjango==4.2.1\nincluded==1.2.3\ndeeper==0.1.0\n');
+		assert.deepEqual([...result.includedNames].sort(), ['deeper', 'django', 'flask', 'included', 'requests']);
+		assert.deepEqual(readdirSync(out), ['requirements.txt']);
+		assert.equal(readFileSync(join(manifest, 'requirements.txt'), 'utf8'), requirements, 'the repository file is never rewritten');
+
+		const notes = result.unresolvedDependencies;
+		const has = (pattern: RegExp): boolean => notes.some(n => pattern.test(n));
+		for (const pattern of [
+			/^numpy: version-uncertain/, /^six: version-uncertain/, /^colorama: has an environment marker/,
+			/^privatelib: names an address/, /^requests: version-uncertain/,
+			/--index-url not applied/, /--extra-index-url not applied/, /-e not applied/, /-c not applied/, /--find-links not applied/,
+			/evil: version-uncertain/, /included file could not be read/, /transitive dependencies were not resolved/,
+		]) { assert.ok(has(pattern), `${pattern} in ${JSON.stringify(notes, null, 1)}`); }
+		// ./localpkg, /abs/localpkg, localdir/, git+..., https://... and the nested ./nested-local.
+		assert.equal(notes.filter(n => /an address or local path/.test(n)).length, 6, JSON.stringify(notes, null, 1));
+		assert.ok(has(/^sub\/deeper\.txt entry 3: /), 'a note names the file and entry');
+		assert.equal(notes.some(n => /secret-token|host\.example/.test(n)), false, 'no address or credential is repeated');
+		assert.equal(notes.some(n => /fromconstraint/.test(n)), false);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test('a poetry or Pipfile lock entry with a line break or path in its name or version adds no line', () => {
+	const { root, manifest, out } = folders();
+	try {
+		const hostile = ['x\n./localpkg', './localpkg', 'a b', 'pkg #', 'https://host.example/pkg', '-e', 'pkg;os'];
+		const badVersions = ['==1.0\n./localpkg', '==1.0 --index-url=x', '>=1.0', '==./localpkg', '==https://host.example/x', '==1.*', '===1.0', ''];
+		const entries: Record<string, { version: string }> = { good: { version: '==1.2.3' } };
+		for (const name of hostile) { entries[name] = { version: '==1.0' }; }
+		badVersions.forEach((version, i) => { entries[`bad${i}`] = { version }; });
+		writeFileSync(join(manifest, 'Pipfile.lock'), JSON.stringify({ default: entries, develop: { broken: null } }));
+
+		const pipenv = generateLockfileExport('pipenv', manifest, out);
+		assert.equal(readFileSync(pipenv.requirementsPath, 'utf8'), 'good==1.2.3\n');
+		assert.deepEqual([...pipenv.includedNames], ['good']);
+		assert.equal(pipenv.unresolvedDependencies.length, hostile.length + badVersions.length);
+		assert.equal(pipenv.unresolvedDependencies.some(n => n.includes('\n')), false, 'a note stays on one line');
+
+		const poetryOut = join(root, 'poetry-out');
+		mkdirSync(poetryOut);
+		writeFileSync(join(manifest, 'poetry.lock'), [
+			'[[package]]', 'name = "good"', 'version = "1.2.3"',
+			'[[package]]', "name = './localpkg'", 'version = "1.0"',
+			'[[package]]', 'name = "a b"', 'version = "1.0"',
+			'[[package]]', 'name = "pathversion"', 'version = "1.0 ./localpkg"',
+			'[[package]]', 'name = "urlversion"', 'version = "https://host.example/x"',
+			'[[package]]', 'name = """', './localpkg', '"""', 'version = "1.0"',
+			'[[package]]', 'name = "noversion"',
+		].join('\n'));
+		const poetry = generateLockfileExport('poetry', manifest, poetryOut);
+		assert.equal(readFileSync(poetry.requirementsPath, 'utf8'), 'good==1.2.3\n');
+		assert.equal(poetry.unresolvedDependencies.length, 6, JSON.stringify(poetry.unresolvedDependencies));
+		assert.ok(poetry.unresolvedDependencies.some(n => n.startsWith('noversion: ')), 'an incomplete entry is recorded');
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test('an export never writes through a file or link already in the output folder', () => {
+	const { root, manifest, out } = folders();
+	try {
+		writeFileSync(join(manifest, 'requirements.txt'), 'requests==2.25.1\n');
+		const elsewhere = join(root, 'elsewhere.txt');
+		writeFileSync(elsewhere, 'untouched\n');
+		symlinkSync(elsewhere, join(out, 'requirements.txt'));
+		assert.throws(() => generatePipRequirementsExport(manifest, out), /EEXIST/);
+		assert.equal(readFileSync(elsewhere, 'utf8'), 'untouched\n');
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });

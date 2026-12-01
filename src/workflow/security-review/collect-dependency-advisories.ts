@@ -15,8 +15,9 @@
  * is involved (HLD s2).
  */
 
-import { dirname, join, relative } from 'node:path';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { satisfies as semverSatisfies, valid as semverValid, validRange as semverValidRange } from 'semver';
 
 import { pkgAuditTool, type Manager } from '../../daemon/tools/builtins/pkg/index.js';
@@ -569,13 +570,14 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 		let allowedNames: ReadonlySet<string> | undefined;
 		if (manager === 'pipenv' || manager === 'poetry') {
 			try {
-				const exported = generateLockfileExport(manager, manifestDir);
+				cleanupDir = mkdtempSync(join(tmpdir(), 'insrc-requirements-export-'));
+				const exported = generateLockfileExport(manager, manifestDir, cleanupDir);
 				requirementsPath = exported.requirementsPath;
-				cleanupDir = dirname(exported.requirementsPath);
 				noDeps = true;
 				allowedNames = exported.includedNames;
 				unresolvedDependencies.push(...exported.unresolvedDependencies);
 			} catch (err) {
+				if (cleanupDir !== undefined) { rmSync(cleanupDir, { recursive: true, force: true }); }
 				perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });
 				unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: could not generate requirementsPath from its lockfile (${err instanceof Error ? err.message : String(err)})`);
 				continue;

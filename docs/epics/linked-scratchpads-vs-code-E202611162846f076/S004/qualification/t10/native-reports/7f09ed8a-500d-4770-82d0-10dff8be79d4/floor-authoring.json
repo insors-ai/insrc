@@ -1,0 +1,3535 @@
+{
+  "passed": false,
+  "target": "floor",
+  "scenario": "authoring",
+  "version": "1.141.0",
+  "sourceHashes": {
+    "scratch-editor-authoring-host.ts": "6823f9527e4ff16179bfb992bf4303c32b6ecad7b879e70459ef950d768e2ad5",
+    "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+    "scratch-native-cdp.ts": "1fdd4ec15dec253f633aff7f87b353034e6e39f2e2c9fbf8663f9963876aeef4",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+    "scratch-native-find-controls.ts": "35181a4eedd2c6c6ef6964f1e6ab293e77b50cb8738aaae53785c0098afb3bd3"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261202-015732-native-authoring.md",
+      "sha256": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+    },
+    {
+      "file": "20261202-015733-remembered-editing.md",
+      "sha256": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c"
+    },
+    {
+      "file": "20261202-015735-rejected-paste.md",
+      "sha256": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb"
+    }
+  ],
+  "results": [
+    {
+      "passed": false,
+      "vscode": "1.141.0",
+      "platform": "linux",
+      "privateDisplay": true,
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796156856410
+        },
+        {
+          "phase": "start",
+          "at": 1796156856711,
+          "identity": {
+            "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796156856721,
+          "identity": {
+            "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796156856723,
+          "identity": {
+            "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796156856725
+        },
+        {
+          "phase": "confirm",
+          "at": 1796156856726,
+          "identity": {
+            "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+          },
+          "allowed": true,
+          "requestId": 1
+        }
+      ],
+      "openTrace": [
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 532.547482,
+          "panes": []
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 583.103642,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": []
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 679.642475,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 730.465792,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 780.114526,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 830.439787,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 879.636331,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 930.524478,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 980.899621,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1031.287158,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1080.624534,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1083.038689,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 1,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1290.674521,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1341.396849,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1390.903009,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1441.261211,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1491.533143,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1542.339778,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1591.63233,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1642.216522,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1687.917463,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1695.695412,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1711.330648,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1711.340416,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1724.316382,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1724.323746,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1742.175019,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1742.183194,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1754.331332,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1754.339708,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1768.860634,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1768.868258,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1781.321312,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1781.33077,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1799.623132,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1799.630456,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1811.261052,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1811.268436,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1828.442902,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1828.450596,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1840.982557,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1840.990512,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1859.132274,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1859.140379,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1870.402341,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1870.410997,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1884.515139,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1884.524075,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1895.307098,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1895.316776,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1913.124227,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1913.132092,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1924.958312,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1924.966347,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1944.666644,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1944.674359,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1956.023412,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1956.031437,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1970.067342,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1970.074005,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1981.440741,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1981.448816,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 1999.136425,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 1999.14469,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 2010.572801,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 2010.580966,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 2028.117173,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 2028.124717,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015733-remembered-editing.md",
+          "at": 2039.647454,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2089.984767,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2140.621777,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2191.156778,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2242.848868,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2292.732789,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2343.422547,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2392.905153,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2442.771732,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2512.340592,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2562.205959,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2612.568519,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2662.854036,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2713.370442,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2762.996233,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2812.57626,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2863.038105,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2913.102481,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 2962.625432,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 3013.064063,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": true
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015734-moving-open-readiness.md",
+          "at": 3022.591933,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "f443feab-5e54-4ada-b2c0-c227560b0483",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015734-moving-open-readiness.md",
+              "session": "cf380236-3e1a-494d-a6b4-462be61fe946",
+              "column": 3,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3051.951025,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3101.699334,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3152.127176,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3202.521475,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3252.930191,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3303.380805,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3353.573169,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3403.989148,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": false,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3449.617433,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3872.177468,
+          "textEditor": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+          "tab": "zd",
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015735-rejected-paste.md",
+          "at": 3910.676629,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 3910.695234,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 3935.733268,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 3998.40233,
+          "tab": "Pg",
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        },
+        {
+          "id": "20261202-015732-native-authoring.md",
+          "at": 4017.18852,
+          "tab": {
+            "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "viewType": "insrc.scratchpad.editor"
+          },
+          "panes": [
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+              "session": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+              "column": 2,
+              "active": true,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+              "session": "25099158-d58a-4476-b02e-445cdaa0f65e",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            },
+            {
+              "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+              "session": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+              "column": 2,
+              "active": false,
+              "rendererInitialized": true,
+              "initializationHeld": false
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+          "baseWorker": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+          "instrumentedEditor": "617b4ef508647397af7c341fe9d15e1c3c6896b6dfb30b7244111e635d1b32a4",
+          "instrumentedWorker": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "lockedClosedChatSend": {
+          "exactText": "Selected bold text 😀.",
+          "noSubmit": true,
+          "noSelectionWrite": true
+        },
+        "rememberedMode": true,
+        "reopenCycles": 12,
+        "openFollowsCurrentInitializedPane": {
+          "actualSplit": true,
+          "heldActualFirstInitialization": true,
+          "currentPaneSettled": true,
+          "sourceUnchanged": true
+        },
+        "rejectedOversizePasteAndFallback": {
+          "realClipboard": true,
+          "rejectedBeforeInsertion": true,
+          "sourceUnchanged": true,
+          "cleanNativeDocument": true,
+          "noUnstagedDraftLost": true
+        },
+        "editableKeyboardSend": {
+          "exactText": "Selected bold text 😀.",
+          "noSubmit": true
+        },
+        "disposedChatSendRetainsCapture": true,
+        "realImagePaste": true
+      },
+      "warnings": [
+        "[scratches] dropped malformed message: non-string or unknown type",
+        "Scratchpad: Chat closed before the selection could be inserted."
+      ],
+      "submitted": 0,
+      "chatCreates": 2,
+      "browseCreates": 0,
+      "retainedRoot": "/tmp/insrc-scratch-host-qslpzL",
+      "rendererFailureDiagnostics": {
+        "status": "Chat closed before the selection could be inserted.",
+        "renderedCharacters": 50,
+        "probe": {
+          "lastInputAt": 0,
+          "trustedInputs": 0,
+          "allTrusted": true,
+          "validates": 1,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 1
+            }
+          ],
+          "actionInputs": []
+        }
+      },
+      "error": "Error: Real file-drop produced portable source",
+      "stack": "Error: Real file-drop produced portable source\n\tat until2 (/tmp/insrc-scratch-host-qslpzL/extension/out/fixture.cjs:13316:9)\n\tat async Object.run (/tmp/insrc-scratch-host-qslpzL/extension/out/fixture.cjs:13624:5)",
+      "frames": [
+        {
+          "type": "document-state",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "version": 1,
+          "markdown": "# Authoring\n\nSelected **bold** text 😀.\n",
+          "digest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304",
+          "locked": true
+        },
+        {
+          "type": "selection-result",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "send_1",
+          "sent": true,
+          "message": "Selection sent to the chat composer."
+        },
+        {
+          "type": "lock-state",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "lock_1",
+          "locked": false,
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "document-state",
+          "paneSessionId": "25099158-d58a-4476-b02e-445cdaa0f65e",
+          "version": 1,
+          "markdown": "# Sibling\n",
+          "digest": "7cdd83743305f8fa21fd401124a707ca8d587c4668cb7ac17f56215e9442d35c",
+          "locked": false
+        },
+        {
+          "type": "document-state",
+          "paneSessionId": "f443feab-5e54-4ada-b2c0-c227560b0483",
+          "version": 1,
+          "markdown": "# Moving pane\n",
+          "digest": "85ebda48ee2c9e1ffb9acbe0bc9f385d20409e1c2cb6c1010116217770414816",
+          "locked": false
+        },
+        {
+          "type": "document-state",
+          "paneSessionId": "cf380236-3e1a-494d-a6b4-462be61fe946",
+          "version": 1,
+          "markdown": "# Moving pane\n",
+          "digest": "85ebda48ee2c9e1ffb9acbe0bc9f385d20409e1c2cb6c1010116217770414816",
+          "locked": false
+        },
+        {
+          "type": "delete-prepare",
+          "paneSessionId": "f443feab-5e54-4ada-b2c0-c227560b0483",
+          "requestId": "fa8f07f5-58d7-441d-bb20-c293b11f3ac7"
+        },
+        {
+          "type": "delete-prepare",
+          "paneSessionId": "cf380236-3e1a-494d-a6b4-462be61fe946",
+          "requestId": "fa8f07f5-58d7-441d-bb20-c293b11f3ac7"
+        },
+        {
+          "type": "document-state",
+          "paneSessionId": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+          "version": 1,
+          "markdown": "# Keep bounded text\n",
+          "digest": "7dfbfd7f8e33e64f172488dfd57c4a676eed3c8e16fc8199871f1b1846a31cdb",
+          "locked": false
+        },
+        {
+          "type": "selection-result",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "send_2",
+          "sent": true,
+          "message": "Selection sent to the chat composer."
+        },
+        {
+          "type": "selection-result",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "send_3",
+          "sent": false,
+          "message": "Chat closed before the selection could be inserted."
+        },
+        {
+          "type": "asset-result",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "asset_1",
+          "href": "assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png",
+          "displayUrl": "https://file%2B.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png"
+        },
+        {
+          "type": "receipt",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1"
+        },
+        {
+          "type": "asset-result",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "asset_2",
+          "href": "assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png",
+          "displayUrl": "https://file%2B.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png"
+        },
+        {
+          "type": "receipt",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1"
+        },
+        {
+          "type": "apply-ack",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "version": 2,
+          "markdown": "#\n\n![](assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png)\n\n# Authoring\n\nSelected **bold** text 😀.\n",
+          "digest": "9c1e8125f71bf4a6b66b5df692f95802bdd15990f47273d94c2a097ac214a280"
+        }
+      ],
+      "incoming": [
+        {
+          "type": "editor-ready",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "rendererSessionId": "0dbe889d-fad6-401b-be5b-5423ef498159"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "send-selection",
+          "requestId": "send_1",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 0,
+          "docVersion": 1,
+          "selectedText": "Selected bold text 😀."
+        },
+        {
+          "type": "lock",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "lock_1",
+          "locked": false,
+          "draftSeq": 0,
+          "docVersion": 1
+        },
+        {
+          "type": "editor-ready",
+          "paneSessionId": "25099158-d58a-4476-b02e-445cdaa0f65e",
+          "rendererSessionId": "edc17e7d-688a-46d1-b9a2-c5dda6453639"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "25099158-d58a-4476-b02e-445cdaa0f65e",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "editor-ready",
+          "paneSessionId": "f443feab-5e54-4ada-b2c0-c227560b0483",
+          "rendererSessionId": "b7a98db2-4c27-423e-a343-4e83624939b9"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "f443feab-5e54-4ada-b2c0-c227560b0483",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "editor-ready",
+          "paneSessionId": "cf380236-3e1a-494d-a6b4-462be61fe946",
+          "rendererSessionId": "b03149bf-60c6-42dd-b935-6db7d10fc09d"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "cf380236-3e1a-494d-a6b4-462be61fe946",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "delete-ready",
+          "paneSessionId": "f443feab-5e54-4ada-b2c0-c227560b0483",
+          "requestId": "fa8f07f5-58d7-441d-bb20-c293b11f3ac7",
+          "docVersion": 1,
+          "draftSeq": 0,
+          "clean": true
+        },
+        {
+          "type": "delete-ready",
+          "paneSessionId": "cf380236-3e1a-494d-a6b4-462be61fe946",
+          "requestId": "fa8f07f5-58d7-441d-bb20-c293b11f3ac7",
+          "docVersion": 1,
+          "draftSeq": 0,
+          "clean": true
+        },
+        {
+          "type": "editor-ready",
+          "paneSessionId": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+          "rendererSessionId": "17f8deb8-9819-40ff-ab9d-f8b94b557cd8"
+        },
+        {
+          "type": "editor-initialized",
+          "paneSessionId": "1a8095eb-bdc5-44eb-acf2-d39d8eb4516f",
+          "success": true,
+          "message": ""
+        },
+        {
+          "type": "send-selection",
+          "requestId": "send_2",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 0,
+          "docVersion": 1,
+          "selectedText": "Selected bold text 😀."
+        },
+        {
+          "type": "send-selection",
+          "requestId": "send_3",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 0,
+          "docVersion": 1,
+          "selectedText": "Selected bold text 😀."
+        },
+        {
+          "type": "asset-request",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "asset_1",
+          "action": "upload-image",
+          "name": "image.png",
+          "mediaType": "image/png",
+          "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=="
+        },
+        {
+          "type": "draft",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304",
+          "markdown": "#\n\n![](assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png)\n\n# Authoring\n\nSelected **bold** text 😀.\n",
+          "apply": false
+        },
+        {
+          "type": "asset-request",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "requestId": "asset_2",
+          "action": "resolve-image",
+          "href": "assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png"
+        },
+        {
+          "type": "validate-draft",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304"
+        },
+        {
+          "type": "draft",
+          "paneSessionId": "918e1388-a35f-43da-8d7a-6398f7c987c6",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "10fe9bbce42e5f8536549fc03801a9dfc11b9eb29f842466897d2a94b6f17304",
+          "markdown": "#\n\n![](assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png)\n\n# Authoring\n\nSelected **bold** text 😀.\n",
+          "apply": true
+        }
+      ],
+      "chatIncoming": [
+        {
+          "v": 1,
+          "payload": {
+            "type": "ready",
+            "targetedActions": true
+          }
+        }
+      ],
+      "browseIncoming": [],
+      "activeGroup": {
+        "column": 2,
+        "input": {
+          "uri": {
+            "$mid": 1,
+            "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+            "scheme": "file"
+          },
+          "viewType": "insrc.scratchpad.editor"
+        }
+      },
+      "nativePanes": [
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+          "column": 2,
+          "active": true
+        },
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+          "column": 2,
+          "active": false
+        },
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+          "column": 2,
+          "active": false
+        }
+      ],
+      "tabGroups": [
+        {
+          "column": 1,
+          "tabs": [
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": true
+            }
+          ]
+        },
+        {
+          "column": 2,
+          "tabs": [
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": true
+            },
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+                  "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+                  "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": false
+            },
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "scheme": "file"
+                },
+                "viewType": "insrc.scratchpad.editor"
+              },
+              "dirty": false
+            },
+            {
+              "input": {
+                "uri": {
+                  "$mid": 1,
+                  "fsPath": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "external": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "path": "/tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+                  "scheme": "file"
+                }
+              },
+              "dirty": false
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "uri": "chatSessionInput:input-0",
+          "dirty": false,
+          "text": ""
+        },
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015732-native-authoring.md",
+          "dirty": true,
+          "text": "#\n\n![](assets/d2308c2d-234e-41ad-bf10-aa85bfc9ed7f.png)\n\n# Authoring\n\nSelected **bold** text 😀.\n"
+        },
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015733-remembered-editing.md",
+          "dirty": false,
+          "text": "# Sibling\n"
+        },
+        {
+          "uri": "file:///tmp/insrc-scratch-host-qslpzL/home/.insrc/scratches/20261202-015735-rejected-paste.md",
+          "dirty": false,
+          "text": "# Keep bounded text\n"
+        }
+      ],
+      "runtimeAssets": {
+        "fixture.cjs": "7b60590364dd703a770c88967401bc8b9ef215de7187df76b3c6019729ba9c51",
+        "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+        "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+        "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
+        "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "HATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n\u001b[91m[main 2026-12-01T20:27:32.958Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=5ms\n\nUnknown channel: agentHostClientByokLm\nUnknown channel: agentHostClientProxy\nUnknown channel: agentHostClientProxy\n(node:1687225) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nError: Real file-drop produced portable source\n\tat until2 (/tmp/insrc-scratch-host-qslpzL/extension/out/fixture.cjs:13316:9)\n\tat async Object.run (/tmp/insrc-scratch-host-qslpzL/extension/out/fixture.cjs:13624:5)\n"
+    }
+  ],
+  "retainedRoot": "/tmp/insrc-scratch-host-qslpzL",
+  "coordinator": {
+    "runId": "7f09ed8a-500d-4770-82d0-10dff8be79d4",
+    "inputFingerprint": "747b822e5b509e0904e2eda4c171956fe0d2e3077af1d363ee0bb97d5f61e899",
+    "outputFingerprint": "dac8c4280b20cd7352ab24a1e86bccd64895005f7eee4d799f38d93d2f91a975"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Real file-drop produced portable source; retained at /tmp/insrc-scratch-host-qslpzL\n\nfalse !== true\n"
+}

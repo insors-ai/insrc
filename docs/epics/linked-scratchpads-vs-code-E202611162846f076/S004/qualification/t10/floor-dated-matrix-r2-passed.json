@@ -1,0 +1,743 @@
+{
+  "passed": true,
+  "target": "floor",
+  "version": "1.141.0",
+  "fixture": "scratch-dated-matrix-host.ts",
+  "retainedRoot": "/tmp/insrc-scratch-host-VSgLWF",
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "release": "7.0.0-44-generic",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "cores": 32,
+    "totalmem": 65501945856,
+    "node": "v22.22.1"
+  },
+  "result": {
+    "passed": true,
+    "vscode": "1.141.0",
+    "platform": "linux",
+    "rows": [
+      {
+        "name": "empty",
+        "passed": true,
+        "original": "",
+        "created": "## 2026-12-02\n\n### 2026-12-02T01:48:13.751+05:30\n\n<br />\n",
+        "edited": "## 2026-12-02\n\n### 2026-12-02T01:48:13.751+05:30\n\nNative immediate body\n",
+        "stamp": "2026-12-02T01:48:13.751+05:30",
+        "lockedCreation": true,
+        "keyboard": false,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "title-only",
+        "passed": true,
+        "original": "# Matrix title\n",
+        "created": "# Matrix title\n\n## 2026-12-02\n\n### 2026-12-02T01:48:16.548+05:30\n\n<br />\n\n",
+        "edited": "# Matrix title\n\n## 2026-12-02\n\n### 2026-12-02T01:48:16.548+05:30\n\nNative immediate body\n",
+        "stamp": "2026-12-02T01:48:16.548+05:30",
+        "lockedCreation": true,
+        "keyboard": true,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "legacy",
+        "passed": true,
+        "original": "# Matrix legacy\n\n_legacy 🧪_\n",
+        "created": "# Matrix legacy\n\n## 2026-12-02\n\n### 2026-12-02T01:48:19.382+05:30\n\n<br />\n\n## Undated\n\n_legacy 🧪_\n",
+        "edited": "# Matrix legacy\n\n## 2026-12-02\n\n### 2026-12-02T01:48:19.382+05:30\n\nNative immediate body\n\n## Undated\n\n_legacy 🧪_\n",
+        "stamp": "2026-12-02T01:48:19.382+05:30",
+        "lockedCreation": true,
+        "keyboard": true,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "existing-day",
+        "passed": true,
+        "original": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "created": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T01:48:22.232+05:30\n\n<br />\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "edited": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T01:48:22.232+05:30\n\nNative immediate body\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "stamp": "2026-12-02T01:48:22.232+05:30",
+        "lockedCreation": true,
+        "keyboard": false,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      }
+    ],
+    "incoming": [
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready"
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796156293753
+      },
+      {
+        "phase": "start",
+        "at": 1796156293756,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156293763,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796156293765,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156293768
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156293770,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156293878
+      },
+      {
+        "phase": "start",
+        "at": 1796156294179,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d9920d358c4b13154df0f9f9b10206eaa327a306589a0f874ec2b64cda83e65e"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156294180,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d9920d358c4b13154df0f9f9b10206eaa327a306589a0f874ec2b64cda83e65e"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156294182,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d9920d358c4b13154df0f9f9b10206eaa327a306589a0f874ec2b64cda83e65e"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156294183
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156294183,
+        "identity": {
+          "paneSessionId": "7616fe9b-9fc9-41c7-a12a-36f84abb572a",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d9920d358c4b13154df0f9f9b10206eaa327a306589a0f874ec2b64cda83e65e"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156294559
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156295032
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156295528
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156296000
+      },
+      {
+        "phase": "discard",
+        "at": 1796156296549
+      },
+      {
+        "phase": "start",
+        "at": 1796156296551,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156296559,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796156296562,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156296563
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156296564,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156296695
+      },
+      {
+        "phase": "start",
+        "at": 1796156296995,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d5659877f0a9da762260daedc8d8fb1dd8355ead46c57a697a600fea4e95f386"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156296997,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d5659877f0a9da762260daedc8d8fb1dd8355ead46c57a697a600fea4e95f386"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156296998,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d5659877f0a9da762260daedc8d8fb1dd8355ead46c57a697a600fea4e95f386"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156296999
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156296999,
+        "identity": {
+          "paneSessionId": "638c8286-1844-4b6e-ac26-7f7da6e582aa",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "d5659877f0a9da762260daedc8d8fb1dd8355ead46c57a697a600fea4e95f386"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156297373
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156297840
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156298316
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156298786
+      },
+      {
+        "phase": "discard",
+        "at": 1796156299383
+      },
+      {
+        "phase": "start",
+        "at": 1796156299385,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156299395,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796156299397,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156299398
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156299399,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156299515
+      },
+      {
+        "phase": "start",
+        "at": 1796156299816,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "2d5a324a7b84ae1dc342a5062559b4593222d0e2d8232e2e66360f1af3e67461"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156299817,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "2d5a324a7b84ae1dc342a5062559b4593222d0e2d8232e2e66360f1af3e67461"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156299820,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "2d5a324a7b84ae1dc342a5062559b4593222d0e2d8232e2e66360f1af3e67461"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156299820
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156299820,
+        "identity": {
+          "paneSessionId": "a0c37f25-cb4a-40ed-8afb-691459f6365f",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "2d5a324a7b84ae1dc342a5062559b4593222d0e2d8232e2e66360f1af3e67461"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156300196
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156300666
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156301133
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156301602
+      },
+      {
+        "phase": "discard",
+        "at": 1796156302232
+      },
+      {
+        "phase": "start",
+        "at": 1796156302234,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156302242,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796156302245,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156302245
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156302246,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156302365
+      },
+      {
+        "phase": "start",
+        "at": 1796156302665,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "4a82f642070f9cf46ccffd0531e4f40c56ee66471347942fa6a8442eaab39fc6"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156302667,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "4a82f642070f9cf46ccffd0531e4f40c56ee66471347942fa6a8442eaab39fc6"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156302669,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "4a82f642070f9cf46ccffd0531e4f40c56ee66471347942fa6a8442eaab39fc6"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156302670
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156302670,
+        "identity": {
+          "paneSessionId": "4b292393-1a2c-4b5c-8c8b-fc0fa0c65ed8",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "4a82f642070f9cf46ccffd0531e4f40c56ee66471347942fa6a8442eaab39fc6"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156303048
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156303519
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156303989
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156304466
+      }
+    ],
+    "warnings": [],
+    "runtimeAssets": {
+      "fixture.cjs": "117f14db2e882962b250cb056c85a8b6888ab03b75b8140ec6930ffd8a918da6",
+      "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+      "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+      "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
+      "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-VSgLWF",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-02 01:48:14.558 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:14.559 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:15.032 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:15.033 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:15.527 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:15.529 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:15.999 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:16.000 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:17.373 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:17.374 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:17.840 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:17.841 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:18.316 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:18.317 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:18.786 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:18.787 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:20.196 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:20.198 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:20.666 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:20.666 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:21.133 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:21.134 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:21.602 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:21.603 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:23.048 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:23.049 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:23.518 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:48:23.520 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:23.989 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:23.990 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:48:24.466 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:48:24.467 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "6-12-01T20:18:26.592Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-01T20:18:26.594Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1663808]: received exit event with code 0\n\u001b[90m[main 2026-12-01T20:18:26.594Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43371/devtools/browser/46a6fac8-0bc7-487b-be04-a4ca7c634354\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]\n(node:1663844) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

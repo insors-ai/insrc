@@ -115,11 +115,13 @@ export async function run() {
 
     const boundsNote=await store.createScratch('Rejected paste','# Keep bounded text\n'),boundsPath=await store.resolveScratch(boundsNote.id),boundsUri=vscode.Uri.file(boundsPath.filePath);
     const boundsPane=await open(boundsNote.id),boundsDoc=await vscode.workspace.openTextDocument(boundsUri),boundsBefore=boundsDoc.getText();
-    await act(`${boundsPane} .ProseMirror`,{click:true});await clipboardData('text/plain',Buffer.from('x'.repeat(1048577)));
+    await act(`${boundsPane} .ProseMirror h1`,{click:true});
+    assert.equal(await act(`${boundsPane} .ProseMirror`,{expression:'globalThis.__boundedPaste=[];el.addEventListener("paste",event=>globalThis.__boundedPaste.push({trusted:event.isTrusted,length:event.clipboardData?.getData("text/plain").length}),{capture:true,once:true});return document.activeElement===el&&el.getAttribute("contenteditable")==="true";'}),true,'Trusted bounded paste starts in the actual editable heading');await clipboardData('text/plain',Buffer.from('x'.repeat(1048577)));
     await act(`${boundsPane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});
     await until(async()=>String(await act(`${boundsPane} .scratch-status`,{expression:'return el.textContent;'})).includes('not inserted'),'Real over-limit paste refused before becoming local-only text');
+    assert.deepEqual(await act(`${boundsPane} .ProseMirror`,{mode:'observe',expression:'return globalThis.__boundedPaste;'}).then(r=>r.value),[{trusted:true,length:1048577}]);
     assert.equal(boundsDoc.getText(),boundsBefore);assert.equal(boundsDoc.isDirty,false);assert.equal((await recovery.list(boundsUri.toString())).length,0);
-    assert.equal((await act(`${boundsPane} .ProseMirror`,{expression:'return el.textContent;'})).length,'Keep bounded text'.length);
+    assert.equal((await act(`${boundsPane} .ProseMirror h1`,{expression:'return el.textContent;'})).length,'Keep bounded text'.length);
     await vscode.commands.executeCommand('vscode.openWith',boundsUri,'default');assert.equal(boundsDoc.getText(),boundsBefore);assert.equal(await readFile(boundsPath.filePath,'utf8'),boundsBefore);
     await open(boundsNote.id);checks['rejectedOversizePasteAndFallback']={realClipboard:true,rejectedBeforeInsertion:true,sourceUnchanged:true,cleanNativeDocument:true,noUnstagedDraftLost:true};
     pane=await open(note.id);await act('#insrc-input',{expression:"el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));return true;"});
@@ -131,13 +133,13 @@ export async function run() {
     await until(()=>frames.some(m=>m.type==='selection-result'&&!m.sent),'Disposed chat reports failed Send');const retained=await act(`${pane} .scratch-retained-selection`,{expression:'return {value:el.value,hidden:el.hidden};'});assert.equal(retained.value,editableSelection.text);assert.equal(retained.hidden,false);assert.equal(submitted,0);checks['disposedChatSendRetainsCapture']=true;holdChatReady=false;
     // Real OS clipboard paste and Chromium file-drop in the native webview.
     await act(pane,{expression:"window.__scratchNativeEvents=[];for(const type of ['paste','drop'])document.addEventListener(type,e=>window.__scratchNativeEvents.push({type, trusted:e.isTrusted, files:(e.clipboardData??e.dataTransfer)?.files.length??0}),true);return true;"});
-    await act(`${pane} .ProseMirror`,{click:true});await clipboardData('image/png',png);await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});
+    await act(`${pane} .ProseMirror h1`,{click:true});await clipboardData('image/png',png);await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});
     const doc=await vscode.workspace.openTextDocument(uri);await until(()=>doc.getText().includes('assets/'),'Real image paste produced portable source');
     const imageCount=()=> (doc.getText().match(/assets\//g)??[]).length;const afterPaste=imageCount();checks['realImagePaste']=true;
-    await act(`${pane} .ProseMirror`,{dropFile:pickedImage});await until(()=>imageCount()>afterPaste,'Real file-drop produced portable source');checks['realFileDrop']=true;
+    await act(`${pane} .ProseMirror p`,{dropFile:pickedImage});await until(()=>imageCount()>afterPaste,'Real file-drop produced portable source');checks['realFileDrop']=true;
     const beforePicker=imageCount();await act(`${pane} .ProseMirror p:last-child`,{click:true});await pick(pane,'Insert workspace image',pickedImage);await until(()=>imageCount()>beforePicker,'Actual native image picker inserted image');
     await act(`${pane} .ProseMirror p:last-child`,{click:true});await pick(pane,'Insert workspace link',pickedLink);await until(()=>doc.getText().includes('link%20target.md'),'Actual native workspace picker inserted portable link');
-    await act(`${pane} .ProseMirror`,{click:true});await clipboardData('text/plain',Buffer.from('https://example.test/native-url'));await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});await until(()=>doc.getText().includes('https://example.test/native-url'),'Real URL paste inserts a Markdown link');await act(`${pane} a[href="https://example.test/native-url"]`);
+    await act(`${pane} .ProseMirror h1`,{click:true});await clipboardData('text/plain',Buffer.from('https://example.test/native-url'));await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});await until(()=>doc.getText().includes('https://example.test/native-url'),'Real URL paste inserts a Markdown link');await act(`${pane} a[href="https://example.test/native-url"]`);
     const linkNote=await store.createScratch('Link input paste','# Link input\n\n[Before](https://old.test)\n'),linkPath=await store.resolveScratch(linkNote.id),linkUri=vscode.Uri.file(linkPath.filePath);
     const linkPane=await open(linkNote.id),linkDoc=await vscode.workspace.openTextDocument(linkUri);
     await act(`${linkPane} .ProseMirror h1`,{click:true,keys:[{key:'End'}],text:' prior edit'});await until(()=>linkDoc.getText().includes('prior edit'),'Link note has an undoable document edit');const linkBefore=linkDoc.getText();
@@ -166,7 +168,7 @@ export async function run() {
     const originalRetain=recovery.retain;
     try{
       recovery.retain=async()=>{throw Object.assign(new Error('fixture recovery disk full'),{code:'ENOSPC'});};
-      await act(`${failurePane} .ProseMirror`,{click:true,keys:[{key:'End'}],text:' local draft'});
+      await act(`${failurePane} .ProseMirror h1`,{click:true,keys:[{key:'End'}],text:' local draft'});
       await until(async()=>{const field=await act(`${failurePane} .scratch-retained-draft`);return !field.hidden&&String(field.value).includes('local draft');},'Native recovery failure exposes full raw Markdown');
       const raw=await act(`${failurePane} .scratch-retained-draft`,{expression:'return {value:el.value,readonly:el.readOnly,visible:!el.hidden};'});
       assert.equal(raw.readonly,true);assert.equal(raw.visible,true);const pendingDraft=incoming.findLast(m=>m.type==='draft'&&failurePane.includes(m.paneSessionId));assert.ok(pendingDraft);assert.equal(raw.value,pendingDraft.markdown);assert.match(raw.value,/\*\*Markdown.*\*\*/);assert.ok(raw.value.includes('local draft'));
@@ -202,7 +204,7 @@ export async function run() {
     const policy=await act(pane,{expression:"return {csp:document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')?.content,rawInputs:document.querySelectorAll('.image-edit input').length,resizeControls:document.querySelectorAll('.image-resize-handle').length,images:[...document.querySelectorAll('.scratch-owned-image img')].map(i=>({src:i.src,width:i.naturalWidth}))};"});assert.match(policy.csp,/connect-src 'none'/);assert.equal(policy.rawInputs,0);assert.equal(policy.resizeControls,0);assert.ok(policy.images.every((i:any)=>i.src.startsWith('https://')&&i.src.includes('.vscode-cdn.net/')));checks['productionCspLocalImages']=policy;
     // A real large DOM selection exercises the host cap before composer insertion.
     const large=await store.createScratch('Large selection','# Large\n\n'+'😀'.repeat(20000)+'\n');const largePane=await open(large.id);await select(largePane);await sendClick(largePane);await until(()=>!!chatPanel,'Large Send opens chat');await until(async()=>Buffer.byteLength((await act('#insrc-input')).value??'','utf8')===65535,'Composer cap keeps complete emoji within UTF-8 budget');const capped=(await act('#insrc-input')).value;assert.ok(capped.endsWith('…'));assert.equal(submitted,0);checks['composerCap']={bytes:Buffer.byteLength(capped),endsWithEllipsis:true,noSubmit:true};
-    await act('#insrc-scratch',{click:true});await until(async()=>String((await act('#insrc-scratchmenu',{expression:'return el.textContent;'}))??'').includes(note.name),'Actual chat menu contains note before deletion');
+    await act('#insrc-scratch',{click:true});await until(async()=>await act('#insrc-scratchmenu',{expression:`return !!el.querySelector('[data-id="${note.id}"]');`}),'Actual chat menu contains note before deletion');
     // Native deletion uses actual browse buttons and the same host boundary.
     pane=await open(note.id);
     await vscode.commands.executeCommand('vscode.openWith',uri,SCRATCH_EDITOR_VIEW_TYPE,vscode.ViewColumn.Beside);
@@ -214,14 +216,14 @@ export async function run() {
     await until(async()=>readFile(resolved.filePath).then(()=>false,()=>true),'Clean browse delete unlinked note');assert.equal([...documents.values()].filter(p=>p.uri===uri.toString()).length,0);
     assert.ok(vscode.window.tabGroups.all.some(g=>g.tabs.some(t=>t.input instanceof vscode.TabInputText&&t.input.uri.toString()===unrelatedUri.toString())));
     const listState=await act('#scratch-cards',{expression:`return [...el.querySelectorAll('.scratch-card[data-id]')].map(r=>r.dataset.id);`});assert.ok(!listState.includes(note.id));
-    const menuState=await act('#insrc-scratchmenu',{expression:'return el.textContent;'});assert.ok(!menuState.includes(note.name));checks['cleanBrowseDelete']={allMatchingGroupsClosed:true,unrelatedTabRetained:true,browseAndMenuRefreshed:true};
+    const menuState=await act('#insrc-scratchmenu',{expression:`return !!el.querySelector('[data-id="${note.id}"]');`});assert.equal(menuState,false);checks['cleanBrowseDelete']={allMatchingGroupsClosed:true,unrelatedTabRetained:true,browseAndMenuRefreshed:true};
     // Dirty cancellation is observable through the real browse control.
-    const dirty=await store.createScratch('Dirty cancellation','# Dirty\n');const dirtyResolved=await store.resolveScratch(dirty.id);const dirtyPane=await open(dirty.id);await act(`${dirtyPane} .ProseMirror`,{click:true,text:'Retain dirty '});const dirtyDoc=await vscode.workspace.openTextDocument(vscode.Uri.file(dirtyResolved.filePath));await until(()=>dirtyDoc.isDirty,'Actual dirty edit');await refresh.request();await panels.openBrowse();const beforeWarnings=warnings.length;await act(`.scratch-delete[data-id="${dirty.id}"]`,{click:true});await until(()=>warnings.length>beforeWarnings,'Dirty native delete cancelled');assert.match(dirtyDoc.getText(),/Retain dirty/);assert.ok(await readFile(dirtyResolved.filePath));checks['dirtyDeleteCancelled']=true;
+    const dirty=await store.createScratch('Dirty cancellation','# Dirty\n');const dirtyResolved=await store.resolveScratch(dirty.id);const dirtyPane=await open(dirty.id);await act(`${dirtyPane} .ProseMirror h1`,{click:true,text:'Retain dirty '});const dirtyDoc=await vscode.workspace.openTextDocument(vscode.Uri.file(dirtyResolved.filePath));await until(()=>dirtyDoc.isDirty,'Actual dirty edit');await refresh.request();await panels.openBrowse();const beforeWarnings=warnings.length;await act(`.scratch-delete[data-id="${dirty.id}"]`,{click:true});await until(()=>warnings.length>beforeWarnings,'Dirty native delete cancelled');assert.match(dirtyDoc.getText(),/Retain dirty/);assert.ok(await readFile(dirtyResolved.filePath));checks['dirtyDeleteCancelled']=true;
     // A delete queued behind an actual renderer edit must drain then cancel
     // on native dirty state, retaining both canonical text and on-disk source.
     const pending=await store.createScratch('Pending cancellation','# Pending\n'),pendingResolved=await store.resolveScratch(pending.id),pendingUri=vscode.Uri.file(pendingResolved.filePath);
     const pendingPane=await open(pending.id);let release!:()=>void;const gate={hit:false,promise:new Promise<void>(r=>{release=r;}),resolve:()=>release()};applyHold=gate;
-    await act(`${pendingPane} .ProseMirror`,{click:true,text:'Pending retained '});await until(()=>gate.hit,'Native apply held');
+    await act(`${pendingPane} .ProseMirror h1`,{click:true,text:'Pending retained '});await until(()=>gate.hit,'Native apply held');
     const deleting=native.deleteDocument(pending.id);await tick();assert.equal(await readFile(pendingResolved.filePath,'utf8'),'# Pending\n');gate.resolve();applyHold=undefined;
     assert.equal(await deleting,'cancelled');const pendingDoc=await vscode.workspace.openTextDocument(pendingUri);assert.match(pendingDoc.getText(),/Pending retained/);assert.ok(pendingDoc.isDirty);assert.equal(await readFile(pendingResolved.filePath,'utf8'),'# Pending\n');checks['pendingDeleteCancelled']=true;
     if(savedQualification){
@@ -265,7 +267,7 @@ export async function run() {
     let rendererFailureDiagnostics:unknown;
     try {
       const active=[...documents.values()].find(p=>p.panel.active);
-      if(active)rendererFailureDiagnostics=await act(`main[data-pane-session="${active.session}"]`,{expression:"return {status:document.querySelector('.scratch-status')?.textContent,renderedCharacters:document.querySelector('.ProseMirror')?.textContent?.length,probe:globalThis.__scratchIdleProbe};"});
+      if(active)rendererFailureDiagnostics=await act(`main[data-pane-session="${active.session}"]`,{expression:"return {status:document.querySelector('.scratch-status')?.textContent,renderedCharacters:document.querySelector('.ProseMirror')?.textContent?.length,geometry:[...document.querySelectorAll('.ProseMirror,.ProseMirror h1,.scratch-day-toggle')].map(n=>({tag:n.tagName,text:n.textContent?.slice(0,80),rect:n.getBoundingClientRect().toJSON(),padding:getComputedStyle(n).padding,display:getComputedStyle(n).display})),viewport:{width:innerWidth,height:innerHeight},probe:globalThis.__scratchIdleProbe};"});
     }catch(cause){rendererFailureDiagnostics={unavailable:String(cause)};}
     await evidence(false,{rendererFailureDiagnostics,error:String(error),stack:error instanceof Error?error.stack:undefined,frames:frames.slice(-30),incoming:incoming.slice(-30),chatIncoming:chatIncoming.slice(-10),browseIncoming,activeTextEditor:vscode.window.activeTextEditor?.document.uri.toString(),activeGroup:{column:vscode.window.tabGroups.activeTabGroup.viewColumn,input:vscode.window.tabGroups.activeTabGroup.activeTab?.input},nativePanes:[...documents.values()].map(p=>({uri:p.uri,column:p.panel.viewColumn,active:p.panel.active})),tabGroups:vscode.window.tabGroups.all.map(g=>({column:g.viewColumn,tabs:g.tabs.map(t=>({input:t.input,dirty:t.isDirty}))})),documents:vscode.workspace.textDocuments.map(d=>({uri:d.uri.toString(),dirty:d.isDirty,text:d.getText()}))});throw error;}
   finally {

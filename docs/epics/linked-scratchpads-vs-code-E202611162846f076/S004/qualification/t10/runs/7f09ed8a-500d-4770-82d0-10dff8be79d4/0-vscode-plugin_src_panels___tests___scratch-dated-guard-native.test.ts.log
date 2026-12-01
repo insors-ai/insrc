@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: dated guards retain trusted native whole entry empty day and whole document Undo Redo with independent source proof
+not ok 1 - dated guards retain trusted native whole entry empty day and whole document Undo Redo with independent source proof
+  ---
+  duration_ms: 9845.548605
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts:1:256'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/home/subho/.insrc/scratchpad-s004-build/docs/epics/linked-scratchpads-vscode-E202611162846f076/S004/qualification/t10/floor-dated-guards.json'"
+  code: 'ENOENT'
+  stack: |-
+    async open (node:internal/fs/promises:636:25)
+    async writeFile (node:internal/fs/promises:1205:14)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts:18:17)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9989.899912

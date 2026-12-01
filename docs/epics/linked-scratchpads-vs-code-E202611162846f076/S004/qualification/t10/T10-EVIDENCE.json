@@ -1,0 +1,133 @@
+{
+  "passed": false,
+  "reason": "Current VSCode1.148 authoring cannot click zero-width H1 in222px fourth split pane. Native geometry confirms fixed120px sidepadding. No product fix or waiver applied.",
+  "freeze": "T10-FREEZE-r7.json",
+  "runIds": [
+    "2d3aad8a-7b1a-42e7-8b33-55c2a25102ff",
+    "3b584e76-6302-4db2-b96c-36a5322d68cb",
+    "7163e597-3538-49ca-901e-fcab97fb21ba",
+    "c7b47de3-e076-4849-86f3-46652e72c0bc",
+    "7f09ed8a-500d-4770-82d0-10dff8be79d4",
+    "88b5f526-8e7a-4067-9075-a4e6858c767d",
+    "f4b455ab-8682-4ec1-b415-028ad28b33e8",
+    "72a8b348-ff5f-493f-b73a-801639f850f6",
+    "5207a10f-b451-46ce-beed-14672518b6db"
+  ],
+  "nativeReports": [
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "5207a10f-b451-46ce-beed-14672518b6db",
+      "path": "native-reports/5207a10f-b451-46ce-beed-14672518b6db/current-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Native selector not found: main[data-pane-session=\"73b4f600-6f8b-4a06-a2b1-2d701f200ea5\"] .ProseMirror h1; retained at /tmp/insrc-scratch-host-svRLDe\n\nfalse !== true\n"
+    },
+    {
+      "target": "current",
+      "scenario": "lifecycle",
+      "passed": true,
+      "runId": "72a8b348-ff5f-493f-b73a-801639f850f6",
+      "path": "native-reports/72a8b348-ff5f-493f-b73a-801639f850f6/current-lifecycle.json",
+      "roles": 15,
+      "error": null
+    },
+    {
+      "target": "current",
+      "scenario": "native",
+      "passed": true,
+      "runId": "72a8b348-ff5f-493f-b73a-801639f850f6",
+      "path": "native-reports/72a8b348-ff5f-493f-b73a-801639f850f6/current-native.json",
+      "roles": 1,
+      "error": null
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "72a8b348-ff5f-493f-b73a-801639f850f6",
+      "path": "native-reports/72a8b348-ff5f-493f-b73a-801639f850f6/current-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Native selector not found: main[data-pane-session=\"3ff8a749-8bc4-4043-b6e4-120cd2d4a449\"] .ProseMirror h1; retained at /tmp/insrc-scratch-host-T7ELgy\n\nfalse !== true\n"
+    },
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "passed": true,
+      "runId": "f4b455ab-8682-4ec1-b415-028ad28b33e8",
+      "path": "native-reports/f4b455ab-8682-4ec1-b415-028ad28b33e8/floor-authoring.json",
+      "roles": 1,
+      "error": null
+    },
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "88b5f526-8e7a-4067-9075-a4e6858c767d",
+      "path": "native-reports/88b5f526-8e7a-4067-9075-a4e6858c767d/floor-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Actual chat menu contains note before deletion; retained at /tmp/insrc-scratch-host-An7nOz\n\nfalse !== true\n"
+    },
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "passed": true,
+      "runId": "7f09ed8a-500d-4770-82d0-10dff8be79d4",
+      "path": "native-reports/7f09ed8a-500d-4770-82d0-10dff8be79d4/floor-lifecycle.json",
+      "roles": 15,
+      "error": null
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "passed": true,
+      "runId": "7f09ed8a-500d-4770-82d0-10dff8be79d4",
+      "path": "native-reports/7f09ed8a-500d-4770-82d0-10dff8be79d4/floor-native.json",
+      "roles": 1,
+      "error": null
+    },
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "7f09ed8a-500d-4770-82d0-10dff8be79d4",
+      "path": "native-reports/7f09ed8a-500d-4770-82d0-10dff8be79d4/floor-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Real file-drop produced portable source; retained at /tmp/insrc-scratch-host-qslpzL\n\nfalse !== true\n"
+    },
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "passed": true,
+      "runId": "c7b47de3-e076-4849-86f3-46652e72c0bc",
+      "path": "native-reports/c7b47de3-e076-4849-86f3-46652e72c0bc/floor-lifecycle.json",
+      "roles": 15,
+      "error": null
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "passed": true,
+      "runId": "c7b47de3-e076-4849-86f3-46652e72c0bc",
+      "path": "native-reports/c7b47de3-e076-4849-86f3-46652e72c0bc/floor-native.json",
+      "roles": 1,
+      "error": null
+    },
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "c7b47de3-e076-4849-86f3-46652e72c0bc",
+      "path": "native-reports/c7b47de3-e076-4849-86f3-46652e72c0bc/floor-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Real over-limit paste refused before becoming local-only text; retained at /tmp/insrc-scratch-host-EGm28L\n\nfalse !== true\n"
+    }
+  ],
+  "groups": {
+    "NativeDatedAuthoringLifecycle": "fail",
+    "NativeGroupedFindAndAccessibility": "pass"
+  },
+  "productDrift": [],
+  "task11": "not started; task10 incomplete",
+  "failuresRetained": true
+}

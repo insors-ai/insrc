@@ -1,0 +1,252 @@
+{
+  "retainedRoot": "/tmp/insrc-scratch-host-Gn4IHi",
+  "result": {
+    "passed": true,
+    "vscode": "1.141.0",
+    "platform": "linux",
+    "trustedTyping": true,
+    "inputEvents": [
+      {
+        "type": "beforeinput",
+        "trusted": true
+      },
+      {
+        "type": "input",
+        "trusted": true
+      }
+    ],
+    "independentSourceProof": true,
+    "exactUndoRedo": true,
+    "exactWholeBlockInverse": true,
+    "unchangedOriginalStamps": true,
+    "noOpenRewrite": true,
+    "commonImageLoaded": true,
+    "rendererDeletionVerified": true,
+    "deletionInputEvents": [
+      {
+        "trusted": true,
+        "key": "Backspace"
+      }
+    ],
+    "deletionProof": [
+      {
+        "phase": "discard",
+        "at": 1796156846613
+      },
+      {
+        "phase": "start",
+        "at": 1796156846901,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156846904,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156846907,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156846908
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156846909,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      }
+    ],
+    "commonSource": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+    "sourceBytes": 880,
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796156845236
+      },
+      {
+        "phase": "start",
+        "at": 1796156845536,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156845559,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796156845568,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796156845571
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156845572,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156845979
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156846396
+      },
+      {
+        "phase": "discard",
+        "at": 1796156846613
+      },
+      {
+        "phase": "start",
+        "at": 1796156846901,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796156846904,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796156846907,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796156846908
+      },
+      {
+        "phase": "confirm",
+        "at": 1796156846909,
+        "identity": {
+          "paneSessionId": "da010c93-f1af-4870-9e0f-2d5ee20f5b17",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796156847328
+      }
+    ],
+    "sourceAuthority": "production TextDocument and fixed independent host verifier",
+    "scope": "small S004/t1 feasibility only",
+    "warnings": [],
+    "runtimeAssets": {
+      "fixture.cjs": "1253da109a46019cc47f4db87237b4ffbcc9725b2bc2f95b80184c191c07aed8",
+      "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+      "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+      "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
+      "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-Gn4IHi",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-02 01:57:25.978 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:57:25.980 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 01:57:26.395 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 01:57:26.397 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 01:57:27.328 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 01:57:27.329 [trace] Command 'undo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "1T20:27:29.380Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-01T20:27:29.380Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-01T20:27:29.382Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1686349]: received exit event with code 0\n\u001b[90m[main 2026-12-01T20:27:29.382Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35871/devtools/browser/b4b219ec-a10a-4ad8-ab0c-44da9ca928cc\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n(node:1686384) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

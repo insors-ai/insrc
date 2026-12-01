@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: real saved-daemon authoring qualification on supported floor or current VSCode
+not ok 1 - real saved-daemon authoring qualification on supported floor or current VSCode
+  ---
+  duration_ms: 25362.267528
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:1:673'
+  failureType: 'testCodeFailure'
+  error: |-
+    Native authoring failed: Error: Real file-drop produced portable source; retained at /tmp/insrc-scratch-host-qslpzL
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    launch (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:30:16)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts:35:19)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained floor authoring evidence: /tmp/insrc-scratch-host-qslpzL
+# Subtest: real saved-daemon native qualification on supported floor or current VSCode
+ok 2 - real saved-daemon native qualification on supported floor or current VSCode
+  ---
+  duration_ms: 10562.827779
+  type: 'test'
+  ...
+# Retained floor native evidence: /tmp/insrc-scratch-host-SvzZdt
+# Subtest: real saved-daemon lifecycle qualification on supported floor or current VSCode
+ok 3 - real saved-daemon lifecycle qualification on supported floor or current VSCode
+  ---
+  duration_ms: 54813.29617
+  type: 'test'
+  ...
+# Retained floor lifecycle evidence: /tmp/insrc-scratch-host-edzrNS
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90943.632501

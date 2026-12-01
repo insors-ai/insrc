@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: dated creation retains trusted locked bottom input and separate exact native Undo Redo
+ok 1 - dated creation retains trusted locked bottom input and separate exact native Undo Redo
+  ---
+  duration_ms: 6917.858324
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7068.942438

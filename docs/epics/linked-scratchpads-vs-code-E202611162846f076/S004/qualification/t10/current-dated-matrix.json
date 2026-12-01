@@ -1,0 +1,743 @@
+{
+  "passed": true,
+  "target": "current",
+  "version": "1.148.0",
+  "fixture": "scratch-dated-matrix-host.ts",
+  "retainedRoot": "/tmp/insrc-scratch-host-Q0tptk",
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "release": "7.0.0-44-generic",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "cores": 32,
+    "totalmem": 65501945856,
+    "node": "v22.22.1"
+  },
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "platform": "linux",
+    "rows": [
+      {
+        "name": "empty",
+        "passed": true,
+        "original": "",
+        "created": "## 2026-12-02\n\n### 2026-12-02T02:03:47.847+05:30\n\n<br />\n",
+        "edited": "## 2026-12-02\n\n### 2026-12-02T02:03:47.847+05:30\n\nNative immediate body\n",
+        "stamp": "2026-12-02T02:03:47.847+05:30",
+        "lockedCreation": true,
+        "keyboard": false,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "title-only",
+        "passed": true,
+        "original": "# Matrix title\n",
+        "created": "# Matrix title\n\n## 2026-12-02\n\n### 2026-12-02T02:03:50.610+05:30\n\n<br />\n\n",
+        "edited": "# Matrix title\n\n## 2026-12-02\n\n### 2026-12-02T02:03:50.610+05:30\n\nNative immediate body\n",
+        "stamp": "2026-12-02T02:03:50.610+05:30",
+        "lockedCreation": true,
+        "keyboard": true,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "legacy",
+        "passed": true,
+        "original": "# Matrix legacy\n\n_legacy 🧪_\n",
+        "created": "# Matrix legacy\n\n## 2026-12-02\n\n### 2026-12-02T02:03:53.478+05:30\n\n<br />\n\n## Undated\n\n_legacy 🧪_\n",
+        "edited": "# Matrix legacy\n\n## 2026-12-02\n\n### 2026-12-02T02:03:53.478+05:30\n\nNative immediate body\n\n## Undated\n\n_legacy 🧪_\n",
+        "stamp": "2026-12-02T02:03:53.478+05:30",
+        "lockedCreation": true,
+        "keyboard": true,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      },
+      {
+        "name": "existing-day",
+        "passed": true,
+        "original": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "created": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T02:03:56.377+05:30\n\n<br />\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "edited": "# Matrix existing\n\n## 2026-12-02\n\n### 2026-12-02T02:03:56.377+05:30\n\nNative immediate body\n\n### 2026-12-02T00:00:00.000+05:30\n\nOriginal body.\n",
+        "stamp": "2026-12-02T02:03:56.377+05:30",
+        "lockedCreation": true,
+        "keyboard": false,
+        "busyRepeatedClick": true,
+        "topFocus": true,
+        "immediateTyping": true,
+        "independentProof": true,
+        "separateTypingHistory": true,
+        "exactUndoRedo": true,
+        "noImplicitSave": true
+      }
+    ],
+    "incoming": [
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "editor-ready",
+      "editor-initialized",
+      "lock",
+      "draft",
+      "validate-draft",
+      "draft",
+      "draft",
+      "validate-draft",
+      "draft",
+      "undo",
+      "focus-ready",
+      "undo",
+      "focus-ready",
+      "redo",
+      "focus-ready",
+      "redo",
+      "focus-ready"
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796157227849
+      },
+      {
+        "phase": "start",
+        "at": 1796157227853,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157227860,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796157227862,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157227865
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157227867,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157227979
+      },
+      {
+        "phase": "start",
+        "at": 1796157228279,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "488c5cf99c7a0c83c3006c1690db9e41ce82adf10c1c7d1701bc793097a1d877"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157228281,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "488c5cf99c7a0c83c3006c1690db9e41ce82adf10c1c7d1701bc793097a1d877"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796157228282,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "488c5cf99c7a0c83c3006c1690db9e41ce82adf10c1c7d1701bc793097a1d877"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796157228283
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157228283,
+        "identity": {
+          "paneSessionId": "802ebfcd-f0bb-4f77-af78-88649509e6c4",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "488c5cf99c7a0c83c3006c1690db9e41ce82adf10c1c7d1701bc793097a1d877"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157228657
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157229129
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157229621
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157230095
+      },
+      {
+        "phase": "discard",
+        "at": 1796157230611
+      },
+      {
+        "phase": "start",
+        "at": 1796157230613,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157230621,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796157230624,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157230624
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157230625,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "d0909c5a3613ce5c24cf130650901ebfcd4e5508675df050b258529f6dc5b298"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157230742
+      },
+      {
+        "phase": "start",
+        "at": 1796157231042,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "cf6eadddb167953f72f5735de532a2a745c3e124a56ff4aeb1dd2ae270ed8260"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157231044,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "cf6eadddb167953f72f5735de532a2a745c3e124a56ff4aeb1dd2ae270ed8260"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796157231046,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "cf6eadddb167953f72f5735de532a2a745c3e124a56ff4aeb1dd2ae270ed8260"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796157231047
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157231047,
+        "identity": {
+          "paneSessionId": "90722525-263b-4b52-a452-63b41cf48de0",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "cf6eadddb167953f72f5735de532a2a745c3e124a56ff4aeb1dd2ae270ed8260"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157231424
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157231895
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157232364
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157232834
+      },
+      {
+        "phase": "discard",
+        "at": 1796157233479
+      },
+      {
+        "phase": "start",
+        "at": 1796157233481,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157233491,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796157233492,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157233493
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157233494,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "52a4be4abeac536fc3ccb3ada090272472c63e6705f862feb3dcff9d6cca50ae"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157233623
+      },
+      {
+        "phase": "start",
+        "at": 1796157233924,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "b9b9e37f3264aa47492743c734f4da45badb2c267c820058232b792a096b694d"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157233925,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "b9b9e37f3264aa47492743c734f4da45badb2c267c820058232b792a096b694d"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796157233927,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "b9b9e37f3264aa47492743c734f4da45badb2c267c820058232b792a096b694d"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796157233927
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157233928,
+        "identity": {
+          "paneSessionId": "af824c6d-d78a-43b4-bd76-8247e79b3f1c",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "b9b9e37f3264aa47492743c734f4da45badb2c267c820058232b792a096b694d"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157234304
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157234779
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157235249
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157235719
+      },
+      {
+        "phase": "discard",
+        "at": 1796157236378
+      },
+      {
+        "phase": "start",
+        "at": 1796157236380,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157236388,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796157236390,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157236391
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157236392,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "e1c5f2990c4d143d6820efefa99a5fed82dbcafe664b368003ed04d9268f004c"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796157236511
+      },
+      {
+        "phase": "start",
+        "at": 1796157236811,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "fdd39dfc97c45153324582e5f5bfd85a75ed729bb81e3f08e5c1c639db3798d3"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796157236813,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "fdd39dfc97c45153324582e5f5bfd85a75ed729bb81e3f08e5c1c639db3798d3"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796157236816,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "fdd39dfc97c45153324582e5f5bfd85a75ed729bb81e3f08e5c1c639db3798d3"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796157236816
+      },
+      {
+        "phase": "confirm",
+        "at": 1796157236817,
+        "identity": {
+          "paneSessionId": "edf3d5f6-faca-450a-bf62-b36d4c78d253",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "fdd39dfc97c45153324582e5f5bfd85a75ed729bb81e3f08e5c1c639db3798d3"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157237196
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157237664
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157238136
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796157238611
+      }
+    ],
+    "warnings": [],
+    "runtimeAssets": {
+      "fixture.cjs": "117f14db2e882962b250cb056c85a8b6888ab03b75b8140ec6930ffd8a918da6",
+      "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+      "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+      "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
+      "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-Q0tptk",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-02 02:03:48.656 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:48.658 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:49.129 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:49.130 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:49.621 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:49.622 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:50.095 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:50.096 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:51.424 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:51.425 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:51.895 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:51.896 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:52.364 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:52.366 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:52.834 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:52.835 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:54.304 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:54.304 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:54.778 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:54.780 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:55.248 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:55.250 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:55.719 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:55.720 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:57.196 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:57.196 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:57.664 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 02:03:57.665 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:58.136 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:58.137 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-02 02:03:58.611 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 02:03:58.612 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "ilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-01T20:33:58.739Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-01T20:33:58.739Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-01T20:33:58.740Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-Q0tptk/dated-matrix/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-Q0tptk/dated-matrix/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-01T20:33:58.740Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-Q0tptk/dated-matrix/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-01T20:33:58.740Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-Q0tptk/dated-matrix/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-01T20:34:00.733Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1705758]: received exit event with code 0\n\u001b[90m[main 2026-12-01T20:34:00.733Z]\u001b[0m Extension host with pid 1705758 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-01T20:34:00.733Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-01T20:34:00.735Z]\u001b[0m IPC Object URL: Removed channel vscode:3414c13f-c8ca-46ea-aea6-7605614aedcb.\n\u001b[90m[main 2026-12-01T20:34:00.737Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-01T20:34:00.737Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1705717]: attempting to kill the process...\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1705717]: successfully killed the process\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-01T20:34:00.739Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-01T20:34:00.740Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-01T20:34:00.740Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-01T20:34:00.742Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1705717]: received exit event with code 0\n\u001b[90m[main 2026-12-01T20:34:00.742Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35595/devtools/browser/cd64b331-5c10-43c7-8d5d-67c3783bb72e\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1705758) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

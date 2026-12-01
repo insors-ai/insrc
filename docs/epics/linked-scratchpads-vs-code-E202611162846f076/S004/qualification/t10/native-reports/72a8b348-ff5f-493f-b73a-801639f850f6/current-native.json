@@ -1,0 +1,627 @@
+{
+  "passed": true,
+  "target": "current",
+  "scenario": "native",
+  "version": "1.148.0",
+  "sourceHashes": {
+    "scratch-editor-native-host.ts": "af08b7c196d57a70c7c2bed8ac6d398b0e605ec73371324105bb744cdd101a1a",
+    "scratch-native-runner.ts": "6184f9e539d11b1423aaad0d285c17e61a8328c99fb288644ffb82d8d86bb14a",
+    "scratch-native-cdp.ts": "1fdd4ec15dec253f633aff7f87b353034e6e39f2e2c9fbf8663f9963876aeef4",
+    "scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "scratch-saved-list-checks.ts": "417e0f27c2e3a3ad6b954efdee8665113210f1e8fc234b6cbdf9d982d125d8b8",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "scratch-find-native-checks.ts": "6a8e26c10f5bea1c3c8c459230ead48d5fba3a850f5e11945e64b0ac3e3b1693",
+    "scratch-native-find-controls.ts": "35181a4eedd2c6c6ef6964f1e6ab293e77b50cb8738aaae53785c0098afb3bd3"
+  },
+  "toolHashes": {
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9",
+    "xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
+  },
+  "corpus": [
+    {
+      "file": "20261202-020435-native-lifecycle-1708850.md",
+      "sha256": "0b40d3f3f7f833210e95cb00eaaf90e04b6d40f57f6ea4fd49bcd6b4530cf0de"
+    },
+    {
+      "file": "20261202-020438-pending-concurrent-native-actions.md",
+      "sha256": "d11be771a3292e1eea57e79b0c6f67f365e91dbfa572a7849f447047f1ea60c3"
+    }
+  ],
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "uri": "file:///tmp/insrc-scratch-host-JNxwN4/home/.insrc/scratches/20261202-020435-native-lifecycle-1708850.md",
+      "manualKeyboard": false,
+      "proofLifecycle": [
+        {
+          "phase": "invalidate",
+          "at": 1796157276253
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796157276891
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796157277398
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796157277457
+        },
+        {
+          "phase": "discard",
+          "at": 1796157278682
+        },
+        {
+          "phase": "start",
+          "at": 1796157278693,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796157278700,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796157278702,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796157278703
+        },
+        {
+          "phase": "confirm",
+          "at": 1796157278704,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "39e3d9e7db19b9c2fb520722f799c86e2763fa1a626d08d3f78450ab94fcf96d"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796157278744
+        },
+        {
+          "phase": "start",
+          "at": 1796157278758,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796157278760,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "accept",
+          "at": 1796157278761,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "discard",
+          "at": 1796157278762
+        },
+        {
+          "phase": "confirm",
+          "at": 1796157278763,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 2,
+            "editId": "edit_2",
+            "baseVersion": 2,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 2
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796157279119
+        },
+        {
+          "phase": "discard",
+          "at": 1796157279160
+        },
+        {
+          "phase": "start",
+          "at": 1796157279175,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796157279177,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "accept",
+          "at": 1796157279178,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1796157279179
+        },
+        {
+          "phase": "confirm",
+          "at": 1796157279180,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 3,
+            "editId": "edit_3",
+            "baseVersion": 4,
+            "baseDigest": "f9e6e532ef2a4741f015678c751a71b12580469b58ed6f2728414b6634bc2667"
+          },
+          "allowed": true,
+          "requestId": 3
+        },
+        {
+          "phase": "discard",
+          "at": 1796157279241
+        },
+        {
+          "phase": "start",
+          "at": 1796157279541,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796157279542,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "accept",
+          "at": 1796157280620,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        },
+        {
+          "phase": "discard",
+          "at": 1796157280621
+        },
+        {
+          "phase": "confirm",
+          "at": 1796157280621,
+          "identity": {
+            "paneSessionId": "46b5ca55-acff-48b2-932d-13a90f702aec",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 5,
+            "baseDigest": "d9c28d7659ce909bc89c572c116897aff845294b7eae84044f537544ec476db2"
+          },
+          "allowed": true,
+          "requestId": 4
+        }
+      ],
+      "probeAssets": {
+        "phase": "observe",
+        "baseEditor": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+        "baseWorker": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+        "instrumentedEditor": "617b4ef508647397af7c341fe9d15e1c3c6896b6dfb30b7244111e635d1b32a4",
+        "instrumentedWorker": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+        "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+      },
+      "pendingActions": {
+        "session": "46b5ca55-acff-48b2-932d-13a90f702aec",
+        "save": true,
+        "undo": true,
+        "redo": true,
+        "autosave": true,
+        "willSave": true,
+        "browser": {
+          "lastInputAt": 1796157279240,
+          "trustedInputs": 4,
+          "allTrusted": true,
+          "validates": 4,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 1
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 2
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 2,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 2
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 2
+            },
+            {
+              "direction": "send",
+              "type": "invalidate"
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 3
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 3,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 3
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 3
+            },
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 4
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 4,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 4
+            },
+            {
+              "direction": "send",
+              "type": "confirm",
+              "requestId": 4
+            }
+          ],
+          "actionInputs": [
+            {
+              "key": "s",
+              "at": 1796157278684,
+              "lastInputAt": 1796157278679,
+              "status": "Waiting for a typing gap…"
+            },
+            {
+              "key": "z",
+              "at": 1796157278745,
+              "lastInputAt": 1796157278743,
+              "status": "Waiting for a typing gap…"
+            },
+            {
+              "key": "Z",
+              "at": 1796157279160,
+              "lastInputAt": 1796157279159,
+              "status": "Waiting for a typing gap…"
+            }
+          ]
+        },
+        "source": "# Pending proof\n\nSavedRedoCandidateAutoLatest\n",
+        "savedInput": {
+          "probe": {
+            "lastInputAt": 1796157278679,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": [
+              {
+                "key": "s",
+                "at": 1796157278684,
+                "lastInputAt": 1796157278679,
+                "status": "Waiting for a typing gap…"
+              }
+            ]
+          },
+          "text": "Pending proofSaved",
+          "status": ""
+        }
+      },
+      "incomingTypes": [
+        "editor-ready",
+        "editor-initialized",
+        "save",
+        "undo",
+        "focus-ready",
+        "redo",
+        "focus-ready",
+        "flush-ready",
+        "editor-ready",
+        "editor-initialized",
+        "draft",
+        "validate-draft",
+        "draft",
+        "save",
+        "draft",
+        "validate-draft",
+        "draft",
+        "undo",
+        "focus-ready",
+        "draft",
+        "validate-draft",
+        "draft",
+        "redo",
+        "draft",
+        "focus-ready",
+        "validate-draft",
+        "draft",
+        "flush-ready"
+      ],
+      "nativeSave": true,
+      "nativeUndo": true,
+      "nativeRedo": true,
+      "nativeAutosave": true,
+      "wrongTargetRefused": true,
+      "profile": {
+        "builtinAI": false,
+        "displayBackend": "x11",
+        "privateDisplay": true,
+        "display": ":2"
+      },
+      "frames": [
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "document-state",
+          "version": 2
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 3
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "document-state",
+          "version": 5
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "action-error"
+        },
+        {
+          "type": "document-state",
+          "version": 1
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 2
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 3
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "document-state",
+          "version": 4
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "apply-ack",
+          "version": 5
+        },
+        {
+          "type": "focus-request"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "action-error"
+        },
+        {
+          "type": "receipt"
+        },
+        {
+          "type": "flush-request"
+        },
+        {
+          "type": "apply-ack",
+          "version": 6
+        }
+      ],
+      "warnings": [
+        "Scratchpad: The intended scratchpad is no longer active; retry the action there.",
+        "Scratchpad: Scratchpad focus could not be confirmed; retry Undo/Redo in this pane.",
+        "Save may contain an earlier document version; pending draft remains recoverable."
+      ],
+      "runtimeAssets": {
+        "fixture.cjs": "7c4d0137ec3f901333b5ff4319cd076b4e92d8d4496ea5305ec32ea93808e31f",
+        "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+        "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+        "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
+        "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-JNxwN4",
+      "intentionalRestartCrash": false,
+      "commandTrace": [
+        "2026-12-02 02:04:36.890 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-02 02:04:36.892 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-12-02 02:04:37.397 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-12-02 02:04:37.399 [trace] Command 'redo' was handled by 'custom-editor'.",
+        "2026-12-02 02:04:39.119 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-02 02:04:39.120 [trace] Command 'undo' was handled by 'custom-editor'."
+      ],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }\n\u001b[91m[main 2026-12-01T20:34:40.730Z]\u001b[0m [AgentHost:stderr] [copilot-sdk] CopilotClient.stop graceful stdio exit complete. Elapsed=8ms\n\n"
+    }
+  ],
+  "retainedRoot": "/tmp/insrc-scratch-host-JNxwN4",
+  "coordinator": {
+    "runId": "72a8b348-ff5f-493f-b73a-801639f850f6",
+    "inputFingerprint": "89e27ec78f1a9432251a9bab6919c71e40d872b6b133ca0ec75fa5c12a2c0ab5",
+    "outputFingerprint": "dac8c4280b20cd7352ab24a1e86bccd64895005f7eee4d799f38d93d2f91a975"
+  }
+}

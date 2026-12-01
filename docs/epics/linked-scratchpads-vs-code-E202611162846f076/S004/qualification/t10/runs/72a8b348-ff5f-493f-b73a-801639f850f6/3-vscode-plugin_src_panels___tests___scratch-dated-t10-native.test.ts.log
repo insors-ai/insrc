@@ -1,0 +1,24 @@
+TAP version 13
+# Subtest: trusted native dated-matrix qualifies current source on floor or current VSCode
+ok 1 - trusted native dated-matrix qualifies current source on floor or current VSCode
+  ---
+  duration_ms: 16029.124871
+  type: 'test'
+  ...
+# Retained current/dated-matrix: /tmp/insrc-scratch-host-Q0tptk
+# Subtest: trusted native dated-grouped qualifies current source on floor or current VSCode
+ok 2 - trusted native dated-grouped qualifies current source on floor or current VSCode
+  ---
+  duration_ms: 6975.510225
+  type: 'test'
+  ...
+# Retained current/dated-grouped: /tmp/insrc-scratch-host-scDcbm
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23217.22331

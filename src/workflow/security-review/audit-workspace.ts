@@ -116,29 +116,47 @@ function checkOwnName(file: string, name: unknown): string | undefined {
 	return name;
 }
 
-/** A path: relative, with no parent part. Leading './' and a trailing '/' are ordinary. */
+/** A path: relative, with no parent part and nothing that could spell one (a
+ *  percent escape, a backslash). Leading './' and a trailing '/' are ordinary. */
 function checkPath(file: string, path: string, shownAs: string = path): void {
 	const bare = path.replace(/^(?:\.\/)+/, '').replace(/\/$/, '');
-	if (/^(?:[/~]|[A-Za-z]:)/.test(bare) || bare.includes('\\') || bare.includes('://') || /[\p{Cc}]/u.test(bare)
-		|| bare.split('/').some(part => part === '' || part === '.' || part === '..')) {
+	if (/^(?:[/~]|[A-Za-z]:)/.test(bare) || bare.includes('\\') || bare.includes('%') || bare.includes('://') || /[\p{Cc}]/u.test(bare)
+		|| bare.split('/').some(part => ['', '.', '..'].includes(part.trim()))) {
 		refuseEntry(file, shownAs);
 	}
 }
 
-/** A dependency spec or version. An alias ('npm:<name>@<range>') names a second
- *  package, and a 'file:', 'link:' or path-written spec names a path; both are
- *  held to their forms. Ranges and other addresses are data. */
+/**
+ * One value that may name a package, a path or an address, read as npm reads it:
+ * an alias ('npm:<name>@<range>') names a second package; 'file:' and 'link:', in
+ * any letter case, name a path, and so does a value without a scheme that is
+ * written as one. Every path is held to checkPath and every name to the name
+ * form. A range, or an address of another scheme, is data npm does not open
+ * during an audit -- except one reaching a local file ('git+file:').
+ * `mustBePath` is for a source or a link target, where no scheme means a path.
+ */
+function checkReference(file: string, value: string, mustBePath: boolean): void {
+	const text = value.trim();
+	const found = /^([A-Za-z][A-Za-z0-9+.-]*):(.*)$/s.exec(text);
+	const scheme = found?.[1]!.toLowerCase();
+	const rest = found?.[2] ?? '';
+	if (scheme === undefined) {
+		if (mustBePath || /[\\/]/.test(text) || text.startsWith('.')) { checkPath(file, text, value); }
+	} else if (scheme === 'npm') {
+		const at = rest.lastIndexOf('@');
+		// A refusal shows the whole value: cutting it could expose a credential in an address.
+		if (!isNpmName(at > 0 ? rest.slice(0, at) : rest)) { refuseEntry(file, value); }
+	} else if (scheme === 'file' || scheme === 'link') {
+		checkPath(file, rest, value);
+	} else if (scheme.length === 1 || scheme.includes('file')) {
+		refuseEntry(file, value);
+	}
+}
+
+/** A dependency spec or version. */
 function checkSpec(file: string, spec: unknown): string {
 	if (typeof spec !== 'string') { refuseEntry(file, String(spec)); }
-	if (spec.startsWith('npm:')) {
-		const target = spec.slice('npm:'.length);
-		const at = target.lastIndexOf('@');
-		// A refusal shows the whole spec: cutting it could expose a credential in an address.
-		if (!isNpmName(at > 0 ? target.slice(0, at) : target)) { refuseEntry(file, spec); }
-	}
-	const named = /^(?:file|link):(.*)$/s.exec(spec);
-	if (named !== null) { checkPath(file, named[1]!, spec); }
-	else if (/^(?:\.{1,2}(?:[\\/]|$)|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(spec)) { checkPath(file, spec); }
+	checkReference(file, spec, false);
 	return spec;
 }
 
@@ -184,9 +202,9 @@ function keep(target: Record<string, unknown>, key: string, value: unknown): voi
 function checkResolved(resolved: unknown, link: boolean): string | undefined {
 	if (resolved === undefined && !link) { return undefined; }
 	if (typeof resolved !== 'string') { refuseEntry(LOCK, String(resolved)); }
-	if (link || resolved.startsWith('file:') || !/^[A-Za-z][A-Za-z0-9+.-]+:/.test(resolved)) {
-		checkPath(LOCK, resolved.replace(/^file:/, ''), resolved);
-	}
+	// A link's target is always a path, so only 'file:' may stand before it.
+	if (link) { checkPath(LOCK, resolved.trim().replace(/^file:/i, ''), resolved); }
+	else { checkReference(LOCK, resolved, true); }
 	return resolved;
 }
 
@@ -263,7 +281,7 @@ function dependencyTree(dependencies: unknown): Record<string, unknown> | undefi
 function checkedLockfile(lock: Record<string, unknown>): Record<string, unknown> {
 	const out: Record<string, unknown> = {};
 	keep(out, 'name', checkOwnName(LOCK, lock['name']));
-	if (typeof lock['version'] === 'string') { out['version'] = lock['version']; }
+	if (lock['version'] !== undefined) { out['version'] = checkSpec(LOCK, lock['version']); }
 	if (typeof lock['lockfileVersion'] === 'number') { out['lockfileVersion'] = lock['lockfileVersion']; }
 	if (typeof lock['requires'] === 'boolean') { out['requires'] = lock['requires']; }
 	const packages = lock['packages'];
@@ -324,6 +342,7 @@ function fillNpm(dir: string, manifestDir: string): Filled {
 	const manifest = jsonObject(required(manifestDir, 'package.json'), 'package.json');
 	const lock = jsonObject(required(manifestDir, 'package-lock.json'), 'package-lock.json');
 	checkOwnName('package.json', manifest['name']);
+	if (manifest['version'] !== undefined) { checkSpec('package.json', manifest['version']); }
 	for (const table of DEPENDENCY_TABLES) { checkDependencyTable('package.json', manifest[table]); }
 	checkOverrides(manifest['overrides']);
 	const checked = checkedLockfile(lock);

@@ -248,6 +248,26 @@ test('a lockfile with a path or address used as a package name is not audited', 
 			{ dependencies: { x: { version: 'file:../../outside' } } },
 			{ dependencies: { x: { version: '1', resolved: '../x.tgz' } } },
 			{ packages: { '': { dependencies: { foo: 'file:../outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'vendor/../../outside' } } } },
+			{ packages: { 'node_modules/x': { version: 'vendor/../../outside' } } },
+			{ packages: { 'node_modules/x': { resolved: 'vendor/../../outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: 'packages/../../outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: 'FILE:/outside' } } },
+			{ packages: { 'node_modules/x': { resolved: 'File:../outside' } } },
+			{ packages: { 'node_modules/x': { version: 'FILE:/outside' } } },
+			{ packages: { '': { dependencies: { foo: 'FILE:/outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'Link:../outside' } } } },
+			{ packages: { '': { dependencies: { foo: ' file:../outside' } } } },
+			{ packages: { '': { dependencies: { foo: ' ../outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'file:%2e%2e/outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'file:vendor/.. /outside' } } } },
+			{ packages: { '': { dependencies: { foo: 'git+file:///outside' } } } },
+			{ packages: { 'node_modules/x': { resolved: 'GIT+FILE:///outside' } } },
+			{ packages: { '': { dependencies: { foo: 'c:/outside' } } } },
+			{ packages: { '': { dependencies: { foo: `NPM:${address}@1` } } } },
+			{ packages: { '': { dependencies: { foo: 'a\\b' } } } },
+			{ packages: { '': { dependencies: { foo: '..' } } } },
+			{ version: 'file:../outside', packages: {} },
 			{ packages: { '': { dependencies: { foo: 'file:/outside' } } } },
 			{ packages: { '': { devDependencies: { foo: 'file:///outside' } } } },
 			{ packages: { '': { optionalDependencies: { foo: '../outside' } } } },
@@ -275,7 +295,7 @@ test('a lockfile with a path or address used as a package name is not audited', 
 		s.put('package-lock.json', LOCK);
 		s.put('package.json', JSON.stringify({ dependencies: { './local': '1' } }));
 		assert.match(refusal(s.build('npm')).reason, /^package\.json holds a package name or path/);
-		for (const manifest of [{ dependencies: { a: 'file:../outside' } }, { overrides: { a: 'file:/outside' } }, { name: address }, { name: 7 }, { overrides: { [address]: '1' } }, { overrides: { a: { './local': '1' } } }, { overrides: { a: `npm:${address}` } }]) {
+		for (const manifest of [{ version: 'FILE:/outside' }, { dependencies: { a: 'x/../../outside' } }, { dependencies: { a: 'file:../outside' } }, { overrides: { a: 'file:/outside' } }, { name: address }, { name: 7 }, { overrides: { [address]: '1' } }, { overrides: { a: { './local': '1' } } }, { overrides: { a: `npm:${address}` } }]) {
 			s.put('package.json', JSON.stringify(manifest));
 			const { reason } = refusal(s.build('npm'));
 			assert.match(reason, /^package\.json holds a package name or path/, JSON.stringify(manifest));
@@ -289,7 +309,7 @@ test('a lockfile with a path or address used as a package name is not audited', 
 		built(s.build('npm')).remove();
 
 		// Paths inside the project, addresses as sources and nested overrides are ordinary.
-		s.put('package.json', JSON.stringify({ name: '@a/app', dependencies: { v: 'file:./vendor/v', w: './vendor/w/', t: '~1.2.3', r: '>=1 <2' }, overrides: { 'left-pad@^1': '1.3.0', a: { '.': '1', 'b@2': 'npm:c@1' } } }));
+		s.put('package.json', JSON.stringify({ name: '@a/app', dependencies: { v: 'file:./vendor/v', w: './vendor/w/', t: '~1.2.3', r: '>=1 <2', s: 'user/repo#v1', g: 'github:user/repo', c: '^1 || ^2', a: 'NPM:left-pad@1', h: 'https://registry.example/a%20b.tgz' }, overrides: { 'left-pad@^1': '1.3.0', a: { '.': '1', 'b@2': 'npm:c@1' } } }));
 		s.put('package-lock.json', JSON.stringify({ name: '@a/app', packages: {
 			'': { name: '@a/app', workspaces: ['packages/*', '!packages/skip', './tools/**'], dependencies: { v: 'file:./vendor/v', t: '~1.2.3' }, bundleDependencies: ['t'] },
 			'node_modules/m': { link: true, resolved: 'packages/m' }, 'packages/m': {},

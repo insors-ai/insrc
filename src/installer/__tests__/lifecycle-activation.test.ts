@@ -3,12 +3,13 @@ import childProcess from 'node:child_process';
 import { once } from 'node:events';
 import { syncBuiltinESMExports } from 'node:module';
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { dependencyPort, dependencyReadIo } from '../dependencies.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { readDaemonIdentity } from '../daemon-identity-record.js';
-import { waitFor } from '../../daemon/tools/__tests__/_proc.js';
+import { spawnFixture, waitFor } from '../../daemon/tools/__tests__/_proc.js';
 import { readPrivateControlRecord } from '../controller-store.js';
 import { resolveInstalledControl } from '../installed-receipt.js';
 import { lifecyclePeer } from '../lifecycle-peer.js';
@@ -16,13 +17,66 @@ import type { LaunchAdmission } from '../peer-contracts.js';
 import { runtimeStorePaths } from '../runtime-policy.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
+
+async function startIndependentOllama() {
+  const owner = await ownedRuntimeHome('insrc-ollama-peer-');
+  try {
+    const bin = join(owner.root, 'bin');
+    mkdirSync(bin);
+    const launcher = join(bin, 'ollama');
+    const commands = join(owner.root, 'commands.log');
+    const requests = join(owner.root, 'requests.log');
+    const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
+    const fixture = fileURLToPath(new URL('./lifecycle-ollama-fixture.mjs', import.meta.url));
+    writeFileSync(launcher, [
+      '#!/bin/sh',
+      'printf "%s\\n" "$*" >> ' + quote(commands),
+      '[ "$#" -eq 1 ] && [ "$1" = serve ] || exit 64',
+      'exec ' + quote(process.execPath) + ' ' + quote(fixture),
+      '',
+    ].join('\n'), { mode: 0o700 });
+    const service = owner.trackChild(spawnFixture(launcher, ['serve'], {
+      env: { ...process.env, INSRC_FIXTURE_OLLAMA_REQUESTS: requests, NODE_OPTIONS: '', NODE_PATH: '' },
+      stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+    }));
+    const closed = once(service, 'close');
+    const [ready] = await Promise.race([
+      once(service, 'message', { signal: AbortSignal.timeout(10_000) }),
+      closed.then(result => assert.fail('Independent Ollama fixture exited: ' + JSON.stringify(result))),
+    ]) as [{ port: number; instance: string }];
+    const endpoint = 'http://127.0.0.1:' + ready.port;
+    return {
+      home: owner.root, bin, endpoint,
+      async assertRunning() {
+        assert.equal(service.exitCode, null);
+        const reply = await fetch(endpoint + '/api/version', { signal: AbortSignal.timeout(3_000) });
+        assert.equal(reply.status, 200);
+        assert.deepEqual(await reply.json(), { version: '0.0.1-fixture', instance: ready.instance });
+        assert.equal(readFileSync(commands, 'utf8'), 'serve\n');
+        assert.ok(readFileSync(requests, 'utf8').trim().split('\n').every(line => line === 'GET /api/version'));
+      },
+      async close() {
+        try {
+          if (service.connected) service.send('fixture-close');
+          assert.deepEqual(await closed, [0, null]);
+        } finally { await owner.cleanup(); }
+      },
+    };
+  } catch (error) {
+    await owner.cleanup();
+    throw error;
+  }
+}
 
 test('the admitted manager activates the verified private runtime and reconciles only its exact ready incarnation', {
   timeout: 360_000,
 }, async t => {
   const f = await managerFixture();
   const originalMode = process.env['INSRC_MODE'];
+  const originalPath = process.env['PATH'];
+  let ollama: Awaited<ReturnType<typeof startIndependentOllama>> | undefined;
   process.env['INSRC_MODE'] = 'probe-worker';
   let wrapperClosed: Promise<unknown[]> | undefined;
   let wrapperExited = false;
@@ -86,13 +140,36 @@ test('the admitted manager activates the verified private runtime and reconciles
       : peer.observe(location) };
     f.peers.bundle!.open = async (location, id) => (await resolveInstalledControl(location, id, f.target)).candidate;
     const nativeSmoke = process.platform === 'darwin' && process.arch === 'arm64';
-    if (nativeSmoke) writeFileSync(join(f.home, 'fixture-native-stores'), 'enabled');
+    if (nativeSmoke) {
+      writeFileSync(join(f.home, 'fixture-native-stores'), 'enabled');
+      ollama = await startIndependentOllama();
+      const independent = ollama;
+      process.env['PATH'] = independent.bin;
+      writeFileSync(join(f.home, 'config.json'), JSON.stringify({ models: { local: { host: independent.endpoint } } }));
+      f.peers.dependencies = dependencyPort(f.target, f.location, {
+        runtime, userHome: independent.home, environment: { PATH: independent.bin },
+        policies: [],
+        io: {
+          ...dependencyReadIo,
+          async stat(file) {
+            if (!file.startsWith(independent.home + sep) && !file.startsWith(f.home + sep)) {
+              throw Object.assign(new Error('Outside fixture installation'), { code: 'ENOENT' });
+            }
+            return dependencyReadIo.stat(file);
+          },
+        },
+      });
+      const report = await f.peers.dependencies.inspect(f.location);
+      assert.equal(report.ollama, 'ready', JSON.stringify(report));
+      await independent.assertRunning();
+    }
     manager = f.manager();
     const started = await manager.execute({
       protocolVersion: 1, installationId: f.location.installationId, operationId: 'start', action: 'start',
     });
     firstStart = false;
     assert.equal(started.state.phase, 'ready', JSON.stringify(started));
+    await ollama?.assertRunning();
     const { runtime: actualRuntime } = JSON.parse(readFileSync(join(f.home, 'fixture-processes.json'), 'utf8')) as { runtime: string };
     assert.ok(wrapperClosed, 'the real detached wrapper was launched');
     const admission = readPrivateControlRecord(join(f.home, 'install/operations/start/admission.json')) as LaunchAdmission;
@@ -139,6 +216,7 @@ test('the admitted manager activates the verified private runtime and reconciles
       const second = instance();
       assert.notEqual(second, first);
       stores(second, 2);
+      await ollama?.assertRunning();
       rmSync(releaseDrain);
       rmSync(draining);
       const secondClosure = wrapperClosed;
@@ -162,6 +240,7 @@ test('the admitted manager activates the verified private runtime and reconciles
       const third = instance();
       assert.notEqual(third, second);
       stores(third, 3);
+      await ollama?.assertRunning();
     });
     writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
     const stopped = await manager.execute({
@@ -169,6 +248,9 @@ test('the admitted manager activates the verified private runtime and reconciles
     });
     assert.equal(stopped.state.phase, 'stopped', JSON.stringify(stopped));
     assert.equal(probeDataLease(f.location), 'released');
+    if (ollama) await t.test('an independent Ollama service survives real daemon start, restart, immediate override and stop', async () => {
+      await ollama!.assertRunning();
+    });
   } finally {
     if (wrapperClosed && !wrapperExited && manager) {
       writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
@@ -177,6 +259,7 @@ test('the admitted manager activates the verified private runtime and reconciles
       }).catch(() => undefined);
     }
     if (originalMode === undefined) delete process.env['INSRC_MODE']; else process.env['INSRC_MODE'] = originalMode;
-    await f.cleanup();
+    if (originalPath === undefined) delete process.env['PATH']; else process.env['PATH'] = originalPath;
+    try { await f.cleanup(); } finally { await ollama?.close(); }
   }
 });

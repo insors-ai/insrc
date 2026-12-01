@@ -148,7 +148,7 @@ Ordinary startup does not execute hooks. An upgrade with no applicable work stil
 
 ## 4. Diagrams
 
-- [Sequence diagram](docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/sequence-diagram.html)
+- [Sequence diagram](./sequence-diagram.html)
 
 ## 5. Interaction with shared contracts
 
@@ -241,6 +241,19 @@ This can retain more detailed history but introduces multi-file completeness and
 **Rejected because:** Per-invocation receipt aggregation adds durability/cleanup combinations that the small operation journal already avoids.
 
 ## 9. References
+
+- **[[c1]]** `doc` `AGENTS.md`
+- **[[c2]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md`
+- **[[c3]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md`
+- **[[c4]]** `analyze-bundle` `src/daemon/index.ts`
+- **[[c5]]** `analyze-bundle` `src/db/graph/store.ts`
+- **[[c6]]** `analyze-bundle` `src/daemon/server.ts`
+- **[[c7]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-1.json`
+- **[[c8]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-2.json`
+- **[[c9]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-3.json`
+- **[[c10]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-4.json`
+
+## Citations
 
 - **[[c1]]** `doc` `AGENTS.md`
 - **[[c2]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md`

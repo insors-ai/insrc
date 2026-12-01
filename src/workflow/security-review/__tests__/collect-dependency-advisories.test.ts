@@ -19,6 +19,7 @@ import { registerGitTools } from '../../../daemon/tools/builtins/git/index.js';
 import { savedAnalysisExecution } from '../../../analyze/connection-access.js';
 import { runInStepContext } from '../../../shared/step-context.js';
 import { collectDependencyAdvisories, _setPkgAuditExecuteForTests, _setConfigGetForTests } from '../collect-dependency-advisories.js';
+import { assembleSecurityReport } from '../run-security-review.js';
 import { _setContentIdentityDepsForTests } from '../content-identity.js';
 import type { ToolInput, ToolResult } from '../../../daemon/tools/types.js';
 import type { ShellResult } from '../../../daemon/tools/shell-helper.js';
@@ -776,3 +777,52 @@ test("collectDependencyAdvisories: npm -- an instance whose version is outside e
 	}
 });
 
+
+/** The report's own supplemental markdown for `evidence`, with no code findings. */
+function supplementalMarkdownFor(evidence: Awaited<ReturnType<typeof collectDependencyAdvisories>>): string {
+	const receipt = { id: 'r', result: 'pass' as const, ranAt: '2026-12-01T00:00:00.000Z' };
+	return assembleSecurityReport(evidence, [], [], { round1: receipt, round2: receipt }, { status: 'configured', provider: 'cli-claude', modelId: 'opus' }, { path: '', markdown: '' }).supplementalMarkdown;
+}
+
+for (const scenario of [
+	{ name: 'npm manifest and lockfile outside the targets', files: { 'package.json': '{}\n', 'package-lock.json': '{}\n' }, expected: 'npm in .: not audited -- the review targets do not include package.json, package-lock.json' },
+	{ name: 'npm manifest with no lockfile', files: { 'package.json': '{}\n' }, expected: 'npm in .: not audited -- the review targets do not include package.json' },
+	{ name: 'pyproject with no requirements file', files: { 'pyproject.toml': '[project]\nname = "demo"\n' }, expected: 'pip in .: not audited -- the review targets do not include requirements.txt (not present)' },
+	{ name: 'a manifest in a subdirectory', files: { 'service/package.json': '{}\n' }, expected: 'npm in service: not audited -- the review targets do not include service/package.json' },
+]) {
+	test(`collectDependencyAdvisories: a manager the targets do not cover is reported as unverified coverage, never clean -- ${scenario.name}`, async () => {
+		const repo = initRepo();
+		treatAsRegistered(repo);
+		try {
+			for (const [file, content] of Object.entries(scenario.files)) {
+				mkdirSync(join(repo, file, '..'), { recursive: true });
+				writeFileSync(join(repo, file), content);
+			}
+			let audits = 0;
+			_setPkgAuditExecuteForTests(async () => { audits++; return spawnErrorResult('must not run'); });
+			const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }] });
+			assert.equal(audits, 0);
+			assert.deepEqual(result.unavailableSources, [scenario.expected]);
+			const markdown = supplementalMarkdownFor(result);
+			assert.ok(markdown.includes(`- ${scenario.expected} (unavailable)`), markdown);
+			assert.ok(!markdown.includes('## Unverified coverage\n\nNone.'), markdown);
+		} finally {
+			cleanup(repo);
+		}
+	});
+}
+
+test('collectDependencyAdvisories: the coverage note for a large closure names a few files and counts the rest', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'go.mod'), 'module demo\n');
+		for (let i = 0; i < 8; i++) { writeFileSync(join(repo, `f${i}.go`), 'package main\n'); }
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }] });
+		assert.equal(result.unavailableSources.length, 1, JSON.stringify(result.unavailableSources));
+		// app.ts is targeted; go.mod and the eight sources are not.
+		assert.match(result.unavailableSources[0]!, /^go in \.: not audited -- the review targets do not include .+ and 4 more$/);
+	} finally {
+		cleanup(repo);
+	}
+});

@@ -15,8 +15,8 @@
  * is involved (HLD s2).
  */
 
-import { dirname, join } from 'node:path';
-import { readFileSync, rmSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { satisfies as semverSatisfies, valid as semverValid, validRange as semverValidRange } from 'semver';
 
 import { pkgAuditTool, type Manager } from '../../daemon/tools/builtins/pkg/index.js';
@@ -475,6 +475,18 @@ export function _setPkgAuditExecuteForTests(fn?: (input: ToolInput, deps: ToolDe
 	runPkgAudit = fn ?? ((input, deps) => executeTool(pkgAuditTool.id, input, deps));
 }
 
+/** How many uncovered files one coverage-gap note names before summarising the rest (a go closure is a whole source tree). */
+const MAX_NAMED_MISSING_FILES = 5;
+
+/** The unverified-coverage note for a detected manager whose required inputs are not all among the review targets. */
+function describeUncoveredManager(repoPath: string, manager: Manager, manifestDir: string, missing: readonly string[]): string {
+	const named = missing.slice(0, MAX_NAMED_MISSING_FILES)
+		.map(file => existsSync(join(repoPath, file)) ? file : `${file} (not present)`);
+	const rest = missing.length - named.length;
+	return `${manager} in ${relative(repoPath, manifestDir) || '.'}: not audited -- the review targets do not include `
+		+ `${named.join(', ')}${rest > 0 ? ` and ${rest} more` : ''}`;
+}
+
 /**
  * Orchestrates sc2's dependency-advisory collection for `repoPath` scoped to
  * `targets`. The FIRST computeContentIdentity call's own precondition
@@ -534,6 +546,9 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 		const preCoverage = await verifyManagerClosureCoverage(repoPath, targets, manager, manifestDir);
 		if (!preCoverage.covered) {
 			perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });
+			// The report renders unavailableSources, never perManagerMode: without
+			// this entry a skipped audit reads as "Unverified coverage: None".
+			unavailableSources.push(describeUncoveredManager(repoPath, manager, manifestDir, preCoverage.missing));
 			continue;
 		}
 

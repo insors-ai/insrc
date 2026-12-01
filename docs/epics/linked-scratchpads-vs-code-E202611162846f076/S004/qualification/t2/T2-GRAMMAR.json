@@ -1,0 +1,29 @@
+{
+  "task": "s4/t2",
+  "issue": "insors-ai/insrc#435",
+  "at": "2026-12-01T15:28:11.124513+00:00",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-dated-model.ts": "46f3257d1f0fb46f5df716ffaf343a2364a2c58e47ae181d45e101524ff97639",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts": "c36df21381872c789e287549616e18377eab1b879d3410ea2a72f1cfd5d5c216"
+  },
+  "finalCoordinatorRun": "51ed93a0-800d-4137-9fea-8e546ca9d92f",
+  "namedGroups": [
+    "DatedGrammarAndCalendar",
+    "OriginalCreationDay"
+  ],
+  "casesPassed": 6,
+  "backendNoEmit": {
+    "exitCode": 0
+  },
+  "extensionNoEmit": {
+    "exitCode": 0
+  },
+  "registeredGate": "pending",
+  "selfReviewRegression": {
+    "beforeFixRun": "1d6f332b-46b7-4002-964c-0ede02d81459",
+    "failed": "malformed first stamp hid a later complete pair and misclassified dated content as legacy",
+    "fix": "only an invalid day boundary clears the candidate day; malformed entry remains within its day and full validation rejects it"
+  },
+  "scope": "pure strict date/heading/structure/range interpretation and explicit capture only; no UI/native/proof/index/identity/schema/IPC integration",
+  "inherited": "S001/S002 unchanged; S003 timing override/failed task verdicts unchanged; S004 t1 passed BUILD2"
+}

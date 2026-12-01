@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: dated grammar validates exact Gregorian dates times offsets and four digit years without normalization
+ok 1 - dated grammar validates exact Gregorian dates times offsets and four digit years without normalization
+  ---
+  duration_ms: 0.972196
+  type: 'test'
+  ...
+# Subtest: dated grammar recognizes real configured top level plain headings and preserves exact source ranges
+ok 2 - dated grammar recognizes real configured top level plain headings and preserves exact source ranges
+  ---
+  duration_ms: 25.502861
+  type: 'test'
+  ...
+# Subtest: dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal
+ok 3 - dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal
+  ---
+  duration_ms: 8.735128
+  type: 'test'
+  ...
+# Subtest: dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections
+not ok 4 - dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections
+  ---
+  duration_ms: 10.629037
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts:6:3382'
+  failureType: 'testCodeFailure'
+  error: |-
+    ## 2026-12-01
+    
+    ### 2026-12-01T24:00:00.000+05:30
+    
+    Bad first entry.
+    
+    ### 2026-12-01T20:15:00.000+05:30
+    
+    Valid later entry.
+    
+    + actual - expected
+    
+    + 'legacy'
+    - 'invalid'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'legacy'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts:65:73)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: original creation day and offset remain immutable through body edits timezone changes and DST folds
+ok 5 - original creation day and offset remain immutable through body edits timezone changes and DST folds
+  ---
+  duration_ms: 1.526326
+  type: 'test'
+  ...
+# Subtest: explicit creation captures one coherent instant and offset including backward clocks without restamping old entries
+ok 6 - explicit creation captures one coherent instant and offset including backward clocks without restamping old entries
+  ---
+  duration_ms: 0.426562
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 589.48519

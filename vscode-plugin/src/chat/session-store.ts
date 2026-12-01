@@ -455,9 +455,11 @@ export function mergeActiveChatFields(
           : incoming.observerCheckpoint;
     }
   } else observerCheckpoint = incoming.observerCheckpoint ?? existing.observerCheckpoint;
-  // The durable cut marker is never cleared: a selected incoming checkpoint that LACKS replayFrom
-  // must not drop the persisted marker, or a later stale save would resurrect the discarded rows.
-  if (em !== undefined && observerCheckpoint !== undefined && observerCheckpoint.replayFrom === undefined) {
+  // The durable cut marker is never regressed: replayFrom stays the EARLIEST of the incoming and
+  // persisted markers in EVERY branch — a later incoming marker (e.g. replayFrom=2 over a
+  // persisted cut of 1) or a missing one must not overwrite the earlier cut, or a subsequent
+  // stale save would resurrect the discarded rows.
+  if (em !== undefined && observerCheckpoint !== undefined && (observerCheckpoint.replayFrom === undefined || observerCheckpoint.replayFrom > em)) {
     observerCheckpoint = { ...observerCheckpoint, replayFrom: em };
   }
   if (status === incoming.status && lastActivityAt === incAt && pendingRequests === incoming.pendingRequests && observerCheckpoint === incoming.observerCheckpoint) {

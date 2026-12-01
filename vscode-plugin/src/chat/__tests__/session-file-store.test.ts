@@ -1512,3 +1512,30 @@ test('file store: a legacy save whose incoming checkpoint lacks replayFrom does 
   head = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };
   assert.equal(head.observerCheckpoint?.replayFrom, 1, 'marker still persisted after the repeated save');
 });
+
+test('file store: an incoming LATER replayFrom never regresses the persisted earlier marker (equal activity timestamps)', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' });
+  held.lastActivityAt = 5;
+  a.save(held); // disk [q, x]
+  // Writer B cuts at 1 (marker replayFrom=1), same activity timestamp.
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.lastActivityAt = 5;
+  o.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 }); // disk [q, new], head marker 1
+  // Retained legacy object carries a LATER marker (2) with an EQUAL activity timestamp: the
+  // non-stale merge would select it wholesale — the persisted earlier cut must win.
+  held.observerCheckpoint = { turnId: 't', generation: 9, offset: 9, selectionSeq: 9, transcriptLen: 2, replayFrom: 2 };
+  a.save(held);
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };
+  assert.equal(head.observerCheckpoint?.replayFrom, 1, 'earliest marker wins: the persisted cut of 1 is not regressed to 2');
+  assert.deepEqual(mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['q', 'new'], 'the replacement row survives');
+});

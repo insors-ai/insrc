@@ -1313,6 +1313,13 @@ test('file store: a persisted replayFrom marker on the head is authoritative ove
   const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number; observerCheckpoint?: { replayFrom?: number } };
   assert.equal(head.rows, 3, 'head.rows matches the physical disk');
   assert.equal(head.observerCheckpoint?.replayFrom, 1, 'the marker stays persisted on the head');
+  // A REPEATED save of the SAME retained object: the merge must not have stamped the persisted
+  // marker onto the caller's marker-less object, or this save would skip the cut and resurrect old.
+  a.save(held);
+  const disk2 = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk2, ['q', 'new', 'z'], 'a repeated save of the same object still does not resurrect the discarded row');
+  const cached = a.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(cached, ['q', 'new', 'z'], 'the saving store\'s own get() returns the disk-true rows, not the cut clone or the stale pre-cut object');
 });
 
 test('file store: a marker-less copy cut at the persisted marker with nothing new keeps the other writer\'s post-marker rows intact', () => {

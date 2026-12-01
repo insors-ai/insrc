@@ -443,26 +443,27 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const p0 = paths(incoming.id);
     const existingHead = readHead(fs, p0.head);
     const incomingMark = incoming.observerCheckpoint?.replayFrom;
-    let s = mergeActiveChatFields(incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
     // ISSUE-b16c94b48deb035a: a replayFrom marker persisted on the head is AUTHORITATIVE even for
     // a copy that never carried the marker — legacy sessions save straight to this store, bypassing
-    // the reconciling wrapper, so the marker cannot be enforced there. Rows at/after the marker
-    // were replay-discarded; a marker-less copy must not resurrect them through the surplus-row
-    // append below, so it is cut at the marker (a shorter transcript whole-writes below). An explicit
+    // the reconciling wrapper, so the marker cannot be enforced there. The cut is decided BEFORE
+    // mergeActiveChatFields runs: the merge stamps the persisted marker onto the caller's object,
+    // and a REPEATED save of that object would then look marked and resurrect the discarded rows
+    // through the surplus append. The cut therefore runs on a shallow clone, leaving the caller's
+    // own checkpoint marker-less so every save of it is cut again. Rows in [headMark, lastSavedCount)
+    // are the stale pre-cut segment — discarded; rows beyond lastSavedCount are FRESH appends (the
+    // object grew since its last save) and survive the cut. An untracked object has no freshness
+    // baseline, so conservatively everything at/after the marker is cut. An explicit
     // opts.replaceFrom stays authoritative over the persisted marker.
     const headMark = (existingHead as ChatSession | undefined)?.observerCheckpoint?.replayFrom;
-    let markerCut = false;
-    if (opts?.replaceFrom === undefined && headMark !== undefined && incomingMark === undefined && s.transcript.length > headMark) {
-      // Rows in [headMark, lastSavedCount) are the stale pre-cut segment this object held at its
-      // last save — they are discarded. Rows beyond lastSavedCount are FRESH appends (the object
-      // grew since its last save) and survive the cut. An untracked object has no freshness
-      // baseline, so conservatively everything at/after the marker is cut.
-      const base = tracked.get(incoming)?.count;
-      if (base === undefined || base > headMark) {
-        const freshFrom = base === undefined ? s.transcript.length : Math.max(headMark, base);
-        s = { ...s, transcript: [...s.transcript.slice(0, headMark), ...s.transcript.slice(freshFrom)] };
-        markerCut = true;
-      }
+    const markerLess =
+      opts?.replaceFrom === undefined && headMark !== undefined && incomingMark === undefined && incoming.transcript.length > headMark;
+    const base = markerLess ? tracked.get(incoming)?.count : undefined;
+    const cutFreshFrom =
+      markerLess && (base === undefined || base > headMark) ? (base === undefined ? incoming.transcript.length : Math.max(headMark, base)) : undefined;
+    let s = mergeActiveChatFields(cutFreshFrom !== undefined ? { ...incoming } : incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
+    const markerCut = cutFreshFrom !== undefined;
+    if (cutFreshFrom !== undefined && headMark !== undefined) {
+      s = { ...s, transcript: [...s.transcript.slice(0, headMark), ...s.transcript.slice(cutFreshFrom)] };
     }
     const p = paths(s.id);
     fs.mkdir(deps.root);
@@ -489,10 +490,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
           opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
           (t.count > 0 && (headStat === undefined || onDisk < seen)));
     let rowsOnDisk: number;
+    let matchesDisk = false;
     if (whole) {
       // Whole-file writes persist the rows VERBATIM — multiplicity is part of the transcript.
       writeWhole(fs, p.rows, rowLines(s.transcript));
       rowsOnDisk = s.transcript.length;
+      matchesDisk = true;
     } else {
       const count = t?.count ?? 0;
       let fresh = s.transcript.slice(count);
@@ -510,6 +513,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // object's new rows, so head.rows never undercounts the physical file.
         rowsOnDisk = t.diskRows + fresh.length;
         if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
+        matchesDisk = true;
       } else {
         // A rows file longer than THIS OBJECT last wrote/read (t.bytes): another writer appended
         // since. The object lacks those rows, so it must never be cached as current again.
@@ -535,7 +539,8 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         // multiset — order is what replay cut indices refer to), it is current again — un-stale
         // it so remember() may cache it and later saves keep the incremental fast path.
         const after = [...disk.rows, ...fresh];
-        if (after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!))) stale.delete(s);
+        matchesDisk = after.length === s.transcript.length && after.every((r, i) => sameRow(r, s.transcript[i]!));
+        if (matchesDisk) stale.delete(s);
       }
     }
     // Advanced as soon as the rows are on disk: a head write that fails below must not make the
@@ -549,7 +554,14 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const savedAt = now();
     s.savedAt = savedAt; // expose the write-order signal on the cached object too
     writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
-    remember(s, p);
+    if (markerCut && !matchesDisk) {
+      // The cut clone is NOT the disk content (disk holds another writer's post-marker rows) —
+      // never cache it, and drop any previously cached object for the id too: get() must re-read
+      // and return the disk-true rows, not the cut clone or the stale pre-cut object.
+      cache.delete(s.id);
+    } else {
+      remember(s, p);
+    }
     if (headStat === undefined) {
       try {
         evictBeyondCap(s.id);

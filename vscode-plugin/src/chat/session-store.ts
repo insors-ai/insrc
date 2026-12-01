@@ -915,7 +915,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const contentChanged =
       merged.length !== inDest.transcript.length ||
       merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!));
-    if (contentChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
+    // Also persist when only the CHECKPOINT metadata advanced (generation/offset/selectionSeq of
+    // the authoritative copy) with identical transcript and replayFrom — a stale cursor must not
+    // survive recovery.
+    const cpChanged = markerCp !== undefined && stableContentKey(markerCp) !== stableContentKey(inDest.observerCheckpoint);
+    if (contentChanged || cpChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
       dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
     }
     const copied = surplusRows(srcRows, destRows);

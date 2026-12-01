@@ -2152,3 +2152,27 @@ test('createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkp
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut87-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = { id: s.id, provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    const rows = [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'same', at: '2026-01-01T00:00:01.000Z' }] as ChatSession['transcript'];
+    // Identical transcript + replayFrom on both copies; fallback checkpoint is newer (gen 2/offset 99).
+    local.save({ ...base, transcript: [...rows], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } });
+    fallback.save({ ...base, transcript: [...rows], observerCheckpoint: { turnId: 't', generation: 2, offset: 99, selectionSeq: 5, transcriptLen: 2, replayFrom: 1 } });
+    store.setStatus(s.id, 'done'); // any write routes through seed(local <- fallback)
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'the advanced checkpoint generation is persisted even with identical transcript+marker');
+    assert.equal(reread.observerCheckpoint?.offset, 99, 'the advanced offset is persisted');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the cut marker is unchanged');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

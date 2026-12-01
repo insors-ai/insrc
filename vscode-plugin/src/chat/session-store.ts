@@ -836,10 +836,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore, replaceFrom?: number): void => {
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
-    // With an authoritative replay cut, only the shared prefix [0, replaceFrom) is seeded — the
-    // replaced region comes from the supplied transcript, not from the stale source copy.
-    const srcRows = replaceFrom !== undefined ? fromSrc.transcript.slice(0, Math.max(0, replaceFrom)) : fromSrc.transcript;
     const inDest = dest.get(id);
+    // The effective cut is the EARLIEST of the current option and any replay marker persisted on
+    // either copy: rows at/after it were deliberately discarded and must never be seeded back
+    // (even by a later ordinary save while a promotion record is still failing).
+    const cuts = [replaceFrom, fromSrc.observerCheckpoint?.replayFrom, inDest?.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+    const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
+    // With an authoritative replay cut, only the shared prefix [0, cut) is seeded — the replaced
+    // region comes from the supplied transcript, not from the stale source copy.
+    const srcRows = cut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, cut)) : fromSrc.transcript;
     if (inDest === undefined) {
       dest.save({ ...fromSrc, transcript: [...srcRows] });
       return;
@@ -1052,9 +1057,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         }
         const eligible = opts?.replaceFrom !== undefined ? cur.transcript.slice(0, Math.max(0, opts.replaceFrom)) : cur.transcript;
         const extra = surplusRows(eligible, session.transcript);
-        const merged = extra.length > 0 ? { ...session, transcript: [...session.transcript, ...extra] } : session;
-        s.save(merged, opts);
-        lastSaved.set(session.id, { dest: s, obj: merged });
+        if (extra.length > 0) {
+          // The caller's object gains the destination-surplus rows (a merge, not a collapse), and
+          // IT is saved: repeated saves of the same object then hit the lastSaved fast path and
+          // the destination's tracked fast path — no repeated O(transcript) reconciliation or
+          // whole-file rewrite.
+          session.transcript = [...session.transcript, ...extra];
+        }
+        s.save(session, opts);
+        lastSaved.set(session.id, { dest: s, obj: session });
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

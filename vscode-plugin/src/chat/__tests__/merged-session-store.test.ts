@@ -1029,6 +1029,29 @@ test('createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom �
   }
 });
 
+test('createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  let safe = true;
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+  const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+  local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] });
+  safe = false; // handoff with a replay cut: replacement goes to the fallback, marker persisted
+  const fresh = store.get('x1')!;
+  store.save({ ...fresh, transcript: [fresh.transcript[0], { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+  assert.deepEqual(fallback.get('x1')!.transcript.map((x) => (x as { text: string }).text), ['hi', 'new'], 'fixture: fallback holds the replacement only');
+  // A later ORDINARY append (no replaceFrom option) while the local copy is still stale:
+  const held = store.get('x1')!;
+  held.transcript.push(row('2026-01-01T00:00:05.000Z'));
+  store.save(held);
+  assert.deepEqual(
+    fallback.get('x1')!.transcript.map((x) => (x as { text: string }).text),
+    ['hi', 'new', 'hi'],
+    'the seed honored the PERSISTED replayFrom — the discarded local row was not seeded back into the fallback',
+  );
+});
+
 test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
   try {
@@ -1270,7 +1293,7 @@ test('createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (
   }
 });
 
-test('createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and never gains destination-only rows', () => {
+test('createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
   const promoted = memPromotionLog();
@@ -1280,7 +1303,7 @@ test('createVerifiedStore: save() preserves row multiplicity in the supplied obj
   fallback.save({ ...base, transcript: [r('b', '2026-01-01T00:00:02.000Z')] });
   const supplied: ChatSession = { ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('a', '2026-01-01T00:00:01.000Z')] };
   store.save(supplied);
-  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a', 'a'], 'the supplied object is NOT collapsed — two identical chunks are two rows, and it does not gain destination-only rows (b stays in the fallback)');
+  assert.deepEqual(supplied.transcript.map((x) => x.text).sort(), ['a', 'a', 'b'], 'the supplied object is NOT collapsed (two identical chunks stay two rows) and gains the destination-surplus row b exactly once — the merge result, so retries stay O(new rows)');
   assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'a', 'b'], 'the union read shows both a-chunks plus the destination-only row');
 });
 

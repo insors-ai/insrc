@@ -721,9 +721,9 @@ export function activate(context: vscode.ExtensionContext): void {
         knownChatIds.note(s.id);
         return s;
       },
-      save: (s) => {
+      save: (s, opts) => {
         knownChatIds.note(s.id);
-        raw.save(s);
+        raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
     });
     const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });

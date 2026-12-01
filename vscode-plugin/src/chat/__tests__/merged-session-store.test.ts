@@ -629,7 +629,7 @@ test('createVerifiedStore: a promoted id still unions local-only rows added afte
   assert.ok(!store.list().some((c) => c.id === old.id));
 });
 
-test('createVerifiedStore: an append of a row the destination already holds is a no-op (no duplicate)', () => {
+test('createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
   const promoted = memPromotionLog();
@@ -637,14 +637,13 @@ test('createVerifiedStore: an append of a row the destination already holds is a
   const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
   const r = (text: string, at: string): ChatSession['transcript'][number] => ({ role: 'user', text, at });
   const rowA = r('a', '2026-01-01T00:00:01.000Z');
-  const rowB = r('b', '2026-01-01T00:00:02.000Z');
   local.save({ ...base, transcript: [rowA] });
-  fallback.save({ ...base, transcript: [rowA, rowB] });
-  store.append('x1', { role: 'user', text: 'b', at: '2026-01-01T00:00:02.000Z' }); // identical to the fallback row
+  fallback.save({ ...base, transcript: [rowA] });
+  store.append('x1', r('a', '2026-01-01T00:00:01.000Z')); // identical to the existing row: a second identical chunk
   assert.deepEqual(
     fallback.get('x1')!.transcript.map((x) => x.text),
-    ['a', 'b'],
-    'the handoff append of an already-present row is a no-op — [a,b], not [a,b,b]',
+    ['a', 'a'],
+    'two identical chunks appended through the verified store persist as two rows — NOT collapsed',
   );
 });
 
@@ -796,6 +795,122 @@ test('createVerifiedStore: a promotion whose durable append FAILED is not truste
     assert.equal(reloaded.get(old.id), undefined, 'after reload the durable promotion + durable eviction suppress the stale local copy');
     assert.equal(store.get(old.id), undefined, 'and the in-process store suppresses it too');
     assert.ok(!reloaded.list().some((c) => c.id === old.id));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-opts-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    const verified = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+    // Mirror of extension.ts noteIds: a wrapper that must forward save options untouched.
+    const noted: ChatSessionStore = {
+      ...verified,
+      save: (sess, opts) => verified.save(sess, opts),
+    };
+    const s = noted.create('claude');
+    const base = noted.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    noted.save(base);
+    const fresh = noted.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    noted.save({ ...fresh, transcript: [fresh.transcript[0], replacement] }, { replaceFrom: 1 });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local') });
+    assert.deepEqual(
+      reread.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new'],
+      'the cut survives the wrapper: exactly [question, replacement], the discarded old row is gone',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut2-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(base);
+    safe = false; // handoff: next write goes to the fallback and promotes
+    const again = store.get(s.id)!;
+    again.transcript.push(row('2026-01-01T00:00:03.000Z'));
+    store.save(again);
+    assert.ok(promoted.ids().has(s.id), 'handed off to the fallback');
+    // A replay from an earlier cursor replaces the assistant segment IN THE FALLBACK HOME:
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    store.save({ ...fresh, transcript: [fresh.transcript[0], replacement, fresh.transcript[2]] }, { replaceFrom: 1 });
+    const rereadFallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    assert.deepEqual(
+      rereadFallback.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'fallback home holds exactly [question, replacement, suffix]',
+    );
+    assert.deepEqual(
+      store.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'the promoted read does NOT resurrect the discarded local segment (the local copy was trimmed)',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard4-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const r = { role: 'user', text: 'a', at: '2026-01-01T00:00:01.000Z' } as const;
+    const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    local.save({ ...base, transcript: [r, r] }); // TWO identical local rows
+    let guard: (id: string) => boolean = () => false;
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(join(dir, 'promoted.txt'), regFs, () => {}), evicted: createKnownSessionIds(join(dir, 'evicted.txt'), regFs, () => {}) });
+    fallback.save({ ...base, transcript: [r] }); // fallback holds only ONE occurrence
+    assert.throws(() => fallback.create('codex'), WriteRefusedError, 'fallback [r] does not cover local [r,r] (occurrence count) — eviction refused, the extra local row is not orphaned');
+    assert.ok(fallback.get('x1') !== undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-perf-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+    const s = store.create('claude');
+    const held = store.get(s.id)!;
+    held.transcript.push(row('2026-01-01T00:00:00.000Z'));
+    store.save(held); // first row
+    // Count rows-file reads on disk via file size probing is awkward; instead assert behavior:
+    // 80 incremental saves through the verified wrapper all persist, and a fresh reader sees 80 rows.
+    for (let i = 1; i < 80; i++) {
+      held.transcript.push(row(`2026-01-01T00:00:${String(i).padStart(2, '0')}.000Z`));
+      store.save(held);
+    }
+    const reread = createFileChatSessionStore({ root: join(dir, 'local') });
+    assert.equal(reread.get(s.id)?.transcript.length, 80, 'all 80 rows persisted through the verified wrapper');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

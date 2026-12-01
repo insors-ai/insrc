@@ -314,6 +314,7 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /createFileChatSessionStore\(\{ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
     assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
+  assert.match(b, /save: \(s, opts\) => \{[\s\S]*?raw\.save\(s, opts\);/, 'the noteIds wrapper forwards save options (replaceFrom replay cuts) untouched');
   assert.match(b, /for \(const c of localChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of fallbackChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
   assert.match(b, /const known = knownChatIds\.ids\(\);\s*if \(!knownChatIds\.healthy\(\)\) return;/, 'eviction refreshes the registry FIRST (ids() sets health), then refuses while unhealthy');
   assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[localChatStore, fallbackChatStore, legacyChatStore\], known\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');

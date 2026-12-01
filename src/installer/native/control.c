@@ -242,6 +242,14 @@ static napi_value safe_path(napi_env e,napi_callback_info info) {
 #endif
   free(p);return boolean(e,ok);
 }
+#ifndef _WIN32
+static napi_value exit_current_process(napi_env e, napi_callback_info info) {
+  napi_value arg[1]; size_t argc=1;
+  if (napi_get_cb_info(e,info,&argc,arg,NULL,NULL)!=napi_ok || argc!=0)
+    return fail(e,"shutdown-arguments-invalid","Immediate shutdown takes no arguments");
+  _Exit(0);
+}
+#endif
 static napi_value init(napi_env e,napi_value exports) {
   napi_property_descriptor props[]={
     {"acquire",NULL,acquire,NULL,NULL,NULL,napi_default,NULL}, {"held",NULL,held,NULL,NULL,NULL,napi_default,NULL},
@@ -250,6 +258,9 @@ static napi_value init(napi_env e,napi_value exports) {
     {"protect",NULL,protect,NULL,NULL,NULL,napi_default,NULL}, {"userSid",NULL,sid,NULL,NULL,NULL,napi_default,NULL},
     {"localVolume",NULL,local,NULL,NULL,NULL,napi_default,NULL},
     {"safePath",NULL,safe_path,NULL,NULL,NULL,napi_default,NULL}
+#ifndef _WIN32
+    ,{"exitCurrentProcess",NULL,exit_current_process,NULL,NULL,NULL,napi_default,NULL}
+#endif
   };
   napi_define_properties(e,exports,sizeof(props)/sizeof(props[0]),props);return exports;
 }

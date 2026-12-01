@@ -9,6 +9,7 @@ import { managedReadyEvidence } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
 import { managedLifecycleControl } from './installation-lifecycle.js';
 import { applicationShutdownControl } from './application-shutdown.js';
+import { qualifiedImmediateExit } from '../installer/native.js';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
 import { moveLegacyRepoConfig } from '../workflow/config/repo-config-store.js';
@@ -548,7 +549,8 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	const progressForward = executorProgress.forward(normalForward);
 	const forward = connectionSessionRuntime.forward(progressForward);
 	let readyForControl = false;
-	const shutdown = boot ? applicationShutdownControl(boot, () => closeApplication('graceful shutdown IPC')) : undefined;
+	const shutdown = boot ? applicationShutdownControl(boot, () => closeApplication('graceful shutdown IPC'),
+		undefined, qualifiedImmediateExit()) : undefined;
 	const server = new IpcServer(forward, Date.now, boot?.location.daemonEndpoint.address,
 		boot ? managedLifecycleControl(boot, shutdown, () => readyForControl) : undefined);
 	startupDisposers.push(async () => { const closed = server.close(); server.disconnectClients(); await closed; });

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 8,
-        "contentHash": "c1b8255ac7a82ac34313c9e3fd626fc30acc620295a319f39a615c0722d4f07d",
-        "at": "2026-12-01T10:46:40.053Z",
+        "number": 31,
+        "contentHash": "5abf5756a764cf3564558992b952d1f15c5f6103b0a525ec69b60f8d55e13c95",
+        "at": "2026-12-01T12:58:23.793Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "c3d71313f34bce71",
     "storyId": "s4",
-    "revision": 8,
-    "updatedAt": "2026-12-01T10:45:35.530Z",
+    "revision": 31,
+    "updatedAt": "2026-12-01T12:57:07.190Z",
     "authoredBy": "controller",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
   },
@@ -47,9 +47,45 @@
       {
         "id": "t5",
         "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": true
+      },
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t9",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t10",
+        "passed": true
+      },
+      {
+        "id": "t11",
+        "passed": true
+      },
+      {
+        "id": "t12",
+        "passed": false
       }
     ],
-    "summary": "Epic impact: S1 owns selected release, external runtime, controller and operation authority. S2 yields app-only candidates using that runtime. S3 dependency consent remains outside daemon ownership. Host tests prove the real installed launcher creates the detached wrapper as its manager's own child, original parent exit leaves the wrapper and daemon alive, missing readiness is bounded uncertainty, and only actual exit completes shutdown. Armed shutdown can retain exact evidence; unarmed exit leaves none. Migration recovery rejects inode replacement, file fsync failure and actual wrapper loss before admitting a replacement. Production reconciliation is later S4 work. No VM ran. The host run also verifies an unwritable log sink during bounded wrapper supervision, and real manager recovery with interrupted, replacement, unprotected, foreign, file-sync and directory-sync receipt failures.",
+    "summary": "Epic impact: S1 supplies the verified private runtime and durable controller. S2 shares the lifecycle for dev delivery. S3 install-only retry and independent Ollama ownership are preserved. The settled macOS ARM64 run passed 164 cases across 35 files under Node 22.22.1 with matching input and output fingerprints and confirmed closure for 44 child commands. Direct guard cases covered the real manager, wrapper and daemon with no PID or signal fallback. Native Linux and Windows subjects remain unverified. No VM ran. Local AGENTS.md and CLAUDE.md edits predate S4 and were left untouched.",
     "testRecord": {
       "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/TESTS.md"
     },
@@ -59,185 +95,444 @@
           "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t3.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/boot-steering-refresh.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/config-boot-reconcile.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/fixtures/managed-boot-dependencies.mjs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/managed-boot.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/schema-migrations.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/shutdown-store-failure.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/application.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/index.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-boot.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/__tests__/review-retirement-runtime.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/indexer/__tests__/subsystem-scheduling.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/workflow/config/__tests__/repo-config.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/workflow/team/__tests__/signoff-registration.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t4.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/__tests__/lifetime-wrapper-fixture.mjs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/__tests__/lifetime-wrapper.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/installed-control.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/lifetime-entry.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/lifetime-launch.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/lifetime-wrapper.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/managed-launch.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t5.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/__tests__/lifetime-receipts.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/__tests__/live-admission-fixture.mjs"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
       },
       {
         "target": {
           "file": "src/installer/lifetime-receipts.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T10:45:35.530Z"
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t6.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/installation-lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/installation-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/method-class.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t7.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/application-shutdown.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t8.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/native-atexit-fixture.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/native-immediate-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/native-immediate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/native.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/native/control.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/installation-lifecycle-maintenance.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/queue.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/indexing-port.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/indexing-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/indexing-workers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t9.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-peer-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-peer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/daemon-data-lease.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/daemon-identity-record.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifecycle-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t11.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/production-peers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/production-peers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t10.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-activation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/helpers/store-worker-bootstrap.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/maintenance-lock.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/installed-dev-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-ollama-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-command-guard-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12-fingerprint-verification.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:57:07.190Z"
       }
     ],
-    "commit": "9eb03bc4a"
+    "commit": "395e9426a"
   },
   "citations": []
 }

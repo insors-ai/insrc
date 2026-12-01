@@ -1,0 +1,16 @@
+{
+  "transport": "tools/call timeout after300s",
+  "lateOutcomeAt": "2026-12-01T05:33:52.303Z",
+  "commit": "d5f7da972",
+  "BUILD": {
+    "revision": 21,
+    "t11Passed": false,
+    "t10Passed": false
+  },
+  "TESTS": {
+    "revision": 24,
+    "t11TestsPassed": true
+  },
+  "reason": "Task10 has no actual passing verdict, required rollback coverage is absent, and referenced task11 audit logs are missing despite passing daemon tests and typecheck.",
+  "corrections": "Added real historical-source browser rollback/restore, precise old configured-codec fidelity refusal, note/recovery byte checks. Explicitly force-track all referenced task11 owned logs. Task10 formal prerequisite remains missing under the user-authorized exception."
+}

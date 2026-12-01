@@ -13,3 +13,11 @@ Task11 implementation checks pass. The human explicitly authorized proceeding de
 - Generated UX/sequence/component source inspected; all3render successfully. Screenshots show initial pan/zoom viewports; full source inspection covers content beyond those viewports.
 
 The separate framework ISSUE remains at `docs/standalone/make-build-validation-outcomes-retrievable-across-E20261130ccf85890/ISSUE.md`. This report is test evidence, not a formal task10pass or human BUILD approval.
+
+## Task11 evidence corrections
+
+Late BUILD21/TESTS24 outcome: tests/typecheck pass, task11 formal verdict fails because task10 has no actual passing verdict, explicit rollback coverage was absent, and referenced task11 logs were ignored by Git. The latter two gaps are now corrected; task10 remains a disclosed prerequisite exception authorized by the human.
+
+Owned final run54c2ecf3-700d-4a97-ae89-40ae8b7a71b5 passes package, final audit and real rollback checks. Pinned historical Find source97fbce363a4dd0760596ef6567eabc0fb7af3d82 is loaded in a real browser between current and restored panes; canonical source remains readable, Find works, no source actions are posted. Historical configured-codec sourceba787735a2fbdabf16caa182b2238749b377f521 refuses with the precise serialization-fidelity reason. Note bytes and exact recovery filenames/bytes remain unchanged across fresh recovery-store ownership. This does not qualify an installer downgrade or old-codec editing.
+
+All referenced owned task11 logs are explicitly tracked, including the final rollback results. Actual current archive JS/CSS hashes and the distinct native-fixture versus release-host-worker hashes are recorded in JSON. No runtime source or framework fix was added.

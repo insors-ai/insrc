@@ -1,7 +1,7 @@
 {
   "story": "2846f076fd5f785f/s3",
   "task": "t11",
-  "updatedAt": "2026-12-01T05:28:20.684488+00:00",
+  "updatedAt": "2026-12-01T05:41:26.163365+00:00",
   "epicImpact": "Epic impact: S001 (s1) native TextDocument, source/proof/version admission, 300ms gap, recovery/actions and click-only Send remain unchanged. S002 (s2) saved-only index/list/menu/store bounds and deletion remain unchanged. Task11 adds tests/evidence only. Tasks1-9 retain their original gate histories.",
   "upstream": {
     "HLD": 7,
@@ -20,7 +20,7 @@
     "uniqueNamedGroups": 36,
     "priorCurrentOfflineCases": 285,
     "nativeAssetBindings": 12,
-    "currentRun": "18812e34-dc5f-4a30-bfb5-90bb3725cf51",
+    "currentRun": "54c2ecf3-700d-4a97-ae89-40ae8b7a71b5",
     "buildAndTypecheckRun": "42f51025-d065-4ae2-a423-6b64a570028e",
     "historicalTitleAlias": {
       "caption rectangle fallback survives scroll resize and clears stale document generations and disposal": "caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal"
@@ -28,7 +28,7 @@
     "audit": "All mapped offline cases bind exact current TAP titles and extant source; one renamed case is explicitly aliased for t5/t8. Two t9 live groups and three t10 live groups bind current final native/timing evidence, with all12 asset bindings and original full corpus. Two t11 groups are covered by the new package and audit cases. No claim that all36 have formal judge acceptance."
   },
   "package": {
-    "archiveSha256": "d7115f97b753734a344c747beb6d4c2dcb409f34d5bcf3f2d1519e03945783c4",
+    "archiveSha256": "f649f19f7040d90a14556b64b443aa2c40d0c2e55f33839b92876b03f5fa2165",
     "editorDependencyClosure": {
       "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_freeGlobal.js": "0b65c37b3c1ce6d1800cb59a330dde73f1009f0d10eeaf8fd45f7607b87db4c5",
       "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_root.js": "df58ff96c454ca91ace20d20e6af49b354c70dfba7e737adc00cd23e8ff77168",
@@ -1381,6 +1381,9 @@
       "extension/out/scratch-validation-host-worker.js",
       "extension/out/package.json",
       "extension/out/extension.js",
+      "extension/assets/steering-block.md",
+      "extension/assets/node-runtime-policy.json",
+      "extension/assets/insrc-daemon-install.sh",
       "extension/media/insrc-review-icon.svg",
       "extension/media/insrc-review-icon-dark.svg",
       "extension/media/insrc-icon.svg",
@@ -1389,9 +1392,6 @@
       "extension/media/insrc-delivery-icon-dark.svg",
       "extension/media/connections-icon.svg",
       "extension/media/connections-icon-dark.svg",
-      "extension/assets/steering-block.md",
-      "extension/assets/node-runtime-policy.json",
-      "extension/assets/insrc-daemon-install.sh",
       "extension/out/scratch-editor/validator.js",
       "extension/out/scratch-editor/find-worker.js",
       "extension/out/scratch-editor/editor.js",
@@ -1494,7 +1494,7 @@
   },
   "retainedArchive": {
     "path": "/tmp/.insrc/s003-t11.vsix",
-    "sha256": "d7115f97b753734a344c747beb6d4c2dcb409f34d5bcf3f2d1519e03945783c4"
+    "sha256": "f649f19f7040d90a14556b64b443aa2c40d0c2e55f33839b92876b03f5fa2165"
   },
   "runtimeQualification": {
     "floor": {
@@ -1638,7 +1638,8 @@
   "compatibility": {
     "changes": "Only tests/evidence; no runtime/schema/IPC/data migration. Rollback of Find therefore introduces no source conversion. Existing native open/no-write and recovery qualification remain current.",
     "canonicalReferences": "Current canonical whitespace source/escaped UTF8 admission case passes; alias spellings refused by independent fixed codec. Actual archived worker passes18 supported/unsupported fidelity cases.",
-    "limits": "No installer downgrade or macOS/Windows/OS IME-engine qualification claimed. Linux VS Code1.141.0 and1.148.0 only. Prior failures, slow outliers and both missing gate outcomes retained."
+    "limits": "No installer downgrade or macOS/Windows/OS IME-engine qualification claimed. Linux VS Code1.141.0 and1.148.0 only. Prior failures, slow outliers and both missing gate outcomes retained.",
+    "rollback": "Actual browser sequence current -> pinned prior Find integration -> historical configured-codec precise fidelity refusal -> current restored. Current serializer/proof retained in Find-only rollback. No source action messages, canonical reference readable in supported modes, note bytes and exact recovery filenames/bytes retained across fresh store owner. This is renderer/package compatibility coverage, not installer downgrade or timing qualification."
   },
   "visualInspection": {
     "source": "LLD6 structured UX/sequence/component definitions and complete generated diagram source inspected. Endpoints/directions/ownership and18 sequence messages match current private Find authority boundaries. No hand edits to companions.",
@@ -1655,12 +1656,59 @@
     "sourceQualificationReused": "Frozen source/build hashes checked; all4 actual archived browser assets match native qualification byte-for-byte. Host wrapper targetnode20 differs from fixture targetnode22; actual archived CJS worker tested, no false byte-equivalence claim.",
     "markers": "All archived runtime JS scanned for every known fixture global plus fault/profiling/candidate markers. Browser no external imports/cloud library providers; local CSS/CSP and pinned deduped graph retained."
   },
-  "formalGate": "Not submitted at report creation; record actual outcome separately; no fabricated task10pass or final human approval.",
+  "formalGate": {
+    "transport": "tools/call timeout after300s",
+    "lateOutcomeAt": "2026-12-01T05:33:52.303Z",
+    "commit": "d5f7da972",
+    "BUILD": {
+      "revision": 21,
+      "t11Passed": false,
+      "t10Passed": false
+    },
+    "TESTS": {
+      "revision": 24,
+      "t11TestsPassed": true
+    },
+    "reason": "Task10 has no actual passing verdict, required rollback coverage is absent, and referenced task11 audit logs are missing despite passing daemon tests and typecheck.",
+    "corrections": "Added real historical-source browser rollback/restore, precise old configured-codec fidelity refusal, note/recovery byte checks. Explicitly force-track all referenced task11 owned logs. Task10 formal prerequisite remains missing under the user-authorized exception."
+  },
   "evidenceSha256": {
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/component.png": "88743fd22d665fde7b4d99de7b4c6bfe06215ca72c20229fe2732fe37ae1d9a2",
-    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/package.json": "e32b36a7ef30f68c465a7f86a18959ace68c27dd8401189cadfcc30583bf741d",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/package.json": "6cd873ed1d1a3590aece2fa7596123a7c1c228aae129c1f72356221098eadf98",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/ux.png": "8b38745922f22f43602f03ed7b387a4c8d1663468a47a39daefb93f5fbe400aa",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/seq.png": "2e2be75789ccd5b6a1b4bce2d3a4da527ba5822b21e6f6208e7056084db7815b",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/gate-attempt-1.json": "7a094a7714fc27b803de5205fc8149bf75db975834c10363e62401fbea0ef484",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/rollback.json": "f3f70c170aa7db4464e69e89a160498f382a0e1baa04c027c437ef33382ce86e",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-a13595f9-0fb6-4664-81fd-638f685867f6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-72a7d53e-ffa9-4b24-ac24-7929a8ec89e5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/0-vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.log": "e3be0b8fbde70ae61c647d631818561d176fdbaa84075acd813122d378e75272",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-8c1c4823-b881-45c6-b5a9-bacbf09a72b6.log": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-f0d7c7b2-d0bb-4440-a6a3-42b7da8dbf99.log": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-results.jsonl": "61743f3b93f24956387a393c5be74b97765c46ec906e4a5045f735cd87361e26",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-4abfc3a6-8f6c-456c-b6cc-c65b41f92114.log": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/results.json": "38c9e31d3ecfd65ba7cba7d7512b0c0b044a6ab2361a680b743f43b80cc84723",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-d0a443b5-4bba-418e-9fac-e30f7e15c8ca.log": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-156b96c8-28d0-4f40-9f42-80342c98c156.log": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-413e03a4-88e3-4ae7-9425-16b84e99102d.log": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-357a382c-f1b3-49a0-a794-1d1d131aea35.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/prepared.json": "c52d55770892c7bccd2262ca4f9cee3c484b065996ec94aec03485e1e207f61d",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/8653e5d1-34f1-4c6c-b5e3-d51f6a9e88db/child-7db13aa0-65ab-4d43-88ca-d53490b50851.log": "06a0b5e6ddf40a4cb1cbc13856fd0dceb955a434cdfeef6fcdce483eb36b284a",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-25758caf-62d1-4ae9-976d-2c8647a2710b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-76e5a534-6411-42a8-aae2-fead782d6fca.log": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-f6a93376-5d8b-4795-a2f4-62cfbf0d22fa.log": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-d8b95a3e-a2e4-4710-bb40-6b86b7a1a8fb.log": "153d33312423cde70aec1f2772ad455fb65aacfad1339395b2104e29cd7c5d89",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/0-vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.log": "8d8b124792502f33065294a2e86a70f7d06dc42b7cf499e4a9a70c18d05dd936",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-581842e3-f210-4f76-af63-ef7fc818e598.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-eb92cd3b-dd8d-47d0-9d94-74f2efa265f1.log": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-4e75a2a1-b6c7-4bd0-9e26-4ddae7cc752b.log": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-results.jsonl": "97e4bce1c318f792c7e5927eecfa7332278dc4bf31c568dce56049dd0cb8e27f",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-a7a37dfc-32e4-445f-8afb-46fb78378b50.log": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/results.json": "81dc904b6b642abfd5b4126323b8d74ed4c72de0fea65a1cf5d8a2a2717a514d",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-e6423417-bc73-41de-836c-81b4d73b151a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/child-c60752e7-0127-4dc2-b981-24965af4fae0.log": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/1ec71845-4ee6-476d-92cc-ff4ea5f9ba43/prepared.json": "0669727f856306a04f8155f6b9ee07c5188e86f9f112f2033edbd9c2c8fd2dcf",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/18812e34-dc5f-4a30-bfb5-90bb3725cf51/0-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log": "d99ce5ba4ae4dc64bbf4c896cd88326d0c7639e5e3fcb6d1251205c89d847ba1",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/18812e34-dc5f-4a30-bfb5-90bb3725cf51/child-7f96014c-6ab0-4476-b6f8-19afea4a682b.log": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/18812e34-dc5f-4a30-bfb5-90bb3725cf51/child-744bca22-79c2-47e1-a4aa-b2847522dd18.log": "12200e50eeebfff58749d703d68f760db6a4fb561ba486aac02901f0fb36ae98",
@@ -1695,6 +1743,23 @@
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/42f51025-d065-4ae2-a423-6b64a570028e/child-884dbc34-d1b7-456e-b4ac-342dd9cf8b9d.log": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/42f51025-d065-4ae2-a423-6b64a570028e/prepared.json": "7c432b9a2eedb72c85d719eda066331f494fe9fb1b21c97ae728eee73f0ebb32",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/42f51025-d065-4ae2-a423-6b64a570028e/child-0236045b-1871-4ca1-8510-1f2f289c2a23.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-a1079b28-5e18-4561-a699-2c379cf7dcd3.log": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-c7f1fd79-e0f3-438d-b2bc-6116dfba0dac.log": "f9490c64b305332ce041e14daafcce74b5c4892884a5b9d1f5cbcd0b28ab9cba",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/0-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log": "eca1170a9756b82601c160614bb8cddf761d597f74af6487c0218b14605785f2",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-7537bbd6-decb-4a31-b6b0-ec2502f29382.log": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-46d678fa-d480-4d17-87e4-c07abf7318dd.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/0-vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.log": "10acf127bed76f66ee5c044471121cfbbe1505d9fed0da6e523640436dc4362c",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-72dd712a-8c54-400c-b71d-c950b51fa92f.log": "4fdf1a2ca4c6413dd035c1de5a39a2c416acaf4acd7973f6f705295faba4d5b2",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/1-vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.log": "ddf644969f58c9ad9ce95c952244fd6dfad3669473a2879e76de1a2be83c354e",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-results.jsonl": "e34cf60da9f86a5c6f2ed9d9e5b9c9dc5f59d56c13ef9ad599d4a6debaad531a",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-368af207-3a2a-41ad-b995-36fde4dc7c07.log": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/results.json": "0eecdaf1b3c61f4ea521acba2fb242ab8b757109ccb42dcc039694eaae36e79a",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-107f59b6-2fdb-454f-8284-17ddec1755fa.log": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-91858d24-07d4-4445-9177-83c6797e394c.log": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/prepared.json": "8d46df797171316e379dc71f72b420883020368731b96a93f43c44013752fe13",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-20c4731a-0bf4-423d-8a14-6ae472e283e3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/54c2ecf3-700d-4a97-ae89-40ae8b7a71b5/child-b966395f-5363-46ba-8cc6-391392fb6540.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/0-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log": "20d46bacf1e2f81c2a32ae74689d16bc5ad6134c364d2c2c71638f057fe1f0e9",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/child-cd4b3587-d462-4d06-96e4-5af837534c0f.log": "dd7c7eb54de6eeddfb9453e540822d2abc6cd6db2a97e008d2bf68768fdc8e67",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/child-926b42e8-c19c-4c53-a860-7d43788b5a49.log": "cb13b3447f946a5337fbf95fd8ba5bf0d8f88dfd89310867a3cadb2e66602f59",
@@ -1710,5 +1775,87 @@
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/results.json": "a6837ce114f9ff5bf59279016252ec68c1704795d002d3e730db54dd78b1d8f5",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/prepared.json": "e97c5fa26996f3ee98d625dbda0a504d017b11dd07f63d4718abff0ae1ca09ec",
     "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/task11-final/f80cb270-55fd-469c-ba6e-8119ba85f5b8/child-fd228954-e8d7-44c5-a87c-d2dc8c80ea97.log": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968"
+  },
+  "rollback": {
+    "previousFind": "97fbce363a4dd0760596ef6567eabc0fb7af3d82",
+    "oldCodec": "ba787735a2fbdabf16caa182b2238749b377f521",
+    "priorSources": {
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-editor-webview.ts": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-bar.ts": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-client.ts": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-view.ts": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find.ts": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
+      "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-code.ts": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
+      "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
+    },
+    "result": {
+      "rows": [
+        {
+          "name": "current",
+          "admitted": true,
+          "noWrite": true,
+          "reason": ""
+        },
+        {
+          "name": "rollbackFind",
+          "admitted": true,
+          "noWrite": true,
+          "reason": ""
+        },
+        {
+          "name": "oldCodec",
+          "admitted": false,
+          "noWrite": true,
+          "reason": "Markdown semantics changed during serialization. Use the text editor to edit it."
+        },
+        {
+          "name": "restored",
+          "admitted": true,
+          "noWrite": true,
+          "reason": ""
+        }
+      ],
+      "source": "Retain dirty&#x20;\n\n# Dirty\n\nrelease \ud83d\ude00\n",
+      "violations": []
+    },
+    "noteSha256": "ab94877547788a72d54d879bcb64d409e1884df0a52c1405e1ff65453357413f",
+    "recovery": [
+      {
+        "schemaVersion": 1,
+        "documentUri": "file:///tmp/insrc-package-rollback-1I6lQN/note.md",
+        "windowSessionId": "rollback_window",
+        "draft": {
+          "type": "draft",
+          "paneSessionId": "rollback_pane",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "ab94877547788a72d54d879bcb64d409e1884df0a52c1405e1ff65453357413f",
+          "apply": false,
+          "markdown": "Retain dirty&#x20;\n\n# Dirty\n\nrelease \ud83d\ude00\n\nRetained unsaved.\n"
+        }
+      }
+    ],
+    "scope": "Browser integration rollback and restore with unchanged current serializer/proof workers; separate actual old configured-codec refusal. No installer downgrade or performance qualification."
+  },
+  "archiveSourceHead": "3fb15862ac303167ae9af546f3ca306440f0a47b",
+  "archivedRuntimeSha256": {
+    "extension/out/uninstall.js": "e049e19e98fe96120da3baa7f329a06c77eedd60481bf0a97a1f59deec724d25",
+    "extension/out/scratch-validation-host-worker.js": "89dd7f7b09ad79c1e0b2c36ef831163d247d98bd31713c114f8e05c59bcd49e6",
+    "extension/out/extension.js": "212f76ce18e43ce547b56da821476c1b96d2881802a67c4d09baf3607c7eb7f1",
+    "extension/out/scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+    "extension/out/scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74",
+    "extension/out/scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+    "extension/out/scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc"
+  },
+  "hostWrapperComparison": {
+    "nativeFixtureSha256": "de7ecb32ee8b66c398f5c3a5f1c6eb661141ef11fe7e4c10d2b0efb2e7162090",
+    "nativeTarget": "node22",
+    "nativeWrapper": "scratchHostWorkerBytes CJS fixture",
+    "actualArchiveSha256": "89dd7f7b09ad79c1e0b2c36ef831163d247d98bd31713c114f8e05c59bcd49e6",
+    "actualTarget": "node20",
+    "actualWrapper": "CJS import_meta_url banner; out/package.json commonjs",
+    "equalityClaimed": false,
+    "qualification": "Actual archived host worker readiness,18fidelity cases, accept/confirm/invalidate/discard and replay guards pass."
   }
 }

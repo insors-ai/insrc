@@ -1,5 +1,5 @@
 {
-  "archiveSha256": "d7115f97b753734a344c747beb6d4c2dcb409f34d5bcf3f2d1519e03945783c4",
+  "archiveSha256": "f649f19f7040d90a14556b64b443aa2c40d0c2e55f33839b92876b03f5fa2165",
   "editorDependencyClosure": {
     "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_freeGlobal.js": "0b65c37b3c1ce6d1800cb59a330dde73f1009f0d10eeaf8fd45f7607b87db4c5",
     "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_root.js": "df58ff96c454ca91ace20d20e6af49b354c70dfba7e737adc00cd23e8ff77168",
@@ -1352,6 +1352,9 @@
     "extension/out/scratch-validation-host-worker.js",
     "extension/out/package.json",
     "extension/out/extension.js",
+    "extension/assets/steering-block.md",
+    "extension/assets/node-runtime-policy.json",
+    "extension/assets/insrc-daemon-install.sh",
     "extension/media/insrc-review-icon.svg",
     "extension/media/insrc-review-icon-dark.svg",
     "extension/media/insrc-icon.svg",
@@ -1360,9 +1363,6 @@
     "extension/media/insrc-delivery-icon-dark.svg",
     "extension/media/connections-icon.svg",
     "extension/media/connections-icon-dark.svg",
-    "extension/assets/steering-block.md",
-    "extension/assets/node-runtime-policy.json",
-    "extension/assets/insrc-daemon-install.sh",
     "extension/out/scratch-editor/validator.js",
     "extension/out/scratch-editor/find-worker.js",
     "extension/out/scratch-editor/editor.js",

@@ -274,8 +274,9 @@ test('the extension builds a session output on ~/.insrc/chat-output, passes it t
   assert.match(b, /const onSessionEvict = \(id: string\): void => \{[\s\S]*?void chatOutput\.remove\(id\)/, "an evicted session's files are removed after the last-owner guard");
   assert.match(b, /evictedIds\.add\(id\);[\s\S]*?shouldRemoveAssetsOnEvict/, 'the eviction itself is recorded unconditionally; only shared-asset removal waits for the last-owner guard');
   assert.match(b, /const registryIds = knownChatIds\.ids\(\);/, 'the registry is refreshed (read + health) before the keep-set is built');
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/, 'the sweep keeps the merged store\'s sessions, the globally noted ids and those the migration left behind');
-  assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)/, 'the age sweep deletes only positively-dead (evicted) ids — unknown ownership is preserved');
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/);
+  assert.match(b, /for \(const id of registryIds\) if \(!evictedIds\.has\(id\)\) chatKeep\.add\(id\);/, 'the sweep also keeps the globally noted ids (other projects\' sessions), minus the positively-evicted ones');
+  assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/, 'the sweep runs with the registry-augmented keep-set (shared sweep signature untouched)');
   assert.match(src, /const CHAT_OUTPUT_MAX_AGE_MS = 30 \* 24 \* 60 \* 60 \* 1000;/, '30 days');
 });
 
@@ -319,8 +320,9 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(b, /const known = knownChatIds\.ids\(\);\s*if \(!knownChatIds\.healthy\(\)\) return;/, 'eviction refreshes the registry FIRST (ids() sets health), then refuses while unhealthy');
   assert.match(b, /if \(!shouldRemoveAssetsOnEvict\(id, \[localChatStore, fallbackChatStore, legacyChatStore\], known\)\) return;/, 'eviction deletes shared assets only when no owner retains the head');
   // The sweep keeps the merged store's ids, the globally noted ids, and the ids the migration left in globalState.
-  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.registryIds, \.\.\.migratedChats\.kept\]\);/);
-  assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)/);
+  assert.match(b, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/);
+  assert.match(b, /for \(const id of registryIds\) if \(!evictedIds\.has\(id\)\) chatKeep\.add\(id\);/, 'the keep-set also covers the globally noted ids (other projects\' sessions) minus the evicted');
+  assert.match(b, /void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/);
   // The Memento store is no longer constructed by the extension, and nothing else writes chat keys.
   assert.equal(src.includes('createMementoChatSessionStore'), false);
   assert.equal(/insrc\.chat\.(index|session)/.test(src), false);
@@ -358,8 +360,8 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
 
   // The start-up sweeps share one keep set and one age.
   assert.equal((b.match(/const chatKeep = /g) ?? []).length, 1);
-  assert.match(b, /if \(knownChatIds\.healthy\(\)\) \{[\s\S]*?void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)\s*\.catch\(/, 'sweeps run only on a healthy registry, over the positive-death set only');
-  assert.match(b, /void chatAttachments\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds \}\)\s*\.catch\(\(e: unknown\) => panelLog\.warn\(/);
+  assert.match(b, /if \(knownChatIds\.healthy\(\)\) \{[\s\S]*?void chatOutput\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)\s*\.catch\(/, 'sweeps run only on a healthy registry, over the registry-augmented keep-set only');
+  assert.match(b, /void chatAttachments\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)\s*\.catch\(\(e: unknown\) => panelLog\.warn\(/);
   assert.match(b, /evictedIds\.add\(id\);/, 'only evicted (positively dead) ids are eligible for age-based deletion; unknown ownership is preserved');
   assert.ok(/chatAttachments\s*\n\s*\.sweep\(/.test(b) && b.search(/chatAttachments\s*\n\s*\.sweep\(/) > b.indexOf('createFileChatSessionStore({'), 'the sweep runs after the store is built');
 

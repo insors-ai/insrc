@@ -807,15 +807,19 @@ export function activate(context: vscode.ExtensionContext): void {
     // the legacy global dir), the ids noted in the global registry (other projects' project-local
     // sessions), and those the migration left in globalState.
     const registryIds = knownChatIds.ids(); // refreshes the registry read + its health flag
-    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...registryIds, ...migratedChats.kept]);
+    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...migratedChats.kept]);
+    // Other projects' project-local sessions are visible only through the registry; positively
+    // evicted ids are excluded so the age-based sweep can reclaim their files (positive death
+    // via the keep-set — the shared sweep signature is untouched).
+    for (const id of registryIds) if (!evictedIds.has(id)) chatKeep.add(id);
     // A partial registry (unreadable at startup) must stay out of destructive sweep decisions:
     // skip the age-based sweeps this start rather than delete retained files against a partial keep-set.
     if (knownChatIds.healthy()) {
       void chatOutput
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds })
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
         .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));
       void chatAttachments
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep, dead: evictedIds })
+        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
         .catch((e: unknown) => panelLog.warn(`chat attachments sweep failed: ${String(e)}`));
     } else {
       panelLog.warn('known chat-session ids unreadable; skipping the age-based output/attachment sweep this start');

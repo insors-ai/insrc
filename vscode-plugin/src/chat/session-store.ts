@@ -840,10 +840,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const srcMarker = fromSrc.observerCheckpoint?.replayFrom;
     const destMarker = inDest?.observerCheckpoint?.replayFrom;
     // A copy's own replayFrom marker makes THAT copy authoritative — it is NEVER truncated.
-    // O(1) no-op when this exact (source, destination) pair was already seeded and neither grew:
-    // repeated saves after a recovery then skip the O(transcript) union.
+    // O(1) no-op when this source object is unchanged since the last seed and no explicit cut is
+    // requested: the last seed already made the destination cover the source, and the destination
+    // only grows (or is intentionally cut) afterwards — re-running the union would be O(transcript)
+    // per save for a retained dual copy. The destination's current length is deliberately NOT part
+    // of the condition: it changes on every ordinary save.
     const st = seedState.get(id);
-    if (st !== undefined && st.src === fromSrc && st.dest === inDest && st.srcLen === fromSrc.transcript.length && st.destLen === (inDest?.transcript.length ?? -1)) {
+    if (st !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length && replaceFrom === undefined) {
       return;
     }
     // The destination is cut only when it is NOT the marker owner: at the explicit option or the
@@ -851,8 +854,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // transfers to the destination head).
     const cuts = destMarker !== undefined ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
-    // Source rows are truncated ONLY by the explicit option — never by the source's own marker.
-    const srcRows = replaceFrom !== undefined ? fromSrc.transcript.slice(0, Math.max(0, replaceFrom)) : fromSrc.transcript;
+    // Source rows are truncated by the explicit option — never by the source's OWN marker — and
+    // ALSO by the DESTINATION's marker when the destination owns it: the marker owner is the union
+    // base and the other copy's rows beyond the marker were discarded by the replay and must not
+    // be resurrected into the base.
+    const srcCuts = [replaceFrom, destMarker].filter((c): c is number => c !== undefined);
+    const srcCut = srcCuts.length > 0 ? Math.min(...srcCuts) : undefined;
+    const srcRows = srcCut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, srcCut)) : fromSrc.transcript;
     if (inDest === undefined) {
       dest.save({ ...fromSrc, transcript: [...srcRows] }); // the marker travels with fromSrc's checkpoint
       seedState.set(id, { src: fromSrc, dest: undefined, srcLen: srcRows.length, destLen: -1 });
@@ -870,7 +878,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
    * object (the common case after a handoff seeded a clone) skips the O(transcript) union. */
   const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession }>();
-  /** Per id: the last seeded (src, dest) pair and their lengths — O(1) seed no-op when unchanged. */
+  /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
   const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
     // Retry an outstanding promotion append: until the handoff record is durable, isPromoted

@@ -86,13 +86,7 @@ export interface AttachmentStore {
   /** Deletes a session's attachments (its session was removed). */
   removeSession(sessionId: string): Promise<void>;
   /** Deletes the directories of sessions not in `keep` whose every file is older than `olderThanMs`. */
-  /**
-   * Deletes the dirs of sessions not in `keep` that have not been written for `olderThanMs`.
-   * ISSUE-b16c94b48deb035a: when `dead` is provided, ONLY those session ids are eligible —
-   * absence from `keep` is not evidence of death (another workspace's head may be invisible
-   * here), so unknown ids are always preserved.
-   */
-  sweep(opts: { readonly olderThanMs: number; readonly keep: ReadonlySet<string>; readonly dead?: ReadonlySet<string> | undefined }): Promise<void>;
+  sweep(opts: { readonly olderThanMs: number; readonly keep: ReadonlySet<string> }): Promise<void>;
 }
 
 const MIME_EXT: Readonly<Record<string, string>> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
@@ -203,12 +197,9 @@ export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStor
         throw e;
       }
       const keep = new Set([...opts.keep].map(sessionFileName));
-      const dead = opts.dead === undefined ? undefined : new Set([...opts.dead].map(sessionFileName));
-      // `keep` always wins: a retained id is never eligible, even when also in `dead`.
-      const eligible = (name: string): boolean => !keep.has(name) && (dead === undefined || dead.has(name));
       const cutoff = now() - opts.olderThanMs;
       for (const name of names) {
-        if (!eligible(name)) continue;
+        if (keep.has(name)) continue;
         const dir = join(deps.root, name);
         const self = await fs.stat(dir);
         if (self === undefined || self.isFile) continue;

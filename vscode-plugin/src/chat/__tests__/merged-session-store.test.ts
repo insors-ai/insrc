@@ -1466,3 +1466,61 @@ test('merged history (list + hasMessages) never reads/truncates rows files — o
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut65-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z')); // [question]
+    store.save(base);
+    // A replay cut saved while local is safe: the LOCAL copy becomes [question, new] with replayFrom=1.
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, replacement], observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 } }, { replaceFrom: 1 });
+    // A stale fallback copy still holds the discarded row beyond the marker.
+    fallback.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }] });
+    const localTexts = (): string[] => createFileChatSessionStore({ root: join(dir, 'local') }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    store.append(s.id, row('2026-01-01T00:00:03.000Z'));
+    assert.deepEqual(localTexts(), ['hi', 'new', 'hi'], 'append: the discarded fallback row is NOT seeded back into the marker-owning local base');
+    store.setStatus(s.id, 'done');
+    assert.deepEqual(localTexts(), ['hi', 'new', 'hi'], 'setStatus: same — the seed cuts the source at the destination marker');
+    assert.deepEqual(
+      store.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'the unpromoted read does not resurrect the discarded row either',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file', () => {
+  const fake = fakeSessionFs();
+  const tick = { n: 0 };
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick.n)).toISOString();
+  const local = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `p${++tick.n}` });
+  const fallback = createFileChatSessionStore({ root: '/fb', fs: fake.fs, now, genId: () => `f${++tick.n}` });
+  const promoted = memPromotionLog();
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push(row('2026-01-01T00:00:00.000Z'));
+  store.save(held); // first row lands in local
+  // Plant a retained unpromoted fallback copy (as a handoff seed would have), then go on saving.
+  fallback.save({ ...held, transcript: [held.transcript[0]!] });
+  fake.clear();
+  for (let i = 1; i < 80; i++) {
+    held.transcript.push(row(`2026-01-01T00:00:${String(i).padStart(2, '0')}.000Z`));
+    store.save(held);
+  }
+  const rowsPath = (root: string) => `${root}/${s.id}.rows.ndjson`;
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath('/sessions')).length, 0, 'local rows file never re-read across 80 saves');
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath('/fb')).length, 0, 'the retained fallback copy is never re-read/reconciled either (seed no-ops on an unchanged source)');
+  assert.equal((fake.files.get(rowsPath('/sessions')) ?? '').split('\n').filter((l) => l !== '').length, 80, 'all 80 rows persisted');
+  assert.equal(createFileChatSessionStore({ root: '/fb', fs: fake.fs, now, genId: ids('f').genId }).get(s.id)?.transcript.length, 1, 'the stale fallback copy is untouched by local-safe saves');
+});

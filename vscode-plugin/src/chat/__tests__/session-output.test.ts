@@ -220,28 +220,6 @@ test("remove deletes a session's files; sweep removes old files of sessions not 
   await createSessionOutput({ root: join(dir, 'missing') }).sweep({ olderThanMs: 1, keep: new Set() });
 });
 
-test('ISSUE-b16c94b48deb035a: sweep with a positive-death set preserves unknown ids, deletes only dead ones', async () => {
-  const dir = root();
-  const out = createSessionOutput({ root: dir, pollMs: 5 });
-  await out.beginTurn('dead', 'x');
-  await out.beginTurn('unknown', 'y'); // not in keep, not in dead: ownership unknown -> preserved
-  await out.beginTurn('freshdead', 'z');
-  await out.beginTurn('both', 'w'); // in BOTH keep and dead: keep must win
-  const old = (Date.now() - 40 * 24 * 3600 * 1000) / 1000;
-  for (const f of ['dead.ndjson', 'dead.err.log', 'unknown.ndjson', 'unknown.err.log', 'freshdead.ndjson', 'both.ndjson']) utimesSync(join(dir, f), old, old);
-
-  await out.sweep({ olderThanMs: 30 * 24 * 3600 * 1000, keep: new Set(['kept', 'both']), dead: new Set(['dead', 'freshdead', 'both']) });
-  const left = readdirSync(dir).sort();
-  assert.ok(!left.includes('dead.ndjson') && !left.includes('dead.err.log'), 'a positively-dead aged session is swept');
-  assert.ok(left.includes('unknown.ndjson') && left.includes('unknown.err.log'), 'an UNKNOWN aged session is preserved (absence from keep is not evidence of death)');
-  assert.ok(left.includes('freshdead.ndjson'), 'a dead but recently-written session stays until it ages out');
-  assert.ok(left.includes('both.ndjson'), 'keep wins over dead: an id in both sets is retained');
-
-  // Without `dead`, the classic keep-complement behavior is unchanged.
-  await out.sweep({ olderThanMs: 30 * 24 * 3600 * 1000, keep: new Set(['dead']) });
-  assert.ok(!readdirSync(dir).some((f) => f.startsWith('unknown')), 'unknown session is swept again when no dead set is given (classic behavior)');
-});
-
 test('bounded prefix selects only requested turn and complete pre-checkpoint lines', async () => {
   const out = createSessionOutput({ root: root(), pollMs: 5 });
   const old = await out.beginTurn('prefix', 'old');

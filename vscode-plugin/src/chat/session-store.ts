@@ -452,6 +452,16 @@ export function savedAtOf(s: ChatSession): string {
 }
 
 /**
+ * True when `a` is the at-least-as-recently-WRITTEN copy. Compares persisted save times when BOTH
+ * copies carry them (a true write-order signal); otherwise falls back to last-row times for both,
+ * so a pre-savedAt object is never mixed-scale compared against a savedAt.
+ */
+export function newerOrEqual(a: ChatSession, b: ChatSession): boolean {
+  if (a.savedAt !== undefined && b.savedAt !== undefined) return a.savedAt >= b.savedAt;
+  return updatedAtOf(a) >= updatedAtOf(b);
+}
+
+/**
  * The sc4 real binding over a vscode Memento. Sessions are stored one-per-key under
  * `insrc.chat.session.<id>` with an `insrc.chat.index` id list; all reads are
  * corruption-tolerant (get -> undefined, list -> []). Writes are fire-and-forget.
@@ -869,7 +879,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // written copy wins (ties keep the destination as base).
     const destAuthoritative =
       destMarker !== undefined &&
-      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && (inDest !== undefined ? savedAtOf(inDest) : '') >= savedAtOf(fromSrc)));
+      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && inDest !== undefined && newerOrEqual(inDest, fromSrc)));
     const cuts = destAuthoritative ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
     // Source rows are truncated by the explicit option — never by the source's OWN marker — and
@@ -1053,7 +1063,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // governs the cut applied to the non-base copy.
         const base =
           lCut !== undefined && fCut !== undefined
-            ? lCut < fCut || (lCut === fCut && savedAtOf(l) >= savedAtOf(f)) ? l : f
+            ? lCut < fCut || (lCut === fCut && newerOrEqual(l, f)) ? l : f
             : lCut !== undefined ? l : f;
         const other = base === l ? f : l;
         const cut = Math.min(lCut ?? Number.MAX_SAFE_INTEGER, fCut ?? Number.MAX_SAFE_INTEGER);
@@ -1122,22 +1132,34 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           lastSaved.set(session.id, { dest: s, obj: session });
           return;
         }
-        // The destination's contribution is cut at the earliest of the explicit option and the
-        // SUPPLIED object's persisted replay marker: rows the supplied (authoritative) copy
-        // discarded must not be merged back in from a stale destination.
-        const wcut = [opts?.replaceFrom, session.observerCheckpoint?.replayFrom].filter((c): c is number => c !== undefined);
+        // Marker authority, same rule as reads/seed: the copy with the EARLIEST replayFrom is
+        // authoritative; on an equal marker the more recently SAVED copy (savedAtOf) wins. When the
+        // destination is authoritative its rows are never cut, and the SUPPLIED copy's rows
+        // at/after the destination's marker are the discarded stale segment — dropped before the
+        // union, never resurrected (covers both unmarked stale clones and already-marked ones).
+        // When the supplied object is authoritative, the destination's contribution is cut at the
+        // earliest of the explicit option and the supplied marker instead.
+        const curMark = cur.observerCheckpoint?.replayFrom;
+        const sessMark = session.observerCheckpoint?.replayFrom;
+        const bothMarked = curMark !== undefined && sessMark !== undefined;
+        // An explicit replay cut (opts.replaceFrom) always makes the SUPPLIED object authoritative.
+        // An ordinary save of a marked clone defers to copy authority: earliest marker, ties by write recency.
+        const curAuthoritative =
+          curMark !== undefined && opts?.replaceFrom === undefined && (!bothMarked || curMark < sessMark || (curMark === sessMark && newerOrEqual(cur, session)));
+        const wcut = (curAuthoritative ? [opts?.replaceFrom] : [opts?.replaceFrom, sessMark]).filter((c): c is number => c !== undefined);
         const cut = wcut.length > 0 ? Math.min(...wcut) : undefined;
         const eligible = cut !== undefined ? cur.transcript.slice(0, Math.max(0, cut)) : cur.transcript;
-        // Symmetrically, the DESTINATION's own persisted marker makes the destination authoritative:
-        // a supplied object WITHOUT a marker is the other copy, and its rows at/after that marker
-        // are the discarded stale segment — they are dropped before the union, never resurrected.
-        const curMark = cur.observerCheckpoint?.replayFrom;
-        const sessionRows =
-          curMark !== undefined && session.observerCheckpoint?.replayFrom === undefined
-            ? session.transcript.slice(0, Math.max(0, curMark))
-            : session.transcript;
+        let sessionRows = session.transcript;
+        if (curAuthoritative) {
+          // Splice the destination's authoritative segment into the supplied copy: its prefix
+          // [0, marker) is kept, the stale segment [marker, curLen) is replaced by the
+          // destination's rows, and a concurrent suffix beyond the destination's length survives.
+          const m = Math.max(0, curMark!);
+          const curLen = cur.transcript.length;
+          sessionRows = [...session.transcript.slice(0, Math.min(m, session.transcript.length)), ...cur.transcript.slice(Math.min(m, curLen)), ...session.transcript.slice(Math.max(curLen, m))];
+        }
         const extra = surplusRows(eligible, sessionRows);
-        if (extra.length > 0 || sessionRows.length !== session.transcript.length) {
+        if (extra.length > 0 || sessionRows.length !== session.transcript.length || sessionRows.some((r, i) => r !== session.transcript[i])) {
           // The caller's object gains the destination-surplus rows (a merge, not a collapse), and
           // IT is saved: repeated saves of the same object then hit the lastSaved fast path and
           // the destination's tracked fast path — no repeated O(transcript) reconciliation or
@@ -1215,7 +1237,7 @@ export function createFallbackEvictionGuard(deps: {
       const lMark = localCopy.observerCheckpoint?.replayFrom;
       const fMark = fb?.observerCheckpoint?.replayFrom;
       const fbAuthoritative =
-        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && savedAtOf(fb) >= savedAtOf(localCopy)));
+        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && newerOrEqual(fb, localCopy)));
       const gcut = fbAuthoritative ? fMark : undefined;
       const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;

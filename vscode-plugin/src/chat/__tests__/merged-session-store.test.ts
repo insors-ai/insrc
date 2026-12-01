@@ -1677,3 +1677,28 @@ test('createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut70-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    const staleMarked = store.get(s.id)!;
+    staleMarked.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save({ ...staleMarked, observerCheckpoint: cp }, { replaceFrom: 1 }); // local [q,old] marked 1
+    // Newer marked replacement persisted to the same destination.
+    const fresh = store.get(s.id)!;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: { ...cp } }, { replaceFrom: 1 });
+    // Ordinary save of the retained ALREADY-MARKED stale clone (same marker, older save).
+    store.save({ ...staleMarked, observerCheckpoint: cp });
+    const texts = (): string[] => createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new'], 'equal markers + destination saved later: the stale marked clone is cut at the marker, the replacement survives');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

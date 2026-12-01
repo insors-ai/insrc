@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 1 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -25,3 +25,29 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts` | 0 | 1 | 1.3 s |  |
+
+## t2
+
+Run at 2026-12-01T15:29:17.946Z on commit `4901ec111`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: DatedGrammarAndCalendar**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dated grammar validates exact Gregorian dates times offsets and four digit years without normalization | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+| pass | dated grammar recognizes real configured top level plain headings and preserves exact source ranges | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+| pass | dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+| pass | dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+
+**unit: OriginalCreationDay**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | original creation day and offset remain immutable through body edits timezone changes and DST folds | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+| pass | explicit creation captures one coherent instant and offset including backward clocks without restamping old entries | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` | 0 | 6 | 0.7 s |  |

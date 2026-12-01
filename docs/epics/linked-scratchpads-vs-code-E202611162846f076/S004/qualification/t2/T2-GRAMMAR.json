@@ -18,7 +18,7 @@
   "extensionNoEmit": {
     "exitCode": 0
   },
-  "registeredGate": "pending",
+  "registeredGate": "passed BUILD3: acceptance, scope, root typecheck and all6cases",
   "selfReviewRegression": {
     "beforeFixRun": "1d6f332b-46b7-4002-964c-0ede02d81459",
     "failed": "malformed first stamp hid a later complete pair and misclassified dated content as legacy",

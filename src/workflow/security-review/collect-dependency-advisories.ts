@@ -478,12 +478,18 @@ export function _setPkgAuditExecuteForTests(fn?: (input: ToolInput, deps: ToolDe
 /** How many uncovered files one coverage-gap note names before summarising the rest (a go closure is a whole source tree). */
 const MAX_NAMED_MISSING_FILES = 5;
 
+/** How every unverified-coverage note names a manager: with the repo-relative directory it was detected in, since one
+ *  repository can hold the same manager several times. */
+function managerIn(repoPath: string, manager: Manager, manifestDir: string): string {
+	return `${manager} in ${relative(repoPath, manifestDir) || '.'}`;
+}
+
 /** The unverified-coverage note for a detected manager whose required inputs are not all among the review targets. */
 function describeUncoveredManager(repoPath: string, manager: Manager, manifestDir: string, missing: readonly string[]): string {
 	const named = missing.slice(0, MAX_NAMED_MISSING_FILES)
 		.map(file => existsSync(join(repoPath, file)) ? file : `${file} (not present)`);
 	const rest = missing.length - named.length;
-	return `${manager} in ${relative(repoPath, manifestDir) || '.'}: not audited -- the review targets do not include `
+	return `${managerIn(repoPath, manager, manifestDir)}: not audited -- the review targets do not include `
 		+ `${named.join(', ')}${rest > 0 ? ` and ${rest} more` : ''}`;
 }
 
@@ -571,7 +577,7 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 				unresolvedDependencies.push(...exported.unresolvedDependencies);
 			} catch (err) {
 				perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });
-				unavailableSources.push(`${manager}: could not generate requirementsPath from its lockfile (${err instanceof Error ? err.message : String(err)})`);
+				unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: could not generate requirementsPath from its lockfile (${err instanceof Error ? err.message : String(err)})`);
 				continue;
 			}
 		} else if (manager === 'pip') {
@@ -586,17 +592,17 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 			);
 			const data = result.data as PkgAuditResultData | undefined;
 			if (data === undefined) {
-				unavailableSources.push(`${manager}: ${result.error ?? 'audit execution failed'}`);
+				unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: ${result.error ?? 'audit execution failed'}`);
 			} else {
 				const mapped = mapAuditOutput(manager, manifestDir, data.parsed, configuredDestination, allowedNames);
 				if (mapped === undefined) {
-					unavailableSources.push(`${manager}: unparseable audit output`);
+					unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: unparseable audit output`);
 				} else {
 					rawMatches.push(...mapped.matches);
 					rawQueriedCoordinates.push(...mapped.cleanCoordinates);
 					rawUnresolvedCoordinates.push(...mapped.unresolvedCoordinates);
 					for (const name of mapped.rejectedNames) {
-						unavailableSources.push(`${manager}: pkg_audit returned an unexpected dependency '${name}' not present in the generated export -- discarded, not accepted as evidence`);
+						unavailableSources.push(`${managerIn(repoPath, manager, manifestDir)}: pkg_audit returned an unexpected dependency '${name}' not present in the generated export -- discarded, not accepted as evidence`);
 					}
 				}
 			}

@@ -826,3 +826,35 @@ test('collectDependencyAdvisories: the coverage note for a large closure names a
 		cleanup(repo);
 	}
 });
+
+for (const scenario of [
+	{
+		name: 'the lockfile export fails', files: { 'service/Pipfile.lock': 'not json' },
+		audit: spawnErrorResult('must not run'), expected: /^pipenv in service: could not generate requirementsPath from its lockfile \(.+\)$/,
+	},
+	{
+		name: 'the audit does not run', files: { 'service/package.json': '{}\n', 'service/package-lock.json': '{}\n' },
+		audit: spawnErrorResult('npm not found'), expected: /^npm in service: npm not found$/,
+	},
+	{
+		name: 'the audit output cannot be read', files: { 'service/package.json': '{}\n', 'service/package-lock.json': '{}\n' },
+		audit: okResult({ manager: 'npm', exitCode: 1, parsed: { error: { code: 'ENOLOCK' } } }), expected: /^npm in service: unparseable audit output$/,
+	},
+]) {
+	test(`collectDependencyAdvisories: an unaudited manager is named with its directory when ${scenario.name}`, async () => {
+		const repo = initRepo();
+		treatAsRegistered(repo);
+		try {
+			for (const [file, content] of Object.entries(scenario.files)) {
+				mkdirSync(join(repo, file, '..'), { recursive: true });
+				writeFileSync(join(repo, file), content);
+			}
+			_setPkgAuditExecuteForTests(async () => scenario.audit);
+			const result = await collectDependencyAdvisories(repo, { entries: Object.keys(scenario.files).map(path => ({ path })) });
+			assert.equal(result.unavailableSources.length, 1, JSON.stringify(result.unavailableSources));
+			assert.match(result.unavailableSources[0]!, scenario.expected);
+		} finally {
+			cleanup(repo);
+		}
+	});
+}

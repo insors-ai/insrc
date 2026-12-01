@@ -878,7 +878,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const markerCpRaw = destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
     const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
     const markerCp = markerCpRaw !== undefined && allMarkers.length > 1 ? { ...markerCpRaw, replayFrom: Math.min(...allMarkers) } : markerCpRaw;
-    if (merged.length !== inDest.transcript.length || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
+    // Persist when the merge differs in CONTENT, not only in length/marker: same-length copies
+    // can still hold different rows (e.g. a replay replacement in the source vs the stale
+    // destination row at the same index).
+    const contentChanged =
+      merged.length !== inDest.transcript.length ||
+      merged.some((r, i) => stableContentKey(r) !== stableContentKey(inDest.transcript[i]!));
+    if (contentChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
       dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
     }
     seedState.set(id, { src: fromSrc, dest: inDest, srcLen: fromSrc.transcript.length, destLen: inDest.transcript.length });
@@ -1181,11 +1187,16 @@ export function createFallbackEvictionGuard(deps: {
       // Complete by OCCURRENCE COUNT over the kept prefix: with a persisted replay cut (earliest
       // marker on either copy), local rows at/after it were intentionally discarded and need not
       // be in the fallback. Local [r,r] vs fallback [r] (no cut) is NOT complete.
-      // Cut at the FALLBACK's own marker only: the fallback is the copy being evicted, so its
-      // marker marks where the LOCAL copy is stale. The local copy's own marker makes the local
-      // copy authoritative — its rows must ALL be covered (local [q,new] vs stale fallback
-      // [q,old] is NOT complete).
-      const gcut = fb?.observerCheckpoint?.replayFrom;
+      // Cut the local copy at the FALLBACK's marker only when the FALLBACK is the authoritative
+      // marked copy — same authority rule as reads: earliest marker wins, on an equal marker the
+      // more recently written copy wins. When the LOCAL copy is authoritative (e.g. both marked
+      // replayFrom=1 but local is newer), ALL its rows must be covered: local [q,new] vs stale
+      // fallback [q,old] is NOT complete and the eviction is refused.
+      const lMark = localCopy.observerCheckpoint?.replayFrom;
+      const fMark = fb?.observerCheckpoint?.replayFrom;
+      const fbAuthoritative =
+        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && updatedAtOf(fb) >= updatedAtOf(localCopy)));
+      const gcut = fbAuthoritative ? fMark : undefined;
       const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;
       if (!complete) return false; // never orphan local-only rows behind an eviction

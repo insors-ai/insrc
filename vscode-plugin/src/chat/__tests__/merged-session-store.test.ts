@@ -1556,3 +1556,63 @@ test('createVerifiedStore: a replay saved to the fallback while promotion record
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut67-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const failingPromotion: PromotionLog = { ids: () => new Set(), note: () => { throw new Error('disk full'); } };
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted: failingPromotion, evicted: () => new Set(), warn: () => {} });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...base, observerCheckpoint: cp }, { replaceFrom: 1 }); // local [q,old], marker 1
+    safe = false;
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, replacement], observerCheckpoint: { ...cp } }, { replaceFrom: 1 }); // fallback [q,new], marker 1, promotion fails
+    // Root recovers; a continuation append routes to local — the seed must persist the
+    // replacement into local even though lengths match (content differs).
+    safe = true;
+    store.append(s.id, row('2026-01-01T00:00:03.000Z'));
+    const localTexts = (): string[] => createFileChatSessionStore({ root: join(dir, 'local') }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(localTexts(), ['hi', 'new', 'hi'], 'the seed persisted the same-length content merge — the replacement is NOT overwritten by the stale local row');
+    assert.deepEqual(
+      store.get(s.id)!.transcript.map((x) => (x as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'reads after recovery keep the replacement, not [q,old,next]',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-guard66-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
+    // Local is AUTHORITATIVE (equal marker, newer): [q, new]
+    local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp });
+    let guard: (id: string) => boolean = () => false;
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const regFs: ProjectLocalFs = {
+      statSync: () => undefined,
+      readFileSync: (p) => readFileSync(p, 'utf8'),
+      mkdirSync: (p) => mkdirSync(p, { recursive: true }),
+      appendFileSync: (p, d) => appendFileSync(p, d),
+      existsSync: (p) => existsSync(p),
+    };
+    guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(join(dir, 'promoted.txt'), regFs, () => {}), evicted: createKnownSessionIds(join(dir, 'evicted.txt'), regFs, () => {}) });
+    // Stale fallback copy, also marked replayFrom=1 but OLDER: [q, old]
+    fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }], observerCheckpoint: cp });
+    assert.throws(() => fallback.create('codex'), WriteRefusedError, 'the authoritative local [q,new] is not covered by the stale marked fallback [q,old] (equal markers, local newer => no cut) — eviction refused');
+    assert.ok(fallback.get('x1') !== undefined, 'the fallback copy survives the refused eviction');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

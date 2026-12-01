@@ -252,27 +252,9 @@ const DEFAULT_CLOSURE_FILES: Partial<Record<Manager, readonly string[]>> = {
 	cargo: ['Cargo.toml', 'Cargo.lock'],
 };
 
-/** Whether the project's .npmrc may name a registry. It then decides where the
- *  audit asks, so it is one of the audit's inputs. A file naming none (a
- *  credential alone, say) changes nothing and need not be shown to a reviewer. */
-function namesRegistry(npmrc: string): boolean {
-	let text: string;
-	try {
-		text = readFileSync(npmrc, 'utf8');
-	} catch {
-		return true;
-	}
-	return text.split(/\r\n|\r|\n/).some(line => {
-		// '//host/:_authToken=...' is a credential for one host.
-		const key = (line.split('=')[0] ?? '').trim();
-		return !/^(?:\/\/|;|#)/.test(key) && /registry/i.test(key);
-	});
-}
-
 /** This manager's own required-input closure, re-resolved fresh (never cached)
  *  on every call: nested -r/-c references for pip-family, the full source
- *  tree for go, the manifest+lockfile pair for the rest, with a project .npmrc
- *  that names a registry.
+ *  tree for go, the manifest+lockfile pair for the rest.
  *
  *  Only the GUESSED default names (npm/pnpm/yarn/cargo's own manifest+lockfile
  *  pair, which this function does not know for certain both exist) are
@@ -286,10 +268,7 @@ function resolveClosure(manager: Manager, manifestDir: string): string[] {
 	if (manager === 'pip') { return resolveRequirementsClosure(join(manifestDir, 'requirements.txt'), new Set()); }
 	if (manager === 'pipenv') { return [join(manifestDir, 'Pipfile.lock')]; }
 	if (manager === 'poetry') { return [join(manifestDir, 'poetry.lock')]; }
-	const files = (DEFAULT_CLOSURE_FILES[manager] ?? []).map(name => join(manifestDir, name)).filter(existsSync);
-	const npmrc = join(manifestDir, '.npmrc');
-	if (manager === 'npm' && existsSync(npmrc) && namesRegistry(npmrc)) { files.push(npmrc); }
-	return files;
+	return (DEFAULT_CLOSURE_FILES[manager] ?? []).map(name => join(manifestDir, name)).filter(existsSync);
 }
 
 /**

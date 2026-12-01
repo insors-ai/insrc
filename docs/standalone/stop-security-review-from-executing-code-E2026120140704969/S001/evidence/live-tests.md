@@ -29,3 +29,4 @@ The npm test now gives npm user settings (`offline=true`, `omit=dev`, `workspace
 
 cargo and govulncheck are still not installed, so no live test covers them.
 
+After the project `.npmrc` stopped being a required review target (its registry lines are bound into the content identity instead), the npm test was run again without `.npmrc` among its targets, with npm 10.9.4: 1 passed.

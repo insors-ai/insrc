@@ -152,7 +152,7 @@ test('real npm audit from an audit folder against a local registry stand-in retu
 		writeFileSync(join(home, '.npmrc'), 'update-notifier=false\noffline=true\nomit=dev\nworkspaces=false\n');
 		const result = await withEnv(
 			{ ...proxied(CLOSED), HOME: home, NODE_ENV: 'production', npm_config_offline: 'true' },
-			() => collect(s, ['package.json', 'package-lock.json', '.npmrc', 'packages/a/package.json']),
+			() => collect(s, ['package.json', 'package-lock.json', 'packages/a/package.json']),
 		);
 
 		assert.equal(s.markers(), '');

@@ -1,0 +1,43 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * What a project's `.npmrc` contributes to a dependency audit (ISSUE-4070496962fd438d):
+ * its registry settings, and nothing else. The audit folder carries only those
+ * lines (audit-workspace.ts), so only those lines are bound into the content
+ * identity. The rest of the file -- a credential, say -- is never read for it and
+ * never needs to be a review target.
+ */
+
+import { lstatSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** Whether a line can change which registry an audit asks, or stops the audit from
+ *  carrying the file over: a registry setting, a section header, or a quoted name
+ *  (which may spell any setting). A host credential ('//host/:_authToken') is none. */
+function bearsOnRegistry(line: string): boolean {
+	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return false; }
+	if (/^[["']/.test(line)) { return true; }
+	const key = (line.split('=')[0] ?? '').trim();
+	return !key.startsWith('//') && /registry/i.test(key.split(/[;#]/)[0] ?? '');
+}
+
+/**
+ * The text a change to which can change an audit's registry: the project `.npmrc`'s
+ * registry-bearing lines in `dir`, or a word when the file is not an ordinary
+ * readable file. Undefined when there is no `.npmrc`, or none that bears on the
+ * registry.
+ */
+export function npmrcRegistryBinding(dir: string): string | undefined {
+	const file = join(dir, '.npmrc');
+	try {
+		const stat = lstatSync(file);
+		if (!stat.isFile()) { return 'not a regular file'; }
+		const lines = readFileSync(file, 'utf8').replace(/^﻿/, '').split(/\r\n|\r|\n/).map(line => line.trim()).filter(bearsOnRegistry);
+		return lines.length === 0 ? undefined : lines.join('\n');
+	} catch (err) {
+		return (err as NodeJS.ErrnoException).code === 'ENOENT' ? undefined : 'unreadable';
+	}
+}

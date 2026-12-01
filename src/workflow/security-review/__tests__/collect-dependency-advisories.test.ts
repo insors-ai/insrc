@@ -1143,32 +1143,36 @@ test('collectDependencyAdvisories: the inventory is read from the audited copy, 
 	}
 });
 
-test('collectDependencyAdvisories: npm -- a project .npmrc naming a registry must be a review target and is part of the content identity; a credential-only one need not', async () => {
+test('collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
 		writeFileSync(join(repo, 'package.json'), '{}\n');
 		writeFileSync(join(repo, 'package-lock.json'), '{}\n');
-		writeFileSync(join(repo, '.npmrc'), 'registry=https://one.example/\n');
 		let audits = 0;
 		_setPkgAuditExecuteForTests(async () => { audits++; return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }); });
 		const targets = { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] };
-		const without = await collectDependencyAdvisories(repo, targets);
-		assert.equal(audits, 0);
-		assert.deepEqual(without.unavailableSources, ['npm in .: not audited -- the review targets do not include .npmrc']);
-
-		const withIt = { entries: [...targets.entries, { path: '.npmrc' }] };
-		const before = await collectDependencyAdvisories(repo, withIt);
-		assert.equal(audits, 1);
-		assert.equal(before.contentStable, true);
-		writeFileSync(join(repo, '.npmrc'), 'registry=https://two.example/\n');
-		const after = await collectDependencyAdvisories(repo, withIt);
-		assert.notEqual(after.contentIdentity, before.contentIdentity);
-
-		for (const content of ['//registry.example/:_authToken=literal\n', '; registry=https://one.example/\nsave-exact=true\n']) {
-			writeFileSync(join(repo, '.npmrc'), content);
-			assert.deepEqual((await collectDependencyAdvisories(repo, targets)).unavailableSources, [], content);
-		}
+		const identityWith = async (npmrc: string | undefined): Promise<string> => {
+			if (npmrc === undefined) { rmSync(join(repo, '.npmrc'), { force: true }); } else { writeFileSync(join(repo, '.npmrc'), npmrc); }
+			return (await collectDependencyAdvisories(repo, targets)).contentIdentity;
+		};
+		const none = await identityWith(undefined);
+		const one = await identityWith('registry=https://one.example/\n');
+		assert.equal(audits, 2, 'the file is not required among the targets');
+		assert.notEqual(one, none);
+		assert.notEqual(await identityWith('registry=https://two.example/\n'), one);
+		assert.notEqual(await identityWith('registry=https://one.example/\n@a:registry=https://one.example/\n'), one);
+		// A change that cannot alter the registry leaves the identity as it was.
+		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=literal\nsave-exact=true\n; note\n'), one);
+		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=another\nsave-exact=false\n'), one);
+		assert.equal(await identityWith('//registry.example/:_authToken=literal\n'), none);
+		// A registry line changing while the audit runs is a change of content.
+		writeFileSync(join(repo, '.npmrc'), 'registry=https://one.example/\n');
+		_setPkgAuditExecuteForTests(async () => {
+			writeFileSync(join(repo, '.npmrc'), 'registry=https://two.example/\n');
+			return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } });
+		});
+		assert.equal((await collectDependencyAdvisories(repo, targets)).contentStable, false);
 	} finally {
 		cleanup(repo);
 	}

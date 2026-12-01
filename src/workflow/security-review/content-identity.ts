@@ -8,14 +8,16 @@
  *
  * ONE shared, simple digest over exactly a round's own targets.entries: a
  * deterministic hash of the repo's HEAD commit sha plus every named file's
- * actual, current raw bytes. Not manager-aware -- s2 (dependency-advisory
+ * actual, current raw bytes, plus the registry settings of the project `.npmrc`
+ * beside each npm manifest or lockfile among them (an audit asks the registry
+ * those settings name, and the file itself is not a target). Not manager-aware -- s2 (dependency-advisory
  * collection) and s3 (code-vulnerability pass) both call this SAME function
  * over the SAME targets, so a single identity covers both passes.
  */
 
 import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
-import { relative, resolve, sep } from 'node:path';
+import { basename, dirname, relative, resolve, sep } from 'node:path';
 
 import type { GitRevParseData } from '../../daemon/tools/builtins/git/schemas.js';
 import { executeTool } from '../../daemon/tools/executor.js';
@@ -23,6 +25,7 @@ import type { ToolDeps } from '../../daemon/tools/types.js';
 import { listRepos } from '../../db/repos.js';
 import { currentStepContext } from '../../shared/step-context.js';
 import type { ReviewTargets } from '../artifact-core/types.js';
+import { npmrcRegistryBinding } from './npmrc-registry.js';
 
 /** executeTool's assertExplicitConnectionExecution rejects a call made under a bound
  *  connection-execution context (e.g. a review driven from inside an analyze/workflow
@@ -140,6 +143,14 @@ export async function computeContentIdentity(repoPath: string, targets: ReviewTa
 		const fileDigest = createHash('sha256').update(bytes).digest();
 		hash.update(`${entry.path}\0`);
 		hash.update(fileDigest);
+	}
+	// The registry an npm audit asks comes from the .npmrc beside its manifest, which need not be a target.
+	const npmDirs = new Set(targets.entries.filter(e => ['package.json', 'package-lock.json'].includes(basename(e.path))).map(e => dirname(resolve(repoPath, e.path))));
+	for (const dir of [...npmDirs].sort()) {
+		const binding = npmrcRegistryBinding(dir);
+		if (binding === undefined) { continue; }
+		hash.update(`npmrc:${relative(repoPath, dir)}\0`);
+		hash.update(createHash('sha256').update(binding).digest());
 	}
 	return hash.digest('hex');
 }

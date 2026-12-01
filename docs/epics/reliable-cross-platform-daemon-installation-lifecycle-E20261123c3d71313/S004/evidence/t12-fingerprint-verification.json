@@ -1,0 +1,23 @@
+{
+  "runId": "7638b7d8-3141-4f58-b95f-1ab8501c8949",
+  "testRevision": "0750707d794a94446715d745c9956422a7ec05d2",
+  "verificationRevision": "91246b3507f5a3bdf29f452dd4cdeb36f06e01f4",
+  "verifiedAt": "2026-12-01T12:55:08.949Z",
+  "runtime": "v22.22.1",
+  "selectedFiles": 35,
+  "inputPathsDiff": "",
+  "input": {
+    "prepared": "58a89bb8c7ee8b5ffe2aa254e41c6d60bf082e102dcc429ac1054e52b2e0c3c6",
+    "recomputed": "58a89bb8c7ee8b5ffe2aa254e41c6d60bf082e102dcc429ac1054e52b2e0c3c6"
+  },
+  "output": {
+    "prepared": "223df0a08b93f39196972605f5794fe67a8ec4c329daefa1646a9e7d51d74508",
+    "recomputed": "223df0a08b93f39196972605f5794fe67a8ec4c329daefa1646a9e7d51d74508"
+  },
+  "selectedPathsMatch": true,
+  "runFinished": true,
+  "allActorsClosed": true,
+  "matches": true,
+  "buildCompletedAt": "2026-12-01T12:41:08.516Z",
+  "runClosedAt": "2026-12-01T12:50:20.850Z"
+}

@@ -456,6 +456,8 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 
 	const root = join(manifestDir, 'requirements.txt');
 	read(root, readFileSync(root, 'utf8'));
+	// Said however the export ends.
+	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
 	const otherSources = foreignSourceNotes(root, manifestDir);
 	if (otherSources.length > 0) {
 		unresolvedDependencies.push(...otherSources, ...pins.map(pin => `${shownRepositoryText(pin.name)}: its source is not established as PyPI -- not audited`));
@@ -464,7 +466,6 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			refusal: 'the requirements name a package source other than PyPI, so a pinned name cannot be looked up there',
 		};
 	}
-	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
 	return writePins(outDir, pins, unresolvedDependencies);
 }
 

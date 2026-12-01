@@ -400,6 +400,7 @@ test('a package source other than PyPI, in any form or included file, stops ever
 			assert.equal(readFileSync(result.requirementsPath, 'utf8'), '', name);
 			assert.equal(result.includedNames.size, 0, name);
 			assert.match(result.refusal ?? '', /a package source other than PyPI/, name);
+			assert.ok(result.unresolvedDependencies.some(n => /transitive dependencies were not resolved/.test(n)), name);
 			// A file with carriage returns only holds no line the export reads as a pin.
 			if (name !== 'carriage return only') {
 				assert.ok(result.unresolvedDependencies.includes('requests: its source is not established as PyPI -- not audited'), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);

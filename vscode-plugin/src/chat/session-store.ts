@@ -327,7 +327,7 @@ export interface ChatSessionStore {
    */
   hasMessages(id: string): boolean;
   append(id: string, entry: TranscriptEntry): void;
-  save(session: ChatSession): void;
+  save(session: ChatSession, opts?: SaveOptions): void;
   /**
    * E202611031bd72813:S001: set the active-chat lifecycle status, stamping `lastActivityAt`
    * with the current time (monotonic per session — callers must not move it backwards).
@@ -338,6 +338,16 @@ export interface ChatSessionStore {
    * while inactivity < ACTIVE_PURGE_MS. Pure read: the purge is computed here, never destructive.
    */
   activeChats(nowMs?: number): ReadonlyArray<ActiveChatEntry>;
+}
+
+/**
+ * Options for save(). `replaceFrom` makes an authoritative REPLAY CUT explicit at the storage
+ * boundary: destination transcript rows at index >= replaceFrom are being REPLACED and are never
+ * resurrected by the cross-writer union, while rows present in the supplied transcript (e.g. a
+ * separately verified concurrent suffix another window appended) are kept.
+ */
+export interface SaveOptions {
+  readonly replaceFrom?: number | undefined;
 }
 
 /** The slice of vscode.Memento this store needs (kept structural so the store is vscode-free). */
@@ -644,9 +654,9 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
       invalidate(); // rebuild ownership from CURRENT heads before routing the write
       ownerOf(id).append(id, entry);
     },
-    save: (session) => {
+    save: (session, opts) => {
       invalidate();
-      ownerOf(session.id).save(session);
+      ownerOf(session.id).save(session, opts);
     },
     setStatus: (id, status) => {
       invalidate();
@@ -700,6 +710,38 @@ export function stableContentKey(v: unknown): string {
   return JSON.stringify(v) ?? 'null';
 }
 
+/**
+ * The rows of `rows` BEYOND the occurrence counts already covered by `covered`, in order.
+ * Reconciliation is by occurrence count (a multiset diff), NOT a set: two distinct stream chunks
+ * with identical content (same text/turnId/millisecond) are TWO rows and stay two, while a
+ * retried copy of an already-present row adds nothing (idempotent). Row order and multiplicity
+ * within a transcript are always preserved.
+ */
+export function surplusRows(rows: readonly TranscriptEntry[], covered: readonly TranscriptEntry[]): TranscriptEntry[] {
+  const remaining = new Map<string, number>();
+  for (const r of covered) {
+    const k = stableContentKey(r);
+    remaining.set(k, (remaining.get(k) ?? 0) + 1);
+  }
+  const out: TranscriptEntry[] = [];
+  for (const r of rows) {
+    const k = stableContentKey(r);
+    const left = remaining.get(k) ?? 0;
+    if (left > 0) {
+      remaining.set(k, left - 1);
+      continue;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+/** Multiset union preserving order and multiplicity: all of `base`, then `other`'s surplus rows. */
+export function unionRows(base: readonly TranscriptEntry[], other: readonly TranscriptEntry[]): TranscriptEntry[] {
+  const extra = surplusRows(other, base);
+  return extra.length === 0 ? [...base] : [...base, ...extra];
+}
+
 export interface PromotionLog {
   ids(): ReadonlySet<string>;
   /**
@@ -712,7 +754,7 @@ export interface PromotionLog {
 }
 
 export interface VerifiedStoreDeps {
-  readonly local: ChatSessionStore;
+  readonly local: ChatSessionStore & { hasHead?(id: string): boolean };
   readonly fallback: ChatSessionStore & { hasHead?(id: string): boolean };
   /**
    * Git verification of the local root (real check-ignore + ls-files). Consulted before EVERY
@@ -796,8 +838,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       dest.save({ ...fromSrc, transcript: [...fromSrc.transcript] });
       return;
     }
-    const seen = new Set(inDest.transcript.map(rowKey));
-    const extra = fromSrc.transcript.filter((r) => !seen.has(rowKey(r)));
+    // Occurrence-count union: source rows the destination lacks are appended; multiplicity of
+    // repeated identical rows is preserved on both sides.
+    const extra = surplusRows(fromSrc.transcript, inDest.transcript);
     if (extra.length > 0) dest.save({ ...inDest, transcript: [...inDest.transcript, ...extra] });
   };
   const writeTo = (id: string, op: (s: ChatSessionStore) => void): void => {
@@ -805,6 +848,16 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // does not trust it — re-note on every write so a transient failure is healed.
     if (deps.promoted !== undefined && deps.promoted.has !== undefined && deps.promoted.ids().has(id) && !deps.promoted.has(id)) {
       deps.promoted.note(id);
+    }
+    // A fallback-CREATED id (the fallback has it, and the local root VERIFIABLY does not — no head
+    // file, not merely an unreadable one) stays in the fallback for its lifetime: record the
+    // promotion up front, so reads, summaries and writes all treat the fallback copy as home —
+    // otherwise after the local root recovers, get() would base on a fresh local copy while
+    // list() kept the stale fallback summary (divergent titles).
+    if (!isPromoted(id) && deps.fallback.get(id) !== undefined) {
+      const localAbsent =
+        deps.local.hasHead !== undefined ? !deps.local.hasHead(id) : !deps.local.list().some((c) => c.id === id);
+      if (localAbsent) deps.promoted?.note(id);
     }
     if (isPromoted(id)) {
       // Already handed off: the fallback stays the session's home (reads prefer it there, so writes
@@ -868,41 +921,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     draft: (provider, run) => (localSafe() ? deps.local : deps.fallback).draft(provider, run),
     get: (id) => {
       // A single existing copy is deduplicated too — reads never return duplicate rows.
-      const deduped = (s: ChatSession | undefined): ChatSession | undefined => {
-        if (s === undefined) return undefined;
-        const seen = new Set<string>();
-        const out: typeof s.transcript = [];
-        for (const r of s.transcript) {
-          const k = rowKey(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          out.push(r);
-        }
-        return out.length === s.transcript.length ? s : { ...s, transcript: out };
-      };
+      // Reads preserve row order and multiplicity — two identical stream chunks are two rows.
+      // Cross-copy reconciliation uses occurrence counts (surplusRows/unionRows), so a retried
+      // row adds nothing while genuinely repeated content stays.
       const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
-        // Union by stable row content so rows from EITHER side stay visible — never hide
-        // fallback-only or local-only rows. The base is ALWAYS deduplicated (even when the other
-        // copy is absent), and `seen` advances while filtering, so a duplicated row is never
-        // carried into the read.
-        const baseRows: typeof base.transcript = [];
-        const seen = new Set<string>();
-        for (const r of base.transcript) {
-          const k = rowKey(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          baseRows.push(r);
-        }
-        if (other === undefined) return baseRows.length === base.transcript.length ? base : { ...base, transcript: baseRows };
-        const extra: typeof base.transcript = [];
-        for (const r of other.transcript) {
-          const k = rowKey(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          extra.push(r);
-        }
-        if (extra.length === 0 && baseRows.length === base.transcript.length) return base;
-        return { ...base, transcript: [...baseRows, ...extra] };
+        if (other === undefined) return base;
+        const transcript = unionRows(base.transcript, other.transcript);
+        return transcript.length === base.transcript.length ? base : { ...base, transcript };
       };
       if (isPromoted(id)) {
         const f = deps.fallback.get(id);
@@ -916,19 +941,27 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // read error (get fails but the head is still listed) or an orphan marker (recorded
         // but deletion failed) must not hide healthy local history.
         if (fallbackCopyGone(id) && isEvicted(id)) return undefined;
-        return deduped(deps.local.get(id));
+        return deps.local.get(id);
       }
-      const l = deduped(deps.local.get(id));
-      const f = deduped(deps.fallback.get(id));
+      const l = deps.local.get(id);
+      const f = deps.fallback.get(id);
       if (l === undefined) return f;
       if (f === undefined) return l;
       return union(l, f); // diverged copies (e.g. an incomplete handoff)
     },
     list: () => {
       const out = new Map<string, ChatSummary>();
-      for (const c of deps.fallback.list()) out.set(c.id, c);
-      for (const c of deps.local.list()) {
-        if (out.has(c.id)) continue; // the fallback copy wins when it is there
+      const localById = new Map(deps.local.list().map((c) => [c.id, c] as const));
+      for (const c of deps.fallback.list()) {
+        if (isPromoted(c.id)) {
+          out.set(c.id, c); // handed off: the fallback copy is the session's home
+          continue;
+        }
+        if (localById.has(c.id)) continue; // unpromoted duplicate: the LOCAL copy is the read base in get(), so its summary is authoritative too
+        out.set(c.id, c);
+      }
+      for (const c of localById.values()) {
+        if (out.has(c.id)) continue; // promoted ids already took the fallback summary
         // Handed off: the local copy is suppressed only when the fallback copy is TRULY GONE (not
         // listed, no head file) AND the eviction is durably recorded — a transient fallback read
         // failure or an aborted write-ahead eviction must not hide it.
@@ -954,45 +987,38 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         if (cur.transcript.some((r) => rowKey(r) === rowKey(entry))) return;
         s.append(id, entry);
       }),
-    save: (session) =>
+    save: (session, opts) =>
       writeTo(session.id, (s) => {
         // A save of an object the destination does not track (e.g. read from the other root while
         // an append routed here meanwhile) would whole-write and drop or duplicate rows: merge as
-        // a content union — the object's rows in order, then any destination rows it lacks (rows
-        // carry their own `at`, so identical JSON means the same row, not a repeat to keep).
+        // a content union — the object's rows in order (multiplicity preserved), then the
+        // destination's SURPLUS rows it lacks (occurrence-count diff, so a retried row adds
+        // nothing and repeated chunks stay). With opts.replaceFrom (an authoritative replay
+        // cut), destination rows at/after that index are being replaced and are never
+        // resurrected; rows the supplied transcript carries (e.g. a concurrent suffix) are kept.
         const cur = s.get(session.id);
-        // Content union, deduplicated on both sides: the object's own rows (duplicates collapsed)
-        // in order, then any destination rows it lacks.
-        const seen = new Set<string>();
-        const own: typeof session.transcript = [];
-        for (const r of session.transcript) {
-          const k = rowKey(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          own.push(r);
-        }
-        const extra: typeof session.transcript = [];
-        if (cur !== undefined) {
-          for (const r of cur.transcript) {
-            const k = rowKey(r);
-            if (seen.has(k)) continue;
-            seen.add(k);
-            extra.push(r);
-          }
-        }
-        let merged = session;
-        if (extra.length > 0 || own.length !== session.transcript.length) merged = { ...session, transcript: [...own, ...extra] };
-        s.save(merged);
-        // The supplied object collapses only its OWN self-duplicates — it never gains
-        // destination-only rows (those live in the destination, visible through reads).
-        if (own.length !== session.transcript.length) session.transcript = own;
+        const eligible = cur !== undefined && opts?.replaceFrom !== undefined ? cur.transcript.slice(0, Math.max(0, opts.replaceFrom)) : cur?.transcript;
+        const extra = eligible !== undefined ? surplusRows(eligible, session.transcript) : [];
+        const merged = extra.length > 0 ? { ...session, transcript: [...session.transcript, ...extra] } : session;
+        s.save(merged, opts);
       }),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {
+      // Same precedence as list()/get(): the fallback entry wins only for promoted ids; an
+      // unpromoted duplicate takes the local entry (the read base).
       const out = new Map<string, ActiveChatEntry>();
-      for (const a of deps.fallback.activeChats(nowMs)) out.set(a.id, a);
-      for (const a of deps.local.activeChats(nowMs)) {
-        if (out.has(a.id)) continue; // the fallback copy wins when it is there
+      const localActives = deps.local.activeChats(nowMs);
+      const localIds = new Set(localActives.map((a) => a.id));
+      for (const a of deps.fallback.activeChats(nowMs)) {
+        if (isPromoted(a.id)) {
+          out.set(a.id, a);
+          continue;
+        }
+        if (localIds.has(a.id)) continue;
+        out.set(a.id, a);
+      }
+      for (const a of localActives) {
+        if (out.has(a.id)) continue;
         // Handed off: the local entry is suppressed only when the fallback copy is TRULY GONE and
         // the eviction is positively recorded.
         if (isPromoted(a.id) && fallbackCopyGone(a.id) && isEvicted(a.id)) continue;

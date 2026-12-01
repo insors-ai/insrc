@@ -1068,7 +1068,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const toSave: ChatSession = { ...fresh, transcript: merged };
         if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
         toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows };
-        deps.store.save(toSave);
+        // The replay cut is explicit at the storage boundary: destination rows at/after `cut`
+        // are replaced, never resurrected by the cross-writer union; the concurrent suffix is
+        // already inside `merged` and is kept.
+        deps.store.save(toSave, { replaceFrom: cut });
         checkpointSaved = true;
       } catch { /* best-effort — pins are NOT released below if this failed; a takeover retries next pass */ }
       // Terminal output is safe to checkpoint, but the writer may still own this segment.

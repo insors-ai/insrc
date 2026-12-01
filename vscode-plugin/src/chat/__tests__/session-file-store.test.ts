@@ -398,19 +398,20 @@ test('a stale tracked object saving a row another writer already persisted does 
   assert.deepEqual(held.transcript, [row(0), row(1)], 'the supplied object keeps the row (it IS on disk) — only true self-duplicates are collapsed');
 });
 
-test('a save whose fresh rows are all duplicates leaves head.rows matching the disk (the session stays readable)', () => {
+test('a repeated identical row persists as TWO rows (multiplicity is part of the transcript), head.rows matches disk, and re-saving the same object adds nothing', () => {
   const { store, fake } = makeStore();
   const s = store.create('claude');
   store.append(s.id, row(0));
   const held = store.get(s.id)!;
-  void store.get(s.id); // the verified store's save() calls get() first
-  held.transcript.push(row(0)); // identical content again — deduped within the batch too
+  held.transcript.push(row(0)); // identical content again — a second identical stream chunk
   store.save(held);
-  assert.equal(rowsOnDisk(fake, s.id).length, 1, 'disk holds one row');
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 'both identical rows are on disk — multiplicity preserved');
   const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
-  assert.equal(head.rows, 1, 'head.rows matches the rows actually on disk, not the object length');
+  assert.equal(head.rows, 2, 'head.rows matches the physical lines on disk, not a deduped count');
   const reread = makeStore({ fake }).store;
-  assert.equal(reread.get(s.id)?.transcript.length, 1, 'a fresh store reads the session (not damaged)');
+  assert.equal(reread.get(s.id)?.transcript.length, 2, 'a fresh store reads both rows (not damaged)');
+  store.save(held); // retry of the same object: tracked count -> no new rows
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 're-saving the unchanged object is idempotent — still two rows, not four');
 });
 
 test('onEvict fires only when the eviction actually removed the files', () => {
@@ -434,51 +435,87 @@ test('onEvict fires only when the eviction actually removed the files', () => {
   assert.equal(evicted.length, 2, 'successful evictions are reported');
 });
 
-test('a whole-file save of an untracked object carrying duplicate rows persists them once', () => {
+test('a whole-file save of an untracked object carrying identical rows persists them VERBATIM (two rows), head.rows matches disk', () => {
   const { store, fake } = makeStore();
   const s = store.create('claude');
   store.append(s.id, row(0));
-  // An untracked object over existing files takes the whole-write path — it must dedupe too.
+  // An untracked object over existing files takes the whole-write path — multiplicity preserved.
   const copy = { ...store.get(s.id)!, transcript: [row(0), row(0)] };
   store.save(copy);
-  assert.equal(rowsOnDisk(fake, s.id).length, 1, 'the duplicate row is persisted once');
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 'both identical rows are persisted');
   const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
-  assert.equal(head.rows, 1, 'head.rows matches the disk');
-  assert.equal(makeStore({ fake }).store.get(s.id)?.transcript.length, 1, 'still readable, not damaged');
+  assert.equal(head.rows, 2, 'head.rows matches the disk');
+  assert.equal(makeStore({ fake }).store.get(s.id)?.transcript.length, 2, 'still readable, not damaged');
 });
 
-test('an untracked first save (append branch, no files yet) also dedupes its batch', () => {
+test('an untracked first save (append branch, no files yet) persists its batch verbatim — identical rows included', () => {
   const { store, fake } = makeStore();
   // A plain object literal is NOT registered in the store's tracked map (draft() is), and no
   // files exist yet — so save() takes the append branch with t === undefined.
   const untracked: ChatSession = { id: 'u1', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [row(0), row(0)] };
   store.save(untracked);
-  assert.equal(rowsOnDisk(fake, untracked.id).length, 1, 'the untracked first save persists the duplicate once');
+  assert.equal(rowsOnDisk(fake, untracked.id).length, 2, 'both rows persist — reconciliation vs the (empty) disk adds both');
   const head = JSON.parse(fake.files.get(headPath(untracked.id))!) as { rows: number };
-  assert.equal(head.rows, 1, 'head.rows matches the disk');
+  assert.equal(head.rows, 2, 'head.rows matches the disk');
 });
 
-test('a duplicate-row save normalizes the cached object too (same-store get() reads one row), and an intact legacy duplicate file stays readable', () => {
+test('reads preserve multiplicity: a fresh [r, r] save reads back as two rows, and an intact legacy duplicate file reads its two rows (not damaged)', () => {
   const { store, fake } = makeStore();
-  // First save carries [r, r]: disk gets one row, and the SAME store's cached get() must too.
+  // First save carries [r, r]: disk gets two rows, and the SAME store's cached get() must too.
   const untracked: ChatSession = { id: 'u1', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [row(0), row(0)] };
   store.save(untracked);
-  assert.equal(rowsOnDisk(fake, untracked.id).length, 1);
-  assert.equal(store.get(untracked.id)?.transcript.length, 1, 'the cached read is deduped as well');
+  assert.equal(rowsOnDisk(fake, untracked.id).length, 2);
+  assert.equal(store.get(untracked.id)?.transcript.length, 2, 'the cached read preserves multiplicity too');
   // An intact OLDER file with two physical duplicate rows and head.rows=2 is NOT damaged.
   const legacy: ChatSession = { id: 'u2', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 'new chat', editMode: 'auto', mode: 'manual', transcript: [] };
   fake.files.set(headPath('u2'), JSON.stringify({ ...legacy, v: 1, updatedAt: '2026-01-01T00:00:00.000Z', rows: 2, savedAt: '2026-01-01T00:00:00.000Z' }));
   fake.files.set(rowsPath('u2'), `${JSON.stringify(row(0))}\n${JSON.stringify(row(0))}\n`);
-  assert.equal(store.get('u2')?.transcript.length, 1, 'legacy duplicate file reads as one row, not damaged');
+  assert.equal(store.get('u2')?.transcript.length, 2, 'legacy duplicate file reads as TWO rows (multiplicity preserved), not damaged');
   // A later save of that legacy session keeps head.rows at the PHYSICAL count (2)...
   const legacyObj = store.get('u2')!;
   legacyObj.title = 'renamed';
   store.save(legacyObj);
   const head2 = JSON.parse(fake.files.get(headPath('u2'))!) as { rows: number };
-  assert.equal(head2.rows, 2, 'head.rows stays the physical line count, not the deduped one');
+  assert.equal(head2.rows, 2, 'head.rows stays the physical line count');
   // ...so losing a physical line afterwards IS detected as damage.
   fake.files.set(rowsPath('u2'), `${JSON.stringify(row(0))}\n`);
   assert.equal(makeStore({ fake }).store.get('u2'), undefined, 'a lost physical line is damaged, not a smaller session');
+});
+
+test('identical stream chunks (same turnId + millisecond timestamp) persist as SEPARATE rows and read back joined — fresh save and existing file', () => {
+  const { store, fake } = makeStore();
+  const s = store.create('claude');
+  const chunk = (text: string): TranscriptEntry => ({ role: 'assistant', text, at: '2026-02-01T00:00:00.000Z', turnId: 't1' });
+  const obj = store.get(s.id)!;
+  obj.transcript.push(chunk('ha'), chunk('ha')); // two distinct deltas in the same millisecond
+  store.save(obj);
+  assert.equal(rowsOnDisk(fake, s.id).length, 2, 'both chunks persist — content-equal rows are not collapsed');
+  const reread = makeStore({ fake }).store;
+  assert.equal(reread.get(s.id)?.transcript.map((r) => (r as { text: string }).text).join(''), 'haha', 'the restored transcript joins to the full answer');
+  // An EXISTING rows file with two identical lines reads back as two rows as well.
+  const legacy: ChatSession = { id: 'lg', provider: 'claude', createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto', mode: 'manual', transcript: [] };
+  fake.files.set(headPath('lg'), JSON.stringify({ ...legacy, v: 1, updatedAt: '2026-01-01T00:00:00.000Z', rows: 2, savedAt: '2026-01-01T00:00:00.000Z' }));
+  fake.files.set(rowsPath('lg'), `${JSON.stringify(chunk('ha'))}\n${JSON.stringify(chunk('ha'))}\n`);
+  assert.equal(makeStore({ fake }).store.get('lg')?.transcript.length, 2, 'a pre-existing file with repeated rows is not collapsed on read');
+});
+
+test('incremental saves of a tracked object do NOT re-read the rows file (fast path): 80 saves read the transcript zero times', () => {
+  const { store, fake } = makeStore();
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push(row(0));
+  store.save(held); // first save creates the rows file (one initial read is expected)
+  fake.clear();
+  for (let i = 1; i < 80; i++) {
+    held.transcript.push(row(i));
+    store.save(held);
+  }
+  const rowsReads = fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length;
+  assert.equal(rowsReads, 0, 'no incremental save re-read the rows file (O(new rows), not O(transcript) per save)');
+  assert.equal(rowsOnDisk(fake, s.id).length, 80, 'all 80 rows are on disk');
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 80, 'head.rows matches the physical lines');
+  assert.equal(makeStore({ fake }).store.get(s.id)?.transcript.length, 80, 'a fresh reader parses all 80 rows, not damaged');
 });
 
 test('evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead, REAL registry)', () => {

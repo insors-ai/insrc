@@ -26,7 +26,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
-  stableContentKey,
+  surplusRows,
   WriteRefusedError,
   INDEX_KEY,
   ACTIVE_PURGE_MS,
@@ -38,6 +38,7 @@ import {
   type ChatSession,
   type ChatSessionStore,
   type ChatStatus,
+  type SaveOptions,
   type ChatSummary,
   type MementoLike,
   type RunConfig,
@@ -162,18 +163,13 @@ export function sessionPaths(root: string, id: string): SessionPaths {
 const byteLength = (s: string): number => Buffer.byteLength(s, 'utf8');
 const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
 
-/** Rows deduplicated by stable content: a repeated identical row is one row, never two on disk. */
-const dedupeRows = (rows: readonly TranscriptEntry[]): TranscriptEntry[] => {
-  const seen = new Set<string>();
-  const out: TranscriptEntry[] = [];
-  for (const r of rows) {
-    const k = stableContentKey(r);
-    if (seen.has(k)) continue;
-    seen.add(k);
-    out.push(r);
-  }
-  return out;
-};
+/**
+ * Rows are NEVER deduplicated by content inside one transcript: two identical stream chunks
+ * (same text/turnId/millisecond timestamp) are two rows and persist as two lines. Idempotent
+ * retries are handled structurally instead — by the tracked row count (a re-saved object
+ * appends nothing) and by occurrence-count reconciliation against disk (surplusRows) when
+ * another writer may have persisted the same rows.
+ */
 
 /**
  * Replaces a file's content whole: a temporary file beside it, then a rename over it. The temp
@@ -241,19 +237,15 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   const lines = text.split('\n');
   const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
   const rows: TranscriptEntry[] = [];
-  const rowKeys = new Set<string>();
   let parsed = 0; // complete lines parsed, duplicates INCLUDED — compared with head.rows
   let lastLineTorn = false;
   lines.forEach((line, i) => {
     try {
       const r = JSON.parse(line) as TranscriptEntry;
       parsed++;
-      // Reads dedupe by stable content too: a duplicated row (legacy file, crashed writer) is
-      // one row — but `parsed` still counts it, so an intact file with duplicates is NOT
-      // mistaken for a truncated one.
-      const k = stableContentKey(r);
-      if (rowKeys.has(k)) return;
-      rowKeys.add(k);
+      // Multiplicity is PRESERVED on reads: two identical stream chunks (same text/turnId/ms)
+      // are two rows, in file order — a legacy file with repeated rows reads back exactly as
+      // written. Only a torn tail / non-JSON middle line is skipped.
       rows.push(r);
     } catch {
       if (i === lines.length - 1) lastLineTorn = true;
@@ -289,15 +281,19 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
   const maxSessions = deps.maxSessions !== undefined && deps.maxSessions >= 1 ? Math.floor(deps.maxSessions) : undefined;
 
   /**
-   * Per session OBJECT: how many of its leading rows are on disk. Kept for as long as the object
-   * lives: neither another window's append nor a get() that hands out a fresh object for the same
-   * id changes it, so an object the callers hold only ever appends its own new rows.
+   * Per session OBJECT: how many of its leading rows are on disk, and the rows file's
+   * size/mtime as of this object's last save/read. Kept for as long as the object lives:
+   * neither another window's append nor a get() that hands out a fresh object for the same id
+   * changes it, so the object only ever appends its own new rows — and the fast path can tell
+   * "no external writer since this object's last write" from "someone else appended".
    */
-  const tracked = new WeakMap<ChatSession, { count: number }>();
+  const tracked = new WeakMap<ChatSession, { count: number; bytes: number; mtimeMs: number }>();
   /** Per id: the object get() hands out, and the head's modification time when it was read or written. */
   const cache = new Map<string, { session: ChatSession; headMtimeMs: number }>();
   /** Per id: the rows file's size as this store last left or read it (after its own cut-back too). */
   const rowsSeen = new Map<string, number>();
+  /** Per id: the rows file's mtimeMs as this store last left/read it — external-change detection. */
+  const rowsMtimeSeen = new Map<string, number>();
   /** Objects saved after another writer appended: they lack that writer's rows, so get() never hands them out again. */
   const stale = new WeakSet<ChatSession>();
   const warnedHeads = new Set<string>();
@@ -318,7 +314,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const held = cache.get(id);
-      if (held !== undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0)) {
+      if (held !== undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0) && (rowsMtimeSeen.get(id) ?? -1) === (fs.stat(p.rows)?.mtimeMs ?? -1)) {
         return held.session;
       }
       const head = readHead(fs, p.head);
@@ -346,8 +342,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const session = sessionOf(head, rows);
-      tracked.set(session, { count: rows.length });
+      const rowsStat2 = fs.stat(p.rows);
+      tracked.set(session, { count: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? 0 });
       rowsSeen.set(id, bytes);
+      rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? 0);
       cache.set(id, { session, headMtimeMs: headStat.mtimeMs });
       return session;
     } catch (err) {
@@ -404,6 +402,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       cache.delete(head.id);
       rowsSeen.delete(head.id);
+      rowsMtimeSeen.delete(head.id);
       try {
         deps.onEvict?.(head.id);
       } catch {
@@ -412,7 +411,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     }
   };
 
-  const save = (incoming: ChatSession): void => {
+  const save = (incoming: ChatSession, opts?: SaveOptions): void => {
     if (deps.writeGuard !== undefined && !deps.writeGuard(incoming.id)) {
       log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
       throw new WriteRefusedError(incoming.id, deps.root);
@@ -449,63 +448,61 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const rowsStat = fs.stat(p.rows);
     const onDisk = rowsStat?.size ?? 0;
     const seen = rowsSeen.get(s.id) ?? 0;
-    // The rows file is written whole in three cases only, none of which the callers reach in
+    // The rows file is written whole in these cases only, none of which the callers reach in
     // normal use: an object this store has never tracked, for an id whose files exist; a tracked
-    // object whose transcript is shorter than what it wrote; and a tracked object whose rows are
-    // on disk no longer (the head is gone or the rows file is shorter than this store left it, as
-    // after an eviction), so that the session comes back complete.
+    // object whose transcript is shorter than what it wrote (or explicitly cut back via
+    // opts.replaceFrom — an authoritative replay replacement); and a tracked object whose rows
+    // are on disk no longer (the head is gone or the rows file is shorter than this store left
+    // it, as after an eviction), so that the session comes back complete.
     const whole =
       t === undefined
         ? headStat !== undefined || rowsStat !== undefined
-        : s.transcript.length < t.count || (t.count > 0 && (headStat === undefined || onDisk < seen));
+        : s.transcript.length < t.count ||
+          (opts?.replaceFrom !== undefined && opts.replaceFrom < t.count) ||
+          (t.count > 0 && (headStat === undefined || onDisk < seen));
     let rowsOnDisk: number;
     if (whole) {
-      // Whole-file writes dedupe within the batch too: an untracked object (or a stale short
-      // one) carrying [r, r] must not persist both — and the object is normalized to what was
-      // persisted, so a cached get() never returns the duplicates either.
-      const deduped = dedupeRows(s.transcript);
-      if (deduped.length !== s.transcript.length) s.transcript = deduped;
-      writeWhole(fs, p.rows, rowLines(deduped));
-      tracked.set(s, { count: s.transcript.length });
-      rowsOnDisk = deduped.length;
+      // Whole-file writes persist the rows VERBATIM — multiplicity is part of the transcript.
+      writeWhole(fs, p.rows, rowLines(s.transcript));
+      rowsOnDisk = s.transcript.length;
     } else {
       const count = t?.count ?? 0;
       let fresh = s.transcript.slice(count);
-      // A rows file longer than this store left it: another writer appended. This object's new
-      // rows still go after theirs; it lacks their rows, so the next get() must read the files.
-      if (onDisk > seen && rowsSeen.has(s.id)) {
-        stale.add(s);
-        if (cache.get(s.id)?.session === s) cache.delete(s.id);
+      // FAST PATH: the rows file is byte- AND mtime-identical to what THIS TRACKED OBJECT last
+      // wrote/read — no external writer touched it since (appends only grow the file) — so the
+      // object's new rows are appended WITHOUT re-reading and re-parsing the whole transcript.
+      // Incremental saves stay O(new rows), not O(transcript) per save. (Keyed off the object,
+      // not the per-id rowsSeen: a get() between another writer's append and this save refreshes
+      // rowsSeen but must NOT make this object look current.)
+      const fast =
+        t !== undefined && headStat !== undefined && rowsStat !== undefined && onDisk === t.bytes && rowsStat.mtimeMs === t.mtimeMs && s.transcript.length >= count;
+      if (fast) {
+        rowsOnDisk = count + fresh.length;
+        if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
+      } else {
+        // A rows file longer than this store left it: another writer appended. This object's
+        // new rows still go after theirs; it lacks their rows, so the next get() must read.
+        if (onDisk > seen && rowsSeen.has(s.id)) {
+          stale.add(s);
+          if (cache.get(s.id)?.session === s) cache.delete(s.id);
+        }
+        // Reconcile against the disk content by OCCURRENCE COUNT (not a set): append only this
+        // object's rows the file does not already hold — a row another writer persisted is not
+        // duplicated (idempotent), while genuinely repeated rows keep their multiplicity.
+        const disk = readRows(fs, p.rows, log);
+        fresh = surplusRows(fresh, disk.rows);
+        // head.rows records the PHYSICAL lines on disk (repeats included), so losing a physical
+        // line later is always detected as damage — not masked by content counting.
+        rowsOnDisk = disk.parsed + fresh.length;
+        if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       }
-      // Append only this object's rows the file does NOT already hold (by content), and dedupe
-      // within the batch too: a row another writer persisted — or this object repeats — must not
-      // be duplicated. The disk-content check cannot rely on onDisk > seen, since a get() between
-      // the other writer's append and this save refreshes rowsSeen.
-      // Every append-path save dedupes: against the rows already on disk and within the batch —
-      // tracked or not (an untracked first save takes this branch too).
-      const disk = readRows(fs, p.rows, log);
-      const have = disk.rows;
-      const onDiskKeys = new Set(have.map(stableContentKey));
-      const batchKeys = new Set<string>();
-      fresh = fresh.filter((r) => {
-        const k = stableContentKey(r);
-        if (onDiskKeys.has(k) || batchKeys.has(k)) return false;
-        batchKeys.add(k);
-        return true;
-      });
-      if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
-      // head.rows records the PHYSICAL lines on disk (duplicates included), so losing a physical
-      // line later is always detected as damage — not masked by deduplicated counting.
-      rowsOnDisk = disk.parsed + fresh.length;
-      // Normalize the object by collapsing duplicates WITHIN its own transcript — rows another
-      // writer persisted stay in the object (they are on disk); only true self-duplicates go.
-      const normalized = dedupeRows(s.transcript);
-      if (normalized.length !== s.transcript.length) s.transcript = normalized;
-      // Advanced as soon as the rows are on disk: a head write that fails below must not make the
-      // next save write them again.
-      tracked.set(s, { count: s.transcript.length });
     }
-    rowsSeen.set(s.id, fs.stat(p.rows)?.size ?? 0);
+    // Advanced as soon as the rows are on disk: a head write that fails below must not make the
+    // next save write them again.
+    const rowsStatAfter = fs.stat(p.rows);
+    tracked.set(s, { count: s.transcript.length, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? 0 });
+    rowsSeen.set(s.id, rowsStatAfter?.size ?? 0);
+    rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? 0);
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     writeWhole(fs, p.head, JSON.stringify(headOf(s, now(), rowsOnDisk)));
@@ -526,7 +523,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       ...(run?.effort !== undefined ? { effort: run.effort } : {}),
       transcript: [],
     };
-    tracked.set(session, { count: 0 });
+    tracked.set(session, { count: 0, bytes: 0, mtimeMs: -1 });
     return session;
   };
 

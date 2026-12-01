@@ -801,6 +801,62 @@ test('createVerifiedStore: a promotion whose durable append FAILED is not truste
   }
 });
 
+test('createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-replay-'));
+  try {
+    const localRoot = join(dir, 'local');
+    const local = createFileChatSessionStore({ root: localRoot });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    const promoted = memPromotionLog();
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(base); // persisted [question, old-assistant]
+    // Another window appends a concurrent row while this window replays from an earlier cursor:
+    const other = createFileChatSessionStore({ root: localRoot });
+    other.append(s.id, row('2026-01-01T00:00:05.000Z'));
+    const fresh = store.get(s.id)!; // [question, old, concurrent]
+    assert.equal(fresh.transcript.length, 3);
+    // The observer's replay: cut at index 1, replacement assistant row, concurrent suffix kept.
+    const cut = 1;
+    const baseLen = 2; // fresh length when this pass fetched the record: [question, old]
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    const merged = [...fresh.transcript.slice(0, cut), replacement, ...fresh.transcript.slice(baseLen)];
+    store.save({ ...fresh, transcript: [...merged] }, { replaceFrom: cut });
+    const reread = createFileChatSessionStore({ root: localRoot });
+    assert.deepEqual(
+      reread.get(s.id)!.transcript.map((r) => (r as { text: string }).text),
+      ['hi', 'new', 'hi'],
+      'exactly [question, replacement, concurrent suffix] — the discarded old row is NOT resurrected by the union',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head', () => {
+  const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
+  const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
+  const promoted = memPromotionLog();
+  let safe = false;
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted, evicted: () => new Set() });
+  const d = store.draft('claude'); // unsafe -> drafted in the fallback
+  d.title = 'fallback title';
+  d.transcript.push(row('2026-01-01T00:00:00.000Z'));
+  store.save(d); // lands in the fallback only
+  assert.ok(fallback.get(d.id) !== undefined && local.get(d.id) === undefined);
+  safe = true; // the local root verifies safe again
+  const again = store.get(d.id)!;
+  again.title = 'new title';
+  store.save(again); // fallback-created: stays in the fallback (promotion recorded up front)
+  assert.equal(local.get(d.id), undefined, 'no local copy is seeded for a fallback-created id');
+  assert.equal(fallback.get(d.id)?.title, 'new title');
+  assert.equal(store.get(d.id)?.title, 'new title', 'get() reads the fallback head');
+  assert.equal(store.list().find((c) => c.id === d.id)?.title, 'new title', 'list() shows the SAME head as get() — no stale summary');
+  assert.ok(promoted.ids().has(d.id), 'the fallback-created id is recorded as promoted');
+});
+
 test('createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard-'));
   try {
@@ -937,7 +993,7 @@ test('createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (
   }
 });
 
-test('createVerifiedStore: save() normalizes the SUPPLIED object to what was persisted (no duplicates left in the caller)', () => {
+test('createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and never gains destination-only rows', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
   const promoted = memPromotionLog();
@@ -947,11 +1003,11 @@ test('createVerifiedStore: save() normalizes the SUPPLIED object to what was per
   fallback.save({ ...base, transcript: [r('b', '2026-01-01T00:00:02.000Z')] });
   const supplied: ChatSession = { ...base, transcript: [r('a', '2026-01-01T00:00:01.000Z'), r('a', '2026-01-01T00:00:01.000Z')] };
   store.save(supplied);
-  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a'], 'the supplied object collapses only its OWN self-duplicates — it does not gain destination-only rows (b stays in the fallback, visible via reads)');
-  assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'b'], 'the union read still shows both rows');
+  assert.deepEqual(supplied.transcript.map((x) => x.text), ['a', 'a'], 'the supplied object is NOT collapsed — two identical chunks are two rows, and it does not gain destination-only rows (b stays in the fallback)');
+  assert.deepEqual(store.get('x1')!.transcript.map((x) => x.text).sort(), ['a', 'a', 'b'], 'the union read shows both a-chunks plus the destination-only row');
 });
 
-test('createVerifiedStore: a promoted read dedupes a fallback copy even when the local copy is absent', () => {
+test('createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent', () => {
   const local = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('l') });
   const fallback = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', ...ids('f') });
   const promoted = memPromotionLog();
@@ -966,10 +1022,10 @@ test('createVerifiedStore: a promoted read dedupes a fallback copy even when the
   s.transcript.push(r('a2', '2026-01-01T00:00:02.000Z'));
   store2.save(s); // promotes x1
   assert.ok(promoted.ids().has('x1'));
-  // Fallback copy itself carries a duplicate (memento store stored it verbatim); local is absent.
+  // Fallback copy itself carries a duplicate (stored verbatim); local is absent.
   fallback.save({ ...base, transcript: [dupRow, dupRow] });
   hideLocal = true;
-  assert.equal(store2.get('x1')?.transcript.length, 1, 'the promoted single-copy read is deduplicated');
+  assert.equal(store2.get('x1')?.transcript.length, 2, 'the promoted single-copy read preserves multiplicity — two identical chunks are two rows');
 });
 
 // ---- code review rev9: the history feed scans heads linearly, not per-session (finding 3) ----

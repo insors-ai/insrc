@@ -152,30 +152,25 @@ test('code review round 5 finding 1: openArtifact with an empty mdPath (a docume
   host.dispose();
 });
 
-test('code review round 7 finding 2/3: openArtifact with isCorrection:true always reads correctionContentFor (never content), and always posts readOnly:true even when the SAME id is also on the ordinary pending list', async () => {
+test('code review round 7 finding 2/3, round 8 finding 3: openArtifact with isCorrection:true and correctionContent uses that content DIRECTLY (never content()), and always posts readOnly:true even when the SAME id is also on the ordinary pending list', async () => {
   const fc = fakeChannel();
   const contentCalls: string[] = [];
-  const correctionCalls: string[] = [];
   const client: DocsReviewClient = {
-    // The id IS also on the ordinary pending list -- the overlap finding 3 reproduces.
+    // The id IS also on the ordinary pending list -- the overlap finding 3 (round 7) reproduces.
     async pending() { return [{ id: 'DEF-abc-s1', kind: 'DEF', title: 'DEF', status: 'pending' }]; },
     async content(idOrPath: string): Promise<DocsContent> {
       contentCalls.push(idOrPath);
       return { markdown: '# ordinary', openQuestions: [], blocked: false };
     },
-    async correctionContentFor(id: string): Promise<DocsContent> {
-      correctionCalls.push(id);
-      return { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
-    },
     async decide(): Promise<ReviewDecisionResult> {
       return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
     },
   };
+  const frozen: DocsContent = { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
   const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
-  host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: '', quiet: true, presentKey: 'DEF-abc-s1#1', isCorrection: true });
+  host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: '', quiet: true, presentKey: 'DEF-abc-s1#1', isCorrection: true, correctionContent: frozen });
   await tick(); await tick();
-  assert.deepEqual(correctionCalls, ['DEF-abc-s1'], 'correctionContentFor() was read, carrying the frozen preview');
-  assert.deepEqual(contentCalls, [], 'content() was never called -- isCorrection always wins over the ordinary pending-list match');
+  assert.deepEqual(contentCalls, [], 'content() was never called -- the supplied correctionContent is used directly, isCorrection always wins over the ordinary pending-list match');
   const posted = fc.posted.find((p) => p.payload.type === 'docs-content')!;
   assert.equal(posted.payload['markdown'], '# frozen preview');
   assert.equal(posted.payload['readOnly'], true, 'readOnly is forced even though the id is also pending -- disables BOTH Approve and Reject in the webview');
@@ -185,26 +180,51 @@ test('code review round 7 finding 2/3: openArtifact with isCorrection:true alway
 test('code review round 7 finding 2: an ORDINARY open (no isCorrection) of the SAME id never reads the frozen correction content, even while a correction for that id is conceptually live elsewhere', async () => {
   const fc = fakeChannel();
   const contentCalls: string[] = [];
-  const correctionCalls: string[] = [];
   const client: DocsReviewClient = {
     async pending() { return [{ id: 'DEF-abc-s1', kind: 'DEF', title: 'DEF', status: 'pending' }]; },
     async content(idOrPath: string): Promise<DocsContent> {
       contentCalls.push(idOrPath);
       return { markdown: '# ordinary, now approvable again', openQuestions: [], blocked: false };
     },
-    async correctionContentFor(id: string): Promise<DocsContent> {
-      correctionCalls.push(id);
-      return { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
-    },
     async decide(): Promise<ReviewDecisionResult> {
       return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
     },
   };
   const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
-  // A plain pending-list open: isCorrection omitted entirely, as an ordinary list-row click would.
+  // A plain pending-list open: isCorrection/correctionContent omitted entirely, as an ordinary list-row click would.
   host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: 'docs/e/S001/DEF.md' });
   await tick(); await tick();
-  assert.deepEqual(correctionCalls, [], 'correctionContentFor() was never reached -- this open never declared isCorrection');
   assert.deepEqual(contentCalls, ['DEF-abc-s1'], 'content() took the ordinary (pending-list, by-id) path');
+  host.dispose();
+});
+
+test('code review round 8 finding 2: a webview boot ping (empty-id open-doc) on a correction panel re-posts the SAME frozen content, never falling through to the ordinary by-id path', async () => {
+  const fc = fakeChannel();
+  const contentCalls: string[] = [];
+  let pendingList: DocsArtifactSummary[] = [{ id: 'DEF-abc-s1', kind: 'DEF', title: 'DEF', status: 'pending' }];
+  const client: DocsReviewClient = {
+    async pending() { return pendingList; },
+    async content(idOrPath: string): Promise<DocsContent> {
+      contentCalls.push(idOrPath);
+      return { markdown: '# ordinary, now approvable again', openQuestions: [], blocked: false };
+    },
+    async decide(): Promise<ReviewDecisionResult> {
+      return { artifactId: 'x', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'a' };
+    },
+  };
+  const frozen: DocsContent = { markdown: '# frozen preview', openQuestions: [], blocked: true, correctionHeadHash: 'deadbeef' };
+  const host = createDocsReviewHost({ createPanel: () => fc.channel, client, pollMs: 0 });
+  host.openArtifact({ artifactId: 'DEF-abc-s1', mdPath: '', quiet: true, presentKey: 'DEF-abc-s1#1', isCorrection: true, correctionContent: frozen });
+  await tick(); await tick();
+  // The artifact's pending-list entry disappears (as if it got corrected and un-pended, or anything else
+  // about the ordinary list changed) -- a plausible trigger for a watch tick / membership-change reopen.
+  pendingList = [];
+  // The webview's own boot ping (empty artifactId) on a rebuilt shell.
+  fc.send({ v: 1, payload: { type: 'open-doc', artifactId: '' } });
+  await tick(); await tick(); await tick();
+  assert.deepEqual(contentCalls, [], 'content() was never called on reopen -- the panel stayed in its own frozen correction mode');
+  const last = fc.posted.filter((p) => p.payload.type === 'docs-content').at(-1)!;
+  assert.equal(last.payload['markdown'], '# frozen preview', 'the SAME frozen preview was re-posted, not the ordinary document');
+  assert.equal(last.payload['readOnly'], true, 'still read-only after reopen -- correction mode was not lost');
   host.dispose();
 });

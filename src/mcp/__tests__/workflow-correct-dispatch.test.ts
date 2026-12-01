@@ -47,9 +47,15 @@ function listen(server: Server, path: string): Promise<void> {
 }
 
 test('handleWorkflowCorrect: no artifactPath -> error, no IPC', async () => {
-	const out = await handleWorkflowCorrect({ artifactPath: '' });
+	const out = await handleWorkflowCorrect({ artifactPath: '', expectedHeadHash: 'x' });
 	assert.equal(out.isError, true);
 	assert.match(text(out), /`artifactPath` is required/);
+});
+
+test("code review round 8 finding 1: handleWorkflowCorrect refuses with no expectedHeadHash at all, before making any IPC call", async () => {
+	const out = await handleWorkflowCorrect({ artifactPath: '/x/.insrc/artifacts/TASK-abc-s1-t1.json', repo: '/x' } as Parameters<typeof handleWorkflowCorrect>[0]);
+	assert.equal(out.isError, true);
+	assert.match(text(out), /`expectedHeadHash` is required/);
 });
 
 test('handleWorkflowCorrect: the daemon {corrected:{...}} result is relayed verbatim across the real socket round trip', async () => {
@@ -58,7 +64,7 @@ test('handleWorkflowCorrect: the daemon {corrected:{...}} result is relayed verb
 	await listen(daemon.server, daemon.path);
 	try {
 		const out = await handleWorkflowCorrect(
-			{ artifactPath: '/x/.insrc/artifacts/TASK-abc-s1-t1.json', repo: '/x' },
+			{ artifactPath: '/x/.insrc/artifacts/TASK-abc-s1-t1.json', repo: '/x', expectedHeadHash: 'deadbeef' },
 			{ connect: () => createConnection(daemon.path) },
 		);
 		assert.notEqual(out.isError, true);
@@ -73,7 +79,7 @@ test("handleWorkflowCorrect: a daemon-side ArtifactNotFoundError (named in the e
 	await listen(daemon.server, daemon.path);
 	try {
 		const out = await handleWorkflowCorrect(
-			{ artifactPath: '/x/.insrc/artifacts/TASK-abc-s9-t1.json', repo: '/x' },
+			{ artifactPath: '/x/.insrc/artifacts/TASK-abc-s9-t1.json', repo: '/x', expectedHeadHash: 'deadbeef' },
 			{ connect: () => createConnection(daemon.path) },
 		);
 		assert.equal(out.isError, true);

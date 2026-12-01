@@ -945,11 +945,13 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'session workspace and is always sent to the daemon as an absolute path; the daemon refuses a ' +
 				'call whose repo is missing, not registered, or whose artifactPath is outside it. A relative ' +
 				'`artifactPath` is taken relative to the repo.\n\n' +
-				'If insrc_present\'s fallback (for a name its own pending list does not recognize) returned a ' +
-				'`headHash` for this artifact, pass it as `expectedHeadHash` -- it binds this call back to ' +
-				'the EXACT content the user was shown, refusing outright if anything changed since, even if ' +
-				'the artifact is still (a different) hash-mismatch. Omitted, only this call\'s own, ' +
-				'much narrower read-to-write window is protected.',
+				'REQUIRED: `expectedHeadHash`, the `headHash` insrc_present\'s fallback (for a name its own ' +
+					'pending list does not recognize) returned for this artifact -- it binds this call back to ' +
+					'the EXACT content the user was shown, refusing outright if anything changed since, even if ' +
+					'the artifact is still (a different) hash-mismatch. There is no legitimate call without a ' +
+					'prior insrc_present read to take it from; omitting it refuses outright (code review round 8 ' +
+					'finding 1 -- an optional digest meant nothing forced a caller to actually bind the write to ' +
+					'what the user was shown).',
 			annotations: {
 				readOnlyHint:   false,   // writes a new revision/ChangeLogEntry when it corrects
 				idempotentHint: true,    // a second call against an already-corrected artifact refuses (nothing to correct)
@@ -965,8 +967,7 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 					.describe('The human\'s own stated reason for the correction, recorded verbatim as the new ChangeLogEntry\'s outcome.summary.')
 					.optional(),
 				expectedHeadHash: z.string().min(1)
-					.describe('The headHash insrc_present\'s correction fallback returned for this artifact. Binds this call back to that exact preview; refused if the content has since changed.')
-					.optional(),
+					.describe('REQUIRED: the headHash insrc_present\'s correction fallback returned for this artifact. Binds this call back to that exact preview; refused if the content has since changed, or if this is omitted entirely (code review round 8 finding 1).'),
 			},
 		},
 		async (rawArgs) => handleWorkflowCorrect(rawArgs),
@@ -1194,10 +1195,12 @@ export interface WorkflowCorrectArgs {
 	readonly artifactPath: string;
 	readonly repo?:        string | undefined;
 	readonly note?:        string | undefined;
-	/** The headHash insrc_present's correction fallback (workflow.correctionPresentable) returned for this
-	 *  artifact when you declared and opened it. Pass it back here to bind this call to that exact preview --
-	 *  refused if the content has since changed, even if it is still (a different) hash-mismatch. */
-	readonly expectedHeadHash?: string | undefined;
+	/** REQUIRED: the headHash insrc_present's correction fallback (workflow.correctionPresentable) returned
+	 *  for this artifact when you declared and opened it. Binds this call to that exact preview -- refused
+	 *  if the content has since changed, even if it is still (a different) hash-mismatch, or if this is
+	 *  missing entirely (code review round 8 finding 1: an optional digest meant nothing forced a caller
+	 *  to actually bind the write to what the user was shown). */
+	readonly expectedHeadHash: string;
 }
 
 /** Resolve the repo, resolve `artifactPath` against it, and forward to the daemon
@@ -1217,6 +1220,11 @@ export async function handleWorkflowCorrect(
 	if (typeof args.artifactPath !== 'string' || args.artifactPath.length === 0) {
 		return err('insrc_workflow_correct: `artifactPath` is required.');
 	}
+	// Code review round 8 finding 1: REQUIRED, not merely forwarded when given -- an omitted digest meant
+	// nothing downstream ever checked that this call binds to a real preview the user was actually shown.
+	if (typeof args.expectedHeadHash !== 'string' || args.expectedHeadHash.length === 0) {
+		return err('insrc_workflow_correct: `expectedHeadHash` is required -- call insrc_present first and pass the headHash it returned for this artifact.');
+	}
 	// The daemon is always told an absolute repo and an absolute path: it never resolves either against its own directory or environment.
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || !isAbsolute(repo)) {
@@ -1229,7 +1237,7 @@ export async function handleWorkflowCorrect(
 			repo,
 			artifactPath: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath),
 			...(args.note !== undefined ? { note: args.note } : {}),
-			...(args.expectedHeadHash !== undefined ? { expectedHeadHash: args.expectedHeadHash } : {}),
+			expectedHeadHash: args.expectedHeadHash,
 		}, deps);
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {

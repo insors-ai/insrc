@@ -369,3 +369,78 @@ test('a missing correctionPresentable dep, and one that throws, both leave the n
   const out2 = await throwingFallback.begin().declared(['TASK-abc-s1-t1']);
   assert.deepEqual(out2, { opened: [], notPending: ['TASK-abc-s1-t1'], unreadable: false });
 });
+
+test('code review round 8 finding 3: two overlapping declarations of the SAME correction target, through the REAL presenter and REAL panel host, each keep their own independent snapshot -- a later declaration never overwrites what an earlier one already opened', async () => {
+  // Per-panel posted messages, keyed by presentKey (the fake createPanel extracts it from the title,
+  // the same convention docs-review-panel.ts itself uses to key its panels map).
+  const postedByKey = new Map<string, Array<Record<string, unknown>>>();
+  const channelFor = (presentKey: string): ChatPanelChannel => {
+    const posted: Array<Record<string, unknown>> = [];
+    postedByKey.set(presentKey, posted);
+    return {
+      setHtml: () => {},
+      postMessage: (m) => { posted.push((m as { payload: Record<string, unknown> }).payload); },
+      onMessage: () => {},
+      onDidDispose: () => {},
+      reveal: () => {},
+      dispose: () => {},
+    };
+  };
+  // pending() is gated so the FIRST declaration's own openArtifactFrom is suspended mid-flight,
+  // exactly the window round 8's own fixture exploited.
+  let releaseFirstPending: (() => void) | undefined;
+  let pendingCalls = 0;
+  const client = {
+    pending: async () => {
+      pendingCalls += 1;
+      if (pendingCalls === 1) await new Promise<void>((res) => { releaseFirstPending = res; });
+      return [];
+    },
+    pendingDocuments: async () => [],
+    content: async () => { throw new Error('content() must not be called for a correction target'); },
+    decide: async () => { throw new Error('not used'); },
+  } as unknown as DocsReviewClient;
+  const host = createDocsReviewHost({
+    createPanel: (opts) => channelFor(String(opts.title).split(' — ').at(-1)),
+    client,
+  });
+
+  const presenter = createReviewPresenter({
+    pendingDocuments: async () => [],
+    correctionPresentable: async (names) => {
+      // Each call answers with ITS OWN generation's content -- exactly what docs-review-client.ts's
+      // real correctionPresentable() does (a fresh daemon read per call, never a shared cache).
+      const gen = names[0] === 'req-A' ? 'A' : 'B';
+      return [{
+        requestedName: names[0]!, id: 'DEF-abc-s1', mdPath: '' as const,
+        content: { markdown: `# snapshot ${gen}`, openQuestions: [], blocked: true, correctionHeadHash: `hash-${gen}` },
+      }];
+    },
+    open: (t) => host.openArtifact({ ...t, quiet: true }),
+    log: { warn: () => {}, error: () => {} },
+  });
+
+  // Declaration 1 (name "req-A") opens the first panel with snapshot A; its own openArtifactFrom is
+  // now suspended in pending() -- presentKeyOf gives it "DEF-abc-s1#1" (the host-wide open sequence,
+  // not the declared name, which is why the two are named differently here).
+  void presenter.begin().declared(['req-A']);
+  await settle();
+  assert.ok(releaseFirstPending !== undefined, 'the first open is suspended mid-flight, as intended');
+
+  // Declaration 2 (name "req-B"), a SEPARATE turn opening a SECOND panel ("DEF-abc-s1#2") for the SAME
+  // underlying artifact, resolves fully BEFORE declaration 1's own pending() ever returns -- the exact
+  // interleaving round 8's own fixture reproduced.
+  await presenter.begin().declared(['req-B']);
+  await settle();
+
+  // NOW let declaration 1's suspended pending() resolve.
+  releaseFirstPending?.();
+  await settle();
+
+  const panel1 = postedByKey.get('DEF-abc-s1#1')?.filter((p) => p['type'] === 'docs-content') ?? [];
+  const panel2 = postedByKey.get('DEF-abc-s1#2')?.filter((p) => p['type'] === 'docs-content') ?? [];
+  assert.equal(panel1.length, 1, Array.from(postedByKey.keys()).join(','));
+  assert.equal(panel2.length, 1);
+  assert.equal(panel1[0]!['markdown'], '# snapshot A', "panel 1 shows its OWN declaration's snapshot, never the later one");
+  assert.equal(panel2[0]!['markdown'], '# snapshot B');
+});

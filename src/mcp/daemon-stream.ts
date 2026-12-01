@@ -313,7 +313,7 @@ export function approveWorkflow(
 /** Forward a correction request to the daemon `workflow.correct` IPC (one artifact by path).
  *  Pure forward -- correction logic lives daemon-side in correctWorkflowTarget. */
 export function correctWorkflow(
-	req: { repo: string; artifactPath: string; note?: string; expectedHeadHash?: string },
+	req: { repo: string; artifactPath: string; note?: string; expectedHeadHash: string },
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowCorrectResult | { error: string }> {
 	return unaryRpc<WorkflowCorrectResult | { error: string }>('workflow.correct', req, deps);

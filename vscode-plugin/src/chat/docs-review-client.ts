@@ -88,17 +88,12 @@ export interface DocsReviewClient {
    * it exactly rather than guessing); `id` is the RESOLVED canonical artifact id -- a declared path alias
    * is never itself usable for the evidence read content() needs (code review round 3 finding 1). `content`
    * is a FROZEN preview built from these SAME bytes -- the exact description/body/citations the lifecycle
-   * hash covers (code review round 6 finding 2), with `correctionHeadHash` set. Read it back ONLY through
-   * `correctionContentFor(id)`, never `content(id)` -- content() never consults this cache (code review
-   * round 7 findings 2/3): only the SPECIFIC declared open that resolved it is entitled to read it.
+   * hash covers (code review round 6 finding 2), with `correctionHeadHash` set. Returned BY VALUE, never
+   * cached here by id: the caller (review-presenter.ts) threads it straight through to the host's open()
+   * call, never a second, separately-timed lookup that two overlapping declarations of the same id could
+   * cross (code review round 7 findings 2/3, round 8 finding 3). `content(id)` never returns this preview.
    */
   correctionPresentable(names: readonly string[]): Promise<Array<{ readonly requestedName: string; readonly id: string; readonly mdPath: ''; readonly content: DocsContent }>>;
-  /**
-   * The frozen preview `correctionPresentable()` resolved for `id`, verbatim -- never a second,
-   * separately-timed read. Throws if `id` is not currently resolved as a correction target (it must be
-   * read within the SAME declaration that resolved it, never speculatively).
-   */
-  correctionContentFor(id: string): Promise<DocsContent>;
   /**
    * One artifact's verbatim rendered body + open questions + block state. The arg is the
    * artifact's id (the sc3 summary drops mdPath, so the client resolves the .md path the
@@ -150,17 +145,6 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
   // take the evidence read in content() — an id the map simply does not know yet still
   // falls back to artifactContent with the id, as before (ISSUE-6dbf14435972af7a).
   const noDocIds = new Set<string>();
-  // Correction targets' own FROZEN preview content (code review round 6 finding 1): keyed by canonical
-  // id, ADDED to permanently (round 4 finding 1 -- must survive an unrelated pending() refresh), holding
-  // the SAME DocsContent correctionPresentable() built and content() later returns verbatim -- no second,
-  // separately-timed read that could drift from the digest that content was built from. Self-healed on
-  // every correctionPresentable() re-check of the same id (round 5 finding 4).
-  const correctionContent = new Map<string, DocsContent>();
-  // requestedName -> the canonical id it resolved to on its MOST RECENT check (code review round 6
-  // finding 4): a later re-check of the SAME alias, after the artifact was corrected, answers nothing
-  // presentable for that NAME -- without this, reconciliation could only ever remove a stale cache entry
-  // by its own canonical id, never by the alias that originally produced it.
-  const resolvedIdByRequestedName = new Map<string, string>();
   const resolvePath = (idOrPath: string): string => mdPathById.get(idOrPath) ?? idOrPath;
 
   return {
@@ -206,11 +190,14 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
         { ...where(), names },
       );
       if (isError(res)) throw new Error(res.error);
-      // Code review round 6 findings 1/2: the preview IS this call's own read -- rendered from the SAME
-      // description/body/citations the digest below was computed from, frozen here, never re-fetched
-      // separately by content() later (which could drift from this exact digest). All three fields the
-      // lifecycle hash covers are shown, not body alone.
-      const built = res.presentable.map((p) => {
+      // Code review round 6 findings 1/2, round 8 finding 3: the preview IS this call's own read --
+      // rendered from the SAME description/body/citations the digest was computed from, and returned
+      // BY VALUE to the caller (review-presenter.ts), which threads it straight through to the host's
+      // open() call -- never cached here by id for a LATER, separately-timed lookup. A cache keyed by id
+      // let two overlapping declarations of the same id cross (whichever happened to look last up won,
+      // regardless of which declaration a given open panel actually belonged to); returning the object
+      // itself, with no shared mutable state in between, makes that impossible by construction.
+      return res.presentable.map((p) => {
         const content: DocsContent = {
           markdown: `# ${p.artifactId}\n\n**Description:** ${p.description}\n\n\`\`\`json\n${JSON.stringify({ body: p.body, citations: p.citations }, null, 2)}\n\`\`\`\n`,
           openQuestions: [],
@@ -219,35 +206,8 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
           blocked: true,
           correctionHeadHash: p.headHash,
         };
-        correctionContent.set(p.artifactId, content);
-        resolvedIdByRequestedName.set(p.requestedName, p.artifactId);
         return { requestedName: p.requestedName, id: p.artifactId, mdPath: '' as const, content };
       });
-      // Code review round 5 finding 4 / round 6 finding 4: a name THIS call was asked about but that did
-      // NOT resolve means the artifact was corrected (or was never a correction target) -- its frozen
-      // preview is stale and is removed, whether `name` is itself the stale canonical id OR an alias that
-      // resolved to one on an EARLIER check (round 6 finding 4's own repro: re-declaring the same path
-      // alias after its target was corrected). A name that DID resolve just now is never touched here.
-      const resolvedNamesThisCall = new Set(res.presentable.map((p) => p.requestedName));
-      for (const name of names) {
-        if (resolvedNamesThisCall.has(name)) continue;
-        const staleId = correctionContent.has(name) ? name : resolvedIdByRequestedName.get(name);
-        if (staleId !== undefined) correctionContent.delete(staleId);
-        resolvedIdByRequestedName.delete(name);
-      }
-      return built;
-    },
-
-    async correctionContentFor(id: string): Promise<DocsContent> {
-      // Code review round 7 finding 2 / finding 3: the frozen correction preview is read ONLY through
-      // this dedicated call, made ONLY by the specific declared open that resolved it (docs-review-panel's
-      // own isCorrection-tagged branch) -- never by content(), which an ORDINARY pending-list click or a
-      // watch-triggered reopen also reaches. Before this split, content() checked the correction cache for
-      // ANY id, so once an artifact was corrected and the ordinary document became approvable again, a
-      // plain pending-list open (no intervening declaration) still returned the stale, blocked preview.
-      const frozen = correctionContent.get(id);
-      if (frozen === undefined) throw new Error(`correctionContentFor: ${id} has no frozen correction preview (not currently resolved as a correction target)`);
-      return frozen;
     },
 
     async content(idOrPath: string): Promise<DocsContent> {

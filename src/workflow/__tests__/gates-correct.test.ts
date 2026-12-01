@@ -57,7 +57,7 @@ test("correctWorkflowTarget against a head-ahead-of-log fixture refuses, disting
 		rawContentEdit(repo, id, 'moved past its log by a raw content write');
 		const before = readFileSync(artifactJsonPath(repo, id), 'utf8');
 
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob });
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: headHashOf(before) });
 		assert.ok('refused' in result, JSON.stringify(result));
 		if ('refused' in result) {
 			assert.match(result.refused.reason, /head-ahead-of-log/, 'names the real Integrity reason, not a generic refusal');
@@ -76,8 +76,9 @@ test('correctWorkflowTarget against a hash-mismatched fixture (not head-ahead-of
 		const id = buildArtifactId(HASH, 's1');
 		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
 		handEdit(repo, id, 'corrected by hand');
+		const previewedHeadHash = headHashOf(readFileSync(artifactJsonPath(repo, id), 'utf8'));
 
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, note: 'resolving a hand-edit' });
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, note: 'resolving a hand-edit', expectedHeadHash: previewedHeadHash });
 		assert.ok('corrected' in result, JSON.stringify(result));
 		if ('corrected' in result) {
 			assert.notEqual(result.corrected.newHash, result.corrected.priorHash);
@@ -93,7 +94,7 @@ test('correctWorkflowTarget against an artifact with no real hash-mismatch refus
 		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
 		const before = readFileSync(artifactJsonPath(repo, id), 'utf8');
 
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob });
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: headHashOf(before) });
 		assert.ok('refused' in result, JSON.stringify(result));
 		if ('refused' in result) assert.match(result.refused.reason, /nothing to correct/);
 		assert.equal(readFileSync(artifactJsonPath(repo, id), 'utf8'), before);
@@ -103,7 +104,7 @@ test('correctWorkflowTarget against an artifact with no real hash-mismatch refus
 test('correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNotFoundError', async () => {
 	await withRepo(async (repo, { service }) => {
 		await assert.rejects(
-			correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service, actor: bob }),
+			correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service, actor: bob, expectedHeadHash: 'irrelevant -- the path resolution throws before this is ever read' }),
 			ArtifactNotFoundError,
 		);
 	});
@@ -112,7 +113,7 @@ test('correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNo
 test('correctWorkflowTarget against a nonexistent .md artifactPath ALSO throws ArtifactNotFoundError, not jsonPathForMd\'s own generic marker-resolution error', async () => {
 	await withRepo(async (repo, { service }) => {
 		await assert.rejects(
-			correctWorkflowTarget({ repoPath: repo, artifactPath: join(repo, 'docs', 'standalone', 'x', 'S001', 'PLAN.md'), lifecycle: service, actor: bob }),
+			correctWorkflowTarget({ repoPath: repo, artifactPath: join(repo, 'docs', 'standalone', 'x', 'S001', 'PLAN.md'), lifecycle: service, actor: bob, expectedHeadHash: 'irrelevant -- the path resolution throws before this is ever read' }),
 			ArtifactNotFoundError,
 		);
 	});
@@ -136,7 +137,7 @@ test("correctWorkflowTarget refuses when the body changes between its own preche
 			return realApply(...args);
 		}) as typeof service.apply;
 
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob });
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: headHashOf(readFileSync(path, 'utf8')) });
 		assert.ok('refused' in result, JSON.stringify(result));
 		if ('refused' in result) assert.match(result.refused.reason, /Head changed before the prepared write/);
 		// The swapped-in body is still on disk, untouched by the refused correction -- never silently certified.
@@ -155,7 +156,7 @@ test("correctWorkflowTarget on a TERMINAL-status fixture (superseded) refuses, l
 		const before = readFileSync(artifactJsonPath(repo, id1), 'utf8');
 
 		// IllegalTransitionError from apply() is caught and reported as a structured refusal, never a thrown exception out of this tool.
-		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id1}.json`, lifecycle: service, actor: bob });
+		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id1}.json`, lifecycle: service, actor: bob, expectedHeadHash: headHashOf(before) });
 		assert.ok('refused' in result, JSON.stringify(result));
 		assert.equal(readFileSync(artifactJsonPath(repo, id1), 'utf8'), before, 'nothing was written');
 	});
@@ -181,7 +182,7 @@ test("correctWorkflowTarget with expectedHeadHash binds the call back to an EARL
 	});
 });
 
-test('correctWorkflowTarget with a matching expectedHeadHash succeeds normally, same as omitting it', async () => {
+test('correctWorkflowTarget with a matching expectedHeadHash succeeds normally', async () => {
 	await withRepo(async (repo, { store, service }) => {
 		const id = buildArtifactId(HASH, 's1');
 		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
@@ -191,5 +192,20 @@ test('correctWorkflowTarget with a matching expectedHeadHash succeeds normally, 
 
 		const result = await correctWorkflowTarget({ repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob, expectedHeadHash: previewedHeadHash });
 		assert.ok('corrected' in result, JSON.stringify(result));
+	});
+});
+
+test("code review round 8 finding 1: expectedHeadHash is REQUIRED -- omitting it (via a raw call bypassing the TS type) refuses, exactly as a genuine mismatch would, rather than silently falling back to the gate's own freshly-read snapshot", async () => {
+	await withRepo(async (repo, { store, service }) => {
+		const id = buildArtifactId(HASH, 's1');
+		await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: 'one' }, citations: [] } }, alice);
+		handEdit(repo, id, 'the body the caller never actually previewed anywhere');
+
+		// A raw call omitting expectedHeadHash, as an un-typechecked caller (or a stale client) could still send
+		// over JSON-RPC -- the TS type alone is not a runtime guarantee at the daemon boundary.
+		const raw = { repoPath: repo, artifactPath: `${id}.json`, lifecycle: service, actor: bob } as unknown as Parameters<typeof correctWorkflowTarget>[0];
+		const result = await correctWorkflowTarget(raw);
+		assert.ok('refused' in result, JSON.stringify(result));
+		if ('refused' in result) assert.match(result.refused.reason, /expectedHeadHash mismatch/, 'an absent digest is treated as a mismatch, never as "no digest to check"');
 	});
 });

@@ -33,6 +33,13 @@ export async function handleWorkflowCorrect(
 	const repoPath = p.repo ?? '';
 	if (repoPath.length === 0) return { error: 'workflow.correct: `repo` is required' };
 	if (typeof p.artifactPath !== 'string' || p.artifactPath.length === 0) return { error: 'workflow.correct: `artifactPath` is required' };
+	// Code review round 8 finding 1: expectedHeadHash is REQUIRED, not merely accepted when given --
+	// an omitted digest meant nothing downstream ever checked that this call binds to a real preview the
+	// user was actually shown. There is no legitimate correction call without a prior insrc_present /
+	// workflow.correctionPresentable read to take this value from.
+	if (typeof p.expectedHeadHash !== 'string' || p.expectedHeadHash.length === 0) {
+		return { error: 'workflow.correct: `expectedHeadHash` is required -- call insrc_present first and pass the headHash it returned for this artifact' };
+	}
 	let lifecycle: LifecycleService;
 	let actor;
 	try {
@@ -46,7 +53,7 @@ export async function handleWorkflowCorrect(
 			repoPath,
 			artifactPath: p.artifactPath,
 			...(p.note !== undefined ? { note: p.note } : {}),
-			...(typeof p.expectedHeadHash === 'string' && p.expectedHeadHash.length > 0 ? { expectedHeadHash: p.expectedHeadHash } : {}),
+			expectedHeadHash: p.expectedHeadHash,
 			lifecycle,
 			actor,
 		});

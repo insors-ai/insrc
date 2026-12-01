@@ -18,6 +18,7 @@ import { artifactJsonPath } from '../../workflow/storage.js';
 import { ArtifactIds } from '../../workflow/artifact-ids.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { checkHeadIntegrity, contentHash } from '../../workflow/artifact-core/lifecycle.js';
+import { headHashOf } from '../../workflow/artifact-core/journal.js';
 
 const HASH = '0123456789abcdef';
 const ACTOR = { id: 'insrc:approval', kind: 'system' as const, properties: {} };
@@ -74,7 +75,7 @@ test('insrc_workflow_correct against the hand-edited TASK fixture resolves {corr
 		const priorHash = 'f'.repeat(64);
 
 		const { service } = createRepoLifecycle(repo);
-		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json` }, { lifecycleFor: () => service });
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json`, expectedHeadHash: headHashOf(readFileSync(path, 'utf8')) }, { lifecycleFor: () => service });
 		assert.ok('corrected' in result, JSON.stringify(result));
 		if ('corrected' in result) assertResolvedCorrectly(path, priorHash, description, body, result.corrected);
 	});
@@ -94,11 +95,11 @@ test("'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture,
 		writeFileSync(planPath, handEditedHead(planId, description, planBody, { staleHash: true }));
 
 		const { service } = createRepoLifecycle(repo);
-		const taskResult = await handleWorkflowCorrect({ repo, artifactPath: `${taskId}.json` }, { lifecycleFor: () => service });
+		const taskResult = await handleWorkflowCorrect({ repo, artifactPath: `${taskId}.json`, expectedHeadHash: headHashOf(readFileSync(taskPath, 'utf8')) }, { lifecycleFor: () => service });
 		assert.ok('corrected' in taskResult, JSON.stringify(taskResult));
 		if ('corrected' in taskResult) assertResolvedCorrectly(taskPath, priorHash, description, taskBodyValue, taskResult.corrected);
 
-		const planResult = await handleWorkflowCorrect({ repo, artifactPath: `${planId}.json` }, { lifecycleFor: () => service });
+		const planResult = await handleWorkflowCorrect({ repo, artifactPath: `${planId}.json`, expectedHeadHash: headHashOf(readFileSync(planPath, 'utf8')) }, { lifecycleFor: () => service });
 		assert.ok('corrected' in planResult, JSON.stringify(planResult));
 		if ('corrected' in planResult) assertResolvedCorrectly(planPath, priorHash, description, planBody, planResult.corrected);
 	});
@@ -112,7 +113,7 @@ test('insrc_workflow_correct against a no-mismatch artifact returns a refusal an
 		const before = readFileSync(path, 'utf8');
 
 		const { service } = createRepoLifecycle(repo);
-		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json` }, { lifecycleFor: () => service });
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json`, expectedHeadHash: headHashOf(before) }, { lifecycleFor: () => service });
 		assert.ok('refused' in result, JSON.stringify(result));
 		if ('refused' in result) assert.match(result.refused.reason, /nothing to correct/);
 		assert.equal(readFileSync(path, 'utf8'), before);
@@ -126,7 +127,7 @@ test("the caller-supplied actor appears verbatim as the logged entry's actor.id"
 		writeFileSync(path, handEditedHead(id, 'description', taskBody('drifted'), { staleHash: true }));
 
 		const { service } = createRepoLifecycle(repo);
-		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json`, actor: 'github:alice' }, { lifecycleFor: () => service });
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json`, actor: 'github:alice', expectedHeadHash: headHashOf(readFileSync(path, 'utf8')) }, { lifecycleFor: () => service });
 		assert.ok('corrected' in result, JSON.stringify(result));
 
 		const { changeLog } = await service.store.readWithHistory(id);

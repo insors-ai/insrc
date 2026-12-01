@@ -431,7 +431,7 @@ test("docs review client: pendingDocuments returns each pending document's id an
   await assert.rejects(() => createDocsReviewClient(bad.client).pendingDocuments(), /repo` is required/);
 });
 
-test("code review round 3 finding 1 / round 6 finding 1: correctionPresentable() builds a FROZEN preview directly from the daemon's own answer, so correctionContentFor(id) never makes a second, separately-timed read (workflow.deliveryEvidence or workflow.artifactContent) that could drift from the digest", async () => {
+test("code review round 3 finding 1 / round 6 finding 1 / round 8 finding 3: correctionPresentable() builds a FROZEN preview directly from the daemon's own answer and returns it BY VALUE -- never cached here by id, so content(id) never returns it and there is no shared lookup for a later, overlapping call to collide with", async () => {
   const { client, calls } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
       return {
@@ -451,32 +451,9 @@ test("code review round 3 finding 1 / round 6 finding 1: correctionPresentable()
   assert.equal(resolved[0]!.mdPath, '');
   assert.equal(resolved[0]!.content.correctionHeadHash, 'deadbeef');
   assert.ok(resolved[0]!.content.markdown.includes('"title": "redrafted"'), resolved[0]!.content.markdown);
-  const out = await c.correctionContentFor('TASK-abc-s1-t1');
-  assert.equal(out, resolved[0]!.content, 'correctionContentFor() returns the SAME frozen object correctionPresentable() already built -- no second read');
-  assert.ok(out.markdown.includes('"title": "redrafted"'), out.markdown);
-  assert.ok(out.markdown.includes('redrafted task'), out.markdown);
+  assert.ok(resolved[0]!.content.markdown.includes('redrafted task'), resolved[0]!.content.markdown);
   assert.ok(!calls.some((x) => x.method === 'workflow.deliveryEvidence'), 'deliveryEvidence is never reached for a correction target');
   assert.ok(!calls.some((x) => x.method === 'workflow.artifactContent'), 'artifactContent is never reached for a correction target');
-});
-
-test('code review round 4 finding 1: a pending() refresh never wipes what correctionPresentable() already resolved -- correctionContentFor(id) still returns the frozen preview afterward', async () => {
-  const { client } = fakeIpc((m) => {
-    if (m === 'workflow.correctionPresentable') {
-      return {
-        presentable: [{
-          requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef',
-          description: 'd', body: { redrafted: true }, citations: [],
-        }],
-      };
-    }
-    if (m === 'workflow.pending') return PENDING; // an ordinary refresh, carrying NOTHING about the TASK
-    return { error: 'x' };
-  });
-  const c = createDocsReviewClient(client, { repo: () => '/repo' });
-  await c.correctionPresentable(['TASK-abc-s1-t1']);
-  await c.pending(); // the panel's own periodic refresh, AFTER the correction lookup seeded its cache
-  const out = await c.correctionContentFor('TASK-abc-s1-t1');
-  assert.ok(out.markdown.includes('"redrafted": true'), out.markdown);
 });
 
 test('code review round 5 finding 2 / round 6 finding 2: the frozen preview is built from the SAME description/body/citations the headHash covers, not a separately-rendered document', async () => {
@@ -494,8 +471,8 @@ test('code review round 5 finding 2 / round 6 finding 2: the frozen preview is b
     return { error: 'workflow.deliveryEvidence must not be called for a correction target' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
-  await c.correctionPresentable(['DEF-abc-s1']);
-  const out = await c.correctionContentFor('DEF-abc-s1');
+  const [resolved] = await c.correctionPresentable(['DEF-abc-s1']);
+  const out = resolved!.content;
   assert.ok(out.markdown.includes('the LIVE description, already hash-mismatched'), out.markdown);
   assert.ok(out.markdown.includes('"description": "the LIVE body, already hash-mismatched"'), out.markdown);
   assert.ok(out.markdown.includes('"DEF-abc-s1#2"'), out.markdown);
@@ -509,41 +486,31 @@ test('code review round 6 finding 3: a correction preview is blocked -- it offer
     return { error: 'x' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
-  await c.correctionPresentable(['DEF-abc-s1']);
-  const out = await c.correctionContentFor('DEF-abc-s1');
-  assert.equal(out.blocked, true, 'blocked disables the ordinary approve control in the webview');
+  const [resolved] = await c.correctionPresentable(['DEF-abc-s1']);
+  assert.equal(resolved!.content.blocked, true, 'blocked disables the ordinary approve control in the webview');
 });
 
-test('code review round 5 finding 4 / round 6 finding 4: correctionPresentable() self-heals by canonical id AND by a path alias that previously resolved to it', async () => {
-  let mismatched = true;
-  const view = { renderedMarkdown: '# def', openQuestions: [], approvable: true };
+test('code review round 8 finding 3: two overlapping correctionPresentable() calls for the same id each return their OWN snapshot -- a later call never mutates what an earlier call already returned', async () => {
+  let generation = 'A';
   const { client } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
-      return {
-        presentable: mismatched
-          ? [{ requestedName: 'docs/DEF.md', artifactId: 'DEF-abc-s1', mdPath: '', headHash: 'deadbeef', description: 'd', body: {}, citations: [] }]
-          : [],
-      };
+      return { presentable: [{ requestedName: 'DEF-abc-s1', artifactId: 'DEF-abc-s1', mdPath: '', headHash: `hash-${generation}`, description: `description ${generation}`, body: {}, citations: [] }] };
     }
-    if (m === 'workflow.artifactContent') return view;
-    if (m === 'workflow.deliveryEvidence') return { artifactId: 'DEF-abc-s1', kind: 'DEF', meta: {}, body: {}, renderedMarkdown: null };
     return { error: 'x' };
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
-  await c.correctionPresentable(['docs/DEF.md']);
-  const first = await c.correctionContentFor('DEF-abc-s1');
-  assert.ok(first.markdown.includes('```json'), 'routed through the frozen correction preview while still mismatched');
-
-  // The artifact got corrected: a RE-CHECK of the SAME path ALIAS (never the canonical id itself) now
-  // answers "not presentable" -- the stale entry, cached under the canonical id, must still be found and
-  // removed via the alias that resolved to it (round 6 finding 4's own repro).
-  mismatched = false;
-  await c.correctionPresentable(['docs/DEF.md']);
-  const second = await c.content('DEF-abc-s1');
-  assert.equal(second.markdown, '# def', 'the stale cache entry was removed via the alias; content() falls through to the ordinary artifactContent path again');
+  const [first] = await c.correctionPresentable(['DEF-abc-s1']);
+  generation = 'B';
+  const [second] = await c.correctionPresentable(['DEF-abc-s1']);
+  // The SAME object `first` returned is never mutated by a later call for the same id -- there is no
+  // shared-by-id cache for a second call to overwrite.
+  assert.ok(first!.content.markdown.includes('description A'), first!.content.markdown);
+  assert.equal(first!.content.correctionHeadHash, 'hash-A');
+  assert.ok(second!.content.markdown.includes('description B'), second!.content.markdown);
+  assert.equal(second!.content.correctionHeadHash, 'hash-B');
 });
 
-test('code review round 7 finding 2: content() NEVER consults the frozen correction cache, even while an entry for the SAME id is still live -- only correctionContentFor() may read it, so an ordinary pending-list open or watch-triggered reopen of the same id is never stuck on a stale, blocked preview', async () => {
+test('a correction target never affects content(): an ordinary id with mdPath set still reads workflow.artifactContent, whether or not that same id was ever asked about via correctionPresentable()', async () => {
   const view = { renderedMarkdown: '# ordinary current content', openQuestions: [], approvable: true };
   const { client } = fakeIpc((m) => {
     if (m === 'workflow.correctionPresentable') {
@@ -554,10 +521,6 @@ test('code review round 7 finding 2: content() NEVER consults the frozen correct
   });
   const c = createDocsReviewClient(client, { repo: () => '/repo' });
   await c.correctionPresentable(['DEF-abc-s1']);
-  // The entry is STILL live (no recheck has removed it) -- content() must still never return it.
-  const viaContent = await c.content('DEF-abc-s1');
-  assert.equal(viaContent.markdown, '# ordinary current content', 'content() took the ordinary path, never the frozen correction cache');
-  // correctionContentFor() still reads the SAME live entry, proving it was never evicted by the content() call above.
-  const viaCorrection = await c.correctionContentFor('DEF-abc-s1');
-  assert.equal(viaCorrection.blocked, true, 'the frozen entry is untouched -- content() reading past it did not consume or clear it');
+  const out = await c.content('DEF-abc-s1');
+  assert.equal(out.markdown, '# ordinary current content', 'content() always takes the ordinary path -- it has no notion of a correction target at all');
 });

@@ -903,12 +903,16 @@ export interface WorkflowCorrectRequest {
 	/**
 	 * The raw file hash (journal.ts's headHashOf) of the EXACT content the caller previewed before asking
 	 * the user to approve this correction (hashMismatchedArtifact's own `headHash`, from the same
-	 * insrc_present/workflow.correctionPresentable call that made the artifact presentable). When given,
-	 * this call refuses outright if the artifact no longer hashes to it -- closing the window from
-	 * preview-time all the way to this call, not just this call's own internal read-to-write window (code
-	 * review round 4 finding 3). Omitted, the gate's own freshly-read snapshot is used instead, as before.
+	 * insrc_present/workflow.correctionPresentable call that made the artifact presentable). REQUIRED, not
+	 * optional: this call refuses outright if the artifact no longer hashes to it -- closing the window
+	 * from preview-time all the way to this call, not just this call's own internal read-to-write window
+	 * (code review round 4 finding 3). Code review round 8 finding 1: an OPTIONAL digest meant nothing
+	 * actually forced a caller to bind the write to a real preview at all -- a call that omitted it was
+	 * silently protected only by this function's own, much narrower internal read-to-write window, with no
+	 * connection to whatever the human was shown. There is no legitimate correction call without a prior
+	 * insrc_present/workflow.correctionPresentable read to take this value from.
 	 */
-	readonly expectedHeadHash?: string | undefined;
+	readonly expectedHeadHash: string;
 }
 
 export type WorkflowCorrectResult =
@@ -1040,13 +1044,15 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	// so a head that changed between this unlocked snapshot and the locked write refuses rather than
 	// certifying content this precheck never actually reviewed.
 	const priorHeadHash = headHashOf(rawBytes);
-	// A caller-supplied digest from an EARLIER preview (e.g. insrc_present's own correctionPresentable
-	// call) binds this call all the way back to that moment, not just to this function's own read -- the
-	// window code review round 4 finding 3 described (a human could take minutes to decide, in a VS Code
-	// panel, between seeing the content and the correction call actually running). Refused immediately,
-	// before even checking whether it is still mismatched: a digest mismatch already means something
-	// changed since the caller looked, which is reason enough on its own.
-	if (req.expectedHeadHash !== undefined && req.expectedHeadHash !== priorHeadHash) {
+	// The caller-supplied digest from an EARLIER preview (insrc_present's own correctionPresentable call)
+	// binds this call all the way back to that moment, not just to this function's own read -- the window
+	// code review round 4 finding 3 described (a human could take minutes to decide, in a VS Code panel,
+	// between seeing the content and the correction call actually running). REQUIRED (code review round 8
+	// finding 1): an omitted digest meant this check simply never ran, leaving the write protected only by
+	// this function's own much narrower internal window, with no binding to what the human actually saw.
+	// Refused immediately, before even checking whether it is still mismatched: a digest mismatch already
+	// means something changed since the caller looked, which is reason enough on its own.
+	if (req.expectedHeadHash !== priorHeadHash) {
 		return { refused: { path: jsonPath, reason: `${id} no longer matches the content it was previewed with (expectedHeadHash mismatch) -- something changed since this correction was presented for approval; re-present it and ask again` } };
 	}
 	// checkHeadIntegrity alone -- the head's OWN stored hash against its real current content -- is the ONLY
@@ -1063,9 +1069,10 @@ export async function correctWorkflowTarget(req: WorkflowCorrectRequest): Promis
 	try {
 		const applied = await req.lifecycle.apply(id, 'correct', actor, {
 			...(req.note !== undefined ? { reason: req.note } : {}),
-			// The EARLIEST known-good snapshot wins: the caller's own preview-time digest when given (binds
-			// all the way back to it), else this function's own freshly-read one (the existing protection).
-			expectedHeadHash: req.expectedHeadHash ?? priorHeadHash,
+			// Equal to priorHeadHash by now (the check above already refused otherwise) -- carried through
+			// explicitly rather than re-deriving it, so apply()'s own locked re-check binds to the SAME value
+			// this function just verified, not a freshly-recomputed one.
+			expectedHeadHash: req.expectedHeadHash,
 		});
 		// applied.lifecycle is apply()'s own reconciled result (ApplyResult's `stored`), exactly what is now persisted --
 		// the one authoritative source; entry.revision is the raw log entry's own snapshot, which can read a stale 0

@@ -90,6 +90,16 @@ interface OpenDocument {
   readonly companions: readonly string[];
   readonly kind: string | undefined;
   readonly title: string | undefined;
+  /**
+   * Set ONLY for a correction target, to the exact frozen preview this panel opened with --
+   * never re-fetched, never looked up by id from anywhere else. Code review round 8 finding 2:
+   * `reopen()` (a watch tick, a pending-list membership change, or the webview's own boot ping on
+   * a rebuilt shell) used to have no way to know a panel was in correction mode, so it fell through
+   * to the ordinary by-id content path and brought back real Approve/Reject on a still-mismatched
+   * artifact. Carrying the SAME content here lets `reopen()` just re-post it, for this panel's
+   * whole lifetime, with no RPC and no risk of silently leaving correction mode.
+   */
+  readonly correctionContent?: DocsContent | undefined;
 }
 
 /**
@@ -125,7 +135,7 @@ export interface DocsReviewHost {
    * Story E20261013e62a9269:S001: with quiet (a document the chat presents) the pane is
    * created or brought to the front without taking keyboard focus.
    */
-  openArtifact(target: { readonly artifactId: string; readonly mdPath: string; readonly quiet?: boolean | undefined; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined }): void;
+  openArtifact(target: { readonly artifactId: string; readonly mdPath: string; readonly quiet?: boolean | undefined; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined; readonly correctionContent?: DocsContent | undefined }): void;
 }
 
 const VIEW_TYPE = 'insrc.docsReviewPanel';
@@ -1453,7 +1463,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
    * read-only is decided from this answer either way, so a later refresh that
    * supersedes it cannot turn a pending artifact read-only.
    */
-  async function openArtifactFrom(ctx: PanelCtx, target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined }): Promise<void> {
+  async function openArtifactFrom(ctx: PanelCtx, target: { readonly artifactId: string; readonly mdPath: string; readonly presentKey?: string | undefined; readonly isCorrection?: boolean | undefined; readonly correctionContent?: DocsContent | undefined }): Promise<void> {
     const mySeq = ++refreshSeq;
     let summary: DocsArtifactSummary | undefined;
     try {
@@ -1471,13 +1481,15 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     // MR2: the open is serialized on THIS panel's own queue, and openDoc posts to this panel's
     // channel directly, so a queued open on another panel can never race or supersede it.
     const run = (): Promise<void> =>
-      // Code review round 7 findings 2/3: `isCorrection` ALWAYS takes the read-only, dedicated-preview
-      // branch, regardless of whether the SAME id also resolved on the ordinary pending list -- before
-      // this check, that overlap took the `summary !== undefined` branch below with no `readOnly`, so
-      // the webview's Reject stayed enabled (`blocked` only disables Approve) and its content call used
-      // the ordinary, by-id content() path rather than this declaration's own frozen preview.
+      // Code review round 7 findings 2/3, round 8 finding 3: `isCorrection` ALWAYS takes the read-only,
+      // dedicated-preview branch, regardless of whether the SAME id also resolved on the ordinary
+      // pending list. The content comes from `target.correctionContent` -- the EXACT object THIS
+      // declaration's own correctionPresentable() call built -- passed by value through the closure,
+      // never re-fetched by id from a shared cache after the `pending()` await above. Two overlapping
+      // declarations of the same id therefore cannot cross: whichever one this call answers for is the
+      // one whose content it has always held, regardless of what a later declaration does meanwhile.
       target.isCorrection === true
-        ? openDoc(ctx, target.artifactId, { readOnly: true, reveal: true, correctionPreview: true })
+        ? openDoc(ctx, target.artifactId, { readOnly: true, reveal: true, correctionContent: target.correctionContent })
         : summary !== undefined
           ? openDoc(ctx, target.artifactId, { kind: summary.kind, reveal: true })
           // Code review round 5 finding 1: target.mdPath is '' for a document-less correction target (never
@@ -1572,7 +1584,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
   async function openDoc(
     ctx: PanelCtx,
     artifactId: string,
-    opts: { readonly kind?: string; readonly path?: string; readonly readOnly?: boolean; readonly reveal?: boolean; readonly changed?: boolean; readonly correctionPreview?: boolean } = {},
+    opts: { readonly kind?: string; readonly path?: string; readonly readOnly?: boolean; readonly reveal?: boolean; readonly changed?: boolean; readonly correctionContent?: DocsContent | undefined } = {},
   ): Promise<void> {
     // reveal: the reviewer asked for this document, so the pane brings it into view. Absent on
     // every re-read, which must never move the reviewer. changed: the re-read was started by
@@ -1582,13 +1594,13 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     const readOnly = opts.readOnly === true ? { readOnly: true } : {};
     const mySeq = ++ctx.openSeq;
     try {
-      // Code review round 7 finding 2: ONLY this declaration's own isCorrection-tagged open reads the
-      // frozen correction preview; every other open of the same id (an ordinary pending-list click, or
-      // this panel's own watch-triggered reopen) always takes the ordinary content() path below, so it
-      // is never stuck on a stale, blocked preview once the artifact stops being a correction target.
-      const content = opts.correctionPreview === true
-        ? await deps.client.correctionContentFor(artifactId)
-        : await deps.client.content(opts.path ?? artifactId);
+      // Code review round 7 finding 2 / round 8 finding 3: `opts.correctionContent`, when given, is used
+      // DIRECTLY and verbatim -- never a fresh RPC, and never a shared-by-id cache lookup that a LATER,
+      // overlapping declaration of the same id could have already overwritten. Every other open of the
+      // same id (an ordinary pending-list click, or this panel's own reopen of a document that never
+      // carried correction content) always takes the ordinary content() path below, so it is never stuck
+      // on a stale, blocked preview once the artifact stops being a correction target.
+      const content = opts.correctionContent ?? await deps.client.content(opts.path ?? artifactId);
       if (mySeq !== ctx.openSeq) return; // superseded by a newer open ON THIS PANEL — drop this response
       const docPath = content.docPath !== undefined && content.docPath !== '' ? content.docPath : opts.path;
       const htmlCompanions = htmlCompanionsOf(content.companions);
@@ -1598,6 +1610,10 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
         companions: htmlCompanions.map((c) => c.relPath),
         kind: opts.kind ?? pending.get(artifactId)?.kind ?? (ctx.opened?.artifactId === artifactId ? ctx.opened.kind : undefined),
         title: pending.get(artifactId)?.title ?? (ctx.opened?.artifactId === artifactId ? ctx.opened.title : undefined),
+        // Code review round 8 finding 2: persisted so a LATER reopen() (a watch tick, a pending-list
+        // membership change, or the webview's boot ping on a rebuilt shell) can detect correction mode
+        // and re-post this SAME content, rather than falling through to the ordinary by-id path.
+        ...(opts.correctionContent !== undefined ? { correctionContent: opts.correctionContent } : {}),
       });
       ctx.reviewProgressKnown=content.reviewProgress!==undefined;
       const documents: DocsDocumentTab[] = [
@@ -1729,6 +1745,15 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
   async function reopen(ctx: PanelCtx, how: { readonly changed?: boolean } = {}): Promise<void> {
     const o = ctx.opened;
     if (o === undefined) return;
+    // Code review round 8 finding 2: a correction target's panel re-posts its OWN frozen preview,
+    // for as long as that panel stays open -- never falls through to the ordinary by-id branches
+    // below, which would otherwise bring back real Approve/Reject on a still-mismatched artifact
+    // (a watch tick, a pending-list membership change, or the webview's own boot ping on a rebuilt
+    // shell all reach here). A fresh snapshot is only ever a NEW declaration's own, later open.
+    if (o.correctionContent !== undefined) {
+      await openDoc(ctx, o.artifactId, { readOnly: true, correctionContent: o.correctionContent, ...how });
+      return;
+    }
     const awaiting = pending.get(o.artifactId);
     const kind = awaiting?.kind ?? o.kind;
     if (o.docPath !== undefined) {

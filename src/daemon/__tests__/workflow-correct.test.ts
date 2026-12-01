@@ -16,6 +16,7 @@ import { handleWorkflowCorrect } from '../workflow-correct.js';
 import { artifactJsonPath, buildArtifactId, writeArtifact } from '../../workflow/storage.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../../workflow/artifact-core/decode.js';
+import { headHashOf } from '../../workflow/artifact-core/journal.js';
 import { ArtifactNotFoundError } from '../../workflow/artifact-core/types.js';
 import type { Actor } from '../../workflow/artifact-core/types.js';
 import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
@@ -41,7 +42,7 @@ test('handleWorkflowCorrect against a head-ahead-of-log fixture refuses through 
 		writeArtifact(path, head, 'content');
 		const before = readFileSync(path, 'utf8');
 
-		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json` }, { lifecycleFor: () => service });
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json`, expectedHeadHash: headHashOf(before) }, { lifecycleFor: () => service });
 		assert.ok('refused' in result, JSON.stringify(result));
 		if ('refused' in result) assert.match(result.refused.reason, /head-ahead-of-log/);
 		assert.equal(readFileSync(path, 'utf8'), before, 'the real handler wrote nothing');
@@ -50,9 +51,18 @@ test('handleWorkflowCorrect against a head-ahead-of-log fixture refuses through 
 
 test('handleWorkflowCorrect against a nonexistent artifactPath names ArtifactNotFoundError in its reported error', async () => {
 	await withRepo(async (repo, service) => {
-		const result = await handleWorkflowCorrect({ repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json` }, { lifecycleFor: () => service });
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, expectedHeadHash: 'irrelevant -- the path resolution throws before this is ever read' }, { lifecycleFor: () => service });
 		assert.ok('error' in result, JSON.stringify(result));
 		if ('error' in result) assert.match(result.error, /ArtifactNotFoundError/);
+	});
+});
+
+test("code review round 8 finding 1: handleWorkflowCorrect refuses a call with no expectedHeadHash at all, before ever reaching correctWorkflowTarget", async () => {
+	await withRepo(async (repo, service) => {
+		const id = buildArtifactId(HASH, 's1');
+		const result = await handleWorkflowCorrect({ repo, artifactPath: `${id}.json` }, { lifecycleFor: () => service });
+		assert.ok('error' in result, JSON.stringify(result));
+		if ('error' in result) assert.match(result.error, /expectedHeadHash` is required/);
 	});
 });
 
@@ -60,7 +70,7 @@ test("correctWorkflowTarget itself (the handler's own dependency) still throws t
 	await withRepo(async (repo, service) => {
 		const { correctWorkflowTarget } = await import('../../workflow/gates.js');
 		await assert.rejects(
-			correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service }),
+			correctWorkflowTarget({ repoPath: repo, artifactPath: `${buildArtifactId(HASH, 's9')}.json`, lifecycle: service, expectedHeadHash: 'irrelevant -- the path resolution throws before this is ever read' }),
 			ArtifactNotFoundError,
 		);
 	});

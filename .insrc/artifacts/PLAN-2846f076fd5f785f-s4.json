@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796146891122-m32zw1",
+    "runId": "wf-1796148669580-8y1bxv",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-01T17:43:25.779Z",
+    "createdAt": "2026-12-01T18:13:57.901Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 110178,
+    "elapsedMs": 164288,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
@@ -27,9 +27,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "e34eeade9787bbc4638f0d63208e46b35ca8a2796c146af3465b3b5e24c1f719",
-        "at": "2026-12-01T17:43:27.106Z",
+        "number": 3,
+        "contentHash": "4e853ebb8ad7a18a5305c8271edfe72d2b3721f59b9910200ae16e93822e7676",
+        "at": "2026-12-01T18:13:59.180Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,13 +38,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-01T17:47:54.417Z"
+        "at": "2026-12-01T18:14:42.601Z"
       }
     },
     "envelope": {
@@ -52,13 +52,13 @@
       "references": [],
       "attachments": []
     },
-    "revision": 2,
-    "rangeBase": "c52f8146ed3663dbfaa37de0cd63904d990251d7"
+    "revision": 3,
+    "rangeBase": "76693397d072dbd1b4b53c7fd945f7c650e75058"
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Resume S004's eleven-task build against approved HLD8 and LLD2. Keep tasks1–4 passing records and all failed attempts; extend open task5 with canonical eligible empty-root-paragraph encoding/admission, exact source-preserving bottom-button creation and isolated native history. Refresh affected cross-story, package and native/full-bound evidence without changing source/proof authority, workloads or inherited failure disclosure. The workflow accepts unit/integration/live/smoke task labels; LLD contract checks therefore run under integration with their exact subject coverage retained."
+      "prose": "Resume the same eleven-task S004 build with a proposed, explicit Task5 execution-sequence exception. UI tests preceded the new native-history qualification; the failed gate and actual sequence remain recorded, and this exception requires human approval before resubmission. All source/intent/native safety, both independent size limits,22 named groups and future task qualification remain mandatory; task5 is currently failed, not complete."
     },
     "tasks": [
       {
@@ -202,12 +202,13 @@
           "Bind exact raw candidate to the internally constructed creation transaction's private beforeDoc/afterDoc/steps identity, consumed once; no arbitrary allow method, forged metadata, inherited/appended exemption or replay. Normal source staging and configured/native proof gates remain mandatory.",
           "Freeze body editing while creation awaits exact canonical confirmation/refusal, expedite using existing flush, then restore edit mode and focus empty body. Immediate typing must remain separate from creation's native Undo event. Refusal retains complete recovery draft; no duplicate insertion, automatic Save/Send or silent retry.",
           "Retain header-only/intended-empty-body refusal as a negative test; prove positive exact empty-body roundtrip and typing replacement. Cover empty/title-only/legacy/existing-day notes, consecutive markers, nested/hostile forms, CRLF/BOM/astral/combining text and final1MiB/2MiB expansion overflow.",
-          "Within task5, stop on failure: first prove positive renderer/configured-worker/independent-source admission plus hostile/nested/truly-empty negatives; then qualify exact source candidate, native authority and isolated history before broad creation UI. A parsing-only prototype is not task acceptance."
+          "Task5 execution-sequence exception, effective only upon explicit human approval of PLAN revision3: retain registered gate1 as failed and preserve actual timestamps showing broad creation UI tests preceded new native creation/history qualification. Later native run96c6fe39 passed; do not rewrite that history or count the old verdict as a pass. For resubmission require all existing safety/source/intent/worker/native-history and independent1MiB/2MiB expansion tests to pass on current evidence, refresh affected bindings, and obtain a fresh registered validation verdict. No safety threshold, evidence requirement, future-task order or S003 failure is waived."
         ],
         "derivedFrom": [
           "c1",
           "c2",
-          "c5"
+          "c5",
+          "c6"
         ],
         "tests": [
           {
@@ -561,7 +562,7 @@
         "s2",
         "s3"
       ],
-      "findings": "S001 owns the shared codec, admission, source/native history and independent verification; HLD8 authorizes only the narrow empty-root-paragraph repair during open S004 task5. S002 retains saved raw-source matching and first three physical body lines, including canonical marker text where present. S003 retains live rendered-text Find and its day-reveal adapter; empty paragraphs add no literal marker text. S003 completed by human override with recorded task10/11 failures, including ordinary p95 1991.5ms and resumed 1829.6ms against unchanged 1500ms. S004 tasks1–4 passes and all attempts remain historical; changed codec/runtime requires current affected requalification, not reset or acceptance by prototype. Fresh plan pass reopened S001/S002/S003 BUILD summaries: S001 current source8dbbe9af8 qualification remains historical; S002 t16 source-bound wrapper size repair and saved-only semantics remain unchanged; S003 diagnostic-focus harness correction and its failed40typing/withheld-current cohort are retained. Existing S004 t1–4 modules are reused, not rebuilt off-ledger.",
+      "findings": "S001 owns the shared codec, admission, source/native history and independent verification; HLD8 authorizes only the narrow empty-root-paragraph repair during open S004 task5. S002 retains saved raw-source matching and first three physical body lines, including canonical marker text where present. S003 retains live rendered-text Find and its day-reveal adapter; empty paragraphs add no literal marker text. S003 completed by human override with recorded task10/11 failures, including ordinary p95 1991.5ms and resumed 1829.6ms against unchanged 1500ms. S004 tasks1–4 passes and all attempts remain historical; changed codec/runtime requires current affected requalification, not reset or acceptance by prototype. Current S004 task5 gate1 failed missing independent2MiB overflow coverage and irreversible qualification ordering; mapped tests and native1.148.0 proof otherwise passed. PLAN3 proposes human-reviewed order exception only; no source/proof/model or future boundary change. Source2MiB regression fix remains required and task5 not passed.",
       "sources": [
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
@@ -601,6 +602,12 @@
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#10-ux",
       "quotedText": "Bottom edit icon explicitly inserts at top; existing blocks retain original timestamp/day. Approved UX and sequence companions are source-generated from this LLD."
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t5/registered-gate-1.json",
+      "quotedText": "Task5 gate1 failed required native-before-broad-UI ordering and missing2MiB overflow coverage. Actual execution history is retained; a proposed explicit human sequence exception does not waive safety evidence or create a passing verdict."
     }
   ]
 }

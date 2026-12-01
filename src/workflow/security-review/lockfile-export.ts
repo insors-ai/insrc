@@ -96,6 +96,38 @@ function stripTomlComment(line: string): string {
 	return line;
 }
 
+/** The delimiter of a TOML multi-line string. */
+type TomlStringDelimiter = '"""' | "'''";
+
+/** The delimiter of the multi-line string still open after `line`, which was read
+ *  starting inside `open` (undefined: outside any string). Quotes inside a comment
+ *  or a one-line string open nothing. */
+function openTomlStringAfter(line: string, open: TomlStringDelimiter | undefined): TomlStringDelimiter | undefined {
+	let i = 0;
+	while (i < line.length) {
+		const ch = line[i];
+		if (open !== undefined) {
+			if (ch === '\\' && open === '"""') { i += 2; continue; }
+			if (line.startsWith(open, i)) {
+				// A closing run may hold one or two quotes of the content before the delimiter.
+				while (line[i] === open[0]) { i += 1; }
+				open = undefined;
+				continue;
+			}
+			i += 1;
+			continue;
+		}
+		if (ch === '#') { return undefined; }
+		if (ch !== '"' && ch !== '\'') { i += 1; continue; }
+		const triple = ch === '"' ? '"""' : "'''";
+		if (line.startsWith(triple, i)) { open = triple; i += 3; continue; }
+		i += 1;
+		while (i < line.length && line[i] !== ch) { i += ch === '"' && line[i] === '\\' ? 2 : 1; }
+		i += 1;
+	}
+	return open;
+}
+
 /** poetry.lock's own regular, bounded shape: repeated `[[package]]` blocks each
  *  with `name`/`version` keys, optionally followed by a `[package.source]`
  *  sub-table (or an inline `source = { ... }` table on the block itself) when
@@ -105,6 +137,10 @@ function parsePoetryLock(content: string): PoetryPackage[] {
 	const packages: PoetryPackage[] = [];
 	let current: { name?: string; version?: string; excluded: boolean; excludedReason: string } | undefined;
 	let inSourceSection = false;
+	// A package's own name and version stand before its first sub-table; a key of
+	// the same name inside one (a dependency called 'name', say) is not the package's.
+	let inSubTable = false;
+	let openString: TomlStringDelimiter | undefined;
 
 	const flush = (): void => {
 		if (current === undefined) { return; }
@@ -120,20 +156,31 @@ function parsePoetryLock(content: string): PoetryPackage[] {
 	};
 
 	for (const rawLine of content.split('\n')) {
+		const startedInString = openString !== undefined;
+		openString = openTomlStringAfter(rawLine, openString);
+		// A line inside a multi-line string is that string's content, never a key.
+		if (startedInString) { continue; }
 		const line = stripTomlComment(rawLine).trim();
+		if (openString !== undefined) {
+			if (!inSubTable && /^(?:name|version)\s*=/.test(line)) { exclude('name or version is not a one-line string'); }
+			continue;
+		}
 		if (line === '[[package]]') {
 			flush();
 			current = { excluded: false, excludedReason: '' };
 			inSourceSection = false;
+			inSubTable = false;
 			continue;
 		}
 		if (current === undefined) { continue; }
 		if (line === '[package.source]') {
 			inSourceSection = true;
+			inSubTable = true;
 			continue;
 		}
 		if (line.startsWith('[')) {
 			inSourceSection = false;
+			inSubTable = true;
 			continue;
 		}
 		// TOML allows a basic string in either "double" or 'single' quotes --
@@ -143,6 +190,7 @@ function parsePoetryLock(content: string): PoetryPackage[] {
 			if (/^type\s*=\s*['"]/.test(line)) { exclude('non-standard source (not plain PyPI)'); }
 			continue;
 		}
+		if (inSubTable) { continue; }
 		if (/^source\s*=\s*\{/.test(line) && /type\s*=\s*['"]/.test(line)) {
 			exclude('non-standard source (not plain PyPI)');
 			continue;
@@ -161,6 +209,8 @@ function parsePoetryLock(content: string): PoetryPackage[] {
 		if (m?.[1] === 'name') { current.name = value; }
 		else if (m?.[1] === 'version') { current.version = value; }
 	}
+	// Everything after an unclosed string was skipped, so the list would be partial.
+	if (openString !== undefined) { throw new Error('poetry.lock holds a multi-line string that is never closed'); }
 	flush();
 	return packages;
 }

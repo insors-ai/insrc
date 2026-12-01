@@ -330,6 +330,26 @@ test('a poetry or Pipfile lock entry with a line break or path in its name or ve
 		assert.equal(readFileSync(poetry.requirementsPath, 'utf8'), 'good==1.2.3\n');
 		assert.equal(poetry.unresolvedDependencies.length, 6, JSON.stringify(poetry.unresolvedDependencies));
 		assert.ok(poetry.unresolvedDependencies.some(n => n.startsWith('noversion: ')), 'an incomplete entry is recorded');
+
+		// Content of a multi-line string, and keys of a sub-table, are never the package's own name or version.
+		const hiddenOut = join(root, 'hidden-out');
+		mkdirSync(hiddenOut);
+		writeFileSync(join(manifest, 'poetry.lock'), [
+			'[[package]]', 'name = """bad', "name = 'injected-name'", '"""', 'version = "1.0"',
+			'[[package]]', "name = '''bad", 'name = "injected-literal"', "'''", 'version = "1.0"',
+			'[[package]]', 'name = "versioned"', 'version = """9', 'version = "6.6.6"', '"""',
+			'[[package]]', 'name = "described"', 'version = "2.0"', 'description = """text \\"""', '[[package]]', 'name = "injected-block"', 'version = "6.6.6"', 'quotes """"',
+			'[[package]]', 'name = "withdeps"', 'version = "3.0" # a comment with """',
+			'[package.dependencies]', 'name = "injected-dependency"', 'version = "6.6.6"',
+			'[[package]]', 'version = "4.0"', '[package.extras]', 'name = "injected-extra"',
+		].join('\n'));
+		const hidden = generateLockfileExport('poetry', manifest, hiddenOut);
+		assert.equal(readFileSync(hidden.requirementsPath, 'utf8'), 'described==2.0\nwithdeps==3.0\n');
+		assert.equal(hidden.unresolvedDependencies.length, 4, JSON.stringify(hidden.unresolvedDependencies));
+		assert.equal(hidden.unresolvedDependencies.some(n => n.includes('injected')), false);
+
+		writeFileSync(join(manifest, 'poetry.lock'), ['[[package]]', 'name = "a"', 'version = "1"', 'description = """', '[[package]]', 'name = "b"', 'version = "2"'].join('\n'));
+		assert.throws(() => generateLockfileExport('poetry', manifest, hiddenOut), /never closed/);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

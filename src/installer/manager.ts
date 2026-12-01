@@ -380,6 +380,26 @@ export class InstallerManager {
     if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
     return value;
   }
+  async #requireInstalledMigration(active: Active, message: string): Promise<void> {
+    try {
+      if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', message);
+    } catch (error) {
+      // A damaged proof is durable blocked state, including on a cold start.
+      active.disrupted = true;
+      throw error;
+    }
+  }
+  #recordLaunchNotStarted(active: Active, admission: LaunchAdmission): void {
+    this.assertLiveAdmission(admission);
+    active.store.writeOperationData(admission.operationId, `${admission.purpose}-not-started`,
+      { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) }, true);
+  }
+  #launchWasNotStarted(active: Active, admission: LaunchAdmission): boolean {
+    const phase = admission.purpose === 'migration' ? 'migrating' : 'activating';
+    const expected = { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) };
+    return active.interruptedPhase === phase
+      && canonicalJson(active.store.readOperationData(admission.operationId, `${admission.purpose}-not-started`)) === canonicalJson(expected);
+  }
   #retainMigration(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
     const candidate = active.candidate!, expected = candidate.manifest.migrations;
     const fromReleaseId = active.snapshot.operation?.predecessorId;
@@ -632,20 +652,22 @@ export class InstallerManager {
           const admissionData = store.readOperationData(request.operationId, 'admission');
           const admission = admissionData === undefined ? undefined : this.#checkAdmission(admissionData, active);
           if (admission?.purpose === 'activation') {
-            const notStarted = { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) };
-            if (active.interruptedPhase === 'activating'
-              && canonicalJson(store.readOperationData(request.operationId, 'activation-not-started')) === canonicalJson(notStarted)) {
+            if (this.#launchWasNotStarted(active, admission)) {
               // The previous owner proved it never invoked spawn for this
               // admission. Revalidate migration state and create a new grant.
               migrate = false;
             } else {
               const ready = await this.peers.lifecycle!.reconcileActivation(active.candidate, admission, this.#integrity(active));
               if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain');
-              if (!await this.peers.migrations!.verifyInstalled(active.candidate, this.#context(active))) fail('migration-unvalidated', 'Recovered activation lacks migration validation');
+              await this.#requireInstalledMigration(active, 'Recovered activation lacks migration validation');
               this.#ready(active, admission, ready);
               return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
             }
+          } else if (admission && this.#launchWasNotStarted(active, admission)) {
+            if (originalAction !== 'upgrade') fail('recovery-uncertain', 'Only an interrupted upgrade can retry a migration launch');
+            migrate = true;
           } else if (admission) {
+            if (originalAction !== 'upgrade') fail('recovery-uncertain', 'Migration admission does not match the original upgrade');
             const exitedSuccessfully = await this.#migrationExit(active, admission, false);
             const journal = await this.peers.migrations!.reconcileJournal(active.candidate, admission);
             if (!journal || journal.installationId !== admission.installationId || journal.operationId !== admission.operationId || journal.candidateReleaseId !== admission.candidateReleaseId || journal.candidateInventorySha256 !== admission.candidateInventorySha256 || journal.sessionId !== admission.sessionId) fail('recovery-uncertain', 'Journal belongs to another admitted runner');
@@ -693,21 +715,22 @@ export class InstallerManager {
         await this.#verify(active, active.candidate!);
         checkCancellation();
         const admission = this.#admit(active, 'migration'); active.disrupted = true;
-        await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
+        try {
+          await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
+        } catch (error) {
+          if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, admission);
+          throw error;
+        }
         const journal = await this.peers.migrations!.waitForJournal(active.candidate!, admission);
         await this.#migrationExit(active, admission); this.#retainMigration(active, admission, journal);
-      } else if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', 'Installed migration state is unvalidated');
+      } else await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();
       const activation = this.#admit(active, 'activation'); active.disrupted = true;
       let ready: ReadyEvidence;
       try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
       catch (error) {
-        if (error instanceof LaunchNotStartedError) {
-          this.assertLiveAdmission(activation);
-          store.writeOperationData(request.operationId, 'activation-not-started',
-            { schemaVersion: 1, admissionSha256: digest(canonicalJson(activation)) }, true);
-        }
+        if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, activation);
         throw error;
       }
       this.#ready(active, activation, ready);

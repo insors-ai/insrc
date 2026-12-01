@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { InstallerError, LaunchNotStartedError } from '../contracts.js';
+import { ControllerStore } from '../controller-store.js';
+import { publishMigrationExit } from '../lifetime-receipts.js';
+import { readMigrationCompletion } from '../migration-completion.js';
+import { initialMigrationJournal, migrationJournalScope } from '../migration-journal.js';
+import { migrationPort } from '../migration-port.js';
+import { controlBinding } from '../native.js';
+import type { LaunchAdmission, ReadyEvidence } from '../peer-contracts.js';
+import { canonicalJson, digest } from '../release-descriptor.js';
+import { managerFixture } from './_manager-fixture.js';
+
+type Fixture = Awaited<ReturnType<typeof managerFixture>>;
+const operationId = 'migration-operation';
+const request = (action: string, id = operationId) => ({ protocolVersion: 1, installationId: 'fixture', operationId: id, action });
+
+async function upgrade(f: Fixture) {
+  const manager = f.manager();
+  const offer = await manager.checkUpgrade();
+  assert.ok(offer);
+  return manager.execute({ ...request('upgrade'), acceptedOfferId: offer.offerId });
+}
+
+test('Manager death and activation admission replacement retain original validated journal and receipt', async () => {
+  for (const boundary of ['before-retention', 'after-retention', 'after-activation-launch'] as const) {
+    const f = await managerFixture();
+    try {
+      const readExit = f.peers.lifecycle!.readMigrationExitReceipt;
+      const verify = f.peers.bundle!.verify;
+      const activate = f.peers.lifecycle!.activate;
+      let interrupted = false, readyEvidence: ReadyEvidence | undefined;
+      function interrupt(): never {
+        interrupted = true;
+        throw new InstallerError('fixture-interrupted', 'Simulated interruption at ' + boundary);
+      }
+      f.peers.lifecycle!.readMigrationExitReceipt = async (...args) => {
+        const receipt = await readExit(...args);
+        if (boundary === 'before-retention' && !interrupted) interrupt();
+        return receipt;
+      };
+      f.peers.bundle!.verify = async (...args) => {
+        await verify(...args);
+        if (boundary === 'after-retention' && !interrupted && readMigrationCompletion(f.location, f.next)) interrupt();
+      };
+      f.peers.lifecycle!.activate = async (...args) => {
+        readyEvidence = await activate(...args);
+        if (boundary === 'after-activation-launch' && !interrupted) interrupt();
+        return readyEvidence;
+      };
+      f.peers.lifecycle!.reconcileActivation = async (_candidate, admission) => {
+        assert.equal(admission.sessionId, readyEvidence?.sessionId);
+        return readyEvidence;
+      };
+      const blocked = await upgrade(f);
+      assert.equal(blocked.state.phase, 'blocked', boundary);
+      assert.equal(blocked.state.errorCode, 'fixture-interrupted', boundary);
+      assert.equal(f.state.migrations.length, 1);
+      const original = f.state.migrations[0]!;
+      assert.equal(readMigrationCompletion(f.location, f.next) !== undefined, boundary !== 'before-retention');
+      const recovered = await f.manager().execute(request('retry-migration'));
+      assert.equal(recovered.state.phase, 'ready', recovered.state.message);
+      assert.equal(f.state.migrations.length, 1, 'completed migration is never replayed');
+      assert.equal(f.state.activations.length, 1, 'a recovered activation does not start a second process');
+      const completion = readMigrationCompletion(f.location, f.next);
+      assert.equal(completion?.kind, 'upgrade');
+      assert.deepEqual(completion.admission, original);
+      assert.equal(completion.journalSha256, digest(original.sessionId + '-journal'));
+    } finally { await f.cleanup(); }
+  }
+});
+
+test('Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix', async () => {
+  for (const proven of [true, false]) {
+    const f = await managerFixture();
+    try {
+      const launch = f.peers.lifecycle!.launchMigration;
+      let attempted: LaunchAdmission | undefined;
+      f.peers.lifecycle!.launchMigration = async (_candidate, admission, authorize) => {
+        authorize(); attempted = admission;
+        const failure = new InstallerError('fixture-launch-failure', 'Migration launch failed');
+        throw proven ? new LaunchNotStartedError(failure) : failure;
+      };
+      const failure = await upgrade(f);
+      assert.equal(failure.state.phase, 'blocked');
+      assert.ok(attempted);
+      const proof = { schemaVersion: 1, admissionSha256: digest(canonicalJson(attempted)) };
+      const store = ControllerStore.acquire(f.location);
+      try {
+        assert.deepEqual(store.readOperationData(operationId, 'migration-not-started'), proven ? proof : undefined);
+        if (proven) store.writeOperationData(operationId, 'migration-not-started', { ...proof, admissionSha256: digest('different') }, true);
+      } finally { store.close(); }
+      f.peers.lifecycle!.launchMigration = launch;
+      const refused = await f.manager().execute(request('retry-migration'));
+      assert.equal(refused.state.phase, 'blocked');
+      assert.equal(f.state.migrations.length, 0);
+      assert.equal(f.state.activations.length, 0);
+      if (!proven) continue;
+      const repair = ControllerStore.acquire(f.location);
+      try { repair.writeOperationData(operationId, 'migration-not-started', proof, true); } finally { repair.close(); }
+      const recovered = await f.manager().execute(request('retry-migration'));
+      assert.equal(recovered.state.phase, 'ready', recovered.state.message);
+      assert.equal(f.state.migrations.length, 1);
+      assert.notEqual(f.state.migrations[0]?.sessionId, attempted.sessionId);
+      assert.equal(f.state.migrations[0]?.operationId, operationId);
+      assert.equal(f.state.shutdowns.length, 1, 'retry preserves the original cutoff');
+    } finally { await f.cleanup(); }
+  }
+});
+
+test('A new cold start verifies the retained upgrade proof without invoking hooks', async () => {
+  const f = await managerFixture();
+  try {
+    const inventory = Buffer.from(canonicalJson({ schemaVersion: 1, files: [] }));
+    f.next.inventorySha256 = digest(inventory);
+    writeFileSync(join(f.next.directory, 'inventory.json'), inventory);
+    f.peers.migrations = migrationPort(f.location, 100);
+    const activate = f.peers.lifecycle!.activate;
+    let latest: ReadyEvidence | undefined;
+    f.peers.lifecycle!.activate = async (...args) => {
+      latest = await activate(...args);
+      f.state.observation = { state: 'present', identity: latest.identity, endpoint: latest.endpoint };
+      return latest;
+    };
+    const launch = f.peers.lifecycle!.launchMigration;
+    f.peers.lifecycle!.launchMigration = async (...args) => {
+      await launch(...args);
+      const scope = migrationJournalScope(f.location, f.next, inventory, args[1], f.old.releaseId);
+      const journal = { ...initialMigrationJournal(scope), status: 'validated', revision: 1 };
+      writeFileSync(join(f.home, 'install', 'operations', args[1].operationId, 'migration-journal.json'), canonicalJson(journal), { mode: 0o600 });
+      const native = controlBinding();
+      native.close(native.acquire(join(f.home, 'install', 'daemon-data.lock')));
+      publishMigrationExit(f.location, args[1], { exitCode: 0, signal: null });
+    };
+    const ready = await upgrade(f);
+    assert.equal(ready.state.phase, 'ready', ready.state.message);
+    const proof = readMigrationCompletion(f.location, f.next);
+    assert.equal(proof?.kind, 'upgrade');
+    const original = proof.admission;
+    async function stop(id: string) {
+      assert.ok(latest);
+      assert.equal((await f.manager().execute(request('stop', id))).state.phase, 'stopped');
+      f.state.observation = { state: 'absent', resourceOwnershipReleased: true,
+        evidence: { kind: 'observed-exit', identity: latest.identity } };
+    }
+    await stop('stop-before-fresh-start');
+    const cold = await f.manager().execute(request('start', 'new-start'));
+    assert.equal(cold.state.phase, 'ready', cold.state.message);
+    assert.equal(f.state.migrations.length, 1);
+    assert.deepEqual(readMigrationCompletion(f.location, f.next), proof);
+    assert.equal(f.state.activations.at(-1)?.operationId, 'new-start');
+
+    await stop('stop-before-invalid-start');
+    writeFileSync(join(f.home, 'install', 'operations', original.operationId, 'migration-journal.json'), '{}');
+    const blocked = await f.manager().execute(request('start', 'corrupt-proof'));
+    assert.equal(blocked.state.phase, 'blocked');
+    assert.equal(f.state.activations.length, 2);
+    assert.equal(f.state.migrations.length, 1);
+  } finally { await f.cleanup(); }
+});

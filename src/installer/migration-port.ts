@@ -9,6 +9,7 @@ import { inspectController } from './controller-store.js';
 import { probeDataLease } from './daemon-data-lease.js';
 import { migrationReceiptPath, parseLaunchAdmission } from './lifecycle-evidence.js';
 import { readMigrationExit } from './lifetime-receipts.js';
+import { assertRelativeFile, assertToken } from './location.js';
 import { readMigrationCompletion } from './migration-completion.js';
 import {
   migrationJournalScope, observeMigrationJournal, readMigrationJournal, readMigrationOperationData,
@@ -46,7 +47,10 @@ function evidence(admission: LaunchAdmission, journal?: MigrationJournal): Migra
 
 export function migrationPort(location: InstallationLocation, waitMs = operationTimeBudgets().manager.fileMs): MigrationPort {
   async function scopeFor(candidate: PreparedCandidate, admission: LaunchAdmission, fromReleaseId: string) {
-    const bytes = await readBoundedFile(join(candidate.directory, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
+    assertToken(admission.candidateReleaseId); assertRelativeFile(admission.candidateReleaseId);
+    const directory = join(location.home, 'releases', admission.candidateReleaseId);
+    if (candidate.directory !== directory) throw uncertain('Migration evidence must use the exact installed candidate directory');
+    const bytes = await readBoundedFile(join(directory, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
     return migrationJournalScope(location, candidate, bytes, admission, fromReleaseId);
   }
   function activePredecessor(admission: LaunchAdmission): string {

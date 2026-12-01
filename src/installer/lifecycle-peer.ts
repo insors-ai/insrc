@@ -320,11 +320,14 @@ export function lifecyclePeer(location: InstallationLocation, target: Target): L
     },
     async launchMigration(candidate, input, assertLiveOwner, integrity) {
       const admission = candidateAdmission(candidate, input, 'migration');
-      const prepared = await prepareLifetimeLaunch(location, target, admission, integrity);
-      assertSelected(candidate, prepared.selected.candidate);
-      if (!prepared.selected.inventory.files.some(file => file.path === migrationHookEntry)) {
-        throw new InstallerError('migration-unavailable', 'The selected release does not contain its migration runner');
-      }
+      let prepared: Awaited<ReturnType<typeof prepareLifetimeLaunch>>;
+      try {
+        prepared = await prepareLifetimeLaunch(location, target, admission, integrity);
+        assertSelected(candidate, prepared.selected.candidate);
+        if (!prepared.selected.inventory.files.some(file => file.path === migrationHookEntry)) {
+          throw new InstallerError('migration-unavailable', 'The selected release does not contain its migration runner');
+        }
+      } catch (cause) { throw new LaunchNotStartedError(cause); }
       parseLaunchAdmission(await launch(prepared, admission, assertLiveOwner, 'migration-admitted'), location, admission);
     },
     async readMigrationExitReceipt(expected) { return readMigrationExit(location, expected); },

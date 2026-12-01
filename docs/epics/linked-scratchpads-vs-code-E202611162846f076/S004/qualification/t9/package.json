@@ -1,5 +1,5 @@
 {
-  "archiveSha256": "e839d76c268662df13fc70fd95a48ecd177dbadd39554550f7e722e420bc88bd",
+  "archiveSha256": "c8d0c752223db8b539b969a16d2e4586117c2e65bb1e5ee7720013e94c90bcb7",
   "editorDependencyClosure": {
     "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_freeGlobal.js": "0b65c37b3c1ce6d1800cb59a330dde73f1009f0d10eeaf8fd45f7607b87db4c5",
     "../../../work/dev/insors/insrc/vscode-plugin/node_modules/lodash-es/_root.js": "df58ff96c454ca91ace20d20e6af49b354c70dfba7e737adc00cd23e8ff77168",
@@ -1199,12 +1199,12 @@
     "src/panels/scratch-dated-projection.ts": "aa369250252d00f605430bcd7dce82ad83104e92a30c645bb3b1f083c662091d",
     "src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
     "src/panels/scratch-dated-guard.ts": "e747b4a7ef1c1634f8f77b54e4633b739a725ceaed56359e1c19eb139872cb6d",
-    "src/panels/scratch-dated-view.ts": "401408c0a0b4dc8c8241672f8025eda3d5cecdabfbe7abd3d631882b99885274",
+    "src/panels/scratch-dated-view.ts": "3abc1026c31305edb87badffc376aa3b014497f5e09ca61b6623e56363a2b96f",
     "src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
-    "src/panels/scratch-editor-webview.ts": "d6fc0383de9843eea45e239a8c23f2bdd45b99b5f3e73d4e85945ce7b4ca85dc"
+    "src/panels/scratch-editor-webview.ts": "65ff7ea66d9f0874ef67600340290f82a4087207789609f69b4325c43c068b36"
   },
   "assetHashes": {
-    "scratch-editor/editor.js": "3fb788d8c75c12d9c48695efa01c7ef22d689e56dd375d11c15be9d6eb8a183d",
+    "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
     "scratch-editor/editor.css": "fe26685eb7e44eacec218014635b739394dddb67e6fd17dc0953dd3c8a411e8d",
     "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
     "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
@@ -1235,6 +1235,9 @@
     "out/scratch-validation-host-worker.js",
     "out/package.json",
     "out/extension.js",
+    "assets/steering-block.md",
+    "assets/node-runtime-policy.json",
+    "assets/insrc-daemon-install.sh",
     "media/insrc-review-icon.svg",
     "media/insrc-review-icon-dark.svg",
     "media/insrc-icon.svg",
@@ -1243,9 +1246,6 @@
     "media/insrc-delivery-icon-dark.svg",
     "media/connections-icon.svg",
     "media/connections-icon-dark.svg",
-    "assets/steering-block.md",
-    "assets/node-runtime-policy.json",
-    "assets/insrc-daemon-install.sh",
     "out/scratch-editor/validator.js",
     "out/scratch-editor/find-worker.js",
     "out/scratch-editor/editor.js",

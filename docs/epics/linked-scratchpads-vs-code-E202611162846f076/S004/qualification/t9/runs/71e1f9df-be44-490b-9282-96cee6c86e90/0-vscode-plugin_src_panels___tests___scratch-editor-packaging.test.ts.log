@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: Milkdown lockfile pins one compatible dependency graph
+ok 1 - Milkdown lockfile pins one compatible dependency graph
+  ---
+  duration_ms: 2.266571
+  type: 'test'
+  ...
+#  INFO  Files included in the VSIX:
+# insrc-vscode-0.5.24.vsix
+# ├─ [Content_Types].xml 
+# ├─ extension.vsixmanifest 
+# └─ extension/
+#    ├─ LICENSE.txt [1.04 KB]
+#    ├─ changelog.md 
+#    ├─ gen-webview-libs.mjs [4.27 KB]
+#    ├─ icon.png [16.06 KB]
+#    ├─ package.json [26.26 KB]
+#    ├─ readme.md 
+#    ├─ tsconfig.delivery-contract.json [0.11 KB]
+#    ├─ assets/
+#    │  ├─ insrc-daemon-install.sh [52.5 KB]
+#    │  ├─ node-runtime-policy.json [1.61 KB]
+#    │  └─ steering-block.md [27.23 KB]
+#    ├─ media/
+#    │  ├─ connections-icon-dark.svg [0.27 KB]
+#    │  ├─ connections-icon.svg [0.27 KB]
+#    │  ├─ insrc-delivery-icon-dark.svg [18.53 KB]
+#    │  ├─ insrc-delivery-icon.svg [19.17 KB]
+#    │  ├─ insrc-icon-dark.svg [12.44 KB]
+#    │  ├─ insrc-icon.svg [13.1 KB]
+#    │  ├─ insrc-review-icon-dark.svg [13.1 KB]
+#    │  ├─ insrc-review-icon.svg [13.74 KB]
+#    │  ├─ datasources/ (31 files) [91.58 KB]
+#    │  └─ providers/ (3 files) [6.25 KB]
+#    ├─ out/
+#    │  ├─ extension.js [2.01 MB]
+#    │  ├─ package.json [0.02 KB]
+#    │  ├─ scratch-validation-host-worker.js [399.66 KB]
+#    │  ├─ uninstall.js [59.99 KB]
+#    │  └─ scratch-editor/ (64 files) [5 MB]
+#    └─ scripts/
+#       └─ sync-manifest-catalog.mjs [13.55 KB]
+# => Run vsce ls --tree to see all included files.
+#  DONE  Packaged: /tmp/insrc-milkdown-package-0GoZPE/fixture.vsix (123 files, 2.85 MB)
+# Subtest: scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX
+ok 2 - scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX
+  ---
+  duration_ms: 980.272557
+  type: 'test'
+  ...
+# Subtest: scratch editor HTML permits local assets while blocking connections and untrusted policy input
+ok 3 - scratch editor HTML permits local assets while blocking connections and untrusted policy input
+  ---
+  duration_ms: 0.661779
+  type: 'test'
+  ...
+# Subtest: scratch production manifest keeps scratch-only opt-in association and native uninstall entry
+ok 4 - scratch production manifest keeps scratch-only opt-in association and native uninstall entry
+  ---
+  duration_ms: 0.327628
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1534.871984

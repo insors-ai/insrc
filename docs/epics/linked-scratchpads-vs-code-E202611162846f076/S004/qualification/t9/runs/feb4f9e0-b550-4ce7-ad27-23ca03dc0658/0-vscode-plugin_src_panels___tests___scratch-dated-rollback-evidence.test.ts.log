@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation
+ok 1 - dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation
+  ---
+  duration_ms: 8.414451
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.426386

@@ -1,6 +1,6 @@
 {
   "task": "s4/t9",
-  "status": "corrected self-check passed; fresh registered gate required",
+  "status": "Current runtime refresh self-check passed; registered gate3 pending",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -22,14 +22,14 @@
     ]
   },
   "passingEvidence": {
-    "packageRun": "e17262bf-c28e-44eb-b6b3-303310224bb2",
-    "rollbackRun": "e17262bf-c28e-44eb-b6b3-303310224bb2",
+    "packageRun": "71e1f9df-be44-490b-9282-96cee6c86e90",
+    "rollbackRun": "71e1f9df-be44-490b-9282-96cee6c86e90",
     "archive": {
-      "path": "/tmp/.insrc/scratchpad-s004-qualified-r2.vsix",
-      "sha256": "e01c9c65d4cbc3e42869b091d4f4eff26abfef89bcd76a077da9cd9e7c79502c"
+      "path": "/tmp/.insrc/scratchpad-s004-qualified-r3.vsix",
+      "sha256": "c8d0c752223db8b539b969a16d2e4586117c2e65bb1e5ee7720013e94c90bcb7"
     },
     "freeze": "T9-FREEZE.json",
-    "nativeFallbackRun": "9437f273-96d8-411e-8236-64928a77a04f"
+    "nativeFallbackRun": "a0519633-6bda-487a-b41d-69dcfda57bed"
   },
   "checks": [
     "Actual VSCE archive inspected, required fixed local assets/worker bytes equal current reproducible production builds, no test instrumentation or cloud provider imports, compatible locked dependency graph.",
@@ -55,5 +55,20 @@
     "Rebuilt actual VSIX and bound current manifest/browser/shipped-worker/raw-worker bytes in updated freeze before native fallback. Historical freeze retained in history/.",
     "Real private-display VSCode1.148.0 old-renderer refusal -> trusted fallback click -> native text editor -> fresh current renderer. Exact source and complete recovery record filenames/bytes survive both real host disposals.",
     "Legacy asset SHA matches qualified portable rollback bundle; restored browser and raw host worker SHAs exactly match current freeze."
-  ]
+  ],
+  "postFindCorrectionRefresh": {
+    "reason": "Task7 caption atom boundary and confirmed-flat Find fixes changed renderer bytes.",
+    "historicalSnapshot": "history/before-find-refresh-T9-SELF-CHECK.json",
+    "currentFreeze": "T9-FREEZE.json (same bytes as T9-FREEZE-r3.json)",
+    "currentPackage": "package.json",
+    "currentRollback": "rollback.json",
+    "currentNative": "native-fallback.json",
+    "checks": [
+      "Rebuilt actual VSIX and portable rollback/Git-free snapshot pass.",
+      "Froze current product/renderer/worker/tool/corpus hashes before refreshed real native fallback/restore.",
+      "Same-file native text fallback and fresh current-rich restore preserve full source and exact durable draft bytes.",
+      "Legacy and restored process runtime hashes separately match qualified frozen assets; raw worker retained without normalization.",
+      "No final both-host/fullbound cohort has started."
+    ]
+  }
 }

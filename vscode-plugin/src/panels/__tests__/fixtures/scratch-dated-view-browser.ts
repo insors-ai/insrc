@@ -1,0 +1,95 @@
+import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import { editorViewCtx } from '@milkdown/kit/core';
+import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
+import type { ScratchDraftProposal, ScratchEditorToHost } from '../../scratch-editor-protocol.js';
+import { DATED_SEAMS_SOURCE as source } from './scratch-dated-seams-source.js';
+const ensure = (value: unknown, message: string) => { if (!value) throw new Error(message); };
+async function wait(predicate: () => boolean, message: string) { for (let i = 0; i < 1000 && !predicate(); i++) await new Promise(resolve => setTimeout(resolve, 10)); ensure(predicate(), message); }
+async function run() {
+ const panes: ScratchEditorPane[] = [];
+ async function make(id: string, locked: boolean) {
+  const root = document.createElement('main'); root.id = id; document.body.append(root); const frames: ScratchEditorToHost[] = [];
+  const pane = new ScratchEditorPane(root, { paneSessionId: id, post: frame => frames.push(frame) }); panes.push(pane);
+  await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked});
+  await wait(() => root.querySelectorAll('.scratch-day-toggle').length === 3, 'day controls');
+  const view = pane['crepe']!.editor.action(ctx => ctx.get(editorViewCtx));
+  const button = (key: string) => root.querySelector<HTMLButtonElement>(`button[data-day="${key}"]`)!;
+  const shape = () => { const s = pane['dated'].state.shape; if (s?.kind !== 'dated') throw new Error('dated shape'); return s; };
+  return { id, root, pane, frames, view, button, shape };
+ }
+ try {
+  const a = await make('day-a', true), b = await make('day-b', false), day = '2026-12-01';
+  const doc = a.view.state.doc, selection = a.view.state.selection;
+  ensure(a.button(day).getAttribute('aria-expanded') === 'true' && a.button(day).getAttribute('aria-label')!.includes('2 entries'), 'accurate expanded count');
+  ensure(a.button('Undated').textContent!.includes('1 entry'), 'Undated count');
+  ensure(a.root.querySelector('.scratch-new-entry')!.previousElementSibling?.classList.contains('scratch-content'), 'bottom action remains after one editor');
+  ensure(a.pane['datedView'].toggle(day), 'locked collapse');
+  await wait(() => a.button(day).getAttribute('aria-expanded') === 'false', 'collapse presentation');
+  const group = a.shape().days[0]!;
+  const hiddenTypes: string[] = [];
+  a.view.state.doc.nodesBetween(group.headerTo, group.to, (node, at, parent) => {
+   if (parent !== a.view.state.doc) return false;
+   const dom = a.view.nodeDOM(at) as HTMLElement;
+   ensure(getComputedStyle(dom).display === 'none' && dom.getAttribute('aria-hidden') === 'true' && dom.hasAttribute('inert'), 'hidden body inaccessible'); hiddenTypes.push(node.type.name); return false;
+  });
+  for (const type of ['paragraph','heading','bullet_list','table','image-block']) ensure(hiddenTypes.includes(type), `real hidden ${type}`);
+  ensure(a.view.state.doc === doc && a.view.state.selection === selection && a.pane['state']!.markdown === source, 'no source or selection change');
+  ensure(a.frames.every(frame => !['draft','validate-draft','save','send-selection'].includes(frame.type)), 'no proof history or action side effect');
+  ensure(b.button(day).getAttribute('aria-expanded') === 'true', 'independent pane');
+  a.pane['datedView'].toggle(day); await wait(() => a.button(day).getAttribute('aria-expanded') === 'true', 'initial reopen');
+  const clicks: boolean[] = []; a.button(day).addEventListener('click', event => clicks.push(event.isTrusted));
+  a.root.dataset['keyboardReady'] = 'true';
+  await wait(() => a.root.dataset['keyboardDone'] === 'true', 'trusted keyboard driver');
+  ensure(clicks.length >= 3 && clicks.every(Boolean), 'native button click Enter and Space');
+  ensure(a.view.state.doc === doc && a.view.state.selection === selection, 'keyboard toggles preserve document and selection');
+  const entry = b.shape().days[0]!.entries[0]!, at = entry.headerTo + 2;
+  b.view.dispatch(b.view.state.tr.setSelection(TextSelection.create(b.view.state.doc, at))); b.view.focus();
+  const caret = b.view.state.selection;
+  ensure(!b.pane['datedView'].toggle(day) && b.view.state.selection === caret, 'active caret collapse refused');
+  let image = -1; b.view.state.doc.descendants((node, pos) => { if (image < 0 && node.type.name === 'image-block') image = pos; });
+  b.view.dispatch(b.view.state.tr.setSelection(NodeSelection.create(b.view.state.doc, image))); b.view.focus();
+  ensure(!b.pane['datedView'].toggle(day), 'active NodeSelection refused');
+  b.view.dispatch(b.view.state.tr.setSelection(TextSelection.create(b.view.state.doc, at, at + 2))); b.pane['setLocked'](true);
+  ensure(!b.pane['datedView'].toggle(day), 'locked noncollapsed selection refused');
+  b.view.dispatch(b.view.state.tr.setSelection(TextSelection.create(b.view.state.doc, 1)));
+  b.view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles:true, data:'' }));
+  ensure(!b.pane['datedView'].toggle(day), 'composition collapse refused');
+  b.view.dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles:true, data:'' }));
+  await wait(() => !b.view.composing, 'composition settled');
+  b.root.querySelector<HTMLButtonElement>('nav button')!.focus();
+  ensure(b.pane['datedView'].toggle(day), 'inert caret permits collapse'); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'hidden guards');
+  const before = b.view.state.doc, frameCount = b.frames.length;
+  b.view.dispatch(b.view.state.tr.insertText('UNSEEN', at));
+  ensure(b.view.state.doc === before && b.frames.length === frameCount, 'hidden source edits refused');
+  const headings = b.root.querySelectorAll('h2'), end = [...headings].find(el => el.textContent!.includes('2026-11-30'))!;
+  const range = document.createRange(); range.setStart(b.root.querySelector('h1')!.firstChild!, 0); range.setEndBefore(end);
+  window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(range); b.pane['selectionChanged']();
+  ensure(b.root.querySelector<HTMLButtonElement>('.scratch-selection-send')!.hidden, 'mixed hidden range excluded from Send'); window.getSelection()!.removeAllRanges();
+  const replace = async (markdown: string, version: number) => b.pane.receive({type:'document-state',paneSessionId:b.id,version,digest:await scratchBrowserDigest(markdown),markdown,locked:false});
+  await replace(source + '\nExternal body\n', 2); await wait(() => b.root.querySelectorAll('.scratch-day-toggle').length === 3 && !b.root.classList.contains('scratch-dated-pending'), 'replacement projection');
+  ensure(b.button(day).getAttribute('aria-expanded') === 'true' && b.root.querySelectorAll('.scratch-day-hidden').length === 0, 'replacement clears preferences');
+  const invalid = source.replace('## 2026-11-30','## 2026-12-01'); await replace(invalid, 3);
+  await wait(() => b.pane['dated'].state.shape?.kind === 'invalid', 'invalid projection');
+  ensure(b.root.querySelectorAll('.scratch-day-hidden').length === 0 && b.root.querySelectorAll('.scratch-day-toggle').length === 0 && b.root.querySelector('.scratch-status')!.textContent!.includes('repair'), 'invalid source visible diagnostic');
+  ensure(b.pane['state']!.markdown === invalid && b.frames.every(frame => frame.type !== 'draft'), 'invalid source never rewritten');
+  await replace(source, 4); await wait(() => b.root.querySelectorAll('.scratch-day-toggle').length === 3, 'repair controls');
+  ensure(!b.root.querySelector('.scratch-status')!.textContent!.includes('repair'), 'repaired source clears owned stale diagnostic');
+  b.root.querySelector<HTMLButtonElement>('nav button')!.focus(); b.pane['datedView'].toggle(day); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'pre-edit preference');
+  const tail = b.shape().undated!.headerTo + 2;
+  b.view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles:true, data:'' }));
+  b.view.dispatch(b.view.state.tr.insertText('x', tail));
+  ensure(b.pane['datedHidden'].ranges.length === 0 && b.root.querySelectorAll('.scratch-day-hidden').length === 0, 'pending projection removes stale hiding immediately');
+  await wait(() => !!b.pane['dated'].state.shape && b.button(day)?.getAttribute('aria-expanded') === 'false', 'surviving pane preference during unrelated composition');
+  b.view.dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles:true, data:'' }));
+  await wait(() => b.frames.some(frame => frame.type === 'draft' && frame.apply), 'body proof');
+  const draft = b.frames.filter((frame): frame is ScratchDraftProposal => frame.type === 'draft' && frame.apply).at(-1)!;
+  await b.pane.receive({type:'apply-ack',paneSessionId:b.id,draftSeq:draft.draftSeq,editId:draft.editId,version:5,digest:await scratchBrowserDigest(draft.markdown),markdown:draft.markdown});
+  ensure(b.button(day).getAttribute('aria-expanded') === 'false', 'canonical echo preserves preference');
+  const legacyRoot = document.createElement('main'); document.body.append(legacyRoot); const legacy = new ScratchEditorPane(legacyRoot,{paneSessionId:'day-legacy',post:()=>{}});panes.push(legacy);
+  await legacy.receive({type:'document-state',paneSessionId:'day-legacy',version:1,digest:await scratchBrowserDigest('# Legacy\n\nBody\n'),markdown:'# Legacy\n\nBody\n',locked:true});
+  await wait(() => !!legacyRoot.querySelector('.scratch-day-toggle'), 'virtual Undated'); ensure(legacyRoot.querySelector('.scratch-day-toggle')!.textContent!.includes('Undated · 1 entry'), 'legacy virtual bucket');
+  return { countsAndOrdering:true, metadataOnly:true, paneIsolation:true, keyboard:true, caretNodeSelectionIme:true, hiddenEditAndSend:true, staleInvalidReplacement:true, survivingPreference:true, virtualUndated:true, hiddenTypes };
+ } finally { for (const pane of panes) await pane.dispose(); }
+}
+void run().then(value=>{const p=document.createElement('pre');p.id='scratch-result';p.textContent=JSON.stringify(value);document.body.append(p);}).catch(error=>{const p=document.createElement('pre');p.id='scratch-error';p.textContent=String(error)+'\n'+(error instanceof Error?error.stack:'');document.body.append(p);});

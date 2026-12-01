@@ -48,3 +48,7 @@ body { margin: 0; background: var(--vscode-editor-background); color: var(--vsco
 .scratch-find-searching .scratch-find-match, .scratch-find-searching .scratch-find-overlay { opacity: .45; }
 
 .scratch-new-entry { display: block; margin: 1rem auto; min-width: 2rem; min-height: 2rem; cursor: pointer; }
+
+.scratch-day-hidden { display: none !important; }
+.scratch-day-toggle { margin-inline-end: .6rem; font: inherit; font-size: .75rem; vertical-align: middle; cursor: pointer; }
+.scratch-day-toggle:focus-visible { outline: 2px solid var(--vscode-focusBorder, #006ab1); outline-offset: 2px; }

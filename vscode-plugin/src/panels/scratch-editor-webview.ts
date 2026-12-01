@@ -36,6 +36,7 @@ import { ScratchDatedProjection } from './scratch-dated-projection.js';
 import { ScratchDatedCreation } from './scratch-dated-creation.js';
 import { captureScratchDatedStamp } from './scratch-dated-model.js';
 import { ScratchDatedGuard } from './scratch-dated-guard.js';
+import { ScratchDatedView } from './scratch-dated-view.js';
 import { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
 
 export interface ScratchPaneOptions {
@@ -87,9 +88,10 @@ export class ScratchEditorPane {
   private readonly inbound: unknown[] = [];
   private canonicalEdit: { transaction: Transaction; before: ProseNode; document: ProseNode; steps: number } | undefined;
   private readonly isCanonicalEdit = (tr: Transaction): boolean => this.canonicalEdit?.transaction === tr && this.canonicalEdit.before === tr.before && this.canonicalEdit.document === tr.doc && this.canonicalEdit.steps === tr.steps.length;
+  private readonly datedView: ScratchDatedView;
   private readonly datedHidden = new ScratchDatedHiddenRanges();
   private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
-  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); this.updateEntryButton(); });
+  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); });
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -176,6 +178,10 @@ export class ScratchEditorPane {
         if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
         return createScratchFindWorker(source);
       }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
+    this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,
+      busy: () => this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined || !!this.state?.conflicted,
+      changed: () => { this.hideSend(); this.find.viewportChanged(); }, announce: message => { if (!this.failed) this.assetError(new Error(message)); },
+      clear: message => { if (this.status.textContent === message) { this.status.textContent = ''; this.status.setAttribute('role', 'status'); } } });
     this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
     this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);
@@ -246,7 +252,7 @@ export class ScratchEditorPane {
       const created = this.creation.create(source, view.state, shape, () => captureScratchDatedStamp(new Date()));
       try {
         if (!state.canStage(created.draft)) throw new Error('New entry exceeds the note or transport limit; original text is retained.');
-        this.datedHidden.show(created.day);
+        this.datedView.expand(created.day); this.datedHidden.show(created.day);
         view.dispatch(created.transaction);
       } finally { this.creation.forget(created.transaction); }
       if (state.draftSeq !== sequence + 1 || state.markdown !== created.draft) throw new Error('Entry was not inserted; original text is retained.');
@@ -292,7 +298,7 @@ export class ScratchEditorPane {
   }
   private setLocked(value: boolean): void {
     this.locked = value;
-    this.updateEntryButton();
+    this.updateEntryButton(); this.datedView?.modeChanged();
     this.root.dataset['locked'] = String(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.crepe?.setReadonly(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.findButton.disabled = !this.findReady || this.failed || this.deleting !== undefined;
@@ -347,7 +353,7 @@ export class ScratchEditorPane {
     }
     const oldBase = this.state.snapshot;
     const result = this.state.receive(msg);
-    if (result.replace !== undefined) this.sourceEpoch++;
+    if (result.replace !== undefined) { this.sourceEpoch++; this.datedView.documentReplaced(); }
     // An exact late acknowledgement may make same-file fallback safe. A
     // receipt alone never does: it is not confirmation of native application.
     this.fallback.disabled = this.state.hasPending;
@@ -420,6 +426,7 @@ export class ScratchEditorPane {
       this.crepe.editor.use($prose(() => this.findView.plugin));
       this.crepe.editor.use($prose(() => this.dated.plugin));
       this.crepe.editor.use($prose(() => this.datedGuard.plugin));
+      this.crepe.editor.use($prose(() => this.datedView.plugin));
       // Override Crepe's parallel/default uploader: every image goes through the
       // same bounded host-backed callbacks, with no blob/base64 source fallback.
       this.crepe.editor.config(ctx => ctx.update(uploadConfig.key, previous => ({ ...previous, enableHtmlFileUploader: true, uploader: async (files, schema) => {
@@ -659,6 +666,7 @@ export class ScratchEditorPane {
         // Its opaque node view cannot be mapped through posAtDOM.
         const from = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.from : view.posAtDOM(range.startContainer, range.startOffset);
         const to = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.to : view.posAtDOM(range.endContainer, range.endOffset);
+        if (this.datedHidden.ranges.some(range => from < range.to && to > range.from)) throw new Error('Expand the day before sending its hidden content.');
         const text = view.state.doc.textBetween(from, to, '\n\n', node => node.type.name === 'hardbreak' ? '\n' : typeof node.attrs['alt'] === 'string' ? node.attrs['alt'] : '');
         if (code && text !== selection.toString()) throw new Error('Code selection is not synchronized.');
         return { text, doc: view.state.doc };
@@ -723,7 +731,7 @@ export class ScratchEditorPane {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
-    this.dated.dispose(); this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
+    this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
     this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
     this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);

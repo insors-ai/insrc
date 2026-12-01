@@ -1,14 +1,14 @@
 <!-- insrc:artifact LLD-4070496962fd438d-s1 -->
 
-# LLD: STORY-4070496962fd438d-s1 — Stop the security review from executing code in the reviewed repository
+# LLD: STORY-4070496962fd438d-s1 — Stop the security review from executing code in the reviewed repository Revision of the approved LLD after code review round 1 (/tmp/.insrc/review-packet-4070496962fd438d-s1.md section 5a). All changes below are built and tested (commits 4ca796c1e to efab532ea). (1) The audit environment is built from a list of names, and the program and its interpreter are checked to lie outside the repository. (2) pkg_audit with reviewedRepo takes only supported managers and folders of audit data. (3) npm is told to ask about every dependency. (4) Result mapping changes: the inventory comes from the audited copy and unchecked packages are not verified, never clean. (5) The project .npmrc is not a review target; its registry lines are part of the content identity. (6) No Python pin is exported when a file names a source other than PyPI.
 
 ## Summary
 
 **Epic:** `stop-security-review-from-executing-code`
-**HLD base run:** `wf-1796134569014-eaevr1`
-**HLD effective hash:** `7408f0383b47...`
+**HLD base run:** `wf-1796152239472-inbs5f`
+**HLD effective hash:** `7461db362cfa...`
 
-The security review stops running anything the reviewed repository can choose. Dependency audits run only for npm, the Python managers and cargo, each from a private folder outside the repository that holds checked copies of dependency data; pnpm, yarn and go are no longer run and are reported as unverified coverage. The reviewer model session loads user-level settings only, so settings files in the repository no longer apply to it. A plain pip project is now audited for its exact pins only, without resolving transitive dependencies.
+After code review the dependency audit of a reviewed repository is stricter and more honest. The audit program runs on an environment built from a list and is checked to lie outside the repository. npm is made to ask about every dependency whatever the user's settings say, and a package that was not actually checked (local, linked, git, off-registry, or a crate not from crates.io) is reported as not verified, never as clean. A project .npmrc is not a review target; its registry lines are part of the content identity. Python pins from a source other than PyPI are not looked up.
 
 ## Contents
 
@@ -31,328 +31,283 @@ The security review stops running anything the reviewed repository can choose. D
 
 **Surface level:** internal-shared
 
-### 2.1 `collectDependencyAdvisories`
+### 2.1 `reviewedRepoEnvironment`
+
+```typescript
+reviewedRepoEnvironment(reviewedRepo: string, parent?: NodeJS.ProcessEnv): NodeJS.ProcessEnv
+```
+
+**Parameters:**
+- `reviewedRepo: string` — Repository whose content must not decide what runs
+- `parent: NodeJS.ProcessEnv` _(optional)_ — Environment to take listed variables from; defaults to the daemon's own
+
+**Returns:** `NodeJS.ProcessEnv` — A new environment holding only listed variables whose values lie outside the repository, plus PYTHONSAFEPATH=1
+
+**Preconditions:**
+- reviewedRepo is an absolute path
+
+**Postconditions:**
+- No search-path entry is relative or inside the repository
+- No variable outside the list is present
+
+### 2.2 `findReviewedProgram`
+
+```typescript
+findReviewedProgram(name: string, reviewedRepo: string, env: NodeJS.ProcessEnv): ProgramLookup
+```
+
+**Parameters:**
+- `name: string` — Program to start
+- `reviewedRepo: string` — Repository the program must not lead into
+- `env: NodeJS.ProcessEnv` — Environment whose search path is used
+
+**Returns:** `ProgramLookup` — ok with the absolute path to start, or not ok with a reason
+
+**Errors:**
+- `refused` when The program, or the interpreter of its '#!' line (including one found through env), is missing or its real path is inside the repository
+
+**Postconditions:**
+- The caller starts exactly the returned path
+
+### 2.3 `isInsideRepo`
+
+```typescript
+isInsideRepo(path: string, repoPath: string): boolean
+```
+
+**Parameters:**
+- `path: string` — Path to test
+- `repoPath: string` — Repository root
+
+**Returns:** `boolean` — True when the path or any parent of it resolves into the repository
+
+### 2.4 `pkgAuditTool`
+
+```typescript
+pkgAuditTool.execute(input: ToolInput): Promise<ToolResult>
+```
+
+**Parameters:**
+- `input.reviewedRepo: string` _(optional)_ — Absolute path of the reviewed repository; selects the protected mode
+- `input.manager: string` _(optional)_ — In protected mode must be npm, pip, pipenv, poetry or cargo
+- `input.cwd: string` _(optional)_ — Audit folder; in protected mode must be outside the repository and hold only that audit's files
+
+**Returns:** `ToolResult` — Audit output, or a failure that says nothing was started
+
+**Errors:**
+- `refused` when Unsupported manager, cwd inside the repository or holding other files, a Python manager without noDeps and a requirements.txt of exact pins in cwd, requirementsPath or noDeps given to npm or cargo, program not found outside the repository
+
+**Postconditions:**
+- npm runs with --package-lock-only --ignore-scripts --include=prod --include=dev --include=optional --include=peer --offline=false --audit=true --workspaces=null
+- Without reviewedRepo the command, directory and environment are unchanged
+
+### 2.5 `buildAuditWorkspace`
+
+```typescript
+buildAuditWorkspace(repoPath: string, manager: AuditableManager, manifestDir: string, parentDir?: string): AuditWorkspaceResult
+```
+
+**Parameters:**
+- `repoPath: string` — Reviewed repository
+- `manager: AuditableManager` — npm, pip, pipenv, poetry or cargo
+- `manifestDir: string` — Directory of the manager's project
+- `parentDir: string` _(optional)_ — Where the folder is created; never inside the repository
+
+**Returns:** `AuditWorkspaceResult` — A folder of checked data, or a refusal with a reason; a Python refusal carries the export's reason, such as a non-PyPI source
+
+### 2.6 `generatePipRequirementsExport`
+
+```typescript
+generatePipRequirementsExport(manifestDir: string, outDir: string): LockfileExportResult
+```
+
+**Parameters:**
+- `manifestDir: string` — Folder of requirements.txt
+- `outDir: string` — Audit folder to write to
+
+**Returns:** `LockfileExportResult` — Exact pins; with a refusal reason and no pins when requirements, an included or constraint file name a source other than PyPI
+
+**Postconditions:**
+- The transitive-dependency note is always recorded
+- Every pin is recorded as not audited when its source is not established as PyPI
+
+### 2.7 `collectDependencyAdvisories`
 
 ```typescript
 collectDependencyAdvisories(repoPath: string, targets: ReviewTargets): Promise<SecurityAdvisoryEvidence>
 ```
 
 **Parameters:**
-- `repoPath: string` — Reviewed repository; no program may use it as working directory or load a file from it
+- `repoPath: string` — Reviewed repository
 - `targets: ReviewTargets` — Review targets that decide which managers are covered
 
-**Returns:** `Promise<SecurityAdvisoryEvidence>` — Same shape as today; every manager or dependency entry that was not audited is named in unavailableSources or unresolvedDependencies
-
-**Errors:**
-- `Error` when Unchanged: only the first content-identity precondition failure propagates
-
-**Preconditions:**
-- repoPath is a registered repository
+**Returns:** `SecurityAdvisoryEvidence` — Matches, queried (clean) coordinates and gaps
 
 **Postconditions:**
-- No program is started for pnpm, yarn or go; each such manager and directory has an unavailableSources entry saying it was not audited and why, whether or not the targets cover it
-- For npm, pip, pipenv, poetry and cargo the coverage check runs before any program; an uncovered manager starts no program and records no configuredDestination
-- Every program is started with a private audit folder outside repoPath as cwd, never repoPath or a manifest directory
-- The audit folder holds only the checked data listed under AuditWorkspace and is removed after the manager is processed, on success and on failure
-- A manager whose audit folder cannot be built safely is not run and has an unavailableSources entry with the reason
-- Zero audited coordinates are never presented as clean: a manager with no usable input is reported as not audited
-- A repository with no covered runnable manager starts no package program at all
+- The clean inventory is read from the audited copy
+- A local, linked, git, off-registry or no-version npm package and a crate not from crates.io is listed as not verified and never clean
+- Matches, match > clean > unresolved precedence and contentStable keep their earlier meaning
 
-### 2.2 `resolveNpmRegistry`
+### 2.8 `computeContentIdentity`
 
 ```typescript
-resolveNpmRegistry(manager: 'npm', auditDir: string, env: NodeJS.ProcessEnv, auditLabel: string): Promise<string>
+computeContentIdentity(repoPath: string, targets: ReviewTargets): Promise<string>
 ```
 
 **Parameters:**
-- `manager: 'npm'` — Only npm is still asked for its registry
-- `auditDir: string` — Private audit folder used as cwd, holding the carried registry lines
-- `env: NodeJS.ProcessEnv` — Environment with no entry pointing into the reviewed repository
-- `auditLabel: string` — Label appended to the destination
+- `repoPath: string` — Reviewed repository
+- `targets: ReviewTargets` — Files whose bytes are hashed
 
-**Returns:** `Promise<string>` — The registry npm resolves in the audit folder, or the existing unknown text
-
-**Preconditions:**
-- auditDir is outside the reviewed repository
+**Returns:** `string` — Digest of HEAD, the target bytes and the registry-bearing lines of the project .npmrc beside each npm manifest or lockfile among the targets
 
 **Postconditions:**
-- The program runs in auditDir with env
-- A failure is reported as unknown, never as a guessed default
-
-### 2.3 `_setConfigGetForTests`
-
-```typescript
-_setConfigGetForTests(fn?: (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv) => Promise<ShellResult>): void
-```
-
-**Parameters:**
-- `fn: (argv, cwd, env) => Promise<ShellResult>` _(optional)_ — Replaces the registry lookup launch in tests; now also receives the environment
-
-**Returns:** `void` — No argument restores the real launch
-
-**Postconditions:**
-- Existing two-argument stubs remain assignable
-
-### 2.4 `pkgAuditTool`
-
-```typescript
-pkg_audit(input: { cwd?: string; manager?: Manager; requirementsPath?: string; noDeps?: boolean; reviewedRepo?: string }): ToolResult
-```
-
-**Parameters:**
-- `reviewedRepo: string` _(optional)_ — Absolute path of a repository whose content must not influence which program runs; it only tightens execution
-
-**Returns:** `ToolResult` — Unchanged result shape
-
-**Errors:**
-- `ToolResult failure` when The program is not found on the filtered search path
-- `ToolResult failure` when reviewedRepo is given and cwd resolves inside it; nothing is started
-
-**Postconditions:**
-- With reviewedRepo, the child environment has no relative PATH entry and no PATH entry whose real path is inside reviewedRepo, has PYTHONPATH, PYTHONHOME, NODE_PATH, NODE_OPTIONS and VIRTUAL_ENV removed, and sets PYTHONSAFEPATH=1
-- With reviewedRepo, npm is run with --package-lock-only and --ignore-scripts added
-- Without reviewedRepo the command, directory and environment are as today, apart from the pip-audit flag change in auditArgv
-
-### 2.5 `auditArgv`
-
-```typescript
-auditArgv(manager: Manager, opts?: { requirementsPath?: string; noDeps?: boolean; lockfileOnly?: boolean }): { argv: string[]; expectsJson: boolean; nonZeroOk: boolean }
-```
-
-**Parameters:**
-- `noDeps: boolean` _(optional)_ — Audit exactly the listed pins without invoking pip
-- `lockfileOnly: boolean` _(optional)_ — For npm, add --package-lock-only and --ignore-scripts
-
-**Returns:** `{ argv; expectsJson; nonZeroOk }` — Command to run
-
-**Postconditions:**
-- noDeps appends both --no-deps and --disable-pip to a pip-audit command
-- Without either option every command is unchanged
-
-### 2.6 `generateLockfileExport`
-
-```typescript
-generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir: string, outDir: string): LockfileExportResult
-```
-
-**Parameters:**
-- `manager: 'pipenv' | 'poetry'` — Which lockfile to read
-- `manifestDir: string` — Directory holding the lockfile, read as data
-- `outDir: string` — Audit folder that receives the generated requirements file
-
-**Returns:** `LockfileExportResult` — Generated file path, excluded entries and included names
-
-**Errors:**
-- `Error` when The lockfile cannot be read or parsed
-
-**Preconditions:**
-- outDir is outside the reviewed repository
-
-**Postconditions:**
-- Every written line is a package name of the allowed form followed by == and an exact version of the allowed form, with no whitespace, line break, option, path or address
-- Every entry that does not meet the form is recorded in unresolvedDependencies and not written
-
-### 2.7 `claudeReadOnlySessionArgs`
-
-```typescript
-claudeReadOnlySessionArgs(schema: StructuredSchema, modelArgs: readonly string[], capabilityPolicy?: 'write-sandboxed' | 'strict-read-analyze'): string[]
-```
-
-**Parameters:**
-- `capabilityPolicy: 'write-sandboxed' | 'strict-read-analyze'` _(optional)_ — Decides whether project and local settings are excluded
-
-**Returns:** `string[]` — Arguments for the claude session
-
-**Postconditions:**
-- For strict-read-analyze the arguments include --setting-sources user
-- For write-sandboxed the arguments are unchanged
-- A claude release that does not accept the flag fails the session; it is never retried without it
-
-### 2.8 `strictMcpConfig`
-
-```typescript
-strictMcpConfig(): { mcpServers: Record<string, { command: string; args: readonly string[]; env: Record<string, string> }> }
-```
-
-**Returns:** `mcpServers configuration` — Only the insrc analyze server
-
-**Postconditions:**
-- command is the running daemon's own Node executable path, not the bare name node
+- A change to a registry-bearing .npmrc line changes the digest; a change to any other line does not
+- The .npmrc is not required among the targets
 
 ## 3. Data model changes
 
-### 3.1 `AuditWorkspace` — new
+### 3.1 `LockfileExportResult` — field-add
 
-A per-manager private folder created under the insrc home temporary area, outside the reviewed repository, with owner-only permissions. If it would resolve inside the repository, the manager is not run. npm: needs package.json and package-lock.json in the manifest directory; writes a root package.json holding only name, version, dependencies, devDependencies, optionalDependencies, peerDependencies and overrides; writes the lockfile only after every package name and path in it has the allowed form (no absolute or parent path, no address used as a name); carries from a regular, non-symlink project .npmrc only registry and scoped registry lines whose value is a literal http or https address without variables or credentials; a registry line of any other form, or a section header, means npm is not run, so the audit never falls back to the public registry for a project that names another one. Python: a generated requirements file holding exact pins only; for plain pip they come from requirements.txt and the files it includes with -r; every other entry (range, marker, address, local path, option, editable) is recorded as unresolved, one note states that transitive dependencies were not resolved, and with no pin at all the manager is not run. cargo: needs Cargo.lock and writes only that file.
-
-**Call sites:**
-- `src/workflow/security-review/collect-dependency-advisories.ts:505-654`
-- `src/workflow/security-review/lockfile-export.ts:201-240`
-
-### 3.2 `PerManagerModeEntry` — invariant-change
-
-pnpm, yarn and go entries are always mode unsupported with no configuredDestination. Python entries report manifest-scoped instead of isolated-environment, because no environment is built any more. An unsupported entry carries a configuredDestination only when a destination was actually resolved.
+Optional refusal: why nothing was exported although the file pins versions.
 
 **Call sites:**
-- `src/workflow/security-review/collect-dependency-advisories.ts:40-60`
+- `src/workflow/security-review/lockfile-export.ts`
+- `src/workflow/security-review/audit-workspace.ts`
 
-### 3.3 `SecurityAdvisoryEvidence` — invariant-change
+### 3.2 `npmrcRegistryBinding` — new
 
-Shape unchanged. unavailableSources now also names every manager that is deliberately not run and every manager whose audit folder could not be built; unresolvedDependencies also names every excluded Python entry and the unresolved transitive dependencies of plain pip.
+New module src/workflow/security-review/npmrc-registry.ts: a function npmrcRegistryBinding(dir) returning the registry-bearing lines of the project .npmrc (registry settings, section headers, quoted names), a word for a file that is not an ordinary readable file, or undefined; used by computeContentIdentity.
 
 **Call sites:**
-- `src/workflow/security-review/collect-dependency-advisories.ts:505-654`
-- `src/workflow/security-review/dependency-sbom-evidence-provider.ts:24-35`
+- `src/workflow/security-review/content-identity.ts`
 
 ## 4. Error paths
 
 **Error cases**
 
-- **The private audit folder cannot be created, or its real path lies inside the reviewed repository** (recoverable)
-  - Detection: Creating the folder throws, or the real path of the new folder starts with the real path of the repository
-  - Response: Start no program for that manager; add an unavailableSources entry with the manager, directory and reason; record mode unsupported; continue with the next manager
-  - User impact: The report lists the manager as unverified coverage
-- **A lockfile or manifest is not valid JSON or TOML, or contains a package name or path of a form that is not allowed** (recoverable)
-  - Detection: Parsing throws, or a name or path fails the allowed-form check while the audit folder is built
-  - Response: Do not run the manager; record the reason, naming the first offending entry with its text shortened
-  - User impact: Unverified coverage with the reason
-- **The project .npmrc names a registry that cannot be carried over: a variable, credentials, another scheme, a section header, or the file is a symbolic link or not a regular file** (recoverable)
-  - Detection: The registry line parser rejects the line, or lstat shows the file is not a regular file
-  - Response: Do not run npm for that directory, so the dependency list is never sent to a different registry than the project names; record the reason without printing the line's value
-  - User impact: Unverified coverage; the user can audit that project by hand
-- **The program is missing from the filtered search path, for example because the only copy lies inside the reviewed repository** (recoverable)
-  - Detection: The launch reports a spawn error
-  - Response: Record the audit failure in unavailableSources; the registry lookup reports unknown; never fall back to the unfiltered search path
-  - User impact: Unverified coverage
-- **The audit program fails or times out, for example a private registry that needs credentials set only in the project file** (recoverable)
-  - Detection: pkg_audit returns no data, or output that the mapper cannot read
-  - Response: As today: an execution-failure or unparseable-output entry in unavailableSources
-  - User impact: Unverified coverage
-- **The installed claude release does not accept --setting-sources** (recoverable)
-  - Detection: The session process exits with an argument error
-  - Response: The existing session failure propagates; the session is not retried without the flag
-  - User impact: The security review does not run until the CLI is updated
-- **The audit folder cannot be removed after a manager is processed** (recoverable)
-  - Detection: Removal throws in the cleanup step
-  - Response: Log a warning with the folder path and keep the collected evidence
-  - User impact: A leftover folder holding copied dependency data under the insrc home folder
+- **The audit program, or the interpreter of its '#!' line, is missing from the filtered search path or leads into the reviewed repository** (recoverable)
+  - Detection: findReviewedProgram resolves each by real path and tests it with isInsideRepo
+  - Response: Nothing is started; pkg_audit fails with a message that names the program; the collector records the manager in unavailableSources
+  - User impact: That manager is reported not audited; no coordinate is reported clean
+- **pkg_audit is asked for protected mode with an unsupported manager, a Python manager without noDeps and requirements.txt in cwd, requirementsPath or noDeps for npm or cargo, or a cwd holding other files or an unreadable cwd** (recoverable)
+  - Detection: reviewedAuditRefusal reads the input and lists cwd before any launch
+  - Response: A failure that says nothing was started
+  - User impact: None for the collector, whose folders always match; a direct caller gets an explicit refusal
+- **npm's output omits packages because of a user setting** (recoverable)
+  - Detection: Not detectable from the output, so prevented: the flags --include=prod/dev/optional/peer --offline=false --audit=true --workspaces=null are on the command line
+  - Response: npm asks about every locked dependency
+  - User impact: None
+- **A lockfile entry is local, linked, git, off-registry, has no version, or a crate does not come from crates.io** (recoverable)
+  - Detection: readNpmLockfileInventory and the cargo inventory classify each entry from the audited copy
+  - Response: The entry is listed as not verified in unresolvedDependencies and is never a clean coordinate
+  - User impact: More not-verified packages than before
+- **Requirements, an included or constraint file, or a URL include name a package source other than PyPI** (recoverable)
+  - Detection: foreignSourceNotes scans every file reachable by -r and -c, in both line readings, for index, find-links and no-index options
+  - Response: No pin is exported; each pin and the source note are recorded; the export carries a refusal reason that the folder builder returns
+  - User impact: A Python project with a private index is reported not audited
+- **A registry line of the project .npmrc changes while an audit runs** (recoverable)
+  - Detection: computeContentIdentity run before and after the audit differs
+  - Response: contentStable is false
+  - User impact: The result is not accepted as stable
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
-| A repository with only pnpm, yarn or go projects | No package program is started; each project is listed as not audited with the reason; no coordinate is reported as clean |
-| An npm workspace with one root lockfile and member package.json files | The root directory is audited from the root manifest and lockfile and its results include workspace dependencies; each member directory that is detected without its own lockfile is listed as not audited, saying the directory has no package-lock.json |
-| A requirements.txt with only ranges, local paths or index options | pip-audit is not started; each entry is recorded as unresolved and the manager as not audited |
-| A requirements.txt mixing exact pins with a local path and an index option | Only the pins are audited; the other lines are recorded as unresolved, plus the note that transitive dependencies were not resolved |
-| A requirements.txt line with extras, a hash option or a trailing comment on an exact pin | The name and version are exported as a plain pin; extras and hashes are dropped |
-| A lockfile entry whose name or version holds a line break, a space, a path or an address | The entry is excluded and recorded; it adds no line to the generated requirements file |
-| An included -r file that resolves outside the repository | It cannot be a review target, so the manager is uncovered and nothing is run |
-| A daemon search path holding the reviewed repository's node_modules/.bin or virtual environment, as when the daemon was started from inside it | Those entries are removed for audit programs |
-| A repository carrying its own .claude settings with hooks and an apiKeyHelper | The reviewer session runs none of them; project instruction files are not loaded as session instructions but remain readable as files |
-| The same manager in several directories, some covered | Each directory gets its own folder, run and note, as today's per-directory entries |
+| Variable whose value names the repository, such as HOME inside it or a proxy address containing the repository path | The variable is dropped |
+| An npm alias in the lockfile (name field or npm: version) | Accounted under the installed package's name |
+| A requirements file whose only index option names https://pypi.org/simple | Pins are exported as before |
+| A project .npmrc holding only a credential for a host | It does not change the content identity and is not required among the targets |
+| A Cargo.lock holding a multi-line string, or a [[patch.unused]] table after the packages | No crate is reported clean for the first; the second does not rename a package |
+| A Pipfile.lock naming a non-PyPI source in _meta.sources | Only entries whose index names a PyPI source are exported |
 
 **Invariants to preserve**
 
-- The evidence stays read-only with the same shape, and every failure after the first content-identity check becomes an explicit entry rather than an exception [[c3]]
-- Dependency lookups go through the existing pkg_audit tool through the shared tool dispatcher with the bound connection execution [[c2]]
-- runShell's default behaviour is unchanged for its other callers [[c2]]
-- An uncovered or failed manager is never presented as clean: it is named in unavailableSources [[c3]]
-- A confirmed finding outranks a clean or unresolved report of the same coordinate, and contentStable still reflects the content identity and the post-audit coverage check [[c3]]
-- A security code pass starts only with a provider qualified for strict-read-analyze, with the same tool allowlist and MCP restriction as today [[c4]]
+- pkg_audit without reviewedRepo keeps its command, directory and environment [[c1]]
+- Matches, match > clean > unresolved precedence and contentStable keep their meaning [[c1]]
+- A manager that was not audited is never reported clean and has an unavailableSources entry [[c1]]
+- No note repeats an address, credential or .npmrc value [[c1]]
 
 ## 5. Test strategy
 
-**Test framework:** `node:test with node:assert/strict, run by the repository test coordinator (npm test) under Node 22`
+**Test framework:** `node:test run through tsx (npx tsx --test), as in the existing tests of the area`
 
 **Test levels**
 
-- **unit** — Prove what is launched, where and with what, through the existing test seams
-  - Subjects: `pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited`, `an uncovered npm manager starts no program and records no destination`, `every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment`, `the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure`, `a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value`, `a lockfile with a path or address used as a package name is not audited`, `a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note`, `a poetry or Pipfile lock entry with a line break or path in its name or version adds no line`, `no pin and missing lockfile cases are reported as not audited`, `an audit folder that would lie inside the repository starts nothing`, `auditArgv adds --disable-pip with --no-deps and the npm flags only when asked`, `pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository`, `claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path`
-- **integration** — Fail if a repository-supplied program runs when the real collector and the real tool run real processes; fake stand-in programs on a temporary search path record the working directory and environment so no network or installed manager is needed
-  - Subjects: `a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it`, `stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run`, `the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it`
-  - Fixtures: `temporary git repository with marker-writing settings files`, `marker-writing stand-in programs`
-- **live** — Establish behaviour with the real programs, gated by INSRC_LIVE_TESTS=1 and skipped when a program is missing; no marker may appear
-  - Subjects: `real npm audit from an audit folder against a local registry stand-in returns mapped results for a workspace lockfile and runs nothing from a hostile repository`, `real pip-audit with a repository pip package and a local-path requirement runs nothing`, `real pnpm and real current Yarn, when installed, are not started by the collector`, `real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json`
-  - Fixtures: `local registry stand-in server`, `isolated HOME and CLI configuration folder`
+- **unit** — Boundary, contract, mapping, identity and export behaviour with stand-in programs and temporary folders
+  - Subjects: `src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts: reviewedRepoEnvironment lists, findReviewedProgram provenance, protected-mode input contract, npm flags`, `src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts: inventory from the audited copy, not-verified npm and cargo entries, .npmrc registry binding in the identity`, `src/workflow/security-review/__tests__/lockfile-export.test.ts: non-PyPI sources in every form, PyPI index kept, Pipfile.lock sources`, `src/workflow/security-review/__tests__/content-identity.test.ts: existing identity behaviour unchanged`
+  - Fixtures: `temporary repository and tool folders`, `stand-in npm, pip-audit and cargo executables`
+- **integration** — The collector against a hostile repository leaves no marker
+  - Subjects: `src/workflow/security-review/__tests__/hostile-repository.test.ts`
+- **live** — Real npm 10 and 11, pip-audit, pnpm, Yarn and claude against a local registry stand-in and a hostile repository, with user settings that would make npm ask about less or nothing
+  - Subjects: `src/workflow/security-review/__tests__/hostile-repository.live.test.ts`, `src/workflow/security-review/__tests__/collect-dependency-advisories.live.test.ts`
+  - Fixtures: `INSRC_LIVE_TESTS=1`, `npm, pip-audit, pnpm, yarn, claude installed`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it`, `real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json`, `claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path` |
-| `ac2` | `pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited`, `no pin and missing lockfile cases are reported as not audited`, `a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value` |
+| `ac1` | `pkg-audit.test.ts: reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository`, `pkg-audit.test.ts: a program outside the repository that leads into it, or whose interpreter does, is not started` |
+| `ac2` | `pkg-audit.test.ts: with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data` |
+| `ac3` | `pkg-audit.test.ts: auditArgv adds --disable-pip with --no-deps and the npm flags only when asked`, `hostile-repository.live.test.ts: real npm audit from an audit folder against a local registry stand-in (npm 10 and 11)` |
+| `ac4` | `collect-dependency-advisories.test.ts: npm -- a local, linked, git or off-registry package is never clean`, `collect-dependency-advisories.test.ts: cargo -- a local, git or other-registry crate is never clean`, `collect-dependency-advisories.test.ts: the inventory is read from the audited copy, not from the project lockfile` |
+| `ac5` | `collect-dependency-advisories.test.ts: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is` |
+| `ac6` | `lockfile-export.test.ts: a package source other than PyPI, in any form or included file, stops every pin being exported`, `lockfile-export.test.ts: a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI` |
 
 ## 6. Migration
 
-**State before:** A security review runs npm, pnpm or yarn config lookups inside each detected manifest directory before the coverage check, runs the audit program of a covered manager inside that directory, passes a plain pip project's own requirements file to pip-audit, and starts the reviewer model session in the repository with its project and local settings loaded. Testing on 2026-12-01 showed repository code running through Yarn, pnpm, the Python audit and the reviewer session (s1 analyze bundles: symbol.locate, search.text, experiment).
+**State before:** After the first build of this Story (commit 5037d87c4): the audit environment drops a short list of variables and passes everything else on; the program is found by name on the filtered search path without checking where it leads; pkg_audit accepts any manager and requirements path in protected mode; npm leaves dependency-type selection to the user's settings; the clean inventory is read from the project lockfile after the audit and counts every locked package as clean; a Python pin from a private index is exported as a bare name and version; the project .npmrc is not part of the content identity (analyze bundle c1 and direct reading of the files at that commit).
 
-**State after:** Only npm, pip-family and cargo audits run, each from a private folder outside the repository with checked data and a filtered environment; pnpm, yarn and go are reported as not audited; the reviewer session loads user-level settings only and starts its analyze server with the daemon's own Node.
+**State after:** The audit environment is built from a list; the program and its interpreter are checked to lie outside the repository and that exact file is started; protected-mode pkg_audit accepts only supported managers and folders of audit data; npm asks about every dependency; the inventory comes from the audited copy and packages that were not checked are not verified rather than clean; no Python pin is exported when any file names a source other than PyPI; the registry lines of a project .npmrc are part of the content identity.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
 **Steps**
 
-1. Add the tightening options to the shared package audit tool: the reviewed-repository input, the npm lockfile-only flags and the pip-audit disable-pip flag — ↩ rollbackable
-2. Add audit folder construction with the data checks, including the checked Python pin export — ↩ rollbackable
-3. Switch the collector to run only the supported managers from audit folders, with the coverage check before any program, and to report the rest as unverified coverage — ↩ rollbackable
-4. Exclude project and local settings from the strict read-and-analyze reviewer session and start its analyze server with the daemon's Node path — ↩ rollbackable
-5. Update the existing unit and live tests whose expectations change, and add the tests that fail when a repository-supplied program runs — ↩ rollbackable
+1. Build the list-based environment and the program check, and use them for the audit and the npm registry lookup — ↩ rollbackable
+2. Restrict protected-mode pkg_audit to supported managers and folders of audit data, and add the npm include, offline, audit and workspaces flags — ↩ rollbackable
+3. Read the clean inventory from the audited copy and classify local, linked, git, off-registry and non-crates.io entries as not verified — ↩ rollbackable
+4. Add the registry lines of the project .npmrc to the content identity — ↩ rollbackable
+5. Refuse every Python pin when a requirements, included or constraint file or a Pipfile.lock names a source other than PyPI — ↩ rollbackable
 
-**Backward compat:** The evidence shape is unchanged. pkg_audit gains an optional input and callers that omit it see no change, except that a call passing noDeps now also disables pip; the collector is the only such caller. generateLockfileExport gains an output folder argument and has one caller. Reports change: pnpm, yarn and go projects move from an attempted audit to an explicit not-audited entry with no loss of results; plain pip projects lose transitive and range resolution; npm projects with project-level credentials or non-literal registry lines may become unverified; Python managers report manifest-scoped mode. The reviewer session no longer loads project instruction files or project settings. Other uses of the claude read-only session are unchanged. Nothing stored needs conversion.
+**Backward compat:** pkg_audit without reviewedRepo is unchanged. Content identities of repositories whose project .npmrc has registry-bearing lines next to an npm manifest or lockfile among the targets change once; a stored security review of such a repository no longer matches a recomputed identity and is run again. Results that earlier reported local, git or off-registry packages as clean now list them as not verified.
 
 ## 7. Alternatives considered
 
-### 7.1 a1: Clean audit folder with copied data only — **CHOSEN**
+### 7.1 a1: Built environment, checked program, honest inventory, registry-line identity — **CHOSEN**
 
-Run only managers whose results the collector can use, each from a private folder outside the repository holding checked copies of dependency data.
+Build the audit environment from a list, locate and check the program, accept only supported inputs, read the inventory from the audited copy and mark unchecked packages not verified, bind only the .npmrc registry lines to the content identity, and export no Python pin whose source is not PyPI.
 
-For npm, pip-family and cargo, build a private temporary folder outside the reviewed repository and write into it only checked dependency data: for npm a reduced root package.json, the lockfile after name checks and literal registry lines from the project .npmrc; for Python a generated requirements file of exact pins, audited with --no-deps --disable-pip; for cargo the Cargo.lock alone. Run the program with that folder as cwd, an environment with no entry pointing into the repository, and a program path outside the repository. Never run yarn, pnpm or go: the collector cannot map their results today. Start the reviewer model session with user-level settings only. Every manager or entry that is not audited is written to unavailableSources or unresolvedDependencies.
+reviewedRepoEnvironment builds the child environment from named variables; findReviewedProgram locates the program and its interpreter outside the repository and the caller starts that exact file; pkg_audit in reviewed mode validates manager, inputs and the folder content; npm gets explicit include/offline/audit/workspaces flags; the collector reads the inventory from the audited folder and reports local, linked, git, off-registry and non-crates.io packages as not verified; a new npmrc-registry module feeds computeContentIdentity; the Python export refuses all pins when any file names a source other than PyPI.
 
-### 7.2 a2: Hardening flags in the repository folder
+### 7.2 a2: Keep the deny list and document the limits
 
-Keep running every manager inside the repository and switch off each known execution setting with flags and environment variables.
+Leave the environment as a deny list, record the inherited-configuration and omitted-package gaps as explicit limits of the guarantee.
 
-Leave the working directory unchanged. Add environment variables and flags per program: ignore the Yarn path setting, ignore the pnpmfile, set the Python safe-path variable, add --disable-pip with sanitised requirements, and start the reviewer model session with user-level settings only. Resolve registry destinations the same way as today under the same switches.
+Keep removing the listed variables only, add no program check and no npm flags, and state in the design that user configuration and settings can still reduce what an audit asks about.
 
-**Rejected because:** Safe only for the execution settings someone has listed; testing found several independent mechanisms in current releases, and cargo and go behaviour cannot be established on this machine.
+**Rejected because:** Leaves false clean results under user settings such as offline=true; the project puts accuracy first and cost last.
 
-### 7.3 a3: Run no package manager
+### 7.3 a3: Make the project .npmrc a required review target
 
-Remove all dependency audit program launches and report every detected manager as unverified coverage.
+Add .npmrc to the npm closure so coverage and identity include it.
 
-Delete the config lookup and the pkg_audit dispatch from the collector, record every detected manager in unavailableSources as not audited, and start the reviewer model session with user-level settings only.
+Extend the closure files for npm with .npmrc when it names a registry, so it must be among the review targets and is hashed with them.
 
-**Rejected because:** Removes every advisory result and contradicts the approved dependency-advisory requirement, which asks for lookups through the existing pkg_audit tool.
+**Rejected because:** A literal credential in the .npmrc would be shown to the review models; the user chose to track only its registry lines (2026-12-02).
 
 ## 8. References
 
-- **[[c1]]** `analyze-bundle` `s1 symbol.locate: where the security review starts programs for dependency audit`
-- **[[c2]]** `analyze-bundle` `s1 usage.example: callers of the collector, the shell helper and the audit tool`
-- **[[c3]]** `analyze-bundle` `s1 data-model.trace: evidence shapes and output mappers`
-- **[[c4]]** `analyze-bundle` `s1 search.text: other programs started by the security review`
-- **[[c5]]** `step-output` `s1 experiment: which repository files execute code, tested on 2026-12-01`
-- **[[c6]]** `step-output` `s1 experiment: settings that stopped execution`
-- **[[c7]]** `analyze-bundle` `s1 test.locate: existing tests to extend`
+- **[[c1]]** `analyze-bundle` `insrc_analyze_step how-does-it-work over src/workflow/security-review, 2026-12-02`
+- **[[c2]]** `code` `src/daemon/tools/reviewed-repo-env.ts`
+- **[[c3]]** `code` `src/daemon/tools/builtins/pkg/index.ts`
+- **[[c4]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts`
+- **[[c5]]** `code` `src/workflow/security-review/lockfile-export.ts`
+- **[[c6]]** `code` `src/workflow/security-review/content-identity.ts`
+- **[[c7]]** `code` `src/workflow/security-review/npmrc-registry.ts`
+- **[[c8]]** `prior-artifact` `LLD-4070496962fd438d-s1 revision 1`
 
 ## 9. Open questions
 
-- Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?
-- The reviewer session program itself is still found on the daemon's unfiltered search path. This matters only if the daemon was started with a search path that points into the reviewed repository. Should the session get the same filtering later?
-
-## Resolved questions
-
-- `qbe0dc946` — Outside this Story: the general package tools (install, audit) and other claude read-only sessions, such as the build validation judge, still run inside repositories with project settings. Should a separate tracked item cover their use on untrusted repositories?
-  - **resolved**: One combined follow-up — User chose option A in chat: one combined tracked item covering install, audit and other Claude read-only sessions on untrusted repositories. _(2026-12-01T14:42:14.565Z)_
-- `qeb461c57` — The reviewer session program itself is still found on the daemon's unfiltered search path. This matters only if the daemon was started with a search path that points into the reviewed repository. Should the session get the same filtering later?
-  - **resolved**: Filter in a follow-up — User chose option B in chat: keep this Story unchanged for the reviewer program lookup, and add search-path filtering to the combined follow-up item, to be solved for every program the daemon starts, including git. _(2026-12-01T15:06:41.686Z)_
-
-## Citations
-
-- **[[c1]]** `analyze-bundle` `s1 symbol.locate: where the security review starts programs for dependency audit`
-- **[[c2]]** `analyze-bundle` `s1 usage.example: callers of the collector, the shell helper and the audit tool`
-- **[[c3]]** `analyze-bundle` `s1 data-model.trace: evidence shapes and output mappers`
-- **[[c4]]** `analyze-bundle` `s1 search.text: other programs started by the security review`
-- **[[c5]]** `step-output` `s1 experiment: which repository files execute code, tested on 2026-12-01`
-- **[[c6]]** `step-output` `s1 experiment: settings that stopped execution`
-- **[[c7]]** `analyze-bundle` `s1 test.locate: existing tests to extend`
+- dm1: npmrc-registry.ts and pkgAuditTool were not returned by the analyzer's index, so their call sites were read directly from the files.
+- ts1: The Story carries no acceptance criteria; ac1 to ac6 label the six changes of this revision.

@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: dated creation refuses a header only draft when intended document includes an empty body paragraph
+ok 1 - dated creation refuses a header only draft when intended document includes an empty body paragraph
+  ---
+  duration_ms: 13.215451
+  type: 'test'
+  ...
+# {"source":"\# Title\\n","serialized":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","headerOnly":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","intended":{"type":"doc","content":[{"type":"heading","attrs":{"id":"","level":1},"content":[{"type":"text","text":"Title"}]},{"type":"heading","attrs":{"id":"","level":2},"content":[{"type":"text","text":"2026-12-01"}]},{"type":"heading","attrs":{"id":"","level":3},"content":[{"type":"text","text":"2026-12-01T20:15:00.000+05:30"}]},{"type":"paragraph"}]},"roundTrip":false,"admission":{"allowed":false,"source":"\# Title\\n","draft":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","reason":"The draft does not preserve the intended editor document."},"explicitBreak":{"source":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n\\n<br />\\n","document":{"type":"doc","content":[{"type":"heading","attrs":{"id":"","level":1},"content":[{"type":"text","text":"Title"}]},{"type":"heading","attrs":{"id":"","level":2},"content":[{"type":"text","text":"2026-12-01"}]},{"type":"heading","attrs":{"id":"","level":3},"content":[{"type":"text","text":"2026-12-01T20:15:00.000+05:30"}]},{"type":"paragraph"}]},"matchesIntended":true,"admission":{"allowed":false,"source":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n\\n<br />\\n","reason":"This note contains markup without verified rich-editor preservation support. Use the text editor to edit it."}}}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 522.00653

@@ -1,0 +1,7 @@
+# S004 Task5 empty-body preflight
+
+Epic impact: S001(s1) exact source/intent proof is the blocking safety check; S002(s2) saved-only literal-source semantics remain; S003(s3) live Find and overridden timing failures remain.
+
+Task5 is not complete. Configured serialization drops a real empty paragraph following the timestamp heading. Independent verification correctly refuses the header-only result because it differs from the intended PM Doc. Explicit standard `<br />` reparses to the intended empty body, but source admission correctly refuses that unsupported markup today. Raw failed and characterization runs are retained; current safety regression preserves strict equality and empty-note support.
+
+Proposed governed correction: canonical representation for root empty body paragraphs through public shared schema configuration, paired with a closed standalone-marker source rule; no general HTML support, no equality exception, no note rewrite on open, no native verifier/protocol/identity/limit change. Existing empty documents and nested paragraph behavior must remain unchanged. HLD must explicitly permit this S001-owned compatibility repair before S004 implements it; LLD/PLAN must then be refreshed and approved. Old rich clients safely fall back for unsupported source; no destructive rollback rewrite. Existing saved-source search/preview and live rendered-text Find policies stay distinct and unchanged.

@@ -1,0 +1,35 @@
+{
+  "status": "design-blocked-not-a-passing-task",
+  "task": "s4/t5",
+  "taskIssue": 438,
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": [
+      "S001 exact intended-document proof correctly refuses dropped empty body; any representation repair needs governed permission because codec/source grammar remain S001-owned.",
+      "S002 saved-source preview/search policy retained; proposed marker is source content, not new metadata/index semantics.",
+      "S003 live text and inherited overridden timing failures unchanged."
+    ],
+    "sources": [
+      "S001/BUILD.md",
+      "S002/BUILD.md",
+      "S003/BUILD.md",
+      "S004/LLD.md"
+    ]
+  },
+  "observed": {
+    "codecSerialization": "Configured serializer omits intended empty paragraph; reparsed document lacks it.",
+    "independentRefusal": "The draft does not preserve the intended editor document.",
+    "explicitStandardBreak": "Standalone <br /> parses to the exact intended paragraph shape but is refused as unsupported source markup.",
+    "safety": "No equality/admission/host verifier change implemented; truly empty notes stay admitted."
+  },
+  "runs": [
+    "a2f8cbc6-c74f-4f26-998e-7f4164fcceb7",
+    "88a9f1bc-7942-4342-b007-27aaaef9c65f"
+  ],
+  "scope": "Bottom action not implemented; no creation acceptance pass claimed. HLD back-flow required before an S001-owned compatibility repair."
+}

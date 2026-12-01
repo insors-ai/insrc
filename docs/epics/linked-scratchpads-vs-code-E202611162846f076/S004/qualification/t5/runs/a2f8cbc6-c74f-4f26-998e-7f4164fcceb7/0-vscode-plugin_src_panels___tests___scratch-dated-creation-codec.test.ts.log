@@ -1,0 +1,35 @@
+TAP version 13
+# Subtest: empty dated body configured codec and independent source admission feasibility
+not ok 1 - empty dated body configured codec and independent source admission feasibility
+  ---
+  duration_ms: 15.143272
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts:1:489'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts:20:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# {"source":"\# Title\\n","draft":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","intended":{"type":"doc","content":[{"type":"heading","attrs":{"id":"","level":1},"content":[{"type":"text","text":"Title"}]},{"type":"heading","attrs":{"id":"","level":2},"content":[{"type":"text","text":"2026-12-01"}]},{"type":"heading","attrs":{"id":"","level":3},"content":[{"type":"text","text":"2026-12-01T20:15:00.000+05:30"}]},{"type":"paragraph"}]},"roundTrip":false,"sourceAdmission":{"allowed":true,"source":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n"},"admission":{"allowed":false,"source":"\# Title\\n","draft":"\# Title\\n\\n\#\# 2026-12-01\\n\\n\#\#\# 2026-12-01T20:15:00.000+05:30\\n","reason":"The draft does not preserve the intended editor document."}}
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 508.761343

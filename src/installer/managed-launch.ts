@@ -1,5 +1,6 @@
 /** Private startup frame shared by the wrapper and its exact child. */
 import { basename, dirname, join } from 'node:path';
+import type { PreparedCandidate } from './bundle.js';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { InstallationLocation, Target } from './contracts.js';
 import { parseLaunchAdmission } from './lifecycle-evidence.js';
@@ -22,6 +23,7 @@ export interface InstalledLaunch {
   readonly daemonEntry: string;
   readonly runtime: ResolvedPrivateRuntime;
   readonly migrationModule?: string;
+  readonly migrationCandidate?: PreparedCandidate;
 }
 
 const invalid = () => new InstallerError('managed-boot-invalid', 'Managed daemon startup requires the exact installed release, home and live launch admission');
@@ -82,5 +84,6 @@ export async function readInstalledLaunch(entry: string, entryRole: 'daemon' | '
 	assertRuntimeBinding(location, runtime);
 	const migrationModule = inventory.files.some(file => file.path === migrationHookEntry) ? join(release, migrationHookEntry) : undefined;
 	return { location, target, admission, reference: frame['reference'] as LiveAdmissionReference, daemonEntry, runtime,
-		...(migrationModule ? { migrationModule } : {}) };
+		...(migrationModule ? { migrationModule } : {}),
+		...(admission.purpose === 'migration' ? { migrationCandidate: candidate } : {}) };
 }

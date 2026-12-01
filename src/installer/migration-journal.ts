@@ -45,7 +45,7 @@ export interface MigrationJournal {
   admission: LaunchAdmission;
   fromReleaseId: string;
   revision: number;
-  status: 'running' | 'blocked' | 'validated';
+  status: 'running' | 'blocked' | 'closure-uncertain' | 'validated';
   hooks: JournalHook[];
   detail: string;
 }
@@ -99,8 +99,8 @@ function parseJournal(input: unknown, scope: MigrationJournalScope): MigrationJo
   const revision = value['revision'], status = value['status'], rows = value['hooks'], detail = value['detail'];
   if (value['schemaVersion'] !== 1 || value['fromReleaseId'] !== scope.fromReleaseId
     || typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0
-    || (status !== 'running' && status !== 'blocked' && status !== 'validated')
-    || typeof detail !== 'string' || Buffer.byteLength(detail) > maxDetailBytes || (status === 'blocked') !== (detail !== '')
+    || (status !== 'running' && status !== 'blocked' && status !== 'closure-uncertain' && status !== 'validated')
+    || typeof detail !== 'string' || Buffer.byteLength(detail) > maxDetailBytes || (status === 'blocked' || status === 'closure-uncertain') !== (detail !== '')
     || !Array.isArray(rows) || rows.length !== scope.hooks.length) throw invalid();
   let pending = false;
   const hooks = scope.hooks.map((hook, index): JournalHook => {
@@ -119,10 +119,31 @@ function parseJournal(input: unknown, scope: MigrationJournalScope): MigrationJo
   return { schemaVersion: 1, admission: scope.admission, fromReleaseId: scope.fromReleaseId, revision, status, hooks, detail };
 }
 
-export function readMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
+function journalRecord(scope: MigrationJournalScope): unknown | undefined {
   const directory = operationDirectory(scope.location, scope.admission.operationId);
-  const value = privateRecordIfPresent(join(directory, 'migration-journal.json'), maxJournalBytes);
+  return privateRecordIfPresent(join(directory, 'migration-journal.json'), maxJournalBytes);
+}
+
+export function readMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
+  const value = journalRecord(scope);
   return value === undefined ? undefined : parseJournal(value, scope);
+}
+
+/** Read a prior session only for an already admitted retry of this exact operation. */
+export function readPriorMigrationJournal(scope: MigrationJournalScope): MigrationJournal | undefined {
+  const value = journalRecord(scope);
+  if (value === undefined) return undefined;
+  const raw = (value as { admission?: unknown } | null)?.admission;
+  const prior = parseLaunchAdmission(raw, scope.location, raw as LaunchAdmission);
+  assertSameOperation(scope.admission, prior);
+  if (prior.controllerRevision >= scope.admission.controllerRevision || prior.sessionId === scope.admission.sessionId) throw invalid();
+  return parseJournal(value, { ...scope, admission: prior });
+}
+
+function assertSameOperation(current: LaunchAdmission, prior: LaunchAdmission): void {
+  if (prior.purpose !== 'migration' || prior.installationId !== current.installationId
+    || prior.operationId !== current.operationId || prior.candidateReleaseId !== current.candidateReleaseId
+    || prior.candidateInventorySha256 !== current.candidateInventorySha256) throw invalid();
 }
 
 export function initialMigrationJournal(scope: MigrationJournalScope): MigrationJournal {
@@ -132,6 +153,8 @@ export function initialMigrationJournal(scope: MigrationJournalScope): Migration
 }
 
 export function resumedMigrationJournal(scope: MigrationJournalScope, previous: MigrationJournal): MigrationJournal {
+  if (previous.status === 'closure-uncertain') throw new InstallerError('data-lease-release-uncertain',
+    'Previous hook resource closure is unconfirmed. Recover the affected data before retrying.');
   const hooks = previous.hooks.map(hook => hook.stage === 'run' || hook.stage === 'test'
     ? { ...hook, stage: 'check' as const } : hook);
   return { ...previous, admission: scope.admission, revision: previous.revision + 1, status: 'running', detail: '', hooks };
@@ -181,12 +204,7 @@ export function writeMigrationJournal(scope: MigrationJournalScope, lease: Daemo
   previous?: MigrationJournal, checkpoint?: (point: 'file-flushed' | 'replaced') => void): MigrationJournal {
   const directory = operationDirectory(scope.location, scope.admission.operationId);
   assertCurrent(scope, directory, lease);
-  if (previous) {
-    const prior = previous.admission;
-    if (prior.purpose !== 'migration' || prior.installationId !== scope.admission.installationId
-      || prior.operationId !== scope.admission.operationId || prior.candidateReleaseId !== scope.admission.candidateReleaseId
-      || prior.candidateInventorySha256 !== scope.admission.candidateInventorySha256) throw invalid();
-  }
+  if (previous) assertSameOperation(scope.admission, previous.admission);
   const oldScope = previous ? { ...scope, admission: previous.admission } : scope;
   const actual = readMigrationJournal(oldScope);
   if (canonicalJson(actual ?? null) !== canonicalJson(previous ?? null)) throw invalid();

@@ -134,6 +134,8 @@ export const ARTIFACT_WRITE_INVENTORY: readonly InventoryEntry[] = [
 	{ file: 'src/daemon/steps/build-step/handler.ts', class: 'non-artifact', via: 'raw', note: 'appends the input and output of each step call to its trace file' },
 	{ file: 'src/daemon/steps/workflow-step/handler.ts', class: 'non-artifact', via: 'raw', note: 'appends the input and output of each step call to its trace file' },
 	{ file: 'src/config/feedback.ts', class: 'non-artifact', via: 'raw', note: 'appends feedback entries to the configuration feedback file' },
+	{ file: 'src/workflow/security-review/audit-workspace.ts', class: 'non-artifact', via: 'raw', note: 'writes checked dependency data into a private temporary folder under the insrc home, removed after the audit' },
+	{ file: 'src/workflow/security-review/lockfile-export.ts', class: 'non-artifact', via: 'raw', note: 'writes the generated requirements file of exact pins into the audit folder, never an artifact' },
 	{ file: 'src/agent/providers/cli-provider.ts', class: 'non-artifact', via: 'raw', note: 'temporary prompt and schema files for the CLI subprocess' },
 	{ file: 'src/analyze/context/cache.ts', class: 'non-artifact', via: 'raw', note: 'analyze context cache' },
 	{ file: 'src/analyze/context/driver.ts', class: 'non-artifact', via: 'raw', note: 'analyze context scratch output' },

@@ -39,3 +39,7 @@ The original floor952.2/989.3ms failure remains unexplained. The bounded diagnos
 - docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-fix-evidence/manifest.json: all earlier diagnostics, failed native attempts and corrections; no historical capture replaced.
 
 Task11 real-VSIX byte/CSP/packaged-host-worker/36group audit and final human BUILD approval remain separate. Native qualification here is Linux only; OS IME-engine and native Windows/macOS qualification are not claimed.
+
+## Current blocker
+
+Both registered attempts passed their31mapped cases plus3reported live groups (TESTS22/d4c65d8ed andTESTS23/c53cde179). After both judge deadlines and late-outcome checks, BUILD remains at prior round20 with no matching new verdict. Task10is unaccepted and task11is unadmitted. The existing validation-framework defect at docs/standalone/make-build-validation-outcomes-retrievable-across-E20261130ccf85890/ISSUE.md needs separate human approval under the repository workflow; the approved S003 plan excludes implementing it here. Full qualification remains passed and unchanged.

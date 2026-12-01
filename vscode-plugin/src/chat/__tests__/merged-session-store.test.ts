@@ -1829,3 +1829,49 @@ test('createVerifiedStore (two windows): a fresh message appended to the retaine
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut75-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 1 };
+    // Case 1: B replays to a LONGER [q, new1, new2]; A appends message to its retained [q, old].
+    const winA = mkStore();
+    const s = winA.create('claude');
+    const retained = winA.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    winA.save(retained); // A: [q, old], last.len = 2
+    const winB = mkStore();
+    const freshB = winB.get(s.id)!;
+    winB.save({ ...freshB, transcript: [freshB.transcript[0]!, { role: 'assistant', text: 'new1', at: '2026-01-01T00:00:02.000Z' }, { role: 'assistant', text: 'new2', at: '2026-01-01T00:00:03.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    retained.transcript.push({ role: 'user', text: 'message', at: '2026-01-01T00:00:05.000Z' }); // index 2 < curLen 3
+    winA.save(retained);
+    let texts = (): string[] => createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new1', 'new2', 'message'], 'fresh append at index 2 survives a longer replay (tail starts at the object own last-saved length)');
+
+    // Case 2: cross-window append must not be hidden by the fast path.
+    const dir2 = mkdtempSync(join(tmpdir(), 'insrc-cut76-'));
+    try {
+      const root2 = join(dir2, 'local');
+      const mk2 = () => createVerifiedStore({ local: createFileChatSessionStore({ root: root2, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('g') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+      const a = mk2();
+      const s2 = a.create('codex');
+      const heldA = a.get(s2.id)!;
+      heldA.transcript.push(row('2026-01-01T00:00:00.000Z'));
+      a.save(heldA); // A saves [q], last.len = 1
+      const b = mk2();
+      b.append(s2.id, { role: 'assistant', text: 'B', at: '2026-01-01T00:00:02.000Z' }); // disk [q, B]
+      a.save(heldA); // A saves its retained [q] again — must reconcile B in
+      const t2 = createFileChatSessionStore({ root: root2, now }).get(s2.id)!.transcript.map((x) => (x as { text: string }).text);
+      assert.deepEqual(t2, ['hi', 'B'], 'the other window append is reconciled in, not hidden by the cached object');
+      assert.deepEqual(a.get(s2.id)!.transcript.map((x) => (x as { text: string }).text), ['hi', 'B'], 'reads through the wrapper agree');
+    } finally {
+      rmSync(dir2, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

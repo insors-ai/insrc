@@ -1132,7 +1132,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // sessions keep the O(1) path.
         const curMarkFast = cur?.observerCheckpoint?.replayFrom;
         const sessMarkFast = session.observerCheckpoint?.replayFrom;
-        if (cur === undefined || cur === session || (last !== undefined && last.dest === s && last.obj === session && curMarkFast === undefined && sessMarkFast === undefined)) {
+        // ... and the destination has not grown beyond this object's last save — another window's
+        // append since then must be reconciled in, not hidden by the cached object.
+        if (cur === undefined || cur === session || (last !== undefined && last.dest === s && last.obj === session && curMarkFast === undefined && sessMarkFast === undefined && cur.transcript.length <= last.len)) {
           // No destination copy, the supplied object IS the destination's own record, or it was
           // already reconciled and saved to this destination — nothing to redo: ordinary saves
           // stay O(1) instead of re-serializing the whole transcript.
@@ -1169,7 +1171,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           const curLen = cur.transcript.length;
           const tailFrom =
             last !== undefined && last.dest === s && last.obj === session
-              ? Math.max(curLen, m, Math.min(last.len, session.transcript.length))
+              ? Math.max(m, Math.min(last.len, session.transcript.length))
               : newerOrEqual(session, cur)
                 ? Math.max(curLen, m)
                 : session.transcript.length;

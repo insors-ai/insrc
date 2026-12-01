@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "c3c617d084be135f9ec6f0d761cf94c408dab8e5044ed7de94c851dc7b0fe9e0",
-        "at": "2026-12-01T19:19:00.490Z",
+        "number": 16,
+        "contentHash": "377634aff650a0117423faede03561de3b628c78a038207ddd45f4a56e80a71b",
+        "at": "2026-12-01T19:28:37.020Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T19:19:00.352Z",
+    "updatedAt": "2026-12-01T19:28:36.876Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 15
+    "revision": 16
   },
   "body": {
     "tasks": [
@@ -973,8 +973,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "e9388f77d",
-        "ranAt": "2026-12-01T19:19:00.352Z",
+        "commit": "515114e04",
+        "ranAt": "2026-12-01T19:28:36.876Z",
         "testsPassed": true,
         "tests": [
           {
@@ -990,6 +990,11 @@
               {
                 "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
                 "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
                 "result": "pass"
               }
             ],
@@ -1009,6 +1014,11 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
                 "title": "rollback qualification runs from a Git-free source snapshot",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1016,10 +1026,23 @@
         ],
         "files": [
           {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 293,
+            "titles": [
+              {
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1721,
+            "durationMs": 1665,
             "titles": [
               {
                 "title": "Milkdown lockfile pins one compatible dependency graph",
@@ -1044,7 +1067,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7482,
+            "durationMs": 7424,
             "titles": [
               {
                 "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",

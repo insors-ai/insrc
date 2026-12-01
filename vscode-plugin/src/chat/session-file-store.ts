@@ -288,7 +288,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    * changes it, so the object only ever appends its own new rows — and the fast path can tell
    * "no external writer since this object's last write" from "someone else appended".
    */
-  const tracked = new WeakMap<ChatSession, { count: number; bytes: number; mtimeMs: number }>();
+  const tracked = new WeakMap<ChatSession, { count: number; diskRows: number; bytes: number; mtimeMs: number }>();
   /** Per id: the object get() hands out, and the head's modification time when it was read or written. */
   const cache = new Map<string, { session: ChatSession; headMtimeMs: number }>();
   /** Per id: the rows file's size as this store last left or read it (after its own cut-back too). */
@@ -345,7 +345,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       }
       const session = sessionOf(head, rows);
       const rowsStat2 = fs.stat(p.rows);
-      tracked.set(session, { count: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
+      tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       cache.set(id, { session, headMtimeMs: headStat.mtimeMs });
@@ -442,7 +442,28 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // below is untouched.
     const p0 = paths(incoming.id);
     const existingHead = readHead(fs, p0.head);
-    const s = mergeActiveChatFields(incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
+    const incomingMark = incoming.observerCheckpoint?.replayFrom;
+    let s = mergeActiveChatFields(incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
+    // ISSUE-b16c94b48deb035a: a replayFrom marker persisted on the head is AUTHORITATIVE even for
+    // a copy that never carried the marker — legacy sessions save straight to this store, bypassing
+    // the reconciling wrapper, so the marker cannot be enforced there. Rows at/after the marker
+    // were replay-discarded; a marker-less copy must not resurrect them through the surplus-row
+    // append below, so it is cut at the marker (a shorter transcript whole-writes below). An explicit
+    // opts.replaceFrom stays authoritative over the persisted marker.
+    const headMark = (existingHead as ChatSession | undefined)?.observerCheckpoint?.replayFrom;
+    let markerCut = false;
+    if (opts?.replaceFrom === undefined && headMark !== undefined && incomingMark === undefined && s.transcript.length > headMark) {
+      // Rows in [headMark, lastSavedCount) are the stale pre-cut segment this object held at its
+      // last save — they are discarded. Rows beyond lastSavedCount are FRESH appends (the object
+      // grew since its last save) and survive the cut. An untracked object has no freshness
+      // baseline, so conservatively everything at/after the marker is cut.
+      const base = tracked.get(incoming)?.count;
+      if (base === undefined || base > headMark) {
+        const freshFrom = base === undefined ? s.transcript.length : Math.max(headMark, base);
+        s = { ...s, transcript: [...s.transcript.slice(0, headMark), ...s.transcript.slice(freshFrom)] };
+        markerCut = true;
+      }
+    }
     const p = paths(s.id);
     fs.mkdir(deps.root);
     const t = tracked.get(s);
@@ -456,12 +477,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // opts.replaceFrom — an authoritative replay replacement); and a tracked object whose rows
     // are on disk no longer (the head is gone or the rows file is shorter than this store left
     // it, as after an eviction), so that the session comes back complete.
+    // A markerCut reconciles instead of whole-writing: the cut object is shorter than its tracked
+    // count, but the rows file may legitimately hold POST-marker rows from another writer, and a
+    // whole-write of the cut object would delete them. The surplus-append below adds only what the
+    // cut object still holds that disk lacks.
     const whole =
-      t === undefined
+      !markerCut &&
+      (t === undefined
         ? headStat !== undefined || rowsStat !== undefined
         : s.transcript.length < t.count ||
           opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
-          (t.count > 0 && (headStat === undefined || onDisk < seen));
+          (t.count > 0 && (headStat === undefined || onDisk < seen)));
     let rowsOnDisk: number;
     if (whole) {
       // Whole-file writes persist the rows VERBATIM — multiplicity is part of the transcript.
@@ -479,7 +505,10 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const fast =
         t !== undefined && headStat !== undefined && rowsStat !== undefined && onDisk === t.bytes && rowsStat.mtimeMs === t.mtimeMs && s.transcript.length >= count;
       if (fast) {
-        rowsOnDisk = count + fresh.length;
+        // Physical rows = the rows actually on disk when this object last wrote/read them
+        // (diskRows — the object's own count may be SHORTER after a stale reconcile) plus the
+        // object's new rows, so head.rows never undercounts the physical file.
+        rowsOnDisk = t.diskRows + fresh.length;
         if (fresh.length > 0) fs.appendText(p.rows, rowLines(fresh));
       } else {
         // A rows file longer than THIS OBJECT last wrote/read (t.bytes): another writer appended
@@ -512,7 +541,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // Advanced as soon as the rows are on disk: a head write that fails below must not make the
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
-    tracked.set(s, { count: s.transcript.length, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
+    tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
     rowsSeen.set(s.id, rowsStatAfter?.size ?? 0);
     rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
@@ -537,7 +566,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       ...(run?.effort !== undefined ? { effort: run.effort } : {}),
       transcript: [],
     };
-    tracked.set(session, { count: 0, bytes: 0, mtimeMs: -1 });
+    tracked.set(session, { count: 0, diskRows: 0, bytes: 0, mtimeMs: -1 });
     return session;
   };
 

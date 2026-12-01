@@ -1286,3 +1286,74 @@ test('file store: an equal-byte external replacement is detected via mtime and n
   assert.ok(disk[1] === 'new' && disk.includes('z'), 'the external replacement is at its index and z appended after it');
   assert.deepEqual(cached, disk, 'cache matches disk exactly — the stale object was never cached (mtime change detected)');
 });
+
+test('file store: a persisted replayFrom marker on the head is authoritative over a marker-less copy — discarded rows are not resurrected by the surplus append', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old]
+  // Another writer replays from index 1 and persists the marker in the head: disk [q, new].
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 });
+  const headAfterCut = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };
+  assert.equal(headAfterCut.observerCheckpoint?.replayFrom, 1, 'fixture: the marker is persisted on the head');
+  // Legacy path: the marker-less retained copy saves [q, old, z] straight to the file store.
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' });
+  a.save(held);
+  const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk, ['q', 'new', 'z'], 'the persisted cut wins: old is NOT resurrected, only the post-cut suffix z appends');
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number; observerCheckpoint?: { replayFrom?: number } };
+  assert.equal(head.rows, 3, 'head.rows matches the physical disk');
+  assert.equal(head.observerCheckpoint?.replayFrom, 1, 'the marker stays persisted on the head');
+});
+
+test('file store: a marker-less copy cut at the persisted marker with nothing new keeps the other writer\'s post-marker rows intact', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old]
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 }); // disk [q, new], head marker replayFrom=1
+  a.save(held); // marker-less [q, old] cut at 1 -> [q]; reconcile must NOT whole-write over [q, new]
+  const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk, ['q', 'new'], 'the other writer\'s post-marker row survives the marker-less save');
+});
+
+test('file store: after a stale reconcile left the object shorter than disk, an unchanged save keeps head.rows at the PHYSICAL line count', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' });
+  a.save(held); // disk [q], tracked count 1
+  const b = mk();
+  b.append(s.id, { role: 'assistant', text: 'x', at: '2026-01-01T00:00:01.000Z' });
+  b.append(s.id, { role: 'assistant', text: 'y', at: '2026-01-01T00:00:02.000Z' }); // disk [q, x, y]
+  held.transcript.push({ role: 'assistant', text: 'y', at: '2026-01-01T00:00:02.000Z' }); // retained [q, y] — content-shorter than disk
+  a.save(held); // stale reconcile: surplus of [q, y] vs [q, x, y] is empty — disk stays [q, x, y]
+  let head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 3, 'fixture: head.rows is the physical 3 after the reconcile');
+  a.save(held); // unchanged save -> incremental fast path
+  head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 3, 'head.rows still counts the PHYSICAL lines on disk, not the retained object\'s shorter count');
+  assert.equal(rowsOnDisk(fake, s.id).length, 3, 'no rows were duplicated or dropped');
+});

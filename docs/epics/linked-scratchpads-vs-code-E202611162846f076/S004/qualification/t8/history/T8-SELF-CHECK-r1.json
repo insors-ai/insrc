@@ -1,0 +1,1618 @@
+{
+  "task": "s4/t8",
+  "status": "self-check passed; registered gate pending",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": {
+      "s1": "Reuses current native-adapter source/version/receipt/focus/selectionSend/SaveUndoRedo/recovery tests, configured and independent worker admission. No source ownership or protocol change. Full both-host native qualification is task10.",
+      "s2": "Current saved-source projection/title/raw body/3physical preview, store/delete/client and daemon cache/query/reconcile/worker tests pass; no unsaved list overlay or ranking change.",
+      "s3": "Current full projection/anchor/worker/viewport/marked/caption/CM/IME/modifier/canceled-reveal suites pass. Existing 1500ms performance misses remain disclosed failures, never promoted to pass."
+    },
+    "sources": [
+      ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
+      ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
+      ".insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
+      "S004/LLD.md",
+      "S004/PLAN.md"
+    ]
+  },
+  "uniqueFiles": 69,
+  "latestCounts": {
+    "tests": 312,
+    "pass": 312,
+    "fail": 0,
+    "skipped": 0
+  },
+  "latestResults": {
+    "vscode-plugin/src/chat/__tests__/scratch-host.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
+      "childId": "2ad03b97-8b59-4920-a8e4-a29633e9fe6f",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/0-vscode-plugin_src_chat___tests___scratch-host.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/chat/__tests__/scratch-store.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
+      "childId": "f138db76-ff25-4acc-a237-566085e97632",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/1-vscode-plugin_src_chat___tests___scratch-store.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 22,
+          "pass": 22,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts",
+      "childId": "adb7d1e8-3fc3-4372-9d9c-d0e4319c42cc",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/2-vscode-plugin_src_panels___tests___scratch-action-flush.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/chat/__tests__/scratch-list-client.test.ts",
+      "childId": "8977741c-22ae-4e55-8d8d-71107a7e355b",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/0-vscode-plugin_src_chat___tests___scratch-list-client.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts",
+      "childId": "4b9c502e-72d2-4e96-8d51-65af78821538",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/4-vscode-plugin_src_panels___tests___scratch-browser-validation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts",
+      "childId": "42dc875c-47e3-44f1-87d9-b8e7324476e8",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/5-vscode-plugin_src_panels___tests___scratch-candidate-workers.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts",
+      "childId": "3c579493-48f8-4604-8039-ecffdb0ff837",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/6-vscode-plugin_src_panels___tests___scratch-candidate.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-card.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-card.test.ts",
+      "childId": "5fbf2208-ba1d-43d3-9b8a-22d81992f320",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/7-vscode-plugin_src_panels___tests___scratch-card.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts",
+      "childId": "f1d653ee-0189-4983-9b73-bf16bc01cd58",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/8-vscode-plugin_src_panels___tests___scratch-concurrent-validation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts",
+      "childId": "6bf375fd-4d5e-4547-90ca-b1877708278c",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/9-vscode-plugin_src_panels___tests___scratch-concurrent-workers.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+      "childId": "e27b57ec-fbd8-4390-a19c-7aa0381de2a3",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/10-vscode-plugin_src_panels___tests___scratch-dated-creation-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+      "childId": "a6b8a058-5a57-4e1a-b264-de9c8f607af0",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/11-vscode-plugin_src_panels___tests___scratch-dated-creation-codec.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+      "childId": "a47c23f7-4c9e-4ac1-89e0-89729b412408",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/3-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts": {
+      "run": "85f4d1ca-a660-47d5-9d8d-501ee880de9d",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+      "childId": "7178b46f-ce2a-4991-96e8-72373b97d75d",
+      "log": ".insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/0-vscode-plugin_src_panels___tests___scratch-dated-cross-story.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+      "childId": "7903bf90-94a2-4a92-828e-60ccf2f1ea54",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/14-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+      "childId": "57754c78-582e-467f-ac9d-8f38dffe4b56",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/15-vscode-plugin_src_panels___tests___scratch-dated-guard.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+      "childId": "52da2b25-0919-4841-b877-64d4f8de7521",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/16-vscode-plugin_src_panels___tests___scratch-dated-model.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+      "childId": "a6c661de-35b8-4b33-8091-58e1bdb083c6",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/17-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+      "childId": "e89d990c-5d73-4720-9047-dcb36c53cbc3",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/18-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+      "childId": "39569812-23d4-44b6-954d-0c36a5d05d1f",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/12-vscode-plugin_src_panels___tests___scratch-dated-creation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts",
+      "childId": "d75dc623-5678-4c75-8ebc-0bc794687aa6",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/20-vscode-plugin_src_panels___tests___scratch-editor-admission.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+      "childId": "20049400-346c-470c-89a0-2333fa6a73f0",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/19-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts",
+      "childId": "b17cf592-f4b8-4e57-bfc5-363a22e55bb6",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/22-vscode-plugin_src_panels___tests___scratch-editor-migration.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts",
+      "childId": "9a8ba76b-b3da-48c9-b9dc-9c7e472faed1",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/21-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+      "childId": "6160aff8-e13e-4e08-ae3c-25f1113df564",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/24-vscode-plugin_src_panels___tests___scratch-editor-pane.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts",
+      "childId": "9a1f8349-9a32-4e94-bb9e-ad48358065a4",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/25-vscode-plugin_src_panels___tests___scratch-editor-production-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts",
+      "childId": "74057eef-30ad-49f7-b979-04b86260eb21",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/26-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts",
+      "childId": "78bcbb5f-19d1-4910-8538-d4d3dd9409d2",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/27-vscode-plugin_src_panels___tests___scratch-editor-queue.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+      "childId": "27df59fc-0d7b-4a72-823f-37f104f53cbb",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/28-vscode-plugin_src_panels___tests___scratch-editor-recovery.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+      "childId": "0b29f47f-17f7-497c-9c7c-f514e5771633",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/23-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 39,
+          "pass": 39,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts",
+      "childId": "f3b2c14e-a5c5-49f7-88ea-8889e75f1b86",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/30-vscode-plugin_src_panels___tests___scratch-failure-controls.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
+      "childId": "93eca86a-417b-47ea-9f37-dea69c262e1b",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/31-vscode-plugin_src_panels___tests___scratch-find-anchor.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+      "childId": "eab20d97-a22a-4ebb-b21b-f27f84f7159e",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/32-vscode-plugin_src_panels___tests___scratch-find-client.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts",
+      "childId": "e961901c-b995-40e6-950f-3a37ad73bd69",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/33-vscode-plugin_src_panels___tests___scratch-find-code-viewport.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+      "childId": "6b61c552-e8f9-4231-93d0-7016b954c329",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/29-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+      "childId": "e8f120b5-8d42-4080-814a-e1683c0679db",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/34-vscode-plugin_src_panels___tests___scratch-find-code.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts",
+      "childId": "4ec0346d-fb5d-449b-8e52-b0fa3bf4f2f6",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/36-vscode-plugin_src_panels___tests___scratch-find-contracts.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+      "childId": "91879f9a-6b54-4871-9d9b-b56a5a9403af",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/37-vscode-plugin_src_panels___tests___scratch-find-pane.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": {
+      "run": "85f4d1ca-a660-47d5-9d8d-501ee880de9d",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+      "childId": "e3b20e1d-2a89-41ba-882d-98dcd4c71ad8",
+      "log": ".insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/1-vscode-plugin_src_panels___tests___scratch-find-consolidated.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+      "childId": "00e6fdc5-27b7-4b54-b9d2-30162c753229",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/39-vscode-plugin_src_panels___tests___scratch-find-projection.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+      "childId": "c49fe8dd-8d64-4d31-8ca3-5c790d584c36",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/40-vscode-plugin_src_panels___tests___scratch-find-view.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
+      "childId": "a392c884-3ba2-404f-958a-5ca32785666b",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/41-vscode-plugin_src_panels___tests___scratch-find-worker.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+      "childId": "5ede9228-da6d-4fc9-af1b-1328f0ebaab7",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/38-vscode-plugin_src_panels___tests___scratch-find-production.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts",
+      "childId": "856c33d4-acd4-495c-94d4-fa186f677cf1",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/42-vscode-plugin_src_panels___tests___scratch-host-validation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts",
+      "childId": "780fa930-b686-45d7-8dab-41bca312c3f0",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/44-vscode-plugin_src_panels___tests___scratch-idle-validation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+      "childId": "37999bad-3ff4-4d0c-843e-ee83aba9813e",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/45-vscode-plugin_src_panels___tests___scratch-list-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts",
+      "childId": "61f2b3ac-ed6c-40b7-a784-960b7ce13159",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/46-vscode-plugin_src_panels___tests___scratch-list-native-services.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts",
+      "childId": "e0589f67-e906-4526-89a2-7a836de0086c",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/47-vscode-plugin_src_panels___tests___scratch-list-performance-data.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
+      "childId": "d9f2a70a-914f-48a2-9a6e-0f23c8ff840c",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/43-vscode-plugin_src_panels___tests___scratch-idle-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+      "childId": "af7bda09-d164-41cd-b6d8-08b2144bfaf0",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/49-vscode-plugin_src_panels___tests___scratch-native-observer.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts",
+      "childId": "022b40fb-9765-44fe-a262-d9e7cf0926a5",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/50-vscode-plugin_src_panels___tests___scratch-panel.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts",
+      "childId": "222079ea-3742-44af-a3ad-f03ca99f047b",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/51-vscode-plugin_src_panels___tests___scratch-refresh.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts",
+      "childId": "a7b5139e-b1d1-4bb5-abee-20071b3cee31",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/52-vscode-plugin_src_panels___tests___scratch-review-regressions.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
+      "childId": "18f8cb64-798c-41ca-8cc1-0e99d4664295",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/53-vscode-plugin_src_panels___tests___scratch-text-serialization.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
+      "childId": "b7e8609b-5459-490c-931b-c6b5e71de5b6",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/54-vscode-plugin_src_panels___tests___scratch-validation.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts": {
+      "run": "287cd97b-33a4-4480-a927-f112316f01ff",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts",
+      "childId": "ade505eb-f081-45f2-aea1-7f3764a419cc",
+      "log": ".insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/48-vscode-plugin_src_panels___tests___scratch-markdown.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/287cd97b-33a4-4480-a927-f112316f01ff/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts": {
+      "run": "85f4d1ca-a660-47d5-9d8d-501ee880de9d",
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts",
+      "childId": "aa650065-70e0-4fa8-b049-1d82c5fb2a18",
+      "log": ".insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/0-vscode-plugin_src_panels___tests___scratch-editor-assets.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/85f4d1ca-a660-47d5-9d8d-501ee880de9d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/daemon/__tests__/scratchpad-list-rpc.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/daemon/__tests__/scratchpad-list-rpc.test.ts",
+      "childId": "e5d0a236-077a-417e-9c09-edea9a866825",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/0-src_daemon___tests___scratchpad-list-rpc.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/daemon/threads/__tests__/scratchpad-index-worker.test.ts",
+      "childId": "c2303cb8-3f4c-40fb-91b6-a677cd7804ce",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/0-src_daemon_threads___tests___scratchpad-index-worker.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/ingest-worker.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/ingest-worker.test.ts",
+      "childId": "ea89300d-19b1-4cf9-8c1e-03672fe519fc",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/2-src_scratchpads___tests___ingest-worker.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/projection.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/projection.test.ts",
+      "childId": "dcbe7cf4-9792-4cdd-aacb-a1b8fff69ed1",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/3-src_scratchpads___tests___projection.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/query-service.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/query-service.test.ts",
+      "childId": "0b62eb1d-0c29-457c-a058-6ea7ded17906",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/4-src_scratchpads___tests___query-service.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/query.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/query.test.ts",
+      "childId": "5a5deb63-4c3c-4149-bb19-fb90f2771ebd",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/5-src_scratchpads___tests___query.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/daemon/threads/__tests__/scratchpad-query-workers.test.ts",
+      "childId": "9f35992b-ba42-4924-9dde-6371a0b0c331",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/1-src_daemon_threads___tests___scratchpad-query-workers.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/store.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/store.test.ts",
+      "childId": "62b85e22-3c29-4dd9-acac-d40bd5a31169",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/7-src_scratchpads___tests___store.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/shared/__tests__/scratchpad-files.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/shared/__tests__/scratchpad-files.test.ts",
+      "childId": "025c5bb7-ec9d-41b6-9858-3c11e5e7f2c1",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/8-src_shared___tests___scratchpad-files.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/shared/__tests__/scratchpad-identity.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/shared/__tests__/scratchpad-identity.test.ts",
+      "childId": "675c4157-9bff-4dfd-a949-13b89f0d91b1",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/9-src_shared___tests___scratchpad-identity.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/shared/__tests__/scratchpad-list.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/shared/__tests__/scratchpad-list.test.ts",
+      "childId": "0dde875f-1758-41f1-8462-a4f9a572186b",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/10-src_shared___tests___scratchpad-list.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "src/scratchpads/__tests__/reconcile.test.ts": {
+      "run": "b2d61bb8-56a2-457b-bc40-627631266515",
+      "file": "src/scratchpads/__tests__/reconcile.test.ts",
+      "childId": "043a6075-4b5f-47e4-a753-7053b4c417b0",
+      "log": ".insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/6-src_scratchpads___tests___reconcile.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/b2d61bb8-56a2-457b-bc40-627631266515/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  },
+  "sources": {
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
+    "vscode-plugin/src/panels/scratch-editor-provider.ts": "f716057948724ef79acad7c1ec3d7a6ed6c9067e016a754bc77974dcd55cce8a",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "b92dc98452e5e2d0f45b807f758c7e524560bbcb2b059264adc6ad866555d52c",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "054b8d130f2f1f8295c56babbac5aaa32e3f9b2f96ac9de95938fa3d50dc100a",
+    "vscode-plugin/src/panels/scratch-panels.ts": "31cd1bdba479de7c3762fef24e0ab2b2928b85fc2390c1f3b72975cc55a7991c",
+    "vscode-plugin/src/panels/scratch-dated-model.ts": "46f3257d1f0fb46f5df716ffaf343a2364a2c58e47ae181d45e101524ff97639",
+    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "159c3ce240a3f4b60a8aa234b9b921dd869d7344a2aea82fb618a8214bafbc44",
+    "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
+    "vscode-plugin/src/panels/scratch-idle-validation.ts": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
+    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aceffd148c9c387b5c7cc8e7823bb8db368302dd673d0ba884350bb8fcb61ca2",
+    "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",
+    "vscode-plugin/src/panels/scratch-markdown.ts": "3dac9141147ba75f957aa32b21db2481a5b689134f47bdbc574945486a7c7f1f",
+    "vscode-plugin/src/panels/scratch-dated-guard.ts": "e747b4a7ef1c1634f8f77b54e4633b739a725ceaed56359e1c19eb139872cb6d",
+    "vscode-plugin/src/panels/scratch-dated-projection.ts": "aa369250252d00f605430bcd7dce82ad83104e92a30c645bb3b1f083c662091d",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
+    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "ab623bc1efb57faaa326fb0c87a8c78b3fe0bdda6e1a71efd482f419cc6aa35b",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "3554ab19b954db452eae1ca558c5343dc3bd16b94c534a292f6a0bdace87fa82",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
+    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
+    "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
+    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434",
+    "vscode-plugin/src/panels/scratch-list-webview.ts": "25a44599c6dfb618db2d0cd028a95a560043433e477140be535768eb11fe8345",
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "401408c0a0b4dc8c8241672f8025eda3d5cecdabfbe7abd3d631882b99885274",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "d6fc0383de9843eea45e239a8c23f2bdd45b99b5f3e73d4e85945ce7b4ca85dc",
+    "vscode-plugin/src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "a5871fba3c8ce028fbfcb9e97befdfa3ac3865a4c9bf15f961080aaf89c39cd8",
+    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
+    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+    "vscode-plugin/src/panels/scratch-list-view.ts": "6d98d9c5068e7145538f9b4909f78619eb6b31eaaf9d36ca8acd12555acd746a",
+    "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "52a4d4d058a8dac9a4c471a8bdcc94bd2acf01c88fbf365819bd03360bbe37b9",
+    "vscode-plugin/src/panels/scratch-presentation-transaction.ts": "bd79ee51bd7508c8a3a6a5f8d0169c4af3be46b69db3792beb8e3d3fceb4a2ba",
+    "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
+    "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
+    "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
+    "src/scratchpads/query.ts": "b1f55cc18b13222502f7649e1090272aa3843e1eb8553b9094e54673b37b5904",
+    "src/scratchpads/projection.ts": "d66b3271153ffdc4a3a89fd9203dab9286cf64624fa3160be73a3e45c4615282",
+    "src/scratchpads/query-service.ts": "e2c179c7fe794f8df2a531a8f5043db8cdffbe3608fdc89bac3bc87148635746",
+    "src/scratchpads/reconcile.ts": "98507c633e36f98fe21a7643ef43cf9b6fcdc35b1035f9e686fc2827b01e49eb",
+    "src/scratchpads/store.ts": "3b1ce15be7e1cee38162c76ca458599e500bb4802a0d4e77c345c9a198d36072",
+    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371"
+  },
+  "newChecks": [
+    "Configured and independent native grammar verify canonical empty paragraph source, LF/CRLF original timestamps, unchanged legacy mark text and hostile HTML refusal.",
+    "Full live Find projects empty paragraphs without literal <br />, includes original timestamp and legacy body.",
+    "Saved projection retains original H1 and first3physical date/blank/timestamp lines; full raw body remains searchable including marker beyond preview.",
+    "Unicode 128character ellipsis cap retains complete semantic title."
+  ],
+  "testCorrections": [
+    "Native source edit check initially omitted required expectedDocument argument; corrected to actual independent parsed intended document, retaining equality guard.",
+    "Consolidated regression originally observed synchronous status mutation before reveal completion. Adapter is asynchronous; test now observes real reveal-complete diagnostic and retains identical source-cancel/read-only-refresh/scroll/IME/modifier assertions."
+  ],
+  "otherAttempts": [
+    "Initial command used default newer Node and coordinator refused before build; relaunched under required Node22.22.1. No tests credited for refused invocation."
+  ],
+  "limits": [
+    "No native timing claimed for browser/unit results. Both-host real-input/accessibility lifecycle is task10; original fullbound native performance and dense dated qualification is task11.",
+    "Historical source-bound S001/S003/S004 audit manifests left intact; affected final source/package/native binding remains tasks9\u201311.",
+    "Automated review endpoints unavailable; no call made.",
+    "LLD companion tracker attachment metadata remains unavailable; committed companion files retained."
+  ]
+}

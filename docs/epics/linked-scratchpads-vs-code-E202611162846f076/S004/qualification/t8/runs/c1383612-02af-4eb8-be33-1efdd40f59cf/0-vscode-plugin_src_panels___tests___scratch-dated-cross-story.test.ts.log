@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: dated empty paragraphs retain source authority and rendered Find excludes their raw marker
+ok 1 - dated empty paragraphs retain source authority and rendered Find excludes their raw marker
+  ---
+  duration_ms: 45.807668
+  type: 'test'
+  ...
+# Subtest: saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text
+ok 2 - saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text
+  ---
+  duration_ms: 11.351367
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 596.189239

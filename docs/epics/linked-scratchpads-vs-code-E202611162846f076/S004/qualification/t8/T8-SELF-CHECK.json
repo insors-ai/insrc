@@ -1,6 +1,6 @@
 {
   "task": "s4/t8",
-  "status": "self-check passed; registered gate pending",
+  "status": "Affected current-runtime self-check passed; registered gate2 pending",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -21,14 +21,80 @@
       "S004/PLAN.md"
     ]
   },
-  "uniqueFiles": 69,
-  "latestCounts": {
+  "sources": {
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
+    "vscode-plugin/src/panels/scratch-editor-provider.ts": "f716057948724ef79acad7c1ec3d7a6ed6c9067e016a754bc77974dcd55cce8a",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "b92dc98452e5e2d0f45b807f758c7e524560bbcb2b059264adc6ad866555d52c",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "054b8d130f2f1f8295c56babbac5aaa32e3f9b2f96ac9de95938fa3d50dc100a",
+    "vscode-plugin/src/panels/scratch-panels.ts": "31cd1bdba479de7c3762fef24e0ab2b2928b85fc2390c1f3b72975cc55a7991c",
+    "vscode-plugin/src/panels/scratch-dated-model.ts": "46f3257d1f0fb46f5df716ffaf343a2364a2c58e47ae181d45e101524ff97639",
+    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "159c3ce240a3f4b60a8aa234b9b921dd869d7344a2aea82fb618a8214bafbc44",
+    "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
+    "vscode-plugin/src/panels/scratch-idle-validation.ts": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
+    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aceffd148c9c387b5c7cc8e7823bb8db368302dd673d0ba884350bb8fcb61ca2",
+    "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",
+    "vscode-plugin/src/panels/scratch-markdown.ts": "3dac9141147ba75f957aa32b21db2481a5b689134f47bdbc574945486a7c7f1f",
+    "vscode-plugin/src/panels/scratch-dated-guard.ts": "e747b4a7ef1c1634f8f77b54e4633b739a725ceaed56359e1c19eb139872cb6d",
+    "vscode-plugin/src/panels/scratch-dated-projection.ts": "aa369250252d00f605430bcd7dce82ad83104e92a30c645bb3b1f083c662091d",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
+    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "ab623bc1efb57faaa326fb0c87a8c78b3fe0bdda6e1a71efd482f419cc6aa35b",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "3554ab19b954db452eae1ca558c5343dc3bd16b94c534a292f6a0bdace87fa82",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
+    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
+    "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
+    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434",
+    "vscode-plugin/src/panels/scratch-list-webview.ts": "25a44599c6dfb618db2d0cd028a95a560043433e477140be535768eb11fe8345",
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "3abc1026c31305edb87badffc376aa3b014497f5e09ca61b6623e56363a2b96f",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "65ff7ea66d9f0874ef67600340290f82a4087207789609f69b4325c43c068b36",
+    "vscode-plugin/src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "a5871fba3c8ce028fbfcb9e97befdfa3ac3865a4c9bf15f961080aaf89c39cd8",
+    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
+    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+    "vscode-plugin/src/panels/scratch-list-view.ts": "6d98d9c5068e7145538f9b4909f78619eb6b31eaaf9d36ca8acd12555acd746a",
+    "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "52a4d4d058a8dac9a4c471a8bdcc94bd2acf01c88fbf365819bd03360bbe37b9",
+    "vscode-plugin/src/panels/scratch-presentation-transaction.ts": "bd79ee51bd7508c8a3a6a5f8d0169c4af3be46b69db3792beb8e3d3fceb4a2ba",
+    "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
+    "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
+    "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
+    "src/scratchpads/query.ts": "b1f55cc18b13222502f7649e1090272aa3843e1eb8553b9094e54673b37b5904",
+    "src/scratchpads/projection.ts": "d66b3271153ffdc4a3a89fd9203dab9286cf64624fa3160be73a3e45c4615282",
+    "src/scratchpads/query-service.ts": "e2c179c7fe794f8df2a531a8f5043db8cdffbe3608fdc89bac3bc87148635746",
+    "src/scratchpads/reconcile.ts": "98507c633e36f98fe21a7643ef43cf9b6fcdc35b1035f9e686fc2827b01e49eb",
+    "src/scratchpads/store.ts": "3b1ce15be7e1cee38162c76ca458599e500bb4802a0d4e77c345c9a198d36072",
+    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475",
+    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371"
+  },
+  "newChecks": [
+    "Configured and independent native grammar verify canonical empty paragraph source, LF/CRLF original timestamps, unchanged legacy mark text and hostile HTML refusal.",
+    "Full live Find projects empty paragraphs without literal <br />, includes original timestamp and legacy body.",
+    "Saved projection retains original H1 and first3physical date/blank/timestamp lines; full raw body remains searchable including marker beyond preview.",
+    "Unicode 128character ellipsis cap retains complete semantic title."
+  ],
+  "testCorrections": [
+    "Native source edit check initially omitted required expectedDocument argument; corrected to actual independent parsed intended document, retaining equality guard.",
+    "Consolidated regression originally observed synchronous status mutation before reveal completion. Adapter is asynchronous; test now observes real reveal-complete diagnostic and retains identical source-cancel/read-only-refresh/scroll/IME/modifier assertions."
+  ],
+  "otherAttempts": [
+    "Initial command used default newer Node and coordinator refused before build; relaunched under required Node22.22.1. No tests credited for refused invocation."
+  ],
+  "limits": [
+    "No native timing claimed for browser/unit results. Both-host real-input/accessibility lifecycle is task10; original fullbound native performance and dense dated qualification is task11.",
+    "Historical source-bound S001/S003/S004 audit manifests left intact; affected final source/package/native binding remains tasks9\u201311.",
+    "Automated review endpoints unavailable; no call made.",
+    "LLD companion tracker attachment metadata remains unavailable; committed companion files retained."
+  ],
+  "baseHistoricalCounts": {
     "tests": 312,
     "pass": 312,
     "fail": 0,
     "skipped": 0
   },
-  "latestResults": {
+  "baseHistoricalResults": {
     "vscode-plugin/src/chat/__tests__/scratch-host.test.ts": {
       "run": "287cd97b-33a4-4480-a927-f112316f01ff",
       "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
@@ -1548,71 +1614,25 @@
       }
     }
   },
-  "sources": {
-    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
-    "vscode-plugin/src/panels/scratch-editor-provider.ts": "f716057948724ef79acad7c1ec3d7a6ed6c9067e016a754bc77974dcd55cce8a",
-    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "b92dc98452e5e2d0f45b807f758c7e524560bbcb2b059264adc6ad866555d52c",
-    "vscode-plugin/src/panels/scratch-find-client.ts": "054b8d130f2f1f8295c56babbac5aaa32e3f9b2f96ac9de95938fa3d50dc100a",
-    "vscode-plugin/src/panels/scratch-panels.ts": "31cd1bdba479de7c3762fef24e0ab2b2928b85fc2390c1f3b72975cc55a7991c",
-    "vscode-plugin/src/panels/scratch-dated-model.ts": "46f3257d1f0fb46f5df716ffaf343a2364a2c58e47ae181d45e101524ff97639",
-    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
-    "vscode-plugin/src/panels/scratch-editor-native.ts": "16280de9deeb8768f634d7b07dd641523c21b2b46d71b791f1bf353d4f1d73eb",
-    "vscode-plugin/src/panels/scratch-find-view.ts": "159c3ce240a3f4b60a8aa234b9b921dd869d7344a2aea82fb618a8214bafbc44",
-    "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
-    "vscode-plugin/src/panels/scratch-idle-validation.ts": "b564924bc379a818d50d12b6044d292466b85e4a5d42bc0f8b8b1d8bca8595a0",
-    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aceffd148c9c387b5c7cc8e7823bb8db368302dd673d0ba884350bb8fcb61ca2",
-    "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",
-    "vscode-plugin/src/panels/scratch-markdown.ts": "3dac9141147ba75f957aa32b21db2481a5b689134f47bdbc574945486a7c7f1f",
-    "vscode-plugin/src/panels/scratch-dated-guard.ts": "e747b4a7ef1c1634f8f77b54e4633b739a725ceaed56359e1c19eb139872cb6d",
-    "vscode-plugin/src/panels/scratch-dated-projection.ts": "aa369250252d00f605430bcd7dce82ad83104e92a30c645bb3b1f083c662091d",
-    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
-    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
-    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "ab623bc1efb57faaa326fb0c87a8c78b3fe0bdda6e1a71efd482f419cc6aa35b",
-    "vscode-plugin/src/panels/scratch-editor-state.ts": "3554ab19b954db452eae1ca558c5343dc3bd16b94c534a292f6a0bdace87fa82",
-    "vscode-plugin/src/panels/scratch-find-bar.ts": "790580d6c5fd1602a73963c2cd54781116934bf23e2fb6fa8f8af882fee4aa01",
-    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
-    "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
-    "vscode-plugin/src/panels/scratch-find.ts": "dcd589d1fb1842683937b29f6b06e946d281ea1216aef4530e65ea91874ac434",
-    "vscode-plugin/src/panels/scratch-list-webview.ts": "25a44599c6dfb618db2d0cd028a95a560043433e477140be535768eb11fe8345",
-    "vscode-plugin/src/panels/scratch-dated-view.ts": "401408c0a0b4dc8c8241672f8025eda3d5cecdabfbe7abd3d631882b99885274",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "d6fc0383de9843eea45e239a8c23f2bdd45b99b5f3e73d4e85945ce7b4ca85dc",
-    "vscode-plugin/src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
-    "vscode-plugin/src/panels/scratch-find-code.ts": "a5871fba3c8ce028fbfcb9e97befdfa3ac3865a4c9bf15f961080aaf89c39cd8",
-    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "350b9a523b6f9043b2622ecd13d494f094eef371f6a057ea891d742215e3666e",
-    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
-    "vscode-plugin/src/panels/scratch-list-view.ts": "6d98d9c5068e7145538f9b4909f78619eb6b31eaaf9d36ca8acd12555acd746a",
-    "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "52a4d4d058a8dac9a4c471a8bdcc94bd2acf01c88fbf365819bd03360bbe37b9",
-    "vscode-plugin/src/panels/scratch-presentation-transaction.ts": "bd79ee51bd7508c8a3a6a5f8d0169c4af3be46b69db3792beb8e3d3fceb4a2ba",
-    "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
-    "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
-    "vscode-plugin/src/panels/scratch-validation-client.ts": "48d458e80cfab912562c5c4d12dcee5bf421763297a0490f7d83e2f840ca4228",
-    "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
-    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
-    "src/scratchpads/query.ts": "b1f55cc18b13222502f7649e1090272aa3843e1eb8553b9094e54673b37b5904",
-    "src/scratchpads/projection.ts": "d66b3271153ffdc4a3a89fd9203dab9286cf64624fa3160be73a3e45c4615282",
-    "src/scratchpads/query-service.ts": "e2c179c7fe794f8df2a531a8f5043db8cdffbe3608fdc89bac3bc87148635746",
-    "src/scratchpads/reconcile.ts": "98507c633e36f98fe21a7643ef43cf9b6fcdc35b1035f9e686fc2827b01e49eb",
-    "src/scratchpads/store.ts": "3b1ce15be7e1cee38162c76ca458599e500bb4802a0d4e77c345c9a198d36072",
-    "vscode-plugin/src/chat/scratch-store.ts": "8a4a16dd2f7b0bef573d051d503390c1ee583b012ff7bc5a7f6dfce0e9ca1475",
-    "src/shared/scratchpad-list.ts": "b8f3437d484d0f3c1cdaeaadf2082482f2eb477d0e0a587f6d7aed48e00c4371"
-  },
-  "newChecks": [
-    "Configured and independent native grammar verify canonical empty paragraph source, LF/CRLF original timestamps, unchanged legacy mark text and hostile HTML refusal.",
-    "Full live Find projects empty paragraphs without literal <br />, includes original timestamp and legacy body.",
-    "Saved projection retains original H1 and first3physical date/blank/timestamp lines; full raw body remains searchable including marker beyond preview.",
-    "Unicode 128character ellipsis cap retains complete semantic title."
-  ],
-  "testCorrections": [
-    "Native source edit check initially omitted required expectedDocument argument; corrected to actual independent parsed intended document, retaining equality guard.",
-    "Consolidated regression originally observed synchronous status mutation before reveal completion. Adapter is asynchronous; test now observes real reveal-complete diagnostic and retains identical source-cancel/read-only-refresh/scroll/IME/modifier assertions."
-  ],
-  "otherAttempts": [
-    "Initial command used default newer Node and coordinator refused before build; relaunched under required Node22.22.1. No tests credited for refused invocation."
-  ],
-  "limits": [
-    "No native timing claimed for browser/unit results. Both-host real-input/accessibility lifecycle is task10; original fullbound native performance and dense dated qualification is task11.",
-    "Historical source-bound S001/S003/S004 audit manifests left intact; affected final source/package/native binding remains tasks9\u201311.",
-    "Automated review endpoints unavailable; no call made.",
-    "LLD companion tracker attachment metadata remains unavailable; committed companion files retained."
-  ]
+  "initialUniqueFiles": 69,
+  "affectedRefresh": {
+    "reason": "Task7 caption-boundary and confirmed-flat Find repairs change renderer bytes. Earlier full312/69file results remain historical.",
+    "changedSources": [
+      {
+        "file": "vscode-plugin/src/panels/scratch-dated-view.ts",
+        "before": "401408c0a0b4dc8c8241672f8025eda3d5cecdabfbe7abd3d631882b99885274",
+        "after": "3abc1026c31305edb87badffc376aa3b014497f5e09ca61b6623e56363a2b96f"
+      },
+      {
+        "file": "vscode-plugin/src/panels/scratch-editor-webview.ts",
+        "before": "d6fc0383de9843eea45e239a8c23f2bdd45b99b5f3e73d4e85945ce7b4ca85dc",
+        "after": "65ff7ea66d9f0874ef67600340290f82a4087207789609f69b4325c43c068b36"
+      }
+    ],
+    "currentSourceAdmissionNativeAdapterRun": "c1383612-02af-4eb8-be33-1efdd40f59cf",
+    "currentFindAndDayViewRun": "9b3440aa-a5a2-4f50-922c-017a4cf66691",
+    "currentOffscreenAndBoundaryFindRun": "6bc5841e-036e-4604-a393-d05f9508032d",
+    "registeredTask7Verdict": "S004/qualification/t7/registered-gate-3.json",
+    "scope": "Actual Find/dayview/production/CM/IME/shortcut and source admission/native adapter coverage refreshed. Untouched backend source/query/caps/ranking/storage cases remain original evidence; registered Task8 gate reruns stored named mappings."
+  }
 }

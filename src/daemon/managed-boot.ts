@@ -13,6 +13,7 @@ export interface ManagedDaemonBoot {
 	readonly location: InstallationLocation;
 	readonly admission: LaunchAdmission;
 	readonly lease: DaemonDataLease;
+	readonly migrationModule?: string;
 }
 
 export function managedReadyEvidence(boot: ManagedDaemonBoot): ReadyEvidence {
@@ -53,9 +54,9 @@ export async function prepareDaemonBoot(entry: string): Promise<ManagedDaemonBoo
 		return undefined;
 	}
 	const { readInstalledLaunch } = await import('../installer/managed-launch.js');
-	const { location, admission, reference } = await readInstalledLaunch(entry, 'daemon');
+	const { location, admission, reference, migrationModule } = await readInstalledLaunch(entry, 'daemon');
 	await authorizeLiveAdmission(location, admission, reference, 'lease');
 	const lease = DaemonDataLease.acquire(location);
 	await authorizeStoreAdmission(location, admission, reference, lease);
-	return { location, admission, lease };
+	return { location, admission, lease, ...(migrationModule ? { migrationModule } : {}) };
 }

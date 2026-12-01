@@ -12,6 +12,7 @@ import type { LaunchAdmission } from './peer-contracts.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 
 export const wrapperEntry = 'out/installer/lifetime-entry.js';
+export const migrationHookEntry = 'out/daemon/upgrade-hooks.js';
 
 export interface InstalledLaunch {
   readonly location: InstallationLocation;
@@ -20,6 +21,7 @@ export interface InstalledLaunch {
   readonly reference: LiveAdmissionReference;
   readonly daemonEntry: string;
   readonly runtime: ResolvedPrivateRuntime;
+  readonly migrationModule?: string;
 }
 
 const invalid = () => new InstallerError('managed-boot-invalid', 'Managed daemon startup requires the exact installed release, home and live launch admission');
@@ -73,10 +75,12 @@ export async function readInstalledLaunch(entry: string, entryRole: 'daemon' | '
 	if (basename(release) !== admission.candidateReleaseId) throw invalid();
 	const { resolveInstalledControl } = await import('../installer/installed-receipt.js');
 	const { assertRuntimeBinding } = await import('../installer/runtime-binding.js');
-	const { candidate, runtime } = await resolveInstalledControl(location, admission.candidateReleaseId, target);
+	const { candidate, runtime, inventory } = await resolveInstalledControl(location, admission.candidateReleaseId, target);
 	const daemonEntry = join(release, candidate.manifest.daemonEntry);
 	const expected = entryRole === 'daemon' ? daemonEntry : join(release, wrapperEntry);
 	if (candidate.directory !== release || expected !== entry || candidate.inventorySha256 !== admission.candidateInventorySha256) throw invalid();
 	assertRuntimeBinding(location, runtime);
-	return { location, target, admission, reference: frame['reference'] as LiveAdmissionReference, daemonEntry, runtime };
+	const migrationModule = inventory.files.some(file => file.path === migrationHookEntry) ? join(release, migrationHookEntry) : undefined;
+	return { location, target, admission, reference: frame['reference'] as LiveAdmissionReference, daemonEntry, runtime,
+		...(migrationModule ? { migrationModule } : {}) };
 }

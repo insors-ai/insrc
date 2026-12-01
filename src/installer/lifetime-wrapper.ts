@@ -4,8 +4,8 @@ import type { ChildProcess } from 'node:child_process';
 import { createConnection } from 'node:net';
 import type { Readable, Writable } from 'node:stream';
 import { InstallerError } from './contracts.js';
-import { parseReadyEvidence, parseShutdownRequest } from './lifecycle-evidence.js';
-import type { MigrationExitReceipt, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
+import { parseLaunchAdmission, parseReadyEvidence, parseShutdownRequest } from './lifecycle-evidence.js';
+import type { LaunchAdmission, MigrationExitReceipt, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
 import { authorizeLiveAdmission } from './live-admission.js';
 import type { InstalledLaunch } from './managed-launch.js';
 import { privateRuntimeEnvironment } from './runtime-policy.js';
@@ -18,6 +18,7 @@ export interface ChildExit {
 }
 
 export type LifetimeEvent = { kind: 'ready'; evidence: ReadyEvidence }
+  | { kind: 'migration-admitted'; admission: LaunchAdmission }
   | { kind: 'exit'; exit: ChildExit; migrationReceipt?: MigrationExitReceipt }
   | { kind: 'uncertain'; code: string };
 
@@ -83,6 +84,7 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   if (child.stderr) observeLog(child.stderr, options.stderr ?? process.stderr, notify);
   let shutdown: ShutdownRequest | undefined;
   let ready: ReadyEvidence | undefined;
+  let migrationAdmitted = false;
   const deadline = admission.purpose === 'activation' ? setTimeout(() => {
     notify({ kind: 'uncertain', code: 'child-readiness-timeout' });
   }, options.readinessMs ?? operationTimeBudgets().runtime.verificationMs) : undefined;
@@ -110,6 +112,10 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
         ready = parseReadyEvidence(frame['evidence'], location, admission);
         clearTimeout(deadline);
         notify({ kind: 'ready', evidence: ready });
+      } else if (frame['kind'] === 'migration-admitted' && admission.purpose === 'migration' && !migrationAdmitted) {
+        parseLaunchAdmission(frame['admission'], location, admission);
+        migrationAdmitted = true;
+        notify({ kind: 'migration-admitted', admission });
       } else if (frame['kind'] === 'arm-shutdown' && ready) {
         shutdown = parseShutdownRequest(frame['request'], location, ready.identity, shutdown);
         void sendToChild(child, { kind: 'shutdown-armed', request: shutdown }).catch(() => {

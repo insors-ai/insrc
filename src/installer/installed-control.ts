@@ -24,7 +24,8 @@ export async function verifyInstalledControl(directory: string, manifest: Releas
   for (const name of ['package.json', 'out/installer/native/control.node', 'out/installer/manager-entry.js',
     'out/installer/terminal-entry.js', 'out/bin/insrc-mcp.js', 'out/daemon/application.js',
     'out/daemon/managed-boot.js', 'out/installer/managed-launch.js', 'out/installer/lifetime-entry.js',
-    'out/installer/lifetime-wrapper.js', 'out/installer/lifetime-launch.js', 'out/installer/lifetime-receipts.js']) {
+    'out/installer/lifetime-wrapper.js', 'out/installer/lifetime-launch.js', 'out/installer/lifetime-receipts.js',
+    'out/installer/daemon-identity-record.js', 'out/daemon/upgrade-hooks.js']) {
     if (files.has(name)) names.add(name);
   }
   let total = 0;

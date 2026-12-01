@@ -1,17 +1,24 @@
 import { chmodSync } from 'node:fs';
+import type { ChildProcess } from 'node:child_process';
 import { createConnection, createServer } from 'node:net';
 import type { Socket } from 'node:net';
 import { join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
-import type { ControllerSnapshot, InstallationLocation } from './contracts.js';
+import type { ControllerSnapshot, InstallationLocation, Target } from './contracts.js';
+import type { PreparedCandidate } from './bundle.js';
 import { inspectController, readPrivateControlRecord } from './controller-store.js';
 import { probeDataLease } from './daemon-data-lease.js';
 import { readDaemonIdentity, removeExitedSocket } from './daemon-identity-record.js';
 import type { DaemonIdentityRecord } from './daemon-identity-record.js';
-import { parseDaemonIdentity, parseShutdownAccepted, parseShutdownCompletion, parseShutdownRequest } from './lifecycle-evidence.js';
+import { parseDaemonIdentity, parseLaunchAdmission, parseReadyEvidence, parseShutdownAccepted, parseShutdownCompletion, parseShutdownRequest } from './lifecycle-evidence.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
-import { readShutdownExit } from './lifetime-receipts.js';
-import type { DaemonIdentity, DaemonObservation, LifecyclePort, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
+import { readMigrationExit, readShutdownExit } from './lifetime-receipts.js';
+import { launchDetachedLifetime } from './lifetime-launch.js';
+import { openLiveAdmission } from './live-admission.js';
+import { migrationHookEntry } from './managed-launch.js';
+import { resolveInstalledControl } from './installed-receipt.js';
+import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import type { DaemonIdentity, DaemonObservation, LaunchAdmission, LifecyclePort, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
 import { canonicalJson } from './release-descriptor.js';
 
 const uncertain = () => new InstallerError('shutdown-uncertain', 'Exact daemon control, actual exit, or released data ownership is uncertain');
@@ -198,6 +205,101 @@ export function lifecycleShutdownPeer(waitMs = shutdownMs): ShutdownPeer {
         const request = parseShutdownRequest(input, location, record.ready.identity);
         return release(location, record, request, readShutdownExit(location, request));
       } catch { return undefined; }
+    },
+  };
+}
+
+function launchEvent(child: ChildProcess, kind: 'ready' | 'migration-admitted'): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const deadline = setTimeout(failed, operationTimeBudgets().manager.fileMs);
+    function cleanup(): void {
+      clearTimeout(deadline);
+      child.off('error', failed);
+      child.off('exit', failed);
+      child.off('disconnect', failed);
+      child.off('message', received);
+    }
+    function failed(): void {
+      cleanup();
+      reject(new InstallerError('readiness-uncertain', 'The detached wrapper did not prove the exact launch admission'));
+    }
+    function received(input: unknown): void {
+      if (!input || typeof input !== 'object') { failed(); return; }
+      const frame = input as Record<string, unknown>;
+      if (frame['kind'] !== kind || Object.keys(frame).length !== 2) { failed(); return; }
+      cleanup();
+      resolve(frame[kind === 'ready' ? 'evidence' : 'admission']);
+    }
+    child.once('error', failed);
+    child.once('exit', failed);
+    child.once('disconnect', failed);
+    child.on('message', received);
+    if (!child.connected || child.exitCode !== null || child.signalCode !== null) failed();
+  });
+}
+
+export function lifecyclePeer(location: InstallationLocation, target: Target): LifecyclePort {
+  const shutdown = lifecycleShutdownPeer();
+  async function selectedCandidate(candidate: PreparedCandidate, input: LaunchAdmission, purpose: LaunchAdmission['purpose']) {
+    const admission = parseLaunchAdmission(input, location, input);
+    if (admission.purpose !== purpose || candidate.releaseId !== admission.candidateReleaseId
+      || candidate.inventorySha256 !== admission.candidateInventorySha256) throw uncertain();
+    const selected = await resolveInstalledControl(location, admission.candidateReleaseId, target);
+    if (canonicalJson(selected.candidate) !== canonicalJson(candidate)) {
+      throw new InstallerError('candidate-conflict', 'The admitted release differs from the verified installed candidate');
+    }
+    return { admission, selected };
+  }
+  async function launch(admission: LaunchAdmission, assertLiveOwner: () => void, kind: 'ready' | 'migration-admitted'): Promise<unknown> {
+    const lease = probeDataLease(location);
+    if (lease === 'held' || lease === 'unknown') throw uncertain();
+    const owner = await openLiveAdmission(location, admission, assertLiveOwner);
+    try {
+      return await launchEvent(await launchDetachedLifetime(location, target, admission, owner.reference, assertLiveOwner), kind);
+    } finally { await owner.close(); }
+  }
+  async function reconcile(admission: LaunchAdmission, candidate?: PreparedCandidate): Promise<ReadyEvidence> {
+    const record = readDaemonIdentity(location);
+    if (!record) throw uncertain();
+    parseLaunchAdmission(record.admission, location, admission);
+    const ready = parseReadyEvidence(record.ready, location, admission);
+    if (candidate) await selectedCandidate(candidate, admission, 'activation');
+    if ((await reachableIdentity(location, record)).state !== 'ready' || probeDataLease(location) !== 'held') throw uncertain();
+    return ready;
+  }
+  return {
+    ...shutdown,
+    async activate(candidate, input, assertLiveOwner) {
+      const { admission } = await selectedCandidate(candidate, input, 'activation');
+      const existing = readDaemonIdentity(location), snapshot = inspectController(location);
+      if (existing && snapshot.kind === 'present') {
+        let prior: ShutdownRequest | undefined;
+        try { prior = previousShutdown(location, snapshot.snapshot, existing.ready.identity); } catch { /* Missing exit evidence stays unavailable. */ }
+        if (prior) await shutdown.reconcileShutdown(location, prior);
+      }
+      const reported = parseReadyEvidence(await launch(admission, assertLiveOwner, 'ready'), location, admission);
+      const confirmed = await reconcile(admission);
+      if (canonicalJson(reported) !== canonicalJson(confirmed)) throw uncertain();
+      return confirmed;
+    },
+    async reconcileActivation(candidate, input) {
+      try { return await reconcile(input, candidate); }
+      catch { return undefined; }
+    },
+    async launchMigration(candidate, input, assertLiveOwner) {
+      const { admission, selected } = await selectedCandidate(candidate, input, 'migration');
+      if (!selected.inventory.files.some(file => file.path === migrationHookEntry)) {
+        throw new InstallerError('migration-unavailable', 'The selected release does not contain its migration runner');
+      }
+      parseLaunchAdmission(await launch(admission, assertLiveOwner, 'migration-admitted'), location, admission);
+    },
+    async readMigrationExitReceipt(expected) { return readMigrationExit(location, expected); },
+    async migrationOwnership(expected) {
+      try {
+        readMigrationExit(location, expected);
+        const ownership = probeDataLease(location);
+        return ownership === 'absent' ? 'unknown' : ownership;
+      } catch { return 'unknown'; }
     },
   };
 }

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: scratch list protocol accepts exact capabilities and rejects extra or inconsistent declarations
+ok 1 - scratch list protocol accepts exact capabilities and rejects extra or inconsistent declarations
+  ---
+  duration_ms: 0.959793
+  type: 'test'
+  ...
+# Subtest: scratch list protocol rejects malformed query scope ids limits and Unicode bounds
+ok 2 - scratch list protocol rejects malformed query scope ids limits and Unicode bounds
+  ---
+  duration_ms: 0.496171
+  type: 'test'
+  ...
+# Subtest: scratch list protocol binds reconcile refs to safe unique home identities and cancel to a closed token
+ok 3 - scratch list protocol binds reconcile refs to safe unique home identities and cancel to a closed token
+  ---
+  duration_ms: 0.335072
+  type: 'test'
+  ...
+# Subtest: scratch list responses reject malformed epochs counts incomplete states and cross-request data
+ok 4 - scratch list responses reject malformed epochs counts incomplete states and cross-request data
+  ---
+  duration_ms: 0.971084
+  type: 'test'
+  ...
+# Subtest: scratch list presentation validators enforce Unicode byte and title flags without accepting raw note payloads
+ok 5 - scratch list presentation validators enforce Unicode byte and title flags without accepting raw note payloads
+  ---
+  duration_ms: 0.723524
+  type: 'test'
+  ...
+# Subtest: scratch list encoded bound includes JSON escape expansion and errors remain closed and bounded
+ok 6 - scratch list encoded bound includes JSON escape expansion and errors remain closed and bounded
+  ---
+  duration_ms: 12.311501
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.547715

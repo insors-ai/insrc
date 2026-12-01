@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: actual configured and independent workers overlap and captured Save waits for both exact successes
+ok 1 - actual configured and independent workers overlap and captured Save waits for both exact successes
+  ---
+  duration_ms: 3349.567011
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3523.458929

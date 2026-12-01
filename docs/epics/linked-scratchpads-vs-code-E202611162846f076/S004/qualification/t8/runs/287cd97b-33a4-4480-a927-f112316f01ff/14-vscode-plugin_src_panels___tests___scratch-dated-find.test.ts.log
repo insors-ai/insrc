@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal
+ok 1 - live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal
+  ---
+  duration_ms: 2097.854958
+  type: 'test'
+  ...
+# Subtest: canceled day reveal preserves collapse preferences and viewport windows change without rescanning source
+ok 2 - canceled day reveal preserves collapse preferences and viewport windows change without rescanning source
+  ---
+  duration_ms: 0.197137
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2270.502228

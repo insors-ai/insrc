@@ -1,0 +1,84 @@
+TAP version 13
+# (node:1472972) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity
+ok 1 - recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity
+  ---
+  duration_ms: 1.594612
+  type: 'test'
+  ...
+# Subtest: older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent
+ok 2 - older menu success cannot overwrite a newer failure and Retry invokes reconciliation through the existing intent
+  ---
+  duration_ms: 0.313332
+  type: 'test'
+  ...
+# Subtest: menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send
+ok 3 - menu list ignores older rejection and a replaced chat target without affecting native open or explicit Send
+  ---
+  duration_ms: 0.421162
+  type: 'test'
+  ...
+# Subtest: menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime
+ok 4 - menu refresh waits for the exact chat ready handshake and drops a closed unready lifetime
+  ---
+  duration_ms: 0.394483
+  type: 'test'
+  ...
+# Subtest: mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh
+ok 5 - mutation invalidation fences a completed menu result still awaiting chat readiness before reconciliation refresh
+  ---
+  duration_ms: 0.247901
+  type: 'test'
+  ...
+# Subtest: scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness
+ok 6 - scratch checked selection route preserves paragraphs caps UTF-8 and only inserts after exact chat readiness
+  ---
+  duration_ms: 2.816362
+  type: 'test'
+  ...
+# Subtest: scratch checked selection route refuses disposed replacement stale source and rejected delivery
+ok 7 - scratch checked selection route refuses disposed replacement stale source and rejected delivery
+  ---
+  duration_ms: 0.502844
+  type: 'test'
+  ...
+# Subtest: scratch checked selection readiness timeout is bounded and disposed targets cannot post
+ok 8 - scratch checked selection readiness timeout is bounded and disposed targets cannot post
+  ---
+  duration_ms: 0.437633
+  type: 'test'
+  ...
+# Subtest: scratch creation uses the shared refresh boundary without suppressing opening when refresh fails
+ok 9 - scratch creation uses the shared refresh boundary without suppressing opening when refresh fails
+  ---
+  duration_ms: 0.379014
+  type: 'test'
+  ...
+# Subtest: create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable
+ok 10 - create reconciles its exact home ref and retains created-but-open-failed reporting when the index is also unavailable
+  ---
+  duration_ms: 0.503806
+  type: 'test'
+  ...
+# Subtest: scratch host distinguishes created but open failed from create failure and catches all intent boundaries
+ok 11 - scratch host distinguishes created but open failed from create failure and catches all intent boundaries
+  ---
+  duration_ms: 0.699269
+  type: 'test'
+  ...
+# Subtest: New refuses oversized generated source before publication refresh or native open
+ok 12 - New refuses oversized generated source before publication refresh or native open
+  ---
+  duration_ms: 10.008602
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182.77022

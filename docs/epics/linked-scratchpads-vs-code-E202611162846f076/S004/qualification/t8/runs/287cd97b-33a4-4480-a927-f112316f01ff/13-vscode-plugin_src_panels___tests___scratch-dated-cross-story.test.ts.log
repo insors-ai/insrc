@@ -1,0 +1,38 @@
+TAP version 13
+# Subtest: dated empty paragraphs retain source authority and rendered Find excludes their raw marker
+not ok 1 - dated empty paragraphs retain source authority and rendered Find excludes their raw marker
+  ---
+  duration_ms: 28.552854
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts:12:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts:26:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text
+ok 2 - saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text
+  ---
+  duration_ms: 12.017415
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 592.739133

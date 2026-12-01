@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI
+ok 1 - scratch refresh coalesces save bursts and independently catches browse and menu failures without opening UI
+  ---
+  duration_ms: 2.477012
+  type: 'test'
+  ...
+# Subtest: scratch refresh retains a save arriving during refresh and disposal stops the next consumer
+ok 2 - scratch refresh retains a save arriving during refresh and disposal stops the next consumer
+  ---
+  duration_ms: 0.29589
+  type: 'test'
+  ...
+# Subtest: changed refs coalesce before committed reconciliation and both consumers while failed deletion remains fenced until retry
+ok 3 - changed refs coalesce before committed reconciliation and both consumers while failed deletion remains fenced until retry
+  ---
+  duration_ms: 1.030835
+  type: 'test'
+  ...
+# Subtest: save during reconciliation never opens an older fence and disposal prevents either consumer from reopening
+ok 4 - save during reconciliation never opens an older fence and disposal prevents either consumer from reopening
+  ---
+  duration_ms: 0.303173
+  type: 'test'
+  ...
+# Subtest: committed degraded acknowledgement releases only its generation floor while indexing remains suppressed
+ok 5 - committed degraded acknowledgement releases only its generation floor while indexing remains suppressed
+  ---
+  duration_ms: 0.099144
+  type: 'test'
+  ...
+# Subtest: scratch refresh does not lose a request queued at completion of the prior pass
+ok 6 - scratch refresh does not lose a request queued at completion of the prior pass
+  ---
+  duration_ms: 0.195954
+  type: 'test'
+  ...
+# Subtest: save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations
+ok 7 - save delete and Retry retain available-note results in a degraded corpus without resurrecting pre-delete generations
+  ---
+  duration_ms: 2.247645
+  type: 'test'
+  ...
+# Subtest: unready chat cannot delay mutation reconciliation or browse and only the latest menu crosses readiness
+ok 8 - unready chat cannot delay mutation reconciliation or browse and only the latest menu crosses readiness
+  ---
+  duration_ms: 2.616811
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.022254

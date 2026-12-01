@@ -1,0 +1,120 @@
+TAP version 13
+# Subtest: Find regression: readonly refresh cannot replay a source-cancelled reveal
+not ok 1 - Find regression: readonly refresh cannot replay a source-cancelled reveal
+  ---
+  duration_ms: 9026.408816
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:1:1661'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Consolidated Find browser deadline
+        at wait (http://127.0.0.1:44513/fixture.js:139968:44)
+        at async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    wait (http://127.0.0.1:44513/fixture.js:139968:44)
+    async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async <anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:8:609)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:9:100)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Find regression: pointer navigation is ignored during query composition
+not ok 2 - Find regression: pointer navigation is ignored during query composition
+  ---
+  duration_ms: 0.433505
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:1:1963'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Consolidated Find browser deadline
+        at wait (http://127.0.0.1:44513/fixture.js:139968:44)
+        at async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    wait (http://127.0.0.1:44513/fixture.js:139968:44)
+    async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async <anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:8:609)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:9:100)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Find control: Find reproductions do not change source or submit host actions
+not ok 3 - Find control: Find reproductions do not change source or submit host actions
+  ---
+  duration_ms: 0.094195
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:1:2326'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Consolidated Find browser deadline
+        at wait (http://127.0.0.1:44513/fixture.js:139968:44)
+        at async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    wait (http://127.0.0.1:44513/fixture.js:139968:44)
+    async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async <anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:8:609)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:9:100)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Find regression: Ctrl Shift F is left to workbench search
+not ok 4 - Find regression: Ctrl Shift F is left to workbench search
+  ---
+  duration_ms: 0.086911
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:1:2577'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Consolidated Find browser deadline
+        at wait (http://127.0.0.1:44513/fixture.js:139968:44)
+        at async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    wait (http://127.0.0.1:44513/fixture.js:139968:44)
+    async http://127.0.0.1:44513/fixture.js:140020:5</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async <anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:8:609)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts:9:100)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Find observation rejects wrong occurrences stale identity and bounded evidence overflow
+ok 5 - Find observation rejects wrong occurrences stale identity and bounded evidence overflow
+  ---
+  duration_ms: 953.166006
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10156.280783

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: prose and owned-caption Find presentation is precise bounded and view-only in the actual pane
+ok 1 - prose and owned-caption Find presentation is precise bounded and view-only in the actual pane
+  ---
+  duration_ms: 2629.628195
+  type: 'test'
+  ...
+# Subtest: caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal
+ok 2 - caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal
+  ---
+  duration_ms: 0.176397
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2795.953581

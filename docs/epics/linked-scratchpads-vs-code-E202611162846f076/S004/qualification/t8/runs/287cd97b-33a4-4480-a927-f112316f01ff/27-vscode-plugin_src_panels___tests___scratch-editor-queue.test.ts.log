@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: scratch queue serializes minimal edits and coalesces acknowledged descendants
+ok 1 - scratch queue serializes minimal edits and coalesces acknowledged descendants
+  ---
+  duration_ms: 5.564006
+  type: 'test'
+  ...
+# Subtest: scratch queue rejects new-sequence stale-base descendant authorization after its parent applies
+ok 2 - scratch queue rejects new-sequence stale-base descendant authorization after its parent applies
+  ---
+  duration_ms: 0.841553
+  type: 'test'
+  ...
+# Subtest: scratch queue retains every newer draft while an old ack promotes only the latest snapshot
+ok 3 - scratch queue retains every newer draft while an old ack promotes only the latest snapshot
+  ---
+  duration_ms: 2.144474
+  type: 'test'
+  ...
+# Subtest: scratch queue rejects stale, cross-session and conflicting duplicate input without reapplying
+ok 4 - scratch queue rejects stale, cross-session and conflicting duplicate input without reapplying
+  ---
+  duration_ms: 0.854898
+  type: 'test'
+  ...
+# Subtest: scratch queue external changes freeze pending edits and preserve both canonical and competing drafts
+ok 5 - scratch queue external changes freeze pending edits and preserve both canonical and competing drafts
+  ---
+  duration_ms: 1.012411
+  type: 'test'
+  ...
+# Subtest: scratch queue does not apply without persisted receipt and lets accepted work finish after pane disposal
+ok 6 - scratch queue does not apply without persisted receipt and lets accepted work finish after pane disposal
+  ---
+  duration_ms: 0.686735
+  type: 'test'
+  ...
+# Subtest: scratch queue captured-sequence barrier waits across asynchronous ack and promotion delivery
+ok 7 - scratch queue captured-sequence barrier waits across asynchronous ack and promotion delivery
+  ---
+  duration_ms: 1.025284
+  type: 'test'
+  ...
+# Subtest: scratch queue shares one apply lane across competing panes without overwriting either draft
+ok 8 - scratch queue shares one apply lane across competing panes without overwriting either draft
+  ---
+  duration_ms: 0.647192
+  type: 'test'
+  ...
+# Subtest: scratch queue reports an oversized external document without sending an oversized snapshot or writing
+ok 9 - scratch queue reports an oversized external document without sending an oversized snapshot or writing
+  ---
+  duration_ms: 1.621131
+  type: 'test'
+  ...
+# Subtest: scratch queue promotions preserve the reported parent and require its acknowledged base
+ok 10 - scratch queue promotions preserve the reported parent and require its acknowledged base
+  ---
+  duration_ms: 2.222118
+  type: 'test'
+  ...
+# Subtest: scratch queue cannot reuse a historical edit identity at a new sequence
+ok 11 - scratch queue cannot reuse a historical edit identity at a new sequence
+  ---
+  duration_ms: 0.406815
+  type: 'test'
+  ...
+# Subtest: scratch selection source proof retains original base across promotion and refuses unrelated updates
+ok 12 - scratch selection source proof retains original base across promotion and refuses unrelated updates
+  ---
+  duration_ms: 0.942371
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178.621609

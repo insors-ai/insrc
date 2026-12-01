@@ -1388,3 +1388,32 @@ test('file store: an already-marked stale copy does not resurrect discarded rows
   const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
   assert.deepEqual(disk, ['q', 'new', 'z'], 'the marked stale copy is cut at the persisted marker too: old is NOT appended, fresh z is');
 });
+
+test('file store: the marker OWNER keeps multiplicity on an identical append and later saves stay incremental (no re-read, no clone)', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old]
+  // The marker owner: replays from 1 to r and persists replayFrom=1.
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.observerCheckpoint = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  o.transcript[1] = { role: 'assistant', text: 'r', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 }); // disk [q, r], head marker replayFrom=1, b owns the marker
+  // The owner appends a row IDENTICAL to the replacement: multiplicity must survive.
+  const r2 = { role: 'assistant', text: 'r', at: '2026-01-01T00:00:02.000Z' };
+  o.transcript.push(r2);
+  fake.clear();
+  b.save(o);
+  assert.equal(rowsOnDisk(fake, s.id).length, 3, 'the second identical r persists — multiplicity survives the marker');
+  const head = JSON.parse(fake.files.get(headPath(s.id))!) as { rows: number };
+  assert.equal(head.rows, 3, 'head.rows matches disk');
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save did NOT re-read the rows file (incremental)');
+  assert.equal(fake.ops('writeText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'the owner save appended, not whole-wrote, the rows file');
+  assert.equal(fake.ops('appendText').filter((c) => c.path === rowsPath(s.id)).length, 1, 'exactly one append of the single new row');
+});

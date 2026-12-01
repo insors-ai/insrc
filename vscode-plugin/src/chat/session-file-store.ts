@@ -289,6 +289,15 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
    * "no external writer since this object's last write" from "someone else appended".
    */
   const tracked = new WeakMap<ChatSession, { count: number; diskRows: number; bytes: number; mtimeMs: number }>();
+  /**
+   * Per session OBJECT: the replayFrom marker this object itself persisted as the head's marker
+   * (set when this store saves it with that checkpoint, and when get() reads a marked head — a
+   * fresh read is disk-true by construction). The marker OWNER is exempt from the persisted-head
+   * cut: its rows at/after the marker are the authoritative replacement already on disk, so
+   * cutting it would drop legitimate rows (e.g. a repeated identical append loses multiplicity)
+   * and force a full re-read on every later save. Any OTHER copy — marked or not — is cut.
+   */
+  const markerOwned = new WeakMap<ChatSession, number>();
   /** Per id: the object get() hands out, and the head's modification time when it was read or written. */
   const cache = new Map<string, { session: ChatSession; headMtimeMs: number }>();
   /** Per id: the rows file's size as this store last left or read it (after its own cut-back too). */
@@ -346,6 +355,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const session = sessionOf(head, rows);
       const rowsStat2 = fs.stat(p.rows);
       tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
+      if (head.observerCheckpoint?.replayFrom !== undefined) markerOwned.set(session, head.observerCheckpoint.replayFrom);
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       cache.set(id, { session, headMtimeMs: headStat.mtimeMs });
@@ -458,6 +468,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     const markerGoverns =
       opts?.replaceFrom === undefined &&
       opts?.reconciled !== true && // createVerifiedStore already applied marker authority
+      markerOwned.get(incoming) !== headMark && // the marker owner's own rows are authoritative
       headMark !== undefined &&
       (incomingMark === undefined || incomingMark >= headMark) &&
       incoming.transcript.length > headMark;
@@ -557,6 +568,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
     const savedAt = now();
     s.savedAt = savedAt; // expose the write-order signal on the cached object too
+    if (!markerCut && s.observerCheckpoint?.replayFrom !== undefined) markerOwned.set(s, s.observerCheckpoint.replayFrom);
     writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
     if (markerCut && !matchesDisk) {
       // The cut clone is NOT the disk content (disk holds another writer's post-marker rows) —

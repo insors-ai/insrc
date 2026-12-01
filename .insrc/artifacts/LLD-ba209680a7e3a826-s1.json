@@ -1,0 +1,486 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796152466017-seyndx",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T19:17:35.915Z",
+    "epicCreatedAt": "2026-12-01T19:06:43.713Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 185281,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ba209680a7e3a826",
+    "epicSlug": "correct-approved-scope-vs-code-chat",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796152466017-seyndx",
+    "hldEffectiveHash": "9f78e30fdf7bffdec56c6c30c0dd0f39c1f76f8244ae60624f740569aae148b7",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Correct the approved scope for VS Code chat storage and replay recovery",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5966c8f372576cb8b029b45db1cecff8b62d25111b3362df987ee7e22af6fc48",
+        "at": "2026-12-01T19:17:37.386Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T19:20:01.611Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "e9388f77d194ed404fa93ee0ed1f77da11a8e54a"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Correct the approved scope for VS Code chat storage and replay recovery"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "createVerifiedStore",
+          "signature": "createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "VerifiedStoreDeps",
+              "purpose": "Provide workspace-local and private stores, Git state and durable ownership evidence.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ChatSessionStore",
+            "meaning": "One logical workspace store for opens, listings and writes."
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "The workspace Git guard rejects a write and routing must use the private fallback."
+            }
+          ],
+          "preconditions": [
+            "The fallback root is keyed to the canonical workspace."
+          ],
+          "postconditions": [
+            "Opens and listings use one revision rule. A later replay turn keeps its transcript and cursor. Active filtering follows ownership."
+          ]
+        },
+        {
+          "name": "createFileChatSessionStore",
+          "signature": "createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean }",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "FileStoreDeps",
+              "purpose": "Supply the storage root and writer lock and verification policy.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ChatSessionStore",
+            "meaning": "Head-only listings, incremental append and recoverable transcript replacement."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "Lock contention exceeds the bounded wait or the replacement fails to publish."
+            }
+          ],
+          "preconditions": [
+            "Verify the local head, rows file, recovery sidecar and temporary paths before mutating workspace storage."
+          ],
+          "postconditions": [
+            "A successful replay publishes one complete transcript and cursor. An interrupted replacement leaves the prior head and rows readable."
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "Keep chat history scoped to the workspace while preserving legacy reads. A Git-verified directory is the preferred home. A canonical-workspace private fallback owns sessions after durable handoff. A replay replacement becomes visible at head publication. An interrupted writer leaves the previous complete revision recoverable."
+    },
+    "dataModelChanges": [
+      {
+        "entity": "SessionHead and transcript rows",
+        "change": "invariant-change",
+        "details": "One head owns one canonical transcript per physical store. A prepared replacement may retain one recovery sidecar keyed to the previous head. Publish the head last under the per-session writer lock. A matching sidecar supplies the old rows until publication. Ordinary saves append rows.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-file-store.ts",
+          "vscode-plugin/src/chat/project-local-store.ts"
+        ]
+      },
+      {
+        "entity": "ObserverCheckpoint",
+        "change": "field-add",
+        "details": "One optional checkpoint can accompany a session head. Its optional replay cut protects against stale rows. Compare replay offsets within a turn and use persisted turn or revision evidence across turns. Old heads can omit replay metadata.",
+        "schemaDiff": "Optional observerCheckpoint.replayFrom. Existing head and row formats remain readable.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts",
+          "vscode-plugin/src/chat/chat-panel.ts"
+        ]
+      },
+      {
+        "entity": "Workspace ownership and asset registries",
+        "change": "invariant-change",
+        "details": "One canonical workspace maps to one local root and one private fallback root. A session may have sibling copies across those roots. Positive handoff and eviction evidence drive suppression. Shared assets are session-keyed and are retained if any owner is possible. Global legacy sessions keep their address.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts",
+          "vscode-plugin/src/extension.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Git cannot verify one of the workspace paths",
+          "detection": "The anchored exclusion, tracked-file scan or exact path check fails.",
+          "response": "Refuse workspace mutation and route the write to the workspace-private fallback.",
+          "userImpact": "The chat stays available in the workspace.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A replay stops after replacing canonical rows",
+          "detection": "The recovery sidecar still matches the committed head.",
+          "response": "Read the prior complete revision. Settle the interrupted replacement under the write lock before retrying.",
+          "userImpact": "The transcript and cursor remain readable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A competing writer holds the lock",
+          "detection": "The lock cannot be acquired within the bounded wait.",
+          "response": "Fail the save without publishing a partial replacement.",
+          "userImpact": "The last committed chat remains readable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Asset ownership or durable eviction cannot be established",
+          "detection": "A surviving head, a retained ID or incomplete evidence prevents confirmation.",
+          "response": "Retain assets and avoid suppressing the healthy sibling copy.",
+          "userImpact": "Output and attachments remain accessible.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two copies marked at different offsets in different replay turns",
+          "expected": "Newer turn evidence determines the base. Replay offsets only determine which sibling rows may be stale."
+        },
+        {
+          "input": "The owning head is done and aged out of active chats",
+          "expected": "Its stale running sibling does not appear in the active list."
+        },
+        {
+          "input": "The old head lacks replay metadata",
+          "expected": "It remains readable with normal legacy compatibility."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Existing heads and row files remain readable.",
+          "source": "c1"
+        },
+        {
+          "text": "Workspace-private stores stay separated by canonical root.",
+          "source": "c2"
+        },
+        {
+          "text": "Head-only history avoids transcript reads.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Exercise replay, duplicate ownership, and promotion reads deterministically.",
+          "subjects": [
+            "Interrupted replay preserves the previous transcript and cursor before retry.",
+            "A later replay turn wins in either root, including a promoted fallback write.",
+            "A purged done owner suppresses a stale running sibling.",
+            "History and message filtering read durable promotion once per batch."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise the actual file store and temporary Git repositories.",
+          "subjects": [
+            "An unignored recovery sidecar refuses project-local writes.",
+            "A held session-file lock prevents another writer from mutating the session.",
+            "Legacy sessions remain readable and retain their write owner."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Verify the activation wiring that protects shared assets.",
+          "subjects": [
+            "Startup never age-sweeps shared chat output or attachments.",
+            "The guarded eviction hook protects retained migration IDs and shared owners."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Close the limits of the existing candidate evidence before marking the design validated.",
+          "subjects": [
+            "Exercise packaged VS Code in two workspaces, including an unregistered sibling workspace with aged assets and an unsafe project-local Git root."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Project-local Git verification and workspace-private fallback regressions.",
+            "Legacy read and ownership regressions."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Interrupted replay with a head publication fault and a fresh store retry.",
+            "Concurrent writer refuses a check-pointed replacement while the first writer holds its lock."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Later replay turn in both roots.",
+            "Aged done owner with a stale running fallback.",
+            "Promotion registry read count across list and message filters."
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Activation and eviction wiring tests.",
+            "Two-workspace packaged smoke test retaining aged shared files."
+          ]
+        }
+      ],
+      "testFramework": "Node.js node:test via tsx, using the repository VS Code test harness for file-based suites."
+    },
+    "migration": {
+      "stateBefore": "The s1 persistence bundle identifies the existing file-backed heads and row logs and the checkpoint interface. Historical records can predate the replay cut and private fallback registries.",
+      "stateAfter": "The same files remain readable. New saves can record a replay cut and recover interrupted replacements. Durable ownership records arise on handoff and eviction.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Read existing heads and rows in place and accept any absent optional replay field.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Create private workspace storage and ownership records as needed during verified routing.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Use the recovery sidecar only for whole transcript replacements. Settle any outstanding replay with the updated writer before downgrading.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The upgraded reader opens existing sessions without a rewrite. A downgrade during a prepared replacement is unsafe until the updated writer settles it. Private fallback sessions require a version that understands the fallback.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Existing heads with recoverable replacement",
+        "oneLineSummary": "Keep the head and append log with recoverable replay publication.",
+        "approach": "Reuse the store interfaces, workspace routing and durable registries. Define the existing head as the replay commit point and keep the previous complete revision recoverable until publication.",
+        "pros": [
+          "Preserves existing files and callers.",
+          "Keeps ordinary append and listing costs bounded."
+        ],
+        "cons": [
+          "Needs cross-window write coordination and explicit interruption checks."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Immutable transcript generations",
+        "oneLineSummary": "Publish a new transcript generation by changing its head reference.",
+        "approach": "Keep workspace routing and published heads. Give each replay an immutable rows generation and retain the prior generation until the replacement becomes visible.",
+        "pros": [
+          "A head points directly to a complete generation."
+        ],
+        "cons": [
+          "Changes transcript path selection, cleanup and compatibility handling."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Can satisfy isolation and recovery but expands file-path compatibility and cleanup requirements without an acceptance benefit for this story."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "replay-commit",
+      "narrative": "The head is the visibility point for a replacement. A reader arriving before publication can still obtain the complete prior transcript and cursor.",
+      "participants": [
+        {
+          "id": "caller",
+          "label": "Replay caller",
+          "description": "Submits the replacement transcript and checkpoint."
+        },
+        {
+          "id": "store",
+          "label": "File store",
+          "description": "Serializes writers for the same physical session."
+        },
+        {
+          "id": "files",
+          "label": "Session files",
+          "description": "Hold the head, canonical rows, and temporary recovery sidecar."
+        },
+        {
+          "id": "reader",
+          "label": "Other window",
+          "description": "Opens the last committed session."
+        }
+      ],
+      "messages": [
+        {
+          "from": "caller",
+          "to": "store",
+          "label": "Save replay replacement",
+          "description": "Carry the replacement rows and checkpoint together."
+        },
+        {
+          "from": "store",
+          "to": "files",
+          "label": "Lock and prepare prior rows",
+          "description": "Keep a recoverable copy associated with the committed head."
+        },
+        {
+          "from": "store",
+          "to": "files",
+          "label": "Replace canonical rows",
+          "description": "Prepare the new transcript while the old head remains visible."
+        },
+        {
+          "from": "reader",
+          "to": "files",
+          "label": "Open before publication",
+          "description": "Read the committed head and its matching recovery rows."
+        },
+        {
+          "from": "store",
+          "to": "files",
+          "label": "Publish head",
+          "description": "Make the new transcript and cursor visible together."
+        },
+        {
+          "from": "store",
+          "to": "files",
+          "label": "Release recovery state and lock",
+          "description": "Clean up the previous rows after successful publication."
+        },
+        {
+          "from": "reader",
+          "to": "files",
+          "label": "Open after publication",
+          "description": "Read the new head and its canonical rows."
+        }
+      ]
+    },
+    "adherence": {
+      "dimensions": [
+        "diagram-sequence",
+        "functional-coverage"
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "storiesCovered": [],
+      "findings": "The follow-up is a standalone Story. The original issue and candidate commit supply prior evidence.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-file-store.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/project-local-store.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-store.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/extension.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/ISSUE.md"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/chat-history-dropdown-shows-sessions-from-E20261130b16c94b4/S001/TESTS.md"
+    }
+  ]
+}

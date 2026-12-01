@@ -18,16 +18,27 @@ function tree(directory: string): unknown {
   return readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).map(item => [item.name,
     item.isDirectory() ? tree(join(directory, item.name)) : createHash('sha256').update(readFileSync(join(directory, item.name))).digest('hex')]);
 }
-privateRuntimeTest(import.meta.url, 'production-dependencies-compose-with-real-delivery-and-no-fake-s4-s5', async () => {
+privateRuntimeTest(import.meta.url, 'production-peers-exposes-nine-real-lifecycle-methods-and-no-placeholder-migrations', async () => {
   const base = await ollamaFixture('fixture'), f = await managerFixture(base.home, true).catch(async cause => { if (cause?.code === 'resource-close-uncertain') base.capture.retain(cause); await base.cleanup(); throw cause; });
   try {
     const before = tree(base.home), peers = productionPeers(base.target, base.location, base.options.runtime);
     assert.deepEqual(tree(base.home), before, 'factory construction performs no installation/probe writes');
     assert.equal(typeof peers.bundle?.resolve, 'function'); assert.equal(typeof peers.dev?.resolve, 'function');
     assert.equal(typeof peers.dependencies?.inspect, 'function'); assert.equal(typeof peers.dependencies?.decide, 'function');
-    assert.equal(peers.lifecycle, undefined); assert.equal(peers.migrations, undefined);
+    assert.equal(peers.migrations, undefined);
+    assert.ok(peers.lifecycle);
+    const methods = [
+      'activate', 'launchMigration', 'migrationOwnership', 'observe', 'readMigrationExitReceipt',
+      'reconcileActivation', 'reconcileShutdown', 'shutdown', 'waitShutdownCompletion',
+    ] as const;
+    assert.deepEqual(Object.keys(peers.lifecycle).sort(), methods);
+    for (const method of methods) assert.equal(typeof peers.lifecycle[method], 'function');
     await assert.rejects(peers.dependencies!.decide(base.location, { offerId: 'forged', choice: 'install' }), { code: 'dependency-context-invalid' });
-    await assert.rejects(new InstallerManager(base.location, base.target, peers).execute({ protocolVersion: 1, installationId: 'fixture', operationId: 'no-s4-s5', action: 'restart' }), { code: 'capability-unavailable' });
+    const manager = new InstallerManager(base.location, base.target, peers);
+    for (const action of ['stop', 'start', 'restart'] as const) {
+      await assert.rejects(manager.execute({ protocolVersion: 1, installationId: 'fixture', operationId: action, action }),
+        { code: 'capability-unavailable' });
+    }
     assert.deepEqual(tree(base.home), before); assert.equal(f.state.shutdowns.length, 0);
   } finally { await base.cleanup(); }
 });
@@ -56,10 +67,10 @@ process.stdout.write(JSON.stringify({node:process.version,executable:process.exe
         env: { ...run.environment(), PATH: '', HOME: base.root, USERPROFILE: base.root, NODE_OPTIONS: '', NODE_PATH: '' } });
       const text = readFileSync(result.log, 'utf8'); assert.equal(result.code, 0, text);
       const observed = JSON.parse(text); assert.equal(observed.node, 'v22.22.1'); assert.equal(observed.executable, base.options.runtime.node); assert.equal(observed.report.runtimeReady, true); assert.equal(observed.report.ollama, 'ready');
-      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev']);
+      assert.deepEqual(observed.ports, ['bundle', 'dependencies', 'dev', 'lifecycle']);
       for (const name of ['manager-entry', 'terminal-entry']) {
         const output = join(base.root, `${name}.mjs`), actual = await bundleControlEntrypoint(run, scope, join(out, `${name}.js`), output, base.target);
-        for (const part of ['production-peers.js', 'dependencies.js', 'ollama-catalog.js']) assert.ok(Object.keys(actual.inputs).some(path => path.includes(part)), `${name}: ${part}`);
+        for (const part of ['production-peers.js', 'dependencies.js', 'ollama-catalog.js', 'lifecycle-peer.js']) assert.ok(Object.keys(actual.inputs).some(path => path.includes(part)), `${name}: ${part}`);
         if (name === 'terminal-entry') {
           assert.ok(Object.keys(actual.inputs).some(path => path.includes('ollama-service-worker.js')));
           const invalid = await scope.start(base.options.runtime.node, [output, '--ollama-service-worker'], { env: { ...run.environment(), PATH: '', NODE_OPTIONS: '', NODE_PATH: '' } });

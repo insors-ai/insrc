@@ -1903,3 +1903,32 @@ test('createVerifiedStore: saving a stale pre-replay clone does not clear the pe
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut78-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    store.save(base);
+    const fresh = store.get(s.id)!;
+    const cpOld = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cpOld }, { replaceFrom: 1 });
+    // A second explicit replay save carries an ADVANCED checkpoint (offset 99, generation 2).
+    const fresh2 = store.get(s.id)!;
+    const cpNew = { turnId: 't', generation: 2, offset: 99, selectionSeq: 3, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...fresh2, transcript: [fresh2.transcript[0]!, { role: 'assistant', text: 'new2', at: '2026-01-01T00:00:03.000Z' }], observerCheckpoint: cpNew }, { replaceFrom: 1 });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.offset, 99, 'the advanced offset survives');
+    assert.equal(reread.observerCheckpoint?.generation, 2, 'the advanced generation survives');
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the earliest cut marker is kept');
+    assert.deepEqual(reread.transcript.map((x) => (x as { text: string }).text), ['hi', 'new2'], 'the new replacement persisted');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

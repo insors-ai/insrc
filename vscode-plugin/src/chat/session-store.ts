@@ -1185,7 +1185,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // checkpoint lacks replayFrom must not clear the destination's persisted marker, or a
         // later stale save would resurrect the discarded rows.
         if (curMark !== undefined) {
-          session.observerCheckpoint = { ...cur.observerCheckpoint!, replayFrom: sessMark !== undefined ? Math.min(curMark, sessMark) : curMark };
+          // Merge, don't replace: the incoming checkpoint's advanced fields (offset, generation,
+          // transcriptLen — supplied by an explicit replay save) win; only the durable cut marker
+          // is forced to the earliest replayFrom so a stale clone cannot clear it.
+          const minMark = sessMark !== undefined ? Math.min(curMark, sessMark) : curMark;
+          session.observerCheckpoint = { ...cur.observerCheckpoint!, ...(session.observerCheckpoint ?? {}), replayFrom: minMark };
         }
         const extra = surplusRows(eligible, sessionRows);
         if (extra.length > 0 || sessionRows.length !== session.transcript.length || sessionRows.some((r, i) => r !== session.transcript[i])) {

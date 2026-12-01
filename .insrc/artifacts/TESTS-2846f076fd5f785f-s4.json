@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 5,
-        "contentHash": "2b1402a18cc8c7d60fb6b97a0bc06f9c9d4b13ac80eda650de686b00f1ec1e2d",
-        "at": "2026-12-01T15:48:19.470Z",
+        "number": 6,
+        "contentHash": "b79869c2d5df565f93d61d89ff9496f4db01cadb4599b9d65922f8e1fbeed42f",
+        "at": "2026-12-01T16:00:36.454Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T15:48:19.348Z",
+    "updatedAt": "2026-12-01T16:00:36.340Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 5
+    "revision": 6
   },
   "body": {
     "tasks": [
@@ -239,6 +239,55 @@
               },
               {
                 "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "daf25c6a4",
+        "ranAt": "2026-12-01T16:00:36.340Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "MarkerAndHiddenRangeEditing",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "GuardedHistoryAndForgedMetadata",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2101,
+            "titles": [
+              {
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
                 "result": "pass"
               }
             ],

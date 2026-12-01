@@ -1755,3 +1755,50 @@ test('createVerifiedStore (two windows, same root): a retained MARKED object sav
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut73-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const stale = store.get(s.id)!;
+    stale.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old1', at: '2026-01-01T00:00:01.000Z' }, { role: 'assistant', text: 'old2', at: '2026-01-01T00:00:02.000Z' });
+    store.save(stale); // [q, old1, old2], no marker
+    // Replay replacement shortens the destination to [q, new] with replayFrom=1.
+    const fresh = store.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:03.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // Ordinary save of the retained unmarked stale clone (longer than the destination).
+    store.save(stale);
+    const texts = (): string[] => createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new'], 'the stale clone is older than the destination: its rows beyond the destination length are discarded, not treated as a concurrent suffix');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++tick)).toISOString();
+  const local = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `p${++tick}` });
+  const fallback = createInMemoryChatSessionStore({ now, ...ids('f') });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+  const s = store.create('claude');
+  const held = store.get(s.id)!;
+  held.transcript.push(row('2026-01-01T00:00:00.000Z'));
+  store.save(held);
+  // Simulate another window seeding a clone into the same root, then the wrapper saving the
+  // retained object (the handoff sequence): the cache must re-point to the saved object.
+  const otherWindow = createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  otherWindow.save({ ...held, transcript: [...held.transcript] });
+  store.save(held);
+  fake.clear();
+  for (let i = 0; i < 20; i++) store.get(s.id);
+  const rowsPath = `/sessions/${s.id}.rows.ndjson`;
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath).length, 0, 'no get() after the handoff-seeded save re-reads the rows file');
+});

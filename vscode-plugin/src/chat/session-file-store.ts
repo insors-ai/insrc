@@ -301,8 +301,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
 
   const remember = (s: ChatSession, p: SessionPaths): void => {
     if (stale.has(s)) return;
-    const held = cache.get(s.id);
-    if (held !== undefined && held.session !== s) return; // another object is the one get() hands out
+    // Re-point the cache at the just-saved object even when another object is currently held: the
+    // save reconciled this object against disk (or whole-wrote it), so it IS the current content,
+    // and keeping the old object cached would make every later get() re-read the transcript.
     cache.set(s.id, { session: s, headMtimeMs: fs.stat(p.head)?.mtimeMs ?? 0 });
   };
 

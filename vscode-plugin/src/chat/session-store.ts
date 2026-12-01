@@ -1158,11 +1158,18 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         let sessionRows = session.transcript;
         if (curAuthoritative) {
           // Splice the destination's authoritative segment into the supplied copy: its prefix
-          // [0, marker) is kept, the stale segment [marker, curLen) is replaced by the
-          // destination's rows, and a concurrent suffix beyond the destination's length survives.
+          // [0, marker) is kept and the stale segment [marker, curLen) is replaced by the
+          // destination's rows. Rows of the supplied copy BEYOND the destination's length are a
+          // concurrent suffix only when the supplied copy is at least as recently written as the
+          // destination — an older stale clone's extra rows are discarded, not preserved.
           const m = Math.max(0, curMark!);
           const curLen = cur.transcript.length;
-          sessionRows = [...session.transcript.slice(0, Math.min(m, session.transcript.length)), ...cur.transcript.slice(Math.min(m, curLen)), ...session.transcript.slice(Math.max(curLen, m))];
+          const keepSuffix = newerOrEqual(session, cur);
+          sessionRows = [
+            ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
+            ...cur.transcript.slice(Math.min(m, curLen)),
+            ...(keepSuffix ? session.transcript.slice(Math.max(curLen, m)) : []),
+          ];
         }
         const extra = surplusRows(eligible, sessionRows);
         if (extra.length > 0 || sessionRows.length !== session.transcript.length || sessionRows.some((r, i) => r !== session.transcript[i])) {

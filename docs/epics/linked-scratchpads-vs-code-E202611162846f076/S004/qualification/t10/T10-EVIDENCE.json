@@ -1,7 +1,7 @@
 {
   "passed": false,
   "reason": "Current VSCode1.148 authoring cannot click zero-width H1 in222px fourth split pane. Native geometry confirms fixed120px sidepadding. No product fix or waiver applied.",
-  "freeze": "T10-FREEZE-r7.json",
+  "freeze": "T10-FREEZE-r9.json",
   "runIds": [
     "2d3aad8a-7b1a-42e7-8b33-55c2a25102ff",
     "3b584e76-6302-4db2-b96c-36a5322d68cb",
@@ -11,7 +11,9 @@
     "88b5f526-8e7a-4067-9075-a4e6858c767d",
     "f4b455ab-8682-4ec1-b415-028ad28b33e8",
     "72a8b348-ff5f-493f-b73a-801639f850f6",
-    "5207a10f-b451-46ce-beed-14672518b6db"
+    "5207a10f-b451-46ce-beed-14672518b6db",
+    "d6ea22f4-902b-4ce2-a94b-6db5cc07b2b1",
+    "224ef174-0a92-46dd-aa54-6b7e33c30eed"
   ],
   "nativeReports": [
     {
@@ -121,6 +123,24 @@
       "path": "native-reports/c7b47de3-e076-4849-86f3-46652e72c0bc/floor-authoring.json",
       "roles": 1,
       "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Real over-limit paste refused before becoming local-only text; retained at /tmp/insrc-scratch-host-EGm28L\n\nfalse !== true\n"
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "passed": true,
+      "runId": "d6ea22f4-902b-4ce2-a94b-6db5cc07b2b1",
+      "path": "native-reports/d6ea22f4-902b-4ce2-a94b-6db5cc07b2b1/current-authoring.json",
+      "roles": 1,
+      "error": null
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "passed": false,
+      "runId": "224ef174-0a92-46dd-aa54-6b7e33c30eed",
+      "path": "native-reports/224ef174-0a92-46dd-aa54-6b7e33c30eed/current-authoring.json",
+      "roles": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Native authoring failed: Error: Scratchpad editor did not initialize; the file is retained.; retained at /tmp/insrc-scratch-host-2ZPb3e\n\nfalse !== true\n"
     }
   ],
   "groups": {
@@ -129,5 +149,6 @@
   },
   "productDrift": [],
   "task11": "not started; task10 incomplete",
-  "failuresRetained": true
+  "failuresRetained": true,
+  "followup": "Context-fenced observation-only failure diagnostic corrected. Ordinary current authoring rerun d6ea22f4 passed, showing geometry dependence, not a product fix. Subsequent224ef174 attempt failed editor initialization before reaching equal-width command; diagnostic observation completed. Both retained; known222px zero-width failure remains unresolved and no current/whole-task acceptance is claimed."
 }

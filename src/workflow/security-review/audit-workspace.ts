@@ -372,7 +372,7 @@ function fillPython(dir: string, manager: 'pip' | 'pipenv' | 'poetry', manifestD
 		throw new Refusal(`could not generate requirementsPath from ${source} (${shownRepositoryText(err instanceof Error ? err.message : String(err))})`);
 	}
 	if (exported.includedNames.size === 0) {
-		throw new Refusal('no exact pin to audit', exported.unresolvedDependencies);
+		throw new Refusal(exported.refusal ?? 'no exact pin to audit', exported.unresolvedDependencies);
 	}
 	return { requirementsPath: exported.requirementsPath, includedNames: exported.includedNames, unresolvedDependencies: exported.unresolvedDependencies };
 }

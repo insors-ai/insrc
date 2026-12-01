@@ -237,7 +237,7 @@ function folders(): { root: string; manifest: string; out: string } {
 	return { root, manifest, out };
 }
 
-test('a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note', () => {
+test('a requirements file with a local path, address, PyPI index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note', () => {
 	const { root, manifest, out } = folders();
 	try {
 		const requirements = [
@@ -256,11 +256,11 @@ test('a requirements file with a local path, address, index option, editable ent
 			'git+https://user:secret-token@host.example/repo.git',
 			'https://user:secret-token@host.example/pkg.tar.gz',
 			'privatelib @ https://user:secret-token@host.example/privatelib.tar.gz',
-			'--index-url https://user:secret-token@host.example/simple',
-			'--extra-index-url=https://host.example/simple',
+			'--index-url https://pypi.org/simple',
+			'--extra-index-url=https://pypi.org/simple/',
 			'-e ./editable',
 			'-c constraints.txt',
-			'--find-links ./wheels',
+			'--no-binary :all:',
 			'evil==1.0 --config-settings=x=y',
 			'requests===2.25.1',
 			'-r more.txt  # included',
@@ -286,7 +286,7 @@ test('a requirements file with a local path, address, index option, editable ent
 		for (const pattern of [
 			/^numpy: version-uncertain/, /^six: version-uncertain/, /^colorama: has an environment marker/,
 			/^privatelib: names an address/, /^requests: version-uncertain/,
-			/--index-url not applied/, /--extra-index-url not applied/, /-e not applied/, /-c not applied/, /--find-links not applied/,
+			/--index-url not applied/, /--extra-index-url not applied/, /-e not applied/, /-c not applied/, /--no-binary not applied/,
 			/evil: version-uncertain/, /included file could not be read/, /transitive dependencies were not resolved/,
 		]) { assert.ok(has(pattern), `${pattern} in ${JSON.stringify(notes, null, 1)}`); }
 		// ./localpkg, /abs/localpkg, localdir/, git+..., https://... and the nested ./nested-local.
@@ -366,5 +366,78 @@ test('an export never writes through a file or link already in the output folder
 		assert.equal(readFileSync(elsewhere, 'utf8'), 'untouched\n');
 	} finally {
 		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+// --- a pin is only audited when its source is PyPI (code review of Story s1) ---
+
+test('a package source other than PyPI, in any form or included file, stops every pin being exported', () => {
+	const secret = 'https://user:secret-token@host.example/simple';
+	const cases: Record<string, Record<string, string>> = {
+		'index url': { 'requirements.txt': `--index-url ${secret}\nrequests==2.25.1\n` },
+		'extra index, joined': { 'requirements.txt': `requests==2.25.1\n--extra-index-url=${secret}\n` },
+		'short, glued': { 'requirements.txt': `-i${secret}\nrequests==2.25.1\n` },
+		'shortened name': { 'requirements.txt': `--extra-index ${secret}\nrequests==2.25.1\n` },
+		'other name of the index option': { 'requirements.txt': `--pypi-url ${secret}\nrequests==2.25.1\n` },
+		'second on one line': { 'requirements.txt': `--index-url https://pypi.org/simple --extra-index-url ${secret}\nrequests==2.25.1\n` },
+		'quoted name': { 'requirements.txt': `"--index-url" ${secret}\nrequests==2.25.1\n` },
+		'folder of packages': { 'requirements.txt': '-f ./wheels\nrequests==2.25.1\n' },
+		'no index': { 'requirements.txt': '--no-index\nrequests==2.25.1\n' },
+		'plain http': { 'requirements.txt': '-i http://pypi.org/simple\nrequests==2.25.1\n' },
+		'variable': { 'requirements.txt': '-i ${INDEX_URL}\nrequests==2.25.1\n' },
+		'after a comment ending in a backslash': { 'requirements.txt': `# note \\\n--index-url ${secret}\nrequests==2.25.1\n` },
+		'carriage return only': { 'requirements.txt': `requests==2.25.1\r-i ${secret}\r` },
+		'included file': { 'requirements.txt': '-r more.txt\n', 'more.txt': `-i ${secret}\nrequests==2.25.1\n` },
+		'constraint of a constraint': { 'requirements.txt': 'requests==2.25.1\n-c one.txt\n', 'one.txt': '--constraint=two.txt\n', 'two.txt': `-i ${secret}\n` },
+		'remote include': { 'requirements.txt': `requests==2.25.1\n-r ${secret}/more.txt\n` },
+		'not plain text': { 'requirements.txt': 'requests==2.25.1\n-r wide.txt\n', 'wide.txt': '-\0i\0' },
+	};
+	for (const [name, files] of Object.entries(cases)) {
+		const { root, manifest, out } = folders();
+		try {
+			for (const [file, content] of Object.entries(files)) { writeFileSync(join(manifest, file), content); }
+			const result = generatePipRequirementsExport(manifest, out);
+			assert.equal(readFileSync(result.requirementsPath, 'utf8'), '', name);
+			assert.equal(result.includedNames.size, 0, name);
+			assert.match(result.refusal ?? '', /a package source other than PyPI/, name);
+			// A file with carriage returns only holds no line the export reads as a pin.
+			if (name !== 'carriage return only') {
+				assert.ok(result.unresolvedDependencies.includes('requests: its source is not established as PyPI -- not audited'), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
+			}
+			assert.equal(result.unresolvedDependencies.some(n => /secret-token|host\.example/.test(n)), false, name);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	}
+});
+
+test('PyPI named as the index, and options that name no source, leave the pins', () => {
+	const { root, manifest, out } = folders();
+	try {
+		writeFileSync(join(manifest, 'requirements.txt'), [
+			'-i https://pypi.org/simple', '--index-url="https://pypi.org/simple/"', '--prefer-binary', '--pre', '--no-binary :all:',
+			'# --index-url https://host.example/simple', 'requests==2.25.1 --hash=sha256:aaaa',
+		].join('\n'));
+		const result = generatePipRequirementsExport(manifest, out);
+		assert.equal(readFileSync(result.requirementsPath, 'utf8'), 'requests==2.25.1\n');
+		assert.equal(result.refusal, undefined);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test('a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI', () => {
+	const dir = tmpDir();
+	try {
+		writeFileSync(join(dir, 'Pipfile.lock'), JSON.stringify({
+			_meta: { sources: [{ name: 'internal', url: 'https://pkg.example.internal/simple' }, { name: 'pypi', url: 'https://pypi.org/simple' }] },
+			default: { unstated: { version: '==1.0.0' }, stated: { version: '==2.0.0', index: 'pypi' }, private: { version: '==3.0.0', index: 'internal' } },
+		}));
+		const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir, dir);
+		assert.equal(readFileSync(requirementsPath, 'utf8'), 'stated==2.0.0\n');
+		assert.ok(unresolvedDependencies.some(d => d.startsWith('unstated: its package index is not stated')), JSON.stringify(unresolvedDependencies));
+		assert.ok(unresolvedDependencies.some(d => d.startsWith('private: ')), JSON.stringify(unresolvedDependencies));
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
 	}
 });

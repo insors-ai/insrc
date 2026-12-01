@@ -35,6 +35,8 @@ export interface LockfileExportResult {
 	 *  rejection merely because pip-audit returned the same package under a
 	 *  differently-spelled (but equivalent) name. */
 	readonly includedNames: ReadonlySet<string>;
+	/** Why nothing was exported although the file pins versions. */
+	readonly refusal?: string | undefined;
 }
 
 /** A PEP 508 distribution name. */
@@ -244,6 +246,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 	return typeof v === 'object' && v !== null;
 }
 
+/** Whether `_meta.sources` names any index other than PyPI: an entry that does
+ *  not say which index it came from may then have come from that one. */
+function namesForeignSource(data: Record<string, unknown>): boolean {
+	const meta = isRecord(data._meta) ? data._meta : undefined;
+	const sources = Array.isArray(meta?.sources) ? meta.sources : [];
+	return sources.some(source => !isRecord(source) || typeof source.url !== 'string' || !/^https?:\/\/pypi\.org\/simple\/?$/i.test(source.url.trim()));
+}
+
 /** Pipfile.lock is plain JSON -- no custom parsing needed. An entry carrying
  *  'git' / 'path' / 'file' / 'url' is a non-default source regardless of
  *  whether it also carries a 'version'; an 'index' key names a secondary
@@ -253,6 +263,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 function parsePipfileLock(content: string): PipenvPackage[] {
 	const data = JSON.parse(content) as Record<string, unknown>;
 	const pypiSourceNames = resolvePypiSourceNames(data);
+	const foreignSource = namesForeignSource(data);
 	const packages: PipenvPackage[] = [];
 	for (const section of ['default', 'develop']) {
 		const group = data[section];
@@ -269,6 +280,9 @@ function parsePipfileLock(content: string): PipenvPackage[] {
 			} else if (typeof entry.index === 'string' && !pypiSourceNames.has(entry.index)) {
 				excluded = true;
 				excludedReason = 'resolved from a secondary package index (not plain PyPI)';
+			} else if (foreignSource && typeof entry.index !== 'string') {
+				excluded = true;
+				excludedReason = 'its package index is not stated and the lockfile names one other than PyPI';
 			} else if (typeof entry.markers === 'string') {
 				excluded = true;
 				excludedReason = 'environment-marker-conditional, not faithfully representable as a plain pin';
@@ -313,6 +327,71 @@ export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir
 	return writePins(outDir, pins, unresolvedDependencies);
 }
 
+/** pip's options that say where packages come from ('--pypi-url' is its other
+ *  name for '--index-url'). */
+const SOURCE_OPTIONS = ['--index-url', '--extra-index-url', '--pypi-url', '--find-links', '--no-index'] as const;
+
+/** Whether a requirements line takes packages from somewhere other than PyPI.
+ *  Read as pip reads options: quotes dropped, a long name may be shortened, a
+ *  value may be glued on. */
+function namesOtherSource(line: string): boolean {
+	const words = line.split(/\s+/).map(word => word.replace(/["'\\]/g, ''));
+	return words.some((word, index) => {
+		let option: string | undefined;
+		let value: string | undefined;
+		if (word.startsWith('--')) {
+			const equals = word.indexOf('=');
+			const name = equals < 0 ? word : word.slice(0, equals);
+			option = name.length > 2 ? SOURCE_OPTIONS.find(full => full.startsWith(name)) : undefined;
+			value = equals < 0 ? words[index + 1] : word.slice(equals + 1);
+		} else if (/^-[if]/.test(word)) {
+			option = word.startsWith('-i') ? '--index-url' : '--find-links';
+			value = word.length > 2 ? word.slice(2) : words[index + 1];
+		}
+		if (option === undefined) { return false; }
+		// Another folder of packages, or none of PyPI, whatever the value.
+		if (option === '--find-links' || option === '--no-index') { return true; }
+		return !/^https:\/\/pypi\.org\/simple\/?$/i.test(value ?? '');
+	});
+}
+
+/** The entries of `root` and of every file it includes ('-r') or constrains with
+ *  ('-c') that take packages from somewhere other than PyPI, or that name a file
+ *  whose content cannot be read here but pip could fetch. */
+function foreignSourceNotes(root: string, manifestDir: string): string[] {
+	const notes: string[] = [];
+	const seen = new Set<string>();
+	const scan = (file: string, content: string): void => {
+		seen.add(file);
+		const shownFile = shownRepositoryText(relative(manifestDir, file) || basename(file));
+		const note = (index: number, why: string): void => { notes.push(`${shownFile} entry ${index + 1}: ${why}`); };
+		if (content.includes('\0')) { notes.push(`${shownFile}: is not plain text, so the sources it names cannot be read`); return; }
+		// pip does not continue a comment line, and ends a line at more than '\n':
+		// both readings are searched.
+		const readings = [requirementsLogicalLines(content), content.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)];
+		for (const lines of readings) {
+			lines.forEach((raw, index) => {
+				const line = raw.replace(/(^|\s)#.*$/, '').trim();
+				if (namesOtherSource(line)) { note(index, 'names a package source other than PyPI'); }
+				const reference = requirementsReference(line);
+				if (reference === undefined) { return; }
+				const included = resolve(dirname(file), reference.path);
+				if (seen.has(included)) { return; }
+				let text: string;
+				try {
+					text = readFileSync(included, 'utf8');
+				} catch {
+					if (/:\/\/|\$/.test(reference.path)) { note(index, 'includes a file that cannot be read here, so its package sources are unknown'); }
+					return;
+				}
+				scan(included, text);
+			});
+		}
+	};
+	scan(root, readFileSync(root, 'utf8'));
+	return [...new Set(notes)];
+}
+
 /**
  * Writes `outDir`/requirements.txt from plain pip's requirements.txt in
  * manifestDir and every file it includes with -r, keeping exact pins only (extras,
@@ -320,7 +399,10 @@ export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir
  * options and editable entries are recorded, never written; a note says that
  * transitive dependencies were not resolved. A note names an entry by file, line
  * and package name only, so an address or credential in it is never repeated.
- * Throws when requirements.txt itself cannot be read.
+ * A name and version do not say which package is meant when any of the files
+ * takes packages from somewhere other than PyPI: then no pin is written, each is
+ * recorded, and `refusal` says why. Throws when requirements.txt itself cannot be
+ * read.
  */
 export function generatePipRequirementsExport(manifestDir: string, outDir: string): LockfileExportResult {
 	const pins: { name: string; version: string }[] = [];
@@ -374,6 +456,14 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 
 	const root = join(manifestDir, 'requirements.txt');
 	read(root, readFileSync(root, 'utf8'));
+	const otherSources = foreignSourceNotes(root, manifestDir);
+	if (otherSources.length > 0) {
+		unresolvedDependencies.push(...otherSources, ...pins.map(pin => `${shownRepositoryText(pin.name)}: its source is not established as PyPI -- not audited`));
+		return {
+			...writePins(outDir, [], unresolvedDependencies),
+			refusal: 'the requirements name a package source other than PyPI, so a pinned name cannot be looked up there',
+		};
+	}
 	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
 	return writePins(outDir, pins, unresolvedDependencies);
 }

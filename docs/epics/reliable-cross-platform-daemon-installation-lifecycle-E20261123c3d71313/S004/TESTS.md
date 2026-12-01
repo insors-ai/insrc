@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 143 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
+**Totals:** 146 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
 
 ## t3
 
@@ -288,7 +288,7 @@ Run at 2026-12-01T11:08:11.355Z on commit `c45ef90e2`. Tests check: **passed**. 
 
 ## t7
 
-Run at 2026-12-01T11:09:35.286Z on commit `c45ef90e2`. Tests check: **passed**. 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T14:58:58.053Z on commit `6a16d8010`. Tests check: **passed**. 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: wrong-instance/stale/duplicate requests**
 
@@ -326,6 +326,7 @@ Run at 2026-12-01T11:09:35.286Z on commit `c45ef90e2`. Tests check: **passed**. 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | daemon data lease waits for every store and worker closure and coalesces disposal | `src/installer/__tests__/daemon-data-lease.test.ts` |
+| pass | managed final teardown closes a client that keeps its writable half open | `src/daemon/__tests__/installation-lifecycle.test.ts` |
 
 **integration: lifecycle-control-bypasses-stalled-worker-maintenance-and-drain-queues**
 
@@ -358,18 +359,18 @@ Run at 2026-12-01T11:09:35.286Z on commit `c45ef90e2`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/installation-lifecycle-maintenance.test.ts` | 0 | 2 | 0.6 s |  |
-| `src/daemon/__tests__/installation-lifecycle.test.ts` | 0 | 5 | 0.5 s |  |
-| `src/daemon/__tests__/shutdown-store-failure.test.ts` | 0 | 2 | 1.1 s |  |
-| `src/daemon/__tests__/store-failure-dispatch.test.ts` | 0 | 3 | 3.4 s |  |
-| `src/installer/__tests__/daemon-data-lease.test.ts` | 0 | 4 | 2.1 s |  |
-| `src/installer/__tests__/lifecycle-evidence.test.ts` | 0 | 5 | 0.3 s |  |
-| `src/installer/__tests__/native-immediate.test.ts` | 0 | 1 | 2.7 s |  |
-| `src/installer/__tests__/operation-control.test.ts` | 0 | 2 | 4.4 s |  |
+| `src/daemon/__tests__/installation-lifecycle-maintenance.test.ts` | 0 | 2 | 0.5 s |  |
+| `src/daemon/__tests__/installation-lifecycle.test.ts` | 0 | 5 | 1.5 s |  |
+| `src/daemon/__tests__/shutdown-store-failure.test.ts` | 0 | 1 | 0.6 s |  |
+| `src/daemon/__tests__/store-failure-dispatch.test.ts` | 0 | 1 | 0.3 s |  |
+| `src/installer/__tests__/daemon-data-lease.test.ts` | 0 | 1 | 0.7 s |  |
+| `src/installer/__tests__/lifecycle-evidence.test.ts` | 0 | 1 | 0.2 s |  |
+| `src/installer/__tests__/native-immediate.test.ts` | 0 | 1 | 4.7 s |  |
+| `src/installer/__tests__/operation-control.test.ts` | 0 | 2 | 4.6 s |  |
 
 ## t8
 
-Run at 2026-12-01T11:01:35.648Z on commit `f4029d30c`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T15:00:32.761Z on commit `6a16d8010`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: pending work graceful drain and immediate supersession**
 
@@ -394,8 +395,8 @@ Run at 2026-12-01T11:01:35.648Z on commit `f4029d30c`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/installation-lifecycle.test.ts` | 0 | 5 | 0.5 s |  |
-| `src/installer/__tests__/native-immediate.test.ts` | 0 | 1 | 2.9 s |  |
+| `src/daemon/__tests__/installation-lifecycle.test.ts` | 0 | 5 | 1.9 s |  |
+| `src/installer/__tests__/native-immediate.test.ts` | 0 | 1 | 1.8 s |  |
 
 ## t1
 
@@ -459,14 +460,14 @@ Run at 2026-12-01T11:31:24.524Z on commit `45f5578bd`. Tests check: **passed**. 
 
 ## t9
 
-Run at 2026-12-01T11:27:48.162Z on commit `45f5578bd`. Tests check: **passed**. 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T15:11:39.253Z on commit `4084fdb1d`. Tests check: **passed**. 16 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: ack cannot authorize restart**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | the real manager waits past a graceful acknowledgement for wrapper exit, and reconciliation needs the exact retained receipt | `src/installer/__tests__/lifecycle-peer.test.ts` |
-| pass | restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement | `src/installer/__tests__/lifecycle-peer.test.ts` |
+| pass | explicit restart recovery resumes the original drain and waits for exact exit before activating | `src/installer/__tests__/lifecycle-peer.test.ts` |
 
 **unit: forged completion rejected**
 
@@ -495,7 +496,7 @@ Run at 2026-12-01T11:27:48.162Z on commit `45f5578bd`. Tests check: **passed**. 
 | pass | the real manager waits past a graceful acknowledgement for wrapper exit, and reconciliation needs the exact retained receipt | `src/installer/__tests__/lifecycle-peer.test.ts` |
 | pass | wrapper loss and missing receipt block a replacement even after the original child exits | `src/installer/__tests__/lifetime-wrapper.test.ts` |
 | pass | interrupted receipt publication fails closed until the exact single-link receipt is durable | `src/installer/__tests__/lifetime-receipts.test.ts` |
-| pass | restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement | `src/installer/__tests__/lifecycle-peer.test.ts` |
+| pass | explicit restart recovery resumes the original drain and waits for exact exit before activating | `src/installer/__tests__/lifecycle-peer.test.ts` |
 
 **integration: normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful**
 
@@ -503,7 +504,8 @@ Run at 2026-12-01T11:27:48.162Z on commit `45f5578bd`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | the real manager waits past a graceful acknowledgement for wrapper exit, and reconciliation needs the exact retained receipt | `src/installer/__tests__/lifecycle-peer.test.ts` |
 | pass | the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt | `src/installer/__tests__/lifetime-wrapper.test.ts` |
-| pass | restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement | `src/installer/__tests__/lifecycle-peer.test.ts` |
+| pass | explicit restart recovery resumes the original drain and waits for exact exit before activating | `src/installer/__tests__/lifecycle-peer.test.ts` |
+| pass | stop and interrupted stop recovery bypass dependency health and payload checks | `src/installer/__tests__/manager.test.ts` |
 
 **integration: Surrounding regression selector: src/installer/__tests__/manager.test.ts**
 
@@ -515,11 +517,11 @@ Run at 2026-12-01T11:27:48.162Z on commit `45f5578bd`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/lifecycle-peer.test.ts` | 0 | 3 | 3.4 s |  |
-| `src/installer/__tests__/lifetime-receipts.test.ts` | 0 | 3 | 0.4 s |  |
-| `src/installer/__tests__/lifetime-wrapper.test.ts` | 0 | 6 | 90.9 s |  |
-| `src/installer/__tests__/manager.test.ts` | 0 | 14 | 4.1 s |  |
-| `src/installer/__tests__/operation-control.test.ts` | 0 | 2 | 4.2 s |  |
+| `src/installer/__tests__/lifecycle-peer.test.ts` | 0 | 3 | 3.7 s |  |
+| `src/installer/__tests__/lifetime-receipts.test.ts` | 0 | 2 | 0.5 s |  |
+| `src/installer/__tests__/lifetime-wrapper.test.ts` | 0 | 3 | 125.5 s |  |
+| `src/installer/__tests__/manager.test.ts` | 0 | 2 | 1.2 s |  |
+| `src/installer/__tests__/operation-control.test.ts` | 0 | 2 | 4.6 s |  |
 
 ## t2
 
@@ -569,7 +571,7 @@ Run at 2026-12-01T11:35:14.222Z on commit `45f5578bd`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-01T12:18:15.538Z on commit `d761a18f2`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T15:17:44.637Z on commit `4084fdb1d`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: missing-runtime-store-resolver-fails-before-launch**
 
@@ -598,6 +600,7 @@ Run at 2026-12-01T12:18:15.538Z on commit `d761a18f2`. Tests check: **passed**. 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | the admitted manager activates the verified private runtime and reconciles only its exact ready incarnation | `src/installer/__tests__/lifecycle-activation.test.ts` |
+| pass | explicit trusted qualification admission preserves bounded runtime and manager deadlines | `src/installer/__tests__/production-deadlines.test.ts` |
 
 **integration: Surrounding regression selector: src/installer/__tests__/dev-manager.test.ts**
 
@@ -609,11 +612,12 @@ Run at 2026-12-01T12:18:15.538Z on commit `d761a18f2`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/installer/__tests__/dev-manager.test.ts` | 0 | 1 | 3.1 s |  |
-| `src/installer/__tests__/lifecycle-activation.test.ts` | 0 | 3 | 75.6 s |  |
-| `src/installer/__tests__/lifetime-receipts.test.ts` | 0 | 1 | 0.4 s |  |
-| `src/installer/__tests__/lifetime-wrapper.test.ts` | 0 | 2 | 1.6 s |  |
-| `src/installer/__tests__/live-admission.test.ts` | 0 | 1 | 1 s |  |
+| `src/installer/__tests__/dev-manager.test.ts` | 0 | 1 | 15.7 s |  |
+| `src/installer/__tests__/lifecycle-activation.test.ts` | 0 | 5 | 144.1 s |  |
+| `src/installer/__tests__/lifetime-receipts.test.ts` | 0 | 2 | 0.5 s |  |
+| `src/installer/__tests__/lifetime-wrapper.test.ts` | 0 | 3 | 143 s |  |
+| `src/installer/__tests__/live-admission.test.ts` | 0 | 1 | 1.2 s |  |
+| `src/installer/__tests__/production-deadlines.test.ts` | 0 | 1 | 0.7 s |  |
 
 ## t11
 

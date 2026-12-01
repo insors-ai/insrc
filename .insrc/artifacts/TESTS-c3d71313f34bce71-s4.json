@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 31,
-        "contentHash": "5ab4538dfe1d02f70eaa23f79f795b3a724e66beceb2faa2c036bc9f3bcd20dc",
-        "at": "2026-12-01T12:57:07.210Z",
+        "number": 36,
+        "contentHash": "fdba66829dc4620786bbb1f647bcb1efbfa728fa6068ecfc0344447661d08378",
+        "at": "2026-12-01T15:17:44.661Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "c3d71313f34bce71",
     "storyId": "s4",
     "createdAt": "2026-12-01T10:04:31.504Z",
-    "updatedAt": "2026-12-01T12:57:07.190Z",
+    "updatedAt": "2026-12-01T15:17:44.637Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
-    "revision": 31
+    "revision": 36
   },
   "body": {
     "tasks": [
@@ -1135,8 +1135,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "c45ef90e2",
-        "ranAt": "2026-12-01T11:09:35.286Z",
+        "commit": "6a16d8010",
+        "ranAt": "2026-12-01T14:58:58.053Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1235,6 +1235,11 @@
                 "file": "src/installer/__tests__/daemon-data-lease.test.ts",
                 "title": "daemon data lease waits for every store and worker closure and coalesces disposal",
                 "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
+                "title": "managed final teardown closes a client that keeps its writable half open",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1312,7 +1317,7 @@
             "file": "src/daemon/__tests__/installation-lifecycle-maintenance.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 563,
+            "durationMs": 480,
             "titles": [
               {
                 "title": "the real maintenance lock and stalled worker do not block lifecycle RPC during drain or change legacy daemon.status",
@@ -1329,7 +1334,7 @@
             "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 500,
+            "durationMs": 1522,
             "titles": [
               {
                 "title": "lifecycle control binds the current private installation, instance, durable operation and completion endpoint",
@@ -1340,7 +1345,7 @@
                 "result": "pass"
               },
               {
-                "title": "a private lifecycle listener keeps the live Unix endpoint when a second listener fails",
+                "title": "managed final teardown closes a client that keeps its writable half open",
                 "result": "pass"
               },
               {
@@ -1358,12 +1363,8 @@
             "file": "src/daemon/__tests__/shutdown-store-failure.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1145,
+            "durationMs": 573,
             "titles": [
-              {
-                "title": "status after failure: storeFailure names another process and does not contain 'semume'",
-                "result": "pass"
-              },
               {
                 "title": "application disposal coalesces, drains before closing resources and skips unsafe native closes after lock loss during drain",
                 "result": "pass"
@@ -1375,18 +1376,10 @@
             "file": "src/daemon/__tests__/store-failure-dispatch.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3400,
+            "durationMs": 250,
             "titles": [
               {
                 "title": "dispatcher: a handler throwing code -30775 records locks-lost and the caller gets the named error, at each of the three server sites and the queue runner",
-                "result": "pass"
-              },
-              {
-                "title": "detection through the real wrappers: a read through the dispatcher records at once",
-                "result": "pass"
-              },
-              {
-                "title": "periodic check records locks-lost when no request or write has met the failure",
                 "result": "pass"
               }
             ],
@@ -1396,22 +1389,10 @@
             "file": "src/installer/__tests__/daemon-data-lease.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2101,
+            "durationMs": 677,
             "titles": [
               {
-                "title": "daemon data lease excludes separate processes survives GC and releases only on owner exit",
-                "result": "pass"
-              },
-              {
                 "title": "daemon data lease waits for every store and worker closure and coalesces disposal",
-                "result": "pass"
-              },
-              {
-                "title": "unconfirmed store closure retains original lease and rejects competing startup",
-                "result": "pass"
-              },
-              {
-                "title": "daemon data lease rejects unsafe roots and never allocates enrollment or follows links",
                 "result": "pass"
               }
             ],
@@ -1421,26 +1402,10 @@
             "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 262,
+            "durationMs": 228,
             "titles": [
               {
                 "title": "lifecycle decoding rejects wrong and stale identities while allowing exact duplicate and immediate requests",
-                "result": "pass"
-              },
-              {
-                "title": "shutdown acknowledgement is distinct from exact operation instance and nonce completion",
-                "result": "pass"
-              },
-              {
-                "title": "admission and migration receipt decoding reject altered identity purpose digest path and exit shape",
-                "result": "pass"
-              },
-              {
-                "title": "platform endpoint and receipt paths bind Unix and Windows installation identities",
-                "result": "pass"
-              },
-              {
-                "title": "ready evidence binds selected release endpoint session nonce inventory and ready state",
                 "result": "pass"
               }
             ],
@@ -1450,7 +1415,7 @@
             "file": "src/installer/__tests__/native-immediate.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2726,
+            "durationMs": 4731,
             "titles": [
               {
                 "title": "explicit immediate reply exits the calling process past a pending drain and bypasses a real C atexit hook",
@@ -1463,7 +1428,7 @@
             "file": "src/installer/__tests__/operation-control.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4439,
+            "durationMs": 4551,
             "titles": [
               {
                 "title": "cross window immediate forwards while owner lock remains held",
@@ -1480,8 +1445,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "f4029d30c",
-        "ranAt": "2026-12-01T11:01:35.648Z",
+        "commit": "6a16d8010",
+        "ranAt": "2026-12-01T15:00:32.761Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1534,7 +1499,7 @@
             "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 494,
+            "durationMs": 1860,
             "titles": [
               {
                 "title": "lifecycle control binds the current private installation, instance, durable operation and completion endpoint",
@@ -1545,7 +1510,7 @@
                 "result": "pass"
               },
               {
-                "title": "a private lifecycle listener keeps the live Unix endpoint when a second listener fails",
+                "title": "managed final teardown closes a client that keeps its writable half open",
                 "result": "pass"
               },
               {
@@ -1563,7 +1528,7 @@
             "file": "src/installer/__tests__/native-immediate.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2885,
+            "durationMs": 1766,
             "titles": [
               {
                 "title": "explicit immediate reply exits the calling process past a pending drain and bypasses a real C atexit hook",
@@ -1822,8 +1787,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "45f5578bd",
-        "ranAt": "2026-12-01T11:27:48.162Z",
+        "commit": "4084fdb1d",
+        "ranAt": "2026-12-01T15:11:39.253Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1838,7 +1803,7 @@
               },
               {
                 "file": "src/installer/__tests__/lifecycle-peer.test.ts",
-                "title": "restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement",
+                "title": "explicit restart recovery resumes the original drain and waits for exact exit before activating",
                 "result": "pass"
               }
             ],
@@ -1915,7 +1880,7 @@
               },
               {
                 "file": "src/installer/__tests__/lifecycle-peer.test.ts",
-                "title": "restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement",
+                "title": "explicit restart recovery resumes the original drain and waits for exact exit before activating",
                 "result": "pass"
               }
             ],
@@ -1938,7 +1903,12 @@
               },
               {
                 "file": "src/installer/__tests__/lifecycle-peer.test.ts",
-                "title": "restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement",
+                "title": "explicit restart recovery resumes the original drain and waits for exact exit before activating",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/manager.test.ts",
+                "title": "stop and interrupted stop recovery bypass dependency health and payload checks",
                 "result": "pass"
               }
             ],
@@ -1963,7 +1933,7 @@
             "file": "src/installer/__tests__/lifecycle-peer.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3422,
+            "durationMs": 3664,
             "titles": [
               {
                 "title": "an absent endpoint and an actor-released data lease leave selected daemon observation uncertain",
@@ -1974,7 +1944,7 @@
                 "result": "pass"
               },
               {
-                "title": "restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement",
+                "title": "explicit restart recovery resumes the original drain and waits for exact exit before activating",
                 "result": "pass"
               }
             ],
@@ -1984,7 +1954,7 @@
             "file": "src/installer/__tests__/lifetime-receipts.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 413,
+            "durationMs": 456,
             "titles": [
               {
                 "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
@@ -1992,10 +1962,6 @@
               },
               {
                 "title": "interrupted receipt publication fails closed until the exact single-link receipt is durable",
-                "result": "pass"
-              },
-              {
-                "title": "file fsync failure prevents receipt publication",
                 "result": "pass"
               }
             ],
@@ -2005,14 +1971,10 @@
             "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 90910,
+            "durationMs": 125544,
             "titles": [
               {
                 "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
-                "result": "pass"
-              },
-              {
-                "title": "natural and failed migration exit receipts survive manager self-exit without a shutdown request",
                 "result": "pass"
               },
               {
@@ -2020,15 +1982,7 @@
                 "result": "pass"
               },
               {
-                "title": "missing readiness reports uncertainty while the wrapper retains its child through actual exit",
-                "result": "pass"
-              },
-              {
                 "title": "wrapper loss and missing receipt block a replacement even after the original child exits",
-                "result": "pass"
-              },
-              {
-                "title": "real manager recovery refuses interrupted, replaced, unprotected, foreign and unsynced receipts",
                 "result": "pass"
               }
             ],
@@ -2038,62 +1992,14 @@
             "file": "src/installer/__tests__/manager.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4107,
+            "durationMs": 1213,
             "titles": [
-              {
-                "title": "cancellation at pre-shutdown observation and control admission sends no shutdown",
-                "result": "pass"
-              },
-              {
-                "title": "install is rejected even with a forged source/bootstrap marker",
-                "result": "pass"
-              },
-              {
-                "title": "required peer admission and exact offer state transitions fail closed",
-                "result": "pass"
-              },
-              {
-                "title": "manager death and candidate journal receipt projections cannot start duplicate runner",
-                "result": "pass"
-              },
-              {
-                "title": "corrupt controller revisions and immutable candidate mismatches fail closed",
-                "result": "pass"
-              },
-              {
-                "title": "owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt",
-                "result": "pass"
-              },
-              {
-                "title": "ordinary manager executable rejects forged install and terminal entry rejects redirected streams",
-                "result": "pass"
-              },
-              {
-                "title": "preparation receives no controller writer and post-drain tampering blocks migration",
-                "result": "pass"
-              },
               {
                 "title": "free lease or unreachable endpoint alone cannot authorize ordinary startup",
                 "result": "pass"
               },
               {
-                "title": "explicit failed-hook recovery requires real prior exit and owning hook retry policy",
-                "result": "pass"
-              },
-              {
-                "title": "late foreign revision cannot be overwritten by readiness or error persistence",
-                "result": "pass"
-              },
-              {
                 "title": "stop and interrupted stop recovery bypass dependency health and payload checks",
-                "result": "pass"
-              },
-              {
-                "title": "pre-admission manager self exit recovers install and upgrade without duplicate hooks",
-                "result": "pass"
-              },
-              {
-                "title": "missing launch metadata in a later phase cannot masquerade as preparation recovery",
                 "result": "pass"
               }
             ],
@@ -2103,7 +2009,7 @@
             "file": "src/installer/__tests__/operation-control.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4220,
+            "durationMs": 4574,
             "titles": [
               {
                 "title": "cross window immediate forwards while owner lock remains held",
@@ -2342,8 +2248,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "d761a18f2",
-        "ranAt": "2026-12-01T12:18:15.538Z",
+        "commit": "4084fdb1d",
+        "ranAt": "2026-12-01T15:17:44.637Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2414,6 +2320,11 @@
                 "file": "src/installer/__tests__/lifecycle-activation.test.ts",
                 "title": "the admitted manager activates the verified private runtime and reconciles only its exact ready incarnation",
                 "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/production-deadlines.test.ts",
+                "title": "explicit trusted qualification admission preserves bounded runtime and manager deadlines",
+                "result": "pass"
               }
             ],
             "files": []
@@ -2437,7 +2348,7 @@
             "file": "src/installer/__tests__/dev-manager.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3121,
+            "durationMs": 15699,
             "titles": [
               {
                 "title": "bundled manager metadata does not start source preparation",
@@ -2450,7 +2361,7 @@
             "file": "src/installer/__tests__/lifecycle-activation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 75554,
+            "durationMs": 144086,
             "titles": [
               {
                 "title": "activation with a missing selected runtime refuses before spawning the lifetime wrapper",
@@ -2458,6 +2369,14 @@
               },
               {
                 "title": "macOS restarts the exact release after graceful and native immediate exit and reopens both stores",
+                "result": "pass"
+              },
+              {
+                "title": "an independent Ollama service survives real daemon start, restart, immediate override and stop",
+                "result": "pass"
+              },
+              {
+                "title": "the live manager, wrapper and daemon perform lifecycle operations without PID or signal commands",
                 "result": "pass"
               },
               {
@@ -2471,8 +2390,12 @@
             "file": "src/installer/__tests__/lifetime-receipts.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 359,
+            "durationMs": 460,
             "titles": [
+              {
+                "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
+                "result": "pass"
+              },
               {
                 "title": "interrupted receipt publication fails closed until the exact single-link receipt is durable",
                 "result": "pass"
@@ -2484,10 +2407,14 @@
             "file": "src/installer/__tests__/lifetime-wrapper.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1620,
+            "durationMs": 142968,
             "titles": [
               {
                 "title": "a detached wrapper and admitted child survive manager exit and only actual child exit completes shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "the installed detached wrapper outlives its actual manager parent and unarmed exit leaves no shutdown receipt",
                 "result": "pass"
               },
               {
@@ -2501,10 +2428,23 @@
             "file": "src/installer/__tests__/live-admission.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 950,
+            "durationMs": 1196,
             "titles": [
               {
                 "title": "final admitted child survives manager loss without inheriting its controller lock",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/production-deadlines.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 730,
+            "titles": [
+              {
+                "title": "explicit trusted qualification admission preserves bounded runtime and manager deadlines",
                 "result": "pass"
               }
             ],

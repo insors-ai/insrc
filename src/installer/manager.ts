@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { InstallerError } from './contracts.js';
+import { InstallerError, LaunchNotStartedError } from './contracts.js';
 import type { ControllerSnapshot, DependencyDecision, Delivery, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
 import { ControllerStore, inspectController, readPrivateControlRecord } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
@@ -28,6 +28,7 @@ interface Active {
   store: ControllerStore; snapshot: ControllerSnapshot; request: ManagerRequest; ownerNonce: string;
   checkCancellation(): void;
   candidate?: PreparedCandidate | undefined; admission?: LaunchAdmission | undefined; shutdown?: ShutdownRequest | undefined;
+  shutdownAccepted?: Promise<void> | undefined;
   previousResult?: OperationRecord | undefined; started: boolean; disrupted: boolean; interruptedPhase?: OperationRecord['phase'] | undefined; immediate?: Promise<void> | undefined;
   dependencyServiceAdmitted?: boolean | undefined;
   integrity?: IntegrityOperation | undefined;
@@ -399,7 +400,21 @@ export class InstallerManager {
     if (shutdown === undefined) return false;
     if (!shutdown || Object.keys(shutdown).sort().join(',') !== 'completionEndpoint,completionNonce,expectedInstanceId,mode,operationId' || shutdown.operationId !== active.request.operationId || !hash(shutdown.completionNonce) || !['graceful', 'immediate'].includes(shutdown.mode) || typeof shutdown.expectedInstanceId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(shutdown.expectedInstanceId) || typeof shutdown.completionEndpoint !== 'string' || (this.location.daemonEndpoint.kind === 'unix' ? !shutdown.completionEndpoint.startsWith(join(this.location.home, 's')) || !/^s[A-Za-z0-9_-]{10}$/.test(shutdown.completionEndpoint.slice(this.location.home.length + 1)) : shutdown.completionEndpoint !== this.location.daemonEndpoint.address + '-' + shutdown.completionNonce.slice(0, 16))) fail('recovery-uncertain', 'No exact interrupted instance evidence');
     active.shutdown = shutdown;
-    this.#completion(shutdown, await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown));
+    const completion = await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown);
+    if (completion !== undefined) this.#completion(shutdown, completion);
+    else {
+      if (active.interruptedPhase !== 'quiescing') fail('shutdown-uncertain', 'Interrupted shutdown phase differs');
+      const observed = await this.peers.lifecycle!.observe(this.location);
+      this.#assertCurrent(active);
+      if (observed.state !== 'present' || observed.identity.instanceId !== shutdown.expectedInstanceId
+        || observed.identity.installationId !== this.location.installationId
+        || observed.identity.releaseId !== active.snapshot.installation.activeReleaseId
+        || observed.identity.protocolVersion !== 1 || observed.identity.state === 'migration-blocked'
+        || canonicalJson(observed.endpoint) !== canonicalJson(this.location.daemonEndpoint)) {
+        // The daemon may have exited between the first receipt read and the IPC probe.
+        this.#completion(shutdown, await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown));
+      } else await this.#waitForShutdown(active, shutdown);
+    }
     active.store.assertHeld(); return true;
   }
   async #startObserved(active: Active): Promise<boolean> {
@@ -417,22 +432,47 @@ export class InstallerManager {
     const nonce = randomBytes(32).toString('hex');
     const request: ShutdownRequest = { operationId: active.request.operationId, expectedInstanceId: observed.identity.instanceId, mode, completionNonce: nonce, completionEndpoint: this.location.daemonEndpoint.kind === 'unix' ? join(this.location.home, 's' + randomBytes(7).toString('base64url').slice(0, 10)) : this.location.daemonEndpoint.address + '-' + nonce.slice(0, 16) };
     active.store.writeOperationData(active.request.operationId, 'shutdown', request); active.shutdown = request;
-    this.#update(active, 'quiescing'); active.disrupted = true;
+    await this.#waitForShutdown(active, request);
+  }
+  async #waitForShutdown(active: Active, request: ShutdownRequest): Promise<void> {
+    this.#update(active, 'quiescing', { errorCode: undefined, message: undefined }); active.disrupted = true;
+    active.checkCancellation();
+    const lifecycle = this.peers.lifecycle!;
     const control = await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
     try {
       active.checkCancellation();
-      const ack = await this.peers.lifecycle!.shutdown(this.location, request);
-      if (ack?.accepted !== true || ack.operationId !== request.operationId || ack.instanceId !== request.expectedInstanceId || ack.mode !== request.mode) fail('shutdown-uncertain', 'Shutdown acknowledgement differs');
-      this.#completion(request, await this.peers.lifecycle!.waitShutdownCompletion(this.location, request));
-      await active.immediate; active.store.assertHeld();
+      active.shutdownAccepted = lifecycle.shutdown(this.location, request).then(ack => {
+        if (ack?.accepted !== true || ack.operationId !== request.operationId || ack.instanceId !== request.expectedInstanceId || ack.mode !== request.mode) fail('shutdown-uncertain', 'Shutdown acknowledgement differs');
+      });
+      try { await active.shutdownAccepted; }
+      catch (error) {
+        const completion = await lifecycle.reconcileShutdown(this.location, request);
+        if (!completion) throw error;
+        this.#completion(request, completion); active.store.assertHeld(); return;
+      }
+      let completion: ShutdownCompletion | undefined;
+      try { completion = await lifecycle.waitShutdownCompletion(this.location, request); }
+      catch { completion = await lifecycle.reconcileShutdown(this.location, request); }
+      this.#completion(request, completion);
+      active.store.assertHeld();
     } finally { await control.close(); }
   }
   /** t7 forwards to this live owner; no second snapshot writer is exposed. */
   async requestImmediate(input: unknown): Promise<ManagerEvent> {
     const request = parseManagerRequest(input), active = this.#active;
-    if (!active || !active.shutdown || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
+    if (!active || !active.shutdown || !active.shutdownAccepted || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
+    await active.shutdownAccepted;
     this.#assertCurrent(active);
-    active.immediate ??= (async () => { const sent = { ...active.shutdown!, mode: 'immediate' as const }; const ack = await this.peers.lifecycle!.shutdown(this.location, sent); if (ack?.accepted !== true || ack.operationId !== sent.operationId || ack.instanceId !== sent.expectedInstanceId || ack.mode !== 'immediate') fail('shutdown-uncertain', 'Immediate acknowledgement differs'); active.store.assertHeld(); })();
+    if (!active.immediate) {
+      const sent = { ...active.shutdown, mode: 'immediate' as const };
+      const attempt = (async () => {
+        const ack = await this.peers.lifecycle!.shutdown(this.location, sent);
+        if (ack?.accepted !== true || ack.operationId !== sent.operationId || ack.instanceId !== sent.expectedInstanceId || ack.mode !== 'immediate') fail('shutdown-uncertain', 'Immediate acknowledgement differs');
+        active.store.assertHeld();
+      })();
+      active.immediate = attempt;
+      void attempt.catch(() => { if (active.immediate === attempt) active.immediate = undefined; });
+    }
     await active.immediate; return this.#event(active, active.snapshot.operation!, 'progress');
   }
   async #mutate(request: ManagerRequest, installDelivery?: Delivery, decision?: DependencyDecision, signal?: AbortSignal): Promise<ManagerEvent> {
@@ -450,6 +490,10 @@ export class InstallerManager {
       const intent = rawIntent === undefined ? undefined : parseInstaller('managerRequest', rawIntent);
       if (intent && (intent.operationId !== request.operationId || intent.installationId !== this.location.installationId || !['install', 'upgrade', 'start', 'stop', 'restart'].includes(intent.action) || intent.installOllama !== undefined || (intent.action === 'upgrade' && !hash(intent.acceptedOfferId)))) fail('controller-corrupt', 'Stored operation intent is malformed or belongs to another operation');
       if (initial.lastResult?.operationId === request.operationId && !initial.operation && canonicalJson(intent) === canonicalJson(request)) return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: initial.lastResult, retryable: false });
+      if (!initial.operation && request.action === 'stop' && canonicalJson(intent) === canonicalJson(request)
+        && store.readOperationData(request.operationId, 'no-op-stop') === true) {
+        return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: { operationId: request.operationId, phase: 'stopped' }, retryable: false });
+      }
       if (initial.operation && request.action !== 'retry-migration') fail('phase-conflict', 'Unfinished operation requires explicit same-candidate recovery');
       if (request.action === 'retry-migration' && (!initial.operation || initial.operation.operationId !== request.operationId)) fail('phase-conflict', 'Recovery must name the interrupted operation');
       if (intent && request.action !== 'retry-migration') fail('operation-conflict', 'Operation identity was already used');
@@ -481,7 +525,12 @@ export class InstallerManager {
           this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
           await this.#quiesce(active);
         }
-        return this.#finish(active, { ...active.snapshot.operation!, phase: 'stopped', errorCode: undefined, message: undefined });
+        const noOp = active.shutdown === undefined;
+        if (noOp) store.writeOperationData(request.operationId, 'no-op-stop', true, true);
+        // Keep the confirmed stop that the next start uses to prove prior exit.
+        const stopped: OperationRecord = noOp ? { operationId: request.operationId, phase: 'stopped' }
+          : { ...active.snapshot.operation!, phase: 'stopped', errorCode: undefined, message: undefined };
+        return this.#finish(active, stopped, false, noOp);
       }
       const delivery = this.#delivery(initial.installation.delivery);
       let migrate = request.action === 'upgrade' || request.action === 'install';
@@ -549,9 +598,22 @@ export class InstallerManager {
           active.candidate = await this.#open(active, stored.releaseId); await this.#verify(active, active.candidate);
           if (stored.releaseId !== active.candidate.releaseId || ['descriptorSha256', 'payloadSha256', 'inventorySha256'].some(key => (stored as Record<string, unknown>)[key] !== (active!.candidate as unknown as Record<string, unknown>)[key]) || active.snapshot.operation?.candidateId !== active.candidate.releaseId) fail('candidate-conflict', 'Recovery candidate differs');
           const admissionData = store.readOperationData(request.operationId, 'admission');
-          if (admissionData !== undefined) {
-            const admission = this.#checkAdmission(admissionData, active);
-            if (admission.purpose === 'activation') { const ready = await this.peers.lifecycle!.reconcileActivation(active.candidate, admission); if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain'); if (!await this.peers.migrations!.verifyInstalled(active.candidate, this.#context(active))) fail('migration-unvalidated', 'Recovered activation lacks migration validation'); this.#ready(active, admission, ready); return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true); }
+          const admission = admissionData === undefined ? undefined : this.#checkAdmission(admissionData, active);
+          if (admission?.purpose === 'activation') {
+            const notStarted = { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) };
+            if (active.interruptedPhase === 'activating'
+              && canonicalJson(store.readOperationData(request.operationId, 'activation-not-started')) === canonicalJson(notStarted)) {
+              // The previous owner proved it never invoked spawn for this
+              // admission. Revalidate migration state and create a new grant.
+              migrate = false;
+            } else {
+              const ready = await this.peers.lifecycle!.reconcileActivation(active.candidate, admission, this.#integrity(active));
+              if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain');
+              if (!await this.peers.migrations!.verifyInstalled(active.candidate, this.#context(active))) fail('migration-unvalidated', 'Recovered activation lacks migration validation');
+              this.#ready(active, admission, ready);
+              return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
+            }
+          } else if (admission) {
             const exitedSuccessfully = await this.#migrationExit(active, admission, false);
             const journal = await this.peers.migrations!.reconcileJournal(active.candidate, admission);
             if (!journal || journal.installationId !== admission.installationId || journal.operationId !== admission.operationId || journal.candidateReleaseId !== admission.candidateReleaseId || journal.candidateInventorySha256 !== admission.candidateInventorySha256 || journal.sessionId !== admission.sessionId) fail('recovery-uncertain', 'Journal belongs to another admitted runner');
@@ -586,14 +648,24 @@ export class InstallerManager {
         await this.#verify(active, active.candidate!);
         checkCancellation();
         const admission = this.#admit(active, 'migration'); active.disrupted = true;
-        await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission));
+        await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
         const journal = await this.peers.migrations!.waitForJournal(active.candidate!, admission);
         await this.#migrationExit(active, admission); this.#journal(active, admission, journal);
       } else if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();
       const activation = this.#admit(active, 'activation'); active.disrupted = true;
-      const ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation)); this.#ready(active, activation, ready);
+      let ready: ReadyEvidence;
+      try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
+      catch (error) {
+        if (error instanceof LaunchNotStartedError) {
+          this.assertLiveAdmission(activation);
+          store.writeOperationData(request.operationId, 'activation-not-started',
+            { schemaVersion: 1, admissionSha256: digest(canonicalJson(activation)) }, true);
+        }
+        throw error;
+      }
+      this.#ready(active, activation, ready);
       return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
     } catch (error) {
       if (active?.started || (active && request.action === 'retry-migration')) {

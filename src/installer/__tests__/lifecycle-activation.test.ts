@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
 import { once } from 'node:events';
 import { syncBuiltinESMExports } from 'node:module';
+import { connect } from 'node:net';
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,9 +20,11 @@ import { guardLifecycleCommands } from './lifecycle-command-guard-fixture.mjs';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
+import { operationTimeBudgets, qualificationAdmitted } from '../operation-time-budgets.mjs';
+import type { DaemonStatus } from '../../shared/types.js';
 
 
-async function startIndependentOllama() {
+async function startIndependentOllama(serveTags = false) {
   const owner = await ownedRuntimeHome('insrc-ollama-peer-');
   try {
     const bin = join(owner.root, 'bin');
@@ -39,7 +42,7 @@ async function startIndependentOllama() {
       '',
     ].join('\n'), { mode: 0o700 });
     const service = owner.trackChild(spawnFixture(launcher, ['serve'], {
-      env: { ...process.env, INSRC_FIXTURE_OLLAMA_REQUESTS: requests, NODE_OPTIONS: '', NODE_PATH: '' },
+      env: { ...process.env, INSRC_FIXTURE_OLLAMA_REQUESTS: requests, INSRC_FIXTURE_OLLAMA_TAGS: serveTags ? '1' : '0', NODE_OPTIONS: '', NODE_PATH: '' },
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     }));
     const closed = once(service, 'close');
@@ -56,7 +59,9 @@ async function startIndependentOllama() {
         assert.equal(reply.status, 200);
         assert.deepEqual(await reply.json(), { version: '0.0.1-fixture', instance: ready.instance });
         assert.equal(readFileSync(commands, 'utf8'), 'serve\n');
-        assert.ok(readFileSync(requests, 'utf8').trim().split('\n').every(line => line === 'GET /api/version'));
+        const observed = readFileSync(requests, 'utf8').trim().split('\n');
+        assert.ok(observed.every(line => line === 'GET /api/version' || (serveTags && line === 'GET /api/tags')));
+        if (serveTags) assert.ok(observed.includes('GET /api/tags'));
       },
       async close() {
         try {
@@ -146,7 +151,7 @@ test('the admitted manager activates the verified private runtime and reconciles
     f.peers.lifecycle = { ...peer, observe: async location => firstStart
       ? { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: initial.identity } }
       : peer.observe(location) };
-    f.peers.bundle!.open = async (location, id) => (await resolveInstalledControl(location, id, f.target)).candidate;
+    f.peers.bundle!.open = async (location, id, integrity) => (await resolveInstalledControl(location, id, f.target, { integrity })).candidate;
     const nativeSmoke = process.platform === 'darwin' && process.arch === 'arm64';
     if (nativeSmoke) {
       writeFileSync(join(f.home, 'fixture-native-stores'), 'enabled');
@@ -173,17 +178,30 @@ test('the admitted manager activates the verified private runtime and reconciles
     }
     restoreCommands = guardLifecycleCommands(f.home, wrapper, runtime.node);
     manager = f.manager();
-    const started = await manager.execute({
-      protocolVersion: 1, installationId: f.location.installationId, operationId: 'start', action: 'start',
-    });
+    const base = { protocolVersion: 1, installationId: f.location.installationId, operationId: 'start' };
+    const logRoot = join(f.home, 'install/logs');
+    writeFileSync(logRoot, 'fixture denies log reservation', { mode: 0o600 });
+    const interrupted = await manager.execute({ ...base, action: 'start' });
+    assert.equal(interrupted.state.phase, 'blocked');
+    assert.equal(interrupted.state.errorCode, 'lifetime-unavailable');
+    assert.equal(fork.mock.callCount(), 0);
+    const failedAdmission = readPrivateControlRecord(join(f.home, 'install/operations/start/admission.json')) as LaunchAdmission;
+    rmSync(logRoot);
+    const started = await manager.execute({ ...base, action: 'retry-migration' });
     firstStart = false;
     assert.equal(started.state.phase, 'ready', JSON.stringify(started));
     await ollama?.assertRunning();
-    const { runtime: actualRuntime } = JSON.parse(readFileSync(join(f.home, 'fixture-processes.json'), 'utf8')) as { runtime: string };
+    const { runtime: actualRuntime, profile, qualified } = JSON.parse(readFileSync(join(f.home, 'fixture-processes.json'), 'utf8')) as {
+      runtime: string; profile: string; qualified: boolean;
+    };
     assert.ok(wrapperClosed, 'the real detached wrapper was launched');
     const admission = readPrivateControlRecord(join(f.home, 'install/operations/start/admission.json')) as LaunchAdmission;
     const evidence = await peer.reconcileActivation(f.old, admission);
     assert.equal(actualRuntime, runtime.node);
+    assert.equal(profile, operationTimeBudgets().profile);
+    assert.equal(qualified, qualificationAdmitted());
+    assert.notEqual(admission.sessionId, failedAdmission.sessionId);
+    assert.notEqual(admission.completionNonce, failedAdmission.completionNonce);
     assert.equal(evidence?.identity.instanceId, admission.childInstanceId);
     assert.equal(evidence?.sessionId, admission.sessionId);
     assert.equal(evidence?.completionNonce, admission.completionNonce);
@@ -273,6 +291,104 @@ test('the admitted manager activates the verified private runtime and reconciles
     }
     if (originalMode === undefined) delete process.env['INSRC_MODE']; else process.env['INSRC_MODE'] = originalMode;
     if (originalPath === undefined) delete process.env['PATH']; else process.env['PATH'] = originalPath;
+    try { await f.cleanup(); } finally { await ollama?.close(); }
+  }
+});
+
+test('the full daemon application starts, serves IPC, drains a half-open client, and restarts in an isolated home', {
+  timeout: 360_000, skip: process.platform !== 'darwin' || process.arch !== 'arm64',
+}, async t => {
+  const f = await managerFixture();
+  const originalMode = process.env['INSRC_MODE'];
+  const originalRepoConfig = process.env['INSRC_REPO_CONFIG'];
+  let ollama: Awaited<ReturnType<typeof startIndependentOllama>> | undefined;
+  const sockets = new Set<ReturnType<typeof connect>>();
+  const closed: Promise<unknown[]>[] = [];
+  const base = { protocolVersion: 1, installationId: f.location.installationId };
+  const manager = f.manager();
+  let started = false;
+  try {
+    cpSync(fileURLToPath(new URL('../../../out', import.meta.url)), join(f.old.directory, 'out'), { recursive: true });
+    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    const dependencies = join(f.old.directory, 'node_modules');
+    symlinkSync(fileURLToPath(new URL('../../../node_modules', import.meta.url)), dependencies, 'junction');
+    f.capture!.allowFixtureSymlink(dependencies);
+    ollama = await startIndependentOllama(true);
+    process.env['INSRC_MODE'] = 'probe-worker';
+    process.env['INSRC_REPO_CONFIG'] = join(f.home, 'repo-config.json');
+    writeFileSync(join(f.home, 'config.json'), JSON.stringify({
+      models: { local: { host: ollama.endpoint, embeddingModel: 'qwen3-embedding:0.6b' } },
+    }));
+    const originalFork = childProcess.fork;
+    const fork = t.mock.method(childProcess, 'fork', (...args: Parameters<typeof originalFork>) => {
+      const child = originalFork(...args);
+      if (args[0] === join(f.old.directory, 'out/installer/lifetime-entry.js')) {
+        const closure = once(child, 'close');
+        closed.push(closure);
+        queueMicrotask(() => { child.ref(); child.channel?.ref(); });
+        f.capture!.trackResource(closure.then(result => { assert.deepEqual(result, [0, null]); }));
+      }
+      return child;
+    });
+    syncBuiltinESMExports();
+    t.after(() => { fork.mock.restore(); syncBuiltinESMExports(); });
+    const peer = lifecyclePeer(f.location, f.target);
+    const observation = f.state.observation;
+    if (observation.state !== 'present') assert.fail('fixture predecessor missing');
+    f.peers.lifecycle = { ...peer, observe: async location => started ? peer.observe(location) : {
+      state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: observation.identity },
+    } };
+    f.peers.bundle!.open = async (location, id, integrity) => (await resolveInstalledControl(location, id, f.target, { integrity })).candidate;
+    const status = async () => {
+      const socket = connect({ path: f.location.daemonEndpoint.address, allowHalfOpen: true });
+      sockets.add(socket);
+      socket.once('close', () => sockets.delete(socket));
+      const signal = AbortSignal.timeout(15_000);
+      await once(socket, 'connect', { signal });
+      const response = new Promise<string>((resolve, reject) => {
+        let line = '';
+        socket.setEncoding('utf8');
+        socket.on('data', chunk => { line += String(chunk); if (line.includes('\n')) resolve(line.split('\n')[0]!); });
+        socket.once('error', reject);
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+      socket.write('{"id":1,"method":"daemon.status"}\n');
+      const { result, error } = JSON.parse(await response) as { result?: DaemonStatus; error?: unknown };
+      assert.equal(error, undefined);
+      assert.ok(result && result.uptime >= 0);
+      assert.deepEqual(result.repos, []);
+      return socket;
+    };
+    const first = await manager.execute({ ...base, operationId: 'app-start', action: 'start' });
+    assert.equal(first.state.phase, 'ready', JSON.stringify(first));
+    started = true;
+    const before = readDaemonIdentity(f.location)?.ready.identity;
+    assert.ok(before);
+    assert.equal(probeDataLease(f.location), 'held');
+    const idle = await status();
+    const drained = once(idle, 'end');
+    const restarted = await manager.execute({ ...base, operationId: 'app-restart', action: 'restart' });
+    assert.equal(restarted.state.phase, 'ready', JSON.stringify(restarted));
+    await drained;
+    assert.equal(idle.writableEnded, false);
+    idle.destroy();
+    assert.deepEqual(await closed[0], [0, null]);
+    const after = readDaemonIdentity(f.location)?.ready.identity;
+    assert.ok(after);
+    assert.equal(after.releaseId, before.releaseId);
+    assert.notEqual(after.instanceId, before.instanceId);
+    (await status()).destroy();
+    const stopped = await manager.execute({ ...base, operationId: 'app-stop', action: 'stop' });
+    assert.equal(stopped.state.phase, 'stopped', JSON.stringify(stopped));
+    started = false;
+    assert.deepEqual(await closed[1], [0, null]);
+    assert.equal(probeDataLease(f.location), 'released');
+    await ollama.assertRunning();
+  } finally {
+    for (const socket of sockets) socket.destroy();
+    if (started) await manager.execute({ ...base, operationId: 'app-cleanup', action: 'stop' }).catch(() => undefined);
+    if (originalMode === undefined) delete process.env['INSRC_MODE']; else process.env['INSRC_MODE'] = originalMode;
+    if (originalRepoConfig === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = originalRepoConfig;
     try { await f.cleanup(); } finally { await ollama?.close(); }
   }
 });

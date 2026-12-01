@@ -9,7 +9,7 @@ import type { LaunchAdmission, MigrationExitReceipt, ReadyEvidence, ShutdownComp
 import { authorizeLiveAdmission } from './live-admission.js';
 import type { InstalledLaunch } from './managed-launch.js';
 import { privateRuntimeEnvironment } from './runtime-policy.js';
-import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import { operationTimeBudgets, qualificationEnvironment, qualificationNodeArguments } from './operation-time-budgets.mjs';
 import { publishMigrationExit, publishShutdownExit } from './lifetime-receipts.js';
 
 export interface ChildExit {
@@ -77,8 +77,8 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   const { location, admission, reference, target } = launch;
   await authorizeLiveAdmission(location, admission, reference, 'spawn');
   const child = fork(launch.daemonEntry, [], {
-    execPath: launch.runtime.node, execArgv: [], stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-    env: privateRuntimeEnvironment({ ...process.env, INSRC_HOME: location.home, INSRC_INSTALLATION_ID: location.installationId }),
+    execPath: launch.runtime.node, execArgv: qualificationNodeArguments([]), stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    env: qualificationEnvironment(privateRuntimeEnvironment({ ...process.env, INSRC_HOME: location.home, INSRC_INSTALLATION_ID: location.installationId })),
   });
   if (child.stdout) observeLog(child.stdout, options.stdout ?? process.stdout, notify);
   if (child.stderr) observeLog(child.stderr, options.stderr ?? process.stderr, notify);

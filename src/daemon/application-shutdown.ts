@@ -43,14 +43,20 @@ export function applicationShutdownControl(boot: ManagedDaemonBoot, stop: () => 
     state: () => state,
     async prepare(raw, signal) {
       signal.throwIfAborted();
-      const request = parseShutdownRequest(raw, location, identity(), armed?.request);
+      const previous = armed;
+      const supersededDrain = state === 'draining' && previous?.request.mode === 'immediate';
+      const request = parseShutdownRequest(raw, location, identity(),
+        supersededDrain ? { ...previous.request, mode: 'graceful' } : previous?.request);
+      // A new owner may reconnect to an already running graceful drain after
+      // an override was armed. Its acknowledgement never rearms the wrapper.
+      if (supersededDrain && request.mode === 'graceful') return () => closing;
       if (request.mode === 'immediate' && !immediate) {
         throw new InstallerError('shutdown-immediate-unsupported', 'Immediate shutdown is unavailable on this installed target');
       }
       if (!armed || armed.request.mode !== request.mode) {
         const started = { request, acknowledged: arm(request) };
         armed = started;
-        void started.acknowledged.catch(() => { if (armed === started) armed = undefined; });
+        void started.acknowledged.catch(() => { if (armed === started) armed = previous; });
       }
       await armed.acknowledged;
       signal.throwIfAborted();

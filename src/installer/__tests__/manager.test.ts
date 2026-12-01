@@ -205,6 +205,8 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
     assert.equal(f.state.shutdowns.length, 1); assert.equal(f.state.migrations.length, 0); assert.equal(f.state.activations.length, 0); assert.equal(inspections, 0);
     const shutdown = f.state.shutdowns[0]!;
     f.peers.lifecycle!.reconcileShutdown = async () => undefined;
+    const incumbent = f.state.observation;
+    f.state.observation = { state: 'uncertain' };
     assert.equal((await stopOnly().execute(request('retry-migration'))).state.phase, 'blocked');
     f.peers.lifecycle!.reconcileShutdown = (location, expected) => { assert.deepEqual(expected, shutdown); return completion(location, expected); };
     const stopped = await stopOnly().execute(request('retry-migration'));
@@ -212,6 +214,7 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
     assert.equal(f.state.shutdowns.length, 1, 'recovery consumes the original exact completion instead of sending another shutdown');
     const current = inspectController(f.location); assert.equal(current.kind, 'present');
     if (current.kind === 'present') { assert.equal(current.snapshot.installation.activeReleaseId, 'old'); assert.equal(current.snapshot.operation, undefined); }
+    f.state.observation = incumbent;
     f.peers.lifecycle!.reconcileShutdown = completion;
     assert.equal((await stopOnly().execute(request('stop', 'another-stop'))).state.phase, 'blocked', 'a forged completion is still rejected for an ordinary stop');
     f.peers.lifecycle!.waitShutdownCompletion = completion;

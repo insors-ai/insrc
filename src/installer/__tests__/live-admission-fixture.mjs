@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { managerFixture } from './_manager-fixture.ts';
 import { openLiveAdmission, authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
-import { launchDetachedLifetime } from '../../../out/installer/lifetime-launch.js';
+import { prepareLifetimeLaunch } from '../../../out/installer/lifetime-launch.js';
 import { resolveInstalledControl } from '../../../out/installer/installed-receipt.js';
 const [role, home] = process.argv.slice(2);
 const f = await managerFixture(home), lines = createInterface({ input: process.stdin });
@@ -24,7 +24,8 @@ if (role === 'owner' || role === 'migration-owner' || role === 'detached-owner')
     owner = await openLiveAdmission(f.location, admission, assertLiveOwner, abort.signal);
     // This stdout is a retained private test pipe, never installer output/logs.
     if (role === 'detached-owner') {
-      const wrapper = await launchDetachedLifetime(f.location, f.target, admission, owner.reference, assertLiveOwner);
+      const prepared = await prepareLifetimeLaunch(f.location, f.target, admission);
+      const wrapper = await prepared.launch(owner.reference, assertLiveOwner);
       wrapper.on('message', event => {
         if (event.kind === 'ready') {
           process.stdout.write(JSON.stringify({ admission, reference: owner.reference, wrapperPid: wrapper.pid, evidence: event.evidence }) + '\n');

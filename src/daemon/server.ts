@@ -251,6 +251,21 @@ export class IpcServer {
     for (const socket of this.conns.keys()) socket.end();
   }
 
+  /** Final teardown after draining requests and replies. A peer can leave its
+   * writable half open indefinitely after receiving our FIN. */
+  async closeDrainedConnections(): Promise<void> {
+    const closed = this.close();
+    const disconnected = Promise.all([...this.conns.keys()].map(socket => new Promise<void>(resolve => {
+      socket.once('close', resolve);
+    })));
+    this.disconnectClients();
+    const deadline = setTimeout(() => {
+      for (const socket of this.conns.keys()) socket.destroy();
+    }, 1_000);
+    try { await Promise.all([closed, disconnected]); }
+    finally { clearTimeout(deadline); }
+  }
+
   /** In-memory registry of currently-attached socket connections (Story s4).
    *  Keyed by the live Socket; rebuilt purely from connect/message/close events,
    *  never persisted. Read out (read-only) by attachedClients() for the

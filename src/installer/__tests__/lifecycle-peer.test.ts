@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { existsSync, lstatSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import { ControllerStore, readPrivateControlRecord } from '../controller-store.j
 import { readDaemonIdentity } from '../daemon-identity-record.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { lifecycleShutdownPeer } from '../lifecycle-peer.js';
+import { forwardImmediate } from '../operation-control.js';
 import type { LiveAdmissionReference } from '../live-admission.js';
 import type { LifetimeEvent } from '../lifetime-wrapper.js';
 import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
@@ -117,16 +118,31 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
     await untrustedClosed;
     assert.equal(completed, false, 'a forged completion may not take the place of wrapper exit');
     assert.equal(probeDataLease(f.location), 'held');
+    const immediate = { protocolVersion: 1, installationId: f.location.installationId, operationId: 'stop', action: 'stop', shutdownMode: 'immediate' };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await assert.rejects(forwardImmediate(f.location, immediate), { code: 'shutdown-immediate-unsupported' });
+      assert.equal(completed, false, 'a rejected override does not finish the graceful stop');
+    }
     writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
     assert.equal((await stopped).state.phase, 'stopped');
     assert.deepEqual(await closed, [0, null]);
     const recovered = await peer.reconcileShutdown(f.location, exact);
     assert.equal(recovered?.completionNonce, exact.completionNonce);
     assert.equal(await peer.reconcileShutdown(f.location, { ...exact, completionNonce: 'e'.repeat(64) }), undefined);
+    const repeated = { protocolVersion: 1, installationId: f.location.installationId, operationId: 'repeat-stop', action: 'stop' };
+    const alreadyStopped = await f.manager().execute(repeated);
+    assert.equal(alreadyStopped.state.phase, 'stopped');
+    assert.deepEqual(await f.manager().execute(repeated), alreadyStopped);
     assert.equal((await peer.observe(f.location)).state, 'absent');
-    rmSync(join(f.home, 'install/shutdown-receipts/stop', exact.completionNonce + '.json'));
+    const receipt = join(f.home, 'install/shutdown-receipts/stop', exact.completionNonce + '.json');
+    const retained = receipt + '.held';
+    renameSync(receipt, retained);
     assert.equal(await peer.reconcileShutdown(f.location, exact), undefined);
     assert.deepEqual(await peer.observe(f.location), { state: 'uncertain' });
+    renameSync(retained, receipt);
+    const started = await f.manager().execute({ ...repeated, operationId: 'start-after-no-op', action: 'start' });
+    assert.equal(started.state.phase, 'ready', JSON.stringify(started));
+    assert.equal(f.state.activations.length, 1);
   } finally {
     await stopOwnedChildren(children);
     await f.cleanup();
@@ -134,7 +150,7 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
 });
 
 
-test('restart remains blocked after accepted shutdown misses the completion deadline, and missing evidence cannot launch a replacement', {
+test('explicit restart recovery resumes the original drain and waits for exact exit before activating', {
   timeout: 30_000,
 }, async () => {
   const f = await managerFixture(), children: ChildProcess[] = [];
@@ -155,14 +171,23 @@ test('restart remains blocked after accepted shutdown misses the completion dead
     assert.equal(f.state.activations.length, 0, 'completion timeout is not exit or authorization to launch');
     const exact = readPrivateControlRecord(join(f.home, 'install/operations/restart/shutdown.json')) as ShutdownRequest;
     assert.equal(await peer.reconcileShutdown(f.location, exact), undefined);
-    const recovery = await f.manager().execute({
+    const discovery = join(f.home, 'install/operations/restart/control.json');
+    const oldOwner = readFileSync(discovery, 'utf8');
+    Object.assign(f.peers.lifecycle!, lifecycleShutdownPeer(8_000));
+    const recovery = f.manager().execute({
       protocolVersion: 1, installationId: f.location.installationId, operationId: 'restart', action: 'retry-migration',
     });
-    assert.equal(recovery.state.phase, 'blocked');
-    assert.equal(recovery.state.errorCode, 'shutdown-uncertain');
+    void recovery.catch(() => {});
+    assert.ok(await waitFor(() => readFileSync(discovery, 'utf8') !== oldOwner));
+    assert.deepEqual(readPrivateControlRecord(join(f.home, 'install/operations/restart/shutdown.json')), exact);
+    await assert.rejects(forwardImmediate(f.location, {
+      protocolVersion: 1, installationId: f.location.installationId, operationId: 'restart', action: 'stop', shutdownMode: 'immediate',
+    }), { code: 'shutdown-immediate-unsupported' });
     assert.equal(f.state.activations.length, 0);
     writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
     assert.deepEqual(await closed, [0, null]);
+    assert.equal((await recovery).state.phase, 'ready');
+    assert.equal(f.state.activations.length, 1);
     assert.equal((await peer.reconcileShutdown(f.location, exact))?.resourceOwnershipReleased, true);
   } finally {
     await stopOwnedChildren(children);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { lstatSync } from 'node:fs';
 import { connect } from 'node:net';
 import { join } from 'node:path';
@@ -129,6 +129,26 @@ test('the lifecycle lane bypasses stalled ordinary work and only a successful ex
   await ordinary;
 });
 
+test('managed final teardown closes a client that keeps its writable half open', { timeout: 6_000 }, async () => {
+  const f = await managerFixture();
+  const endpoint = f.location.daemonEndpoint.address;
+  const ipc = new IpcServer(() => () => {}, Date.now, endpoint);
+  try {
+    await ipc.listen();
+    const socket = connect({ path: endpoint, allowHalfOpen: true });
+    try {
+      await once(socket, 'connect');
+      socket.resume();
+      const ended = once(socket, 'end');
+      const closed = ipc.closeDrainedConnections();
+      await ended;
+      assert.equal(socket.writableEnded, false);
+      await closed;
+      assert.deepEqual(ipc.attachedClients(), []);
+    } finally { socket.destroy(); }
+  } finally { await ipc.closeDrainedConnections(); await f.cleanup(); }
+});
+
 test('a private lifecycle listener keeps the live Unix endpoint when a second listener fails', async () => {
   const f = await managerFixture();
   const forward = () => () => {};
@@ -229,6 +249,10 @@ test('the flushed graceful action coalesces and an explicit same-operation immed
     await assert.rejects(control.prepare({ ...immediate, operationId: 'foreign' }, signal));
     const forced = await control.prepare(immediate, signal);
     assert.deepEqual(armed, [first, immediate]);
+    const resumed = await control.prepare(first, signal);
+    assert.equal(resumed(), drain);
+    assert.deepEqual(armed, [first, immediate]);
+    assert.equal(finishes, 1);
     assert.throws(forced, err => err === sentinel);
     release();
     await drain;

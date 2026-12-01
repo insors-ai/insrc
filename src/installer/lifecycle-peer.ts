@@ -3,7 +3,7 @@ import type { ChildProcess } from 'node:child_process';
 import { createConnection, createServer } from 'node:net';
 import type { Socket } from 'node:net';
 import { join } from 'node:path';
-import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
+import { InstallerError, LaunchNotStartedError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, Target } from './contracts.js';
 import type { PreparedCandidate } from './bundle.js';
 import { inspectController, readPrivateControlRecord } from './controller-store.js';
@@ -13,17 +13,17 @@ import type { DaemonIdentityRecord } from './daemon-identity-record.js';
 import { parseDaemonIdentity, parseLaunchAdmission, parseReadyEvidence, parseShutdownAccepted, parseShutdownCompletion, parseShutdownRequest } from './lifecycle-evidence.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
 import { readMigrationExit, readShutdownExit } from './lifetime-receipts.js';
-import { launchDetachedLifetime } from './lifetime-launch.js';
+import { prepareLifetimeLaunch } from './lifetime-launch.js';
 import { openLiveAdmission } from './live-admission.js';
 import { migrationHookEntry } from './managed-launch.js';
 import { resolveInstalledControl } from './installed-receipt.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import type { IntegrityOperation } from './operation-integrity.js';
 import type { DaemonIdentity, DaemonObservation, LaunchAdmission, LifecyclePort, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
 import { canonicalJson } from './release-descriptor.js';
 
 const uncertain = () => new InstallerError('shutdown-uncertain', 'Exact daemon control, actual exit, or released data ownership is uncertain');
 const rpcMs = 3_000;
-const shutdownMs = 120_000;
 
 function receiveFrame(socket: Socket, receive: (input: unknown) => void, reject: () => void): void {
   let text = '', size = 0;
@@ -50,20 +50,23 @@ function control(location: InstallationLocation, record: DaemonIdentityRecord, m
     const socket = createConnection(location.daemonEndpoint.address);
     let settled = false;
     const deadline = setTimeout(failed, rpcMs);
-    function finish(value: unknown, ok: boolean): void {
+    function finish(value: unknown, error?: InstallerError): void {
       if (settled) return;
       settled = true;
       clearTimeout(deadline);
       socket.destroy();
-      if (ok) resolve(value); else reject(uncertain());
+      if (error) reject(error); else resolve(value);
     }
-    function failed(): void { finish(undefined, false); }
+    function failed(): void { finish(undefined, uncertain()); }
     socket.on('error', failed);
     socket.once('close', failed);
     receiveFrame(socket, input => {
-      const reply = input as { id?: number; result?: unknown };
-      if (!reply || reply.id !== 1 || !Object.hasOwn(reply, 'result') || Object.keys(reply).length !== 2) throw uncertain();
-      finish(reply.result, true);
+      const reply = input as { id?: number; result?: unknown; error?: unknown };
+      if (!reply || reply.id !== 1 || Object.keys(reply).length !== 2) throw uncertain();
+      if (Object.hasOwn(reply, 'result')) finish(reply.result);
+      else if (request?.mode === 'immediate' && reply.error === 'shutdown-immediate-unsupported') {
+        finish(undefined, new InstallerError('shutdown-immediate-unsupported', 'Immediate shutdown is unavailable on this installed target'));
+      } else throw uncertain();
     }, failed);
     socket.once('connect', () => socket.write(frame));
   });
@@ -136,7 +139,7 @@ function confirmedExit(location: InstallationLocation, record: DaemonIdentityRec
 
 type ShutdownPeer = Pick<LifecyclePort, 'observe' | 'shutdown' | 'waitShutdownCompletion' | 'reconcileShutdown'>;
 
-export function lifecycleShutdownPeer(waitMs = shutdownMs): ShutdownPeer {
+export function lifecycleShutdownPeer(waitMs = operationTimeBudgets().lifecycle.shutdownMs): ShutdownPeer {
   const lanes = new Map<string, CompletionLane>();
   const key = (location: InstallationLocation, operation: string) => location.home + '\0' + operation;
   const release = (location: InstallationLocation, record: DaemonIdentityRecord, request: ShutdownRequest, proof: unknown) => {
@@ -240,58 +243,73 @@ function launchEvent(child: ChildProcess, kind: 'ready' | 'migration-admitted'):
 
 export function lifecyclePeer(location: InstallationLocation, target: Target): LifecyclePort {
   const shutdown = lifecycleShutdownPeer();
-  async function selectedCandidate(candidate: PreparedCandidate, input: LaunchAdmission, purpose: LaunchAdmission['purpose']) {
+  function candidateAdmission(candidate: PreparedCandidate, input: LaunchAdmission, purpose: LaunchAdmission['purpose']) {
     const admission = parseLaunchAdmission(input, location, input);
     if (admission.purpose !== purpose || candidate.releaseId !== admission.candidateReleaseId
       || candidate.inventorySha256 !== admission.candidateInventorySha256) throw uncertain();
-    const selected = await resolveInstalledControl(location, admission.candidateReleaseId, target);
-    if (canonicalJson(selected.candidate) !== canonicalJson(candidate)) {
+    return admission;
+  }
+  function assertSelected(expected: PreparedCandidate, installed: PreparedCandidate): void {
+    if (canonicalJson(installed) !== canonicalJson(expected)) {
       throw new InstallerError('candidate-conflict', 'The admitted release differs from the verified installed candidate');
     }
-    return { admission, selected };
   }
-  async function launch(admission: LaunchAdmission, assertLiveOwner: () => void, kind: 'ready' | 'migration-admitted'): Promise<unknown> {
-    const lease = probeDataLease(location);
-    if (lease === 'held' || lease === 'unknown') throw uncertain();
-    const owner = await openLiveAdmission(location, admission, assertLiveOwner);
+  async function launch(prepared: Awaited<ReturnType<typeof prepareLifetimeLaunch>>, admission: LaunchAdmission,
+    assertLiveOwner: () => void, kind: 'ready' | 'migration-admitted'): Promise<unknown> {
+    let owner: Awaited<ReturnType<typeof openLiveAdmission>>;
     try {
-      return await launchEvent(await launchDetachedLifetime(location, target, admission, owner.reference, assertLiveOwner), kind);
+      const lease = probeDataLease(location);
+      if (lease === 'held' || lease === 'unknown') throw uncertain();
+      owner = await openLiveAdmission(location, admission, assertLiveOwner);
+    } catch (cause) { throw new LaunchNotStartedError(cause); }
+    try {
+      return await launchEvent(await prepared.launch(owner.reference, assertLiveOwner), kind);
     } finally { await owner.close(); }
   }
-  async function reconcile(admission: LaunchAdmission, candidate?: PreparedCandidate): Promise<ReadyEvidence> {
+  async function reconcile(admission: LaunchAdmission, candidate?: PreparedCandidate, integrity?: IntegrityOperation): Promise<ReadyEvidence> {
     const record = readDaemonIdentity(location);
     if (!record) throw uncertain();
     parseLaunchAdmission(record.admission, location, admission);
     const ready = parseReadyEvidence(record.ready, location, admission);
-    if (candidate) await selectedCandidate(candidate, admission, 'activation');
+    if (candidate) {
+      candidateAdmission(candidate, admission, 'activation');
+      assertSelected(candidate, (await resolveInstalledControl(location, admission.candidateReleaseId, target, { integrity })).candidate);
+    }
     if ((await reachableIdentity(location, record)).state !== 'ready' || probeDataLease(location) !== 'held') throw uncertain();
     return ready;
   }
   return {
     ...shutdown,
-    async activate(candidate, input, assertLiveOwner) {
-      const { admission } = await selectedCandidate(candidate, input, 'activation');
+    async activate(candidate, input, assertLiveOwner, integrity) {
+      const admission = candidateAdmission(candidate, input, 'activation');
+      let prepared: Awaited<ReturnType<typeof prepareLifetimeLaunch>>;
+      try {
+        prepared = await prepareLifetimeLaunch(location, target, admission, integrity);
+        assertSelected(candidate, prepared.selected.candidate);
+      } catch (cause) { throw new LaunchNotStartedError(cause); }
       const existing = readDaemonIdentity(location), snapshot = inspectController(location);
       if (existing && snapshot.kind === 'present') {
         let prior: ShutdownRequest | undefined;
         try { prior = previousShutdown(location, snapshot.snapshot, existing.ready.identity); } catch { /* Missing exit evidence stays unavailable. */ }
         if (prior) await shutdown.reconcileShutdown(location, prior);
       }
-      const reported = parseReadyEvidence(await launch(admission, assertLiveOwner, 'ready'), location, admission);
+      const reported = parseReadyEvidence(await launch(prepared, admission, assertLiveOwner, 'ready'), location, admission);
       const confirmed = await reconcile(admission);
       if (canonicalJson(reported) !== canonicalJson(confirmed)) throw uncertain();
       return confirmed;
     },
-    async reconcileActivation(candidate, input) {
-      try { return await reconcile(input, candidate); }
+    async reconcileActivation(candidate, input, integrity) {
+      try { return await reconcile(input, candidate, integrity); }
       catch { return undefined; }
     },
-    async launchMigration(candidate, input, assertLiveOwner) {
-      const { admission, selected } = await selectedCandidate(candidate, input, 'migration');
-      if (!selected.inventory.files.some(file => file.path === migrationHookEntry)) {
+    async launchMigration(candidate, input, assertLiveOwner, integrity) {
+      const admission = candidateAdmission(candidate, input, 'migration');
+      const prepared = await prepareLifetimeLaunch(location, target, admission, integrity);
+      assertSelected(candidate, prepared.selected.candidate);
+      if (!prepared.selected.inventory.files.some(file => file.path === migrationHookEntry)) {
         throw new InstallerError('migration-unavailable', 'The selected release does not contain its migration runner');
       }
-      parseLaunchAdmission(await launch(admission, assertLiveOwner, 'migration-admitted'), location, admission);
+      parseLaunchAdmission(await launch(prepared, admission, assertLiveOwner, 'migration-admitted'), location, admission);
     },
     async readMigrationExitReceipt(expected) { return readMigrationExit(location, expected); },
     async migrationOwnership(expected) {

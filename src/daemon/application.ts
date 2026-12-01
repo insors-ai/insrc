@@ -561,7 +561,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		undefined, qualifiedImmediateExit()) : undefined;
 	const server = new IpcServer(forward, Date.now, boot?.location.daemonEndpoint.address,
 		boot ? managedLifecycleControl(boot, shutdown, () => readyForControl) : undefined);
-	startupDisposers.push(async () => { const closed = server.close(); server.disconnectClients(); await closed; });
+	startupDisposers.push(() => server.closeDrainedConnections());
 	server.onConnectionClose(context => {
 		connectionSessionRuntime.disconnect(context);
 		void progressRuntime?.then(runtime => runtime.access.disconnect(context)).catch(() => {});
@@ -688,9 +688,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 			log.info('shutdown: stores closed');
 			if (boot) {
 				await server.flushPendingWrites(1000);
-				const closed = server.close();
-				server.disconnectClients();
-				await closed;
+				await server.closeDrainedConnections();
 			}
 		};
 	closeApplication = (reason: string): Promise<void> => closing ??= (async () => {

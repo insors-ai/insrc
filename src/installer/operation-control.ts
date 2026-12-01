@@ -72,8 +72,11 @@ export async function openOperationControl(location: InstallationLocation, store
           || canonicalJson(store.readOperationData(operationId, 'control')) !== canonicalJson(record)) throw unavailable();
         const request = immediate(message.request, location);
         if (request.operationId !== operationId) throw unavailable();
-        const event = await handle(request);
-        const reply = JSON.stringify({ ownerNonce, operationId, event }) + '\n';
+        const outcome = await handle(request).then(event => ({ event }), (error: unknown) => {
+          if (error instanceof InstallerError && error.code === 'shutdown-immediate-unsupported') return { error: error.code };
+          throw error;
+        });
+        const reply = JSON.stringify({ ownerNonce, operationId, ...outcome }) + '\n';
         if (Buffer.byteLength(reply) > MAX_CONTROL_BYTES) throw unavailable();
         socket.end(reply);
       })().catch(() => { if (!socket.destroyed) socket.end(JSON.stringify({ error: 'escalation-unavailable' }) + '\n'); });
@@ -106,16 +109,19 @@ export async function forwardImmediate(location: InstallationLocation, input: un
   } catch { throw unavailable(); }
   return new Promise((resolve, reject) => {
     const socket = createConnection(owner.endpoint); let settled = false;
-    const finish = (event?: ManagerEvent): void => {
+    const finish = (event?: ManagerEvent, error?: InstallerError): void => {
       if (settled) return; settled = true; clearTimeout(deadline); socket.destroy();
-      if (event) resolve(event); else reject(unavailable());
+      if (event) resolve(event); else reject(error ?? unavailable());
     };
     const deadline = setTimeout(() => finish(), IO_MS);
     socket.once('error', () => finish()); socket.once('close', () => finish());
     readFrame(socket, raw => {
       try {
-        const reply = raw as { ownerNonce?: unknown; operationId?: unknown; event?: unknown };
+        const reply = raw as { ownerNonce?: unknown; operationId?: unknown; event?: unknown; error?: unknown };
         if (!reply || reply.ownerNonce !== owner.ownerNonce || reply.operationId !== request.operationId || canonicalJson(discovery(location, request.operationId)) !== canonicalJson(owner)) throw unavailable();
+        if (reply.error === 'shutdown-immediate-unsupported' && Object.keys(reply).length === 3) {
+          finish(undefined, new InstallerError(reply.error, 'Immediate shutdown is unavailable on this installed target')); return;
+        }
         const event = parseInstaller('managerEvent', reply.event);
         if (event.operationId !== request.operationId) throw unavailable();
         finish(event);

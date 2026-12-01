@@ -14,6 +14,7 @@ import { resolveInstallationLocation } from '../../../out/installer/location.js'
 import { authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { runLifetime } from '../../../out/installer/lifetime-wrapper.js';
 import { qualifiedImmediateExit } from '../../../out/installer/native.js';
+import { operationTimeBudgets, qualificationAdmitted } from '../../../out/installer/operation-time-budgets.mjs';
 
 const { admission, reference } = (await once(process, 'message'))[0];
 const home = process.env.INSRC_HOME;
@@ -72,7 +73,9 @@ if (process.argv[2] === 'wrapper') {
   await server.listen();
   const ready = managedReadyEvidence(boot);
   publishDaemonIdentity(location, admission, ready, lease);
-  writeFileSync(join(home, 'fixture-processes.json'), JSON.stringify({ runtime: process.execPath }));
+  writeFileSync(join(home, 'fixture-processes.json'), JSON.stringify({
+    runtime: process.execPath, profile: operationTimeBudgets().profile, qualified: qualificationAdmitted(),
+  }));
   process.send({ kind: 'ready', evidence: ready });
   if (process.env.INSRC_FIXTURE_UNARMED_EXIT === '1') {
     const deadline = Date.now() + 10_000;

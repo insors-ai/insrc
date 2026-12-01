@@ -5,6 +5,11 @@ import { appendFileSync } from 'node:fs';
 const instance = randomUUID();
 const server = createServer((request, response) => {
   appendFileSync(process.env.INSRC_FIXTURE_OLLAMA_REQUESTS, request.method + ' ' + request.url + '\n');
+  if (request.method === 'GET' && request.url === '/api/tags' && process.env.INSRC_FIXTURE_OLLAMA_TAGS === '1') {
+    response.setHeader('Content-Type', 'application/json');
+    response.end(JSON.stringify({ models: [{ name: 'qwen3-embedding:0.6b' }] }));
+    return;
+  }
   if (request.method !== 'GET' || request.url !== '/api/version') {
     response.writeHead(405).end();
     return;

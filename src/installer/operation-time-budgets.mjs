@@ -16,6 +16,7 @@ function policy(profile) {
   git: slow ? scope(2_400_000, 120_000, 180_000, 30_000) : scope(600_000, 30_000, 40_000, 5_000),
   runtime: Object.freeze({ acquisitionMs: slow ? 2_400_000 : 600_000,
     verificationMs: slow ? 480_000 : 120_000, resourceDrainMs: slow ? 30_000 : 5_000 }),
+    lifecycle: Object.freeze({ shutdownMs: slow ? 480_000 : 120_000 }),
   });
 }
 
@@ -40,4 +41,19 @@ export function qualificationNodeArguments(args) {
   const context = globalThis[contextKey];
   if (!context || (args[0] === '--import' && args[1] === context.preload)) return args;
   return ['--import', context.preload, ...args];
+}
+
+/** Normalize case aliases and inherit the admitted policy across processes. */
+export function qualificationEnvironment(inherited) {
+  const env = { ...inherited };
+  const profile = operationTimeBudgets().profile;
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() !== 'INSRC_QUALIFICATION_PROFILE') continue;
+    if (qualificationAdmitted() && env[key] !== undefined && env[key] !== profile) {
+      throw invalid('Child qualification profile conflicts with the admitted process policy');
+    }
+    delete env[key];
+  }
+  env.INSRC_QUALIFICATION_PROFILE = profile;
+  return env;
 }

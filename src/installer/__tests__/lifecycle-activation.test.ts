@@ -15,6 +15,7 @@ import { resolveInstalledControl } from '../installed-receipt.js';
 import { lifecyclePeer } from '../lifecycle-peer.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
 import { runtimeStorePaths } from '../runtime-policy.js';
+import { guardLifecycleCommands } from './lifecycle-command-guard-fixture.mjs';
 import { installedControlFixture } from './_installed-control-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
@@ -77,6 +78,7 @@ test('the admitted manager activates the verified private runtime and reconciles
   const originalMode = process.env['INSRC_MODE'];
   const originalPath = process.env['PATH'];
   let ollama: Awaited<ReturnType<typeof startIndependentOllama>> | undefined;
+  let restoreCommands: (() => void) | undefined;
   process.env['INSRC_MODE'] = 'probe-worker';
   let wrapperClosed: Promise<unknown[]> | undefined;
   let wrapperExited = false;
@@ -86,7 +88,13 @@ test('the admitted manager activates the verified private runtime and reconciles
     cpSync(fileURLToPath(new URL('../../../out', import.meta.url)), join(f.old.directory, 'out'), { recursive: true });
     mkdirSync(dirname(entry), { recursive: true });
     const fixture = readFileSync(new URL('./lifecycle-peer-fixture.mjs', import.meta.url), 'utf8');
-    writeFileSync(entry, fixture.replaceAll('../../../out/', '../'));
+    const wrapper = join(f.old.directory, 'out/installer/lifetime-entry.js');
+    const guardModule = 'fixture-lifecycle-command-guard.mjs';
+    const guard = readFileSync(new URL('./lifecycle-command-guard-fixture.mjs', import.meta.url));
+    writeFileSync(join(dirname(wrapper), guardModule), guard);
+    const guardPrelude = (path: string) => 'import { guardInstalledLifecycleCommands } from ' + JSON.stringify(path) + ';\nguardInstalledLifecycleCommands();\n';
+    writeFileSync(entry, guardPrelude('../installer/' + guardModule) + fixture.replaceAll('../../../out/', '../'));
+    writeFileSync(wrapper, guardPrelude('./' + guardModule) + readFileSync(wrapper, 'utf8'));
     const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     assert.ok(f.capture);
     const dependencies = join(f.old.directory, 'node_modules');
@@ -95,7 +103,7 @@ test('the admitted manager activates the verified private runtime and reconciles
     const originalFork = childProcess.fork;
     const fork = t.mock.method(childProcess, 'fork', (...args: Parameters<typeof originalFork>) => {
       const child = originalFork(...args);
-      if (args[0] === join(f.old.directory, 'out/installer/lifetime-entry.js')) {
+      if (args[0] === wrapper) {
         wrapperExited = false;
         wrapperClosed = once(child, 'close');
         queueMicrotask(() => {
@@ -163,6 +171,7 @@ test('the admitted manager activates the verified private runtime and reconciles
       assert.equal(report.ollama, 'ready', JSON.stringify(report));
       await independent.assertRunning();
     }
+    restoreCommands = guardLifecycleCommands(f.home, wrapper, runtime.node);
     manager = f.manager();
     const started = await manager.execute({
       protocolVersion: 1, installationId: f.location.installationId, operationId: 'start', action: 'start',
@@ -251,7 +260,11 @@ test('the admitted manager activates the verified private runtime and reconciles
     if (ollama) await t.test('an independent Ollama service survives real daemon start, restart, immediate override and stop', async () => {
       await ollama!.assertRunning();
     });
+    await t.test('the live manager, wrapper and daemon perform lifecycle operations without PID or signal commands', () => {
+      assert.equal(existsSync(join(f.home, 'fixture-forbidden-lifecycle-command')), false);
+    });
   } finally {
+    restoreCommands?.();
     if (wrapperClosed && !wrapperExited && manager) {
       writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
       await manager.execute({

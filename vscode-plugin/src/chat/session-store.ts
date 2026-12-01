@@ -433,9 +433,21 @@ export function mergeActiveChatFields(
   const pendingRequests = staleWrite ? existing.pendingRequests : (incoming.pendingRequests ?? existing.pendingRequests);
   // An explicit replay save (replaceFrom) carries the authoritative new checkpoint — a newer
   // persisted lastActivityAt must not replace it with the stale cursor, or the cut marker and
-  // the replacement's cursor are lost.
-  const observerCheckpoint =
-    opts?.replay === true ? (incoming.observerCheckpoint ?? existing.observerCheckpoint) : staleWrite ? existing.observerCheckpoint : (incoming.observerCheckpoint ?? existing.observerCheckpoint);
+  // the replacement's cursor are lost. On an ordinary stale write the persisted cursor wins, but
+  // the durable cut marker is never regressed: replayFrom stays the EARLIEST of both.
+  const im = incoming.observerCheckpoint?.replayFrom;
+  const em = existing.observerCheckpoint?.replayFrom;
+  let observerCheckpoint: ObserverCheckpoint | undefined;
+  if (opts?.replay === true) observerCheckpoint = incoming.observerCheckpoint ?? existing.observerCheckpoint;
+  else if (staleWrite) {
+    observerCheckpoint = existing.observerCheckpoint;
+    if (im !== undefined) {
+      observerCheckpoint =
+        observerCheckpoint !== undefined
+          ? { ...observerCheckpoint, replayFrom: Math.min(im, observerCheckpoint.replayFrom ?? im) }
+          : incoming.observerCheckpoint;
+    }
+  } else observerCheckpoint = incoming.observerCheckpoint ?? existing.observerCheckpoint;
   if (status === incoming.status && lastActivityAt === incAt && pendingRequests === incoming.pendingRequests && observerCheckpoint === incoming.observerCheckpoint) {
     return incoming;
   }

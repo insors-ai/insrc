@@ -2261,3 +2261,26 @@ test('createVerifiedStore: an explicit replay save keeps its new checkpoint even
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut91-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'a', at: '2026-01-01T00:00:01.000Z' }, { role: 'assistant', text: 'b', at: '2026-01-01T00:00:02.000Z' }, { role: 'assistant', text: 'c', at: '2026-01-01T00:00:03.000Z' });
+    // Destination persisted with replayFrom=2 and a NEWER lastActivityAt.
+    store.save({ ...base, lastActivityAt: 9999, observerCheckpoint: { turnId: 't', generation: 1, offset: 5, selectionSeq: 0, transcriptLen: 4, replayFrom: 2 } });
+    // Ordinary save of a clone carrying replayFrom=1 (earlier cut) and an older lastActivityAt.
+    store.save({ ...base, lastActivityAt: 1, observerCheckpoint: { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 4, replayFrom: 1 } });
+    const reread = createFileChatSessionStore({ root: join(dir, 'local'), now }).get(s.id)!;
+    assert.equal(reread.observerCheckpoint?.replayFrom, 1, 'the earliest cut marker (1) survives the stale ordinary save — not regressed to 2');
+    assert.equal(reread.observerCheckpoint?.offset, 5, 'the persisted (newer-activity) cursor fields still win');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

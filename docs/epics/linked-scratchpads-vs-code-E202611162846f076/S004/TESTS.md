@@ -185,7 +185,7 @@ Run at 2026-12-01T19:43:37.280Z on commit `d20a1e163`. Tests check: **passed**. 
 
 ## t8
 
-Run at 2026-12-01T19:09:57.925Z on commit `033ec4056`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-01T19:47:54.068Z on commit `efbb522bd`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: S001S002S003CrossStory**
 
@@ -208,12 +208,12 @@ Run at 2026-12-01T19:09:57.925Z on commit `033ec4056`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/scratchpads/__tests__/query.test.ts` | 0 | 6 | 0.6 s |  |
+| `src/scratchpads/__tests__/query.test.ts` | 0 | 6 | 0.5 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts` | 0 | 2 | 0.7 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` | 0 | 3 | 0.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts` | 0 | 3 | 0.7 s |  |
 
 ## t9
 

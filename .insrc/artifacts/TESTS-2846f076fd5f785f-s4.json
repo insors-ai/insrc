@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 18,
-        "contentHash": "8bcdae2e1b73afc89a4e10bb775b8831f57024400c82ac04022687692c69fd30",
-        "at": "2026-12-01T19:43:37.435Z",
+        "number": 19,
+        "contentHash": "07fb09c76a7a926193c94ef2a0fe9137fef9330ebb9f025de973555b07c05e31",
+        "at": "2026-12-01T19:47:54.207Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T19:43:37.280Z",
+    "updatedAt": "2026-12-01T19:47:54.068Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 18
+    "revision": 19
   },
   "body": {
     "tasks": [
@@ -626,8 +626,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "033ec4056",
-        "ranAt": "2026-12-01T19:09:57.925Z",
+        "commit": "efbb522bd",
+        "ranAt": "2026-12-01T19:47:54.068Z",
         "testsPassed": true,
         "tests": [
           {
@@ -687,7 +687,7 @@
             "file": "src/scratchpads/__tests__/query.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 613,
+            "durationMs": 503,
             "titles": [
               {
                 "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
@@ -720,7 +720,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 743,
+            "durationMs": 722,
             "titles": [
               {
                 "title": "dated empty paragraphs retain source authority and rendered Find excludes their raw marker",
@@ -737,7 +737,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6286,
+            "durationMs": 6279,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -902,7 +902,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2398,
+            "durationMs": 2288,
             "titles": [
               {
                 "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
@@ -931,7 +931,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6093,
+            "durationMs": 6036,
             "titles": [
               {
                 "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
@@ -952,7 +952,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 781,
+            "durationMs": 708,
             "titles": [
               {
                 "title": "Independent background host admission verified-base cache and stale apply recheck",

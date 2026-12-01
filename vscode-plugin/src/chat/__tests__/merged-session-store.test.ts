@@ -2316,3 +2316,28 @@ test('createVerifiedStore: a damaged destination (rows lost, head kept) is re-se
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut93-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z')); // [q], tracked count 1
+    a.save(retained);
+    // Window B appends 'old' to disk: [q, old].
+    const b = mkStore();
+    b.append(s.id, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    // A saves its retained object with an explicit replacement and replaceFrom=1 == tracked count.
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    a.save({ ...retained, transcript: [retained.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'new'], 'the discarded row appended by the other window is truncated — replaceFrom == count is a whole-write');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

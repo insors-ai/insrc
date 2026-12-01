@@ -150,8 +150,9 @@ export const READ_ONLY_SESSION_ANALYZE_TOOLS: readonly string[] = ['mcp__insrc__
 /**
  * The MCP config a 'strict-read-analyze' claude session is confined to: ONLY
  * the insrc server (so the two analyze tools in READ_ONLY_SESSION_ANALYZE_TOOLS
- * stay reachable), launched the same way `mcp-register.ts`'s own `claude mcp
- * add` wiring launches it (`node <insrc-mcp.js>`), but with
+ * stay reachable), launched like `mcp-register.ts`'s own `claude mcp add`
+ * wiring (`node <insrc-mcp.js>`), but by this process's own Node executable --
+ * never a bare `node` looked up from the session's repository -- and with
  * INSRC_MCP_TOOL_ALLOWLIST set -- server.ts's own registerAndRecord disables
  * every OTHER registered tool (insrc_build_step, insrc_workflow_approve, ...)
  * when that env var is set, so the insrc server itself exposes ONLY the two
@@ -166,18 +167,23 @@ export const READ_ONLY_SESSION_ANALYZE_TOOLS: readonly string[] = ['mcp__insrc__
  */
 function strictMcpConfig(): { mcpServers: Record<string, { command: string; args: readonly string[]; env: Record<string, string> }> } {
 	const allowlist = READ_ONLY_SESSION_ANALYZE_TOOLS.map(t => t.replace(/^mcp__insrc__/, '')).join(',');
-	return { mcpServers: { insrc: { command: 'node', args: [join(daemonInstallRoot(), 'out', 'bin', 'insrc-mcp.js')], env: { INSRC_MCP_TOOL_ALLOWLIST: allowlist } } } };
+	return { mcpServers: { insrc: { command: process.execPath, args: [join(daemonInstallRoot(), 'out', 'bin', 'insrc-mcp.js')], env: { INSRC_MCP_TOOL_ALLOWLIST: allowlist } } } };
 }
 
 /** Read-only sessions expose file reads and analysis tools only. `capabilityPolicy`
  *  'strict-read-analyze' additionally confines the MCP surface to ONLY the
  *  insrc server via --strict-mcp-config + --mcp-config -- --tools/--allowedTools
- *  alone close off built-ins but never exclude other configured MCP servers. */
+ *  alone close off built-ins but never exclude other configured MCP servers --
+ *  and loads user-level settings only (--setting-sources user): the session
+ *  starts in the reviewed repository, whose .claude/settings.json and
+ *  settings.local.json would otherwise run their hooks and apiKeyHelper
+ *  commands (ISSUE-4070496962fd438d). A CLI that refuses the flag fails the
+ *  session; it is never run without it. */
 export function claudeReadOnlySessionArgs(schema: StructuredSchema, modelArgs: readonly string[], capabilityPolicy: 'write-sandboxed' | 'strict-read-analyze' = 'write-sandboxed'): string[] {
  const base = ['--print', '--output-format', 'json', '--json-schema', JSON.stringify(schema),
   '--tools', READ_ONLY_SESSION_READ_TOOLS.join(','), '--allowedTools', [...READ_ONLY_SESSION_READ_TOOLS, ...READ_ONLY_SESSION_ANALYZE_TOOLS].join(',')];
  const mcpScope = capabilityPolicy === 'strict-read-analyze'
-  ? ['--strict-mcp-config', '--mcp-config', JSON.stringify(strictMcpConfig())]
+  ? ['--setting-sources', 'user', '--strict-mcp-config', '--mcp-config', JSON.stringify(strictMcpConfig())]
   : [];
  return [...base, ...mcpScope, ...modelArgs];
 }

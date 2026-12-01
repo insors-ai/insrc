@@ -791,3 +791,34 @@ test("a qualified claude session under capabilityPolicy:'strict-read-analyze' ac
 	} finally { f.cleanup(); }
 });
 
+test("claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path", () => {
+	const strict = claudeReadOnlySessionArgs(SCHEMA, ['--model', 'opus'], 'strict-read-analyze');
+	const sources = strict.indexOf('--setting-sources');
+	assert.ok(sources >= 0, 'a strict session excludes the repository settings');
+	assert.equal(strict[sources + 1], 'user', 'user-level settings only: never project or local');
+	assert.equal(strict.filter(a => a === '--setting-sources').length, 1);
+
+	const sandboxed = claudeReadOnlySessionArgs(SCHEMA, ['--model', 'opus'], 'write-sandboxed');
+	assert.equal(sandboxed.includes('--setting-sources'), false);
+	assert.deepEqual(sandboxed, claudeReadOnlySessionArgs(SCHEMA, ['--model', 'opus']), 'write-sandboxed stays the default and is unchanged');
+
+	// Apart from the strict scope, both policies carry the same tool allowlist and model arguments.
+	assert.deepEqual([...strict.slice(0, sources), ...strict.slice(strict.indexOf('--mcp-config') + 2)], sandboxed);
+
+	const mcpConfig = JSON.parse(strict[strict.indexOf('--mcp-config') + 1]!) as { mcpServers: Record<string, { command: string }> };
+	assert.equal(mcpConfig.mcpServers['insrc']!.command, process.execPath);
+});
+
+test('a strict session that fails on the new flag is not retried without it', async () => {
+	// A second reply is queued: a retry that dropped the flag would consume it and succeed.
+	const f = fakeCli([{ fail: "error: unknown option '--setting-sources'" }, { out: claudeOk({ ok: true }) }]);
+	try {
+		const p = new CliProvider({ kind: 'claude', binPath: f.bin });
+		await assert.rejects(
+			p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, capabilityPolicy: 'strict-read-analyze' }),
+			/--setting-sources/,
+		);
+		assert.equal(f.calls().length, 1, 'no second attempt');
+		assert.ok(f.calls()[0]!.argv.includes('--setting-sources'));
+	} finally { f.cleanup(); }
+});

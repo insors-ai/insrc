@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "0ae275a00e24644aa42c3a2ed2555279771009aacd726bcbbd9ca1fb559da395",
-        "at": "2026-12-01T15:29:18.045Z",
+        "number": 4,
+        "contentHash": "7f0e52f4677c54ca1c0194ca6223eb2ad0b985b7f644f8d4d559fcd2da820b39",
+        "at": "2026-12-01T15:44:40.269Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T15:29:17.946Z",
+    "updatedAt": "2026-12-01T15:44:40.167Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 3
+    "revision": 4
   },
   "body": {
     "tasks": [
@@ -159,6 +159,77 @@
               },
               {
                 "title": "explicit creation captures one coherent instant and offset including backward clocks without restamping old entries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "0789d3d70",
+        "ranAt": "2026-12-01T15:44:40.167Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "DayEntryRanges",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection maps paragraph body edits and ignores selection transactions while structural changes rebuild",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ProjectionOwnershipAndBounds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection cancels stale generations replacement and disposal independently for separate panes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2439,
+            "titles": [
+              {
+                "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title",
+                "result": "pass"
+              },
+              {
+                "title": "projection maps paragraph body edits and ignores selection transactions while structural changes rebuild",
+                "result": "pass"
+              },
+              {
+                "title": "projection cancels stale generations replacement and disposal independently for separate panes",
+                "result": "pass"
+              },
+              {
+                "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
                 "result": "pass"
               }
             ],

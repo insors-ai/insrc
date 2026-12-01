@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+**Totals:** 11 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -51,3 +51,27 @@ Run at 2026-12-01T15:29:17.946Z on commit `4901ec111`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts` | 0 | 6 | 0.7 s |  |
+
+## t3
+
+Run at 2026-12-01T15:44:40.167Z on commit `0789d3d70`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: DayEntryRanges**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | day entry ranges bind the complete current configured document and count empty entries legacy and title | `vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts` |
+| pass | projection maps paragraph body edits and ignores selection transactions while structural changes rebuild | `vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts` |
+
+**unit: ProjectionOwnershipAndBounds**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | projection cancels stale generations replacement and disposal independently for separate panes | `vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts` |
+| pass | projection yields dense full bound scans with complete counts and no arbitrary entry cap | `vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts` | 0 | 4 | 2.4 s |  |

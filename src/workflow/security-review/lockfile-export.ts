@@ -39,19 +39,20 @@ export interface LockfileExportResult {
 
 /** A PEP 508 distribution name. */
 const NAME = '[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?';
+const NAME_ONLY = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 /** One exact version: starts with a digit (after an optional 'v') and holds only
  *  the characters PEP 440 uses -- no space, wildcard, marker, path or address. */
-const VERSION = 'v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?';
-const NAME_ONLY = new RegExp(`^${NAME}$`);
-const VERSION_ONLY = new RegExp(`^${VERSION}$`);
+const VERSION_ONLY = /^v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?$/;
 /** A Pipfile.lock version exactly as pipenv writes it: no space or line break anywhere. */
-const PIPENV_PIN = new RegExp(`^==(${VERSION})$`);
-const PIP_PIN = new RegExp(`^(${NAME})\\s*(?:\\[[A-Za-z0-9._, -]*\\])?\\s*==\\s*(${VERSION})$`);
+const PIPENV_PIN = /^==(v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?)$/;
+/** A plain requirement pinning one exact version: name, optional extras, '==', version. */
+const PIP_PIN = /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)\s*(?:\[[A-Za-z0-9._, -]*\])?\s*==\s*(v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?)$/;
 const MAX_SHOWN = 80;
 
-/** Repository text as it may appear in a note: one line, shortened. */
-function shown(text: string): string {
-	const flat = text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
+/** Repository text as it may appear in a note: one line, shortened, with the
+ *  user part and query of any address removed. */
+export function shownRepositoryText(text: string): string {
+	const flat = text.replace(/[\s\p{Cc}]+/gu, ' ').replace(/\/\/[^/\s'"]*@/g, '//***@').replace(/\?[^\s'"]*/g, '?***').trim();
 	return flat.length > MAX_SHOWN ? `${flat.slice(0, MAX_SHOWN)}...` : flat;
 }
 
@@ -290,7 +291,7 @@ export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir
 	const pins: { name: string; version: string }[] = [];
 	const unresolvedDependencies: string[] = [];
 	const exclude = (name: string, reason: string): void => {
-		unresolvedDependencies.push(`${shown(name)}: ${reason} -- excluded from generated requirements export`);
+		unresolvedDependencies.push(`${shownRepositoryText(name)}: ${reason} -- excluded from generated requirements export`);
 	};
 	const add = (name: string, version: string | undefined): void => {
 		if (!NAME_ONLY.test(name)) { exclude(name, 'not an allowed package name'); }
@@ -328,7 +329,7 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 
 	const read = (file: string, content: string): void => {
 		seen.add(file);
-		const shownFile = shown(relative(manifestDir, file) || basename(file));
+		const shownFile = shownRepositoryText(relative(manifestDir, file) || basename(file));
 		requirementsLogicalLines(content).forEach((raw, index) => {
 			const line = raw.replace(/(^|\s)#.*$/, '').trim();
 			if (line.length === 0) { return; }
@@ -349,7 +350,7 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			}
 			if (line.startsWith('-')) {
 				const option = /^(--?[A-Za-z][A-Za-z-]*)/.exec(line)?.[1] ?? 'an option';
-				unresolvedDependencies.push(`${where}: ${shown(option)} not applied -- not audited`);
+				unresolvedDependencies.push(`${where}: ${shownRepositoryText(option)} not applied -- not audited`);
 				return;
 			}
 			const requirement = line.replace(/\s--hash(?:=|\s+)\S+/g, '').trim();
@@ -367,7 +368,7 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			const reason = requirement.includes(';') ? 'has an environment marker'
 				: /^[^<>=!~]*@/.test(requirement) ? 'names an address'
 				: 'version-uncertain';
-			unresolvedDependencies.push(`${shown(name)}: ${reason} (${where}) -- not audited`);
+			unresolvedDependencies.push(`${shownRepositoryText(name)}: ${reason} (${where}) -- not audited`);
 		});
 	};
 

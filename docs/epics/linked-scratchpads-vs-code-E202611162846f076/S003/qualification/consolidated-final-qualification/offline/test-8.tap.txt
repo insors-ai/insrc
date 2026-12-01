@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: saved scratch reader preserves full bounded UTF8 bytes BOM EOL and digest without writes
+ok 1 - saved scratch reader preserves full bounded UTF8 bytes BOM EOL and digest without writes
+  ---
+  duration_ms: 9.463708
+  type: 'test'
+  ...
+# Subtest: saved scratch reader refuses unsafe identities root and file types symlinks invalid UTF8 and oversized streams
+ok 2 - saved scratch reader refuses unsafe identities root and file types symlinks invalid UTF8 and oversized streams
+  ---
+  duration_ms: 1.445275
+  type: 'test'
+  ...
+# Subtest: saved scratch reader rejects changed inode size timestamps and root identity after opening and closes its descriptor
+ok 3 - saved scratch reader rejects changed inode size timestamps and root identity after opening and closes its descriptor
+  ---
+  duration_ms: 0.683389
+  type: 'test'
+  ...
+# Subtest: saved scratch inventory distinguishes absent root permissions unsafe root and disappearing entries
+ok 4 - saved scratch inventory distinguishes absent root permissions unsafe root and disappearing entries
+  ---
+  duration_ms: 0.553969
+  type: 'test'
+  ...
+# Subtest: real shared scratch reader and extension store preserve bytes identities and no-follow refusal
+ok 5 - real shared scratch reader and extension store preserve bytes identities and no-follow refusal
+  ---
+  duration_ms: 6.976619
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161.73396

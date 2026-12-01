@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts
+ok 1 - scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts
+  ---
+  duration_ms: 15.382402
+  type: 'test'
+  ...
+# Subtest: scratch recovery isolates origins and exact clearing never removes a newer revision
+ok 2 - scratch recovery isolates origins and exact clearing never removes a newer revision
+  ---
+  duration_ms: 18.922417
+  type: 'test'
+  ...
+# Subtest: scratch recovery storage and transport failures never acknowledge unpersisted or falsely applied drafts
+ok 3 - scratch recovery storage and transport failures never acknowledge unpersisted or falsely applied drafts
+  ---
+  duration_ms: 11.124232
+  type: 'test'
+  ...
+# Subtest: scratch recovery disposal finishes accepted edits and retains unapplied text after failure
+ok 4 - scratch recovery disposal finishes accepted edits and retains unapplied text after failure
+  ---
+  duration_ms: 18.257923
+  type: 'test'
+  ...
+# Subtest: scratch recovery reload discovers pending text without modifying canonical source or replaying edits
+ok 5 - scratch recovery reload discovers pending text without modifying canonical source or replaying edits
+  ---
+  duration_ms: 3.30018
+  type: 'test'
+  ...
+# Subtest: scratch recovery rejects symlinks, corrupt and oversized records without deleting evidence
+ok 6 - scratch recovery rejects symlinks, corrupt and oversized records without deleting evidence
+  ---
+  duration_ms: 10.260198
+  type: 'test'
+  ...
+# Subtest: scratch recovery preserves the unscheduled parent needed to apply a coalesced descendant
+ok 7 - scratch recovery preserves the unscheduled parent needed to apply a coalesced descendant
+  ---
+  duration_ms: 3.879436
+  type: 'test'
+  ...
+# Subtest: scratch recovery serializes concurrent revision publication across store instances
+ok 8 - scratch recovery serializes concurrent revision publication across store instances
+  ---
+  duration_ms: 3.069442
+  type: 'test'
+  ...
+# Subtest: scratch recovery remains durable throughout a delayed acknowledgement and survives pane disposal
+ok 9 - scratch recovery remains durable throughout a delayed acknowledgement and survives pane disposal
+  ---
+  duration_ms: 8.224226
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236.888655

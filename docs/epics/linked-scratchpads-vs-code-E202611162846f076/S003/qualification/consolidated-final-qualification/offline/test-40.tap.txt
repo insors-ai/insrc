@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements
+ok 1 - scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements
+  ---
+  duration_ms: 1606.430591
+  type: 'test'
+  ...
+# Subtest: scratch synchronization modules pass host and browser production typechecks
+ok 2 - scratch synchronization modules pass host and browser production typechecks
+  ---
+  duration_ms: 7377.329533
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9143.09107

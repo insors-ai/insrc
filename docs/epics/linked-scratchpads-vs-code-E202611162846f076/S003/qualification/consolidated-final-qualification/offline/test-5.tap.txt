@@ -1,0 +1,82 @@
+TAP version 13
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 25
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-IZ5KJD/graph.lmdb"
+# Subtest: whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids
+ok 1 - whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids
+  ---
+  duration_ms: 99.471693
+  type: 'test'
+  ...
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 4
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-2alyW7/graph.lmdb"
+# Subtest: query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss
+ok 2 - query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss
+  ---
+  duration_ms: 8.47977
+  type: 'test'
+  ...
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-gfUZoC/graph.lmdb"
+# Subtest: full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts
+ok 3 - full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts
+  ---
+  duration_ms: 59.354297
+  type: 'test'
+  ...
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 4
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-VbnRNC/graph.lmdb"
+# Subtest: scan pins rows metadata and counts to one generation while a writer publishes replacements
+ok 4 - scan pins rows metadata and counts to one generation while a writer publishes replacements
+  ---
+  duration_ms: 17.80916
+  type: 'test'
+  ...
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-YZcyIz/graph.lmdb"
+# Subtest: cancellation and iterator failures close readers and never silently return an incomplete successful scan
+ok 5 - cancellation and iterator failures close readers and never silently return an incomplete successful scan
+  ---
+  duration_ms: 3.545025
+  type: 'test'
+  ...
+# [04:20:11] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-query-home-cyMoCy/case-MZxbLb/graph.lmdb"
+# Subtest: asynchronous cancellation is observed between bounded scan batches with the pinned iterator released
+ok 6 - asynchronous cancellation is observed between bounded scan batches with the pinned iterator released
+  ---
+  duration_ms: 5.574825
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387.683077

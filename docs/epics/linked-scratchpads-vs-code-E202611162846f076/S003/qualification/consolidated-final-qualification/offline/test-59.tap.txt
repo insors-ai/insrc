@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: scratch Markdown host and browser modules pass their production TypeScript configurations
+ok 1 - scratch Markdown host and browser modules pass their production TypeScript configurations
+  ---
+  duration_ms: 6983.480754
+  type: 'test'
+  ...
+# Subtest: scratch Markdown refuses structural or raw syntax loss and keeps both source and draft
+ok 2 - scratch Markdown refuses structural or raw syntax loss and keeps both source and draft
+  ---
+  duration_ms: 14.764073
+  type: 'test'
+  ...
+# Subtest: scratch Markdown host grammar independently admits supported edits and refuses unsupported base laundering
+ok 3 - scratch Markdown host grammar independently admits supported edits and refuses unsupported base laundering
+  ---
+  duration_ms: 32.076991
+  type: 'test'
+  ...
+# Subtest: scratch Markdown corpus uses real Milkdown in Chrome and preserves source on open, lock and selection
+ok 4 - scratch Markdown corpus uses real Milkdown in Chrome and preserves source on open, lock and selection
+  ---
+  duration_ms: 9514.512513
+  type: 'test'
+  ...
+# Subtest: scratch Markdown independently rejects a self-consistent codec that erases image alt semantics
+ok 5 - scratch Markdown independently rejects a self-consistent codec that erases image alt semantics
+  ---
+  duration_ms: 1.399419
+  type: 'test'
+  ...
+# Subtest: scratch Markdown refuses transient image URLs from any authoring route without laundering the source
+ok 6 - scratch Markdown refuses transient image URLs from any authoring route without laundering the source
+  ---
+  duration_ms: 5.624908
+  type: 'test'
+  ...
+# Subtest: scratch Markdown keeps uniform CRLF proposals exact and refuses mixed EOL without changing source
+ok 7 - scratch Markdown keeps uniform CRLF proposals exact and refuses mixed EOL without changing source
+  ---
+  duration_ms: 1.49157
+  type: 'test'
+  ...
+# Subtest: scratch custom literal admission bounds unmatched delimiter scans at the full note limit
+ok 8 - scratch custom literal admission bounds unmatched delimiter scans at the full note limit
+  ---
+  duration_ms: 8430.633568
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25385.522177

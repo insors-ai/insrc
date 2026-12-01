@@ -1,0 +1,123 @@
+TAP version 13
+# Subtest: private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness
+ok 1 - private cache publishes rows counts health and generations atomically with pinned snapshot isolation and restart freshness
+  ---
+  duration_ms: 42.876531
+  type: 'test'
+  ...
+# Subtest: private cache injected ENOSPC after row writes aborts rows metadata and freshness together
+ok 2 - private cache injected ENOSPC after row writes aborts rows metadata and freshness together
+  ---
+  duration_ms: 6.688704
+  type: 'test'
+  ...
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 23
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-ljUfv6/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-ljUfv6/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-AhpWoB/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-AhpWoB/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-D120jv/graph.lmdb"
+# Subtest: private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication
+ok 3 - private cache survives SIGKILL in an uncommitted LMDB mutation without partial generation publication
+  ---
+  duration_ms: 178.847497
+  type: 'test'
+  ...
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-D120jv/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 4
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-w37Ozd/graph.lmdb"
+# Subtest: derived schema and corrupt row recovery clear only private namespaces and preserve source recovery and graph data
+ok 4 - derived schema and corrupt row recovery clear only private namespaces and preserve source recovery and graph data
+  ---
+  duration_ms: 6.657405
+  type: 'test'
+  ...
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-OnWGsr/graph.lmdb"
+# [04:20:16] [33mWARN[39m: [36m[graph-store] compaction recovery: a compacted copy was swapped in and not checked; checking it on open[39m
+#     [35mmodule[39m: "graph-store"
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-OnWGsr/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] compaction: the compacted copy matched the store it was taken from[39m
+#     [35mmodule[39m: "graph-store"
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-OnWGsr/graph.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-OnWGsr/graph.lmdb"
+# Subtest: private namespaces participate in GraphStore capacity backup compaction health and close reopen lifecycle
+ok 5 - private namespaces participate in GraphStore capacity backup compaction health and close reopen lifecycle
+  ---
+  duration_ms: 8.267476
+  type: 'test'
+  ...
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 1
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-OnWGsr/backup.lmdb"
+# [04:20:16] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 1
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-cache-home-FmlLpi/cache-X5eTi5/graph.lmdb"
+# Subtest: private cache refuses reads publication and rebuild after GraphStore reports lock loss
+ok 6 - private cache refuses reads publication and rebuild after GraphStore reports lock loss
+  ---
+  duration_ms: 2.869269
+  type: 'test'
+  ...
+# [04:20:16] [31mERROR[39m: [36m[graph-store] lmdb graph store lost its locks: another process opened and closed the store; this process must be restarted[39m
+#     [35mmodule[39m: "graph-store"
+#     [35moperation[39m: "injected test read"
+#     [35mdetectedBy[39m: "read"
+#     [35mlibraryMessage[39m: "MDB_LOCK_FAILURE"
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 444.59678

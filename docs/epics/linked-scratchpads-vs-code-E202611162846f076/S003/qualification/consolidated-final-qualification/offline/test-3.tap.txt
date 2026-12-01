@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: scratch semantic projection handles leading ATX Setext BOM fences fallback and physical preview lines
+ok 1 - scratch semantic projection handles leading ATX Setext BOM fences fallback and physical preview lines
+  ---
+  duration_ms: 10.561417
+  type: 'test'
+  ...
+# Subtest: scratch semantic projection retains complete one MiB text and refuses unsupported or unverified input
+ok 2 - scratch semantic projection retains complete one MiB text and refuses unsupported or unverified input
+  ---
+  duration_ms: 34.425012
+  type: 'test'
+  ...
+# Subtest: scratch card title boundary counts Unicode characters and includes ellipsis without changing semantic text
+ok 3 - scratch card title boundary counts Unicode characters and includes ellipsis without changing semantic text
+  ---
+  duration_ms: 0.568316
+  type: 'test'
+  ...
+# Subtest: scratch card preserves three physical lines with bounded UTF8 prefix and explicit truncation while full text stays searchable
+ok 4 - scratch card preserves three physical lines with bounded UTF8 prefix and explicit truncation while full text stays searchable
+  ---
+  duration_ms: 10.580964
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204.148132

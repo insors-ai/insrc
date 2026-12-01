@@ -3,7 +3,7 @@
   "ownerTask": "t10",
   "issue": "insors-ai/insrc#430",
   "updatedAt": "2026-11-30T19:42:59.909066+00:00",
-  "status": "awaiting explicit residual-risk decision; final qualification pending",
+  "status": "final qualification passed; awaiting registered task10 gate",
   "complete": false,
   "registeredGateSubmittedForConsolidatedRevision": false,
   "task10Passed": false,
@@ -1479,8 +1479,15 @@
       989.3
     ],
     "cause": "unverified; historical failed process has no causal phase trace",
-    "decision": "pending explicit human response",
-    "requirement": "Approved LLD6 migration step4 requires a concrete residual-risk decision after bounded attribution remains unverified; no automatic override or budget change."
+    "decision": {
+      "status": "proceed-authorized",
+      "userMessage": "proceed",
+      "scope": "Final strict qualification may proceed with the historical952.2/989.3ms cause explicitly unknown. No performance limit waived; fresh failures block completion. BUILD approval remains separate.",
+      "recordedAt": "2026-12-01T04:18:04.987417+00:00"
+    },
+    "requirement": "Approved LLD6 migration step4 requires a concrete residual-risk decision after bounded attribution remains unverified; no automatic override or budget change.",
+    "historicalFailureRetained": true,
+    "limitsWaived": false
   },
   "selfCheck": {
     "productionFiles": 5,
@@ -1511,5 +1518,982 @@
       "classification": "source-only temporary debug runs, not qualification",
       "outcome": "Protocol mock constructor corrected; a browser geometry probe identified duplicate wrapper/text boxes differing by one pixel; mutual exact geometry with wrong-occurrence rejection now passes the canonical coordinated tests. Full initial observer failure is retained in run62fc26b4; source-only intermediate console output is in the session transcript rather than a claimed raw artifact."
     }
-  ]
+  ],
+  "frozenCandidateCommit": "35ad595ea",
+  "finalQualification": {
+    "safety": {
+      "stage": "safety",
+      "runId": "3d96fff4-ab9e-4d5f-be3c-5406864db836",
+      "passed": true,
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/results.json",
+          "sha256": "d9dd1c712eb83c0d6caace5dbe5e85017823ca6e0a33a2a324571ac16dd90f68"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/prepared.json",
+          "sha256": "2f2a56377d472358bfef23b64be8e58b2c1b1784e03f8e95bac751f624eec36f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-0.tap.txt",
+          "sha256": "913ca80b70267183e4515cc7a131ff2006425d1e67efb563f343c6b52771a969"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-1.tap.txt",
+          "sha256": "ac3375a07f18fa5ad29299daa8fc058a7805c8fa3730ac3626583ce47517b961"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-2.tap.txt",
+          "sha256": "be869cb17be0b8b58e07a6f07c0d551472eba1a20521921488885a2d20b42b99"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-3.tap.txt",
+          "sha256": "7eb8fed44fec06b755086557433108eda44dc886416df046adb0f1b435c6724f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-4.tap.txt",
+          "sha256": "2001c4b7103d08936c40689af9c147a9d1823752cf04a02011fe1094264be150"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-5.tap.txt",
+          "sha256": "4b76741440ad1b660210f949b28ba92efff5f173d9e2c97ee6058f78e19c26e9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-6.tap.txt",
+          "sha256": "0ec16e2127a01368c5a106011ae7d086ca6f7ac3480e44334c86c6fab3dc3555"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-7.tap.txt",
+          "sha256": "b504cabe4a42dcbd7112b0f341047d0c37afdd25717d9f487e532eb54d252328"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/safety/test-8.tap.txt",
+          "sha256": "aa89f5cbd7cdbd85e9032c701aa6d5f7401352551e7ec90f259feb198aec93c3"
+        }
+      ],
+      "native": [],
+      "recordedAt": "2026-12-01T04:19:41.937977+00:00"
+    },
+    "offline": {
+      "stage": "offline",
+      "runId": "168418a2-c7af-4aad-87fa-673781a838d3",
+      "passed": true,
+      "counts": {
+        "tests": 285,
+        "pass": 285,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/results.json",
+          "sha256": "404f9ed7430a835288b7671a194f985a1a22699d3d75b952f0e0fce52d83294a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/prepared.json",
+          "sha256": "0672d2881ac91ce65f92207c6de239c25d4b7a221a90d238250a5938dc5046f4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-0.tap.txt",
+          "sha256": "f8f26a660012878becd84d0d5ee878e0e5acab6d71f93a3f2e4dbe16babc8eba"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-1.tap.txt",
+          "sha256": "e2f2d752c93bb04e957a716c90b4de83276faf6de7162eb6eeb6741d9b71adda"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-2.tap.txt",
+          "sha256": "1c288f77a486e973d952f50558007a6cb2c01970953f9af69f40b8a015ffc036"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-3.tap.txt",
+          "sha256": "e7dc0616ec1848548757373fc2611a183ab8402730212e548e1153dacf3d30a4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-4.tap.txt",
+          "sha256": "fc0e3325c87c9fabbc93459a1a0fa5e25c25be479e68aace7a8b52278a6cf965"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-5.tap.txt",
+          "sha256": "31203434727e8c6ef42973c191fddada0d34ed61f3746aa367813490269d8fda"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-6.tap.txt",
+          "sha256": "6c0926bb58425039622b1aa458e50a59876a030e59824049dc2271820bd0ad8d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-7.tap.txt",
+          "sha256": "e1ddeddedb6ac945d85859e3cdf7b529e50c2e79156d2d19fdbb021cf4aadb5b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-8.tap.txt",
+          "sha256": "3d71475334cc56a0a16ab1a6c287046f6f0057859119901ac83b011825fba4a5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-9.tap.txt",
+          "sha256": "ad8c27a431b023ddfcc3c4710857ddbb5540d8deb9fa5a999b1d474b5a4ddbe4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-10.tap.txt",
+          "sha256": "de254b7b0927dfeb7da31c7103a606f17cd1935ee49d2a29a83313861854409f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-11.tap.txt",
+          "sha256": "33a81397d244ec380f236a12c77df06515379d1d76bfea8e0f0b16a26b50857a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-12.tap.txt",
+          "sha256": "1016df3575de78b3e3528b74cb624d355a6d9af5b6d0d0d3edd55cfcbba0fbad"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-13.tap.txt",
+          "sha256": "4898a1352707519d2c230d1387599bd7332fef86228098dbc860221835998231"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-14.tap.txt",
+          "sha256": "d2e75031be1cf925baf3564699ec548912e415d4da44f4122b146943ed307537"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-15.tap.txt",
+          "sha256": "64294e6be64fae614f9f33d1ee4f8ec9ea47f2b6bdbdba5a21dd00ffd2b7dffd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-16.tap.txt",
+          "sha256": "083f8c96e3076b9cb51fd085b4c9746036fce57c78045272f50964332b5894e3"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-17.tap.txt",
+          "sha256": "e14fbe0be57e0f2a9d984713be5a80587904bdc8fc6ed4034d588fa0e76b6fb9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-18.tap.txt",
+          "sha256": "dfb2b3948a64ba34bd8afda1f24f72a42803447411d515c89b602dc5868e58d8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-19.tap.txt",
+          "sha256": "ade99aba0d7f65c33d19e9d7e030fff8b0a45db1b88a1062d2f84bc52cc328f9"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-20.tap.txt",
+          "sha256": "7447c0da2a1cf3d8940654361766fe4d00fac7e202369e1a893d4df201c91299"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-21.tap.txt",
+          "sha256": "cd80577b2eafb82d2b25507ee70b3fd17cf1321aacd6c758998da491931b5f1f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-22.tap.txt",
+          "sha256": "e961a80f82274bd9aa53cb3cd6d7b0900286a3190463f2b2b3d612f1f86bc91d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-23.tap.txt",
+          "sha256": "45a73f94e4d5b9ac59488ea9bf161e0a5db7e339f3e71832c6b5c73a771665ee"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-24.tap.txt",
+          "sha256": "393c4e543303955e207e30b609c4dc01a7c4015fa9d88a6e99b6ba486b4fbd1f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-25.tap.txt",
+          "sha256": "400d8c30e7002bf156961871731f4c65dce809fe65da44a2cd97ea7dbe6f40d2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-26.tap.txt",
+          "sha256": "6c3e4ec4fac922ab2b673908e90f142a237ae7a284f0ba58f747281c2619ed1d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-27.tap.txt",
+          "sha256": "c157661753cb3948d4d9a55a4f0ce9d0245fc786a4371f3a895db3fa48685cdb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-28.tap.txt",
+          "sha256": "2c79fc4af865e6ea7619ac4646d6e6cb4e3835254493157379f2d39df2f4cf5a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-29.tap.txt",
+          "sha256": "1d2face2f2baed1ff3480261c6a0bf17151d9e7d8d4a5808f5729ab7193ec4f5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-30.tap.txt",
+          "sha256": "9a593e68842d1a30bb5569e98f0b14da0e4aee2cd57a77a0aa2f0bbdfec33b4a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-31.tap.txt",
+          "sha256": "12ce3e23ede5b42d54cdd16be1e2b9422edf4e611e427b8471c88c6d06cffa8c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-32.tap.txt",
+          "sha256": "d948867fad757c2de16ed916ef019cfe3d4f5579dcdca195bc7648f5b971dfe4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-33.tap.txt",
+          "sha256": "2bffa6afefe022e3ecb4b1949ed5141cc1882d7eae716479d3596cb439809b19"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-34.tap.txt",
+          "sha256": "7a4645f6213c322436a5f5a75df964a697a8433dc7f3b6915fc26a9f7af7616d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-35.tap.txt",
+          "sha256": "37a94607285907173811ac9e5249e3c93a4d87af1e0ef2a608dbeec3d422b109"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-36.tap.txt",
+          "sha256": "035f72d1e106b69cd8b8a23cce6d1b90d121870b2767acefb7d7083ba2de5884"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-37.tap.txt",
+          "sha256": "7a8b237f014d64cfe92973ff21fa01a26736d142b51752229b769b65cef885c5"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-38.tap.txt",
+          "sha256": "af906d55352c6dd0a60da16f170310bbf5432a8abba87f0cffdc71661eaf1582"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-39.tap.txt",
+          "sha256": "ab517cf85344e80998a2ec42572d45ef8c4a2f726daadf5e0af39dc67a9aae3c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-40.tap.txt",
+          "sha256": "652ef29ee734d71ea289e6d3ec443985421e0e478d44628966de8895289eab78"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-41.tap.txt",
+          "sha256": "a4d3eb5b9f5cab182049fbe60ae37eac4b3d88846a56213f9b6c701e76c8f221"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-42.tap.txt",
+          "sha256": "e9bff193143392d09b3d7ba4b4e8a1ab22542bb0fdf65228993808c5a6e192f6"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-43.tap.txt",
+          "sha256": "63b59750779ae95ab48294f59a81943c3cedadc165debb563558471f805e707f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-44.tap.txt",
+          "sha256": "eacdf5ca9d364c738203362d007abea4889f9a9fa6c63522f5c5314c6f177e39"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-45.tap.txt",
+          "sha256": "44f085939cf7ce15989f159d0ce6c11c1f9bf25086b954a6e9989a90579667fe"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-46.tap.txt",
+          "sha256": "c57b84656b09f776d788570f4b452cc325df010d23f20f2d16cd22b07f593abc"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-47.tap.txt",
+          "sha256": "688110837d5e8f96aeae6449259be14c8d41a381b8b126e240ea62cf363169fb"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-48.tap.txt",
+          "sha256": "c4785ec40d2941088d27cfbee9a9d05a73f67d260057481cd9f55c67f354897b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-49.tap.txt",
+          "sha256": "511d02a3934b3d5657bed302cc56e63c05f3c2a2c151e453de528c0216a12144"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-50.tap.txt",
+          "sha256": "c7cb19f63dc6bdfeb3e657987fd3e37f1d11f3a4eed1315715e0133384f3a96d"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-51.tap.txt",
+          "sha256": "37313e74e5c7cce56245feacab25868d9ac9de7643ccc4b2ded700d55673aa09"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-52.tap.txt",
+          "sha256": "98f743ff204346b9ec2aee5beda9ffd80a27480ac1276e85b3e13d35092ce7b2"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-53.tap.txt",
+          "sha256": "cf66d20da804044a48a3b0ecf51e58dc88950753d927fec16df0f4b649589f07"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-54.tap.txt",
+          "sha256": "910a263d0873abbcfdaa0de6ea55c779f4ba25e37df898c89e53327fee36aec8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-55.tap.txt",
+          "sha256": "f69050af79415a3faa143de849b27fccddd8f46ac2c2657c0020c507fa0ab214"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-56.tap.txt",
+          "sha256": "eba88f2f732aa82bd68bc600d05b6a05081f8129dc3148add98ed062e885a60f"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-57.tap.txt",
+          "sha256": "92ce78f017d43751c7f580dde448dc3cd7e663f70fdb54298a87b086f523f29b"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-58.tap.txt",
+          "sha256": "b52ca2daa719481d16cba270591980906d8f13a5cfa50460c63638c0238163c4"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/offline/test-59.tap.txt",
+          "sha256": "55811df86018687ac1f8d052352209d0eeb002a62aad61afe941c6853ceef4e8"
+        }
+      ],
+      "native": [],
+      "recordedAt": "2026-12-01T04:21:46.406444+00:00"
+    },
+    "floorNative": {
+      "stage": "floorNative",
+      "runId": "742081dd-8279-4d98-a748-16a37450fa46",
+      "passed": true,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/results.json",
+          "sha256": "cc9b71dc9ed468917a1dbcc2d5e4f7d786bc4b7cf6157f50ff0d727fc243648a"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/prepared.json",
+          "sha256": "fba4da518630c0916b84e200283046a058585515ce0e0e0348ca6c06029a0018"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/test-0.tap.txt",
+          "sha256": "42024a730a440d92d5fccea92cd0d605a1840ad74c19aa680d1a925e4c766f07"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-Nsa8Xo",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-Nsa8Xo-S002-native-result.json",
+              "sha256": "7e4db3373d03c300bcca1c421add96b224565843ef0248b0555c7f0d1d3abb19"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-Nsa8Xo-display-cleanup.json",
+              "sha256": "99c0fb208d3c5296d5d0665b47d57ab740877e2b1142b704ba7747c8dd279d7f"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-Nsa8Xo-daemon-cleanup.json",
+              "sha256": "bf2fcbee63785eab63e72cbe3c2254ff3632568b699d8c95fd26631638e43d7c"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-BCJVEW",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-BCJVEW-S002-native-result.json",
+              "sha256": "7ca7e948e09e768dfecc7e2e97a8b6ca49e64eab9be41e1d9aaa57227332c562"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-BCJVEW-display-cleanup.json",
+              "sha256": "642eb2652d0d92eb471c96d7de45b4e91dff393b12f963436e4ca28bd29a0d2e"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-BCJVEW-daemon-cleanup.json",
+              "sha256": "18d5af9a19fe542d822296988beccff90bed07b35b9e2b209278f81df56e9488"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-weg07Y",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-weg07Y-S002-native-result.json",
+              "sha256": "a2d0e0a223c1e4960bc03f2c70be9dd41710de898f2bdd603ba12e9e1f81f9c1"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-weg07Y-display-cleanup.json",
+              "sha256": "11de2b2cea6237157a2c7c2a04b1361626e93f5c80a13fe3fc7ac932b0204002"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-weg07Y-daemon-cleanup.json",
+              "sha256": "2af5366b56f1d2a78f5b4fe64b5557f4e5b90033e7c148500f0475976ebcc91e"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:25:27.265468+00:00"
+    },
+    "floorEdges": {
+      "stage": "floorEdges",
+      "runId": "a079dcde-a4c1-44db-bc78-5c77940b6a26",
+      "passed": true,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/results.json",
+          "sha256": "5dbac29141137c707f4c09cd7dc83140e1cbad006fc5cec9c8cdccd435dc0706"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/prepared.json",
+          "sha256": "878b84dd50b2158e6856ad6b76c90f77593bb0e9598a1e33ba894f67323c8f48"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/test-0.tap.txt",
+          "sha256": "b7984781a2377c9b8e74d20e8eef826f3628af26fbbeedbe99cb8f15211a3b65"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-1VoESY",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/insrc-scratch-host-1VoESY-S003-find-edges-result.json",
+              "sha256": "3901d03abf8e41bb91aa5b7048c45e440946057d40a044407d806ff999f578fe"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/insrc-scratch-host-1VoESY-find-edges.json",
+              "sha256": "1d3b2d83337255a6808f36465cb96177ebe5399af3da8fc03a07bb3e6518237e"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/insrc-scratch-host-1VoESY-display-cleanup.json",
+              "sha256": "af7f3ff584a4ba5bc7c5d83c6adb18cf7885cd6a98de8045218aebe599bb8bb9"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:26:40.061405+00:00"
+    },
+    "floorPerformance": {
+      "stage": "floorPerformance",
+      "runId": "55eef33b-c846-4cd5-b2ae-08f61bd933aa",
+      "passed": true,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/results.json",
+          "sha256": "abc5abfa31bc71ed5ca9ac9ccf8516c13b950c211ed79424c553e571c49b20ad"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/prepared.json",
+          "sha256": "9b544bda68717dd367ed76d4ede86bd4ef2b32664bba22c386ba328f5e3b8101"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/test-0.tap.txt",
+          "sha256": "3bf5be46ebb03326845f4c0899161a2a9c426bd98ebac5f1558269058e4bab11"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-NGqjpP",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-NGqjpP-S003-performance-result.json",
+              "sha256": "3588fe62fb4db8455be69ca8ed48fb198018cdaf4db3d16b18e4a222ce6c7554"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-NGqjpP-find-performance.json",
+              "sha256": "c5b65effb9efe5f50361f69ba03c5471f679ba608c6014a4ebd61c1cdd031510"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-NGqjpP-display-cleanup.json",
+              "sha256": "471a5274f8037f7a6792c78d98935d97bf0e45a8695cac1df5967e38a96fc286"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-ZftKuA",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-ZftKuA-S003-performance-result.json",
+              "sha256": "3fa82ab1063ed1311c5f2bf0ecadc5b6a1f13a58d591d7c111793e68b9012bdb"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-ZftKuA-performance.json",
+              "sha256": "957b4562d00c579ea4a414b9389d4e17b52d7088094c13229ba92a05132213a5"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-ZftKuA-display-cleanup.json",
+              "sha256": "179055d4ca635c772e06b6863f4e4dc30373e45df745dfeaceb818cc4faa6769"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:28:29.404473+00:00"
+    },
+    "currentNative": {
+      "stage": "currentNative",
+      "runId": "63edb3fe-8e1c-444f-b293-229564d1c820",
+      "passed": true,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/results.json",
+          "sha256": "49f7cfb4e5fd560843d5c3492fe29363b93413b4cda3c3366109a1c96979ebee"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/prepared.json",
+          "sha256": "b9f269d0e36dfc3fe3b08eabb6b031cf561c17b9214704815e4f774111b4623c"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/test-0.tap.txt",
+          "sha256": "49a1f008b775c0430c15dd116f5e7ea515bebc2e3aa69c1af7f515a0a88d49e4"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-2IVCXN",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-2IVCXN-S002-native-result.json",
+              "sha256": "d830b51643b4cf5145ba5045c8be057a545a4d929a8e22a88da70fc06bb19976"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-2IVCXN-display-cleanup.json",
+              "sha256": "6380079d677e495987ec164179ab1c85365a048e0e07021269b538a6596b216d"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-2IVCXN-daemon-cleanup.json",
+              "sha256": "304a19c80963f887174b6e5bbec1406d7fc6e1b701978fdd8ac0fa4502b1d805"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-bLo017",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-bLo017-S002-native-result.json",
+              "sha256": "6795f9c127fdd7ad15f5eb4dc595f0db777ec99f20cf4c35ee03cbfb06165790"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-bLo017-display-cleanup.json",
+              "sha256": "3f97fef59a6daa9db86839c35a0b309113d20d3307a97445ff2a8fba564f3b98"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-bLo017-daemon-cleanup.json",
+              "sha256": "e4b8f36d03fd44e68820563f5c90d813324336e9dc51a401d4b5374cb46124e5"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-I0cNC3",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-I0cNC3-S002-native-result.json",
+              "sha256": "e502a86caef9391668144c8c5f865704eb72b6d110a5b4c526ab812bdeda4be4"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-I0cNC3-display-cleanup.json",
+              "sha256": "0372fc662bbf8a96b206c370631c3b6f26156d9f5f338859bec6010e53338f0f"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-I0cNC3-daemon-cleanup.json",
+              "sha256": "2294e9fa1bd0067f3af4f5bd66c99e5ef33f2379109c9a76541623ce52a89964"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:30:50.702120+00:00"
+    },
+    "currentEdges": {
+      "stage": "currentEdges",
+      "runId": "f8e01780-deaf-46a6-ba31-28b1622d1ded",
+      "passed": true,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/results.json",
+          "sha256": "6c398fce84d6d007b0677e6c4940cdbc364a3df49f80a4edadd5d7942ecfca96"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/prepared.json",
+          "sha256": "cdc40a1f743f6c6f0c8569ce51d84f1dd28225d61f05a980cea00af04597b3a8"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/test-0.tap.txt",
+          "sha256": "f86701064594dd725c225b2baf6c298f6ecdd5d6169e5621319a8b5123012dc9"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-qs0xGp",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/insrc-scratch-host-qs0xGp-S003-find-edges-result.json",
+              "sha256": "ef553bee176cf143f42d52d4fe38632a239204c970c9b72844ed0b7b1772e5be"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/insrc-scratch-host-qs0xGp-find-edges.json",
+              "sha256": "e5c189c640cae79b39b0163bc9d2301e3e4e0a0a58aaaab29dbf7c5f8c159e45"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/insrc-scratch-host-qs0xGp-display-cleanup.json",
+              "sha256": "226b1a7ede80572df3655d42c399473ef8c05d81a2e23987841e0a895a57c916"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:31:58.536650+00:00"
+    },
+    "currentPerformance": {
+      "stage": "currentPerformance",
+      "runId": "fcd7a22c-d90a-4d8f-ada0-db4ec46020b4",
+      "passed": true,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/results.json",
+          "sha256": "4f727225e11f90f9bde781a65e5b7278eb1624e93903ad4c37b9918af91a1d16"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/prepared.json",
+          "sha256": "bbf1856604d7f179189fc374fc1d8399322c8ef8fea80f896b831edfcfeab2dd"
+        },
+        {
+          "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/test-0.tap.txt",
+          "sha256": "d9b82e2520b6c1e451f8ecde4eea312c4b9d5a1012944663f32cd0fa6c5f88ec"
+        }
+      ],
+      "native": [
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-d5Wrxp",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-d5Wrxp-S003-performance-result.json",
+              "sha256": "d1afda83d29bd0fc735830f0f6fa798c0fa72c3ab706e1310a6dfa47c23167c2"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-d5Wrxp-find-performance.json",
+              "sha256": "b43bde2c335e756950fd07e04f0a7855c59b08ef5c1d3180cf98cf0217a18f39"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-d5Wrxp-display-cleanup.json",
+              "sha256": "7a71c3b07134aca36fe7b9f19aee368ff241d59736e67df44763bbca46bbadf9"
+            }
+          ]
+        },
+        {
+          "retainedRoot": "/tmp/insrc-scratch-host-EeetpX",
+          "files": [
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-EeetpX-S003-performance-result.json",
+              "sha256": "0cd0fc176ebfc806cb66c6edb838a196d55225fceecf0c0b561cb41768d0651c"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-EeetpX-performance.json",
+              "sha256": "79b3ee58f74a2e0ef6ff4a0db603e9d52b2c5e77bf0d468a11b6b558ee3ab589"
+            },
+            {
+              "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-EeetpX-display-cleanup.json",
+              "sha256": "916dd5ef49701e105f2a48eb5ea7b879661de5c797da705d845c82c76b4fee63"
+            }
+          ]
+        }
+      ],
+      "recordedAt": "2026-12-01T04:34:27.216068+00:00"
+    },
+    "typechecks": {
+      "passed": true,
+      "runtime": "Node22.22.1",
+      "sourceFrozen": true,
+      "recordedAt": "2026-12-01T04:22:44.305348+00:00",
+      "commands": [
+        {
+          "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.json",
+          "exitCode": 0
+        },
+        {
+          "command": "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.webview.json",
+          "exitCode": 0
+        }
+      ]
+    }
+  },
+  "qualifiedBrowserAssets": {
+    "scratch-editor/editor.js": "d1882e3b0f82149dd565e36822aa7422502d465642d5edc524256bd94ab12a6d",
+    "scratch-editor/editor.css": "49155e87ce8ee99cdf0d2c6c95f4cef13640b4ef548894ea0ecb4aa38fde34bc",
+    "scratch-editor/validator.js": "ada92a6828cbae539ab18766e31301fb7aabb4de5292fca5224505606652b9f1",
+    "scratch-editor/find-worker.js": "f6b18364b7c8c9a0a2f23ca044da357970a5c823a60eb38edee43207cfc16e74"
+  },
+  "qualifiedAssetBindings": [
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-Nsa8Xo",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-Nsa8Xo-S002-native-result.json",
+      "sha256": "7e4db3373d03c300bcca1c421add96b224565843ef0248b0555c7f0d1d3abb19"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-BCJVEW",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-BCJVEW-S002-native-result.json",
+      "sha256": "7ca7e948e09e768dfecc7e2e97a8b6ca49e64eab9be41e1d9aaa57227332c562"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-weg07Y",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorNative/insrc-scratch-host-weg07Y-S002-native-result.json",
+      "sha256": "a2d0e0a223c1e4960bc03f2c70be9dd41710de898f2bdd603ba12e9e1f81f9c1"
+    },
+    {
+      "stage": "floorEdges",
+      "root": "/tmp/insrc-scratch-host-1VoESY",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorEdges/insrc-scratch-host-1VoESY-S003-find-edges-result.json",
+      "sha256": "3901d03abf8e41bb91aa5b7048c45e440946057d40a044407d806ff999f578fe"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-NGqjpP",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-NGqjpP-S003-performance-result.json",
+      "sha256": "3588fe62fb4db8455be69ca8ed48fb198018cdaf4db3d16b18e4a222ce6c7554"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-ZftKuA",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/floorPerformance/insrc-scratch-host-ZftKuA-S003-performance-result.json",
+      "sha256": "3fa82ab1063ed1311c5f2bf0ecadc5b6a1f13a58d591d7c111793e68b9012bdb"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-2IVCXN",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-2IVCXN-S002-native-result.json",
+      "sha256": "d830b51643b4cf5145ba5045c8be057a545a4d929a8e22a88da70fc06bb19976"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-bLo017",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-bLo017-S002-native-result.json",
+      "sha256": "6795f9c127fdd7ad15f5eb4dc595f0db777ec99f20cf4c35ee03cbfb06165790"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-I0cNC3",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentNative/insrc-scratch-host-I0cNC3-S002-native-result.json",
+      "sha256": "e502a86caef9391668144c8c5f865704eb72b6d110a5b4c526ab812bdeda4be4"
+    },
+    {
+      "stage": "currentEdges",
+      "root": "/tmp/insrc-scratch-host-qs0xGp",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentEdges/insrc-scratch-host-qs0xGp-S003-find-edges-result.json",
+      "sha256": "ef553bee176cf143f42d52d4fe38632a239204c970c9b72844ed0b7b1772e5be"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-d5Wrxp",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-d5Wrxp-S003-performance-result.json",
+      "sha256": "d1afda83d29bd0fc735830f0f6fa798c0fa72c3ab706e1310a6dfa47c23167c2"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-EeetpX",
+      "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/consolidated-final-qualification/currentPerformance/insrc-scratch-host-EeetpX-S003-performance-result.json",
+      "sha256": "0cd0fc176ebfc806cb66c6edb838a196d55225fceecf0c0b561cb41768d0651c"
+    }
+  ],
+  "finalQualificationSummary": {
+    "floor": {
+      "vscode": "1.141.0",
+      "findRows": 133,
+      "typingSamples": 40,
+      "cohorts": {
+        "cold": {
+          "count": 20,
+          "p95Ms": 196.09999999403954,
+          "maxMs": 201.89999997615814
+        },
+        "warm": {
+          "count": 40,
+          "p95Ms": 202.69999998807907,
+          "maxMs": 217.7000000178814
+        },
+        "mounted": {
+          "count": 20,
+          "p95Ms": 61.5,
+          "maxMs": 298.30000001192093
+        },
+        "mounted-code": {
+          "count": 20,
+          "p95Ms": 66.7000000178814,
+          "maxMs": 69.19999998807907
+        },
+        "mounted-caption": {
+          "count": 20,
+          "p95Ms": 72.60000002384186,
+          "maxMs": 73.09999999403954
+        },
+        "lazy": {
+          "count": 5,
+          "p95Ms": 70.7999999821186,
+          "maxMs": 70.7999999821186
+        }
+      },
+      "typingMedianRenderMs": 101.15000000596046,
+      "typingP95AckMs": 1087.199999988079,
+      "latestGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1084.4000000059605
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1066.800000011921
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1181.300000011921
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 890.6999999880791
+        }
+      ],
+      "noMissingSkippedOrExcludedSamples": true
+    },
+    "current": {
+      "vscode": "1.148.0",
+      "findRows": 133,
+      "typingSamples": 40,
+      "cohorts": {
+        "cold": {
+          "count": 20,
+          "p95Ms": 208.2999999821186,
+          "maxMs": 221
+        },
+        "warm": {
+          "count": 40,
+          "p95Ms": 197.2000000178814,
+          "maxMs": 216.7999999821186
+        },
+        "mounted": {
+          "count": 20,
+          "p95Ms": 63.20000001788139,
+          "maxMs": 300
+        },
+        "mounted-code": {
+          "count": 20,
+          "p95Ms": 65.30000001192093,
+          "maxMs": 67.2000000178814
+        },
+        "mounted-caption": {
+          "count": 20,
+          "p95Ms": 69.7999999821186,
+          "maxMs": 76.80000001192093
+        },
+        "lazy": {
+          "count": 5,
+          "p95Ms": 69.7000000178814,
+          "maxMs": 69.7000000178814
+        }
+      },
+      "typingMedianRenderMs": 100.59999999403954,
+      "typingP95AckMs": 1145,
+      "latestGroups": [
+        {
+          "group": "sustained",
+          "latestAckMs": 1115.9000000059605
+        },
+        {
+          "group": "burst",
+          "latestAckMs": 1107.5999999940395
+        },
+        {
+          "group": "resumed",
+          "latestAckMs": 1131
+        },
+        {
+          "group": "explicit-save",
+          "latestAckMs": 852.5
+        }
+      ],
+      "noMissingSkippedOrExcludedSamples": true
+    }
+  },
+  "currentQualificationPassed": true,
+  "frozenBuildInputs": {
+    "package.json": "717606b017b8b0f26551da34449ba4920908b12e7732b35369a1ca07f0976d27",
+    "package-lock.json": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601",
+    "vscode-plugin/package.json": "7435d75eaab2c19904d2e4908186a232738f2255839d2a0110d168af9f6690eb",
+    "vscode-plugin/package-lock.json": "a19fa09aa5f6609d9a8debf4e2280ccf4b5a15d8ecbcf623718dde01433cf696",
+    "vscode-plugin/esbuild.mjs": "c0061a025b68a59f3b581018b380e668858ce60a64fc7e605e1bfd38c2b16614",
+    "vscode-plugin/tsconfig.json": "069e0232c2abe06d7c7c355bbb2106714f288ed362e3d95c468485737147302b",
+    "vscode-plugin/tsconfig.webview.json": "458b8cdf85bd5ea4da3f25f2fc6a75b6b9acc52b3d587702a0be9203f2b68c35"
+  }
 }

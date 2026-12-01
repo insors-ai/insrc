@@ -273,7 +273,7 @@ test('a prune-timer write scheduled to fire during compaction waits for the main
 	const db = await getDb();
 	// A worker of this daemon (its store not yet opened).
 	const conn = services.connectWorker();
-	const worker = new Worker(join(HERE, 'helpers', 'store-worker.ts'), { workerData: { declare: true, ...conn.workerData }, transferList: conn.transferList });
+	const worker = new Worker(join(HERE, 'helpers', 'store-worker-bootstrap.mjs'), { workerData: { declare: true, ...conn.workerData }, transferList: conn.transferList });
 	const replies: Record<string, unknown>[] = [];
 	worker.on('message', (m: Record<string, unknown>) => replies.push(m));
 	await until(() => replies.some(r => r['op'] === 'ready'), 'the store worker');

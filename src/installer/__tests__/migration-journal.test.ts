@@ -27,7 +27,8 @@ async function setupJournal() {
     ];
     const inventory: PayloadInventory = { schemaVersion: 1, files: candidate.manifest.migrations.map(hook =>
       ({ path: hook.module, bytes: 1, sha256: digest(hook.id), mode: 0o644 })) };
-    candidate.inventorySha256 = digest(canonicalJson(inventory));
+    const inventoryBytes = Buffer.from(canonicalJson(inventory));
+    candidate.inventorySha256 = digest(inventoryBytes);
     function admit(sessionId: string): MigrationJournalScope {
       const store = ControllerStore.acquire(f.location);
       try {
@@ -42,7 +43,7 @@ async function setupJournal() {
         store.commit({ ...snapshot, revision: admission.controllerRevision,
           installation: { ...snapshot.installation, operationId: identity.operationId },
           operation: { operationId: identity.operationId, candidateId: candidate.releaseId, predecessorId: f.old.releaseId, phase: 'migrating' } }, snapshot.revision);
-        return migrationJournalScope(f.location, candidate, inventory, admission, f.old.releaseId);
+        return migrationJournalScope(f.location, candidate, inventoryBytes, admission, f.old.releaseId);
       } finally { store.close(); }
     }
     async function run(scope: MigrationJournalScope, scenario: string, previous?: MigrationJournal) {
@@ -53,7 +54,7 @@ async function setupJournal() {
       child.stderr?.on('data', data => { log = (log + String(data)).slice(-8192); });
       assert.deepEqual(await once(child, 'close'), [0, null], log);
     }
-    return { ...f, candidate, admit, run };
+    return { ...f, candidate, inventory, inventoryBytes, admit, run };
   } catch (error) {
     await f.cleanup();
     throw error;
@@ -64,6 +65,12 @@ test('Migration journal rejects malformed or mismatched operation, module and se
   const f = await setupJournal();
   try {
     const scope = f.admit('session');
+    const altered = { ...f.inventory, files: f.inventory.files.map(file => ({ ...file, sha256: digest('altered-module') })) };
+    assert.throws(() => migrationJournalScope(f.location, f.candidate, Buffer.from(canonicalJson(altered)), scope.admission, f.old.releaseId));
+    const duplicated = Buffer.from(canonicalJson({ ...f.inventory, files: [...f.inventory.files, f.inventory.files[0]] }));
+    const inventorySha256 = digest(duplicated);
+    assert.throws(() => migrationJournalScope(f.location, { ...f.candidate, inventorySha256 }, duplicated,
+      { ...scope.admission, candidateInventorySha256: inventorySha256 }, f.old.releaseId), { code: 'archive-unsafe' });
     await f.run(scope, 'initial');
     const original = readMigrationJournal(scope);
     assert.ok(original);

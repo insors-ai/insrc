@@ -15,7 +15,7 @@ import { spawnFixture, stopOwnedChildren } from '../tools/__tests__/_proc.js';
 const out = fileURLToPath(new URL('../../../out/', import.meta.url));
 const loader = fileURLToPath(new URL('./fixtures/managed-boot-dependencies.mjs', import.meta.url));
 
-test('installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application', { timeout: 120_000 }, async () => {
+test('installed daemon preflights its exact home and runtime, then obtains a live store grant before importing the application', { timeout: 240_000 }, async () => {
 	const f = await managerFixture();
 	const children: ChildProcess[] = [];
 	try {

@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "2fcbe501667c0a2448f699ebf57d172ab97c1a9e94b86e655c0ed498328d8d6d",
+        "at": "2026-12-01T15:11:58.728Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "createdAt": "2026-12-01T14:57:43.873Z",
+    "updatedAt": "2026-12-01T15:11:58.635Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "epicSlug": "linked-scratchpads-vs-code",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "f839c52c3",
+        "ranAt": "2026-12-01T15:11:58.635Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "PublicViewCompatibilityGate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "PublicNativeSourceCompatibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-final.json; final coordinator806d557c-ac86-4640-abc8-7f2e90ea5cfe (non-skipped native TAP retained), VSCode1.141.0. SAME rich Markdown module and SHA256 as browser, loaded local PNG, trusted typing and trusted renderer Backspace deletion with independent start/result/accept/confirm proof, exact native inverses, confirmed cleanup. T1-COMPATIBILITY.json binds current source/runtime hashes and retained failed gate1."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1334,
+            "titles": [
+              {
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

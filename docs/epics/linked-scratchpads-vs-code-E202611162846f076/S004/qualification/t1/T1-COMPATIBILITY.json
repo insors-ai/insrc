@@ -6,7 +6,8 @@
   "passedLocalChecks": true,
   "registeredGate": {
     "revision1": "failed; tests/typecheck passed but composition/deletion/common-document evidence incomplete",
-    "correction": "actual public EditorView.composing observed; same rich source/loaded local asset in both probes; trusted renderer deletion independently verified; resubmission pending"
+    "correction": "actual public EditorView.composing observed; same rich source/loaded local asset in both probes; trusted renderer deletion independently verified; resubmission pending",
+    "revision2": "passed all5acceptance checks, scope, typecheck and tests; registered-gate-2.json"
   },
   "scope": "small public-API feasibility only; production runtime unchanged, no dated-entry feature UI implemented",
   "sourceHead": "2190630c1cae57fdca1a94855aca3acae8d31c94",

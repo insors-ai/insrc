@@ -132,7 +132,7 @@ export class ScratchFindCode {
     }
     try { this.deps.painted?.(p); } catch { /* Optional observation has no editor authority. */ }
   }
-  show(p: ScratchFindPresentation | undefined, marks: readonly ScratchFindMark[]): void {
+  show(p: ScratchFindPresentation | undefined, marks: readonly ScratchFindMark[], deadline?: number): void {
     if (this.disposed) return;
     this.clear(); this.presentation = p; this.marks = marks.filter(mark => mark.kind === 'code');
     if (!p || !this.valid(p)) return;
@@ -140,7 +140,7 @@ export class ScratchFindCode {
       this.paint(p);
       const current = this.marks.filter(mark => mark.current);
       if (this.deps.canReveal(p) && current.length) {
-        this.revealAbort = new AbortController(); void this.reveal(p, current, this.revealAbort.signal);
+        this.revealAbort = new AbortController(); void this.reveal(p, current, this.revealAbort.signal, deadline);
       }
     } catch { this.deps.unavailable(); }
   }
@@ -151,10 +151,11 @@ export class ScratchFindCode {
     this.presentation = undefined; this.marks = [];
   }
   stopReveal(): void { this.revealAbort?.abort(); this.revealAbort = undefined; }
-  private async reveal(p: ScratchFindPresentation, marks: readonly ScratchFindMark[], signal: AbortSignal): Promise<void> {
+  private async reveal(p: ScratchFindPresentation, marks: readonly ScratchFindMark[], signal: AbortSignal, deadline?: number): Promise<void> {
     const position = marks[0]!.nodePosition, from = Math.min(...marks.map(mark => mark.from)), to = Math.max(...marks.map(mark => mark.to));
-    const until = performance.now() + SCRATCH_FIND.timeoutMs;
-    const current = (): boolean => !signal.aborted && this.valid(p) && this.deps.canReveal(p);
+    const until = deadline ?? performance.now() + SCRATCH_FIND.timeoutMs;
+    const authorized = (): boolean => !signal.aborted && this.valid(p) && this.deps.canReveal(p);
+    const current = (): boolean => authorized() && performance.now() < until;
     try {
       if (marks.some(mark => mark.nodePosition !== position)) throw new Error('Ambiguous current code owner.');
       if (!current()) return;
@@ -199,10 +200,10 @@ export class ScratchFindCode {
           const done = (): void => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); };
           const timer = setTimeout(done, 16); signal.addEventListener('abort', done, { once: true });
         });
-        if (!current()) return;
+        if (!authorized()) return;
       }
-      if (current()) this.deps.unavailable();
-    } catch { if (current()) this.deps.unavailable(); }
+      if (authorized()) this.deps.unavailable();
+    } catch { if (authorized()) this.deps.unavailable(); }
   }
   clear(): void {
     clearTimeout(this.refreshTimer); this.refreshTimer = undefined;

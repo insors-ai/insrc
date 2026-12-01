@@ -14,12 +14,12 @@ const delay=(ms=16)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 const wait=async(predicate:()=>boolean)=>{const until=performance.now()+4000;while(!predicate()){if(performance.now()>until)throw Error('Code qualification deadline: '+stage);await delay();}};
 const navBottom=(root:HTMLElement)=>root.querySelector('nav')!.getBoundingClientRect().bottom;
 const ensure=(value:unknown,message:string)=>{if(!value)throw Error(message);};
-async function setup(id:string,installed=true){
+async function setup(id:string,installed=true,beforeReveal?: ConstructorParameters<typeof ScratchFindView>[0]['beforeReveal']){
   const root=document.createElement('main');root.className='scratch-pane';document.body.append(root);
   const nav=document.createElement('nav'),input=document.createElement('input');nav.append(input);root.append(nav);
   const surface=document.createElement('div');root.append(surface);
   let active:ScratchFindPresentation|undefined,reveals=0,failures=0,mutations=0;
-  const layer=new ScratchFindView({root,current:p=>p===active,canReveal:p=>p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{},documentChanged:()=>{active=undefined;},revealed:()=>{reveals++;}});
+  const layer=new ScratchFindView({root,beforeReveal,current:p=>p===active,canReveal:p=>p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;},viewportChanged:()=>{},documentChanged:()=>{active=undefined;},revealed:()=>{reveals++;}});
   const text='start\nouter {\n inner {\n  release needle\n }\n}\nend';
   const source='# Code Find\n\n```text\n'+text+'\n```\n\n'+Array.from({length:80},(_,i)=>`Padding paragraph ${i}.`).join('\n\n')+'\n\n```text\nlazy release needle\n```\n\n'+Array.from({length:80},(_,i)=>`More padding ${i}.`).join('\n\n')+'\n\n```text\nstale release needle\n```\n\n```latex\n\\text{release}\n```\n';
   const editor=createScratchCrepe({root:surface,defaultValue:source,featureConfigs:{[CrepeFeature.CodeMirror]:{extensions:installed?layer.code.extensions:[]}}});
@@ -75,6 +75,22 @@ void(async()=>{
     await delay(150);
     ensure(retained&&a.reveals()===beforeReveal&&a.failures()===beforeFail,'Retain only mapped mounted code paint with reveal authority cancelled');
     a.show(undefined);ensure(!a.root.querySelector('.scratch-find-current')&&!a.root.classList.contains('scratch-find-searching'),'Closing clears passive code paint');
-    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(result);document.body.append(pre);
+    // The day adapter consumes most of the same deadline; a deliberately
+    // unregistered inner code view cannot obtain a second two-second budget.
+    stage='shared day/code deadline';
+    const timed=await setup('shared_deadline',false,async()=>{await delay(1800);return true;});
+    const timedDoc=timed.view.state.doc,timedSelection=timed.view.state.selection;
+    timed.input.focus(); const started=performance.now(); timed.show({...await timed.presentation(1),navigation:1});
+    await wait(()=>timed.failures()===1);
+    const sharedDeadline={elapsed:performance.now()-started,unchanged:timed.view.state.doc===timedDoc&&timed.view.state.selection===timedSelection,focus:document.activeElement===timed.input,reveals:timed.reveals()};
+    ensure(sharedDeadline.elapsed<2700,'Code mounting must share the day expansion deadline'); await timed.dispose();
+    stage='viewport reply deadline';
+    const churn=await setup('churn_deadline',true,async()=>{await delay(1800);return true;});
+    const base={...await churn.presentation(1),navigation:1};const churnStart=performance.now();churn.show(base);
+    for(let i=1;i<=4;i++){await delay(350);churn.show({...base,result:{...base.result,requestId:base.result.requestId+i}});}
+    await wait(()=>churn.failures()===1);
+    const churnDeadline={elapsed:performance.now()-churnStart,reveals:churn.reveals()};
+    ensure(churnDeadline.elapsed<2700,'Viewport replies cannot reset the same navigation deadline');await churn.dispose();
+    const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({...result,sharedDeadline,churnDeadline});document.body.append(pre);
   }finally{await b?.dispose();await a.dispose();}
 })().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

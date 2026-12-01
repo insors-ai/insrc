@@ -1,0 +1,29 @@
+{
+  "runId": "1b05834a-e7df-49e3-9a69-b0cb6157818f",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts"
+  ],
+  "requestedConcurrency": 2,
+  "effectiveConcurrency": 2,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/1b05834a-e7df-49e3-9a69-b0cb6157818f/cleanup.json",
+  "incomplete": true,
+  "error": {
+    "code": "harness-build-drift",
+    "message": "Build input changed during preparation."
+  }
+}

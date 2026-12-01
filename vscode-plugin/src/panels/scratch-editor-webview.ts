@@ -170,7 +170,8 @@ export class ScratchEditorPane {
     this.findBar.element.id = `${options.paneSessionId}_find`;
     this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
     root.insertBefore(this.findBar.element, this.status);
-    this.findView = new ScratchFindView({ root, current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
+    this.findView = new ScratchFindView({ root, hiddenRanges: () => this.datedHidden.ranges,
+      beforeReveal: (p, target, signal, deadline) => this.datedView.reveal(target.kind === 'text' ? target.from : target.nodePosition + 1, p.projection.document, () => this.find.isCurrent(p) && this.find.canReveal(p), signal, deadline), current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
       viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
       document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),

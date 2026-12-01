@@ -13,6 +13,8 @@ export interface ScratchFindPresentation {
   readonly result: Extract<ScratchFindReply, { kind: 'result' }>;
   /** Historical hint only. Effects must also consult the session's live permission. */
   readonly reveal: boolean;
+  /** Pane-local navigation identity, retained across viewport-window replies. */
+  readonly navigation?: number | undefined;
 }
 export type ScratchFindOwnerMapping = (position: number) => { position: number; deleted: boolean };
 export type ScratchFindObservedPhase = 'scheduled' | 'debounce-fired' | 'projection-start' | 'projection-end' |
@@ -65,6 +67,7 @@ export class ScratchFindSession {
   private anchor = 0;
   private captionAnchor: { position: number; from: number; to: number; owner: ProseNode } | undefined;
   private reveal = false;
+  private navigation = 0;
   constructor(private readonly deps: FindDependencies) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(deps.session)) throw new Error('Invalid Find session.');
   }
@@ -128,6 +131,7 @@ export class ScratchFindSession {
     const previous = retainPainted ? (this.value.phase === 'ready' || this.value.phase === 'no-match'
       ? { total: this.value.total, index: this.value.index } : this.value.phase === 'searching' ? this.value.previous : undefined) : undefined;
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
+    if (reveal) this.navigation++;
     this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = reveal;
     const query = this.value.query, error = scratchFindQueryError(query);
     if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
@@ -139,7 +143,7 @@ export class ScratchFindSession {
   move(delta: -1 | 1): void {
     if (!this.active() || this.value.phase !== 'ready') return;
     this.target = (this.target + delta + this.value.total) % this.value.total;
-    this.reveal = true; this.presentation = undefined;
+    this.navigation++; this.reveal = true; this.presentation = undefined;
     // Keep the last painted count/window together until the latest worker
     // window arrives. Publishing an empty presentation here needlessly joins
     // and splits a full long text node on every navigation. Identity is still
@@ -270,7 +274,7 @@ export class ScratchFindSession {
     }
     this.publish(reply.total ? { phase: 'ready', query: this.value.query, total: reply.total, index: reply.index }
       : { phase: 'no-match', query: this.value.query, total: 0, index: -1 },
-      { projection, result: reply, reveal: this.reveal });
+      { projection, result: reply, reveal: this.reveal, navigation: this.navigation });
     this.observe('presentation', this.presentation);
   }
 }

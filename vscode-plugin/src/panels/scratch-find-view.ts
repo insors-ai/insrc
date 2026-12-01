@@ -1,6 +1,6 @@
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
-import { mapScratchFindRange, type ScratchFindTargetRange, type ScratchFindRange } from './scratch-find.js';
+import { SCRATCH_FIND, mapScratchFindRange, type ScratchFindTargetRange, type ScratchFindRange } from './scratch-find.js';
 import type { ScratchFindPresentation, ScratchFindOwnerMapping } from './scratch-find-client.js';
 import type { Mapping } from '@milkdown/kit/prose/transform';
 import { ScratchFindCode } from './scratch-find-code.js';
@@ -10,6 +10,8 @@ interface FindViewDependencies {
   root: HTMLElement;
   current(presentation: ScratchFindPresentation): boolean;
   canReveal(presentation: ScratchFindPresentation): boolean;
+  beforeReveal?: ((p: ScratchFindPresentation, target: ScratchFindTargetRange, signal: AbortSignal, deadline: number) => Promise<boolean>) | undefined;
+  hiddenRanges?: (() => readonly ScratchFindRange[]) | undefined;
   unavailable(): void;
   viewportChanged(): void;
   documentChanged(mapPosition: (position: number) => number, mapOwner: ScratchFindOwnerMapping): void;
@@ -28,6 +30,8 @@ export class ScratchFindView {
   private presentation: ScratchFindPresentation | undefined;
   private marks: Mark[] = [];
   private searching = false;
+  private beforeAbort: AbortController | undefined;
+  private revealDeadline: { key: string; until: number } | undefined;
   private readonly overlay: HTMLDivElement;
   private frame: number | undefined;
   private resize: ResizeObserver | undefined;
@@ -42,7 +46,7 @@ export class ScratchFindView {
       this.frame = undefined;
       const p = this.presentation;
       try {
-        if (this.searching || p && this.valid(p)) this.paintCaptions(); else this.clearOverlay();
+        if (!this.beforeAbort && (this.searching || p && this.valid(p))) this.paintCaptions(); else this.clearOverlay();
         // A pending window has already invalidated the previous result. Still
         // record newer viewport changes so only the latest window can paint.
         this.deps.viewportChanged();
@@ -94,11 +98,12 @@ export class ScratchFindView {
     });
   }
   private holdPainted(): void {
+    this.beforeAbort?.abort(); this.beforeAbort = undefined;
     this.presentation = undefined; this.searching = true;
     this.deps.root.classList.add('scratch-find-searching');
     this.code.searching(); this.paintCaptions();
   }
-  stopReveal(): void { this.code.stopReveal(); }
+  stopReveal(): void { this.beforeAbort?.abort(); this.beforeAbort = undefined; this.revealDeadline = undefined; this.code.stopReveal(); }
   caret(origin: HTMLElement | undefined): number {
     return this.code.caret(origin) ?? this.view?.state.selection.from ?? 0;
   }
@@ -123,12 +128,27 @@ export class ScratchFindView {
     const start = this.code.positionAtCoords(pmFrom, left, top) ?? pmFrom;
     const stop = this.code.positionAtCoords(pmTo, right, bottom) ?? pmTo;
     const from = Math.min(start, stop), to = Math.min(view.state.doc.content.size, Math.max(from + 1, stop));
-    return { from, to, windows: this.code.visibleWindows(from, to) };
+    const windows = this.code.visibleWindows(from, to), hidden = this.deps.hiddenRanges?.() ?? [];
+    if (!hidden.length) return { from, to, windows };
+    const visible: ScratchFindRange[] = [];
+    for (const window of windows) {
+      let at = window.from, lo = 0, hi = hidden.length;
+      while (lo < hi) { const mid = (lo + hi) >>> 1; if (hidden[mid]!.to <= at) lo = mid + 1; else hi = mid; }
+      for (let i = lo; i < hidden.length && hidden[i]!.from < window.to; i++) {
+        const range = hidden[i]!; if (range.from > at) visible.push({ from: at, to: Math.min(range.from, window.to) });
+        at = Math.max(at, range.to); if (at >= window.to) break;
+      }
+      if (at < window.to) visible.push({ from: at, to: window.to });
+    }
+    if (visible.length > SCRATCH_FIND.windowMatches) throw new Error('Find viewport exceeds its supported range count.');
+    return { from, to, windows: visible };
   }
   private refuse(): void { this.show(undefined); this.deps.unavailable(); }
   show(presentation: ScratchFindPresentation | undefined, retainPainted = false): void {
     if (this.disposed) return;
     if (!presentation && retainPainted) { if (!this.searching) this.holdPainted(); return; }
+    this.beforeAbort?.abort(); this.beforeAbort = undefined;
+    if (!presentation) this.revealDeadline = undefined;
     this.searching = false; this.deps.root.classList.remove('scratch-find-searching');
     this.clearOverlay(); this.presentation = undefined; this.marks = [];
     this.code.clear();
@@ -169,20 +189,47 @@ export class ScratchFindView {
     }
     const p = this.presentation;
     if (!p || !this.valid(p)) return;
-    try {
-      this.paintCaptions();
-      this.code.show(p, this.marks);
-      try { this.deps.painted?.(p); } catch { /* Diagnostics cannot refuse a valid result. */ }
-      if (this.deps.canReveal(p)) {
-        const mark = this.marks.find(mark => mark.current);
-        if (mark && mark.kind !== 'code') {
-          const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
-          if (!this.valid(p) || !this.deps.canReveal(p)) return;
-          this.scrollRect(rect); if (!this.valid(p) || !this.deps.canReveal(p)) return;
-          this.paintCaptions(); this.deps.revealed(p);
+    const render = (deadline?: number): void => {
+      if (this.presentation !== p || !this.valid(p)) return;
+      const expired = () => deadline !== undefined && performance.now() >= deadline;
+      if (expired()) { this.refuse(); return; }
+      try {
+        this.paintCaptions();
+        this.code.show(p, this.marks, deadline);
+        try { this.deps.painted?.(p); } catch { /* Diagnostics cannot refuse a valid result. */ }
+        if (this.deps.canReveal(p)) {
+          const mark = this.marks.find(mark => mark.current);
+          if (mark && mark.kind !== 'code') {
+            if (expired()) { this.refuse(); return; }
+            const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
+            if (!this.valid(p) || !this.deps.canReveal(p)) return;
+            if (expired()) { this.refuse(); return; }
+            this.scrollRect(rect); if (!this.valid(p) || !this.deps.canReveal(p)) return;
+            this.paintCaptions(); this.deps.revealed(p);
+          }
         }
-      }
-    } catch { this.refuse(); }
+      } catch { this.refuse(); }
+    };
+    const mark = this.marks.find(mark => mark.current);
+    if (!this.deps.beforeReveal || !mark || !this.deps.canReveal(p)) { render(); return; }
+    const key = `${p.result.session}:${p.result.workerEpoch}:${p.result.docGeneration}:${p.result.queryGeneration}:${p.navigation ?? p.result.requestId}:${p.result.index}`;
+    if (this.revealDeadline?.key !== key) this.revealDeadline = { key, until: performance.now() + SCRATCH_FIND.timeoutMs };
+    const deadline = this.revealDeadline.until, controller = new AbortController(); this.beforeAbort = controller;
+    let expired = false;
+    const current = () => !controller.signal.aborted && this.presentation === p && this.valid(p) && this.deps.canReveal(p);
+    void (async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const ready = await Promise.race([this.deps.beforeReveal!(p, mark, controller.signal, deadline), new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => { expired = true; controller.abort(); reject(new Error('Find reveal deadline expired.')); }, Math.max(0, deadline - performance.now()));
+        })]);
+        if (!current()) return;
+        if (!ready || performance.now() >= deadline) { this.refuse(); return; }
+        if (this.beforeAbort === controller) this.beforeAbort = undefined;
+        render(deadline);
+      } catch { if (this.presentation === p && this.valid(p) && this.deps.canReveal(p) && (!controller.signal.aborted || expired)) this.refuse(); }
+      finally { clearTimeout(timer); if (this.beforeAbort === controller) this.beforeAbort = undefined; }
+    })();
   }
   private captionRange(mark: Mark): Range {
     const view = this.view!, node = view.state.doc.nodeAt(mark.nodePosition), dom = view.nodeDOM(mark.nodePosition);
@@ -229,7 +276,7 @@ export class ScratchFindView {
     if (this.disposed) return;
     const view = this.view;
     if (view && !view.isDestroyed) view.dispatch(view.state.tr.setMeta(this.key, DecorationSet.empty).setMeta('addToHistory', false));
-    this.disposed = true; this.presentation = undefined; this.marks = [];
+    this.stopReveal(); this.disposed = true; this.presentation = undefined; this.marks = [];
     this.code.dispose();
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.resize?.disconnect(); window.removeEventListener('scroll', this.layout, true); window.removeEventListener('resize', this.layout);

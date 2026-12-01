@@ -1,0 +1,42 @@
+{
+  "task": "s4/t7",
+  "status": "self-check passed; registered validation pending",
+  "epicImpact": {
+    "s1": "Reuses original Doc/source/proof/selection/history/Save authority; no protocol or source grammar change.",
+    "s2": "Saved-only search/index/title/preview unchanged.",
+    "s3": "Reuses full live Find index/session/caption/CodeMirror reveal, adding renderer-private day adapter and navigation deadline identity. Existing S003 performance failures remain historical failures."
+  },
+  "sources": {
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "401408c0a0b4dc8c8241672f8025eda3d5cecdabfbe7abd3d631882b99885274",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "d6fc0383de9843eea45e239a8c23f2bdd45b99b5f3e73d4e85945ce7b4ca85dc",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "054b8d130f2f1f8295c56babbac5aaa32e3f9b2f96ac9de95938fa3d50dc100a",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "a5871fba3c8ce028fbfcb9e97befdfa3ac3865a4c9bf15f961080aaf89c39cd8",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "159c3ce240a3f4b60a8aa234b9b921dd869d7344a2aea82fb618a8214bafbc44"
+  },
+  "passingRuns": {
+    "regressions": "5f65e117-da55-47cd-9a18-37661bae5c29 (six original files pass; new integration initially failed and corrected)",
+    "datedFind": "ce30a46a-adb1-49a2-bf0c-67eafc77fc6b"
+  },
+  "checks": [
+    "Actual production pane/Blob worker; seven full live matches include unsaved, hidden marked prose/table/caption/unmounted code; both canonical timestamp headings searchable.",
+    "Passive results do not expand. Explicit navigation expands only target day and reuses precise prose/caption/lazy/folded-code reveal in editable and locked mode.",
+    "Current mounted CM inspected after lazy replacement; precise fold gaps survive viewport filtering.",
+    "Real session wheel revocation at awaited adapter boundary leaves day hidden and scroll/focus unchanged. Abort/stale-Doc/queued revocation leave no latent preference.",
+    "Collapse sends viewport windows only; unchanged text is not rescanned and total is preserved.",
+    "One navigation deadline retained across viewport replies and shared with code mounting; deliberate missing code adapter fails at original deadline. These are Chrome behavior timing checks, not native performance qualification.",
+    "Exact Doc/selection/serialization unchanged by presentation and no implicit Save/Send.",
+    "Code inspection found silent expiry return after inner wait; corrected to report current authorized timeout.",
+    "Scoped webview noEmit typecheck clean."
+  ],
+  "retainedFailures": [
+    "Unmounted fixture initially tested absent lazy host DOM incorrectly; corrected with actual PM code owner and sufficient offscreen padding.",
+    "Fixture initially focused hidden Find input before opening; corrected ordering, Doc/selection were unchanged.",
+    "Original CM reference became stale after real lazy remount; corrected assertion against current public CM view.",
+    "One coordinator preparation refused source drift; preserved, rerun with frozen source."
+  ],
+  "limitations": [
+    "Chrome integration is not both-host VSCode/full-bound performance qualification; tasks8\u201311 remain.",
+    "Task5/6 native bindings are historical after runtime changes; no old runtime pass promoted.",
+    "LLD companion tracker attachment metadata limitation remains; companion files are committed."
+  ]
+}

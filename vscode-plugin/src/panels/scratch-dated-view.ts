@@ -21,6 +21,7 @@ export class ScratchDatedView {
   private notice = '';
   private stopped = false;
   private cancelWork: (() => void) | undefined;
+  private cancelReveal: (() => void) | undefined;
   constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; announce(message: string, kind: 'pending' | 'error' | 'info'): void; clear(message: string): void }) {}
   readonly plugin = new Plugin({
     props: { decorations: state => this.ready === state.doc ? this.decorations : DecorationSet.empty },
@@ -30,7 +31,7 @@ export class ScratchDatedView {
       this.deps.root.addEventListener('compositionend', this.compositionEnd, true);
       this.deps.root.addEventListener('focusin', this.focused, true);
       this.rebuild();
-      return { destroy: () => this.dispose() };
+      return { update: (next, previous) => { if (next.state.selection !== previous.selection) this.keepCaretVisible(); }, destroy: () => this.dispose() };
     },
   });
   project(value: ScratchDatedProjectionState): void {
@@ -61,6 +62,31 @@ export class ScratchDatedView {
     }
     this.rebuild(); return true;
   }
+  /** No preference changes until an authorized expansion actually publishes. */
+  async reveal(position: number, document: ProseNode, authorized: () => boolean, signal: AbortSignal, deadline: number): Promise<boolean> {
+    const current = () => !this.stopped && !signal.aborted && performance.now() < deadline && this.view?.state.doc === document && authorized();
+    while (current() && (this.ready !== document || this.deps.busy())) await this.wait(signal, deadline);
+    if (!current()) return false;
+    const group = this.groups.find(group => position >= group.from && position < group.to);
+    if (!group || !this.collapsed.has(group.key)) return true;
+    const expanded = await new Promise<boolean>(resolve => {
+      const done = (value: boolean) => { clearTimeout(timer); signal.removeEventListener('abort', aborted); resolve(value); };
+      const aborted = () => done(false);
+      const timer = setTimeout(aborted, Math.max(0, deadline - performance.now()));
+      signal.addEventListener('abort', aborted, { once: true });
+      this.rebuild({ key: group.key, current, complete: done });
+    });
+    if (!expanded || !current()) return false;
+    await this.wait(signal, deadline); if (!current()) return false;
+    await this.wait(signal, deadline); return current();
+  }
+  private wait(signal: AbortSignal, deadline: number): Promise<void> {
+    return new Promise(resolve => {
+      const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); };
+      const timer = setTimeout(done, Math.max(0, Math.min(16, deadline - performance.now())));
+      signal.addEventListener('abort', done, { once: true }); if (signal.aborted) done();
+    });
+  }
   private blocked(group: Group): boolean {
     const view = this.view; if (!view) return true;
     const selection = view.state.selection;
@@ -76,21 +102,27 @@ export class ScratchDatedView {
   private keepCaretVisible(): void {
     if (!this.view || this.ready !== this.view.state.doc) return;
     let changed = false;
-    for (const group of this.groups) if (this.collapsed.has(group.key) && this.blocked(group)) { this.collapsed.delete(group.key); changed = true; }
+    const selection = this.view.state.selection;
+    for (const group of this.groups) if (this.collapsed.has(group.key) && overlaps(selection.from, selection.to, group) && this.blocked(group)) { this.collapsed.delete(group.key); changed = true; }
     if (changed) this.rebuild();
   }
-  private rebuild(): void {
+  private rebuild(request?: { key: string; current(): boolean; complete(value: boolean): void }): void {
+    this.cancelReveal?.(); this.cancelReveal = undefined;
     this.cancelWork?.(); this.cancelWork = undefined;
     const generation = ++this.generation, view = this.view, value = this.projection, shape = value?.shape;
-    if (this.stopped || !view || !shape || shape.kind === 'invalid' || shape.document !== view.state.doc) return;
-    const current = () => !this.stopped && this.generation === generation && this.view === view && this.projection === value && view.state.doc === shape.document;
-    queueMicrotask(() => { if (current()) void this.build(shape, current).catch(() => {
+    if (this.stopped || !view || !shape || shape.kind === 'invalid' || shape.document !== view.state.doc) { request?.complete(false); return; }
+    const current = () => !this.stopped && this.generation === generation && this.view === view && this.projection === value && view.state.doc === shape.document && (!request || request.current());
+    const collapsed = new Set(this.collapsed); if (request) collapsed.delete(request.key);
+    const cancel = () => request?.complete(false); if (request) this.cancelReveal = cancel;
+    queueMicrotask(() => { if (!current()) { request?.complete(false); if (this.cancelReveal === cancel) this.cancelReveal = undefined; return; }
+      void this.build(shape, current, collapsed).then(() => request?.complete(current() && this.ready === shape.document && !this.collapsed.has(request.key))).catch(() => {
       if (!current()) return;
       this.ready = undefined; this.decorations = DecorationSet.empty; this.collapsed.clear(); this.deps.hidden.replace(new Set());
       this.announce('Day controls are unavailable. Edit the note or reopen this pane to retry. All content remains visible.', 'error'); this.paint();
-    }); });
+      request?.complete(false);
+    }).finally(() => { if (this.cancelReveal === cancel) this.cancelReveal = undefined; }); });
   }
-  private async build(shape: NonNullable<ScratchDatedProjectionState['shape']>, current: () => boolean): Promise<void> {
+  private async build(shape: NonNullable<ScratchDatedProjectionState['shape']>, current: () => boolean, collapsed: Set<string>): Promise<void> {
     if (shape.kind === 'invalid') return;
     const groups: Group[] = [], decorations: Decoration[] = [], keys = new Set<string>(), pendingButtons: { group: Group; button: HTMLButtonElement }[] = [];
     let channel: MessageChannel | undefined, resume: (() => void) | undefined;
@@ -114,14 +146,14 @@ export class ScratchDatedView {
       for (const group of groups) {
         if (!current()) return;
         keys.add(group.key);
-        if (this.collapsed.has(group.key) && this.blocked(group)) this.collapsed.delete(group.key);
+        if (collapsed.has(group.key) && this.blocked(group)) collapsed.delete(group.key);
         const button = this.button(group);
-        if (!button.isConnected) this.configureButton(group, button);
-        else if (button.getAttribute('aria-expanded') !== String(!this.collapsed.has(group.key)) || button.dataset['count'] !== String(group.count) || button.disabled !== this.deps.busy()) pendingButtons.push({ group, button });
+        if (!button.isConnected) this.configureButton(group, button, collapsed);
+        else if (button.getAttribute('aria-expanded') !== String(!collapsed.has(group.key)) || button.dataset['count'] !== String(group.count) || button.disabled !== this.deps.busy()) pendingButtons.push({ group, button });
         decorations.push(Decoration.widget(group.at, () => button, { key: `scratch-day:${group.key}`, side: -1, ignoreSelection: true, stopEvent: () => true }));
         await pause();
       }
-      const hidden = groups.filter(group => this.collapsed.has(group.key));
+      const hidden = groups.filter(group => collapsed.has(group.key));
       let at = 0, groupIndex = 0;
       for (let i = 0; i < shape.document.childCount; i++) {
         if (!current()) return;
@@ -135,13 +167,13 @@ export class ScratchDatedView {
       // Selection/focus can change across a yielded slice without changing
       // the document. Recheck immediately before publishing hidden ranges.
       let unsafe = false;
-      for (const group of groups) if (this.collapsed.has(group.key) && this.blocked(group)) { this.collapsed.delete(group.key); unsafe = true; }
+      for (const group of groups) if (collapsed.has(group.key) && this.blocked(group)) { collapsed.delete(group.key); unsafe = true; }
       if (unsafe) { this.rebuild(); return; }
-      this.collapsed = new Set([...this.collapsed].filter(key => keys.has(key)));
+      this.collapsed = new Set([...collapsed].filter(key => keys.has(key)));
       for (const key of this.buttons.keys()) if (!keys.has(key)) this.buttons.delete(key);
       this.groups = groups; this.ready = shape.document; this.decorations = DecorationSet.create(shape.document, decorations);
       this.deps.hidden.replace(this.collapsed);
-      for (const { group, button } of pendingButtons) this.configureButton(group, button);
+      for (const { group, button } of pendingButtons) this.configureButton(group, button, collapsed);
       this.clearNotice(); this.paint();
     } finally { close(); if (this.cancelWork === close) this.cancelWork = undefined; }
   }
@@ -156,8 +188,8 @@ export class ScratchDatedView {
     }
     return button;
   }
-  private configureButton(group: Group, button: HTMLButtonElement): void {
-    const expanded = !this.collapsed.has(group.key);
+  private configureButton(group: Group, button: HTMLButtonElement, collapsed = this.collapsed): void {
+    const expanded = !collapsed.has(group.key);
     button.dataset['count'] = String(group.count);
     const label = group.key === 'Undated' ? 'Undated' : this.dates.format(new Date(`${group.key}T12:00:00Z`));
     button.setAttribute('aria-expanded', String(expanded)); button.setAttribute('aria-label', `${expanded ? 'Collapse' : 'Expand'} ${label}, ${group.count} ${group.count === 1 ? 'entry' : 'entries'}`);
@@ -170,7 +202,7 @@ export class ScratchDatedView {
   }
   dispose(): void {
     if (this.stopped) return;
-    this.stopped = true; this.generation++; this.cancelWork?.(); this.cancelWork = undefined;
+    this.stopped = true; this.generation++; this.cancelReveal?.(); this.cancelReveal = undefined; this.cancelWork?.(); this.cancelWork = undefined;
     this.deps.root.removeEventListener('compositionstart', this.compositionStart, true);
     this.deps.root.removeEventListener('compositionend', this.compositionEnd, true);
     this.deps.root.removeEventListener('focusin', this.focused, true);

@@ -19,6 +19,8 @@ import { registerGitTools } from '../../../daemon/tools/builtins/git/index.js';
 import { savedAnalysisExecution } from '../../../analyze/connection-access.js';
 import { runInStepContext } from '../../../shared/step-context.js';
 import { collectDependencyAdvisories, _setPkgAuditExecuteForTests, _setConfigGetForTests } from '../collect-dependency-advisories.js';
+import { pkgAuditTool, registerPkgTools, _setPkgAuditShellForTests } from '../../../daemon/tools/builtins/pkg/index.js';
+import { executeTool } from '../../../daemon/tools/executor.js';
 import { assembleSecurityReport } from '../run-security-review.js';
 import { _setContentIdentityDepsForTests } from '../content-identity.js';
 import type { ToolInput, ToolResult } from '../../../daemon/tools/types.js';
@@ -28,6 +30,8 @@ import type { ShellResult } from '../../../daemon/tools/shell-helper.js';
 // through the shared executeTool dispatcher (git_rev_parse), not a raw git
 // subprocess -- the tool must be registered before any test in this file runs.
 registerGitTools();
+// One test runs the real pkg_audit tool through the same dispatcher.
+registerPkgTools();
 
 function initRepo(): string {
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-collect-advisories-'));
@@ -922,7 +926,7 @@ test('an uncovered npm manager starts no program and records no destination', as
 test('every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);
-	const searchPath = process.env['PATH'];
+	const before = { PATH: process.env['PATH'], PYTHONPATH: process.env['PYTHONPATH'] };
 	try {
 		const files = {
 			'package.json': '{"name":"app","scripts":{"x":"y"}}', 'package-lock.json': '{"lockfileVersion":3,"packages":{"":{}}}',
@@ -931,51 +935,59 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		};
 		put(repo, files);
 		mkdirSync(join(repo, 'node_modules', '.bin'), { recursive: true });
-		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), searchPath].join(delimiter);
+		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), before.PATH].join(delimiter);
+		process.env['PYTHONPATH'] = repo;
 		const saved = savedAnalysisExecution(repo);
-		const folders: string[] = [];
-		const outsideRepo = (dir: string): void => {
-			assert.ok(existsSync(dir), 'the folder exists while the program runs');
-			assert.ok(relative(realpathSync(repo), realpathSync(dir)).startsWith('..'), `${dir} is outside the repository`);
+
+		// Everything is recorded here and checked after the collection: an assertion
+		// thrown inside a launch would be swallowed as that launch failing.
+		interface Launch { argv: readonly string[]; cwd: string; env: NodeJS.ProcessEnv | undefined; files: string[]; outside: boolean }
+		const launches: Launch[] = [];
+		const record = (argv: readonly string[], cwd: string, env: NodeJS.ProcessEnv | undefined): void => {
+			launches.push({ argv, cwd, env, files: readdirSync(cwd).sort(), outside: relative(realpathSync(repo), realpathSync(cwd)).startsWith('..') });
 		};
-		let lookups = 0;
-		_setConfigGetForTests(async (argv, cwd, env) => {
-			lookups++;
-			outsideRepo(cwd);
-			assert.deepEqual(argv, ['npm', 'config', 'get', 'registry']);
-			assert.equal(env['PATH'], searchPath);
-			assert.equal(env['PYTHONSAFEPATH'], '1');
-			return shellOk('https://registry.npmjs.org/\n');
-		});
-		const audited: Record<string, string[]> = {};
-		_setPkgAuditExecuteForTests(async (input: ToolInput, deps) => {
-			const cwd = String(input['cwd']);
-			outsideRepo(cwd);
-			folders.push(cwd);
-			assert.equal(input['reviewedRepo'], repo);
-			assert.equal(deps.connectionExecution, saved);
-			const manager = String(input['manager']);
-			audited[manager] = readdirSync(cwd).sort();
-			if (input['requirementsPath'] !== undefined) {
-				assert.equal(input['requirementsPath'], join(cwd, 'requirements.txt'));
-				assert.equal(input['noDeps'], true);
-			}
+		_setConfigGetForTests(async (argv, cwd, env) => { record(argv, cwd, env); return shellOk('https://registry.example/\n'); });
+		// The real pkg_audit tool runs through the shared dispatcher; only its process launch is replaced.
+		const dispatched: unknown[] = [];
+		_setPkgAuditExecuteForTests((input, deps) => { dispatched.push(deps.connectionExecution); return executeTool(pkgAuditTool.id, input, deps); });
+		_setPkgAuditShellForTests(async (argv, options) => {
+			record(argv, options!.cwd!, options!.env);
 			// A failing and a throwing audit leave no folder behind either.
-			if (manager === 'cargo') { throw new Error('boom'); }
-			if (manager === 'pipenv') { return spawnErrorResult('pip-audit not found'); }
-			return okResult({ manager, exitCode: 0, parsed: manager === 'npm' ? { vulnerabilities: {} } : { dependencies: [] } });
+			if (argv[0] === 'cargo') { throw new Error('boom'); }
+			if (argv[0] === 'pip-audit') { return { stdout: '', stderr: 'ENOENT', code: null, spawnError: true, timedOut: false, stdoutTruncated: false }; }
+			return shellOk(JSON.stringify({ vulnerabilities: {} }));
 		});
 
 		const result = await runInStepContext({ cwd: repo, connectionExecution: saved }, () => collectDependencyAdvisories(repo, targetsOf(Object.keys(files))));
 
-		assert.equal(lookups, 1);
-		assert.deepEqual(audited, { npm: ['package-lock.json', 'package.json'], pip: ['requirements.txt'], pipenv: ['requirements.txt'], cargo: ['Cargo.lock'] });
-		assert.equal(new Set(folders).size, 4, 'each project has its own folder');
-		for (const dir of folders) { assert.equal(existsSync(dir), false, `${dir} was removed`); }
-		assert.deepEqual([...result.unavailableSources].sort(), ['cargo in rs: audit execution failed (boom)', 'pipenv in py: pip-audit not found']);
-		assert.equal(result.queriedCoordinates.some(c => /^(cargo|pipenv):/.test(c)), false);
+		const summary = launches.map(l => `${l.argv.map(a => (a.startsWith(l.cwd) ? '<folder>' + a.slice(l.cwd.length) : a)).join(' ')} | ${l.files.join(',')}`);
+		assert.deepEqual(summary.sort(), [
+			'cargo audit --json | Cargo.lock',
+			'npm audit --json --package-lock-only --ignore-scripts | package-lock.json,package.json',
+			'npm config get registry | package-lock.json,package.json',
+			'pip-audit -f json -r <folder>/requirements.txt --no-deps --disable-pip | requirements.txt',
+			'pip-audit -f json -r <folder>/requirements.txt --no-deps --disable-pip | requirements.txt',
+		]);
+		for (const launch of launches) {
+			const what = launch.argv.join(' ');
+			assert.equal(launch.outside, true, `${what}: the folder is outside the repository`);
+			assert.equal(launch.env?.['PATH'], before.PATH, `${what}: the repository is off the search path`);
+			assert.equal(launch.env?.['PYTHONSAFEPATH'], '1', what);
+			assert.equal(launch.env !== undefined && 'PYTHONPATH' in launch.env, false, what);
+			assert.equal(existsSync(launch.cwd), false, `${what}: the folder was removed`);
+		}
+		assert.equal(new Set(launches.map(l => l.cwd)).size, 4, 'each project has its own folder');
+		assert.deepEqual(dispatched, [saved, saved, saved, saved]);
+		assert.equal(result.perManagerMode.find(e => e.manager === 'npm')?.configuredDestination, 'https://registry.example/ (npm audit)');
+		assert.deepEqual([...result.unavailableSources].map(n => n.replace(/(pip-audit not found).*$/, '$1')).sort(), [
+			'cargo in rs: boom', 'pip in lib: pip-audit not found', 'pipenv in py: pip-audit not found',
+		], JSON.stringify(result.unavailableSources));
+		assert.equal(result.queriedCoordinates.some(c => /^(cargo|pip|pipenv):/.test(c)), false);
 	} finally {
-		process.env['PATH'] = searchPath;
+		_setPkgAuditShellForTests();
+		for (const [name, value] of Object.entries(before)) {
+			if (value === undefined) { delete process.env[name]; } else { process.env[name] = value; }
+		}
 		cleanup(repo);
 	}
 });

@@ -912,8 +912,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     seedState.set(id, { src: fromSrc, dest: inDest, srcLen: fromSrc.transcript.length, destLen: inDest.transcript.length });
   };
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
-   * object (the common case after a handoff seeded a clone) skips the O(transcript) union. */
-  const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession }>();
+   * object (the common case after a handoff seeded a clone) skips the O(transcript) union. The
+   * saved length is kept too: rows the object gains BEYOND it are freshly appended and must
+   * survive replay reconciliation as a concurrent suffix. */
+  const lastSaved = new Map<string, { dest: ChatSessionStore; obj: ChatSession; len: number }>();
   /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
   const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
@@ -1135,7 +1137,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           // already reconciled and saved to this destination — nothing to redo: ordinary saves
           // stay O(1) instead of re-serializing the whole transcript.
           s.save(session, opts);
-          lastSaved.set(session.id, { dest: s, obj: session });
+          lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
           return;
         }
         // Marker authority, same rule as reads/seed: the copy with the EARLIEST replayFrom is
@@ -1159,16 +1161,22 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         if (curAuthoritative) {
           // Splice the destination's authoritative segment into the supplied copy: its prefix
           // [0, marker) is kept and the stale segment [marker, curLen) is replaced by the
-          // destination's rows. Rows of the supplied copy BEYOND the destination's length are a
-          // concurrent suffix only when the supplied copy is at least as recently written as the
-          // destination — an older stale clone's extra rows are discarded, not preserved.
+          // destination's rows. Beyond that, the supplied copy's rows survive as a concurrent
+          // suffix only when they are FRESH: either the supplied copy is at least as recently
+          // written as the destination, or they were appended to this very object since its last
+          // save (lastSaved length). An older, unmodified stale clone's extra rows are discarded.
           const m = Math.max(0, curMark!);
           const curLen = cur.transcript.length;
-          const keepSuffix = newerOrEqual(session, cur);
+          const tailFrom =
+            last !== undefined && last.dest === s && last.obj === session
+              ? Math.max(curLen, m, Math.min(last.len, session.transcript.length))
+              : newerOrEqual(session, cur)
+                ? Math.max(curLen, m)
+                : session.transcript.length;
           sessionRows = [
             ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
             ...cur.transcript.slice(Math.min(m, curLen)),
-            ...(keepSuffix ? session.transcript.slice(Math.max(curLen, m)) : []),
+            ...session.transcript.slice(tailFrom),
           ];
         }
         const extra = surplusRows(eligible, sessionRows);
@@ -1180,7 +1188,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           session.transcript = [...sessionRows, ...extra];
         }
         s.save(session, opts);
-        lastSaved.set(session.id, { dest: s, obj: session });
+        lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

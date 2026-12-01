@@ -1802,3 +1802,30 @@ test('createVerifiedStore over a file store (fake fs): get() after a handoff-see
   const rowsPath = `/sessions/${s.id}.rows.ndjson`;
   assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath).length, 0, 'no get() after the handoff-seeded save re-reads the rows file');
 });
+
+test('createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut74-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const winA = mkStore();
+    const s = winA.create('claude');
+    const retained = winA.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    winA.save(retained); // A saves [q, old]
+    // Window B replays to [q, new] with replayFrom=1 on the same root.
+    const winB = mkStore();
+    const freshB = winB.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    winB.save({ ...freshB, transcript: [freshB.transcript[0]!, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // Window A appends a FRESH message to its retained object and saves: [q, old, message].
+    retained.transcript.push({ role: 'user', text: 'message', at: '2026-01-01T00:00:05.000Z' });
+    winA.save(retained);
+    const texts = (): string[] => createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(), ['hi', 'new', 'message'], 'the freshly appended message survives — only the discarded segment is replaced');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

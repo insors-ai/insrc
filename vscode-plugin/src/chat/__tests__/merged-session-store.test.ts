@@ -1528,8 +1528,10 @@ test('createVerifiedStore over file stores (fake fs): incremental saves with a R
 test('createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-cut66-'));
   try {
-    const local = createFileChatSessionStore({ root: join(dir, 'local') });
-    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
     // Promotion recording fails (disk full): the handoff write persists but stays unpromoted.
     const failingPromotion: PromotionLog = { ids: () => new Set(), note: () => { throw new Error('disk full'); } };
     let safe = true;
@@ -1550,7 +1552,7 @@ test('createVerifiedStore: a replay saved to the fallback while promotion record
     const texts = (st: typeof store) => st.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
     assert.deepEqual(texts(store), ['hi', 'new'], 'the newer marked fallback copy is the read base — the saved replacement is NOT hidden behind the stale marked local copy');
     // And it survives a reload (fresh store over the same roots, empty promotion log).
-    const reloaded = createVerifiedStore({ local: createFileChatSessionStore({ root: join(dir, 'local') }), fallback: createFileChatSessionStore({ root: join(dir, 'fallback') }), isLocalSafe: () => false, promoted: memPromotionLog(), evicted: () => new Set() });
+    const reloaded = createVerifiedStore({ local: createFileChatSessionStore({ root: join(dir, 'local'), now }), fallback: createFileChatSessionStore({ root: join(dir, 'fallback'), now }), isLocalSafe: () => false, promoted: memPromotionLog(), evicted: () => new Set() });
     assert.deepEqual(texts(reloaded), ['hi', 'new'], 'after reload the fallback replacement still wins');
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -1560,8 +1562,10 @@ test('createVerifiedStore: a replay saved to the fallback while promotion record
 test('createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-cut67-'));
   try {
-    const local = createFileChatSessionStore({ root: join(dir, 'local') });
-    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
     const failingPromotion: PromotionLog = { ids: () => new Set(), note: () => { throw new Error('disk full'); } };
     let safe = true;
     const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted: failingPromotion, evicted: () => new Set(), warn: () => {} });
@@ -1593,13 +1597,14 @@ test('createVerifiedStore: continuation after root recovery keeps the fallback r
 test('createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused', () => {
   const dir = mkdtempSync(join(tmpdir(), 'insrc-guard66-'));
   try {
-    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    // Local saves carry a LATER save-time than the fallback's, so the local copy is the newer one.
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now: () => '2026-01-01T00:00:10.000Z' });
     const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
     const base = { id: 'x1', provider: 'claude' as const, createdAt: '2026-01-01T00:00:00.000Z', title: 't', editMode: 'auto' as const, mode: 'manual' as const };
     // Local is AUTHORITATIVE (equal marker, newer): [q, new]
     local.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' }], observerCheckpoint: cp });
     let guard: (id: string) => boolean = () => false;
-    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now: () => '2026-01-01T00:00:05.000Z', maxSessions: 1, evictGuard: (id) => guard(id), onEvict: () => {}, logger: { warn: () => {} } });
     const regFs: ProjectLocalFs = {
       statSync: () => undefined,
       readFileSync: (p) => readFileSync(p, 'utf8'),
@@ -1608,10 +1613,40 @@ test('createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fal
       existsSync: (p) => existsSync(p),
     };
     guard = createFallbackEvictionGuard({ local, fallback, promoted: createKnownSessionIds(join(dir, 'promoted.txt'), regFs, () => {}), evicted: createKnownSessionIds(join(dir, 'evicted.txt'), regFs, () => {}) });
-    // Stale fallback copy, also marked replayFrom=1 but OLDER: [q, old]
+    // Stale fallback copy, also marked replayFrom=1 but saved EARLIER: [q, old]
     fallback.save({ ...base, transcript: [row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }], observerCheckpoint: cp });
     assert.throws(() => fallback.create('codex'), WriteRefusedError, 'the authoritative local [q,new] is not covered by the stale marked fallback [q,old] (equal markers, local newer => no cut) — eviction refused');
     assert.ok(fallback.get('x1') !== undefined, 'the fallback copy survives the refused eviction');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut68-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString(); // strictly increasing SAVE time
+    const local = createFileChatSessionStore({ root: join(dir, 'local'), now });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback'), now });
+    const failingPromotion: PromotionLog = { ids: () => new Set(), note: () => { throw new Error('disk full'); } };
+    let safe = true;
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted: failingPromotion, evicted: () => new Set(), warn: () => {} });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    // Both copies will end with the SAME concurrent suffix row (identical row timestamp).
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' }, row('2026-01-01T00:00:09.000Z'));
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 1 };
+    store.save({ ...base, observerCheckpoint: cp }, { replaceFrom: 1 }); // local, marker 1
+    safe = false;
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    // Same suffix row timestamp as local's — only the SAVE time distinguishes the copies.
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, replacement, fresh.transcript[2]!], observerCheckpoint: { ...cp } }, { replaceFrom: 1 }); // fallback, marker 1, promotion fails
+    const texts = (st: typeof store) => st.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(store), ['hi', 'new', 'hi'], 'equal markers + identical row timestamps: the later SAVE (savedAt) wins — the replacement is not hidden');
+    const reloaded = createVerifiedStore({ local: createFileChatSessionStore({ root: join(dir, 'local'), now }), fallback: createFileChatSessionStore({ root: join(dir, 'fallback'), now }), isLocalSafe: () => false, promoted: memPromotionLog(), evicted: () => new Set() });
+    assert.deepEqual(texts(reloaded), ['hi', 'new', 'hi'], 'survives reload: savedAt is persisted in the head');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

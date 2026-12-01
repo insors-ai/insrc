@@ -1077,7 +1077,9 @@ test('a failed whole-file write leaves no temporary file behind, and a field the
   const read = makeStore({ fake }).store.get(s.id) as typeof future;
   assert.deepEqual([read.pinned, read.notes], [true, { text: 'kept' }]);
   assert.deepEqual(read, JSON.parse(JSON.stringify(future)));
-  for (const added of ['v', 'updatedAt', 'rows', 'savedAt']) assert.equal(added in read, false, `the head's own ${added} is not a session field`);
+  for (const added of ['v', 'updatedAt', 'rows']) assert.equal(added in read, false, `the head's own ${added} is not a session field`);
+  // savedAt IS a session field since ISSUE-b16c94b48deb035a: the persisted write-order signal.
+  assert.equal(typeof read.savedAt, 'string', 'the head\'s savedAt is carried onto the session');
   // And the migration carries it, comparing the whole stored record on read-back.
   const old = oldState();
   const m = oldSession(old, 'with extras', 2, '2026-02-02T00:00:00.000Z') as typeof future;

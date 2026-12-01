@@ -266,7 +266,8 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
 
 /** The session a head and its rows make: the head's own fields without what the store added. */
 function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
-  const { v: _v, updatedAt: _updatedAt, rows: _rows, savedAt: _savedAt, ...fields } = head;
+  // savedAt is KEPT on the session: it is the persisted write-order signal (ISSUE-b16c94b48deb035a).
+  const { v: _v, updatedAt: _updatedAt, rows: _rows, ...fields } = head;
   return { ...fields, transcript: rows };
 }
 
@@ -506,7 +507,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
-    writeWhole(fs, p.head, JSON.stringify(headOf(s, now(), rowsOnDisk)));
+    const savedAt = now();
+    s.savedAt = savedAt; // expose the write-order signal on the cached object too
+    writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
     remember(s, p);
     if (headStat === undefined) {
       try {
@@ -699,7 +702,7 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
     if (fs.stat(p.head) === undefined) {
       // Not in the files yet. The head goes last, so a session that has a head has its rows.
       writeWhole(fs, p.rows, rowLines(want));
-      writeWhole(fs, p.head, JSON.stringify(headOf(stored, updatedAtOf(stored))));
+      writeWhole(fs, p.head, JSON.stringify(headOf(stored, stored.savedAt ?? updatedAtOf(stored))));
     } else {
       // Already there (another window migrated it, or an older version wrote it again since).
       const have = readRows(fs, p.rows, log).rows;
@@ -712,7 +715,7 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
       }
       if (have.length < want.length) {
         fs.appendText(p.rows, rowLines(want.slice(have.length)));
-        writeWhole(fs, p.head, JSON.stringify(headOf(stored, updatedAtOf(stored))));
+        writeWhole(fs, p.head, JSON.stringify(headOf(stored, stored.savedAt ?? updatedAtOf(stored))));
       }
     }
     // Read back, and compare with the memento's copy before anything is removed from it.

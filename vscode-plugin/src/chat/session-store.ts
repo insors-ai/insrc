@@ -141,6 +141,12 @@ export interface ChatSession {
   effort?: string | undefined;
   transcript: TranscriptEntry[];
   /**
+   * ISSUE-b16c94b48deb035a: wall-clock time of the last SAVE (persisted in the file-store head),
+   * a true write-order signal — unlike the last row's timestamp, which a concurrent suffix shared
+   * by two copies makes identical. Used to break replay-marker ties between two copies.
+   */
+  savedAt?: string | undefined;
+  /**
    * Story E202610101d04e560:S001: while a turn's output segment (session-output.ts) has not been
    * fully handled, where the panel got to. Sessions are kept in files under ~/.insrc/chat-sessions,
    * shared by every window, so ownerHostPid names the extension host following it. Optional for
@@ -440,6 +446,11 @@ export function updatedAtOf(s: ChatSession): string {
   return last?.at ?? s.createdAt;
 }
 
+/** When a session was last SAVED (persisted write time), falling back to its last row's time. */
+export function savedAtOf(s: ChatSession): string {
+  return s.savedAt ?? updatedAtOf(s);
+}
+
 /**
  * The sc4 real binding over a vscode Memento. Sessions are stored one-per-key under
  * `insrc.chat.session.<id>` with an `insrc.chat.index` id list; all reads are
@@ -478,6 +489,7 @@ export function createMementoChatSessionStore(deps: MementoStoreDeps): ChatSessi
   const save = (session: ChatSession): void => {
     // E202611031bd72813:S001: never regress or drop the active-chat fields on a stale write.
     const toWrite = mergeActiveChatFields(session, get(session.id));
+    toWrite.savedAt = now(); // persisted write-order signal (ISSUE-b16c94b48deb035a)
     void memento.update(SESSION_PREFIX + toWrite.id, toWrite);
     const ids = readIndex();
     if (maxSessions === undefined) {
@@ -857,7 +869,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // written copy wins (ties keep the destination as base).
     const destAuthoritative =
       destMarker !== undefined &&
-      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && (inDest !== undefined ? updatedAtOf(inDest) : '') >= updatedAtOf(fromSrc)));
+      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && (inDest !== undefined ? savedAtOf(inDest) : '') >= savedAtOf(fromSrc)));
     const cuts = destAuthoritative ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
     // Source rows are truncated by the explicit option — never by the source's OWN marker — and
@@ -1041,7 +1053,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         // governs the cut applied to the non-base copy.
         const base =
           lCut !== undefined && fCut !== undefined
-            ? lCut < fCut || (lCut === fCut && updatedAtOf(l) >= updatedAtOf(f)) ? l : f
+            ? lCut < fCut || (lCut === fCut && savedAtOf(l) >= savedAtOf(f)) ? l : f
             : lCut !== undefined ? l : f;
         const other = base === l ? f : l;
         const cut = Math.min(lCut ?? Number.MAX_SAFE_INTEGER, fCut ?? Number.MAX_SAFE_INTEGER);
@@ -1195,7 +1207,7 @@ export function createFallbackEvictionGuard(deps: {
       const lMark = localCopy.observerCheckpoint?.replayFrom;
       const fMark = fb?.observerCheckpoint?.replayFrom;
       const fbAuthoritative =
-        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && updatedAtOf(fb) >= updatedAtOf(localCopy)));
+        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && savedAtOf(fb) >= savedAtOf(localCopy)));
       const gcut = fbAuthoritative ? fMark : undefined;
       const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;

@@ -1,5 +1,5 @@
 {
-  "status": "local-pass-awaiting-registered-gate",
+  "status": "registered-pass",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -38,5 +38,6 @@
     "measurement": "Dense 1MiB scan and late body mapping real-clock slices each asserted <=4ms; five tests pass. Added TAP raw-slice diagnostic for registered reexecution.",
     "failedGate": "registered-gate-1.json retained in canonical checkout.",
     "typecheck": "Backend and extension noEmit pass after correction."
-  }
+  },
+  "registeredGate": "registered-gate-2.json"
 }

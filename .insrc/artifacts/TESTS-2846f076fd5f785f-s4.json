@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 4,
-        "contentHash": "7f0e52f4677c54ca1c0194ca6223eb2ad0b985b7f644f8d4d559fcd2da820b39",
-        "at": "2026-12-01T15:44:40.269Z",
+        "number": 5,
+        "contentHash": "2b1402a18cc8c7d60fb6b97a0bc06f9c9d4b13ac80eda650de686b00f1ec1e2d",
+        "at": "2026-12-01T15:48:19.470Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T15:44:40.167Z",
+    "updatedAt": "2026-12-01T15:48:19.348Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 4
+    "revision": 5
   },
   "body": {
     "tasks": [
@@ -168,8 +168,8 @@
       },
       {
         "taskId": "t3",
-        "commit": "0789d3d70",
-        "ranAt": "2026-12-01T15:44:40.167Z",
+        "commit": "655cb8b50",
+        "ranAt": "2026-12-01T15:48:19.348Z",
         "testsPassed": true,
         "tests": [
           {
@@ -204,6 +204,11 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
                 "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds",
+                "result": "pass"
               }
             ],
             "files": []
@@ -214,7 +219,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2439,
+            "durationMs": 5010,
             "titles": [
               {
                 "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title",
@@ -230,6 +235,10 @@
               },
               {
                 "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
+                "result": "pass"
+              },
+              {
+                "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds",
                 "result": "pass"
               }
             ],

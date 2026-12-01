@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 4,
-        "contentHash": "af47840f1641871225623ba8c75947f3b44bdf35284dd4a21f713f3503ad0a48",
-        "at": "2026-12-01T15:46:08.399Z",
+        "number": 5,
+        "contentHash": "c0cd8b778a671cddfec496e43a7f1e9eef0630f3260fb8379e147eca384d8fbd",
+        "at": "2026-12-01T15:49:30.577Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
-    "revision": 4,
-    "updatedAt": "2026-12-01T15:44:40.167Z",
+    "revision": 5,
+    "updatedAt": "2026-12-01T15:48:19.348Z",
     "authoredBy": "controller",
     "epicSlug": "linked-scratchpads-vs-code"
   },
@@ -46,10 +46,10 @@
       },
       {
         "id": "t3",
-        "passed": false
+        "passed": true
       }
     ],
-    "summary": "Epic impact: S001(s1) native source/proof/history and validation authority remain unchanged; S002(s2) saved-only index remains unchanged; S003(s3) Find semantics remain unchanged and inherited overridden timing failures are retained. S004 t3 adds pane-owned exact Doc/generation projections, synchronous invalidation, cancellation/disposal, 100ms typing-gap scheduling, mapped same-paragraph entry edits and cooperative MessageChannel rebuilds with a 2ms threshold reserving half the 4ms budget. Four configured-codec tests pass including complete 1MiB dense counts and separate pane lifetimes; backend/extension noEmit checks pass. Source commit cc86944af; qualification/t3 retains owned evidence. No collapse UI, creation, marker guard or new indexing, which belong to later tasks; no native timing requalification claimed.",
+    "summary": "Epic impact: S001(s1) source/proof/history authority unchanged, S002(s2) saved-only index untouched, S003(s3) Find unchanged with overridden timing failures retained. S004 t3 correction replaces four synchronous PM resolve calls with one-root-child-per-yield paragraph containment checks; both scanning and mapping share the cooperative 2ms yield budget. New real-clock dense 1MiB scan and late-body mapping regression asserts each synchronous slice <=4ms, complete counts and reused stamp identities, with raw slice arrays in TAP. Local five tests and both noEmit checks pass; initial refused gate retained. No new UI/source/history/index semantics or native performance pass claimed.",
     "testRecord": {
       "md": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
     },
@@ -59,962 +59,1074 @@
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/T1-COMPATIBILITY.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/T1-COMPATIBILITY.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/additional-fixture-typecheck.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/browser-final.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/display-cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-final.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-instrumentation-failure.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-pre-type-cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/07090d43-43a2-46dc-8431-72d7cfba536b/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/07090d43-43a2-46dc-8431-72d7cfba536b/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/07090d43-43a2-46dc-8431-72d7cfba536b/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/26a78f9e-0e58-4e04-ba92-0e5ebb1781ff/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/26a78f9e-0e58-4e04-ba92-0e5ebb1781ff/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/26a78f9e-0e58-4e04-ba92-0e5ebb1781ff/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/55e56d11-355e-4a2d-8c47-6ece86f233ff/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/55e56d11-355e-4a2d-8c47-6ece86f233ff/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/55e56d11-355e-4a2d-8c47-6ece86f233ff/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/5fb91ce9-d1bd-4454-b2da-27cd6ea1be5b/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/5fb91ce9-d1bd-4454-b2da-27cd6ea1be5b/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/5fb91ce9-d1bd-4454-b2da-27cd6ea1be5b/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6835ed96-5b6c-4d6c-8bb7-c23e030a9952/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6835ed96-5b6c-4d6c-8bb7-c23e030a9952/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6835ed96-5b6c-4d6c-8bb7-c23e030a9952/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/a2e5f050-d701-4d59-adb5-25a20d63d890/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/a2e5f050-d701-4d59-adb5-25a20d63d890/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/a2e5f050-d701-4d59-adb5-25a20d63d890/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e49526f2-b306-478b-95fd-42a2798f4213/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e49526f2-b306-478b-95fd-42a2798f4213/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e49526f2-b306-478b-95fd-42a2798f4213/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e714d32c-3bab-45e4-a584-a4935ef28236/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e714d32c-3bab-45e4-a584-a4935ef28236/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e714d32c-3bab-45e4-a584-a4935ef28236/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/ebae43a1-f8a0-4c4f-a223-26abe3e64dbf/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/ebae43a1-f8a0-4c4f-a223-26abe3e64dbf/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/ebae43a1-f8a0-4c4f-a223-26abe3e64dbf/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-host.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-dated-native-live.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/code.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/07090d43-43a2-46dc-8431-72d7cfba536b/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/07090d43-43a2-46dc-8431-72d7cfba536b/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/26a78f9e-0e58-4e04-ba92-0e5ebb1781ff/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/55e56d11-355e-4a2d-8c47-6ece86f233ff/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/5fb91ce9-d1bd-4454-b2da-27cd6ea1be5b/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6835ed96-5b6c-4d6c-8bb7-c23e030a9952/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/a2e5f050-d701-4d59-adb5-25a20d63d890/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/a2e5f050-d701-4d59-adb5-25a20d63d890/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e49526f2-b306-478b-95fd-42a2798f4213/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e49526f2-b306-478b-95fd-42a2798f4213/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/e714d32c-3bab-45e4-a584-a4935ef28236/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/ebae43a1-f8a0-4c4f-a223-26abe3e64dbf/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t1.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t10.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t11.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t3.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t4.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t5.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t6.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t7.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t8.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASK-2846f076fd5f785f-s4-t9.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-2846f076fd5f785f-s4.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-2846f076fd5f785f-s4.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/T1-PRE-PROOF-CORRECTION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/browser-pre-proof-correction.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-bad-png-unqualified.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-deletion-key-observation-failure.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-offscreen-undo-failure.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-pre-proof-correction.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-remote-image-refusal.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/registered-gate-1.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/3433aefd-bdc7-4747-9841-955bb0cb1b9d/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/3433aefd-bdc7-4747-9841-955bb0cb1b9d/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/3433aefd-bdc7-4747-9841-955bb0cb1b9d/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/3433aefd-bdc7-4747-9841-955bb0cb1b9d/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/3433aefd-bdc7-4747-9841-955bb0cb1b9d/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/441a3d2a-3cc3-453d-8aca-f78a4079773f/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/441a3d2a-3cc3-453d-8aca-f78a4079773f/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/441a3d2a-3cc3-453d-8aca-f78a4079773f/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/441a3d2a-3cc3-453d-8aca-f78a4079773f/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/441a3d2a-3cc3-453d-8aca-f78a4079773f/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6ed00643-5a7e-49f5-a6b7-4de91bf48456/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6ed00643-5a7e-49f5-a6b7-4de91bf48456/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6ed00643-5a7e-49f5-a6b7-4de91bf48456/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6ed00643-5a7e-49f5-a6b7-4de91bf48456/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/6ed00643-5a7e-49f5-a6b7-4de91bf48456/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/806d557c-ac86-4640-abc8-7f2e90ea5cfe/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/806d557c-ac86-4640-abc8-7f2e90ea5cfe/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/806d557c-ac86-4640-abc8-7f2e90ea5cfe/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/806d557c-ac86-4640-abc8-7f2e90ea5cfe/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/806d557c-ac86-4640-abc8-7f2e90ea5cfe/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/c9eee3ce-e6f5-4067-b180-23424df80c61/0-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/c9eee3ce-e6f5-4067-b180-23424df80c61/0-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/c9eee3ce-e6f5-4067-b180-23424df80c61/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/c9eee3ce-e6f5-4067-b180-23424df80c61/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/runs/c9eee3ce-e6f5-4067-b180-23424df80c61/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-source.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/registered-gate-2.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/T2-GRAMMAR.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/T2-GRAMMAR.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/1d6f332b-46b7-4002-964c-0ede02d81459/0-vscode-plugin_src_panels___tests___scratch-dated-model.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/1d6f332b-46b7-4002-964c-0ede02d81459/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/1d6f332b-46b7-4002-964c-0ede02d81459/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/1d6f332b-46b7-4002-964c-0ede02d81459/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/51ed93a0-800d-4137-9fea-8e546ca9d92f/0-vscode-plugin_src_panels___tests___scratch-dated-model.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/51ed93a0-800d-4137-9fea-8e546ca9d92f/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/51ed93a0-800d-4137-9fea-8e546ca9d92f/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/51ed93a0-800d-4137-9fea-8e546ca9d92f/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/9791fbae-283f-421c-916e-c1afbf35420b/0-vscode-plugin_src_panels___tests___scratch-dated-model.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/9791fbae-283f-421c-916e-c1afbf35420b/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/9791fbae-283f-421c-916e-c1afbf35420b/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/runs/9791fbae-283f-421c-916e-c1afbf35420b/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-dated-model.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t2/registered-gate.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/T3-PROJECTION.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/T3-PROJECTION.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/0-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-01a58aa8-7517-45e0-befb-3f71455edb75.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-0c289dd1-8dab-4cb0-9b6d-9e1711948b06.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-21763a5d-033c-4f30-b3a9-5a59b8b3bb1c.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-2e0653e2-dae0-4517-9285-ada99522779d.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-495eca84-e194-44ab-99cb-25601a6b943e.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-5cbcf5cc-eba4-48da-8a73-db04c3245901.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-8c66284b-d0bc-43c8-873d-858ddfdcbf5d.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-df46cd64-a746-474c-90cb-81151f49e1b7.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-e0664477-2bac-4644-881d-c794f7d5ed97.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-e64cd15a-8945-4a50-bbc3-4a8fd46fcd53.log"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/child-results.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/cleanup.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/prepared.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/81425b50-40eb-43c3-9f8f-28764f1b925b/results.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-dated-projection.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/panels/scratch-editor-webview.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-01T15:44:40.167Z"
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/registered-gate-1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/0-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-16f7c9aa-2ce4-45ba-b332-406cd83c67aa.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-21ee186a-3eef-4250-9e4f-1cf43e049ce6.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-26cc233c-b1ee-4ec8-907b-8b71a4df2c6e.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-5e1d4c12-751d-4f88-a33a-dd914a8ec1d5.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-66163b26-5ded-40b8-995e-0a942e0e97d0.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-69b2ec69-4f22-44cf-8b9f-36e2c693d7c2.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-b6d32cf0-5044-4805-825d-65b0b8754cba.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-d38bae8f-73fb-479c-af4c-ccfee2a4162d.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-dee74ea4-2602-4492-a0a4-1c307e581f65.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-ecb6f2a4-35c6-4208-b5f2-1ce637574676.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t3/runs/204acff3-0983-4a41-860c-c860113384ce/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T15:48:19.348Z"
       }
     ],
-    "commit": "0789d3d70"
+    "commit": "655cb8b50"
   },
   "citations": []
 }

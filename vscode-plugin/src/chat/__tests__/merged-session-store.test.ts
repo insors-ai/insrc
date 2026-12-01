@@ -1981,7 +1981,7 @@ test('createVerifiedStore: replay tail keeps the multiplicity of a fresh row ide
     const freshB = winB.get(s.id)!;
     const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 3, replayFrom: 2 };
     winB.save({ ...freshB, transcript: [freshB.transcript[0]!, r, { role: 'assistant', text: 'new', at: '2026-01-01T00:00:03.000Z' }], observerCheckpoint: cp }, { replaceFrom: 2 });
-    retained.transcript.push({ ...r, at: '2026-01-01T00:00:06.000Z' }); // fresh identical-to-pre-cut row
+    retained.transcript.push(r); // fresh row EXACTLY identical (same content key) to the pre-cut r
     winA.save(retained);
     let texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
     assert.deepEqual(texts, ['hi', 'r', 'new', 'r'], 'the fresh r keeps its multiplicity — only the spliced segment is deduped');

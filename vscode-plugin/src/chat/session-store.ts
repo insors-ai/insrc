@@ -1192,10 +1192,11 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           sessionRows = [
             ...session.transcript.slice(0, Math.min(m, session.transcript.length)),
             ...cur.transcript.slice(Math.min(m, curLen)),
-            // Filtered against the SPLICED segment only (cur[m:]): a fresh tail row identical to a
-            // pre-cut row (index < m) is a genuine repeat and must keep its multiplicity, while a
-            // row the seed already copied into the destination (index >= m) must not duplicate.
-            ...surplusRows(session.transcript.slice(tailFrom), cur.transcript.slice(Math.min(m, curLen))),
+            // Tail rows drop only when the destination holds the IDENTICAL row at the SAME index
+            // (a row the seed copied from this very object must not duplicate). A fresh tail row
+            // identical to some other destination row — pre-cut or in the spliced segment — is a
+            // genuine repeat and keeps its multiplicity.
+            ...session.transcript.filter((_, i) => i >= tailFrom && (i >= curLen || stableContentKey(cur.transcript[i]!) !== stableContentKey(session.transcript[i]!))),
           ];
         }
         // Preserve the durable cut marker on the SAVED object: a stale supplied clone whose

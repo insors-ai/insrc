@@ -1524,3 +1524,35 @@ test('createVerifiedStore over file stores (fake fs): incremental saves with a R
   assert.equal((fake.files.get(rowsPath('/sessions')) ?? '').split('\n').filter((l) => l !== '').length, 80, 'all 80 rows persisted');
   assert.equal(createFileChatSessionStore({ root: '/fb', fs: fake.fs, now, genId: ids('f').genId }).get(s.id)?.transcript.length, 1, 'the stale fallback copy is untouched by local-safe saves');
 });
+
+test('createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut66-'));
+  try {
+    const local = createFileChatSessionStore({ root: join(dir, 'local') });
+    const fallback = createFileChatSessionStore({ root: join(dir, 'fallback') });
+    // Promotion recording fails (disk full): the handoff write persists but stays unpromoted.
+    const failingPromotion: PromotionLog = { ids: () => new Set(), note: () => { throw new Error('disk full'); } };
+    let safe = true;
+    const warnings: string[] = [];
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => safe, promoted: failingPromotion, evicted: () => new Set(), warn: (m) => warnings.push(m) });
+    const s = store.create('claude');
+    const base = store.get(s.id)!;
+    base.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+    // An earlier replay cut while local was safe: LOCAL carries the marker, rows = [q, old].
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    store.save({ ...base, observerCheckpoint: cp }, { replaceFrom: 1 });
+    // Git turns unsafe; a second replay saves the replacement [q, new] (marker 1) to the FALLBACK.
+    safe = false;
+    const fresh = store.get(s.id)!;
+    const replacement = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:02.000Z' } as const;
+    store.save({ ...fresh, transcript: [fresh.transcript[0]!, replacement], observerCheckpoint: { ...cp, transcriptLen: 2 } }, { replaceFrom: 1 });
+    assert.ok(warnings.some((w) => w.includes('promotion record failed')), 'the failed promotion record is warned, not thrown');
+    const texts = (st: typeof store) => st.get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts(store), ['hi', 'new'], 'the newer marked fallback copy is the read base — the saved replacement is NOT hidden behind the stale marked local copy');
+    // And it survives a reload (fresh store over the same roots, empty promotion log).
+    const reloaded = createVerifiedStore({ local: createFileChatSessionStore({ root: join(dir, 'local') }), fallback: createFileChatSessionStore({ root: join(dir, 'fallback') }), isLocalSafe: () => false, promoted: memPromotionLog(), evicted: () => new Set() });
+    assert.deepEqual(texts(reloaded), ['hi', 'new'], 'after reload the fallback replacement still wins');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

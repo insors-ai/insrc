@@ -849,16 +849,22 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     if (st !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length && replaceFrom === undefined) {
       return;
     }
-    // The destination is cut only when it is NOT the marker owner: at the explicit option or the
-    // source's marker (the source is then the authoritative replacement, and its marker
-    // transfers to the destination head).
-    const cuts = destMarker !== undefined ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
+    // The destination is cut only when it is NOT the authoritative marked copy: at the explicit
+    // option or the source's marker. When BOTH copies are marked, the most recently written one
+    // is authoritative (ties keep the destination as base).
+    const bothMarked = srcMarker !== undefined && destMarker !== undefined;
+    // Same authority rule as reads: earliest marker wins; on an equal marker the most recently
+    // written copy wins (ties keep the destination as base).
+    const destAuthoritative =
+      destMarker !== undefined &&
+      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && (inDest !== undefined ? updatedAtOf(inDest) : '') >= updatedAtOf(fromSrc)));
+    const cuts = destAuthoritative ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
     const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
     // Source rows are truncated by the explicit option — never by the source's OWN marker — and
     // ALSO by the DESTINATION's marker when the destination owns it: the marker owner is the union
     // base and the other copy's rows beyond the marker were discarded by the replay and must not
     // be resurrected into the base.
-    const srcCuts = [replaceFrom, destMarker].filter((c): c is number => c !== undefined);
+    const srcCuts = [replaceFrom, ...(destAuthoritative ? [destMarker!] : [])].filter((c): c is number => c !== undefined);
     const srcCut = srcCuts.length > 0 ? Math.min(...srcCuts) : undefined;
     const srcRows = srcCut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, srcCut)) : fromSrc.transcript;
     if (inDest === undefined) {
@@ -869,7 +875,9 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const destRows = cut !== undefined ? inDest.transcript.slice(0, Math.max(0, cut)) : inDest.transcript;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
     const merged = unionRows(destRows, srcRows);
-    const markerCp = destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
+    const markerCpRaw = destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
+    const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
+    const markerCp = markerCpRaw !== undefined && allMarkers.length > 1 ? { ...markerCpRaw, replayFrom: Math.min(...allMarkers) } : markerCpRaw;
     if (merged.length !== inDest.transcript.length || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
       dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) });
     }
@@ -952,8 +960,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     const localKept = opts?.replaceFrom !== undefined && fromLocal !== undefined ? fromLocal.transcript.slice(0, Math.max(0, opts.replaceFrom)) : fromLocal?.transcript;
     const complete =
       inFallback !== undefined && localKept !== undefined && surplusRows(localKept, inFallback.transcript).length === 0;
-    if (complete) deps.promoted?.note(id);
-    else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
+    if (complete) {
+      try {
+        deps.promoted?.note(id);
+      } catch (e) {
+        // A failed promotion record must not fail the (already persisted) write: the id simply
+        // stays unpromoted, and reads reconcile both copies by marker recency instead.
+        deps.warn?.(`session ${id} was handed off but the promotion record failed: ${String(e)}`);
+      }
+    } else deps.warn?.(`session ${id} was not fully handed off to the private fallback; it stays readable from the local root`);
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   return {
@@ -1013,9 +1028,17 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       const lCut = l.observerCheckpoint?.replayFrom;
       const fCut = f.observerCheckpoint?.replayFrom;
       if (lCut !== undefined || fCut !== undefined) {
-        const base = lCut !== undefined ? l : f;
+        // When BOTH copies carry a marker, the copy with the EARLIEST marker is authoritative
+        // (successive replays keep the earliest cut); on an equal marker the most recently
+        // WRITTEN copy wins (a replay may have saved its replacement to the other root while
+        // promotion recording failed), with ties keeping the local default. The earliest marker
+        // governs the cut applied to the non-base copy.
+        const base =
+          lCut !== undefined && fCut !== undefined
+            ? lCut < fCut || (lCut === fCut && updatedAtOf(l) >= updatedAtOf(f)) ? l : f
+            : lCut !== undefined ? l : f;
         const other = base === l ? f : l;
-        const cut = base.observerCheckpoint!.replayFrom!;
+        const cut = Math.min(lCut ?? Number.MAX_SAFE_INTEGER, fCut ?? Number.MAX_SAFE_INTEGER);
         return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
       }
       return union(l, f); // diverged copies (e.g. an incomplete handoff)

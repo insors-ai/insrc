@@ -212,9 +212,11 @@ test('the admitted manager activates the verified private runtime and reconciles
     for (const changed of [
       { childInstanceId: 'foreign' }, { completionNonce: 'f'.repeat(64) }, { candidateInventorySha256: 'f'.repeat(64) },
     ]) assert.equal(await peer.reconcileActivation(f.old, { ...admission, ...changed }), undefined);
+    assert.equal(probeDataLease(f.location), 'held');
     await assert.rejects(peer.launchMigration(f.old, { ...admission, purpose: 'migration' }, () => {
-      assert.fail('absent migration capability opened a live admission');
-    }), { code: 'migration-unavailable' });
+      assert.fail('a running daemon cannot admit a migration actor');
+    }), { code: 'shutdown-uncertain' });
+    assert.deepEqual(await peer.reconcileActivation(f.old, admission), evidence);
     if (nativeSmoke) await t.test('macOS restarts the exact release after graceful and native immediate exit and reopens both stores', async () => {
       const releaseDrain = join(f.home, 'fixture-release-drain');
       const draining = join(f.home, 'fixture-draining');

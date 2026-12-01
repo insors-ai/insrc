@@ -5,6 +5,7 @@ import { connectionSessionRuntime } from './connection-session-rpc.js';
 import { UnderstandingService } from '../understanding/service.js';
 import { mkdirSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { managedReadyEvidence } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
@@ -593,6 +594,11 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		} catch { log.warn('understanding service unavailable: initialization checks failed'); }
 	}
 	log.info('ready');
+	if (boot && process.connected) {
+		process.send?.({ kind: 'ready', evidence: managedReadyEvidence(boot) }, error => {
+			if (error) log.warn({ error }, 'lifetime wrapper could not receive daemon readiness');
+		});
+	}
 
 	// Phase 1 cleanup: orphan-handoff worktree scan stripped along with
 	// handoff/orphan-cleanup. Daemon no longer manages handoffs.

@@ -5,19 +5,34 @@ import { basename, dirname, join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from '../installer/contracts.js';
 import type { InstallationLocation } from '../installer/contracts.js';
 import { DaemonDataLease } from '../installer/daemon-data-lease.js';
-import { parseLaunchAdmission } from '../installer/lifecycle-evidence.js';
+import { parseLaunchAdmission, parseReadyEvidence } from '../installer/lifecycle-evidence.js';
 import { authorizeLiveAdmission, authorizeStoreAdmission } from '../installer/live-admission.js';
 import type { LiveAdmissionReference } from '../installer/live-admission.js';
 import { assertPrivateLifecycleRoot } from '../installer/lifecycle-root.js';
 import { normalizeHome, resolveInstallationLocation } from '../installer/location.js';
 import { controlBinding } from '../installer/native.js';
 import { parseInstaller } from '../installer/schemas.js';
-import type { LaunchAdmission } from '../installer/peer-contracts.js';
+import type { LaunchAdmission, ReadyEvidence } from '../installer/peer-contracts.js';
 
 export interface ManagedDaemonBoot {
 	readonly location: InstallationLocation;
 	readonly admission: LaunchAdmission;
 	readonly lease: DaemonDataLease;
+}
+
+export function managedReadyEvidence(boot: ManagedDaemonBoot): ReadyEvidence {
+	const { location, admission, lease } = boot;
+	lease.assertHeldFor(location);
+	return parseReadyEvidence({
+		identity: {
+			protocolVersion: 1, state: 'ready', installationId: location.installationId,
+			instanceId: admission.childInstanceId, releaseId: admission.candidateReleaseId,
+		},
+		endpoint: location.daemonEndpoint,
+		sessionId: admission.sessionId,
+		completionNonce: admission.completionNonce,
+		candidateInventorySha256: admission.candidateInventorySha256,
+	}, location, admission);
 }
 
 const invalid = () => new InstallerError('managed-boot-invalid', 'Managed daemon startup requires the exact installed release, home and live launch admission');

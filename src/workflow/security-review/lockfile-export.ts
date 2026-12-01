@@ -44,7 +44,8 @@ const NAME = '[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?';
 const VERSION = 'v?[0-9](?:[0-9A-Za-z.+!_-]*[0-9A-Za-z])?';
 const NAME_ONLY = new RegExp(`^${NAME}$`);
 const VERSION_ONLY = new RegExp(`^${VERSION}$`);
-const PIPENV_PIN = new RegExp(`^==\\s*(${VERSION})$`);
+/** A Pipfile.lock version exactly as pipenv writes it: no space or line break anywhere. */
+const PIPENV_PIN = new RegExp(`^==(${VERSION})$`);
 const PIP_PIN = new RegExp(`^(${NAME})\\s*(?:\\[[A-Za-z0-9._, -]*\\])?\\s*==\\s*(${VERSION})$`);
 const MAX_SHOWN = 80;
 

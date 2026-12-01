@@ -303,7 +303,7 @@ test('a poetry or Pipfile lock entry with a line break or path in its name or ve
 	const { root, manifest, out } = folders();
 	try {
 		const hostile = ['x\n./localpkg', './localpkg', 'a b', 'pkg #', 'https://host.example/pkg', '-e', 'pkg;os'];
-		const badVersions = ['==1.0\n./localpkg', '==1.0 --index-url=x', '>=1.0', '==./localpkg', '==https://host.example/x', '==1.*', '===1.0', ''];
+		const badVersions = ['==\n1.0', '== 1.0', '==\t1.0', '==1.0\n', ' ==1.0', '==1.0\n./localpkg', '==1.0 --index-url=x', '>=1.0', '==./localpkg', '==https://host.example/x', '==1.*', '===1.0', ''];
 		const entries: Record<string, { version: string }> = { good: { version: '==1.2.3' } };
 		for (const name of hostile) { entries[name] = { version: '==1.0' }; }
 		badVersions.forEach((version, i) => { entries[`bad${i}`] = { version }; });

@@ -1443,3 +1443,37 @@ test('file store: marker ownership lapses after an external writer replaces the 
   const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
   assert.deepEqual(disk, ['q', 'new', 'z'], 'the externally-replaced row wins; the stale owner\'s old is NOT resurrected, fresh z appends');
 });
+
+test('file store: successive replays — an unchanged retained object does not resurrect rows a later replay discarded', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const cp = (replayFrom: number) => ({ turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom });
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old]
+  // Writer B replays to [q, new] (marker 1).
+  let b = mk();
+  let o = b.get(s.id)!;
+  o.observerCheckpoint = cp(1);
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 }); // disk [q, new]
+  // Retained object appends z and saves: disk [q, new, z]; the caller's baseline advances past z.
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' });
+  a.save(held);
+  assert.deepEqual(mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['q', 'new', 'z'], 'fixture: z persisted once');
+  // Writer C replays again, discarding z: disk [q, latest].
+  const c = mk();
+  const o2 = c.get(s.id)!;
+  o2.observerCheckpoint = cp(1);
+  o2.transcript = [{ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'latest', at: '2026-01-01T00:00:03.000Z' }];
+  c.save(o2, { replaceFrom: 1 }); // disk [q, latest]
+  // The UNCHANGED retained object saves again: z was already saved once, so it is NOT fresh —
+  // it must not be resurrected after the second replay discarded it.
+  a.save(held);
+  const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+  assert.deepEqual(disk, ['q', 'latest'], 'the later replay stays authoritative: z is not resurrected by the unchanged retained save');
+});

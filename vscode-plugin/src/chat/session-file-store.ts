@@ -570,6 +570,13 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
     tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
+    if (markerCut) {
+      // Advance the CALLER's baseline too: its rows were saved once (the cut clone carried the
+      // fresh suffix to disk), so on a LATER save they must not be classified as fresh again — a
+      // subsequent replay may have discarded them, and re-appending would resurrect them.
+      tracked.set(incoming, { count: incoming.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1 });
+      stale.add(incoming);
+    }
     rowsSeen.set(s.id, rowsStatAfter?.size ?? 0);
     rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a

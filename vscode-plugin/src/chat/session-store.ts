@@ -1155,7 +1155,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           s.save(session, opts);
           lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
           // The saved content is known (not fresh): advance the object's baseline to the saved length.
-          loaded.set(session, Math.max(loaded.get(session) ?? 0, session.transcript.length));
+          // The baseline is the length at the object's last SAVE (it shrank with the object) —
+          // not the max ever seen: a saved-shorter retained object must not keep a stale larger
+          // baseline that would swallow a later fresh append.
+          loaded.set(session, session.transcript.length);
           return;
         }
         // Marker authority, same rule as reads/seed: the copy with the EARLIEST replayFrom is
@@ -1225,7 +1228,10 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
         s.save(session, opts);
         lastSaved.set(session.id, { dest: s, obj: session, len: session.transcript.length });
           // The saved content is known (not fresh): advance the object's baseline to the saved length.
-          loaded.set(session, Math.max(loaded.get(session) ?? 0, session.transcript.length));
+          // The baseline is the length at the object's last SAVE (it shrank with the object) —
+          // not the max ever seen: a saved-shorter retained object must not keep a stale larger
+          // baseline that would swallow a later fresh append.
+          loaded.set(session, session.transcript.length);
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {

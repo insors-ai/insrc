@@ -2040,3 +2040,34 @@ test('createVerifiedStore (two windows): a repeated get() of the same grown obje
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-cut83-'));
+  try {
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+    const root = join(dir, 'local');
+    const mkStore = () => createVerifiedStore({ local: createFileChatSessionStore({ root, now }), fallback: createInMemoryChatSessionStore({ now, ...ids('f') }), isLocalSafe: () => true, promoted: memPromotionLog(), evicted: () => new Set() });
+    const a = mkStore();
+    const s = a.create('claude');
+    const retained = a.get(s.id)!;
+    retained.transcript.push(row('2026-01-01T00:00:00.000Z'), { role: 'user', text: 'r2', at: '2026-01-01T00:00:01.000Z' }, { role: 'user', text: 'r3', at: '2026-01-01T00:00:02.000Z' }, { role: 'user', text: 'r4', at: '2026-01-01T00:00:03.000Z' });
+    a.save(retained); // retained saved at len 4, baseline 4
+    // B replays to two rows [q, replacement] with replayFrom=1.
+    const b = mkStore();
+    const fb = b.get(s.id)!;
+    const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+    b.save({ ...fb, transcript: [fb.transcript[0]!, { role: 'assistant', text: 'replacement', at: '2026-01-01T00:00:05.000Z' }], observerCheckpoint: cp }, { replaceFrom: 1 });
+    // A saves its retained object — reconciliation shortens it to 2; baseline must become 2.
+    a.save(retained);
+    // A saves a separate clone (replaces the per-id lastSaved entry), then appends fresh x and saves.
+    const clone = a.get(s.id)!;
+    a.save({ ...clone });
+    retained.transcript.push({ role: 'user', text: 'x', at: '2026-01-01T00:00:06.000Z' });
+    a.save(retained);
+    const texts = createFileChatSessionStore({ root, now }).get(s.id)!.transcript.map((x) => (x as { text: string }).text);
+    assert.deepEqual(texts, ['hi', 'replacement', 'x'], 'the fresh x survives — the shrunk save reset the baseline to 2');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

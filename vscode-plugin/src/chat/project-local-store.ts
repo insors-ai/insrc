@@ -13,6 +13,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { sessionFileName } from './session-output.js';
+import { sessionFileVariants } from './session-file-store.js';
 
 export interface ProjectLocalFs {
   statSync(path: string): { isDirectory(): boolean; isFile(): boolean } | undefined;
@@ -37,8 +38,8 @@ export function projectChatSessionsRoot(projectRoot: string): string {
 
 /**
  * The ACTUAL file kinds the session store writes under its root, probed with real `git
- * check-ignore`: the head, the rows, and the temporary file `writeWhole` renames over the target
- * (`<name>.<pid>.<seq>.tmp`). The probe NAMES are randomized on every verification — fixed names
+ * check-ignore`: the head, rows, recovery sidecar and their `writeWhole` temporary paths.
+ * The probe names are randomized on every verification — fixed names
  * could be unignored one by one by a filename-specific gitignore exception while real transcripts
  * stay stageable, so each probe carries a fresh random stem no exception can name.
  */
@@ -46,7 +47,7 @@ export function sessionProbeNames(rand: () => string = () => randomBytes(6).toSt
   const stem = `probe-${rand()}`;
   // The temp names mirror writeWhole exactly: `<name>.<pid>.tmp` (one per process — the write is
   // synchronous), so the probe covers the ACTUAL temporary path shape.
-  return [`${stem}.head.json`, `${stem}.rows.ndjson`, `${stem}.head.json.${process.pid}.tmp`, `${stem}.rows.ndjson.${process.pid}.tmp`];
+  return sessionFileVariants(stem);
 }
 
 /** Canonicalize a path, never throwing: a missing/unavailable workspace falls back to the path as given. */
@@ -160,7 +161,7 @@ export function areGitPathsIgnored(repoRoot: string, relPaths: readonly string[]
 
 /**
  * ISSUE-b16c94b48deb035a: write-time guard for ONE session — the ACTUAL file names that session
- * writes (head, rows, and both `writeWhole` temp names), checked with a real `git check-ignore`.
+ * writes, including recovery sidecars and temporary files, checked with a real `git check-ignore`.
  * The activation-time probes use random stems, so a filename-specific gitignore exception can
  * only be caught here, against the real names. Outside any git repo the exclusion cannot be
  * verified at all, so the check FAILS CLOSED (false) and writes route to the private fallback.
@@ -172,7 +173,7 @@ export function areSessionFilesIgnored(workspaceRoot: string, sessionId: string,
   const base = `${rel}/${sessionFileName(sessionId)}`;
   return areGitPathsIgnored(
     repoRoot,
-    [`${base}.head.json`, `${base}.rows.ndjson`, `${base}.head.json.${process.pid}.tmp`, `${base}.rows.ndjson.${process.pid}.tmp`],
+    sessionFileVariants(base),
     run,
   );
 }
@@ -331,12 +332,10 @@ export function resolveProjectSessionsRoot(
 /**
  * A process-wide, append-only registry of every session id any project-local store has written,
  * kept in ONE global file (`knownIdsFile`, under ~/.insrc). The session heads themselves are
- * project-local and invisible to other windows, but the chat-output / chat-attachments sweeps run
- * against the GLOBAL roots, so their keep-set must name ids from every project — otherwise opening
- * project B would age-sweep project A's retained output. The file is only ever appended to, never
- * rewritten, so a concurrent window's append cannot be lost. A FAILED append is NOT recorded as
- * persisted and is retried on the next note; a failed initial read marks the registry unhealthy so
- * callers can keep a partial keep-set out of destructive sweep decisions. Never throws.
+ * project-local and invisible to other windows. The eviction hook consults the registry to
+ * preserve shared assets that may have an owner in another project. Concurrent windows append
+ * to the file. Failed appends retry on the next note, and read failures mark the registry
+ * unhealthy so a partial view cannot authorize eviction cleanup. Never throws.
  */
 export interface KnownSessionIds {
   /** All ids known so far (file + this process's notes). May include ids whose durable append is still outstanding — safe for keep-sets (over-retention), NEVER sufficient evidence for a destructive decision. */

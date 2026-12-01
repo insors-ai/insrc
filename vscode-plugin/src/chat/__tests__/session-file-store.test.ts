@@ -1539,3 +1539,56 @@ test('file store: an incoming LATER replayFrom never regresses the persisted ear
   assert.equal(head.observerCheckpoint?.replayFrom, 1, 'earliest marker wins: the persisted cut of 1 is not regressed to 2');
   assert.deepEqual(mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['q', 'new'], 'the replacement row survives');
 });
+
+test('an interrupted replay leaves the previous transcript and cursor readable until the head commits', () => {
+  const { store, fake } = makeStore();
+  const s = store.draft('claude');
+  const cp = { turnId: 'first', generation: 1, offset: 10, selectionSeq: 0 };
+  s.transcript = [row(0), row(1), row(2)];
+  s.observerCheckpoint = cp;
+  store.save(s);
+  const id = s.id;
+  const cold = makeStore({ fake }).store;
+  const replacement = {
+    ...s,
+    transcript: [row(0), row(3)],
+    observerCheckpoint: { ...cp, generation: 2, offset: 24, replayFrom: 1 },
+  };
+  fake.failOn = (call) => call.op === 'rename' && call.to === headPath(id) ? new Error('head publication failed') : undefined;
+  assert.throws(() => store.save(replacement, { replaceFrom: 1 }), /head publication failed/);
+  assert.deepEqual(rowsOnDisk(fake, id), replacement.transcript);
+  assert.deepEqual(cold.get(id)?.transcript, s.transcript);
+  assert.deepEqual(cold.get(id)?.observerCheckpoint, cp);
+  assert.equal(cold.hasMessages(id), true);
+
+  fake.failOn = undefined;
+  cold.save(replacement, { replaceFrom: 1 });
+  const reopened = makeStore({ fake }).store.get(id);
+  assert.deepEqual(reopened?.transcript, replacement.transcript);
+  assert.deepEqual(reopened?.observerCheckpoint, replacement.observerCheckpoint);
+  assert.equal([...fake.files.keys()].some((path) => path.endsWith('.rows.previous.ndjson')), false);
+});
+
+test('a process holding the file lock prevents another writer from changing the session', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-chat-file-lock-'));
+  try {
+    const root = join(dir, 'sessions');
+    const lockRoot = join(dir, 'locks');
+    const writer = createFileChatSessionStore({ root, lockRoot, genId: () => 'shared' });
+    const other = createFileChatSessionStore({ root, lockRoot });
+    const s = writer.draft('claude');
+    s.transcript.push(row(0));
+    writer.save(s);
+    const interrupted = createFileChatSessionStore({
+      root, lockRoot,
+      now: () => {
+        assert.throws(() => other.save({ ...s, transcript: [row(9)] }), /being written in another window/);
+        return '2026-06-01T00:00:00.000Z';
+      },
+    });
+    interrupted.save({ ...s, transcript: [row(1)] }, { replaceFrom: 0 });
+    assert.deepEqual(other.get(s.id)?.transcript, [row(1)]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

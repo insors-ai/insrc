@@ -7,7 +7,8 @@
  *
  * - `<name>.head.json`: every ChatSession field except the transcript, written whole through a
  *   temporary file and a rename.
- * - `<name>.rows.ndjson`: one transcript row per line. A save only appends to it.
+ * - `<name>.rows.ndjson`: one transcript row per line, appended during ordinary saves.
+ * A whole replacement keeps a recovery sidecar with the previous rows until the head commits.
  *
  * `<name>` is sessionFileName(id), the base name the session's output files use too.
  *
@@ -21,15 +22,20 @@
  * Reads never throw (a missing or damaged session reads as absent); a save that cannot write
  * throws, as trySaveSession expects.
  */
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { acquireVibeConfigLock, nodeVibeConfigFs } from '../../../src/shared/vibe-config-access.js';
 import type { ProviderId } from './cli-adapter.js';
 import { sessionFileName } from './session-output.js';
 import {
   surplusRows,
+  activeChatEntry,
+  chatSummary,
+  headOwnsReplay,
   WriteRefusedError,
   INDEX_KEY,
-  ACTIVE_PURGE_MS,
   SESSION_PREFIX,
   isSession,
   mergeActiveChatFields,
@@ -38,6 +44,7 @@ import {
   type ChatSession,
   type ChatSessionStore,
   type ChatStatus,
+  type ChatListHead,
   type SaveOptions,
   type ChatSummary,
   type MementoLike,
@@ -107,6 +114,8 @@ export interface FileStoreDeps {
   /** The directory holding the session files. */
   readonly root: string;
   readonly fs?: SessionFilesFs;
+  /** Private, shared lock directory for concurrent extension hosts. */
+  readonly lockRoot?: string;
   readonly now?: () => string;
   readonly genId?: () => string;
   readonly maxSessions?: number;
@@ -138,6 +147,12 @@ export interface FileStoreDeps {
 
 export const HEAD_SUFFIX = '.head.json';
 export const ROWS_SUFFIX = '.rows.ndjson';
+export const REPLAY_BACKUP_SUFFIX = '.rows.previous.ndjson';
+
+export function sessionFileVariants(stem: string): string[] {
+  const paths = [HEAD_SUFFIX, ROWS_SUFFIX, REPLAY_BACKUP_SUFFIX].map((suffix) => stem + suffix);
+  return [...paths, ...paths.map((path) => `${path}.${process.pid}.tmp`)];
+}
 
 /** A session's head record: the session without its transcript, and what the list and the cap need. */
 export type SessionHead = Omit<ChatSession, 'transcript'> & {
@@ -153,11 +168,12 @@ export type SessionHead = Omit<ChatSession, 'transcript'> & {
 export interface SessionPaths {
   readonly head: string;
   readonly rows: string;
+  readonly backup: string;
 }
 
 export function sessionPaths(root: string, id: string): SessionPaths {
   const base = `${root}/${sessionFileName(id)}`;
-  return { head: `${base}${HEAD_SUFFIX}`, rows: `${base}${ROWS_SUFFIX}` };
+  return { head: `${base}${HEAD_SUFFIX}`, rows: `${base}${ROWS_SUFFIX}`, backup: `${base}${REPLAY_BACKUP_SUFFIX}` };
 }
 
 const byteLength = (s: string): number => Buffer.byteLength(s, 'utf8');
@@ -204,7 +220,10 @@ export function headOf(s: ChatSession, savedAt: string, rowsOnDisk?: number): Se
 
 /** A head file's record, or undefined when the file is missing, not JSON, or not a session head. */
 export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefined {
-  const text = fs.readText(path);
+  return parseHead(fs.readText(path));
+}
+
+function parseHead(text: string | undefined): SessionHead | undefined {
   if (text === undefined) return undefined;
   let raw: unknown;
   try {
@@ -232,8 +251,16 @@ export function readHead(fs: SessionFilesFs, path: string): SessionHead | undefi
  * must not be mutated (a project-local dir that failed git verification).
  */
 export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger, repair = true): { rows: TranscriptEntry[]; bytes: number; parsed: number } {
-  const text = fs.readText(path);
-  if (text === undefined) return { rows: [], bytes: 0, parsed: 0 };
+  const result = parseRows(fs.readText(path), path, log);
+  if (repair && result.torn) {
+    log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
+    fs.truncate(path, result.bytes);
+  }
+  return result;
+}
+
+function parseRows(text: string | undefined, path: string, log?: FileStoreLogger): { rows: TranscriptEntry[]; bytes: number; parsed: number; torn: boolean } {
+  if (text === undefined) return { rows: [], bytes: 0, parsed: 0, torn: false };
   const lines = text.split('\n');
   const tail = lines.pop() ?? ''; // what follows the last newline: '' for a file that ends on one
   const rows: TranscriptEntry[] = [];
@@ -258,10 +285,18 @@ export function readRows(fs: SessionFilesFs, path: string, log?: FileStoreLogger
   // so the on-disk size no longer matches and the next read re-reads instead of trusting a cache
   // built over the un-repaired file (a later safe-mode read repairs, never appends past the tear).
   const bytes = keep === text.length ? byteLength(text) : byteLength(text.slice(0, keep));
-  if (!repair || keep === text.length) return { rows, bytes, parsed };
-  log?.warn(`[chat] ${path}: an incomplete last line was dropped`);
-  fs.truncate(path, bytes);
-  return { rows, bytes, parsed };
+  return { rows, bytes, parsed, torn: keep !== text.length };
+}
+
+/** The sidecar begins with the digest of the head whose intact rows it holds. */
+function headDigest(text: string): string {
+  return createHash('sha256').update(text).digest('hex');
+}
+
+function backupRows(backup: string | undefined, head: string | undefined): string | undefined {
+  if (head === undefined || backup === undefined) return undefined;
+  const end = backup.indexOf('\n');
+  return backup.slice(0, end) === headDigest(head) ? backup.slice(end + 1) : undefined;
 }
 
 /** The session a head and its rows make: the head's own fields without what the store added. */
@@ -271,12 +306,35 @@ function sessionOf(head: SessionHead, rows: TranscriptEntry[]): ChatSession {
   return { ...fields, transcript: rows };
 }
 
+// Saves are synchronous. Bound the wait for a competing extension host, and let the existing
+// PID lock reclaim a dead writer's lock after an interruption. Keep lock files outside Git.
+const lockWait = new Int32Array(new SharedArrayBuffer(4));
+function acquireSessionFileLock(lockRoot: string, root: string, id: string, waitMs: number): (() => void) | undefined {
+  let canonical: string;
+  try {
+    canonical = realpathSync(root);
+  } catch {
+    canonical = resolve(root);
+  }
+  const lockPath = join(lockRoot, headDigest(join(canonical, sessionFileName(id))));
+  const deadline = performance.now() + waitMs;
+  for (;;) {
+    const lock = acquireVibeConfigLock(lockPath, nodeVibeConfigFs);
+    if ('release' in lock) return lock.release;
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) return undefined;
+    Atomics.wait(lockWait, 0, 0, Math.min(5, remaining));
+  }
+}
+
 export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean } {
   const fs = deps.fs ?? nodeSessionFilesFs;
   const log = deps.logger;
   const now = deps.now ?? (() => new Date().toISOString());
   const genId = deps.genId ?? (() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const paths = (id: string): SessionPaths => sessionPaths(deps.root, id);
+  const acquire = (id: string, waitMs: number): (() => void) | undefined =>
+    deps.lockRoot === undefined ? () => {} : acquireSessionFileLock(deps.lockRoot, deps.root, id, waitMs);
 
   // Only a positive integer is a cap, as in the Memento store; anything else is no cap.
   const maxSessions = deps.maxSessions !== undefined && deps.maxSessions >= 1 ? Math.floor(deps.maxSessions) : undefined;
@@ -307,7 +365,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     cache.set(s.id, { session: s, headMtimeMs: fs.stat(p.head)?.mtimeMs ?? 0 });
   };
 
-  const get = (id: string): ChatSession | undefined => {
+  const get = (id: string, retry = true): ChatSession | undefined => {
     try {
       const p = paths(id);
       const headStat = fs.stat(p.head);
@@ -316,10 +374,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const held = cache.get(id);
-      if (held !== undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0) && (rowsMtimeSeen.get(id) ?? -1) === (fs.stat(p.rows)?.mtimeMs ?? -1)) {
+      if (held !== undefined && fs.stat(p.backup) === undefined && held.headMtimeMs === headStat.mtimeMs && rowsSeen.get(id) === (fs.stat(p.rows)?.size ?? 0) && (rowsMtimeSeen.get(id) ?? -1) === (fs.stat(p.rows)?.mtimeMs ?? -1)) {
         return held.session;
       }
-      const head = readHead(fs, p.head);
+      const headText = fs.readText(p.head);
+      const head = parseHead(headText);
       if (head === undefined || head.id !== id) {
         if (!warnedHeads.has(p.head)) {
           warnedHeads.add(p.head);
@@ -328,7 +387,26 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         cache.delete(id);
         return undefined;
       }
-      const { rows, bytes, parsed } = readRows(fs, p.rows, log, deps.repairOnRead?.(id) ?? true);
+      const prior = backupRows(fs.readText(p.backup), headText);
+      const rowStat = fs.stat(p.rows);
+      const disk = prior === undefined ? parseRows(fs.readText(p.rows), p.rows, log) : undefined;
+      // A concurrent replacement can start after the first sidecar read. Recheck the sidecar and
+      // the head before accepting the canonical rows, so a cold reader sees one complete revision.
+      const previous = prior ?? backupRows(fs.readText(p.backup), headText);
+      if (fs.readText(p.head) !== headText) return retry ? get(id, false) : undefined;
+      const { rows, bytes, parsed, torn } = previous === undefined ? disk! : parseRows(previous, p.backup, log);
+      if (previous === undefined && torn && (deps.repairOnRead?.(id) ?? true)) {
+        const release = acquire(id, 0);
+        try {
+          if (release !== undefined && fs.stat(p.backup) === undefined && fs.readText(p.head) === headText &&
+              isDeepStrictEqual(fs.stat(p.rows), rowStat)) {
+            log?.warn(`[chat] ${p.rows}: an incomplete last line was dropped`);
+            fs.truncate(p.rows, bytes);
+          }
+        } finally {
+          release?.();
+        }
+      }
       // A rows file with FEWER complete PHYSICAL lines than the head records is DAMAGED (missing
       // file, or truncation that lost a complete row) — never read as a smaller session: callers
       // would treat it as complete and could hide the lost rows. Duplicated lines still count
@@ -344,6 +422,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return undefined;
       }
       const session = sessionOf(head, rows);
+      if (previous !== undefined) return session; // the canonical file may hold an uncommitted replacement
       const rowsStat2 = fs.stat(p.rows);
       tracked.set(session, { count: rows.length, diskRows: rows.length, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1 });
       rowsSeen.set(id, bytes);
@@ -386,30 +465,42 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       // as defense.)
       .filter((h) => deps.writeGuard === undefined || deps.writeGuard(h.id));
     for (const head of oldestFirst.slice(0, total - maxSessions)) {
-      const p = paths(head.id);
-      // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
-      // stay (a failed durable record must never be followed by a deletion).
-      if (deps.evictGuard !== undefined && !deps.evictGuard(head.id)) {
-        // (Pre-checked in save(); defense here.) Refuse loudly — never delete without the record.
-        throw new WriteRefusedError(head.id, deps.root);
-      }
+      const release = acquire(head.id, 0);
+      if (release === undefined) continue;
       try {
-        fs.remove(p.head); // the head first: a session without a head is not a session
-        fs.remove(p.rows);
-      } catch (err) {
-        // A FAILED deletion is not an eviction: do not report it (a promoted id's healthy local
-        // copy must not be suppressed over it).
-        log?.warn(`[chat] files of evicted session ${head.id} not removed: ${err instanceof Error ? err.message : String(err)}`);
-        continue;
+        const current = readHead(fs, paths(head.id).head);
+        if (current !== undefined && isDeepStrictEqual(current, head)) evict(head);
+      } finally {
+        release();
       }
-      cache.delete(head.id);
-      rowsSeen.delete(head.id);
-      rowsMtimeSeen.delete(head.id);
-      try {
-        deps.onEvict?.(head.id);
-      } catch {
-        /* cleanup is best-effort; eviction itself has happened */
-      }
+    }
+  };
+
+  const evict = (head: SessionHead): void => {
+    const p = paths(head.id);
+    // Write-ahead: the evictGuard may durably record the eviction; if it refuses, the files
+    // stay (a failed durable record must never be followed by a deletion).
+    if (deps.evictGuard !== undefined && !deps.evictGuard(head.id)) {
+      // (Pre-checked in save(); defense here.) Refuse loudly — never delete without the record.
+      throw new WriteRefusedError(head.id, deps.root);
+    }
+    try {
+      fs.remove(p.head); // the head first: a session without a head is not a session
+      fs.remove(p.rows);
+      fs.remove(p.backup);
+    } catch (err) {
+      // A FAILED deletion is not an eviction: do not report it (a promoted id's healthy local
+      // copy must not be suppressed over it).
+      log?.warn(`[chat] files of evicted session ${head.id} not removed: ${err instanceof Error ? err.message : String(err)}`);
+      return;
+    }
+    cache.delete(head.id);
+    rowsSeen.delete(head.id);
+    rowsMtimeSeen.delete(head.id);
+    try {
+      deps.onEvict?.(head.id);
+    } catch {
+      /* cleanup is best-effort; eviction itself has happened */
     }
   };
 
@@ -418,6 +509,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       log?.warn(`[chat] refusing to write session ${incoming.id}: ${deps.root} failed git verification`);
       throw new WriteRefusedError(incoming.id, deps.root);
     }
+    fs.mkdir(deps.root);
+    const release = acquire(incoming.id, 250);
+    if (release === undefined) throw new Error(`chat session ${incoming.id} is being written in another window`);
+    try {
+      saveLocked(incoming, opts);
+    } finally {
+      release();
+    }
+  };
+
+  const saveLocked = (incoming: ChatSession, opts?: SaveOptions): void => {
     // ISSUE-b16c94b48deb035a: the cap eviction is a mutation of OTHER sessions' files — if any
     // would-be victim's own write guard refuses, refuse the whole save BEFORE touching any file.
     if (maxSessions !== undefined && (deps.writeGuard !== undefined || deps.evictGuard !== undefined)) {
@@ -441,7 +543,17 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // Read the existing HEAD directly: a side-effect-free read, so the rowsSeen/cache bookkeeping
     // below is untouched.
     const p0 = paths(incoming.id);
-    const existingHead = readHead(fs, p0.head);
+    const existingHeadText = fs.readText(p0.head);
+    const existingHead = parseHead(existingHeadText);
+    const interrupted = fs.stat(p0.backup);
+    if (interrupted !== undefined) {
+      const previous = backupRows(fs.readText(p0.backup), existingHeadText);
+      if (previous !== undefined) {
+        writeWhole(fs, p0.rows, previous);
+        cache.delete(incoming.id);
+      }
+      fs.remove(p0.backup);
+    }
     const incomingMark = incoming.observerCheckpoint?.replayFrom;
     // ISSUE-b16c94b48deb035a: a replayFrom marker persisted on the head is AUTHORITATIVE over any
     // copy whose own marker is absent or not earlier — legacy sessions save straight to this store,
@@ -469,18 +581,24 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       opts?.reconciled !== true && // createVerifiedStore already applied marker authority
       !currentWithDisk && // current with disk: incremental append math is already correct
       headMark !== undefined &&
-      (incomingMark === undefined || incomingMark >= headMark) &&
+      (incomingMark === undefined || existingHead === undefined ||
+        headOwnsReplay(existingHead, incoming)) &&
       incoming.transcript.length > headMark;
     const base = markerGoverns ? tInc?.count : undefined;
     const cutFreshFrom =
       markerGoverns && (base === undefined || base > headMark) ? (base === undefined ? incoming.transcript.length : Math.max(headMark, base)) : undefined;
-    let s = mergeActiveChatFields(cutFreshFrom !== undefined ? { ...incoming } : incoming, existingHead as ChatSession | undefined, { replay: opts?.replaceFrom !== undefined });
+    const transfersLaterReplay = opts?.reconciled === true && existingHead !== undefined &&
+      incoming.observerCheckpoint?.replayFrom !== undefined &&
+      incoming.observerCheckpoint.turnId !== existingHead.observerCheckpoint?.turnId &&
+      !headOwnsReplay(existingHead, incoming);
+    let s = mergeActiveChatFields(cutFreshFrom !== undefined ? { ...incoming } : incoming, existingHead as ChatSession | undefined, {
+      replay: opts?.replaceFrom !== undefined || transfersLaterReplay,
+    });
     const markerCut = cutFreshFrom !== undefined;
     if (cutFreshFrom !== undefined && headMark !== undefined) {
       s = { ...s, transcript: [...s.transcript.slice(0, headMark), ...s.transcript.slice(cutFreshFrom)] };
     }
     const p = paths(s.id);
-    fs.mkdir(deps.root);
     const t = tracked.get(s);
     const headStat = fs.stat(p.head);
     const rowsStat = fs.stat(p.rows);
@@ -504,11 +622,30 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
           opts?.replaceFrom !== undefined || // any explicit replay cut whole-writes: disk may hold rows another writer appended beyond the cut
           (t.count > 0 && (headStat === undefined || onDisk < seen)));
     let rowsOnDisk: number;
+    let headPublished = false;
     let matchesDisk = false;
     if (whole) {
-      // Whole-file writes persist the rows VERBATIM — multiplicity is part of the transcript.
-      writeWhole(fs, p.rows, rowLines(s.transcript));
+      // Keep the previous rows readable until the new head commits the replacement. This also
+      // covers untracked whole writes that shorten or reorder a session without replaceFrom.
       rowsOnDisk = s.transcript.length;
+      const savedAt = now();
+      const replacementHead = JSON.stringify(headOf(s, savedAt, rowsOnDisk));
+      cache.delete(s.id);
+      if (existingHeadText !== undefined && existingHead !== undefined) {
+        const previous = fs.readText(p.rows) ?? '';
+        writeWhole(fs, p.backup, `${headDigest(existingHeadText)}\n${previous}`);
+      }
+      writeWhole(fs, p.rows, rowLines(s.transcript));
+      // Two same-millisecond revisions can have identical metadata. Whitespace changes the
+      // commit identity without modifying the persisted fields or the write-order timestamp.
+      writeWhole(fs, p.head, replacementHead === existingHeadText ? replacementHead + '\n' : replacementHead);
+      s.savedAt = savedAt;
+      headPublished = true;
+      try {
+        fs.remove(p.backup);
+      } catch {
+        // The published head no longer matches the backup. A later save can remove it.
+      }
       matchesDisk = true;
     } else {
       const count = t?.count ?? 0;
@@ -572,9 +709,11 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     rowsMtimeSeen.set(s.id, rowsStatAfter?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
     // The head records the rows ACTUALLY on disk — a deduplicated save must not claim more, or a
     // fresh reader would treat the session as damaged (rows file shorter than head.rows).
-    const savedAt = now();
-    s.savedAt = savedAt; // expose the write-order signal on the cached object too
-    writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
+    if (!headPublished) {
+      const savedAt = now();
+      writeWhole(fs, p.head, JSON.stringify(headOf(s, savedAt, rowsOnDisk)));
+      s.savedAt = savedAt;
+    }
     if (markerCut && !matchesDisk) {
       // The cut clone is NOT the disk content (disk holds another writer's post-marker rows) —
       // never cache it, and drop any previously cached object for the id too: get() must re-read
@@ -603,6 +742,26 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     return session;
   };
 
+  const listHeads = (): ChatListHead[] => {
+    const out: ChatListHead[] = [];
+    let names: string[];
+    try {
+      names = fs.list(deps.root);
+    } catch {
+      return [];
+    }
+    for (const name of names) {
+      if (!name.endsWith(HEAD_SUFFIX)) continue;
+      try {
+        const head = readHead(fs, `${deps.root}/${name}`);
+        if (head !== undefined) out.push(head);
+      } catch {
+        /* an unreadable head is left out */
+      }
+    }
+    return out;
+  };
+
   return {
     draft,
     create(provider: ProviderId, run?: RunConfig): ChatSession {
@@ -615,7 +774,12 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // An unreadable one counts as having messages: the session stays listed, as before.
     hasMessages(id: string): boolean {
       try {
-        return (fs.stat(paths(id).rows)?.size ?? 0) > 0;
+        const p = paths(id);
+        if (fs.stat(p.backup) !== undefined) {
+          const head = fs.readText(p.head);
+          if (head !== undefined) return (parseHead(head)?.rows ?? 0) > 0;
+        }
+        return (fs.stat(p.rows)?.size ?? 0) > 0;
       } catch {
         return true;
       }
@@ -631,24 +795,9 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
         return true; // cannot prove absence — treat as present (conservative)
       }
     },
+    listHeads,
     list(): ReadonlyArray<ChatSummary> {
-      const out: ChatSummary[] = [];
-      let names: string[];
-      try {
-        names = fs.list(deps.root);
-      } catch {
-        return [];
-      }
-      for (const name of names) {
-        if (!name.endsWith(HEAD_SUFFIX)) continue;
-        try {
-          const head = readHead(fs, `${deps.root}/${name}`);
-          if (head !== undefined) out.push({ id: head.id, provider: head.provider, title: head.title, updatedAt: head.updatedAt });
-        } catch {
-          /* an unreadable head is left out */
-        }
-      }
-      return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+      return listHeads().map(chatSummary).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
     },
     append(id: string, entry: TranscriptEntry): void {
       const s = get(id);
@@ -666,25 +815,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     save,
     activeChats(nowMs?: number): ReadonlyArray<ActiveChatEntry> {
       const now = nowMs ?? Date.now();
-      const out: ActiveChatEntry[] = [];
-      let names: string[];
-      try {
-        names = fs.list(deps.root);
-      } catch {
-        return [];
-      }
-      for (const name of names) {
-        if (!name.endsWith(HEAD_SUFFIX)) continue;
-        try {
-          const head = readHead(fs, `${deps.root}/${name}`);
-          if (head === undefined || head.status === undefined) continue; // old heads are not-active
-          if (head.status === 'done' && (head.lastActivityAt === undefined || now - head.lastActivityAt >= ACTIVE_PURGE_MS)) continue;
-          out.push({ id: head.id, provider: head.provider, title: head.title, updatedAt: head.updatedAt, status: head.status, lastActivityAt: head.lastActivityAt });
-        } catch {
-          /* an unreadable head is left out */
-        }
-      }
-      return out;
+      return listHeads().flatMap((head) => activeChatEntry(head, now) ?? []);
     },
     setStatus(id: string, status: ChatStatus): void {
       const s = get(id);
@@ -715,6 +846,7 @@ export interface MigrationDeps {
   /** The directory the file store uses. */
   readonly root: string;
   readonly fs?: SessionFilesFs;
+  readonly lockRoot?: string;
   readonly logger?: MigrationLogger;
 }
 
@@ -814,7 +946,13 @@ export function migrateChatSessionsFromMemento(deps: MigrationDeps): MigrationRe
   for (const id of ids) {
     let ok = false;
     try {
-      ok = migrateOne(id);
+      const release = deps.lockRoot === undefined ? () => {} : acquireSessionFileLock(deps.lockRoot, deps.root, id, 0);
+      try {
+        // Replay recovery owns these files until a normal save settles the pending replacement.
+        if (release !== undefined && fs.stat(sessionPaths(deps.root, id).backup) === undefined) ok = migrateOne(id);
+      } finally {
+        release?.();
+      }
       if (ok) setKey(SESSION_PREFIX + id, undefined);
     } catch (err) {
       ok = false;

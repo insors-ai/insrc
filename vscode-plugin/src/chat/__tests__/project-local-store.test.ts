@@ -215,7 +215,7 @@ test('resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole re
   try {
     // Unignore the dir, re-ignore every real file kind EXCEPT the head temp-write file.
     writeFileSync(join(root, '.gitignore'),
-      '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*.head.json\n/.insrc/chat-sessions/*.rows.ndjson\n/.insrc/chat-sessions/*.rows.ndjson.*.tmp\n');
+      '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*.head.json\n/.insrc/chat-sessions/*.rows.ndjson\n/.insrc/chat-sessions/*.rows.ndjson.*.tmp\n/.insrc/chat-sessions/*.rows.previous.ndjson\n/.insrc/chat-sessions/*.rows.previous.ndjson.*.tmp\n');
     git(root, ['add', '.gitignore']);
     git(root, ['commit', '-qm', 'head-tmp-exception']);
     assert.equal(isGitIgnored(root, '.insrc/chat-sessions/probe.head.json.0.1.tmp'), false, 'fixture: the head temp probe is NOT ignored');
@@ -224,6 +224,20 @@ test('resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole re
     const got = resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m));
     assert.equal(got, '/fallback/private', 'temp write files count too: a rename source git can stage means unsafe');
     assert.ok(warnings.some((w) => /probe-[0-9a-f]+\.head\.json\.\d+\.tmp/.test(w)), 'the failing (randomly-named) head-temp probe is named');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a stageable replay recovery file refuses project-local writes', () => {
+  const root = tempRepo();
+  try {
+    writeFileSync(join(root, '.gitignore'),
+      '!/.insrc/chat-sessions/\n/.insrc/chat-sessions/*\n!/.insrc/chat-sessions/*.rows.previous.ndjson\n');
+    const warnings: string[] = [];
+    assert.equal(resolveProjectSessionsRoot(root, '/fallback/private', undefined, undefined, (m) => warnings.push(m)), '/fallback/private');
+    assert.ok(warnings.some((w) => w.includes('.rows.previous.ndjson')));
+    assert.equal(areSessionFilesIgnored(root, 'existing-session'), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

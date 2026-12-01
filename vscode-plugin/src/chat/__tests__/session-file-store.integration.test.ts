@@ -2,8 +2,8 @@
  * Story E20261012c96a97a2:S001 — the file-backed chat session store over the REAL file system.
  *
  * The unit suite (session-file-store.test.ts) runs over a recording fake. These tests run the same
- * store over node's fs in a temporary directory, and the start-up sweep of the session output
- * files with the ids the migration left in globalState.
+ * store over node's fs in a temporary directory, including explicit protection for sessions
+ * that the migration left in globalState.
  *
  *   npx tsx --test src/chat/__tests__/session-file-store.integration.test.ts
  */
@@ -75,7 +75,7 @@ test('over a real temporary directory with two store instances on one session: e
   }
 });
 
-test('a session the migration kept in globalState keeps its output files through the start-up sweep', async () => {
+test('an explicit output sweep can retain a session the migration kept in globalState', async () => {
   const dir = tempDir();
   try {
     const sessionsRoot = join(dir, 'chat-sessions');
@@ -105,7 +105,7 @@ test('a session the migration kept in globalState keeps its output files through
     const longAgo = (Date.now() - 40 * 24 * 3600 * 1000) / 1000;
     for (const f of readdirSync(outputRoot)) utimesSync(join(outputRoot, f), longAgo, longAgo);
 
-    // What extension.ts does at start: migrate, build the store, sweep with both sets of ids.
+    // An explicit sweep must keep sessions still in globalState as well as file-backed sessions.
     const warns: string[] = [];
     const migrated = migrateChatSessionsFromMemento({ memento, root: sessionsRoot, fs: failing, logger: { warn: (m) => warns.push(m) } });
     assert.deepEqual(migrated, { migrated: 1, kept: ['stuck'] });

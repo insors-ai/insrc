@@ -117,7 +117,6 @@ const LAST_SEEN_PLUGIN_VERSION_KEY = 'insrc.daemonSelfUpdate.lastSeenPluginVersi
  * offer. Never throws / never blocks the editor.
  */
 /** Session output files untouched this long, of sessions no longer in the store, are swept at start. */
-const CHAT_OUTPUT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 /** Deactivation awaits accepted scratchpad receipts/edits before host shutdown. */
 let closeScratchEditor: (() => Promise<void>) | undefined;
 
@@ -651,11 +650,11 @@ export function activate(context: vscode.ExtensionContext): void {
     // S005: the history is capped; save() evicts the oldest non-active sessions beyond the cap.
     // Each chat session's CLI output goes to ONE rolling file under ~/.insrc/chat-output (turns
     // are segments in it), so nothing is lost when a turn runs long or the window reloads. A
-    // session's files go with it when the store evicts it; stale files are swept at start.
+    // session's files can be reclaimed when the eviction hook establishes ownership.
     const chatOutput = createSessionOutput({ root: join(PATHS.insrc, 'chat-output'), logger: panelLog });
     // The images pasted and documents attached in a chat are copied to the chat's own directory
     // under ~/.insrc/chat-attachments, the only directory a turn is allowed to read them from.
-    // They go with their session on eviction and are swept at start, like its output files.
+    // They share the same eviction guard as the session's output files.
     const chatAttachments = createAttachmentStore({ root: join(PATHS.insrc, 'chat-attachments'), logger: panelLog });
     // Story E202611134642d49a:S001 t7: scratchpads are plain *.md files under ~/.insrc/scratches
     // (fs omitted -> the node default applies; no daemon IPC). Built next to the other chat
@@ -706,10 +705,9 @@ export function activate(context: vscode.ExtensionContext): void {
       return safeCheck.value;
     };
     const chatSessionsRoot = join(PATHS.insrc, 'chat-sessions');
-    const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, logger: panelLog });
-    // Project-local heads are invisible to other windows, but the output/attachment sweeps run
-    // against the GLOBAL roots: note every id a project-side store persists in one global registry
-    // so another project's sweep never ages out this project's retained session files.
+    const lockRoot = join(PATHS.insrc, 'chat-file-locks');
+    const migratedChats = migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, lockRoot, logger: panelLog });
+    // Shared assets can outlive the window that can see their project-local owner.
     const knownChatIds = createKnownSessionIds(join(PATHS.insrc, 'chat-known-ids.txt'), undefined, (msg) => panelLog.warn(msg));
     // Durable handoff record: ids promoted to the private fallback must not resurface from a stale
     // local copy after the fallback copy is evicted.
@@ -726,7 +724,7 @@ export function activate(context: vscode.ExtensionContext): void {
         raw.save(s, opts); // forward save options (e.g. replaceFrom replay cuts) untouched
       },
     });
-    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
+    const legacyChatStore = createFileChatSessionStore({ root: chatSessionsRoot, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id) });
     // While the local root fails git verification, writes to it are refused outright (writeGuard)
     // and reads of it must not repair a torn rows file (repairOnRead) — that would mutate a
     // potentially git-tracked transcript. Both resume once it verifies safe.
@@ -735,11 +733,10 @@ export function activate(context: vscode.ExtensionContext): void {
     // tracked transcripts under the root — are re-verified on EVERY write/read-repair, so a rule
     // removal or a newly tracked file inside the 30 s window still refuses local writes.
     const localWriteAllowed = (id: string): boolean => isLocalRootSafe() && isLocalRootContractHeld(chatProjectRoot) && areSessionFilesIgnored(chatProjectRoot, id);
-    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
+    const localChatStore = createFileChatSessionStore({ root: projectLocalRoot, lockRoot, logger: panelLog, maxSessions: 200, onEvict: (id) => onSessionEvict(id), repairOnRead: (id) => localWriteAllowed(id), writeGuard: (id) => localWriteAllowed(id) });
     // Only FALLBACK evictions may suppress a promoted id's local copy — legacy/local evictions of
     // a duplicate id must not. Kept in a DURABLE append-only registry beside the fallback root, so
-    // suppression survives extension reloads and is shared with other windows. (evictedIds, for
-    // the sweeps, still records every store's evictions.)
+    // suppression survives extension reloads and is shared with other windows.
     const fallbackEvictedIds = createKnownSessionIds(join(fallbackRoot, '.evicted.txt'), undefined, (msg) => panelLog.warn(msg));
     // The eviction guard (createFallbackEvictionGuard, unit-tested): a fallback copy with a LOCAL
     // sibling may be deleted only when the handoff is complete AND the promotion is DURABLE —
@@ -749,6 +746,7 @@ export function activate(context: vscode.ExtensionContext): void {
     let fallbackEvictionGuard: (sessionId: string) => boolean = () => false;
     const fallbackChatStore = createFileChatSessionStore({
       root: fallbackRoot,
+      lockRoot,
       logger: panelLog,
       maxSessions: 200,
       evictGuard: (id) => fallbackEvictionGuard(id),
@@ -768,15 +766,11 @@ export function activate(context: vscode.ExtensionContext): void {
       warn: (msg) => panelLog.warn(msg),
       promoted: promotedIds,
     });
-    // Positive-death set for the age-based sweeps: only ids evicted through the guarded hook are
-    // eligible for deletion. Absence from the keep-set is NOT evidence of death (another workspace's
-    // head may be invisible here), so unknown files are always preserved.
-    const evictedIds = new Set<string>();
+    // Shared assets are reclaimed from the eviction hook. Activation cannot establish ownership
+    // of all assets because other projects may have retained heads absent from the registry.
+    const retainedMementoIds = new Set(migratedChats.kept);
     const onSessionEvict = (id: string): void => {
-      // The store evicted the session head — record that unconditionally: a promoted id's stale
-      // local copy must be suppressed exactly when its fallback copy was positively evicted, and
-      // the age-based sweeps may reclaim its files once positively dead.
-      evictedIds.add(id);
+      if (retainedMementoIds.has(id)) return;
       // Refresh FIRST (ids() re-reads the file and updates health): an unreadable registry is a
       // PARTIAL keep-set — never delete shared assets while it is unhealthy.
       const known = knownChatIds.ids();
@@ -802,28 +796,6 @@ export function activate(context: vscode.ExtensionContext): void {
         rawConfig: () => configGateway.rawConfig(),
       }),
     });
-    // A session the migration left in globalState is not in the store yet: its files are kept too.
-    // The sweep keep-set spans every session any window can see: the merged store (this project +
-    // the legacy global dir), the ids noted in the global registry (other projects' project-local
-    // sessions), and those the migration left in globalState.
-    const registryIds = knownChatIds.ids(); // refreshes the registry read + its health flag
-    const chatKeep = new Set([...chatStore.list().map((c) => c.id), ...migratedChats.kept]);
-    // Other projects' project-local sessions are visible only through the registry; positively
-    // evicted ids are excluded so the age-based sweep can reclaim their files (positive death
-    // via the keep-set — the shared sweep signature is untouched).
-    for (const id of registryIds) if (!evictedIds.has(id)) chatKeep.add(id);
-    // A partial registry (unreadable at startup) must stay out of destructive sweep decisions:
-    // skip the age-based sweeps this start rather than delete retained files against a partial keep-set.
-    if (knownChatIds.healthy()) {
-      void chatOutput
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
-        .catch((e: unknown) => panelLog.warn(`chat output sweep failed: ${String(e)}`));
-      void chatAttachments
-        .sweep({ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep })
-        .catch((e: unknown) => panelLog.warn(`chat attachments sweep failed: ${String(e)}`));
-    } else {
-      panelLog.warn('known chat-session ids unreadable; skipping the age-based output/attachment sweep this start');
-    }
 
     // S006: edit-governance seams. All model access stays via the user's CLIs (k2); the
     // baseline shells local git (no new dependency, no cloud REST) and captures the exact

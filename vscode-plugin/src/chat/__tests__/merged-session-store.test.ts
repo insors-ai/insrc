@@ -2423,3 +2423,101 @@ test('createVerifiedStore over a file store (fake fs): after a cross-window reco
   assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath).length, 0, 'no rereads across 40 incremental saves after the cross-window reconciliation');
   assert.equal((fake.files.get(rowsPath) ?? '').split('\n').filter((l) => l !== '').length, 42, 'all rows persisted');
 });
+
+test('a later replay turn owns the full transcript, checkpoint and summary in either root', () => {
+  for (const laterRoot of ['local', 'fallback']) {
+    const fake = fakeSessionFs();
+    const earlier = () => '2026-01-01T00:00:00.000Z';
+    const later = () => '2026-01-02T00:00:00.000Z';
+    let copyTime = earlier();
+    const local = createFileChatSessionStore({ root: '/local', fs: fake.fs, now: () => copyTime });
+    const fallback = createFileChatSessionStore({ root: '/fallback', fs: fake.fs, now: () => copyTime });
+    const oldStore = laterRoot === 'local' ? fallback : local;
+    const newStore = laterRoot === 'local' ? local : fallback;
+    const base = oldStore.draft('claude');
+    const first = [row(earlier()), { ...row(earlier()), text: 'first answer' }];
+    const second = [...first, { ...row(later()), text: 'second question' }, { ...row(later()), text: 'second answer' }];
+    const cp = { turnId: 'first', generation: 1, offset: 10, selectionSeq: 0, replayFrom: 1 };
+    oldStore.save({ ...base, title: 'older', transcript: first, observerCheckpoint: cp, status: 'running' });
+    copyTime = later();
+    newStore.save({ ...base, title: 'newer', transcript: second, observerCheckpoint: { ...cp, turnId: 'second', offset: 30, replayFrom: 3 }, status: 'done', lastActivityAt: 0 });
+    const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true });
+    const opened = store.get(base.id)!;
+    assert.deepEqual(opened.transcript, second, laterRoot);
+    assert.equal(opened.observerCheckpoint?.turnId, 'second', laterRoot);
+    assert.equal(store.list()[0]?.title, 'newer', laterRoot);
+    assert.deepEqual(store.activeChats(10_000_000), [], laterRoot);
+
+    store.save(opened);
+    const reopened = createVerifiedStore({ local, fallback, isLocalSafe: () => true }).get(base.id);
+    assert.deepEqual(reopened?.transcript, second, laterRoot);
+    assert.equal(reopened?.observerCheckpoint?.turnId, 'second', laterRoot);
+    const promote = memPromotionLog();
+    const evicted = memPromotionLog();
+    const guard = createFallbackEvictionGuard({ local, fallback, promoted: promote, evicted: { ...evicted, has: (id) => evicted.ids().has(id) } });
+    if (laterRoot === 'local') {
+      assert.equal(guard(base.id), false, 'the older fallback cannot cover the newer local turn');
+      promote.note(base.id);
+      const handedOff = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted: promote });
+      const next = { ...row(later()), text: 'third question' };
+      copyTime = '2026-01-03T00:00:00.000Z';
+      handedOff.append(base.id, next);
+      assert.deepEqual(handedOff.get(base.id)?.transcript, [...second, next], 'appending in the fallback first carries over the newer local revision');
+      assert.equal(handedOff.get(base.id)?.observerCheckpoint?.turnId, 'second');
+    }
+  }
+});
+
+test('an unmarked done local head owns its id before the active purge and suppresses a running fallback', () => {
+  const fake = fakeSessionFs();
+  const local = createFileChatSessionStore({ root: '/local', fs: fake.fs });
+  const fallback = createFileChatSessionStore({ root: '/fallback', fs: fake.fs });
+  const s = local.draft('claude');
+  local.save({ ...s, title: 'done locally', status: 'done', lastActivityAt: 1 });
+  fallback.save({ ...s, title: 'stale running', status: 'running' });
+  const store = createVerifiedStore({ local, fallback, isLocalSafe: () => true });
+  assert.equal(store.get(s.id)?.title, 'done locally');
+  assert.equal(store.list()[0]?.title, 'done locally');
+  assert.deepEqual(store.activeChats(10_000_000), []);
+});
+
+test('merged history and its message filter read the durable promotion file once per batch', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'insrc-chat-promotion-batch-'));
+  try {
+    const file = join(dir, 'promoted.txt');
+    let reads = 0;
+    const fs: ProjectLocalFs = {
+      existsSync,
+      statSync: () => undefined,
+      mkdirSync,
+      appendFileSync,
+      readFileSync(p) {
+        reads++;
+        return readFileSync(p, 'utf8');
+      },
+    };
+    writeFileSync(file, 'evicted\n');
+    const promoted = createKnownSessionIds(file, fs);
+    const fake = fakeSessionFs();
+    const local = createFileChatSessionStore({ root: '/local', fs: fake.fs });
+    const fallback = createFileChatSessionStore({ root: '/fallback', fs: fake.fs, ...ids('private') });
+    const global = createInMemoryChatSessionStore();
+    for (let i = 0; i < 40; i++) {
+      const s = fallback.draft('claude');
+      s.transcript.push(row(s.createdAt));
+      fallback.save(s);
+      promoted.note(s.id);
+    }
+    const lost = { ...local.draft('claude'), id: 'evicted' };
+    local.save(lost);
+    const verified = createVerifiedStore({ local, fallback, isLocalSafe: () => true, promoted, evicted: () => new Set(['evicted']) });
+    const store = createMergedChatSessionStore(verified, global);
+    reads = 0;
+    assert.equal(store.list().filter(({ id }) => store.hasMessages(id)).length, 40);
+    assert.equal(reads, 1);
+    store.activeChats();
+    assert.equal(reads, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

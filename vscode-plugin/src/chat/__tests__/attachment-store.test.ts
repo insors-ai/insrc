@@ -10,8 +10,6 @@ import {
   PASTE_IMAGE_MIMES,
   createAttachmentStore,
 } from '../attachment-store.js';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { createInMemoryChatSessionStore } from '../session-store.js';
 import { fakeAttachmentFs } from './fake-attachment-fs.js';
 
@@ -181,8 +179,7 @@ test('attachment store: a failed write leaves no partial file', async () => {
   assert.deepEqual(fake.files.get(ok.path), bytes(8));
 });
 
-test('attachment store: the start-up sweep keeps the attachments of a session in the keep set that holds a waiting message and clears an unreferenced old session', async () => {
-  // The keep set is built as extension.ts builds it: the ids of the sessions in the chat store.
+test('attachment store: a sweep keeps a waiting message when explicitly retained', async () => {
   const keepOf = (sessionIds: string[]): ReadonlySet<string> => new Set(sessionIds);
   const run = async (keepFor: (stored: string[]) => ReadonlySet<string>) => {
     const sessions = createInMemoryChatSessionStore();
@@ -209,9 +206,4 @@ test('attachment store: the start-up sweep keeps the attachments of a session in
   // The test can fail: with the stored session left out of the keep set the same sweep removes the image.
   const missed = await run(() => new Set<string>());
   assert.equal(missed.fake.files.has(`${dir(missed.waitingId)}/1-waiting.png`), false, 'left out of the keep set, the image would go');
-
-  // And extension.ts builds the keep set from the store's sessions for the attachments sweep.
-  const ext = readFileSync(fileURLToPath(new URL('../../extension.ts', import.meta.url)), 'utf8');
-  assert.match(ext, /const chatKeep = new Set\(\[\.\.\.chatStore\.list\(\)\.map\(\(c\) => c\.id\), \.\.\.migratedChats\.kept\]\);/);
-  assert.match(ext, /chatAttachments\s*\n?\s*\.sweep\(\{ olderThanMs: CHAT_OUTPUT_MAX_AGE_MS, keep: chatKeep \}\)/);
 });

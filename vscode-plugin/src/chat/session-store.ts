@@ -313,6 +313,26 @@ export interface ChatSummary {
   readonly updatedAt: string;
 }
 
+/** Metadata used to reconcile file-backed history without loading transcripts. */
+export interface ChatListHead extends ChatSummary {
+  readonly savedAt?: string | undefined;
+  readonly progressTurnEpoch?: number | undefined;
+  readonly observerCheckpoint?: ObserverCheckpoint | undefined;
+  readonly status?: ChatStatus | undefined;
+  readonly lastActivityAt?: number | undefined;
+}
+
+export function chatSummary(head: ChatSummary): ChatSummary {
+  const { id, provider, title, updatedAt } = head;
+  return { id, provider, title, updatedAt };
+}
+
+export function activeChatEntry(head: ChatListHead, now: number): ActiveChatEntry | undefined {
+  const { status, lastActivityAt } = head;
+  if (status === undefined || (status === 'done' && (lastActivityAt === undefined || now - lastActivityAt >= ACTIVE_PURGE_MS))) return undefined;
+  return { ...chatSummary(head), status, lastActivityAt };
+}
+
 /** The per-session run config (model id/alias + effort level), both optional. */
 export interface RunConfig {
   readonly model?: string | undefined;
@@ -330,6 +350,7 @@ export interface ChatSessionStore {
   draft(provider: ProviderId, run?: RunConfig): ChatSession;
   get(id: string): ChatSession | undefined;
   list(): ReadonlyArray<ChatSummary>;
+  listHeads?(): readonly ChatListHead[];
   /**
    * ISSUE-0d3939248a956860: whether a stored session has at least one transcript row. The chat's
    * history feed leaves out a session without one (an empty "new chat"), without deleting it.
@@ -493,6 +514,43 @@ export function savedAtOf(s: ChatSession): string {
 export function newerOrEqual(a: ChatSession, b: ChatSession): boolean {
   if (a.savedAt !== undefined && b.savedAt !== undefined) return a.savedAt >= b.savedAt;
   return updatedAtOf(a) >= updatedAtOf(b);
+}
+
+type ReplayRevision = Pick<ChatListHead, 'savedAt' | 'updatedAt' | 'observerCheckpoint' | 'progressTurnEpoch'>;
+
+const revisionOf = (session: ChatSession): ReplayRevision => ({
+  savedAt: session.savedAt,
+  updatedAt: updatedAtOf(session),
+  observerCheckpoint: session.observerCheckpoint,
+  progressTurnEpoch: session.progressTurnEpoch,
+});
+
+/** Compare cuts only within a turn. Row offsets across turns describe different revisions. */
+function replayAuthority<T extends ReplayRevision>(preferred: T, other: T): T | undefined {
+  const p = preferred.observerCheckpoint;
+  const o = other.observerCheckpoint;
+  if (p?.replayFrom === undefined) return o?.replayFrom === undefined ? undefined : other;
+  if (o?.replayFrom === undefined) return preferred;
+  if (p.turnId === o.turnId) {
+    if (p.replayFrom !== o.replayFrom) return p.replayFrom < o.replayFrom ? preferred : other;
+  } else {
+    const pEpoch = preferred.progressTurnEpoch;
+    const oEpoch = other.progressTurnEpoch;
+    if (pEpoch !== undefined && oEpoch !== undefined && pEpoch !== oEpoch) return pEpoch > oEpoch ? preferred : other;
+  }
+  const newer = preferred.savedAt !== undefined && other.savedAt !== undefined
+    ? preferred.savedAt >= other.savedAt
+    : preferred.updatedAt >= other.updatedAt;
+  return newer ? preferred : other;
+}
+
+export function ownsReplay(preferred: ChatSession, other: ChatSession): boolean {
+  const p = revisionOf(preferred);
+  return replayAuthority(p, revisionOf(other)) === p;
+}
+
+export function headOwnsReplay(head: ReplayRevision, other: ChatSession): boolean {
+  return replayAuthority(head, revisionOf(other)) === head;
 }
 
 /**
@@ -703,8 +761,13 @@ export function createMergedChatSessionStore(primary: ChatSessionStore, legacy: 
     },
     get: (id) => primary.get(id) ?? legacy.get(id),
     list: () => {
-      invalidate(); // a fresh listing rebuilds the ownership map at most once
-      return mergeById(primary.list(), legacy.list()).sort(byUpdatedDesc);
+      const primaryChats = primary.list();
+      const legacyChats = legacy.list();
+      ownerCache = new Map([
+        ...legacyChats.map(({ id }) => [id, legacy] as const),
+        ...primaryChats.map(({ id }) => [id, primary] as const),
+      ]);
+      return mergeById(primaryChats, legacyChats).sort(byUpdatedDesc);
     },
     // Precedence is by OWNERSHIP, not OR-ed: a primary-owned id is answered by the primary alone,
     // so a legacy copy can neither add messages to an empty primary session nor resurface in the
@@ -810,6 +873,7 @@ export interface PromotionLog {
    * failed append is never treated as a durable handoff.
    */
   has?(id: string): boolean;
+  persistedIds?(): ReadonlySet<string>;
   note(id: string): void;
 }
 
@@ -889,61 +953,45 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * it, otherwise a CONTENT UNION of the diverged copies (rows the destination lacks are appended),
    * so a handoff can never hide source-only rows.
    */
-  const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore, replaceFrom?: number): void => {
+  const seed = (id: string, dest: ChatSessionStore, src: ChatSessionStore): void => {
     const fromSrc = src.get(id);
     if (fromSrc === undefined) return;
     const inDest = dest.get(id);
     const srcMarker = fromSrc.observerCheckpoint?.replayFrom;
     const destMarker = inDest?.observerCheckpoint?.replayFrom;
-    // A copy's own replayFrom marker makes THAT copy authoritative — it is NEVER truncated.
-    // O(1) no-op when this source object is unchanged since the last seed and no explicit cut is
-    // requested: the last seed already made the destination cover the source, and the destination
+    // O(1) no-op when this source object is unchanged since the last seed: the last seed
+    // already made the destination cover the source, and the destination
     // only grows (or is intentionally cut) afterwards — re-running the union would be O(transcript)
     // per save for a retained dual copy. The destination's current length is deliberately NOT part
     // of the condition: it changes on every ordinary save.
     const st = seedState.get(id);
     // The no-op also requires the destination copy to still be READABLE: a damaged/lost
     // destination (get() undefined) must be re-seeded from the intact source, not skipped.
-    if (st !== undefined && inDest !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length && replaceFrom === undefined) {
+    if (st !== undefined && inDest !== undefined && st.src === fromSrc && st.srcLen === fromSrc.transcript.length &&
+        st.srcSavedAt === fromSrc.savedAt && st.checkpoint === fromSrc.observerCheckpoint) {
       return;
     }
-    // The destination is cut only when it is NOT the authoritative marked copy: at the explicit
-    // option or the source's marker. When BOTH copies are marked, the most recently written one
-    // is authoritative (ties keep the destination as base).
-    const bothMarked = srcMarker !== undefined && destMarker !== undefined;
-    // Same authority rule as reads: earliest marker wins; on an equal marker the most recently
-    // written copy wins (ties keep the destination as base).
-    const destAuthoritative =
-      destMarker !== undefined &&
-      (!bothMarked || destMarker < srcMarker || (destMarker === srcMarker && inDest !== undefined && newerOrEqual(inDest, fromSrc)));
-    const cuts = destAuthoritative ? [] : [replaceFrom, srcMarker].filter((c): c is number => c !== undefined);
-    const cut = cuts.length > 0 ? Math.min(...cuts) : undefined;
-    // Source rows are truncated by the explicit option — never by the source's OWN marker — and
-    // ALSO by the DESTINATION's marker when the destination owns it: the marker owner is the union
-    // base and the other copy's rows beyond the marker were discarded by the replay and must not
-    // be resurrected into the base.
-    const srcCuts = [replaceFrom, ...(destAuthoritative ? [destMarker!] : [])].filter((c): c is number => c !== undefined);
-    const srcCut = srcCuts.length > 0 ? Math.min(...srcCuts) : undefined;
-    const srcRows = srcCut !== undefined ? fromSrc.transcript.slice(0, Math.max(0, srcCut)) : fromSrc.transcript;
+    const destAuthoritative = inDest !== undefined && ownsReplay(inDest, fromSrc);
+    const sourceAuthoritative = !destAuthoritative && srcMarker !== undefined;
+    const cut = destAuthoritative ? undefined : srcMarker;
+    const srcRows = destAuthoritative && destMarker !== undefined
+      ? fromSrc.transcript.slice(0, Math.max(0, destMarker))
+      : fromSrc.transcript;
     if (inDest === undefined) {
       dest.save({ ...fromSrc, transcript: [...srcRows] }, { reconciled: true }); // the marker travels with fromSrc's checkpoint
       const counts = new Map<string, number>();
       for (const r of srcRows) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
       seedCopied.set(id, counts);
-      seedState.set(id, { src: fromSrc, dest: undefined, srcLen: srcRows.length, destLen: -1 });
+      seedState.set(id, seedSnapshot(fromSrc));
       return;
     }
     const destRows = cut !== undefined ? inDest.transcript.slice(0, Math.max(0, cut)) : inDest.transcript;
     // Occurrence-count union: multiplicity of repeated identical rows is preserved on both sides.
-    const merged = unionRows(destRows, srcRows);
-    // The transferred checkpoint belongs to the AUTHORITATIVE marked copy (earliest marker; on a
-    // tie the more recently written one) — not blindly the destination's — so recovery cannot
-    // persist a fresh transcript with a stale cursor. replayFrom stays the earliest marker.
+    const merged = sourceAuthoritative ? unionRows(srcRows, destRows) : unionRows(destRows, srcRows);
+    // Transfer the same revision's checkpoint as the rows. Keep the earliest durable cut
+    // as protection against obsolete rows in either copy.
     const allMarkers = [destMarker, srcMarker].filter((c): c is number => c !== undefined);
-    const markerCpRaw =
-      bothMarked
-        ? destAuthoritative ? inDest!.observerCheckpoint : fromSrc.observerCheckpoint
-        : destMarker !== undefined ? inDest.observerCheckpoint : srcMarker !== undefined ? fromSrc.observerCheckpoint : inDest.observerCheckpoint;
+    const markerCpRaw = destAuthoritative || srcMarker === undefined ? inDest.observerCheckpoint : fromSrc.observerCheckpoint;
     const markerCp = markerCpRaw !== undefined && allMarkers.length > 1 ? { ...markerCpRaw, replayFrom: Math.min(...allMarkers) } : markerCpRaw;
     // Persist when the merge differs in CONTENT, not only in length/marker: same-length copies
     // can still hold different rows (e.g. a replay replacement in the source vs the stale
@@ -956,13 +1004,14 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
     // survive recovery.
     const cpChanged = markerCp !== undefined && stableContentKey(markerCp) !== stableContentKey(inDest.observerCheckpoint);
     if (contentChanged || cpChanged || (markerCp !== undefined && markerCp.replayFrom !== destMarker)) {
-      dest.save({ ...inDest, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
+      const base = sourceAuthoritative ? fromSrc : inDest;
+      dest.save({ ...base, transcript: merged, ...(markerCp !== undefined ? { observerCheckpoint: markerCp } : {}) }, { reconciled: true });
     }
     const copied = surplusRows(srcRows, destRows);
     const counts = new Map<string, number>();
     for (const r of copied) { const k = stableContentKey(r); counts.set(k, (counts.get(k) ?? 0) + 1); }
     seedCopied.set(id, counts);
-    seedState.set(id, { src: fromSrc, dest: inDest, srcLen: fromSrc.transcript.length, destLen: inDest.transcript.length });
+    seedState.set(id, seedSnapshot(fromSrc));
   };
   /** Last object saved to a routed destination, per id — a caller continuing to save the SAME
    * object (the common case after a handoff seeded a clone) skips the O(transcript) union. The
@@ -977,9 +1026,13 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
    * the destination. Lets the save wrapper drop only those tail rows the seed already persisted,
    * while a genuinely fresh identical row keeps its multiplicity. Cleared after each write. */
   const seedCopied = new Map<string, Map<string, number>>();
-  /** Per id: the last seeded source object and its length — an unchanged source makes seed a no-op. */
-  const seedState = new Map<string, { src: ChatSession; dest: ChatSession | undefined; srcLen: number; destLen: number }>();
+  const seedSnapshot = (src: ChatSession) => ({
+    src, srcLen: src.transcript.length, srcSavedAt: src.savedAt, checkpoint: src.observerCheckpoint,
+  });
+  /** A source with the same transcript and checkpoint can skip a repeated seed. */
+  const seedState = new Map<string, ReturnType<typeof seedSnapshot>>();
   const writeTo = (id: string, op: (s: ChatSessionStore) => void, opts?: SaveOptions): void => {
+    history = undefined;
     // Retry an outstanding promotion append: until the handoff record is durable, isPromoted
     // does not trust it — re-note on every write so a transient failure is healed.
     if (deps.promoted !== undefined && deps.promoted.has !== undefined && deps.promoted.ids().has(id) && !deps.promoted.has(id)) {
@@ -999,13 +1052,26 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       // Already handed off: the fallback stays the session's home (reads prefer it there, so writes
       // must too — routing back to a recovered local root would make appends invisible), and a stale
       // local copy is never re-seeded into the fallback after a fallback eviction.
-      op(deps.fallback);
+      const fallback = deps.fallback.get(id);
+      if (opts?.replaceFrom === undefined && fallback !== undefined) {
+        const local = deps.local.get(id);
+        if (local !== undefined && ownsReplay(local, fallback) && !ownsReplay(fallback, local)) {
+          seed(id, deps.fallback, deps.local);
+        }
+      }
+      const before = opts?.replaceFrom === undefined ? undefined : fallback?.transcript.slice();
+      try {
+        op(deps.fallback);
+      } finally {
+        seedCopied.delete(id);
+      }
       // A replay cut saved into the fallback home must also trim the stale local copy — promoted
       // reads union local rows, so an untrimmed local copy would resurrect the discarded segment.
       if (opts?.replaceFrom !== undefined) {
         try {
           const lc = deps.local.get(id);
-          if (lc !== undefined && lc.transcript.length > opts.replaceFrom) {
+          if (lc !== undefined && before !== undefined && lc.transcript.length > opts.replaceFrom &&
+              surplusRows(lc.transcript, before).length === 0) {
             deps.local.save({ ...lc, transcript: lc.transcript.slice(0, opts.replaceFrom) }, { ...opts, reconciled: true });
           }
         } catch {
@@ -1019,7 +1085,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       // actual file names. A refusal throws before touching any file — redirect to the fallback
       // instead of dropping the write.
       try {
-        seed(id, deps.local, deps.fallback);
+        if (opts?.replaceFrom === undefined) seed(id, deps.local, deps.fallback);
         op(deps.local);
         seedCopied.delete(id);
         return;
@@ -1029,7 +1095,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }
     }
     try {
-      seed(id, deps.fallback, deps.local, opts?.replaceFrom);
+      if (opts?.replaceFrom === undefined) seed(id, deps.fallback, deps.local);
     } catch {
       /* seeding failed: the op below may still persist the session — promotion is decided after it */
     }
@@ -1065,66 +1131,52 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
   };
   const byUpdatedDesc = (a: ChatSummary, b: ChatSummary): number => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
   const getImpl = (id: string): ChatSession | undefined => {
-      // A single existing copy is deduplicated too — reads never return duplicate rows.
-      // Reads preserve row order and multiplicity — two identical stream chunks are two rows.
-      // Cross-copy reconciliation uses occurrence counts (surplusRows/unionRows), so a retried
-      // row adds nothing while genuinely repeated content stays.
-      const union = (base: ChatSession, other: ChatSession | undefined): ChatSession => {
-        if (other === undefined) return base;
-        const transcript = unionRows(base.transcript, other.transcript);
-        return transcript.length === base.transcript.length ? base : { ...base, transcript };
-      };
-      if (isPromoted(id)) {
-        const f = deps.fallback.get(id);
-        if (f !== undefined) {
-          const localS = deps.local.get(id);
-          // The fallback is home; ITS OWN replayFrom marker is the cut for the stale local copy:
-          // local rows at/after it are DISCARDED — never unioned back — even when trimming the
-          // local copy was refused by its git guard.
-          const cut = f.observerCheckpoint?.replayFrom;
-          if (cut !== undefined && localS !== undefined) {
-            return union(f, { ...localS, transcript: localS.transcript.slice(0, Math.min(cut, localS.transcript.length)) });
-          }
-          // While the fallback copy exists, rows added to the local copy after promotion (e.g. by
-          // another window) must still be visible.
-          return union(f, localS);
-        }
-        // The fallback copy is gone from get(): suppress the stale local copy ONLY when the
-        // fallback LIST omits the id too AND a positive eviction is recorded — a transient
-        // read error (get fails but the head is still listed) or an orphan marker (recorded
-        // but deletion failed) must not hide healthy local history.
-        if (fallbackCopyGone(id) && isEvicted(id)) return undefined;
-        return deps.local.get(id);
-      }
-      const l = deps.local.get(id);
-      const f = deps.fallback.get(id);
-      if (l === undefined) return f;
-      if (f === undefined) return l;
-      // A copy's own replayFrom marker makes THAT copy authoritative: it is the union base and
-      // keeps all its rows; the OTHER copy is truncated at the base's marker (its rows there are
-      // the discarded stale segment). The local copy is the default base (it is get()'s base).
-      const lCut = l.observerCheckpoint?.replayFrom;
-      const fCut = f.observerCheckpoint?.replayFrom;
-      if (lCut !== undefined || fCut !== undefined) {
-        // When BOTH copies carry a marker, the copy with the EARLIEST marker is authoritative
-        // (successive replays keep the earliest cut); on an equal marker the most recently
-        // WRITTEN copy wins (a replay may have saved its replacement to the other root while
-        // promotion recording failed), with ties keeping the local default. The earliest marker
-        // governs the cut applied to the non-base copy.
-        const base =
-          lCut !== undefined && fCut !== undefined
-            ? lCut < fCut || (lCut === fCut && newerOrEqual(l, f)) ? l : f
-            : lCut !== undefined ? l : f;
-        const other = base === l ? f : l;
-        const cut = Math.min(lCut ?? Number.MAX_SAFE_INTEGER, fCut ?? Number.MAX_SAFE_INTEGER);
-        return union(base, { ...other, transcript: other.transcript.slice(0, Math.min(cut, other.transcript.length)) });
-      }
-      return union(l, f); // diverged copies (e.g. an incomplete handoff)
-    
+    const promoted = isPromoted(id);
+    const local = deps.local.get(id);
+    const fallback = deps.fallback.get(id);
+    if (fallback === undefined) {
+      return promoted && fallbackCopyGone(id) && isEvicted(id) ? undefined : local;
+    }
+    if (local === undefined) return fallback;
+    const preferred = promoted ? fallback : local;
+    const sibling = promoted ? local : fallback;
+    const preferredRevision = revisionOf(preferred);
+    const authority = replayAuthority(preferredRevision, revisionOf(sibling));
+    const base = authority === undefined || authority === preferredRevision ? preferred : sibling;
+    const other = base === local ? fallback : local;
+    const cut = base.observerCheckpoint?.replayFrom;
+    const transcript = unionRows(base.transcript, cut === undefined ? other.transcript : other.transcript.slice(0, Math.max(0, cut)));
+    return transcript.length === base.transcript.length ? base : { ...base, transcript };
+  };
+
+  // A feed calls list() and then hasMessages() synchronously for each listed id. Share that
+  // snapshot within the feed, and let standalone lookups and routing see fresh durable evidence.
+  let history: Map<string, { head: ChatListHead; owner: ChatSessionStore }> | undefined;
+  const scanHistory = (): NonNullable<typeof history> => {
+    const { local, fallback, promoted } = deps;
+    const promotionIds = promoted?.persistedIds?.() ?? (promoted?.has === undefined ? promoted?.ids() : undefined);
+    const evicted = deps.evicted?.();
+    const localHeads = new Map((local.listHeads?.() ?? local.list()).map((head) => [head.id, head]));
+    const fallbackHeads = new Map((fallback.listHeads?.() ?? fallback.list()).map((head) => [head.id, head]));
+    const out: NonNullable<typeof history> = new Map();
+    for (const id of new Set([...localHeads.keys(), ...fallbackHeads.keys()])) {
+      const l = localHeads.get(id);
+      const f = fallbackHeads.get(id);
+      const handedOff = promotionIds?.has(id) ?? isPromoted(id);
+      if (f === undefined && handedOff && evicted?.has(id) && !fallback.hasHead?.(id)) continue;
+      const preferred = handedOff ? f : l;
+      const sibling = handedOff ? l : f;
+      const head = preferred === undefined || sibling === undefined
+        ? preferred ?? sibling
+        : replayAuthority(preferred, sibling) ?? preferred;
+      if (head !== undefined) out.set(id, { head, owner: head === l ? local : fallback });
+    }
+    return out;
   };
 
   return {
     create: (provider, run) => {
+      history = undefined;
       if (localSafe()) {
         try {
           return deps.local.create(provider, run);
@@ -1147,33 +1199,22 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       return r;
     },
     list: () => {
-      const out = new Map<string, ChatSummary>();
-      const localById = new Map(deps.local.list().map((c) => [c.id, c] as const));
-      for (const c of deps.fallback.list()) {
-        if (isPromoted(c.id)) {
-          out.set(c.id, c); // handed off: the fallback copy is the session's home
-          continue;
-        }
-        if (localById.has(c.id)) continue; // unpromoted duplicate: the LOCAL copy is the read base in get(), so its summary is authoritative too
-        out.set(c.id, c);
-      }
-      for (const c of localById.values()) {
-        if (out.has(c.id)) continue; // promoted ids already took the fallback summary
-        // Handed off: the local copy is suppressed only when the fallback copy is TRULY GONE (not
-        // listed, no head file) AND the eviction is durably recorded — a transient fallback read
-        // failure or an aborted write-ahead eviction must not hide it.
-        if (isPromoted(c.id) && fallbackCopyGone(c.id) && isEvicted(c.id)) continue;
-        out.set(c.id, c);
-      }
-      return [...out.values()].sort(byUpdatedDesc);
+      const snapshot = scanHistory();
+      history = snapshot;
+      queueMicrotask(() => {
+        if (history === snapshot) history = undefined;
+      });
+      return [...snapshot.values()].map(({ head }) => chatSummary(head)).sort(byUpdatedDesc);
     },
     hasMessages: (id) => {
-      if (!isPromoted(id)) return deps.local.hasMessages(id) || deps.fallback.hasMessages(id);
-      if (deps.fallback.hasMessages(id)) return true;
-      // Suppress the stale local copy only when the fallback copy is TRULY GONE and the eviction
-      // is positively recorded — never on a read error, an aborted eviction, or a partial registry.
-      if (fallbackCopyGone(id) && isEvicted(id)) return false;
-      return deps.local.hasMessages(id);
+      const cached = history?.get(id);
+      if (cached !== undefined) {
+        if (cached.owner.hasMessages(id)) return true;
+        if (cached.head.observerCheckpoint?.replayFrom === 0) return false;
+        return (cached.owner === deps.local ? deps.fallback : deps.local).hasMessages(id);
+      }
+      if (isPromoted(id) && fallbackCopyGone(id) && isEvicted(id)) return false;
+      return deps.local.hasMessages(id) || deps.fallback.hasMessages(id);
     },
     append: (id, entry) =>
       writeTo(id, (s) => {
@@ -1220,20 +1261,15 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
           loaded.set(session, session.transcript.length);
           return;
         }
-        // Marker authority, same rule as reads/seed: the copy with the EARLIEST replayFrom is
-        // authoritative; on an equal marker the more recently SAVED copy (savedAtOf) wins. When the
-        // destination is authoritative its rows are never cut, and the SUPPLIED copy's rows
+        // Resolve authority by the same revision rule as reads and seeding. When the
+        // destination is authoritative its rows are never cut, and the supplied copy's rows
         // at/after the destination's marker are the discarded stale segment — dropped before the
         // union, never resurrected (covers both unmarked stale clones and already-marked ones).
         // When the supplied object is authoritative, the destination's contribution is cut at the
         // earliest of the explicit option and the supplied marker instead.
         const curMark = cur.observerCheckpoint?.replayFrom;
         const sessMark = session.observerCheckpoint?.replayFrom;
-        const bothMarked = curMark !== undefined && sessMark !== undefined;
-        // An explicit replay cut (opts.replaceFrom) always makes the SUPPLIED object authoritative.
-        // An ordinary save of a marked clone defers to copy authority: earliest marker, ties by write recency.
-        const curAuthoritative =
-          curMark !== undefined && opts?.replaceFrom === undefined && (!bothMarked || curMark < sessMark || (curMark === sessMark && newerOrEqual(cur, session)));
+        const curAuthoritative = opts?.replaceFrom === undefined && ownsReplay(cur, session);
         const wcut = (curAuthoritative ? [opts?.replaceFrom] : [opts?.replaceFrom, sessMark]).filter((c): c is number => c !== undefined);
         const cut = wcut.length > 0 ? Math.min(...wcut) : undefined;
         const eligible = cut !== undefined ? cur.transcript.slice(0, Math.max(0, cut)) : cur.transcript;
@@ -1316,27 +1352,16 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
       }, opts),
     setStatus: (id, status) => writeTo(id, (s) => s.setStatus(id, status)),
     activeChats: (nowMs) => {
-      // Same precedence as list()/get(): the fallback entry wins only for promoted ids; an
-      // unpromoted duplicate takes the local entry (the read base).
-      const out = new Map<string, ActiveChatEntry>();
-      const localActives = deps.local.activeChats(nowMs);
-      const localIds = new Set(localActives.map((a) => a.id));
-      for (const a of deps.fallback.activeChats(nowMs)) {
-        if (isPromoted(a.id)) {
-          out.set(a.id, a);
-          continue;
-        }
-        if (localIds.has(a.id)) continue;
-        out.set(a.id, a);
+      const now = nowMs ?? Date.now();
+      const localActives = deps.local.listHeads === undefined ? new Map(deps.local.activeChats(now).map((entry) => [entry.id, entry])) : undefined;
+      const fallbackActives = deps.fallback.listHeads === undefined ? new Map(deps.fallback.activeChats(now).map((entry) => [entry.id, entry])) : undefined;
+      const out: ActiveChatEntry[] = [];
+      for (const [id, { head, owner }] of history ?? scanHistory()) {
+        const entries = owner === deps.local ? localActives : fallbackActives;
+        const entry = entries === undefined ? activeChatEntry(head, now) : entries.get(id);
+        if (entry !== undefined) out.push(entry);
       }
-      for (const a of localActives) {
-        if (out.has(a.id)) continue;
-        // Handed off: the local entry is suppressed only when the fallback copy is TRULY GONE and
-        // the eviction is positively recorded.
-        if (isPromoted(a.id) && fallbackCopyGone(a.id) && isEvicted(a.id)) continue;
-        out.set(a.id, a);
-      }
-      return [...out.values()];
+      return out;
     },
   };
 }
@@ -1346,8 +1371,7 @@ export function createVerifiedStore(deps: VerifiedStoreDeps): ChatSessionStore {
  * global assets (chat output / attachments are keyed by session id in global roots). A duplicate id
  * can live in several stores — and in another project's project-local store, visible only through
  * the known-ids registry — so assets are removed only when NO owner retains the head any more:
- * none of the local `stores` has it and it is not in `knownIds`. Over-retention is the safe
- * direction; the age-based sweep (keep-set includes the registry) reclaims genuinely gone sessions.
+ * none of the local `stores` has it and it is not in `knownIds`. Uncertain ownership retains assets.
  */
 /**
  * ISSUE-b16c94b48deb035a: the fallback store's evictGuard, factored out so the durability contract
@@ -1373,17 +1397,9 @@ export function createFallbackEvictionGuard(deps: {
       const fb = deps.fallback.get(id);
       // Complete by OCCURRENCE COUNT over the kept prefix: with a persisted replay cut (earliest
       // marker on either copy), local rows at/after it were intentionally discarded and need not
-      // be in the fallback. Local [r,r] vs fallback [r] (no cut) is NOT complete.
-      // Cut the local copy at the FALLBACK's marker only when the FALLBACK is the authoritative
-      // marked copy — same authority rule as reads: earliest marker wins, on an equal marker the
-      // more recently written copy wins. When the LOCAL copy is authoritative (e.g. both marked
-      // replayFrom=1 but local is newer), ALL its rows must be covered: local [q,new] vs stale
-      // fallback [q,old] is NOT complete and the eviction is refused.
-      const lMark = localCopy.observerCheckpoint?.replayFrom;
-      const fMark = fb?.observerCheckpoint?.replayFrom;
-      const fbAuthoritative =
-        fMark !== undefined && (lMark === undefined || fMark < lMark || (fMark === lMark && fb !== undefined && newerOrEqual(fb, localCopy)));
-      const gcut = fbAuthoritative ? fMark : undefined;
+      // be in the fallback. The fallback must cover every local row when the local copy owns
+      // the replay revision, because deleting the fallback also hides the local sibling.
+      const gcut = fb !== undefined && ownsReplay(fb, localCopy) ? fb.observerCheckpoint?.replayFrom : undefined;
       const kept = gcut !== undefined ? localCopy.transcript.slice(0, Math.max(0, gcut)) : localCopy.transcript;
       const complete = fb !== undefined && surplusRows(kept, fb.transcript).length === 0;
       if (!complete) return false; // never orphan local-only rows behind an eviction

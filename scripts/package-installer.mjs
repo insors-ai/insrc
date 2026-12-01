@@ -53,6 +53,13 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   assertApplicationSources(files, { sourceRoot, excludedInputs, generatedInputs, requireSource: !fixture });
   if (manifest.runtime.sha256 !== policy.archives[`${manifest.target.os}-${manifest.target.arch}`]) throw new Error('Runtime identity differs from official target policy');
   for (const entry of [manifest.daemonEntry, manifest.managerEntry, manifest.tuiEntry, ...manifest.migrations.map(hook => hook.module)]) if (!files.has(entry)) throw new Error(`Release inventory lacks entrypoint: ${entry}`);
+  if (!fixture) {
+    const { assertMigrationControlMarker, migrationControlEntry, migrationHookEntry } = await import('../out/installer/migration-control.js');
+    for (const name of [migrationControlEntry, migrationHookEntry, 'out/installer/lifetime-entry.js', 'out/daemon/managed-boot.js']) {
+      if (!files.get(name)?.bytes.length) throw new Error(`Release inventory lacks migration control entry: ${name}`);
+    }
+    assertMigrationControlMarker(files.get(migrationControlEntry).bytes);
+  }
   for (const [name, bytes] of [['bootstrap.mjs', bootstrap], ['native/control.node', native]]) {
     if (!files.get(name)?.bytes.equals(bytes)) throw new Error(`Control asset differs from payload: ${name}`);
   }

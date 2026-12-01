@@ -11,6 +11,7 @@ import type { ManagerPeers } from './peer-contracts.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { assertRuntimeBinding } from './runtime-binding.js';
 import { canonicalJson } from './release-descriptor.js';
+import { preflightMigration } from './migration-preflight.js';
 /** Compose the installed delivery, dependency and lifecycle providers. Migration hooks are supplied by S5. */
 export function productionPeers(target: Target, location: InstallationLocation, runtime: ResolvedPrivateRuntime): ManagerPeers {
   assertRuntimeBinding(location, runtime, false);
@@ -18,5 +19,6 @@ export function productionPeers(target: Target, location: InstallationLocation, 
   const workerEntrypoint = join(dirname(fileURLToPath(import.meta.url)), 'bootstrap.mjs');
   return { bundle: bundleDelivery(target), dev: devDelivery(target, { workerEntrypoint }),
     dependencies: dependencyPort(target, location, { runtime, policies: ollamaPolicies, service: { workerEntrypoint } }),
-    lifecycle: lifecyclePeer(location, target) };
+    lifecycle: lifecyclePeer(location, target),
+    preflightUpgrade: (candidate, predecessorId, delivery, integrity) => preflightMigration(location, target, candidate, predecessorId, delivery, integrity) };
 }

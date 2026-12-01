@@ -57,4 +57,6 @@ export interface MigrationPort {
   allowRetry(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<boolean>;
   verifyInstalled(candidate: PreparedCandidate, context: MigrationContext): Promise<boolean>;
 }
-export interface ManagerPeers { bundle?: DeliveryPort | undefined; dev?: DeliveryPort | undefined; dependencies?: DependencyPort | undefined; lifecycle?: LifecyclePort | undefined; migrations?: MigrationPort | undefined }
+export interface ManagerPeers {
+  preflightUpgrade?(candidate: PreparedCandidate, predecessorId: string, delivery: Delivery, integrity?: IntegrityOperation): Promise<void>;
+  bundle?: DeliveryPort | undefined; dev?: DeliveryPort | undefined; dependencies?: DependencyPort | undefined; lifecycle?: LifecyclePort | undefined; migrations?: MigrationPort | undefined }

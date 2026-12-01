@@ -8,12 +8,13 @@ import type { LiveAdmissionReference } from './live-admission.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
 import { normalizeHome, resolveInstallationLocation } from './location.js';
 import { controlBinding } from './native.js';
+import { migrationHookEntry } from './migration-control.js';
 import { parseInstaller } from './schemas.js';
 import type { LaunchAdmission } from './peer-contracts.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 
 export const wrapperEntry = 'out/installer/lifetime-entry.js';
-export const migrationHookEntry = 'out/daemon/upgrade-hooks.js';
+export { migrationHookEntry } from './migration-control.js';
 
 export interface InstalledLaunch {
   readonly location: InstallationLocation;

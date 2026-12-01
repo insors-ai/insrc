@@ -22,6 +22,7 @@ import { invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
 import { readInstalledInventory } from './installed-control.js';
+import { assertMigrationControlMarker, migrationControlEntry, migrationHookEntry } from './migration-control.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { InventoryFile, PayloadInventory } from './release-descriptor.js';
 import { readBoundedFile, verifyPayloadInventory } from './safe-zip.js';
@@ -67,9 +68,11 @@ function writeOwned(file: string, bytes: Buffer | string, mode: number): void {
 function requireEntries(receipt: DevReleaseReceipt, inventory: PayloadInventory): void {
   const files = new Map(inventory.files.map(file => [file.path, file]));
   const manifest = receipt.manifest;
+  const migrationEntries = manifest.migrations.length || files.has(migrationControlEntry) || files.has(migrationHookEntry)
+    ? [migrationControlEntry, migrationHookEntry, 'out/installer/lifetime-entry.js', 'out/daemon/managed-boot.js'] : [];
   for (const entry of ['bootstrap.mjs', 'manager.mjs', 'native/control.node', 'package.json', 'out/installer/native/control.node',
     'out/installer/terminal-entry.js', 'out/installer/manager-entry.js', 'out/bin/insrc-mcp.js', manifest.daemonEntry, manifest.tuiEntry,
-    ...manifest.migrations.map(hook => hook.module)]) {
+    ...migrationEntries, ...manifest.migrations.map(hook => hook.module)]) {
     if (!files.get(entry)?.bytes) throw new InstallerError('candidate-conflict', 'Dev payload lacks a complete control/runtime/application entry');
   }
   if (manifest.managerEntry !== 'manager.mjs' || inventory.files.some(file => file.path === '.dev-release.json')) throw new InstallerError('candidate-conflict', 'Dev receipt/control membership differs');
@@ -125,6 +128,8 @@ async function assemble(run: BuildRun, scope: CommandScope, record: DevPreparati
     inventory = parseApplicationInventory({ schemaVersion: 1, files: inventoryFor(files) });
   }
   catch (cause) { throw new InstallerError('archive-unsafe', 'Collected dev payload violates bounded portable inventory rules', { cause }); }
+  const marker = files.get(migrationControlEntry);
+  if (marker) assertMigrationControlMarker(marker.bytes);
   const inventoryBytes = canonicalJson(inventory);
   const inventorySha256 = digest(inventoryBytes);
   const receipt = parseDevReleaseReceipt({ schemaVersion: 2, mode: 'dev', sourceOffer: offer, inventorySha256, checkoutRelativePath: record.checkoutRelativePath,

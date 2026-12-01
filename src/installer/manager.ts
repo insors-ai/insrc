@@ -348,6 +348,14 @@ export class InstallerManager {
       || candidate.descriptorSha256 !== digest(raw)) fail('candidate-conflict', 'Prepared dev receipt differs from the exact accepted source');
     this.#assertCurrent(active);
   }
+  async #preflightUpgrade(active: Active): Promise<void> {
+    const { activeReleaseId, delivery } = active.snapshot.installation;
+    if (activeReleaseId !== undefined && this.peers.preflightUpgrade) {
+      this.#assertCurrent(active); active.checkCancellation();
+      await this.peers.preflightUpgrade(active.candidate!, activeReleaseId, delivery, this.#integrity(active));
+      this.#assertCurrent(active); active.checkCancellation();
+    }
+  }
   #context(active: Active): MigrationContext { return { installationId: this.location.installationId, operationId: active.request.operationId, fromReleaseId: active.snapshot.operation?.predecessorId, toReleaseId: active.candidate!.releaseId, dataHome: this.location.home }; }
   #admit(active: Active, purpose: LaunchAdmission['purpose']): LaunchAdmission {
     this.#assertCurrent(active);
@@ -589,6 +597,7 @@ export class InstallerManager {
           } else active.candidate = await delivery.prepare(this.#lease(active, signal), accepted, preparation);
           await this.#verify(active, active.candidate); checkCancellation();
           await this.#acceptedCandidate(active, accepted);
+          await this.#preflightUpgrade(active);
           store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
           this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
           active.disrupted = false;
@@ -623,6 +632,8 @@ export class InstallerManager {
             else fail('migration-unvalidated', 'Hook policy did not authorize retry');
           } else {
             if (!['preparing', 'quiescing'].includes(active.interruptedPhase ?? '')) fail('recovery-uncertain', 'Interrupted launch admission is missing');
+            if (intent!.action === 'upgrade' && active.interruptedPhase === 'preparing'
+              && active.store.readOperationData(request.operationId, 'shutdown') === undefined) await this.#preflightUpgrade(active);
             if (!await this.#reconcileShutdown(active)) {
               if (active.interruptedPhase !== 'preparing') fail('recovery-uncertain', 'Interrupted launch phase lacks exact ownership evidence');
               if (intent!.action === 'start') {
@@ -638,7 +649,10 @@ export class InstallerManager {
         active.candidate = offer ? await delivery.prepare(this.#lease(active, signal), offer, this.#preparation(active, offer.kind === 'dev-source' ? offer : undefined, signal)) : await this.#open(active, initial.installation.activeReleaseId ?? fail('install-required', 'No selected release'));
         await this.#verify(active, active.candidate);
         checkCancellation();
-        if (offer) await this.#acceptedCandidate(active, offer);
+        if (offer) {
+          await this.#acceptedCandidate(active, offer);
+          await this.#preflightUpgrade(active);
+        }
         store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
         this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
         if (request.action !== 'start') await this.#quiesce(active);

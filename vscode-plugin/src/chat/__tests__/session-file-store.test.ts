@@ -1477,3 +1477,38 @@ test('file store: successive replays — an unchanged retained object does not r
   const disk = mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text);
   assert.deepEqual(disk, ['q', 'latest'], 'the later replay stays authoritative: z is not resurrected by the unchanged retained save');
 });
+
+test('file store: a legacy save whose incoming checkpoint lacks replayFrom does not erase the persisted marker, and repeated retained saves stay incremental', () => {
+  const fake = fakeSessionFs();
+  let tick = 0;
+  const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, 0, ++tick)).toISOString();
+  const mk = () => createFileChatSessionStore({ root: '/sessions', fs: fake.fs, now, genId: () => `w${++tick}` });
+  const cp = { turnId: 't', generation: 1, offset: 0, selectionSeq: 0, transcriptLen: 2, replayFrom: 1 };
+  const a = mk();
+  const s = a.create('claude');
+  const held = a.get(s.id)!;
+  held.transcript.push({ role: 'user', text: 'q', at: '2026-01-01T00:00:00.000Z' }, { role: 'assistant', text: 'old', at: '2026-01-01T00:00:01.000Z' });
+  a.save(held); // disk [q, old]
+  // Writer B replays to [q, new] with marker 1.
+  const b = mk();
+  const o = b.get(s.id)!;
+  o.observerCheckpoint = cp;
+  o.transcript[1] = { role: 'assistant', text: 'new', at: '2026-01-01T00:00:01.000Z' };
+  b.save(o, { replaceFrom: 1 }); // disk [q, new], head marker 1
+  // Legacy retained save: incoming carries a checkpoint WITHOUT replayFrom (newer activity) —
+  // the persisted marker must survive the merge and the head write.
+  held.observerCheckpoint = { turnId: 't', generation: 2, offset: 5, selectionSeq: 1, transcriptLen: 2 };
+  held.lastActivityAt = 9999;
+  held.transcript.push({ role: 'user', text: 'z', at: '2026-01-01T00:00:02.000Z' });
+  a.save(held); // cut at marker: disk [q, new, z]
+  let head = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };
+  assert.equal(head.observerCheckpoint?.replayFrom, 1, 'the persisted marker is NOT erased by a checkpoint that lacks replayFrom');
+  // Repeated unchanged save of the retained object: current with disk -> incremental, no re-read.
+  fake.clear();
+  a.save(held);
+  assert.equal(fake.ops('readText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'repeated save does not re-read the rows file');
+  assert.equal(fake.ops('appendText').filter((c) => c.path === rowsPath(s.id)).length, 0, 'repeated unchanged save appends nothing');
+  assert.deepEqual(mk().get(s.id)!.transcript.map((x) => (x as { text: string }).text), ['q', 'new', 'z'], 'rows unchanged — old not resurrected');
+  head = JSON.parse(fake.files.get(headPath(s.id))!) as { observerCheckpoint?: { replayFrom?: number } };
+  assert.equal(head.observerCheckpoint?.replayFrom, 1, 'marker still persisted after the repeated save');
+});

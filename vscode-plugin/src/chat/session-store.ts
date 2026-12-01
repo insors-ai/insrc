@@ -455,6 +455,11 @@ export function mergeActiveChatFields(
           : incoming.observerCheckpoint;
     }
   } else observerCheckpoint = incoming.observerCheckpoint ?? existing.observerCheckpoint;
+  // The durable cut marker is never cleared: a selected incoming checkpoint that LACKS replayFrom
+  // must not drop the persisted marker, or a later stale save would resurrect the discarded rows.
+  if (em !== undefined && observerCheckpoint !== undefined && observerCheckpoint.replayFrom === undefined) {
+    observerCheckpoint = { ...observerCheckpoint, replayFrom: em };
+  }
   if (status === incoming.status && lastActivityAt === incAt && pendingRequests === incoming.pendingRequests && observerCheckpoint === incoming.observerCheckpoint) {
     return incoming;
   }
